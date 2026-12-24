@@ -359,9 +359,9 @@ public class MindTests
     public void A_ship_that_is_aground_goes_when_the_water_returns()
     {
         for (int t = 0; t < Tide.FallingAt + 900; t++) _world.Step();
-        int ship = Add(Mover.Ship, 0, Match.VentCell[0]);
-        _world.X[ship] = Map.CentreX(Match.VentCell[1]);
-        _world.Y[ship] = Map.CentreY(Match.VentCell[1]);
+        int ship = Add(Mover.Ship, 0, Today.Vent(0));
+        _world.X[ship] = Map.CentreX(Today.Vent(1));
+        _world.Y[ship] = Map.CentreY(Today.Vent(1));
         _world.Give(new Command(0, OrderKind.Move, Sea, -1, [ship]));
         Run(230);
         Assert.True(MetresFrom(ship, Sea) < 20, $"{MetresFrom(ship, Sea)} m from the basin");

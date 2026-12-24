@@ -248,6 +248,24 @@ public sealed partial class World
     /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
     public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind != OrderKind.Attack ? p.Cell : SlotOf(p.Target) is >= 0 and var target ? CellOf(target) : -1).Where(cell => cell >= 0);
 
+    /// <summary>The place a unit was ordered to, or -1. A step it takes by itself does not count.</summary>
+    public int GoalOf(int i) => _later[i] >= 0 ? _later[i] : Order[i] switch
+    {
+        OrderKind.None or OrderKind.Retreat or OrderKind.Attack => -1,
+        OrderKind.AttackMove => _march[i],
+        OrderKind.ForceFire => _fireAt[i],
+        _ => _goal[i],
+    };
+
+    /// <summary>The slot of the unit it was ordered to attack, or -1.</summary>
+    public int TargetOf(int i) => Order[i] == OrderKind.Attack ? _target[i] : -1;
+
+    /// <summary>True when the order has to wait until the sea allows it.</summary>
+    public bool WaitsForTide(int i) => _later[i] >= 0;
+
+    /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
+    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, SlotOf(p.Target)))];
+
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 
     /// <summary>Where the unit is going, or -1.</summary>

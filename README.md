@@ -18,6 +18,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | --- | --- |
 | [Game design](docs/game-design.md) | What the game is, why, the build plan, risks and decisions |
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
+| [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
@@ -76,7 +77,7 @@ godot --path game -- --speedtest                                        # frame 
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```
 
-A match is fully described by its seed and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
+A match is fully described by its set-up (seed, players, options) and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
 
 ## Sounds
 

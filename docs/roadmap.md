@@ -57,6 +57,7 @@ After wave 3 we stop and let people play before building more.
 
 - A file has one owner per wave. Ask the owner thread for a change instead of making it.
 - Merge small and often, into `main`, and bring `main` into your branch before each pull request.
+- [The rules, for whoever builds on them](rules.md) describes units, orders, players and matches in the code.
 - Before each merge: rule tests, self-test, the 300-unit crowd test, and for rule changes 200 bot matches with sides swapped.
 - Only one branch at a time changes the expected match fingerprint.
 - No clocks, no floating point and no unordered loops in `src/Rules`. The same seed and orders must give the same match.

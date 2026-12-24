@@ -38,7 +38,7 @@ public sealed class Landscape
         float[] calm = Calm(map);
         Parallel.For(0, High, row =>
         {
-            for (int column = 0; column < Wide; column++) _height[row * Wide + column] = Build(calm, column - Beyond, row - Beyond);
+            for (int column = 0; column < Wide; column++) _height[row * Wide + column] = Build(map, calm, column - Beyond, row - Beyond);
         });
         // Cliffs fall away steeply in one place and as a broken slope in another.
         float[] steep = Blur(Blur(_height, 1), 1), broad = Blur(Blur(_height, 2), 2);
@@ -101,7 +101,7 @@ public sealed class Landscape
         return Mathf.Lerp(Mathf.Lerp(calm[at], calm[at + 1], fx), Mathf.Lerp(calm[at + Map.Width], calm[at + Map.Width + 1], fx), fz);
     }
 
-    private static float Build(float[] calm, float x, float z)
+    private static float Build(Map map, float[] calm, float x, float z)
     {
         // Bend the drawn circles of the map into a natural coast. Around the plateaus by about one cell, because a cliff
         // stops tanks; further out by more, because nothing stops at the edge of the beach or at the line of the Ebb.
@@ -117,7 +117,7 @@ public sealed class Landscape
             // Inlets and sandbanks along the line of the Ebb. Ships need 1.1 m of water, so below that it stays exact.
             float tideLine = Mathf.SmoothStep(-1.1f, -0.1f, height) * Mathf.SmoothStep(1.3f, 0.5f, height);
             height += tideLine * (0.10f * small + 0.14f * roll);
-            height = Mathf.Lerp(height, Math.Min(height, -0.42f), Pool(x, z, height));
+            height = Mathf.Lerp(height, Math.Min(height, -0.42f), Pool(map, x, z, height));
             height += (1.1f * roll + 0.3f * small) * Mathf.SmoothStep(-1.5f, -3.2f, height);                  // deep basin
         }
 
@@ -148,13 +148,13 @@ public sealed class Landscape
     }
 
     /// <summary>1 in the tide pools of the flats: they hold a little water at Ebb. Tanks drive through them.</summary>
-    private static float Pool(float x, float z, float height)
+    private static float Pool(Map map, float x, float z, float height)
     {
         // More and wider pools near the sea, where they join into inlets.
         float place = Mathf.SmoothStep(-0.9f, 0.1f, height) * Mathf.SmoothStep(1.0f, 0.62f, height);
         if (place <= 0) return 0;
         float pool = Mathf.SmoothStep(0.26f, 0.60f, Noise(x, z, 27, 11) + 0.28f * Noise(x, z, 8, 12) + 0.16f * Mathf.SmoothStep(0.5f, 0.1f, height));
-        foreach (int cell in Match.VentCell)
+        foreach ((_, int cell, _, _) in map.Vents)
             pool *= Mathf.SmoothStep(13, 22, new Vector2(x - Map.CentreX(cell) / 1000f, z - Map.CentreY(cell) / 1000f).Length());
         return pool * place;
     }
