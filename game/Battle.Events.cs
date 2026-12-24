@@ -124,7 +124,9 @@ public partial class Battle
                     Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
-                if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
+                bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
+                if (flew) { _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false); _sounds.PlayAt("hit", spot); }
+                else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
                 else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed)
                 {
@@ -133,10 +135,11 @@ public partial class Battle
                     for (int n = 0; n < 2 + fallen.Wide / 3; n++) _effects.Explode(spot + new Vector3((GD.Randf() - 0.5f) * fallen.Wide * 1.6f, 1 + 3 * GD.Randf(), (GD.Randf() - 0.5f) * fallen.Deep * 1.6f), 1.2f);
                     _ruins.Add((fallen, spot, _clock));
                 }
-                if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
+                if (flew) { }
+                else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
-                _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
+                if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
                 if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);

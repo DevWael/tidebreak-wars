@@ -28,6 +28,9 @@ public sealed class Weapon
     /// <summary>How much it likes to shoot at each armour class, in percent. 0: it cannot hit that at all.</summary>
     public readonly int[] Prefers;
 
+    /// <summary>For what can shoot at aircraft: how high it reaches, in m. A rifle hits a drone but no jet.</summary>
+    public readonly int Ceiling;
+
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
     /// <summary>It flies slowly enough to be shot down on its way.</summary>
@@ -43,6 +46,9 @@ public sealed class Weapon
         (HitChance, Moving) = (row.Number("hit_percent", 1), row.Number("moving"));
         (Speed, Blast, Scatter) = (row.Parts("speed_mm_s", Tide.TicksPerSecond), row.Number("blast_mm"), row.Number("scatter_mm"));
         Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
+        Ceiling = row.Number("ceiling_m");
+        if ((Ceiling > 0) != (Prefers[(int)Armour.Air] > 0)) throw row.Wrong("ceiling_m", "what shoots at aircraft needs to know how high it reaches");
+        if (Blast == 0 && Flight is Flight.Rocket or Flight.Bomb) throw row.Wrong("blast_mm", "what flies to a place needs a blast");
         if (Reload == 0) throw row.Wrong("reload_ms", "a weapon needs a reload time");
         if (Spacing * (Volley - 1) >= Reload && Volley > 1) throw row.Wrong("spacing_ms", "the volley takes longer than the reload");
         if (Prefers.All(p => p == 0)) throw row.Wrong("prefer_infantry", "it has to hit something");

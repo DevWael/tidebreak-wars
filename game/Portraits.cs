@@ -12,10 +12,10 @@ public partial class Portraits(string folder) : Node3D
     private static readonly Vector2I Size = new(504, 420);
 
     // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
-    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f) };
+    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (14.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f) };
 
     // High ones need more room above. In m.
-    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12 };
+    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9 };
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');

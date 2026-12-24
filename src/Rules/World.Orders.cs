@@ -115,6 +115,7 @@ public sealed partial class World
         _firing[i] = 0;
         if (Near(i, cell, RangeOf(i))) return;
         if (_ownLock[i]) Unlock(i);
+        if (TypeOf(i).Jet) { Become(i, Air[i] == AirState.Landed ? AirState.Landed : AirState.Flying); return; }
         int place = FiringPlace(i, cell);
         if (place < 0) return;
         _goal[i] = place;
@@ -208,7 +209,7 @@ public sealed partial class World
 
     private void Go(int i, OrderKind order, int cell)
     {
-        int place = FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         Unlock(i);
         Reserve(i, place, 60 * Tide.TicksPerSecond);
@@ -281,6 +282,12 @@ public sealed partial class World
     {
         Mover kind = Kind[i];
         int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
+        if (kind == Mover.Air)
+        {
+            // Straight towards it until it is near enough.
+            long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i], far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), way = Math.Max(0, far - (reach > 0 ? reach : RangeOf(i) * 8 / 10));
+            return Map.CellAt((int)(X[i] + dx * way / far), (int)(Y[i] + dy * way / far));
+        }
         int best = -1;
         reach = Math.Max(2, (reach > 0 ? reach : RangeOf(i) * 8 / 10) / Map.CellSize);
         long nearest = long.MaxValue;
@@ -298,6 +305,7 @@ public sealed partial class World
 
     private void Reserve(int i, int cell, int ticks)
     {
+        if (Kind[i] == Mover.Air) return;
         _spot[i] = cell;
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
@@ -376,6 +384,15 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
+        if (kind == Mover.Air)
+        {
+            // Aircraft fly straight. Safe for them is home.
+            path.Clear();
+            _next[i] = 0;
+            int home = _goal[i] == PathFinder.Safety ? HomeOf(i) : _goal[i];
+            if (home != start) path.Add(new PathFinder.Stop(home, 0)); else Arrive(i);
+            return;
+        }
         if (_goal[i] >= 0 && _step[i] < 0 && Map.IsBlocked(_goal[i]) && FreePlace(i, team, kind, _goal[i], Map.Region(kind, start)) is >= 0 and var near)
         {
             // Somebody has built where it was going, so it goes beside that.

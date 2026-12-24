@@ -9,9 +9,12 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
+//   dotnet run -c Release --project src/SpeedTest -- duels [money] [names ...]            every armed unit against every other for the same money, on open ground.
+//                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+if (mode == "duels") return Duels(Number(1, 4000), args.Skip(2).ToArray());
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
@@ -56,6 +59,64 @@ int Crowds(int units, int minutes, int replays, int buildings)
             longest = Math.Max(longest, crowd.World.Waiting);
         }
         return (crowd, times, searches, longest);
+    }
+}
+
+int Duels(int money, string[] only)
+{
+    Catalogue types = Catalogue.Standard;
+    UnitType[] all = [.. types.All.Where(t => !t.IsBuilding && t.Damage > 0 && (only.Length == 0 || only.Contains(t.Id)))];
+    var result = new int[all.Length, all.Length];
+    Parallel.For(0, all.Length * all.Length, parallel, at =>
+    {
+        (UnitType row, UnitType column) = (all[at / all.Length], all[at % all.Length]);
+        if (row == column || types.GunFor(row.Index, column.Index) == null && types.GunFor(column.Index, row.Index) == null) return;
+        int sum = 0;
+        for (int round = 0; round < 6; round++) sum += Fight(row, column, (ulong)round + 1, round % 2 == 1);
+        result[at / all.Length, at % all.Length] = sum / 6;
+    });
+    string Short(UnitType t) => t.Id.Length > 6 ? t.Id[..6] : t.Id;
+    Console.WriteLine($"{"",-16}" + string.Concat(all.Select(t => $"{Short(t),7}")));
+    for (int r = 0; r < all.Length; r++)
+        Console.WriteLine($"{all[r].Id,-16}" + string.Concat(Enumerable.Range(0, all.Length).Select(c => r == c || types.GunFor(all[r].Index, all[c].Index) == null && types.GunFor(all[c].Index, all[r].Index) == null ? "      ." : $"{result[r, c],7}")));
+    return 0;
+
+    int Fight(UnitType row, UnitType column, ulong seed, bool turned)
+    {
+        // Ships need water and tanks need sand: with ships it is Flood and the others stand on the shore.
+        bool ships = row.Mover == Mover.Ship || column.Mover == Mover.Ship;
+        var world = new World(seed, 80, WorldSettings.WithBases);
+        if (ships) while (world.Tick < Tide.FloodAt + 100) world.Step();
+        UnitType[] sides = turned ? [column, row] : [row, column];
+        for (byte player = 0; player < 2; player++)
+            for (int n = 0, count = Math.Max(1, (money + sides[player].Cost / 2) / sides[player].Cost); n < count; n++)
+            {
+                bool swims = sides[player].Mover is Mover.Ship or Mover.Hover or Mover.Air;
+                int x = !ships ? 112 + (player == 0 ? -20 : 20) : swims ? 116 : 84, y = (ships ? 60 : 100) + (n - count / 2) * 3;
+                world.Add(sides[player].Index, player, y * Map.Width + (ships && sides[0].Mover == sides[1].Mover ? 116 + (player == 0 ? -18 : 18) : x));
+            }
+        for (int i = 0; i < world.Count; i++) world.Auto[i] = true;
+        int[] start = [Worth(0), Worth(1)];
+        for (int t = 0; t < 90 * Tide.TicksPerSecond && Worth(0) > 0 && Worth(1) > 0; t++)
+        {
+            if (t % 100 == 0)
+                for (byte player = 0; player < 2; player++)
+                {
+                    int[] own = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player)], foes = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] != player)];
+                    int there = Map.CellAt((int)foes.Average(i => world.X[i]), (int)foes.Average(i => world.Y[i]));
+                    world.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
+                }
+            world.Step();
+        }
+        int left = 100 * Worth(0) / start[0] - 100 * Worth(1) / start[1];
+        return turned ? -left : left;
+
+        int Worth(int player)
+        {
+            long sum = 0;
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player) sum += (long)world.TypeOf(i).Cost * world.Health[i] / (world.TypeOf(i).Health * 100);
+            return (int)sum;
+        }
     }
 }
 

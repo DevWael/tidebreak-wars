@@ -39,6 +39,7 @@ public sealed partial class World
     private void Launch(int i, Weapon gun, int enemy, int x, int y)
     {
         _reload[i] = ReloadOf(i, gun);
+        if (TypeOf(i).Ammo > 0) Ammo[i]--;
         int id = IdOf(i), power = PowerOf(i);
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));

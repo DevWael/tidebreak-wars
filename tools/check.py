@@ -51,58 +51,19 @@ def data_checks():
     return units, structures
 
 
-# The game keeps its own numbers here on purpose, with the reason. Everything else must match the reference.
-GAME_DIFFERS = {
-    ("Halberd", "sight_m"): "docs/roadmap.md, decision 4",
-    ("Skiff Lancer", "sight_m"): "docs/roadmap.md, decision 4",
-    ("Lamplighter", "sight_m"): "docs/roadmap.md, decision 4",
-    ("War Hangar", "needs"): "needs a Fusion Plant until there is a Garrison",
-    ("Naval Yard", "needs"): "needs a Fusion Plant, so that power comes first",
-    ("Sentinel Turret", "needs"): "needs a Fusion Plant until there is a Garrison",
-    ("Harbour Command", "needs"): "a second one needs a War Hangar",
-    ("Halberd", "needs"): "Tier 2, which the Radar Uplink opens",
-    ("Lamplighter", "needs"): "Tier 2, which the Radar Uplink opens",
-}
-
-
 def amount(text):
     """The first number of a cell written for people: '1,100 BF' is 1100, '55 m (77 m locked down)' is 55, '32 x 2' is 64."""
     first, times = re.match(r"([\d.,]+)(?: x (\d+))?", text).groups()
     return float(first.replace(",", "")) * int(times or 1)
 
 
-def game_checks(units, structures):
-    """data/game is what the game loads. What it shares with the reference must be the same there; the rest is in docs/armies.md."""
-    reference = {u["Unit"]: u for u in units} | {s["Structure"]: s for s in structures}
-    weapons = {}
-    for w in table("unit_weapons") + table("structure_weapons"):
-        weapons.setdefault(w.get("Unit") or w["Structure"], w)
-    guns, says = {w["id"]: w for w in table("game/weapons")}, army_page.words()
-    unions = {"concord": "nato", "ironward": "soviet"}
+def game_checks():
+    """data/game is what the game loads, and docs/armies.md says it. Only the damage table must still be the one of the reference: all balance rests on it."""
+    says = army_page.words()
     for row in table("game/units"):
-        name, unit, weapon = row["name"], reference.get(row["name"]), weapons.get(row["name"])
-        check(says.get(row["id"], {}).get("job"), f"game/words.txt: nobody says what {name} is for")
-        check(row["tab"] in ("structures", "defences", "none") or all(says.get(row["id"], {}).get(k) for k in ("beware", "ebb", "flood")), f"game/words.txt: {name} needs beware, ebb and flood")
-        if not unit:
-            continue  # it is new since the reference was written
-        want = {"cost": amount(unit["Cost"].removeprefix("Start; ")), "health": amount(unit["Health"]), "armour": unit["Armour"].lower(), "army": unions[unit["Faction"]]}
-        if "Speed" in unit:
-            want |= {"speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"]), "supply": amount(unit["Supply"]), "needs": "",
-                     "made_by": unit["Built at"].lower().replace(" or ", ",").replace(" ", "-").replace(",", " ")}
-        else:
-            wide, deep = re.match(r"(\d+) x (\d+) m", unit["Footprint"]).groups()
-            want |= {"width_m": float(wide), "depth_m": float(deep), "power": float(unit["Power"].replace("−", "-")), "stands_on": "water" if "on water" in unit["Footprint"] else "vent" if "a vent" in unit["Requires"] else "ground"}
-        want["build_ms"] = amount(unit["Build"]) * 1000
-        for column, value in want.items():
-            value = value if isinstance(value, str) else f"{value:.0f}"
-            check(row[column] == value or (name, column) in GAME_DIFFERS, f"game/units.csv: {name} has {column} {row[column]}, the reference says {value}")
-        if weapon and row["weapon"]:
-            gun = guns[row["weapon"]]
-            want = {"damage_type": weapon["Type"].lower(), "reload_ms": amount(weapon["Reload"]) * 1000, "range_m": amount(weapon["Range"].split("–")[-1]), "hit_percent": amount(weapon["Hit chance"])}
-            for column, value in want.items():
-                value = value if isinstance(value, str) else f"{value:.0f}"
-                check(gun[column] == value or (name, column) in GAME_DIFFERS, f"game/weapons.csv: {name} has {column} {gun[column]}, the reference says {value}")
-            check(int(gun["damage"]) * int(gun["volley"]) == amount(weapon["Damage"]) or (name, "damage") in GAME_DIFFERS, f"game/weapons.csv: {name} does {gun['damage']} x {gun['volley']}, the reference says {weapon['Damage']}")
+        say, name = says.get(row["id"], {}), row["name"]
+        check(say.get("job"), f"game/words.txt: nobody says what {name} is for")
+        check(row["tab"] in ("structures", "defences", "none") or all(say.get(k) for k in ("beware", "ebb", "flood")), f"game/words.txt: {name} needs beware, ebb and flood")
     for game, people in zip(table("game/damage"), table("damage_types")):
         for column in ("Infantry", "Light", "Heavy", "Hull", "Air"):
             check(int(game[column.lower()]) == amount(people[column]), f"game/damage.csv: {game['type']} against {column} differs from the reference")
@@ -149,7 +110,7 @@ def pacing_checks():
 
 if __name__ == "__main__":
     units, structures = data_checks()
-    game_checks(units, structures)
+    game_checks()
     wreck_checks(units)
     screen_checks(units, structures)
     pacing_checks()

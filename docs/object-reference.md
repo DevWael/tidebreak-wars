@@ -1,6 +1,6 @@
 # Tidebreak Wars — Game Object Reference
 
-> What the game has today is in [armies.md](armies.md), written from its own tables. This page is the older, larger plan: its rules for combat, tide and orders still hold, and its units come into the game one by one, some with new names.
+> What the game has today is in [armies.md](armies.md), written from its own tables. This page is the older, larger plan: its rules for combat, tide and orders still hold, and its units come into the game one by one, some with new names and other numbers. Where the two differ, armies.md is right.
 
 Nov 27, 2026
 

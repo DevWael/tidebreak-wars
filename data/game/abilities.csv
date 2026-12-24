@@ -4,3 +4,6 @@ surge-boost,Surge Boost,60% faster for 4 seconds,burst,0,4000,20000,0,0,160,100,
 dig-in,Dig In,Half the damage but no movement,hold,1500,0,1500,0,0,0,100,100,100,50,0,none,0,0
 quick-load,Quick Load,Reloads twice as fast for 7 seconds,burst,0,7000,30000,0,0,100,100,100,50,100,0,none,0,1
 field-workshop,Field Workshop,Repairs everything near for 8 seconds,burst,0,8000,40000,0,18,0,100,100,100,100,0,mend,400,1
+sweep,Full Sweep,Sees half as far again and finds hidden units for 8 seconds,burst,0,8000,35000,0,60,60,100,100,100,100,0,sweep,150,1
+afterburner,Afterburner,60% faster for 5 seconds,burst,0,5000,30000,0,0,160,100,100,100,100,0,none,0,1
+wide-drop,Low Pass,The next bombs hit half as hard again but anti-air hits it more,burst,0,6000,30000,0,0,80,100,150,100,130,10,none,0,0

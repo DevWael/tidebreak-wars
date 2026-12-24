@@ -57,6 +57,17 @@ public sealed class UnitType
     public readonly bool Crushes;
     /// <summary>It captures and repairs buildings, and repairs machines.</summary>
     public readonly bool Repairs;
+    /// <summary>For aircraft: m above the ground. A jet cannot stand in the air: it circles, and lands on an airfield.</summary>
+    public readonly int Height;
+    public readonly bool Jet;
+    /// <summary>Volleys that it carries. Then it has to land and load again, which takes this many ticks. 0: it never runs out.</summary>
+    public readonly int Ammo, RearmTicks;
+    /// <summary>For an airfield: how many aircraft have a place on it.</summary>
+    public readonly int Pads;
+    /// <summary>It works only for so many ticks, like a drone with a small battery. 0: for ever.</summary>
+    public readonly int Life;
+    /// <summary>It can only be made when there is a free place on an airfield.</summary>
+    public bool NeedsPad => Ammo > 0 && Mover == Mover.Air;
     // A hull is a row of circles, so a ship is long and narrow instead of round.
     public readonly int Radius;             // mm
     public readonly int[] Hull;             // where the circles are, in mm from the middle
@@ -105,6 +116,12 @@ public sealed class UnitType
                 case "figures": Figures = Math.Max(1, amount); break;
                 case "crushes": Crushes = true; break;
                 case "repairs": Repairs = true; break;
+                case "flies": Height = amount; break;
+                case "jet": Jet = true; break;
+                case "ammo": Ammo = amount; break;
+                case "rearm": RearmTicks = amount * Tide.TicksPerSecond; break;
+                case "pads": Pads = amount; break;
+                case "lasts": Life = amount * Tide.TicksPerSecond; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
@@ -112,6 +129,7 @@ public sealed class UnitType
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
         (Tab, BuildTicks, Supply) = (row.Choice<Tab>("tab"), row.Parts("build_ms", 1000 / Tide.TicksPerSecond), row.Number("supply"));
+        if ((Mover == Mover.Air) != (Height > 0)) throw row.Wrong("traits", "aircraft fly at some height, and nothing else does");
         if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0) || IsBuilding != (StandsOn != Ground.None)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }
 }
@@ -162,7 +180,7 @@ public sealed class Catalogue
         }
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
-        int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100;
+        int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
         (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
         foreach (UnitType a in _types)

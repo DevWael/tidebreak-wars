@@ -33,6 +33,7 @@ public partial class UnitModels : Node3D
         public float[] FinerAbove = [450, 220, 90];
         public float CoarseShadow = 200;
         public Vector3 Smoke = new(0, 2.2f, -2); // where smoke comes out when it is damaged
+        public Vector3[] Jets = [];         // where the engines of an aircraft blow
         public float Circle = 5;            // the ring around a selected one
     }
 
@@ -48,6 +49,10 @@ public partial class UnitModels : Node3D
         new("skiff-lancer", 1, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
         new("lamplighter", 2, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
         Soldier("riflemen", new(0, 1.1f, 0.9f)), Soldier("missile-team", new(-0.24f, 1.6f, 0.95f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
+        // Drones are drawn larger than life too.
+        new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
+        new("kestrel", 3, 10.8f, 3) { Muzzle = new(2.6f, -0.3f, 1.5f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.5f, -4), Circle = 6.5f, Jets = [new(0.62f, 0.05f, -4.6f), new(-0.62f, 0.05f, -4.6f)] },
+        new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>The pictures for the build menu are made of these.</summary>
@@ -56,6 +61,7 @@ public partial class UnitModels : Node3D
     /// <summary>How high something is: health bars float above it.</summary>
     public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : 9;
     public static float CircleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Circle : 5;
+    public static Vector3[] JetsOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Jets : [];
     public static Vector3 SmokeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Smoke : Vector3.Up * 2;
 
     private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
@@ -93,7 +99,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
             paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
-            int most = model.Walks ? capacity * 3 : capacity;
+            int most = model.Walks ? capacity * 3 : Math.Min(capacity, 500);
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
             for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, most, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }

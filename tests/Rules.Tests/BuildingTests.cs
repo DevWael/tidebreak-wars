@@ -49,7 +49,7 @@ public class BuildingTests
     public void Damage_to_a_building_counts_its_armour_and_that_it_is_a_building(string damage, int percent)
     {
         string row = "gun,Gun,nato,none,land,light,,halberd,gun,,,400,300,10000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n";
-        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"), Catalogue.BuiltIn("weapons.csv") + $"gun,Gun,{damage},10,1,0,500,45,0,85,0,instant,0,0,0,100,100,100,100,0\n");
+        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"), Catalogue.BuiltIn("weapons.csv") + $"gun,Gun,{damage},10,1,0,500,45,0,85,0,instant,0,0,0,100,100,100,100,0,0\n");
         Assert.Equal(percent, types.Against(types.Find("gun"), types.Find("plant")));
     }
 
@@ -159,7 +159,7 @@ public class BuildingTests
     public void A_weak_gun_does_not_ignore_a_building()
     {
         string row = "gun,Gun,nato,none,land,light,,halberd,gun,,,400,300,10000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n";
-        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"), Catalogue.BuiltIn("weapons.csv") + "gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,100,100,100,100,0\n");
+        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"), Catalogue.BuiltIn("weapons.csv") + "gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,100,100,100,100,0,0\n");
         var world = new World(1, 10, WorldSettings.Match, types);
         world.Add(types.Find("gun"), 0, Home);
         int plant = world.Add(Plant, 1, Home + 15);

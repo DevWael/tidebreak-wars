@@ -104,6 +104,14 @@ public sealed partial class World
     private readonly int[] _firing;         // the tick of the first shot of a force attack, or 0
     private readonly int[] _wayX, _wayY;    // how far a unit moved in the last tick, in mm
     private readonly int[] _work;           // for a crew of engineers: ticks spent on a capture, or what it looks after
+    /// <summary>Volleys that an aircraft has left.</summary>
+    public readonly int[] Ammo;
+    /// <summary>Where an aircraft is on its way: see AirState.</summary>
+    public readonly AirState[] Air;
+    /// <summary>The tick since which it is in this state.</summary>
+    public readonly int[] AirSince;
+    private readonly int[] _field;          // the id of the airfield it belongs to, or -1
+    private readonly byte[] _pad;           // its place there
     private readonly int[] _dodged;         // the tick from which infantry can jump out of the way of a tank again
     private readonly bool[] _queued, _cautious, _moved;
     private readonly byte[] _sides;                 // the side of each player
@@ -139,6 +147,7 @@ public sealed partial class World
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
         _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>();
+        Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
@@ -189,7 +198,7 @@ public sealed partial class World
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        if (!unit.IsBuilding) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
@@ -204,11 +213,12 @@ public sealed partial class World
         Auto[i] = unit.Ability.Auto; // a boost never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
-        Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
+        (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
+        if (kind != Mover.Air) Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
         if (unit.IsBuilding)
         {
             Map.Block(unit, cell, true);
-            for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] != Mover.Fixed && Map.IsBlocked(CellOf(other))) MakeRoom(other);
+            for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] is not (Mover.Fixed or Mover.Air) && Map.IsBlocked(CellOf(other))) MakeRoom(other);
         }
         if (!quietly) Note(EventKind.Arrived, i, player);
         return i;
@@ -292,10 +302,13 @@ public sealed partial class World
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
             bool moves = Kind[i] != Mover.Fixed;
-            if (moves && (Tick + i) % 40 == 0) Think(i);
+            bool jet = TypeOf(i).Jet;
+            if (moves && !jet && (Tick + i) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
-            if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
+            if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
+            if (jet) { Pilot(i); if (!Alive[i]) continue; }
+            else if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i]) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }

@@ -134,6 +134,13 @@ public partial class Effects : Node3D
         for (int n = 0; n < 5; n++) Add(Kind.Smoke, place + Around(0.5f), new Vector3(Any(-3, 3), Any(2, 6), Any(-3, 3)), 0.6f, 1.5f, Any(0.6f, 1.2f), Dust with { A = 0.7f });
     }
 
+    /// <summary>The engine of a jet: a short flame, and a thin trail when it is seen from far away. Call it every frame.</summary>
+    public void Jet(Vector3 place, Vector3 way, bool burns, float zoom, float delta)
+    {
+        Add(Kind.Flash, place, -way * (burns ? 5.5f : 2.2f), burns ? 0.6f : 0.34f, 0, 0.05f, burns ? new Color(1.3f, 0.7f, 0.35f) : new Color(0.6f, 0.75f, 1.2f));
+        if (_random.NextSingle() < delta * (burns ? 30 : 12)) Add(Kind.Smoke, place - way * 2, Vector3.Zero, 0.4f, 0.8f, Any(0.8f, 1.4f), Steam with { A = burns ? 0.32f : 0.16f });
+    }
+
     /// <summary>Welders at work around a crew of engineers. Call it every frame.</summary>
     public void Weld(Vector3 place, float reach, float delta)
     {

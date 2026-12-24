@@ -53,3 +53,24 @@ job: Takes enemy buildings that are half destroyed, and repairs buildings, vehic
 beware: Everybody. It has no weapon.
 ebb: Can walk to extractors on the flats and take them.
 flood: Swims, and can take what stands in the water on legs.
+[airfield]
+job: Makes jets. Three of them have a place here, where they land, load and are repaired.
+beware: Jets on the ground burn with it.
+[skyguard]
+job: Shoots down jets and drones. Four missiles at a time.
+beware: It cannot hit anything on the ground.
+[gull]
+job: Small scout drone. Sees far, over every cliff, and tells who hides.
+beware: Rifles, anti-air and fighters. It has no weapon.
+ebb: Finds vents and salvage on the dry flats.
+flood: Follows ships where nobody else can.
+[kestrel]
+job: Fighter. Clears the sky of drones and bombers, and rises by itself when something comes near its field.
+beware: Skyguard batteries and ships. It cannot hit anything on the ground.
+ebb: The tide does not matter to it. It covers tanks on the flats.
+flood: Keeps bombers away from the fleet.
+[nightjar]
+job: Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home to load.
+beware: Fighters and anti-air. Alone it does not come back.
+ebb: Hits tanks that queue at a ramp.
+flood: Hits what cannot leave: buildings, and ships before the water goes.

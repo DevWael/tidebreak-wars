@@ -7,8 +7,8 @@ namespace TidebreakWars.Rules.Tests;
 public class WeaponTests
 {
     private const string More =
-        "howitzer,Howitzer,he,200,1,0,4000,100,20,100,0,rocket,60000,8000,3000,100,100,100,100,0\n" +
-        "arrow,Arrow,ap,100,1,0,4000,80,0,100,0,missile,40000,0,0,100,100,100,100,0\n";
+        "howitzer,Howitzer,he,200,1,0,4000,100,20,100,0,rocket,60000,8000,3000,100,100,100,100,0,0\n" +
+        "arrow,Arrow,ap,100,1,0,4000,80,0,100,0,missile,40000,0,0,100,100,100,100,0,0\n";
     private const string Rows =
         "cannon,Cannon,nato,none,land,light,,halberd,howitzer,,,900,300,5000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n" +
         "archer,Archer,nato,none,land,light,,halberd,arrow,,,900,300,5000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n";
@@ -107,10 +107,11 @@ public class WeaponTests
 
     private static int Winner(int blue, int blues, int red, int reds)
     {
-        var world = new World(3, 40, WorldSettings.Match, Types);
+        const int flats = 100 * Map.Width + 112; // where nobody is repaired
+        var world = new World(3, 40, WorldSettings.WithBases, Types);
         foreach ((int type, int count, byte player) in new[] { (blue, blues, (byte)0), (red, reds, (byte)1) })
-            for (int n = 0; n < count; n++) world.Add(type, player, Home + (player == 0 ? -15 : 15) + (n - count / 2) * 4 * Map.Width);
-        for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, Home + (player == 0 ? 10 : -10), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == player)]));
+            for (int n = 0; n < count; n++) world.Add(type, player, flats + (player == 0 ? -18 : 18) + (n - count / 2) * 3 * Map.Width);
+        for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, flats + (player == 0 ? 10 : -10), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == player)]));
         bool Lives(int player) => Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.Player[i] == player);
         for (int t = 0; t < 1700 && Lives(0) && Lives(1); t++) world.Step();
         return Lives(0) == Lives(1) ? -1 : Lives(0) ? 0 : 1;

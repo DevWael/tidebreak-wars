@@ -51,6 +51,9 @@ public sealed class Snapshot
     public bool Open;
     /// <summary>Shots in the air that the player sees. Their places are on the ground, in m; the drawing side gives them their height.</summary>
     public readonly List<ShotView> Shots = [];
+    // Of aircraft: volleys left, whether it stands on its field, and how it leans in a turn.
+    public readonly int[] Ammo = new int[Capacity];
+    public readonly bool[] Landed = new bool[Capacity];
     public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
     public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity]; // infantry in deep water; its ability works now
     public readonly List<Event> Events = [];
@@ -86,7 +89,7 @@ public sealed class Snapshot
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground, water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground, water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
@@ -94,7 +97,9 @@ public sealed class Snapshot
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Figures[i] = world.FiguresOf(i);
-            Moving[i] = world.IsMoving(i);
+            Ammo[i] = world.Ammo[i];
+            Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;
+            Moving[i] = world.TypeOf(i).Jet ? !Landed[i] : world.IsMoving(i);
             Destination[i] = world.Destination(i);
             bool mine = Player[i] == Battle.Player;
             Order[i] = mine ? world.Order[i] : OrderKind.None;
@@ -142,6 +147,25 @@ public sealed class Snapshot
     }
 
     private static Vector3 OnGroundAt(Map map, int x, int y, float water) => new(x / 1000f, Math.Max(GroundAt(map, x, y), water), y / 1000f);
+
+    /// <summary>How high an aircraft is now. It climbs when it leaves its field and comes down on the way to it.</summary>
+    private static float AltitudeOf(World world, int i, float water)
+    {
+        UnitType type = world.TypeOf(i);
+        float height = type.Height + 5;     // above the sea at Ebb, so that it does not jump over every bump
+        if (!type.Jet) return height * Mathf.SmoothStep(0, 1, Math.Min(1, 0.35f + (world.Tick - world.Born[i]) / 40f));
+        (int x, int y)? pad = world.PadPlace(i);
+        float floor = pad is { } p ? Math.Max(GroundAt(world.Map, p.x, p.y), water) + 1.3f : height;
+        if (world.Air[i] == AirState.Landed) return floor;
+        float up = Mathf.SmoothStep(0, 1, Math.Min(1, (world.Tick - world.AirSince[i]) / 50f));
+        if (world.Air[i] == AirState.Returning && pad is { } place)
+        {
+            float far = new Vector2(world.X[i] - place.x, world.Y[i] - place.y).Length() / 1000;
+            return Mathf.Lerp(floor, height, Mathf.SmoothStep(2, 75, far));
+        }
+        // Only a start from the field begins on the ground.
+        return pad is { } from && new Vector2(world.X[i] - from.x, world.Y[i] - from.y).Length() < 90_000 && world.AirSince[i] > world.Born[i] ? Mathf.Lerp(floor, height, up) : height;
+    }
 
     /// <summary>What is special about a building. Returns the height of its floor.</summary>
     private float ReadBuilding(Match match, int i, float ground, float water)

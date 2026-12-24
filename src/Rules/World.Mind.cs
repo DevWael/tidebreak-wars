@@ -227,13 +227,14 @@ public sealed partial class World
     }
 
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
-    private bool CanStand(int i, int cell, int travel) =>
+    private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ||
         Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[Team[i]][cell] <= Tick || _reservedBy[Team[i]][cell] == i) &&
         !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrap(Team[i], Type[i], cell, Tick + travel);
 
     /// <summary>Whether a unit can go to a place in a straight line, without a cliff or water in the way.</summary>
     private bool IsClearWay(int i, int x, int y)
     {
+        if (Kind[i] == Mover.Air) return true;
         int steps = Math.Max(Math.Abs(x - X[i]), Math.Abs(y - Y[i])) / 1500 + 1, last = CellOf(i);
         for (int n = 1; n <= steps; n++)
         {

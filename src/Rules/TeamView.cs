@@ -103,6 +103,7 @@ public sealed class TeamView
     /// <summary>Height of a unit's eyes in mm. Ships and hovercraft rise with the sea; a tank stands on the ground.</summary>
     public static int EyeOf(World world, int unit)
     {
+        if (world.Kind[unit] == Mover.Air) return FromAbove;
         int ground = world.Map.Ground[world.CellOf(unit)];
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
@@ -138,10 +139,23 @@ public sealed class TeamView
     {
         int x = _world.X[unit], y = _world.Y[unit];
         if (Vision.Sees(x, y)) return true;
+        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
         return Vision.Sees(x - wide, y - deep) || Vision.Sees(x + wide, y - deep) || Vision.Sees(x - wide, y + deep) || Vision.Sees(x + wide, y + deep);
+    }
+
+    /// <summary>Aircraft show to everybody who is near enough. No hill or cliff hides them.</summary>
+    private bool IsOverhead(int x, int y)
+    {
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (_world.Team[i] != Team || !_world.Alive[i]) continue;
+            long dx = _world.X[i] - x, dy = _world.Y[i] - y, sight = _world.TypeOf(i).Sight;
+            if (dx * dx + dy * dy < sight * sight) return true;
+        }
+        return false;
     }
 
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>

@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules.Tests;
 public class CatalogueTests
 {
     private static readonly string Units = Catalogue.BuiltIn("units.csv"), Damage = Catalogue.BuiltIn("damage.csv");
-    private static readonly string Weapons = Catalogue.BuiltIn("weapons.csv") + "car-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,150,100,50,50,0\n";
+    private static readonly string Weapons = Catalogue.BuiltIn("weapons.csv") + "car-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,150,100,50,50,0,0\n";
     // A cheap, quick tank with a weak gun, and a hauler without any weapon.
     private const string Scout = "scout-car,Scout Car,nato,raider,land,light,,halberd,car-gun,,,400,300,10000,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none";
     private const string Hauler = "hauler,Hauler,nato,raider,land,light,,halberd,,,,600,700,9000,70,40,2900,-2300 2300,5200,0,0,0,none,0,0,,,0,0,none";
@@ -32,9 +32,9 @@ public class CatalogueTests
         Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units + row, Damage, Weapons)).Message);
 
     [Theory]
-    [InlineData("slow-gun,Gun,bullet,10,1,0,530,45,0,85,0,instant,0,0,0,150,100,50,50,0", "reload_ms")]
-    [InlineData("slow-gun,Gun,bullet,10,9,100,500,45,0,85,0,instant,0,0,0,150,100,50,50,0", "spacing_ms")]
-    [InlineData("slow-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,0,0,0,0,0", "prefer")]
+    [InlineData("slow-gun,Gun,bullet,10,1,0,530,45,0,85,0,instant,0,0,0,150,100,50,50,0,0", "reload_ms")]
+    [InlineData("slow-gun,Gun,bullet,10,9,100,500,45,0,85,0,instant,0,0,0,150,100,50,50,0,0", "spacing_ms")]
+    [InlineData("slow-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,0,0,0,0,0,0", "prefer")]
     public void A_mistake_in_a_weapon_is_named(string row, string column) =>
         Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units, Damage, Weapons + row)).Message);
 

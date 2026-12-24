@@ -6,6 +6,7 @@ public sealed partial class World
     /// <summary>Every two seconds a unit checks that its route still works, that it is moving and that it is safe.</summary>
     private void Think(int i)
     {
+        if (Kind[i] == Mover.Air) return; // the sea and the ground do not matter up there
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
@@ -125,10 +126,11 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed) Push(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet) Push(i);
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
+            if (TypeOf(i).Jet) { Fly(i); continue; }
             UnitTicks++;
             Mover kind = Kind[i];
             int cell = CellOf(i), moveX = 0, moveY = 0, oldX = X[i], oldY = Y[i];
@@ -240,6 +242,7 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed) continue; // the ground under a building is closed
+                    if ((Kind[i] == Mover.Air) != (Kind[other] == Mover.Air) || TypeOf(other).Jet) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
@@ -291,6 +294,7 @@ public sealed partial class World
         if (to != from)
         {
             Mover kind = Kind[i];
+            if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
             if (!Map.CanStep(kind, from, to)) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;

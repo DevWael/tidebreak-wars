@@ -87,8 +87,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && ready == 0)
         {
             Sweep(picture, job.Share);
-            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
-            Color colour = job.State is JobState.NoMoney or JobState.ArmyFull ? Gold : Ink;
+            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.NoPad => "NO FREE PAD", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+            Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
             Text(this, picture.GetCenter() + new Vector2(0, 8), text, job.State == JobState.Working || text.Contains(':') ? 24 : 17, colour, HorizontalAlignment.Center, Title);
         }
         else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 8), "ORDERED", 17, Ink, HorizontalAlignment.Center, Title);

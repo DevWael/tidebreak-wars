@@ -19,7 +19,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Tanks that drive over them, and shells.
   - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
 - **Missile Team.** Beats tanks and ships from a little further than they can shoot.
-  - Guided rockets: 110 ap every 3.5 s, 60 m. Damage a second: 8 to infantry, 31 to light vehicles, 31 to tanks, 31 to ships, 31 to aircraft.
+  - Guided rockets: 110 ap every 3.5 s, 60 m. Damage a second: 8 to infantry, 31 to light vehicles, 31 to tanks, 31 to ships.
   - F, Quick Load: Reloads twice as fast for 7 seconds.
   - Beware: Rifles, and tanks that get too close.
   - Ebb: Waits where tanks have to pass. Flood: From the shore it hits ships that come over the flats.
@@ -46,6 +46,29 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Turrets, tanks at long range, rifles in numbers.
   - Ebb: Crosses the flats faster than anybody. Flood: Goes on over the water where tanks have to leave.
 
+### Aircraft
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Gull Drone** | 250 | 6 s | 120 air | 20 m/s | 130 m | Barracks | — |
+| **Kestrel** | 1,200 | 20 s | 600 air | 40 m/s | 100 m | Airfield | — |
+| **Nightjar** | 1,500 | 24 s | 620 air | 36 m/s | 90 m | Airfield | — |
+
+- **Gull Drone.** Small scout drone. Sees far, over every cliff, and tells who hides.
+  - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
+  - Beware: Rifles, anti-air and fighters. It has no weapon.
+  - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
+- **Kestrel.** Fighter. Clears the sky of drones and bombers, and rises by itself when something comes near its field.
+  - Air missiles: 95 ap every 0.9 s, 75 m. Damage a second: 106 to aircraft.
+  - F, Afterburner: 60% faster for 5 seconds.
+  - Beware: Skyguard batteries and ships. It cannot hit anything on the ground.
+  - Ebb: The tide does not matter to it. It covers tanks on the flats. Flood: Keeps bombers away from the fleet.
+- **Nightjar.** Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home to load.
+  - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
+  - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
+  - Beware: Fighters and anti-air. Alone it does not come back.
+  - Ebb: Hits tanks that queue at a ramp. Flood: Hits what cannot leave: buildings, and ships before the water goes.
+
 ### Ships
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
@@ -54,6 +77,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
+  - Sea missiles: 60 x 2 ap every 2.5 s, 80 m. Damage a second: 48 to aircraft.
   - Beware: Missile teams on the shore, other ships, and falling water.
   - Ebb: Kept to deep water. On the sand it still fires but cannot move. Flood: Its time. It sails over the flats and shells the lowland.
 
@@ -68,6 +92,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Naval Yard** | 1,600 | 30 s | 3,200 hull | — | 60 m | Harbour Command | Fusion Plant |
 | **Radar Uplink** | 1,000 | 25 s | 1,800 heavy | — | 120 m | Harbour Command | War Hangar |
 | **Barracks** | 500 | 15 s | 1,800 heavy | — | 60 m | Harbour Command | Fusion Plant |
+| **Airfield** | 1,500 | 30 s | 2,400 heavy | — | 90 m | Harbour Command | Radar Uplink |
 
 - **Harbour Command.** The heart of the base. Makes buildings and earns a little.
   - Beware: Engineers when it is nearly lost.
@@ -83,13 +108,19 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Losing it stops what needs it.
 - **Barracks.** Makes infantry and heals squads that stand near it.
   - Beware: Tanks at its door.
+- **Airfield.** Makes jets. Three of them have a place here, where they land, load and are repaired.
+  - Beware: Jets on the ground burn with it.
 
 ### Defences
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sentinel Turret** | 800 | 15 s | 1,600 heavy | — | 80 m | Harbour Command | Fusion Plant |
+| **Skyguard Battery** | 900 | 15 s | 1,400 heavy | — | 110 m | Harbour Command | Barracks |
 
 - **Sentinel Turret.** Guards against tanks, ships and vehicles.
   - Twin lance: 180 energy every 2 s, 70 m. Damage a second: 68 to infantry, 90 to light vehicles, 112 to tanks, 90 to ships.
   - Beware: Too little power, and squads of infantry.
+- **Skyguard Battery.** Shoots down jets and drones. Four missiles at a time.
+  - Skyguard missiles: 70 x 4 ap every 3 s, 95 m. Damage a second: 93 to aircraft.
+  - Beware: It cannot hit anything on the ground.

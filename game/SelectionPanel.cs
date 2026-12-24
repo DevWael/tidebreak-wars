@@ -63,7 +63,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : Quiet, HorizontalAlignment.Right);
     }
 
-    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
+    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
         OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : "Ready",
@@ -113,7 +113,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Color text = new("c9dae2");
         Vector2 at = box.Position + new Vector2(0, 45);
         Bar(this, new Rect2(at.X, at.Y - 12, 190, 10), now.Health[unit], OfHealth(now.Health[unit]));
-        Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(now.Health[unit] * type.Health)} of {type.Health}", 17, Ink, font: Strong);
+        Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(now.Health[unit] * type.Health)} of {type.Health}" + (type.Ammo > 0 ? $"      {now.Ammo[unit]} of {type.Ammo} shots" : ""), 17, Ink, font: Strong);
         if (type.Damage > 0)
         {
             int[] against = [.. Enum.GetValues<Armour>().Select(a => type.Prefers[(int)a])];
@@ -216,7 +216,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             DrawRect(tile, job.State == JobState.Ready ? Good : new Color(Line, 0.6f), false, 1.2f);
             Button(tile, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type); else if (job.State == JobState.Ready) Battle.StartPlacing(job.Type); }, new Tip(made.Name, job.State switch
             {
-                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.NoPad => "Needs a free place on an airfield.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
             }));
             x += 51;
         }

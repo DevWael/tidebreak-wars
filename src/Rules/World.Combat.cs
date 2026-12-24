@@ -45,7 +45,7 @@ public sealed partial class World
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]);
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]);
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
@@ -70,7 +70,7 @@ public sealed partial class World
 
     /// <summary>A unit on attack-move, or with its attack target in range, stands still while it shoots.</summary>
     private bool StopsToFight(int i) => Aim[i] >= 0 && !IsCaught(i) &&
-        (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
+        !TypeOf(i).Jet && (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
 
     private void Fight(int i)
     {
@@ -79,9 +79,9 @@ public sealed partial class World
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
-        if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
+        if (Order[i] == OrderKind.ForceFire) { if (TypeOf(i).Jet) BombPlace(i); else ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
-        if (Order[i] == OrderKind.Attack && (Tick + i) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))
+        if (Order[i] == OrderKind.Attack && !TypeOf(i).Jet && (Tick + i) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))
         {
             int there = KnownPlace(i, _target[i]);
             if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), ReachOf(i, _target[i]))) Follow(i);
@@ -178,8 +178,8 @@ public sealed partial class World
     {
         Alive[i] = false;
         Aim[i] = -1;
-        if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
-        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] != Mover.Foot) Lost.Add((Type[i], X[i], Y[i]));
+        if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i); }
+        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();
