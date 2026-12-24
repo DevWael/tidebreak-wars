@@ -24,6 +24,8 @@ public sealed partial class World
     private void Fight(int i)
     {
         if (_reload[i] > 0) _reload[i]--;
+        // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
+        if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Alive[_target[i]])) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
@@ -88,7 +90,7 @@ public sealed partial class World
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;
         Nerve[enemy] = Math.Max(100, Nerve[enemy] - TypeOf(i).Damage * 60 / TypeOf(enemy).Health);
-        if (Health[enemy] <= 0) { LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
+        if (Health[enemy] <= 0) { if (Kind[enemy] != Mover.Fixed) LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
     }
 
     /// <summary>Force attack: shells land on a place and hurt anyone there, friends too.</summary>
@@ -117,6 +119,7 @@ public sealed partial class World
     {
         Alive[i] = false;
         Aim[i] = -1;
+        if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
         Release(i);
         Halt(i);
         _plan[i].Clear();
@@ -136,7 +139,7 @@ public sealed partial class World
                 Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
             }
-            else if (Health[i] < full && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
+            else if (Health[i] < full && Kind[i] != Mover.Fixed && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second
         }
     }

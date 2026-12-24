@@ -28,7 +28,7 @@ public partial class Battle
     /// <summary>Another unit can have the slot of a lost one some seconds later, so groups and plans must drop it before that.</summary>
     private void ForgetTheLost()
     {
-        if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned)) return;
+        if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold)) return;
         foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
         Alerts.Forget(i => !Now.Alive[i]);
         for (int n = 0; n < _planned.Count; n++)
