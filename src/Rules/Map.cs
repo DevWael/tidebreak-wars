@@ -16,6 +16,10 @@ public static class MoverData
     // Percent of damage against a Halberd, a Skiff Lancer and a Lamplighter. Energy is strong against heavy armour.
     public static readonly int[][] Against = [[125, 100, 100], [125, 100, 100], [100, 100, 100]];
 
+    public static readonly int[] Worth = [1100, 700, 1300];     // brine-fire
+    // What each unit prefers to shoot at, in percent: first choice, second choice, the rest.
+    public static readonly int[][] Prefers = [[150, 100, 120], [150, 120, 100], [120, 100, 150]];
+
     // A hull is a row of circles, so a ship is long and narrow instead of round.
     public static readonly int[] Radius = [2900, 2100, 4000];   // mm
     public static readonly int[][] Hull = [[-2300, 2300], [-1300, 1300], [-8600, 0, 8600]];

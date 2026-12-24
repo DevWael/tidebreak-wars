@@ -3,10 +3,14 @@ using TidebreakWars.Rules;
 
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays]   speed, and whether replays agree
+//   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
+//   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+if (mode == "war") return War(Number(1, 300), Number(2, 3));
+if (mode == "ladder") return Ladder(Number(1, 20));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10));
 
 BotLevel Level(int index) => args.Length > index ? Enum.Parse<BotLevel>(args[index], true) : BotLevel.Medium;
@@ -50,21 +54,73 @@ int Crowds(int units, int minutes, int replays)
     }
 }
 
+int War(int units, int minutes)
+{
+    var world = new World(1961, units, WorldSettings.Match);
+    for (int i = 0; i < units; i++)
+    {
+        Mover kind = (i / 2 % 5) switch { 3 => Mover.Hover, 4 => Mover.Ship, _ => Mover.Tank };
+        world.Add(kind, (byte)(i % 2), Map.Home(i % 2, kind));
+        world.Give(new Command((byte)(i % 2), OrderKind.SetAuto, 1, -1, [i]));
+    }
+    var times = new List<double>();
+    long inFight = 0;
+    for (int t = 0; t < minutes * 60 * Tide.TicksPerSecond; t++)
+    {
+        // Everyone is sent to a vent every 40 seconds, and nobody dies, so the fight stays as large as it can be.
+        if (t % 800 == 0)
+            for (int team = 0; team < 2; team++)
+                for (int part = 0; part < 3; part++)
+                    world.Give(new Command((byte)team, OrderKind.AttackMove, Match.VentCell[(part + t / 800) % 3], -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
+        for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], MoverData.Health[(int)world.Kind[i]] * 50); if (world.Aim[i] >= 0) inFight++; }
+        long start = Stopwatch.GetTimestamp();
+        world.Step();
+        times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+    }
+    double[] sorted = [.. times.Order()];
+    Console.WriteLine($"{units} units, {minutes} minutes, {100 * inFight / ((long)units * times.Count)}% of them shooting, {Enumerable.Range(0, units).Count(i => world.Alive[i])} left");
+    Console.WriteLine($"  time per tick      average {times.Average():F2} ms, 99% under {sorted[times.Count * 99 / 100]:F2} ms, worst {sorted[^1]:F2} ms (limit 50 ms)");
+    return 0;
+}
+
+Match Play(ulong seed, BotLevel blue, BotLevel red)
+{
+    var match = new Match(seed);
+    match.AddBot(0, blue);
+    match.AddBot(1, red);
+    while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
+    return match;
+}
+
+int Ladder(int count)
+{
+    for (BotLevel level = BotLevel.Admiral; level > BotLevel.Easy; level--)
+    {
+        // Every match is played twice with the sides changed, so a better side of the map cannot help anyone.
+        var won = new bool[count];
+        var lead = new int[count];
+        Parallel.For(0, count, parallel, n =>
+        {
+            int side = n % 2;
+            Match match = side == 0 ? Play((ulong)(n / 2) + 1, level, level - 1) : Play((ulong)(n / 2) + 1, level - 1, level);
+            won[n] = match.Winner == side;
+            lead[n] = match.Score(side) - match.Score(1 - side);
+        });
+        Console.WriteLine($"{level} beats {level - 1} in {won.Count(w => w)} of {count} matches, by {lead.Average():F0} points on average");
+    }
+    return 0;
+}
+
 int Bots(int count, BotLevel blue, BotLevel red)
 {
     var results = new Match[count];
-    Parallel.For(0, count, parallel, n =>
-    {
-        var match = new Match((ulong)n + 1);
-        match.AddBot(0, blue);
-        match.AddBot(1, red);
-        while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
-        results[n] = match;
-    });
+    Parallel.For(0, count, parallel, n => results[n] = Play((ulong)n + 1, blue, red));
+    double[] leads = [.. results.Select(m => (double)m.Score(0) - m.Score(1))];
+    double mean = leads.Average(), error = Math.Sqrt(leads.Sum(l => (l - mean) * (l - mean)) / count / count);
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
     double Each(Func<Match, double> value) => results.Average(value);
     Console.WriteLine($"{count} matches, {blue} against {red}");
-    Console.WriteLine($"  blue wins          {100.0 * results.Count(m => m.Winner == 0) / count:F0}%   not finished {results.Count(m => m.Winner < 0)}");
+    Console.WriteLine($"  blue wins          {100.0 * results.Count(m => m.Winner == 0) / count:F0}%   not finished {results.Count(m => m.Winner < 0)}   blue leads by {mean:F0} ± {error:F0} points");
     Console.WriteLine($"  length             {results.Min(Minutes):F1} to {results.Max(Minutes):F1} minutes, average {Each(Minutes):F1}");
     Console.WriteLine($"  final score        winner {Each(m => m.Points.Max() / 20.0):F0}, loser {Each(m => m.Points.Min() / 20.0):F0}");
     Console.WriteLine($"  vents change hands {Each(m => m.VentsTaken.Sum()):F0} times, lead changes {Each(m => m.LeadChanges):F1}");

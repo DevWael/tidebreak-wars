@@ -8,6 +8,7 @@ public sealed partial class World
         int[] units = [.. command.Units.Where(i => i >= 0 && i < Count && Alive[i] && Team[i] == command.Team)];
         if (units.Length == 0) return;
         if (command.Kind == OrderKind.SetStance) { foreach (int i in units) Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3); return; }
+        if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability) { foreach (int i in units) UseAbility(i); return; }
         if (command.Queue)
         {
@@ -86,9 +87,8 @@ public sealed partial class World
             // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i)) return;
             Halt(i);
-            Locked[i] = !Locked[i];
-            _busyUntil[i] = Tick + 2 * Tide.TicksPerSecond;
-            AbilityReady[i] = _busyUntil[i];
+            if (Locked[i]) Unlock(i); else LockDown(i);
+            _ownLock[i] = false;
         }
         else if (Kind[i] == Mover.Hover)
         {
@@ -98,11 +98,18 @@ public sealed partial class World
         }
     }
 
+    private void LockDown(int i)
+    {
+        StopStep(i);
+        Locked[i] = true;
+        _busyUntil[i] = AbilityReady[i] = Tick + 2 * Tide.TicksPerSecond;
+    }
+
     private void Unlock(int i)
     {
         if (!Locked[i]) return;
         Locked[i] = false;
-        _busyUntil[i] = Tick + 2 * Tide.TicksPerSecond;
+        _busyUntil[i] = AbilityReady[i] = Tick + 2 * Tide.TicksPerSecond;
     }
 
     /// <summary>Starts the next waypoint. Returns false when there is none.</summary>
@@ -125,6 +132,8 @@ public sealed partial class World
         Reserve(i, Kind[i], place, 60 * Tide.TicksPerSecond);
         Order[i] = order;
         _goal[i] = place;
+        _step[i] = -1;
+        _march[i] = order == OrderKind.AttackMove ? place : -1;
         Request(i);
     }
 
@@ -159,13 +168,14 @@ public sealed partial class World
         Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;
-        _goal[i] = -1;
+        _goal[i] = _step[i] = _march[i] = -1;
     }
 
     private void GoToSafety(int i, OrderKind order)
     {
         Release(i);
         Order[i] = order;
+        _step[i] = _march[i] = _guard[i] = -1;
         _goal[i] = PathFinder.Safety;
         Request(i);
     }
@@ -245,13 +255,15 @@ public sealed partial class World
     {
         if (_queued[unit]) return;
         _queued[unit] = true;
-        _requests.Enqueue(unit);
+        _requests[Team[unit]].Enqueue(unit);
     }
 
     private void FindPaths()
     {
-        while (CellsSearched < SearchBudget && _requests.TryDequeue(out int i))
+        // The sides take turns. With one queue, the side that gives its orders first would always set off first.
+        while (CellsSearched < SearchBudget && (_requests[_turn].TryDequeue(out int i) || _requests[1 - _turn].TryDequeue(out i)))
         {
+            _turn = 1 - Team[i];
             _queued[i] = false;
             if (!Alive[i] || _goal[i] == -1) continue;
             FindPath(i);
@@ -269,6 +281,12 @@ public sealed partial class World
         if (_goal[i] == PathFinder.Safety)
         {
             if (found && path.Count > 0) Reserve(i, kind, path[^1].Cell, 60 * Tide.TicksPerSecond);
+            return;
+        }
+        if (_step[i] >= 0)
+        {
+            // A step of its own that turns out to be a detour is not worth it.
+            if (!found || _finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
             return;
         }
         if (found && _cautious[i] && IsTrap(team, kind, _goal[i], Tick + _finder.Duration)) { found = false; path.Clear(); }

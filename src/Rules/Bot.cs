@@ -1,88 +1,454 @@
 namespace TidebreakWars.Rules;
 
-public enum BotLevel { Easy, Medium }
+public enum BotLevel { Easy, Medium, Hard, Admiral }
+
+/// <summary>What a commander cares about most. It starts with one of these and changes when it does not work.</summary>
+public enum Temper { Turtle, Rusher, TideTimer }
+
+/// <summary>How well a level plays. The units themselves are equally clever at every level, and as clever as the player's.</summary>
+/// <param name="OrdersPerMinute">A person has only two hands, and so has the computer.</param>
+/// <param name="Reaction">Ticks between looks at the battlefield.</param>
+/// <param name="Futures">How many plans it plays forward in its head each time it looks.</param>
+/// <param name="Horizon">How far ahead it looks, in ticks.</param>
+/// <param name="HurtBelow">Units below this share of their health are led separately, so they can go home. 0: never.</param>
+/// <param name="Tide">Whether it remembers that the sea moves.</param>
+/// <param name="Replies">Whether it thinks of the enemy's best answer, and learns the enemy's habits.</param>
+/// <param name="Blunder">How far it can misjudge a plan, in points.</param>
+/// <param name="Extra">Units more, or fewer, in each wave.</param>
+public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int Horizon, int HurtBelow, bool Tide, bool Replies, int Blunder, int Extra)
+{
+    private const int Second = Rules.Tide.TicksPerSecond;
+    public static Skill Of(BotLevel level) => level switch
+    {
+        BotLevel.Easy => new(30, 6 * Second, 10, 40 * Second, 0, false, false, 30, -1),
+        BotLevel.Medium => new(70, 3 * Second, 30, 60 * Second, 25, true, false, 10, 0),
+        BotLevel.Hard => new(140, 1 * Second, 60, 90 * Second, 40, true, true, 0, 0),
+        _ => new(200, 1 * Second, 80, 100 * Second, 40, true, true, 0, 1),
+    };
+}
 
 /// <summary>
-/// A simple commander. It gives the same orders a player can give and sees nothing extra. It picks a vent for each
-/// group by asking who holds it, who is near it, and whether the tide lets the group get there and back.
+/// The computer player. It gives the same orders a player can give and sees nothing extra. It has no script: each
+/// time it looks, it sorts the units into groups, tries many plans in a <see cref="Forecast"/>, and orders the best.
+/// It also learns during the match: how hard the enemy hits, and where the enemy likes to be at each stage of the tide.
 /// </summary>
-public sealed class Bot(Match match, byte team, BotLevel level)
+public sealed class Bot
 {
-    private readonly World _world = match.World;
-    private readonly int[] _vent = Enumerable.Repeat(-1, 500).ToArray();
-    private int _next = 40 + team * 7;
+    private const int Slices = 10;              // parts of the tide cycle for the habits
+    private const int Commitment = 60;         // points a new plan must win to call back a group that has just set off
+    private const int ChangeCost = 4;           // and to call back any other
+    private const int CheckAfter = 10 * Tide.TicksPerSecond;
+
+    public readonly BotLevel Level;
+    public Temper Temper { get; private set; }
+    /// <summary>How hard the enemy hits compared with what the commander expected, in percent.</summary>
+    public int Respect => _forecast.Punch[1 - _team];
+    private readonly Match _match;
+    private readonly World _world;
+    private readonly byte _team;
+    private readonly Skill _skill;
+    private readonly Forecast _forecast;
+    private readonly Roads _roads;
+    private Random64 _dice;                     // its own, so that a replay without bots stays the same
+    private int _next, _credit, _moodSince, _moodLead;
+
+    private readonly List<Group> _groups = [];
+    private readonly List<List<int>> _members = [];
+    private readonly List<Duty> _plan = [], _try = [], _enemyHabit = [], _reply = [], _underWay = [];
+    private int _mine;                          // the first groups are its own, the rest are the enemy's
+    private readonly Duty[] _duty;              // the duty each unit was last given
+    private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _changeCost = new int[Forecast.Most];
+    private readonly int[,] _habit = new int[Slices, 4]; // the enemy's strength at each vent, and elsewhere
+    private (int Tick, int Before, int After) _expected = (-1, 0, 0); // what its army should be worth after the fight it is in
+
+    public Bot(Match match, byte team, BotLevel level, ulong seed)
+    {
+        _match = match;
+        _world = match.World;
+        _team = team;
+        Level = level;
+        _skill = Skill.Of(level);
+        _roads = match.Roads;
+        _forecast = new Forecast(match, _roads);
+        _dice = new Random64(seed * 31 + team + 1);
+        for (int n = 0; n < 8; n++) _dice.Next(2);
+        Temper = (Temper)_dice.Next(3);
+        _next = 20;
+        _duty = new Duty[_world.X.Length];
+        _oldX = new int[_duty.Length]; _oldY = new int[_duty.Length]; _oldTick = new int[_duty.Length];
+        _orderedAt = new int[_duty.Length];
+        Array.Fill(_oldTick, -1);
+        Array.Fill(_orderedAt, -1000);
+    }
 
     public void Think()
     {
         if (_world.Tick < _next) return;
-        _next = _world.Tick + (level == BotLevel.Easy ? 200 : 50);
-        for (int kind = 0; kind < 3; kind++)
+        _next = _world.Tick + _skill.Reaction;
+        _credit = Math.Min(_credit + _skill.OrdersPerMinute * _skill.Reaction, 12 * 60 * Tide.TicksPerSecond);
+        Look();
+        if (_mine == 0) return;
+        Learn();
+        Plan();
+        Act();
+    }
+
+    // ---- What it sees ----
+
+    /// <summary>Sorts all units into groups. When the game gets fog of war, this is the one place that must leave out what is hidden.</summary>
+    private void Look()
+    {
+        _groups.Clear();
+        _members.Clear();
+        _plan.Clear();
+        Gather(_team);
+        _mine = _groups.Count;
+        for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
+        Gather((byte)(1 - _team));
+        _enemyHabit.Clear();
+        for (int g = _mine; g < _groups.Count; g++) _enemyHabit.Add(Foresee(g));
+        for (int g = 0; g < _mine; g++)
         {
-            var ready = new List<int>();
-            for (int i = 0; i < _world.Count; i++)
+            // A hunt goes on after the same prey, wherever its group is now.
+            if (_plan[g].Goal != Goal.Hunt) continue;
+            int prey = _plan[g].Index, at = _members.FindIndex(_mine, m => m.Contains(prey));
+            _plan[g] = at < 0 ? default : new Duty(Goal.Hunt, at);
+        }
+        for (int i = 0; i < _world.Count; i++) { _oldX[i] = _world.X[i]; _oldY[i] = _world.Y[i]; _oldTick[i] = _world.Tick; }
+    }
+
+    private void Gather(byte team)
+    {
+        int first = _groups.Count;
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (!_world.Alive[i] || _world.Team[i] != team) continue;
+            int home = -1;
+            long nearest = 28_000L * 28_000;
+            bool full = _groups.Count - first == Forecast.Most;
+            for (int g = first; g < _groups.Count; g++)
             {
-                if (!_world.Alive[i] || _world.Team[i] != team || (int)_world.Kind[i] != kind) continue;
-                int full = MoverData.Health[kind] * 100;
-                bool home = Map.InBase(team, _world.CellOf(i));
-                if (level == BotLevel.Medium && (_world.Health[i] < full * 35 / 100 || home && _world.Health[i] < full * 85 / 100))
-                {
-                    // Badly hurt units go home and stay there until they are repaired.
-                    if (!home && _world.Order[i] != OrderKind.Retreat) Send(OrderKind.Move, Map.Home(team, (Mover)kind), [i]);
-                    _vent[i] = -1;
-                    continue;
-                }
-                ready.Add(i);
+                int leader = _members[g][0];
+                if (_world.Kind[leader] != _world.Kind[i] || !full && (_members[g].Count >= 6 || team == _team && IsHurt(leader) != IsHurt(i))) continue;
+                long far = _world.DistanceBetween(i, leader);
+                if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
+                nearest = far;
+                home = g;
             }
-            int groups = level == BotLevel.Medium && ready.Count >= 8 ? 2 : 1, taken = -1;
-            for (int g = 0; g < groups; g++)
-            {
-                List<int> group = groups == 1 ? ready : [.. ready.Where((_, n) => g == 0 ? n < ready.Count * 3 / 5 : n >= ready.Count * 3 / 5)];
-                if (group.Count == 0) continue;
-                int vent = ChooseVent((Mover)kind, group, taken);
-                taken = vent;
-                if (vent < 0) continue;
-                int[] movers = [.. group.Where(i => _vent[i] != vent || _world.Order[i] == OrderKind.None && FarFrom(i, vent))];
-                foreach (int i in movers) _vent[i] = vent;
-                if (movers.Length > 0) Send(OrderKind.AttackMove, Match.VentCell[vent], movers);
-            }
+            if (home >= 0) { _members[home].Add(i); continue; }
+            if (full) continue; // more kinds of groups than it can keep in mind
+            _groups.Add(default);
+            _members.Add([i]);
+        }
+        for (int g = first; g < _groups.Count; g++)
+        {
+            long x = 0, y = 0, health = 0;
+            foreach (int i in _members[g]) { x += _world.X[i]; y += _world.Y[i]; health += _world.Health[i]; }
+            int count = _members[g].Count;
+            _groups[g] = new Group { Team = team, Kind = _world.Kind[_members[g][0]], Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
         }
     }
 
-    private void Send(OrderKind kind, int cell, int[] units) => match.Give(new Command(team, kind, cell, -1, units, Cautious: level == BotLevel.Medium));
-
-    private bool FarFrom(int i, int vent) => Square(i, vent) > (long)Match.VentRadius * Match.VentRadius;
-
-    private long Square(int i, int vent)
+    private bool IsHurt(int i)
     {
-        long dx = Map.CentreX(Match.VentCell[vent]) - _world.X[i], dy = Map.CentreY(Match.VentCell[vent]) - _world.Y[i];
-        return dx * dx + dy * dy;
+        int full = MoverData.Health[(int)_world.Kind[i]] * 100, below = _skill.HurtBelow;
+        // Once it is home a unit stays with the hurt ones until it is nearly whole again.
+        if (below > 0 && _duty[i].Goal == Goal.Home) below = 85;
+        return _world.Health[i] < (long)full * below / 100;
     }
 
-    private int ChooseVent(Mover kind, List<int> group, int taken)
+    private Duty OldDuty(List<int> members)
     {
-        int best = -1;
-        long bestValue = long.MinValue;
-        int leader = group[group.Count / 2];
-        for (int v = 0; v < 3; v++)
+        // The duty most of them have. The groups are small, so counting pairs is quick.
+        Duty best = default;
+        int most = 0;
+        foreach (int i in members)
         {
-            int distance = Numbers.Sqrt(Square(leader, v)), arrive = _world.Tick + distance * 5 / 4 / MoverData.Speed[(int)kind];
-            if (level == BotLevel.Medium)
-            {
-                int cell = Match.VentCell[v];
-                bool shut = _world.Map.IsClosed(kind, cell, arrive) && _world.Map.UntilOpen(kind, cell, arrive) > 160;
-                if (shut || !_world.Map.IsClosed(kind, cell, arrive) && _world.IsTrap(team, kind, cell, arrive)) continue;
-            }
-            int friends = 0, enemies = 0;
-            for (int i = 0; i < _world.Count; i++)
-            {
-                if (!_world.Alive[i] || Square(i, v) > 75_000L * 75_000) continue;
-                if (_world.Team[i] == team) friends++; else enemies++;
-            }
-            long value = (match.Owner[v] == team ? enemies > 0 ? 60 : 10 : 100) - distance / 4000 - Math.Max(0, enemies - friends - group.Count) * 6;
-            if (v == taken) value -= 50;
-            if (_vent[leader] == v) value += 15; // do not change your mind for nothing
-            if (value > bestValue) { bestValue = value; best = v; }
+            int same = 0;
+            foreach (int j in members) if (_duty[j] == _duty[i]) same++;
+            if (same > most) { most = same; best = _duty[i]; }
         }
         return best;
     }
+
+    /// <summary>Guesses where an enemy group is going: from the way it moves, or from what the enemy usually does at this tide.</summary>
+    private Duty Foresee(int g)
+    {
+        Group group = _groups[g];
+        long wayX = 0, wayY = 0;
+        int known = 0;
+        foreach (int i in _members[g])
+        {
+            if (_oldTick[i] < 0) continue;
+            wayX += _world.X[i] - _oldX[i];
+            wayY += _world.Y[i] - _oldY[i];
+            known++;
+        }
+        int best = -1;
+        if (known > 0)
+        {
+            wayX /= known;
+            wayY /= known;
+            int way = Numbers.Sqrt(wayX * wayX + wayY * wayY);
+            if (way > MoverData.Speed[(int)group.Kind] * _skill.Reaction / 3)
+            {
+                long most = 800; // it must really head that way
+                for (int v = 0; v < 4; v++)
+                {
+                    int cell = v < 3 ? Match.VentCell[v] : Map.Home(group.Team, group.Kind);
+                    long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
+                    long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
+                    if (along > most) { most = along; best = v; }
+                }
+            }
+        }
+        if (best >= 0) return best == 3 ? new Duty(Goal.Home) : new Duty(Goal.Vent, best);
+        for (int v = 0; v < 3; v++) if (Near(group, v)) return new Duty(Goal.Vent, v);
+        if (!_skill.Replies) return default;
+        int slice = Slice(_world.Tick + 20 * Tide.TicksPerSecond), liked = 0;
+        for (int v = 1; v < 3; v++) if (_habit[slice, v] > _habit[slice, liked]) liked = v;
+        return _habit[slice, liked] > _habit[slice, 3] / 3 ? new Duty(Goal.Vent, liked) : default;
+    }
+
+    private static bool Near(in Group group, int vent)
+    {
+        long dx = Match.VentX(vent) - group.X, dy = Match.VentY(vent) - group.Y;
+        return dx * dx + dy * dy < 45_000L * 45_000;
+    }
+
+    /// <summary>Counts the vents from its own side of the map, so both sides think alike.</summary>
+    private int Vent(int n) => _team == 0 ? n : 2 - n;
+
+    /// <summary>The middle vent lies on the corner of four cells, and each side aims for the one on its own side.</summary>
+    private int VentCell(int vent) => _team == 1 && vent == 1 ? Map.Cells - 1 - Match.VentCell[1] : Match.VentCell[vent];
+
+    private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
+
+    // ---- What it learns ----
+
+    private void Learn()
+    {
+        if (!_skill.Replies) return;
+        int slice = Slice(_world.Tick), mine = Total(0, _mine);
+        Span<int> seen = stackalloc int[4];
+        for (int g = _mine; g < _groups.Count; g++)
+        {
+            int at = 3;
+            for (int v = 0; v < 3; v++) if (Near(_groups[g], v)) at = v;
+            seen[at] += Forecast.WorthOf(_groups[g]);
+        }
+        for (int v = 0; v < 4; v++) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
+
+        // Was the last fight as costly as expected? A clever enemy earns respect, a careless one invites attack.
+        if (_expected.Tick >= 0 && _world.Tick >= _expected.Tick)
+        {
+            int lost = _expected.Before - mine, feared = _expected.Before - _expected.After;
+            bool reinforced = _world.Tick / Match.ReinforceEvery != (_expected.Tick - CheckAfter) / Match.ReinforceEvery;
+            if (!reinforced && Math.Max(lost, feared) > 600)
+            {
+                int ratio = Math.Clamp((Math.Max(0, lost) + 400) * 100 / (Math.Max(0, feared) + 400), 40, 250);
+                _forecast.Punch[1 - _team] = Math.Clamp(_forecast.Punch[1 - _team] * (700 + 3 * ratio) / 1000, 60, 180);
+            }
+            _expected.Tick = -1;
+        }
+
+        // A way of playing that falls behind is given up for another one.
+        int lead = _match.Score(_team) - _match.Score(1 - _team);
+        if (_world.Tick - _moodSince > 100 * Tide.TicksPerSecond)
+        {
+            if (lead < _moodLead - 40) Temper = (Temper)(((int)Temper + 1 + _dice.Next(2)) % 3);
+            _moodSince = _world.Tick;
+            _moodLead = lead;
+        }
+    }
+
+    private int Total(int from, int to)
+    {
+        int worth = 0;
+        for (int g = from; g < to; g++) worth += Forecast.WorthOf(_groups[g]);
+        return worth;
+    }
+
+    // ---- How it plans ----
+
+    private void Plan()
+    {
+        int enemies = _groups.Count - _mine;
+        _underWay.Clear();
+        _underWay.AddRange(_plan);
+        for (int g = 0; g < _mine; g++)
+        {
+            // A group that has just set off is given time to get somewhere.
+            int since = (_world.Tick - _orderedAt[_members[g][0]]) / Tide.TicksPerSecond;
+            _changeCost[g] = _plan[g].Goal == Goal.Stand ? 0 : IsHurt(_members[g][0]) ? ChangeCost : ChangeCost + Commitment * Math.Max(0, 20 - since) / 20;
+        }
+        int best = Judge(_plan);
+        for (int n = 0; n < _skill.Futures; n++)
+        {
+            _try.Clear();
+            _try.AddRange(_plan);
+            if (n < 3) for (int g = 0; g < _mine; g++) { if (!IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Vent, Vent(n)); } // everything at one place
+            else if (n == 3) for (int g = 0; g < _mine; g++) { if (IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Home); } // repair everyone who needs it
+            else
+            {
+                Change(_try, _mine, enemies);
+                if (_dice.Next(3) == 0) Change(_try, _mine, enemies);
+            }
+            int value = Judge(_try);
+            if (value > best) { best = value; _plan.Clear(); _plan.AddRange(_try); }
+        }
+        if (!_skill.Replies || enemies == 0 || _plan.SequenceEqual(_underWay)) return;
+        // Before it changes its mind it looks at both plans with the enemy's eyes: what is the worst answer to each?
+        if (best * 2 + WorstCase(_plan) - CostOf(_plan) > Judge(_underWay) * 2 + WorstCase(_underWay)) return;
+        _plan.Clear();
+        _plan.AddRange(_underWay);
+    }
+
+    private int WorstCase(List<Duty> plan)
+    {
+        _reply.Clear();
+        _reply.AddRange(_enemyHabit);
+        int worst = Score(plan, _reply);
+        for (int n = 0; n < _skill.Futures / 5; n++)
+        {
+            _try.Clear();
+            _try.AddRange(_reply);
+            Change(_try, _groups.Count - _mine, 0);
+            int value = Score(plan, _try);
+            if (value >= worst) continue;
+            worst = value;
+            _reply.Clear();
+            _reply.AddRange(_try);
+        }
+        return worst;
+    }
+
+    /// <summary>New orders cost time and confusion, so a change has to be worth it.</summary>
+    private int CostOf(List<Duty> plan)
+    {
+        int cost = 0;
+        for (int g = 0; g < _mine; g++) if (plan[g] != _underWay[g]) cost += _changeCost[g];
+        return cost;
+    }
+
+    /// <summary>Gives one group of a side, sometimes with the one next to it in the list, something else to do.</summary>
+    private void Change(List<Duty> duties, int count, int prey)
+    {
+        int g = _dice.Next(count), what = _dice.Next(10);
+        Duty duty = what < 6 ? new Duty(Goal.Vent, Vent(_dice.Next(3)), _dice.Next(4) == 0 ? (1 + _dice.Next(4)) * 100 : 0)
+            : what < 8 ? new Duty(Goal.Home)
+            : what == 8 && prey > 0 ? new Duty(Goal.Hunt, _mine + _dice.Next(prey))
+            : default;
+        if (duty.Goal == Goal.Home && prey > 0 && _skill.HurtBelow == 0) duty = default;
+        duties[g] = duty;
+        if (_dice.Next(2) == 0) duties[(g + 1) % count] = duty;
+    }
+
+    private int Judge(List<Duty> plan)
+    {
+        int value = Score(plan, _enemyHabit) - CostOf(plan);
+        return _skill.Blunder == 0 ? value : value + _dice.Next(_skill.Blunder * 2 + 1) - _skill.Blunder;
+    }
+
+    private readonly List<Duty> _all = [];
+
+    /// <summary>How good the future looks, in points: vents held, armies kept, and what comes after.</summary>
+    private int Score(List<Duty> mine, List<Duty> theirs)
+    {
+        _all.Clear();
+        _all.AddRange(mine);
+        _all.AddRange(theirs);
+        _forecast.Play(_groups, _all, _skill.Horizon, _skill.Tide);
+        int me = _team, other = 1 - _team;
+        (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (75, 110, 15), _ => (100, 100, 40) };
+        int points = (_forecast.Points[me] - _forecast.Points[other]) / Tide.TicksPerSecond;
+        int kept = 0;
+        for (int v = 0; v < 3; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
+        // Near the end of the match only points count.
+        int left = Math.Min(250, _match.PointsToWin - Math.Max(_match.Score(0), _match.Score(1)));
+        return points + (kept + (_forecast.Worth[me] * own - _forecast.Worth[other] * kill) / 10_000) * left / 250;
+    }
+
+    // ---- What it orders ----
+
+    private void Act()
+    {
+        if (_skill.Replies && _expected.Tick < 0)
+        {
+            _all.Clear();
+            _all.AddRange(_plan);
+            _all.AddRange(_enemyHabit);
+            _forecast.Play(_groups, _all, CheckAfter, true);
+            _expected = (_world.Tick + CheckAfter, Total(0, _mine), _forecast.Worth[_team]);
+        }
+        PermitAbilities();
+        for (int g = 0; g < _mine; g++)
+        {
+            if (_plan[g].Goal == Goal.Stand || _plan[g].Delay > 0) { foreach (int i in _members[g]) if (_plan[g].Goal == Goal.Stand) _duty[i] = default; continue; }
+            // Groups with the same duty are sent with one order, as a player would.
+            var units = new List<int>();
+            for (int other = g; other < _mine; other++)
+            {
+                if (_plan[other] != _plan[g] || !IsTime(other)) continue;
+                foreach (int i in _members[other]) if (NeedsOrder(i, _plan[g])) units.Add(i);
+            }
+            if (units.Count == 0) continue;
+            if (_credit < 60 * Tide.TicksPerSecond) return;
+            _credit -= 60 * Tide.TicksPerSecond;
+            Duty duty = _plan[g];
+            foreach (int i in units)
+            {
+                _duty[i] = Lasting(duty);
+                _orderedAt[i] = _world.Tick;
+            }
+            if (duty.Goal == Goal.Home)
+                foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
+                {
+                    int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships)];
+                    if (part.Length > 0) Send(OrderKind.Move, Map.Home(_team, _world.Kind[part[0]]), part);
+                }
+            else Send(OrderKind.AttackMove, duty.Goal == Goal.Vent ? VentCell(duty.Index) : Map.CellAt(_groups[duty.Index].X, _groups[duty.Index].Y), [.. units]);
+        }
+    }
+
+    /// <summary>Sets off so that the group arrives when the sea lets it, not before.</summary>
+    private bool IsTime(int g)
+    {
+        Duty duty = _plan[g];
+        if (duty.Goal != Goal.Vent || !_skill.Tide) return true;
+        int length = _roads.ToVent(_groups[g].Kind, duty.Index, Map.CellAt(_groups[g].X, _groups[g].Y));
+        return _forecast.MayArrive(_team, _groups[g].Kind, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / MoverData.Speed[(int)_groups[g].Kind]);
+    }
+
+    /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the unit it is after.</summary>
+    private Duty Lasting(Duty duty) => duty.Goal == Goal.Hunt ? new Duty(Goal.Hunt, _members[duty.Index][0]) : duty;
+
+    private bool NeedsOrder(int i, Duty duty)
+    {
+        if (duty.Goal == Goal.Hunt)
+        {
+            if (_duty[i].Goal != Goal.Hunt || !_members[duty.Index].Contains(_duty[i].Index)) return true;
+            // The prey moves, so now and then the hunters need a new direction.
+            return _world.Tick - _orderedAt[i] > (_world.Order[i] == OrderKind.None ? 4 : 10) * Tide.TicksPerSecond && _world.Aim[i] < 0;
+        }
+        if (_duty[i] != duty) return true;
+        if (_world.Order[i] != OrderKind.None || _world.Tick - _orderedAt[i] < 4 * Tide.TicksPerSecond) return false;
+        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i));
+        long dx = Match.VentX(duty.Index) - _world.X[i], dy = Match.VentY(duty.Index) - _world.Y[i];
+        return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
+    }
+
+    /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better commanders let tanks lock down too.</summary>
+    private void PermitAbilities()
+    {
+        for (int kind = 0; kind < 2; kind++)
+        {
+            bool wanted = kind == (int)Mover.Tank ? Level >= BotLevel.Hard : Level > BotLevel.Easy;
+            var units = new List<int>();
+            for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if ((int)_world.Kind[i] == kind && _world.Auto[i] != wanted) units.Add(i);
+            if (units.Count > 0) _match.Give(new Command(_team, OrderKind.SetAuto, wanted ? 1 : 0, -1, [.. units]));
+        }
+    }
+
+    private void Send(OrderKind kind, int cell, int[] units) => _match.Give(new Command(_team, kind, cell, -1, units, Cautious: _skill.Tide));
 }

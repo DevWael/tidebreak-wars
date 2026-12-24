@@ -23,6 +23,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
+        Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, $"Start: {level}") is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
         await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         float music = Settings.Volume(1);
@@ -97,6 +98,10 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround), 60);
         Check("Alt-D holds ground", battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround));
         await Tap(Key.S, alt: true);
+        await Tap(Key.F, shift: true);
+        await Until(() => battle.Selected.All(i => battle.Now.Auto[i]), 60);
+        Check("Shift-F lets tanks lock down by themselves", battle.Selected.All(i => battle.Now.Auto[i] && !battle.Now.Locked[i]));
+        await Tap(Key.F, shift: true);
         await Tap(Key.F);
         await Until(() => battle.Selected.All(i => battle.Now.Locked[i]), 60);
         Check("F locks the tanks down", battle.Selected.All(i => battle.Now.Locked[i]));
@@ -201,14 +206,14 @@ public partial class SelfTest(Main main) : Node
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private async Task Until(Func<bool> ready, int frames) { for (int i = 0; i < frames && !ready(); i++) await Frames(1); }
 
-    private static void Hold(Key key, bool down, bool ctrl = false, bool alt = false) =>
-        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = ctrl, AltPressed = alt });
+    private static void Hold(Key key, bool down, bool ctrl = false, bool alt = false, bool shift = false) =>
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
 
-    private async Task Tap(Key key, bool ctrl = false, bool alt = false)
+    private async Task Tap(Key key, bool ctrl = false, bool alt = false, bool shift = false)
     {
-        Hold(key, true, ctrl, alt);
+        Hold(key, true, ctrl, alt, shift);
         await Frames(1);
-        Hold(key, false, ctrl, alt);
+        Hold(key, false, ctrl, alt, shift);
         await Frames(1);
     }
 

@@ -8,7 +8,7 @@ public sealed partial class World
     {
         int cell = CellOf(i);
         Mover kind = Kind[i];
-        bool fighting = IsMoving(i) && StopsToFight(i);
+        bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
         if (!IsMoving(i) || fighting)
         {
             if (!fighting) Reserve(i, kind, cell, 60);
@@ -71,10 +71,11 @@ public sealed partial class World
 
     private void Arrive(int i)
     {
+        if (_step[i] >= 0) { StopStep(i); _idle[i] = 0; return; } // a step of its own ends no order
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;
-        _goal[i] = -1;
+        _goal[i] = _march[i] = -1;
         _idle[i] = 0;
         OrdersDone++;
         if (Order[i] == OrderKind.None) NextWaypoint(i);
