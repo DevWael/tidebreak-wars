@@ -24,7 +24,7 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 | Part | What is in it |
 | --- | --- |
-| depth and normals | The first round over everything that is not transparent. With contact shading it works out the bumps of the ground as well, so the ground is drawn twice |
+| depth and normals | The first round over everything that is not transparent. With contact shading (Ultra) it works out the bumps of the ground as well, so the ground is drawn twice. Without it an Apple card has nothing to do here |
 | shadows, contact shading, ground and units | The main round |
 | sky | |
 | water and effects | |
@@ -39,6 +39,7 @@ For development: `--speedtest --quick --quit` measures two frames of everything,
 Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):
 
 - **Contact shading** makes the first round work out the bumps and roughness of every point, so the ground shader runs twice. With edge smoothing both are kept four times for each point and then put together.
+  From the normal height it cannot be seen: with and without it the pictures differ by 0.02 of 255, from near by 0.14, because it fades out between 50 and 300 m. So since version 0.13.2 only Ultra has it.
 - **Without contact shading** there is no first round on Apple cards at all: they sort out by themselves what is hidden.
 - **The time of the graphics card** is measured with Metal, and a `CompositorEffect` can note the time between the rounds.
 - **Shadows.** With `LightAngularDistance` above 0 Godot looks for what stands between a point and the sun, and then for how soft the edge is, in both shadow maps: 24 to 48 looks for each point at High, and again for the water over the ground. The edge that this made 10 m under an object was 7 cm wide. Without it there are 4 looks, and the pictures differ by 0.2 of 255 on average.
