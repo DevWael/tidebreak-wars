@@ -167,7 +167,7 @@ public sealed partial class World
             {
                 // The last one is the place it is already going to, so it does not change its mind for nothing.
                 if (n == 16 && _step[i] < 0) break;
-                int far = n < 8 ? 10_000 : 22_000, way = (turn + n % 8 * 2) & 15;
+                int far = n < 8 ? 10_000 : 22_000, way = Team[i] == 1 && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
                 int x = n == 16 ? Map.CentreX(_step[i]) : X[i] + WayX[way] * (far / 1000), y = n == 16 ? Map.CentreY(_step[i]) : Y[i] + WayY[way] * (far / 1000);
                 if (post >= 0 && Beyond(post, x, y, Leash(i)))
                 {

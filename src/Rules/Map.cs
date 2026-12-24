@@ -135,6 +135,15 @@ public sealed partial class Map
     /// </summary>
     public int Mirror(int cell) => (Plan.Facing ? cell / Width : High - 1 - cell / Width) * Width + Wide - 1 - cell % Width;
 
+    /// <summary>
+    /// The same for a cell of the whole grid, also beside a smaller map. Whatever looks for a place in an order (first the
+    /// nearest, then from one corner on) must do it in this order for the second side, or one side gets the better places.
+    /// </summary>
+    internal int Opposite(int cell) => Plan.Facing ? cell - cell % Width + Width - 1 - cell % Width : Cells - 1 - cell;
+
+    /// <summary>The direction across the map that the second side sees when the first looks south: 1 or -1.</summary>
+    internal int South(int side) => side == 0 || Plan.Facing ? 1 : -1;
+
     /// <summary>The cell a side sends its units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
     public int VentCell(int side, int vent) => side == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
 
