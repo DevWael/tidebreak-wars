@@ -7,7 +7,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull]   whole matches with bases;
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
@@ -253,6 +253,9 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
     var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
     var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells)[count];
+    // soviet=1: every match is NATO against the Soviet Union, with the sides changed each time. soviet=2: both are Soviet.
+    int soviet = int.Parse(args.FirstOrDefault(a => a.StartsWith("soviet="))?[7..] ?? "0");
+    int SovietOf(ulong seed) => (int)(seed / 2 % 2);
     var lines = new List<string>();
     int from = int.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0") / 2 * 2; // even, so that change still knows who is who
     Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)(n + from) + 1, n == 0 && story ? lines : null));
@@ -262,6 +265,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"{count} matches with bases on {map}, {blue} against {red}");
     if (args.Contains("change")) Console.WriteLine($"  {blue} wins against {red} {played.Where((p, n) => p.Match.Winner == n % 2).Count()} of {count}");
     Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
+    if (soviet == 1) Console.WriteLine($"  the Soviet Union wins {played.Where((p, n) => p.Match.Winner >= 0 && p.Match.Winner == SovietOf((ulong)(n + from) + 1)).Count()} of {count}");
     Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
     Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
     Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units, to water {Each(m => m.World.LostToWater.Sum()):F1}");
@@ -275,7 +279,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] }, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;

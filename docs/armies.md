@@ -141,3 +141,136 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Skyguard Battery.** Shoots down jets and drones. Four missiles at a time.
   - Skyguard missiles: 50 x 4 ap every 3 s, 95 m. Damage a second: 67 to aircraft.
   - Beware: It cannot hit anything on the ground.
+
+## Soviet Union
+
+### Infantry
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Conscripts** | 150 | 6 s | 300 infantry | 4 m/s | 65 m | Drill Hall | — |
+| **Grenadiers** | 300 | 9 s | 270 infantry | 3.8 m/s | 65 m | Drill Hall | — |
+| **Sappers** | 450 | 10 s | 180 infantry | 3.6 m/s | 40 m | Drill Hall | — |
+
+- **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
+  - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
+  - F, Dig In: Half the damage but no movement.
+  - Beware: Tanks that drive over them, and shells.
+  - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons.
+- **Grenadiers.** Rocket grenades against tanks and buildings. Cheaper than missile teams, but the shots fly to a place and miss who drives on.
+  - Rocket grenades: 130 ap every 3.4 s, 50 m, 1.8 m blast. Damage a second: 10 to infantry, 38 to light vehicles, 38 to tanks, 38 to ships.
+  - F, Quick Load: Reloads twice as fast for 7 seconds.
+  - Beware: Rifles, and anything that keeps moving.
+  - Ebb: Waits where tanks have to pass. Flood: From the shore it hits ships that come close.
+- **Sappers.** Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
+  - F, Field Workshop: Repairs everything near for 8 seconds.
+  - Beware: Everybody. It has no weapon.
+  - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
+
+### Vehicles
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Mule** | 740 | 11 s | 700 light | 11.2 m/s | 90 m | Foundry or Dry Dock | — |
+| **Bulwark** | 1,250 | 18 s | 1,850 heavy | 5.6 m/s | 80 m | Foundry | Tech Works |
+| **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
+| **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
+
+- **Mule.** Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
+  - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
+  - F, Surge Boost: 60% faster for 4 seconds.
+  - Beware: Tanks and turrets.
+  - Ebb: Takes vents and salvage on the flats. Flood: Swims on where tanks have to leave.
+- **Bulwark.** Heavy tank with two guns. The toughest thing on tracks, and slow. Drives over infantry.
+  - Twin 125 mm guns: 104 x 2 ap every 3.2 s, 52 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
+  - F, Ram Speed: 70% faster and tougher for 4 seconds.
+  - Beware: Missile teams, attack drones, and the sea.
+  - Ebb: Its time. Nothing on the flats stops it head-on. Flood: Drowns on the flats, and it is slow to get away. Turn back early.
+- **Thunderhead.** Rocket truck. Twelve rockets over 115 metres on everything in a circle: buildings, soldiers, parked tanks.
+  - Rocket battery: 62 x 12 he every 10 s, 38 to 115 m, 5 m blast. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships.
+  - F, Rapid Salvo: Loads twice as fast for 10 seconds.
+  - Beware: Anybody who gets close, and lasers. It has to stand to fire, and needs somebody else's eyes.
+  - Ebb: Shells a base from the flats. Flood: Shells the lowland from high ground.
+- **Static.** Jammer truck. Enemy drones near it fail and fall, and every second missile at your units misses.
+  - F, Full Power: Jams half as far again for 8 seconds.
+  - Beware: Everybody with a radar sees where it is. It has no weapon.
+  - Ebb: Drives behind the tanks across the flats. Flood: Has to leave the flats. On high ground it guards the base.
+
+### Aircraft
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Sparrow Drone** | 120 | 4 s | 90 air | 22 m/s | 115 m | Drill Hall | — |
+| **Hornets** | 340 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
+| **Iron Zeppelin** | 2,400 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
+
+- **Sparrow Drone.** The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.
+  - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
+  - Beware: Rifles, anti-air, and the clock.
+  - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
+- **Hornets.** Four one-way drones. Each dives at a tank, a ship or a building and is gone.
+  - Explosive charge: 170 ap every 1.2 s, 28 m, 2.5 m blast. Damage a second: 35 to infantry, 142 to light vehicles, 142 to tanks, 142 to ships.
+  - F, Jink: Takes half the damage and flies faster for 5 seconds.
+  - Beware: Riflemen, lasers and jammers. They do not come back.
+  - Ebb: Finds tanks on the flats, where nothing hides them. Flood: Reaches ships and islands.
+- **Iron Zeppelin.** Armoured airship. Slow, and it drops three heavy bombs on whatever is below it. No tank can touch it.
+  - Bomb bay: 200 x 3 he every 6 s, 14 m, 8 m blast. Damage a second: 100 to infantry, 75 to light vehicles, 50 to tanks, 75 to ships.
+  - F, Full Steam: Twice as fast for 6 seconds.
+  - Beware: Fighters, Skyguards and frigates. It cannot run.
+  - Ebb: Leads an attack over the flats. Flood: The sea does not matter to it. It goes for the base.
+
+### Ships
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
+
+- **Pike.** Submarine that hunts ships with torpedoes, and has a gun for the shore.
+  - Torpedoes: 260 ap every 4 s, 62 m. Damage a second: 65 to ships.
+  - Deck gun: 72 ap every 1.5 s, 64 m. Damage a second: 12 to infantry, 48 to light vehicles, 48 to tanks, 48 to ships.
+  - Beware: Frigates that see it first, attack drones, and falling water.
+  - Ebb: Kept to deep water. Flood: Its time. It follows the fleet over the flats.
+
+### Buildings
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Command Bastion** | 3,500 | 65 s | 6,000 heavy | — | 140 m | Command Bastion | Foundry |
+| **Heat Plant** | 650 | 16 s | 2,000 heavy | — | 60 m | Command Bastion | — |
+| **Extractor Bunker** | 1,250 | 22 s | 2,300 heavy | — | 60 m | Command Bastion | — |
+| **Drill Hall** | 450 | 15 s | 2,200 heavy | — | 60 m | Command Bastion | Heat Plant |
+| **Foundry** | 1,750 | 32 s | 3,700 heavy | — | 60 m | Command Bastion | Heat Plant |
+| **Dry Dock** | 1,550 | 30 s | 3,500 hull | — | 60 m | Command Bastion | Heat Plant |
+| **Tech Works** | 1,050 | 26 s | 2,400 heavy | — | 100 m | Command Bastion | Foundry |
+| **Airship Mast** | 1,300 | 28 s | 2,400 heavy | — | 100 m | Command Bastion | Tech Works |
+
+- **Command Bastion.** The heart of a Soviet base. Tougher than anything NATO builds. Makes buildings and earns a little.
+  - Beware: Engineers when it is nearly lost.
+- **Heat Plant.** Makes 50 power. Without enough power everything works at half speed.
+  - Beware: Raiders at the back door.
+- **Extractor Bunker.** Stands on a vent and earns 720 brine-fire a minute. Its thick walls hold longer than those of NATO.
+  - Beware: Raiders and engineers.
+- **Drill Hall.** Trains infantry and small drones, and heals squads that stand near it.
+  - Beware: Tanks at its door.
+- **Foundry.** Makes vehicles and repairs those that stand near it.
+  - Beware: Engineers when it is half destroyed.
+- **Dry Dock.** Makes ships and amphibious vehicles and repairs them. Needs water that is deep at every tide.
+  - Beware: Tanks on the shore at Ebb.
+- **Tech Works.** Opens the next stage: heavy tanks, rocket trucks, submarines and airships. Its instruments also find jammers.
+  - Beware: Losing it stops what needs it.
+- **Airship Mast.** Launches swarms of drones and the Iron Zeppelin. Airships need no runway.
+  - Beware: It is tall, and everybody sees it.
+
+### Defences
+
+| | Price | Time | Health | Speed | Sees | Made by | Needs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pillbox** | 850 | 17 s | 2,300 heavy | — | 75 m | Command Bastion | Heat Plant |
+| **Flak Tower** | 950 | 17 s | 1,700 heavy | — | 110 m | Command Bastion | Drill Hall |
+
+- **Pillbox.** A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
+  - 88 mm gun: 150 ap every 2.2 s, 62 m. Damage a second: 17 to infantry, 68 to light vehicles, 68 to tanks, 68 to ships.
+  - Beware: Rockets from further away than it can shoot.
+- **Flak Tower.** Shoots down jets, drones and airships. It also stops a missile or a rocket near it every second.
+  - Flak guns: 21 x 4 he every 1.2 s, 90 m. Damage a second: 42 to aircraft.
+  - Beware: It cannot hit anything on the ground.

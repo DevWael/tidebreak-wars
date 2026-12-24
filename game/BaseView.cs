@@ -78,7 +78,7 @@ public sealed class BaseView(Match match)
     public string Why(int type) => Lack[type] switch
     {
         Rules.Lack.Forbidden => "Not in this match",
-        Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy[0]].Name}",
+        Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
         Rules.Lack.QueueFull => "The queue is full",
         Rules.Lack.OnlyOne => "Only one each",

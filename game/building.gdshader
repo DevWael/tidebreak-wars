@@ -3,6 +3,7 @@ shader_type spatial;
 #include "res://paint.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
+uniform int house; // whose paint the model comes with: 0 blue, 1 red
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry), 3 two halves slide apart (silo)
@@ -63,6 +64,7 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
 	float trim = step(0.5, paint);
+	if (house == 1) trim = max(trim, smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b))); // the red paint of the Soviet Union takes the colour of the side
 	float worn = 0.16 + 1.15 * min(bright * bright, 0.55);
 	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
 	// The enemy has the same buildings, so he paints the walls as well.
