@@ -31,12 +31,12 @@ public sealed class Whereabouts(Map map)
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     int nx = x + dx, ny = y + dy;
-                    if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
+                    if ((dx | dy) == 0 || (uint)nx >= map.Wide || (uint)ny >= map.High) continue;
                     int next = ny * Map.Width + nx, length = dx != 0 && dy != 0 ? 2828 : 2000, arrive;
                     if (known && knows(next))
                     {
                         if (!map.EverOpen(type.Mover, next) || !map.CanStep(type.Mover, from, next)) continue;
-                        arrive = time.Item1 + length * 16 / PathFinder.SpeedOn(map, type.Mover, type.Speed, next, time.Item1 / 16);
+                        arrive = time.Item1 + length * 16 / PathFinder.SpeedOn(map, type.Tread, type.Speed, next, time.Item1 / 16);
                         // It may have waited for the sea.
                         if (map.IsClosed(type.Mover, next, arrive / 16)) arrive += map.UntilOpen(type.Mover, next, arrive / 16) * 16;
                     }

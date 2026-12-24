@@ -28,6 +28,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     {
         base._Ready();
         Landscape land = Landscape.Of(Battle.Match.World.Map);
+        using var picture = new Image();
+        picture.LoadWebpFromBuffer(land.Colour);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++)
             {
@@ -35,7 +37,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 // Light from the upper left makes hills and cliffs stand out.
                 Vector3 up = land.NormalAt(x + 0.5f, y + 0.5f, 1.5f);
                 float light = Mathf.Clamp(0.55f + 0.75f * up.Dot(new Vector3(-0.45f, 0.75f, -0.48f)), 0.45f, 1.25f);
-                Color colour = Terrain.ColourOf(height).Lerp(new Color("6d665c"), Mathf.Clamp(land.RockAt(x, y) * 0.8f, 0, 0.8f));
+                Color colour = picture.GetPixel(x + Landscape.Beyond, y + Landscape.Beyond).Lightened(0.12f);
                 _groundColour[y * Wide + x] = new Color(colour.R * light, colour.G * light, colour.B * light).Clamp();
             }
         PaintMap();

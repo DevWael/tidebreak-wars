@@ -3,7 +3,7 @@ global uniform sampler2D fog_map : filter_linear, repeat_disable; // found, in s
 global uniform sampler2D paper_map : filter_linear_mipmap, repeat_enable; // large soft lumps, fine fibres
 global uniform float fog_on; // 0 where nothing is hidden: the speed test and development pictures
 
-const vec2 FOG_SIZE = vec2(448.0, 400.0); // the map in m
+const vec2 FOG_SIZE = vec2(640.0, 576.0); // the map in m
 
 // The world goes on outside the map. It counts as known a little beyond the known part of the border, with an uneven edge.
 // Moves a place outside along the border and tells how much of it is known at most.

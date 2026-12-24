@@ -67,7 +67,7 @@ public class HiddenTests(ITestOutputHelper output)
     [Fact]
     public void A_building_stays_as_it_was_last_seen_until_somebody_looks_again()
     {
-        int plant = Catalogue.Standard.Find("fusion-plant"), site = Map.Home(1, Mover.Land);
+        int plant = Catalogue.Standard.Find("fusion-plant"), site = Today.Home(1, Mover.Land);
         var world = new World(1, 10, WorldSettings.Match);
         world.Stances[world.Add(Mover.Hover, 0, site + 20)] = Stance.HoldFire;
         int building = world.Add(plant, 1, site);
@@ -77,7 +77,7 @@ public class HiddenTests(ITestOutputHelper output)
         int health = world.Health[building];
 
         void Send(int cell) { world.Give(new Command(0, OrderKind.Move, cell, -1, [0])); for (int t = 0; t < 700; t++) world.Step(); }
-        Send(Map.Home(0, Mover.Land));
+        Send(Today.Home(0, Mover.Land));
         Assert.False(blue.CanSee(building));
         Assert.True(blue.Remembers(building));
         // It is hit and then lost, and blue does not know.
@@ -120,7 +120,7 @@ public class HiddenTests(ITestOutputHelper output)
             foreach (World world in worlds)
             {
                 if (orderedAfterwards && t == 10) world.Give(new Command(0, OrderKind.Attack, -1, 1, [0]));
-                if (t == 250) world.Add(Mover.Hover, 1, Map.Home(1, Mover.Hover)); // it must not get the slot that somebody still thinks about
+                if (t == 250) world.Add(Mover.Hover, 1, Today.Home(1, Mover.Hover)); // it must not get the slot that somebody still thinks about
                 world.Step();
             }
             if (worlds[0].Views[0].CanSee(1)) break;
@@ -149,7 +149,7 @@ public class HiddenTests(ITestOutputHelper output)
     /// <summary>For how many ticks both matches could be compared.</summary>
     private int CompareWithOneMoved(int seed, int when)
     {
-        var both = new Match(MatchSetup.Duel((ulong)seed, BotLevel.Hard, BotLevel.Hard));
+        var both = new Match(Today.Duel((ulong)seed, BotLevel.Hard, BotLevel.Hard));
         for (int t = 0; t < when + 200; t++) both.Step();
         var red = both.Log.Where(l => l.Command.Player == 1).ToList();
 
@@ -177,7 +177,7 @@ public class HiddenTests(ITestOutputHelper output)
 
     private static (int, int, int, int, int) State(World world, int i) => (world.X[i], world.Y[i], world.Health[i], world.Aim[i], world.Destination(i));
 
-    private static Match OnlyBlueThinks(int seed) => new(MatchSetup.Duel((ulong)seed, BotLevel.Hard));
+    private static Match OnlyBlueThinks(int seed) => new(Today.Duel((ulong)seed, BotLevel.Hard));
 
     private static List<string> Blue(Match match) => [.. match.Log.Where(l => l.Command.Player == 0).Select(l => $"{l.Tick} {l.Command.Kind} {l.Command.Cell} {l.Command.Target} {string.Join(',', l.Command.Units)}")];
 
@@ -209,7 +209,7 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(BotLevel.Admiral)]
     public void The_computer_finds_the_vents_before_it_sends_an_army_there(BotLevel level)
     {
-        var match = new Match(MatchSetup.Duel(11, null, level));
+        var match = new Match(Today.Duel(11, null, level));
         TeamView view = match.World.Views[1];
         int read = 0, found = -1;
         for (int t = 0; t < 4800; t++)
@@ -232,13 +232,13 @@ public class HiddenTests(ITestOutputHelper output)
     [Fact]
     public void The_way_on_the_screen_says_nothing_about_ground_nobody_has_explored()
     {
-        var match = new Match(MatchSetup.Duel(1));
+        var match = new Match(Today.Duel(1));
         TeamView view = match.World.Views[0];
         var forecast = new RouteForecast(match.World);
         UnitType tank = Today.Unit(Mover.Tank), ship = Today.Unit(Mover.Ship);
-        int start = Map.Home(0, Mover.Tank), blind = 0;
+        int start = Today.Home(0, Mover.Tank), blind = 0;
         for (int goal = 5; goal < Map.Cells; goal += 997)
-            foreach ((UnitType type, int from) in new[] { (tank, start), (ship, Map.Home(0, Mover.Ship)) })
+            foreach ((UnitType type, int from) in new[] { (tank, start), (ship, Today.Home(0, Mover.Ship)) })
             {
                 RouteLeg leg = RouteForecast.Veil(forecast.Plan(0, type, from, 1500, [(OrderKind.Move, goal)])[0], view.Knows);
                 if (!leg.Blind) { Assert.All(leg.Points, p => Assert.True(view.Knows(p.Cell))); if (!leg.Found) Assert.True(view.Knows(goal)); continue; }
@@ -253,7 +253,7 @@ public class HiddenTests(ITestOutputHelper output)
     [Fact]
     public void A_match_with_a_known_map_can_be_played_too()
     {
-        var match = new Match(MatchSetup.Duel(3, BotLevel.Hard, BotLevel.Easy) with { MapKnown = true });
+        var match = new Match(Today.Duel(3, BotLevel.Hard, BotLevel.Easy) with { MapKnown = true });
         Assert.All(match.World.Map.Vents, vent => Assert.True(match.World.Views[0].Knows(vent.Cell)));
         for (int t = 0; t < 1200; t++) match.Step();
         Assert.True(match.Points[0] > 0);

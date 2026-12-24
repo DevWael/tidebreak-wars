@@ -18,7 +18,7 @@ public partial class SpeedTest : Node3D
     private const int SpeedUp = 8, Most = 600;
     private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp), WarmUp = 3, Goal = 60;
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0xCF04DA6487BE9F09UL;
+    private const ulong Expected = 0x0AB1D9CD8367F3BDUL;
 
     private readonly List<(int Units, Quality? Level)> _rounds = [];
     private readonly StringBuilder _report = new();
@@ -72,7 +72,7 @@ public partial class SpeedTest : Node3D
         for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (!IsInstanceValid(this) || !IsInsideTree()) return; // Esc was faster
         Graphics.Adapts = false;
-        var map = new Map();
+        var map = new Map(Map.WaddenSea);
         AddChild(_terrain = new Terrain(map));
         AddChild(_camera = new Camera3D { Fov = 42, Far = 1500 });
         AddChild(_units = new UnitModels(Most));
@@ -128,8 +128,8 @@ public partial class SpeedTest : Node3D
         AdvanceMatch(delta);
         Draw((float)delta);
         float angle = (float)_roundTime * 0.05f + 0.6f;
-        _camera.Position = new Vector3(224 + Mathf.Sin(angle) * 250, 190, 200 + Mathf.Cos(angle) * 250);
-        _camera.LookAt(new Vector3(224, 0, 200));
+        _camera.Position = new Vector3(320 + Mathf.Sin(angle) * 250, 190, 288 + Mathf.Cos(angle) * 250);
+        _camera.LookAt(new Vector3(320, 0, 288));
         if (Engine.GetProcessFrames() % 30 == 0) ShowStatus();
         if (_pictures != null && Tide.Phase(_tick) != _pictured && _tick % Tide.Cycle % 1200 > 500)
         {

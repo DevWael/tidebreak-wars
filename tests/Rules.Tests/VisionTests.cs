@@ -8,7 +8,7 @@ namespace TidebreakWars.Rules.Tests;
 public class VisionTests(ITestOutputHelper output)
 {
     private const int Ebb = 0, Flood = Tide.FloodAt + 10;
-    private static readonly int Plateau = Map.Home(0, Mover.Tank);
+    private static readonly int Plateau = Today.Home(0, Mover.Tank);
 
     private static int Cell(int x, int y) => y * Map.Width + x; // in map cells of 2 m
     private static readonly int Beach = Cell(50 + 52, 45);      // dry ground 24 m from the foot of the cliff
@@ -90,18 +90,19 @@ public class VisionTests(ITestOutputHelper output)
     [Fact]
     public void Both_sides_of_the_map_see_equally_well()
     {
-        var land = new Sightlines(new Map());
+        var map = new Map();
+        var land = new Sightlines(map);
         var random = new Random64(7);
         for (int n = 0; n < 200; n++)
         {
             Vision one = new(land), two = new(land);
-            int x = random.Next(Map.Width * 2000 - 2) + 1, y = random.Next(Map.Height * 2000 - 2) + 1, height = random.Next(9000), reach = 30_000 + random.Next(130_000);
+            int x = random.Next(map.Wide * 2000 - 2) + 1, y = random.Next(map.High * 2000 - 2) + 1, height = random.Next(9000), reach = 30_000 + random.Next(130_000);
             if (x % Sightlines.CellSize == 0 || y % Sightlines.CellSize == 0) continue;
             one.Look(0, x, y, height, reach);
-            two.Look(0, Map.Width * 2000 - x, Map.Height * 2000 - y, height, reach);
+            two.Look(0, map.Wide * 2000 - x, map.High * 2000 - y, height, reach);
             one.Combine(0);
             two.Combine(0);
-            for (int cell = 0; cell < Sightlines.Cells; cell++) Assert.Equal(one.SeesCell(cell), two.SeesCell(Sightlines.Cells - 1 - cell));
+            for (int cell = 0; cell < Sightlines.Cells; cell++) Assert.Equal(one.SeesCell(cell), two.SeesCell(cell / Sightlines.Wide < land.UsedHigh && cell % Sightlines.Wide < land.UsedWide ? (land.UsedHigh - 1 - cell / Sightlines.Wide) * Sightlines.Wide + land.UsedWide - 1 - cell % Sightlines.Wide : cell));
         }
     }
 
@@ -183,7 +184,7 @@ public class VisionTests(ITestOutputHelper output)
     [Fact]
     public void A_known_map_still_hides_the_enemy()
     {
-        var match = new Match(MatchSetup.Duel(1));
+        var match = new Match(Today.Duel(1));
         var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), mapKnown: true);
         Assert.Equal(100, view.Vision.KnownPercent);
         Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 1 && view.CanSee(i));
@@ -192,15 +193,15 @@ public class VisionTests(ITestOutputHelper output)
     [Fact]
     public void A_match_starts_with_only_the_own_shore_known()
     {
-        var match = new Match(MatchSetup.Duel(1));
+        var match = new Match(Today.Duel(1));
         foreach (byte team in new byte[] { 0, 1 })
         {
             var view = new TeamView(match.World, team, new Sightlines(match.World.Map));
             output.WriteLine($"side {team} knows {view.Vision.KnownPercent}% at the start; vents known: {string.Join(' ', match.World.Map.Vents.Select(v => view.Knows(v.Cell)))}");
             Assert.InRange(view.Vision.KnownPercent, 15, 40);
             Assert.All(match.World.Map.Vents, vent => Assert.False(view.Knows(vent.Cell)));
-            Assert.False(view.Knows(Map.Home(1 - team, Mover.Tank)));
-            Assert.False(view.Knows(Map.Home(1 - team, Mover.Ship)));
+            Assert.False(view.Knows(Today.Home(1 - team, Mover.Tank)));
+            Assert.False(view.Knows(Today.Home(1 - team, Mover.Ship)));
             Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] != team && view.CanSee(i));
         }
     }

@@ -10,10 +10,10 @@ public class EconomyTests
     private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv").Replace(",90,150,ground", ",90,0,ground"), Catalogue.BuiltIn("damage.csv"));
     private static readonly int Command = Types.Find("harbour-command"), Plant = Types.Find("fusion-plant"), Extractor = Types.Find("brine-extractor"), Hangar = Types.Find("war-hangar"),
         Yard = Types.Find("naval-yard"), Uplink = Types.Find("radar-uplink"), Turret = Types.Find("sentinel-turret"), Skiff = Types.Find("skiff-lancer"), Tank = Types.Find("halberd"), Ship = Types.Find("lamplighter");
-    private static readonly int Home = Map.Home(0, Mover.Land);
+    private static readonly int Home = Today.Home(0, Mover.Land);
     private const int Second = Tide.TicksPerSecond;
 
-    private readonly Match _match = new(MatchSetup.Bases(1) with { MapKnown = true }, types: Types);
+    private readonly Match _match = new(Today.Bases(1) with { MapKnown = true }, types: Types);
     private World World => _match.World;
     private PlayerState Me => _match.Players[0];
     private Map Map_ => World.Map;
@@ -43,7 +43,7 @@ public class EconomyTests
     [Fact]
     public void The_command_earns_a_little_so_nobody_is_stuck_for_good()
     {
-        var match = new Match(MatchSetup.Bases(1));
+        var match = new Match(Today.Bases(1));
         for (int t = 0; t < 60 * Second; t++) match.Step();
         Assert.Equal((6150, 6150), (match.Players[0].Money, match.Players[1].Money));
     }
@@ -129,7 +129,7 @@ public class EconomyTests
     [Fact]
     public void A_match_can_leave_something_out()
     {
-        var match = new Match(MatchSetup.Bases(1) with { Forbidden = ["fusion-plant"] });
+        var match = new Match(Today.Bases(1) with { Forbidden = ["fusion-plant"] });
         int maker = match.MakerFor(0, Plant);
         match.Give(new Command(0, OrderKind.Build, -1, -1, [maker], Type: Plant));
         match.Step();
@@ -214,7 +214,7 @@ public class EconomyTests
     [Fact]
     public void A_country_can_be_better_at_something()
     {
-        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Speed: 110, Price: 85, Income: 120)), new(1)], Map: Map.Harbour, Mode: MatchMode.Bases), types: Catalogue.Standard);
+        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Speed: 110, Price: 85, Income: 120)), new(1)], Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Catalogue.Standard);
         for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.Build, -1, -1, [match.MakerFor(player, Plant)], Type: Plant));
         match.Step();
         Assert.Equal((595, 700), (match.PriceOf(0, Plant), match.PriceOf(1, Plant)));
@@ -309,7 +309,7 @@ public class EconomyTests
     [Fact]
     public void A_building_stands_near_another_one_with_a_street_between()
     {
-        Assert.Equal(Site.Unseen, _match.CheckPlace(0, Plant, Map.Home(1, Mover.Land), false));
+        Assert.Equal(Site.Unseen, _match.CheckPlace(0, Plant, Today.Home(1, Mover.Land), false));
         int far = 100 * Map.Width + 100;
         Add(Skiff, far);
         Run(1);
@@ -334,7 +334,7 @@ public class EconomyTests
     {
         // Fill the plateau with turrets wherever the rules allow it. From every one of its open places a tank still gets out.
         int count = 0;
-        for (int cell = 0; cell < Map.Cells / 2; cell++)
+        for (int cell = 0; cell < Map_.High / 2 * Map.Width; cell++)
             if (Map_.NeverCloses(Mover.Land, cell) && World.CanPlace(Turret, cell) && count < 300) { Map_.Block(Types[Turret], cell, true); count++; }
         Assert.True(count > 40, $"{count} turrets");
         var reached = new HashSet<int>();
@@ -345,7 +345,7 @@ public class EconomyTests
             int steps = Map_.StepsFrom(Mover.Land, cell);
             foreach ((int bit, int way) in new[] { (1, -Map.Width), (3, -1), (4, 1), (6, Map.Width) }) if ((steps >> bit & 1) != 0) queue.Enqueue(cell + way);
         }
-        int lost = Enumerable.Range(0, Map.Cells / 2).Count(c => Map_.NeverCloses(Mover.Land, c) && !Map_.IsBlocked(c) && Map_.Region(Mover.Land, c) == Map_.Region(Mover.Land, Flats) && !reached.Contains(c));
+        int lost = Enumerable.Range(0, Map_.High / 2 * Map.Width).Count(c => Map_.NeverCloses(Mover.Land, c) && !Map_.IsBlocked(c) && Map_.Region(Mover.Land, c) == Map_.Region(Mover.Land, Flats) && !reached.Contains(c));
         Assert.True(lost < 60, $"{lost} cells are shut in");
     }
 
@@ -353,9 +353,9 @@ public class EconomyTests
     public void A_wall_across_the_only_way_is_refused()
     {
         // Two long rows of plants from the edge of the plateau towards each other. The last one would close the gap.
-        var match = new Match(MatchSetup.Bases(1) with { MapKnown = true });
+        var match = new Match(Today.Bases(1) with { MapKnown = true });
         bool refused = false;
-        for (int cell = 0; cell < Map.Cells / 2; cell++)
+        for (int cell = 0; cell < Map_.High / 2 * Map.Width; cell++)
         {
             Site site = match.World.Map.SiteFor(Types[Turret], cell, false, 0);
             if (site == Site.Fine && match.World.Map.NeverCloses(Mover.Land, cell)) match.World.Map.Block(Types[Turret], cell, true);
@@ -436,8 +436,8 @@ public class EconomyTests
     [Fact]
     public void Who_has_nothing_left_that_builds_has_lost()
     {
-        int hall = Enumerable.Range(0, World.Count).First(i => World.Player[i] == 1 && World.TypeOf(i).IsCore), hangar = Add(Hangar, Map.Cells - 1 - (Home + 20), player: 1);
-        Add(Turret, Map.Cells - 1 - (Home - 20), player: 1);
+        int hall = Enumerable.Range(0, World.Count).First(i => World.Player[i] == 1 && World.TypeOf(i).IsCore), hangar = Add(Hangar, Today.Mirror(Home + 20), player: 1);
+        Add(Turret, Today.Mirror(Home - 20), player: 1);
         World.Remove(hall);
         Run(2);
         Assert.Equal(-1, _match.Winner);
@@ -451,7 +451,7 @@ public class EconomyTests
     {
         Match Play(Match? from)
         {
-            var match = new Match(MatchSetup.Bases(7) with { MapKnown = true }, replay: true);
+            var match = new Match(Today.Bases(7) with { MapKnown = true }, replay: true);
             var log = from?.Log.ToLookup(l => l.Tick, l => l.Command);
             var dice = new Random(5);
             for (int t = 0; t < 4000; t++)
@@ -460,7 +460,7 @@ public class EconomyTests
                 else if (t % 10 == 0)
                 {
                     byte player = (byte)dice.Next(2);
-                    int type = dice.Next(Types.Count), maker = match.MakerFor(player, type), cell = Map.Home(player, Mover.Land) + dice.Next(-35, 35) * Map.Width + dice.Next(-35, 35);
+                    int type = dice.Next(Types.Count), maker = match.MakerFor(player, type), cell = Today.Home(player, Mover.Land) + dice.Next(-35, 35) * Map.Width + dice.Next(-35, 35);
                     OrderKind kind = (OrderKind)dice.Next((int)OrderKind.SetRally, (int)OrderKind.Repair + 1);
                     if (dice.Next(4) == 0 && !(kind == OrderKind.Sell && maker >= 0 && match.World.TypeOf(match.World.SlotOf(maker)).Id == "harbour-command")) match.Give(new Command(player, kind, cell, -1, [maker], Type: type, Legs: dice.Next(2) == 0));
                     if (maker >= 0) match.Give(new Command(player, OrderKind.Build, -1, -1, [maker], Type: type));
@@ -609,7 +609,7 @@ public class EconomyTests
     [Fact]
     public void Allies_share_salvage_and_a_bonus_counts_to_the_last_coin()
     {
-        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Income: 110)), new(0), new(1)], MapKnown: true, Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Income: 110)), new(0), new(1)], MapKnown: true, Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Types);
         for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && !match.World.TypeOf(i).IsCore) match.World.Remove(i);
         match.World.Add(Skiff, 0, match.World.Map.Salvage[0]);
         match.World.Add(Skiff, 1, match.World.Map.Salvage[0] + 3);
@@ -622,7 +622,7 @@ public class EconomyTests
     [Fact]
     public void A_player_who_is_out_leaves_everything_to_his_ally()
     {
-        var match = new Match(new MatchSetup(1, [new(0), new(0), new(1)], Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        var match = new Match(new MatchSetup(1, [new(0), new(0), new(1)], Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Types);
         int hall = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == 0 && match.World.TypeOf(i).IsCore);
         match.World.Remove(hall);
         match.Step();

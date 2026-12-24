@@ -18,8 +18,8 @@ public class PlacesTests
             for (int n = 0; n < vents.Length; n++)
             {
                 Vent mine = vents[n], theirs = vents[vents.Length - 1 - n];
-                Assert.Equal((Map.Width * Map.CellSize - mine.X, Map.Height * Map.CellSize - mine.Y), (theirs.X, theirs.Y));
-                Assert.Equal(Ground.Ground[mine.Cell] / 1000, Ground.Ground[Map.Cells - 1 - mine.Cell] / 1000);
+                Assert.Equal((Ground.Wide * Map.CellSize - mine.X, Ground.High * Map.CellSize - mine.Y), (theirs.X, theirs.Y));
+                Assert.Equal(Ground.Ground[mine.Cell] / 1000, Ground.Ground[Ground.Mirror(mine.Cell)] / 1000);
             }
             Assert.Equal(vents.Length, vents.Select(v => v.Name).Distinct().Count());
         }
@@ -33,9 +33,9 @@ public class PlacesTests
         foreach (Vent vent in Matches(40).SelectMany(v => v))
         {
             Assert.False(Ground.IsClosed(Mover.Land, vent.Cell, 0) || Ground.IsClosed(Mover.Ship, vent.Cell, Tide.FloodAt));
-            Assert.True(finder.Find(0, Mover.Land, Today.Unit(Mover.Tank).Speed, Map.Home(0, Mover.Land), vent.Cell, 0, path));
+            Assert.True(finder.Find(0, Tread.Tracks, Today.Unit(Mover.Tank).Speed, Today.Home(0, Mover.Land), vent.Cell, 0, path));
             Assert.True(finder.Duration < 80 * Tide.TicksPerSecond, $"{vent} takes {finder.Duration / 20} s");
-            Assert.True(finder.Find(0, Mover.Ship, Today.Unit(Mover.Ship).Speed, Map.Home(0, Mover.Ship), vent.Cell, Tide.FloodAt, path));
+            Assert.True(finder.Find(0, Tread.Keel, Today.Unit(Mover.Ship).Speed, Today.Home(0, Mover.Ship), vent.Cell, Tide.FloodAt, path));
         }
     }
 
@@ -63,7 +63,7 @@ public class PlacesTests
     {
         for (ulong seed = 1; seed <= 12; seed++)
         {
-            var match = new Match(MatchSetup.Duel(seed));
+            var match = new Match(Today.Duel(seed));
             foreach (TeamView view in match.World.Views) Assert.All(match.World.Map.Vents, vent => Assert.False(view.Knows(vent.Cell)));
         }
     }

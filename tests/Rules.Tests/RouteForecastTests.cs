@@ -5,7 +5,7 @@ namespace TidebreakWars.Rules.Tests;
 
 public class RouteForecastTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Land), Vent = Today.Vent(1);
+    private static readonly int Home = Today.Home(0, Mover.Land), Vent = Today.Vent(1);
 
     private static (World, RouteForecast) New()
     {
@@ -21,7 +21,7 @@ public class RouteForecastTests
     {
         (World world, RouteForecast forecast) = New();
         while (world.Tick < start) world.Step();
-        int unit = world.Add(kind, 0, Map.Home(0, kind));
+        int unit = world.Add(kind, 0, Today.Home(0, kind));
         RouteLeg leg = Assert.Single(forecast.Plan(0, Today.Unit(kind), world.CellOf(unit), world.Tick, [(OrderKind.Move, Vent)]));
         Assert.True(leg.Found);
         int left = world.Tick;
@@ -86,7 +86,7 @@ public class RouteForecastTests
     public void A_place_that_cannot_be_reached_ends_at_the_nearest_one()
     {
         (World world, RouteForecast forecast) = New();
-        RouteLeg leg = forecast.Plan(0, Today.Unit(Mover.Ship), Map.Home(0, Mover.Ship), 0, [(OrderKind.Move, Home)])[0];
+        RouteLeg leg = forecast.Plan(0, Today.Unit(Mover.Ship), Today.Home(0, Mover.Ship), 0, [(OrderKind.Move, Home)])[0];
         Assert.False(world.Map.EverOpen(Mover.Ship, Home));
         Assert.True(!leg.Found || world.Map.EverOpen(Mover.Ship, leg.Points[^1].Cell));
     }
