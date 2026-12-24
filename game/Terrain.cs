@@ -18,9 +18,10 @@ public partial class Terrain : Node3D
     {
         Land = Landscape.Of(map);
         Trails = new Trails(Land);
+        Air look = Land.Air;
         AddChild(_sun = new DirectionalLight3D
         {
-            RotationDegrees = new Vector3(-44, -92, 0), LightColor = new Color("ffe9c8"), LightEnergy = 2.0f, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
+            RotationDegrees = new Vector3(look.Sun?[0] ?? -44, look.Sun?[1] ?? -92, 0), LightColor = new Color(look.SunColour), LightEnergy = look.SunEnergy, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true, DirectionalShadowFadeStart = 0.95f, ShadowNormalBias = 1.5f,
         });
         AddChild(new WorldEnvironment
@@ -31,11 +32,11 @@ public partial class Terrain : Node3D
                 Sky = new Sky
                 {
                     RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality,
-                    SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color("4f7396"), SkyHorizonColor = new Color("c4d2d6"), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color("c4d2d6"), SkyEnergyMultiplier = 1 },
+                    SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color(look.SkyTop), SkyHorizonColor = new Color(look.SkyHorizon), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color(look.SkyHorizon), SkyEnergyMultiplier = 1 },
                 },
                 AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 0.95f, TonemapWhite = 6,
-                AdjustmentEnabled = true, AdjustmentSaturation = 1.0f, AdjustmentContrast = 1.04f,
+                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = look.Exposure, TonemapWhite = 6,
+                AdjustmentEnabled = true, AdjustmentSaturation = look.Saturation, AdjustmentContrast = 1.04f,
                 GlowIntensity = 0.5f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f,
                 SsaoRadius = 2.2f, SsaoIntensity = 2.2f, SsaoPower = 1.4f,
             },
@@ -84,8 +85,19 @@ public partial class Terrain : Node3D
         }
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         _ground.SetShaderParameter("warning", warning);
+        if (Land.Ice != null) _water.SetShaderParameter("loose", Loose(cycle));
         _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
         _sun.DirectionalShadowSplit1 = 0.55f;
+    }
+
+    /// <summary>How far the ice has come apart: 0 while it carries tanks, 1 when only drifting floes are left.</summary>
+    private static float Loose(float cycle)
+    {
+        const float second = Tide.TicksPerSecond;
+        if (cycle < Tide.RisingAt) return 0;
+        if (cycle < Map.IceBreaks) return 0.12f * (cycle - Tide.RisingAt) / (Map.IceBreaks - Tide.RisingAt); // it cracks: get off
+        if (cycle < Tide.FallingAt) return Mathf.Lerp(0.30f, 1, Mathf.SmoothStep(0, 45 * second, cycle - Map.IceBreaks));
+        return Mathf.SmoothStep(Tide.Cycle, Tide.Cycle - 35 * second, cycle);
     }
 
     private Texture2D? _shapes;
@@ -120,6 +132,15 @@ public partial class Terrain : Node3D
         _ground.SetShaderParameter("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
         _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
         _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        float[] tint = Land.Air.Water ?? [1, 1, 1];
+        _water.SetShaderParameter("tint", new Vector3(tint[0], tint[1], tint[2]));
+        RenderingServer.GlobalShaderParameterSet("snow_cover", Land.Air.Snow);
+        if (Land.Ice != null)
+        {
+            _water.SetShaderParameter("freezes", true);
+            _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
+            _water.SetShaderParameter("floes", GD.Load<Texture2D>("res://assets/terrain/floes.webp"));
+        }
         _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }

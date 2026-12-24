@@ -38,7 +38,10 @@ def write_land(name, height, kind):
 
 
 def write_plan(name, plan):
-    """One line for each thing, so that people can read it."""
+    """One line for each thing, so that people can read it. A sketch writes nothing: a plan without its land would break the game."""
+    import land
+    if land.GRID != 1:
+        return
     line = lambda v: json.dumps(v, ensure_ascii=False)
     rows = [f"  {line(k)}: " + ("[\n" + ",\n".join("    " + line(e) for e in v) + "\n  ]" if isinstance(v, list) and v else line(v)) for k, v in plan.items()]
     (ROOT / "data/maps" / f"{name}.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")
@@ -56,7 +59,7 @@ def list_things(things):
     return bytes(out)
 
 
-def write_view(name, height, colour, share, things):
+def write_view(name, height, colour, share, things, look=None, ice=None):
     """height in m, colour in linear light and the share of each material (a dictionary), one for each metre of the world."""
     from PIL import Image
     high, wide = height.shape
@@ -70,7 +73,8 @@ def write_view(name, height, colour, share, things):
     picture = io.BytesIO()
     Image.fromarray((np.clip(colour, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")).save(picture, "WEBP", quality=95, method=6)
     chunks = [squeeze(steps(np.rint(height * 100).astype("<i2"))), picture.getvalue(), squeeze(steps(parts[..., :4].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))),
-              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), gzip.compress(list_things(things), 9, mtime=0)]
+              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), gzip.compress(list_things(things), 9, mtime=0), json.dumps(look or {}).encode(),
+              squeeze(steps(np.rint(np.clip(ice, 0, 1) * 63).astype("u1") * 4)) if ice is not None else b""]
     path = ROOT / "game/maps" / f"{name}.view"
     path.parent.mkdir(exist_ok=True)
     palette = bytes([MATERIALS.index(m) for m in used] + [255] * (8 - len(used)))
@@ -78,9 +82,10 @@ def write_view(name, height, colour, share, things):
     return path, [len(c) for c in chunks]
 
 
-def write_card(name, height, colour):
-    """The picture for the choice of map, one point for each cell of 2 m: the land from above, and below it its heights in 1/16 m from -8 m on."""
+def write_card(name, height, colour, ice=None):
+    """The picture for the choice of map, one point for each cell of 2 m: the land from above, below it its heights in 1/16 m from -8 m on, and below them where the sea freezes."""
     from PIL import Image
     top = (np.clip(colour, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")
     low = np.repeat(np.clip(np.rint((height + 8) * 16), 0, 255).astype("u1")[..., None], 3, -1)
-    Image.fromarray(np.vstack([top, low])).save(ROOT / "game/maps" / f"{name}.card", "WEBP", lossless=True, quality=100, method=6)
+    frost = np.zeros_like(low) if ice is None else np.repeat((np.clip(ice, 0, 1) * 255).astype("u1")[..., None], 3, -1)
+    Image.fromarray(np.vstack([top, low, frost])).save(ROOT / "game/maps" / f"{name}.card", "WEBP", lossless=True, quality=100, method=6)

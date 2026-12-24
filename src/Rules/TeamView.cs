@@ -105,7 +105,7 @@ public sealed class TeamView
     public static int EyeOf(World world, int unit)
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
-        int ground = world.Map.Ground[world.CellOf(unit)];
+        int ground = world.Map.Floor[world.CellOf(unit)];
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
@@ -139,12 +139,23 @@ public sealed class TeamView
     private bool Shows(int unit)
     {
         int x = _world.X[unit], y = _world.Y[unit];
-        if (Vision.Sees(x, y)) return true;
+        if (Vision.Sees(x, y)) return _world.Kind[unit] == Mover.Fixed || !_world.Map.Hides(_world.CellOf(unit)) || IsNear(unit);
         if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
         return Vision.Sees(x - wide, y - deep) || Vision.Sees(x + wide, y - deep) || Vision.Sees(x - wide, y + deep) || Vision.Sees(x + wide, y + deep);
+    }
+
+    /// <summary>How near one has to be to see who stands in a wood.</summary>
+    public const int WoodSight = 16_000;
+
+    /// <summary>Whether a unit in a wood is seen: somebody is close to it, or it has just fired.</summary>
+    private bool IsNear(int unit)
+    {
+        foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
+        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)WoodSight * WoodSight) return true;
+        return false;
     }
 
     /// <summary>Aircraft show to everybody who is near enough. No hill or cliff hides them.</summary>

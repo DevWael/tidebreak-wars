@@ -1,0 +1,28 @@
+{
+  "title": "White Sea",
+  "about": "The Arctic coast. A strait that freezes at every Ebb and breaks when the sea rises, between two shores of snow, granite and pine forest.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [190000, 166000], "sea": [94000, 236000], "harbour": [94000, 184000], "front": [236000, 190000], "landReach": 42, "seaReach": 24},
+    {"land": [450000, 410000], "sea": [546000, 340000], "harbour": [546000, 392000], "front": [404000, 386000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["North Terrace Vent", "South Terrace Vent"], "places": [[[167000, 111000], [469000, 469000]]]},
+    {"names": ["North Lead Vent", "South Lead Vent"], "places": [[[29000, 451000], [633000, 135000]]]},
+    {"names": ["East Skerry Vent", "West Skerry Vent"], "places": [[[427000, 213000], [219000, 369000]]]},
+    {"names": ["North Bank Vent", "South Bank Vent"], "places": [[[465000, 119000], [179000, 465000]], [[403000, 115000], [241000, 457000]]]}
+  ],
+  "salvage": [
+    [[[291000, 245000], [359000, 319000]]],
+    [[[497000, 139000], [143000, 433000]], [[373000, 97000], [273000, 473000]]]
+  ],
+  "lands": [
+    ["Sea ice", "At Ebb it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and who is on it sinks."],
+    ["Deep snow", "Everybody is slow. The cleared roads are fast."],
+    ["Pine forest", "Nobody sees far into it. Slow for tanks, closed to hovercraft."],
+    ["Fjords and leads", "They never freeze: ships sail here at every tide."],
+    ["Granite hills", "They hide what is behind them, also from ships at Flood."]
+  ]
+}

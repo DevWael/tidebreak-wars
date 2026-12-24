@@ -24,6 +24,12 @@ public sealed partial class Map
     /// <summary>The size of this map in cells.</summary>
     public readonly int Wide, High;
     public readonly int[] Ground = new int[Cells]; // height in mm
+    /// <summary>What land units stand on: the ground, or the ice above it. In mm.</summary>
+    public readonly int[] Floor = new int[Cells];
+    /// <summary>Sea ice lies this high above the line of the Ebb.</summary>
+    public const int IceTop = 200;
+    /// <summary>The sea freezes when the Ebb begins. It breaks up this many ticks into the tide, when the rising water has lifted it by half a metre.</summary>
+    public const int IceBreaks = Tide.RisingAt + 10 * Tide.TicksPerSecond;
     /// <summary>The kind of ground of each cell, a number in GroundKind.All.</summary>
     public readonly byte[] Kind = new byte[Cells];
     /// <summary>In this order, and for the other side in the opposite order: vent n of one side is vent Length - 1 - n of the other.</summary>
@@ -38,10 +44,12 @@ public sealed partial class Map
     private readonly bool[] _blocked = new bool[Cells]; // under a building
     private readonly byte[] _tight = new byte[Cells];   // how many buildings are less than a cell away: no room for a tank to pass
     private readonly bool[] _ramp = new bool[Cells];
-    private readonly int[][] _region = [new int[Cells], new int[Cells], new int[Cells]];
+    // The next three have one list for each lane, see Lane.
+    private readonly int[][] _region = new int[Lanes][];
     // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
-    private readonly byte[][] _steps = [new byte[Cells], new byte[Cells], new byte[Cells]];
-    private readonly int[][] _retreat = new int[6][]; // for each team and mover
+    private readonly byte[][] _steps = new byte[Lanes][];
+    private readonly int[][] _retreat = new int[2 * Lanes][]; // for each team
+    private readonly bool[][] _barred = new bool[Lanes][]; // ground that this lane cannot use at all, such as a wood for hovercraft
 
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
     /// <param name="mode">In a race for vents all vents lie on the seabed. With bases each side has some at home.</param>
@@ -52,20 +60,47 @@ public sealed partial class Map
         Array.Fill(Ground, Nowhere);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
-        for (int tread = 0; tread < 4; tread++) _speed[tread] = [.. GroundKind.All.Select(g => g.Speed[tread])];
+        int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice");
+        for (int cell = 0; cell < Cells; cell++)
+        {
+            _ice[cell] = Has(cell) && Kind[cell] == ice;
+            Floor[cell] = _ice[cell] ? IceTop : Ground[cell];
+            HasIce |= _ice[cell];
+        }
+        for (int tread = 0; tread < 5; tread++) _speed[tread] = [.. GroundKind.All.Select(g => Math.Max(20, g.Speed[tread]))];
+        foreach ((int lane, Tread tread) in (ReadOnlySpan<(int, Tread)>)[(0, Tread.Tracks), (1, Tread.Hover), (2, Tread.Keel), (3, Tread.Foot)])
+        {
+            _barred[lane] = new bool[Cells];
+            for (int cell = 0; cell < Cells; cell++) _barred[lane][cell] = Has(cell) && GroundKind.All[Kind[cell]].Speed[(int)tread] == 0;
+        }
         _home = [.. Plan.Starts.SelectMany(s => (int[])[Place(s.Land), Place(s.Sea)])];
         for (int m = 0; m < 4; m++) FindClosedTimes((Mover)m);
-        for (int m = 0; m < 3; m++) FindRegions((Mover)m);
-        for (int m = 0; m < 3; m++) for (int cell = 0; cell < Cells; cell++) FindSteps((Mover)m, cell);
+        foreach (Mover m in _movers)
+        {
+            _region[Lane(m)] = new int[Cells];
+            _steps[Lane(m)] = new byte[Cells];
+            FindRegions(m);
+            for (int cell = 0; cell < Cells; cell++) FindSteps(m, cell);
+        }
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = IsSlope(cell);
         for (int team = 0; team < 2; team++)
-            for (int m = 0; m < 3; m++) FindRetreatTimes(team, (Mover)m);
+            foreach (Mover m in _movers) FindRetreatTimes(team, m);
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
         Vents = seed is { } match && mode == MatchMode.Vents ? new Places(this, match).Vents() : PlannedVents(seed);
     }
 
+    private readonly bool[] _ice = new bool[Cells];
+    /// <summary>Whether the sea freezes on this map.</summary>
+    public bool HasIce { get; private set; }
+    /// <summary>Sea that freezes at every Ebb.</summary>
+    public bool IsIce(int cell) => _ice[cell];
+    /// <summary>The ice carries everybody now, and holds ships fast.</summary>
+    public bool IsFrozen(int cell, int tick) => _ice[cell] && tick % Tide.Cycle < IceBreaks;
+    /// <summary>Who stands here is only seen from near.</summary>
+    public bool Hides(int cell) => GroundKind.All[Kind[cell]].Tall > 0;
+
     private readonly int[] _home;               // for each side: the cell of its base and of its fleet
-    private readonly int[][] _speed = new int[4][]; // for each tread and kind of ground, in percent
+    private readonly int[][] _speed = new int[5][]; // for each tread and kind of ground, in percent
 
     private static int Place(int[] mm) => CellAt(mm[0], mm[1]);
 
@@ -95,7 +130,9 @@ public sealed partial class Map
     public int VentCell(int side, int vent) => side == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
 
     /// <summary>How fast something drives on dry ground here, in percent of its best.</summary>
-    public int SpeedAt(Tread tread, int cell) => tread < Tread.Keel ? _speed[(int)tread][Kind[cell]] : 100;
+    public int SpeedAt(Tread tread, int cell) => _speed[(int)tread][Kind[cell]];
+    /// <summary>Whether something that moves like this can go there at all, if the sea lets it.</summary>
+    public bool IsBarred(Mover mover, int cell) => _barred[Lane(mover)][cell];
 
     public GroundKind KindAt(int cell) => GroundKind.All[Kind[cell]];
 
@@ -104,8 +141,13 @@ public sealed partial class Map
     /// <summary>The middle of the water where a yard fits.</summary>
     public int Harbour(int team) => Place(Plan.Starts[team].Harbour);
 
-    /// <summary>Whose lists a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
-    private static int Lane(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
+    /// <summary>Whose closed times a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
+    private static int Sea(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
+
+    private const int Lanes = 4;
+    private static readonly Mover[] _movers = [Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot];
+    /// <summary>Whose ways a mover takes: land, hover, ship or foot. Aircraft are asked about like soldiers, who get into every wood.</summary>
+    private static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
 
     /// <summary>The mover whose closed times say where a unit is in trouble: infantry swims, but it does not stay in the water.</summary>
     public static Mover Shore(Mover mover) => mover == Mover.Foot ? Mover.Land : mover;
@@ -118,25 +160,25 @@ public sealed partial class Map
 
     public bool IsClosed(Mover mover, int cell, int tick)
     {
-        int from = _closedFrom[Lane(mover)][cell];
+        int from = _closedFrom[Sea(mover)][cell];
         if (from < 0) return from == Always;
-        int to = _closedTo[Lane(mover)][cell], t = tick % Tide.Cycle;
+        int to = _closedTo[Sea(mover)][cell], t = tick % Tide.Cycle;
         return from < to ? t >= from && t < to : t >= from || t < to;
     }
 
-    public bool NeverCloses(Mover mover, int cell) => _closedFrom[Lane(mover)][cell] == Never;
-    public bool EverOpen(Mover mover, int cell) => _closedFrom[Lane(mover)][cell] != Always;
+    public bool NeverCloses(Mover mover, int cell) => _closedFrom[Sea(mover)][cell] == Never;
+    public bool EverOpen(Mover mover, int cell) => _closedFrom[Sea(mover)][cell] != Always;
 
     /// <summary>Ticks until an open cell closes.</summary>
     public int UntilClosed(Mover mover, int cell, int tick)
     {
-        int from = _closedFrom[Lane(mover)][cell];
+        int from = _closedFrom[Sea(mover)][cell];
         return from < 0 ? int.MaxValue : (from - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
     }
 
     /// <summary>Ticks until a closed cell opens.</summary>
     public int UntilOpen(Mover mover, int cell, int tick) =>
-        (_closedTo[Lane(mover)][cell] - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
+        (_closedTo[Sea(mover)][cell] - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
 
     /// <summary>Cells with the same number can reach each other at some point in the cycle.</summary>
     public int Region(Mover mover, int cell) => _region[Lane(mover)][cell];
@@ -144,7 +186,7 @@ public sealed partial class Map
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
-        if (_blocked[cell]) return false;
+        if (_blocked[cell] || _barred[Lane(mover)][cell]) return false;
         return mover == Mover.Ship || IsLevel(cell);
     }
 
@@ -152,7 +194,7 @@ public sealed partial class Map
     {
         int x = cell % Width, y = cell / Width;
         return x > 0 && x < Wide - 1 && y > 0 && y < High - 1 &&
-            Math.Abs(Ground[cell + 1] - Ground[cell - 1]) < 450 && Math.Abs(Ground[cell + Width] - Ground[cell - Width]) < 450;
+            Math.Abs(Floor[cell + 1] - Floor[cell - 1]) < 450 && Math.Abs(Floor[cell + Width] - Floor[cell - Width]) < 450;
     }
 
     /// <summary>A place to sit out the whole tide cycle. The enemy's base does not count.</summary>
@@ -179,13 +221,13 @@ public sealed partial class Map
     public int RetreatTime(int team, Mover mover, int speed, int cell)
     {
         mover = Shore(mover);
-        int time = _retreat[team * 3 + Lane(mover)][cell];
-        return time == int.MaxValue ? time : (int)((long)time * Pace[Lane(mover)] / speed);
+        int time = _retreat[team * Lanes + Lane(mover)][cell];
+        return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(mover)] / speed);
     }
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
-        (!_blocked[b] || _blocked[a]) && (mover == Mover.Ship || Math.Abs(Ground[a] - Ground[b]) <= MaxStep);
+        (!_blocked[b] || _blocked[a]) && (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
     public bool IsBlocked(int cell) => _blocked[cell];
 
@@ -213,7 +255,7 @@ public sealed partial class Map
         int left = cell % Width - building.Wide / 2 - 1, top = cell / Width - building.Deep / 2 - 1;
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
             for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
-                for (int mover = 0; mover < 3; mover++) FindSteps((Mover)mover, y * Width + x);
+                foreach (Mover mover in _movers) FindSteps(mover, y * Width + x);
     }
 
     /// <summary>
@@ -234,7 +276,7 @@ public sealed partial class Map
                     (dx == 0 || dy == 0 || CanStep(mover, cell, sideA) && CanStep(mover, cell, sideB) && CanStep(mover, sideA, next) && CanStep(mover, sideB, next))) steps |= bit;
                 bit <<= 1;
             }
-        _steps[(int)mover][cell] = (byte)steps;
+        _steps[Lane(mover)][cell] = (byte)steps;
     }
 
     private void FindClosedTimes(Mover mover)
@@ -244,11 +286,13 @@ public sealed partial class Map
         {
             if (!Has(cell)) { _closedFrom[(int)mover][cell] = Always; continue; }
             if (mover is Mover.Hover or Mover.Fixed) { _closedFrom[(int)mover][cell] = Never; continue; }
+            if (_ice[cell] && mover == Mover.Land) { (_closedFrom[(int)mover][cell], _closedTo[(int)mover][cell]) = (IceBreaks, 0); continue; }
             if (!known.TryGetValue(Ground[cell], out var time))
             {
                 time = ClosedTime(mover, Ground[cell]);
                 known[Ground[cell]] = time;
             }
+            if (_ice[cell] && time.From != Always) time = (time.From == Never ? 0 : time.From, Math.Max(time.From == Never ? 0 : time.To, IceBreaks)); // held fast until it breaks
             _closedFrom[(int)mover][cell] = time.From;
             _closedTo[(int)mover][cell] = time.To;
         }
@@ -274,12 +318,12 @@ public sealed partial class Map
 
     private void FindRegions(Mover mover)
     {
-        int[] region = _region[(int)mover];
+        int[] region = _region[Lane(mover)];
         var queue = new Queue<int>();
         int next = 0;
         for (int start = 0; start < Cells; start++)
         {
-            if (region[start] != 0 || !EverOpen(mover, start)) continue;
+            if (region[start] != 0 || !EverOpen(mover, start) || IsBarred(mover, start)) continue;
             region[start] = ++next;
             queue.Enqueue(start);
             while (queue.TryDequeue(out int cell))
@@ -301,8 +345,8 @@ public sealed partial class Map
 
     private void FindRetreatTimes(int team, Mover mover)
     {
-        int[] time = _retreat[team * 3 + (int)mover] = new int[Cells];
-        Tread tread = mover == Mover.Land ? Tread.Tracks : mover == Mover.Hover ? Tread.Hover : Tread.Keel;
+        int[] time = _retreat[team * Lanes + Lane(mover)] = new int[Cells];
+        Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
         var queue = new PriorityQueue<int, (int, int)>();
         for (int cell = 0; cell < Cells; cell++)
         {
@@ -312,7 +356,7 @@ public sealed partial class Map
         while (queue.TryDequeue(out int cell, out var cost))
         {
             if (cost.Item1 != time[cell]) continue;
-            int x = cell % Width, y = cell / Width, speed = Pace[(int)mover] * SpeedAt(tread, cell) / 100;
+            int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
