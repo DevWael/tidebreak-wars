@@ -44,6 +44,29 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
         else if (loud <= 0.01f && _voice.Playing) _voice.Stop();
     }
 
+    /// <summary>Places where something was shot down since the last picture. The battle makes the sound.</summary>
+    public List<Vector3> Bangs { get; } = [];
+    private int _stopped;
+
+    /// <summary>What air defence has shot down a moment before its hit bursts in the sky.</summary>
+    /// <param name="fall">The way it fell, for one second.</param>
+    protected void ShowStopped(StrikeState strike, Vector3 fall, float size, in Moment at)
+    {
+        for (; _stopped < strike.Stopped.Length; _stopped++)
+        {
+            Hit hit = strike.Stopped[_stopped];
+            if (at.Now - Seconds(hit.Tick) > 0.8f) continue;
+            float x = hit.X / 1000f, z = hit.Y / 1000f;
+            Vector3 place = new Vector3(x, Math.Max(Terrain.Land.HeightAt(x, z), at.Level), z) - fall * 0.35f;
+            Effects.Explode(place, size);
+            Effects.Glow(place, 22 * size, new Color(1.5f, 1.2f, 0.8f), 0.4f);
+            Bangs.Add(place);
+        }
+    }
+
+    /// <summary>Whether the shot for a place was stopped.</summary>
+    protected static bool WasStopped(StrikeState strike, Vector3 place) => strike.Stopped.Any(h => Math.Abs(h.X / 1000f - place.X) < 0.01f && Math.Abs(h.Y / 1000f - place.Z) < 0.01f);
+
     /// <param name="strike">The last that is known of it. The rules may have finished with it already.</param>
     /// <param name="over">The rules have.</param>
     /// <returns>False when nothing is left to draw.</returns>

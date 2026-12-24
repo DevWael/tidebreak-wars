@@ -31,7 +31,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -164,7 +164,7 @@ public sealed partial class World
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = new int[capacity];
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = new int[capacity]; _shieldFrom = new int[capacity];
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -209,6 +209,7 @@ public sealed partial class World
     /// <param name="quietly">Without an event: it was there before.</param>
     public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
+        _hasRigs |= Types[type].Carries > 0;
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -279,7 +280,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = 0;
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -351,6 +352,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             hash.Add(IdOf(i));
+            if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
             if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a sandstorm was, so that other matches keep their number
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
@@ -413,7 +415,21 @@ public sealed partial class World
     /// <summary>Where the unit is going, or -1.</summary>
     public int Destination(int i) => IsMoving(i) ? _path[i][^1].Cell : -1;
 
-    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick);
+    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick) && !IsCarried(i);
+
+    /// <summary>Whether a land vehicle stands on what a floating rig of its side has laid on the water.</summary>
+    public bool IsCarried(int i)
+    {
+        if (!_hasRigs || Kind[i] != Mover.Land) return false;
+        for (int rig = 0; rig < Count; rig++)
+            if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+        return false;
+    }
+
+    /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
+    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && (!IsMoving(rig) || Order[rig] == OrderKind.None);
+
+    private bool _hasRigs; // most matches have none, and then nobody has to look for one
 
     /// <summary>Infantry in deep water: it is slow and cannot do anything, but it does not drown.</summary>
     public bool IsSwimming(int i) => Kind[i] == Mover.Foot && Map.IsClosed(Mover.Land, CellOf(i), Tick);

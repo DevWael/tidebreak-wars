@@ -63,9 +63,9 @@ public sealed class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         Catalogue types = _world.Types;
         _level = level;
-        _plan = [.. _order.Select(types.Find)];
+        _plan = [.. _order.Select(id => match.OwnType(player, types.Find(id)))];
         (_command, _plant, _extractor, _hangar, _yard) = (types.Find("harbour-command"), types.Find("fusion-plant"), types.Find("brine-extractor"), types.Find("war-hangar"), types.Find("naval-yard"));
-        (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), types.Find("skiff-lancer"), types.Find("halberd"), types.Find("lamplighter"));
+        (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), match.OwnType(player, types.Find("skiff-lancer")), match.OwnType(player, types.Find("halberd")), types.Find("lamplighter"));
         _flak = types.Find("skyguard");
         int slots = _world.X.Length;
         _looked = new int[LookWide * LookHigh];
@@ -313,7 +313,7 @@ public sealed class Builder
             // Things that do not fight: a few are enough.
             if (unit.Damage == 0)
             {
-                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, _ => 0 };
                 if (count < want) best = Better(best, type, 600);
                 continue;
             }

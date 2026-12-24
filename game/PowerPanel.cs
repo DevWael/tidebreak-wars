@@ -12,8 +12,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 {
     private const int High = 46, Gap = 8;
 
-    /// <summary>How much room it takes now. The messages go below it.</summary>
-    public float Bottom => (Battle.Now.Powers.Count > 0 ? High + 8 : 0) + 58 * Battle.Now.Strikes.Count(s => s.Done == 0);
+    /// <summary>Where its last line ends on the screen. The messages go below it.</summary>
+    public float Bottom { get; private set; }
 
     /// <summary>The plate of the player, for the self-test.</summary>
     public Rect2? Own { get; private set; }
@@ -34,7 +34,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             x += wide + Gap;
         }
         if (plates.Count > 0) y += High + 8;
-        foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 58; }
+        foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
+        Bottom = y - 6;
         if (Battle.Aiming >= 0) PaintAdvice(now);
         else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), "It follows your mouse. A right-click lets it go", 17, Gold);
     }

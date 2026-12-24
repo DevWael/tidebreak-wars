@@ -110,3 +110,53 @@ beware: Too little power stops its countdown. It is slow, so whoever sees it com
 [thousand-wings]
 job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
 beware: Too little power stops its countdown. Anti-air shoots the drones down one by one.
+[panther]
+job: Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
+beware: Two missile teams at once, bombs, and numbers: it costs as much as one and a half other tanks.
+ebb: Holds a ramp against anybody.
+flood: Keep it on high ground. It is too dear to drown.
+[desert-raider]
+job: Libya's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
+beware: Rifles and turrets. It is thin, and it cannot swim.
+ebb: Its time. It races over the flats and is gone before the answer comes.
+flood: Stays on the high ground, or it drowns.
+[ghost]
+job: The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
+beware: Anti-air right beside its target: after the first bomb everybody sees it for a moment.
+ebb: Hits what guards a crossing before it knows.
+flood: Hits power plants and radar, far from the coast.
+[gun-truck]
+job: France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
+beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
+ebb: Covers the flats from high ground.
+flood: Shells the lowland that nobody can reach.
+[desert-shield]
+job: Saudi Arabia's own launcher. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 3 seconds. It can also stop a falling nuclear missile, but not always.
+beware: Shells and tanks: it cannot hit anything on the ground. Many rockets at once.
+ebb: Goes with the tanks over the flats.
+flood: Guards the base.
+[sea-tigers]
+job: Malaysia's own boat, instead of the Skiff Lancer. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
+beware: Tanks and turrets in an open fight.
+ebb: Glides over the flats to a base that expects nobody.
+flood: Its time. Every shore is a door.
+[furnace]
+job: Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
+beware: Whoever reaches further. It has to come close and stand to fire.
+ebb: Breaks a line on the flats.
+flood: Keep it on high ground, near a ramp.
+[carrier-hunter]
+job: China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
+beware: It needs somebody who sees the target, 12 seconds to load, and guards: from near it is helpless.
+ebb: Beached ships cannot run.
+flood: Its time. It holds a fleet away from the shore.
+[crossing-rig]
+job: Egypt's own floating engineers. Repairs and captures like a crew on foot, crosses any water, and lays floats: tanks beside it ride out the Flood as long as it stands still.
+beware: When it is lost, the tanks beside it drown. It has no weapon.
+ebb: Repairs tanks on the flats.
+flood: Carries a tank platoon in the middle of the sea.
+[drone-truck]
+job: Iran's own truck. Launches four small drones that dive at one target, over cliffs and houses.
+beware: Lasers and guards that shoot drones down, and anybody who gets close.
+ebb: Hits tanks that queue at a ramp.
+flood: Reaches ships from the shore.

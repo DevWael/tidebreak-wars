@@ -145,4 +145,12 @@ public partial class Effects
         for (int n = 0; n < 3; n++) Add(Kind.Smoke, place + Around(0.5f), Around(2), 0.7f, 1.2f, Any(0.8f, 1.5f), Soot with { A = 0.6f });
         Sparks(place, 6, 9, Ember);
     }
+
+    /// <summary>A laser for the blink of an eye.</summary>
+    public void Ray(Vector3 from, Vector3 to)
+    {
+        Vector3 way = to - from;
+        for (int n = 0; n < 3; n++) Add(Kind.Flash, from + way * n / 3, way / 3 * 1.25f, 0.16f, 0, 0.16f, new Color(0.55f, 1.1f, 1.8f));
+        Add(Kind.Light, from, Vector3.Zero, 2.4f, 0, 0.16f, new Color(0.4f, 0.9f, 1.6f));
+    }
 }

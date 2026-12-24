@@ -84,7 +84,7 @@ internal sealed class Edge
         Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
         Price = Each(t => t.Cost * bonus.Price / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
-        Mends = Each(t => IsVehicle(t) ? bonus.FieldRepair : 0);
+        Mends = Each(t => t.Mends + (IsVehicle(t) ? bonus.FieldRepair : 0));
         Wades = bonus.Wading > 0;
     }
 
