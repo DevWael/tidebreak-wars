@@ -58,6 +58,7 @@ public sealed class RouteForecast(World world)
 
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)
     {
+        if (type.IsBuilding) return Stay(0);
         if (kind == OrderKind.Ability) return Stay(LockTicks);
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
         Mover mover = type.Mover;

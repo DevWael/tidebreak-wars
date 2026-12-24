@@ -24,6 +24,7 @@ public sealed partial class World
     private void Fight(int i)
     {
         if (_reload[i] > 0) _reload[i]--;
+        if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i); // the last order could not be finished
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Alive[_target[i]])) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.

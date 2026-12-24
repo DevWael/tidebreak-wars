@@ -102,6 +102,75 @@ public class BuildingTests
         Assert.True(new World(1, 10, WorldSettings.Match, Types).CanPlace(Hall, Home));
     }
 
+    private void Give(OrderKind kind, int cell, int target, int unit, bool queue = false) => _world.Give(new Command(_world.Player[unit], kind, cell, target < 0 ? -1 : _world.IdOf(target), [_world.IdOf(unit)], Queue: queue));
+
+    [Fact]
+    public void A_unit_goes_beside_a_building_that_was_put_on_its_goal_and_then_does_the_rest()
+    {
+        int tank = _world.Add(Tank, 0, Home - 30);
+        Give(OrderKind.Move, Home + 20, -1, tank);
+        Give(OrderKind.Move, Home - 10, -1, tank, queue: true);
+        Run(3);
+        _world.Add(Hall, 0, Home + 20);
+        int farthest = 0;
+        Run(45, () => farthest = Math.Max(farthest, _world.X[tank]));
+        Assert.True(farthest > Map.CentreX(Home), $"{farthest / 1000} m");
+        Assert.True(Math.Abs(_world.X[tank] - Map.CentreX(Home - 10)) < 5000);
+        Assert.Equal((OrderKind.None, 0), (_world.Order[tank], _world.PlanOf(tank).Length));
+    }
+
+    [Fact]
+    public void A_turret_takes_the_next_order_when_its_target_gets_away_and_obeys_a_planned_stop()
+    {
+        int turret = _world.Add(Turret, 0, Home), enemy = _world.Add(Tank, 1, Home + 25), other = _world.Add(Tank, 1, Home - 25);
+        foreach (int unit in new[] { enemy, other }) _world.Stances[unit] = Stance.HoldFire;
+        Give(OrderKind.Attack, -1, enemy, turret);
+        Give(OrderKind.Attack, -1, other, turret, queue: true);
+        Run(1, () => _world.Health[other] = 120_000);
+        _world.X[enemy] += 60_000;
+        Run(2, () => _world.Health[other] = 120_000);
+        Assert.Equal(other, _world.TargetOf(turret));
+        Give(OrderKind.None, -1, -1, turret, queue: true);
+        Run(1);
+        Assert.Equal(OrderKind.None, _world.Order[turret]);
+    }
+
+    [Fact]
+    public void An_order_that_comes_to_nothing_does_not_silence_a_weapon()
+    {
+        int turret = _world.Add(Turret, 0, Home);
+        Give(OrderKind.ForceFire, Home + 15, -1, turret);
+        Run(2);
+        Give(OrderKind.ForceFire, Home + 90, -1, turret); // out of range
+        int enemy = _world.Add(Tank, 1, Home + 25);
+        Run(20);
+        Assert.False(_world.Alive[enemy]);
+    }
+
+    [Fact]
+    public void No_building_shuts_a_vent()
+    {
+        foreach (Vent vent in _world.Map.Vents) Assert.False(_world.CanPlace(Plant, vent.Cell));
+        Assert.False(_world.CanPlace(Plant, _world.Map.Vents[1].Cell + 12));
+        Assert.True(Enumerable.Range(14, 10).Any(n => _world.CanPlace(Plant, _world.Map.Vents[1].Cell + n)));
+    }
+
+    [Fact]
+    public void A_weak_gun_does_not_ignore_a_building()
+    {
+        string row = "gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0\n";
+        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"));
+        var world = new World(1, 10, WorldSettings.Match, types);
+        world.Add(types.Find("gun"), 0, Home);
+        int plant = world.Add(Plant, 1, Home + 15);
+        for (int t = 0; t < 200; t++) world.Step();
+        Assert.True(world.Health[plant] < types[Plant].Health * 100);
+    }
+
+    [Fact]
+    public void A_building_has_no_way_to_go() =>
+        Assert.All(new RouteForecast(_world).Plan(0, Types[Turret], Home, 0, [(OrderKind.Move, Home + 10)]), leg => Assert.Empty(leg.Points));
+
     // ---- Orders for a base ----
 
     private static (Match Match, int Hall) Base()

@@ -163,12 +163,15 @@ public sealed partial class World
         return i;
     }
 
-    /// <summary>Whether the ground is level and free for a building with its middle at a cell. Units on it do not count: they drive out.</summary>
+    /// <summary>Whether the ground is level and free, and keeps clear of the vents, for a building with its middle at a cell. Units on it do not count: they drive out.</summary>
     public bool CanPlace(int type, int cell)
     {
+        UnitType building = Types[type];
+        foreach (Vent vent in Map.Vents)
+            if (Math.Abs(vent.X - Map.CentreX(cell)) < Match.VentRadius + building.Wide * Map.CellSize / 2 && Math.Abs(vent.Y - Map.CentreY(cell)) < Match.VentRadius + building.Deep * Map.CellSize / 2) return false;
         int covered = 0;
-        foreach (int under in Map.Under(Types[type], cell)) { if (!Map.CanPark(Mover.Land, under)) return false; covered++; }
-        return covered == Types[type].Wide * Types[type].Deep;
+        foreach (int under in Map.Under(building, cell)) { if (!Map.CanPark(Mover.Land, under)) return false; covered++; }
+        return covered == building.Wide * building.Deep;
     }
 
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>

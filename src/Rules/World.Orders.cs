@@ -23,7 +23,7 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability) { foreach (int i in units) UseAbility(i); return; }
-        if (command.Queue)
+        if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Units that have nothing to do start at once; the others remember it for later.
             int[] busy = [.. units.Where(i => Order[i] != OrderKind.None || _plan[i].Count > 0)];
@@ -33,12 +33,13 @@ public sealed partial class World
         }
         foreach (int i in units)
         {
-            Release(i);
+            if (Kind[i] != Mover.Fixed) Release(i); // the ground around a building stays free
             _plan[i].Clear();
             _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
             _idle[i] = 0;
             _pace[i] = 0;
             _cautious[i] = command.Cautious;
+            if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
         }
         switch (command.Kind)
         {
@@ -301,6 +302,12 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
+        if (_goal[i] >= 0 && _step[i] < 0 && Map.IsBlocked(_goal[i]) && FreePlace(i, team, kind, _goal[i], Map.Region(kind, start)) is >= 0 and var near)
+        {
+            // Somebody has built where it was going, so it goes beside that.
+            if (_march[i] == _goal[i]) _march[i] = near;
+            _goal[i] = near;
+        }
         bool found = Find(_goal[i]);
         _next[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
