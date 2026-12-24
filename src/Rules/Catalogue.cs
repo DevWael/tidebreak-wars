@@ -83,6 +83,8 @@ public sealed class UnitType
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
     public readonly int Stealth;
+    /// <summary>Each shot is one of its drones, which does not come back. So a group of four has four shots.</summary>
+    public readonly bool OneWay;
     /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
     public readonly int Jams;
     /// <summary>Something without a crew that flies: what jamming brings down.</summary>
@@ -149,6 +151,7 @@ public sealed class UnitType
                 case "mends": Mends = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
+                case "oneway": OneWay = true; break;
                 case "jams": Jams = amount * 1000; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
@@ -201,6 +204,8 @@ public sealed class Catalogue
         {
             int[] Named(string column) => [.. made[type.Index].Text(column).Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Find)];
             (type.MadeBy, type.Needs) = (Named("made_by"), Named("needs"));
+            // What belongs to a country or to everybody comes out of the same kind of building in both unions.
+            if (type.Army is not ("nato" or "soviet")) type.MadeBy = [.. _types.Where(t => type.MadeBy.Any(m => _types[m].Role == t.Role)).Select(t => t.Index)];
             if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
