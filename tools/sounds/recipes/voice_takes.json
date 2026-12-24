@@ -1,0 +1,872 @@
+{
+ "v_hover_select0": {
+  "words": "Skiff's up! Where to?",
+  "speed": 0.98,
+  "row": null,
+  "heard": "Skiffs up! Where to?",
+  "right": true,
+  "sure": -0.49,
+  "hz": 290,
+  "move": 11.0
+ },
+ "v_hover_select1": {
+  "words": "Did somebody say fast?",
+  "speed": 0.98,
+  "row": 20,
+  "heard": "Did somebody say fast?",
+  "right": true,
+  "sure": -0.37,
+  "hz": 236,
+  "move": 12.8
+ },
+ "v_hover_select2": {
+  "words": "Hovering, and bored!",
+  "speed": 1.1,
+  "row": null,
+  "heard": "Hovering and board.",
+  "right": true,
+  "sure": -0.61,
+  "hz": 196,
+  "move": 9.1
+ },
+ "v_hover_select3": {
+  "words": "You called? I'm here!",
+  "speed": 1.1,
+  "row": null,
+  "heard": "You called. I'm here.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 241,
+  "move": 8.8
+ },
+ "v_hover_select4": {
+  "words": "Fans hot, hair perfect!",
+  "speed": 0.92,
+  "row": 20,
+  "heard": "Fans hot. Hair perfect.",
+  "right": true,
+  "sure": -0.51,
+  "hz": 232,
+  "move": 10.4
+ },
+ "v_hover_move0": {
+  "words": "Already halfway there!",
+  "speed": 0.92,
+  "row": 20,
+  "heard": "Already halfway there.",
+  "right": true,
+  "sure": -0.55,
+  "hz": 239,
+  "move": 10.6
+ },
+ "v_hover_move1": {
+  "words": "Wet or dry, don't care!",
+  "speed": 0.92,
+  "row": null,
+  "heard": "Wet or dry, don't care.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 239,
+  "move": 10.8
+ },
+ "v_hover_move2": {
+  "words": "Blink and I'm gone!",
+  "speed": 1.04,
+  "row": null,
+  "heard": "Blink, and I'm gone.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 230,
+  "move": 13.2
+ },
+ "v_hover_move3": {
+  "words": "Try and keep up!",
+  "speed": 0.98,
+  "row": null,
+  "heard": "Try and keep up.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 223,
+  "move": 11.6
+ },
+ "v_hover_move4": {
+  "words": "Full fans, no brakes!",
+  "speed": 0.98,
+  "row": null,
+  "heard": "Full fans. No breaks.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 250,
+  "move": 11.0
+ },
+ "v_hover_attack0": {
+  "words": "Lances are hot!",
+  "speed": 0.92,
+  "row": 20,
+  "heard": "Lances are hot.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 245,
+  "move": 13.7
+ },
+ "v_hover_attack1": {
+  "words": "You're toast, big guy!",
+  "speed": 1.04,
+  "row": 20,
+  "heard": "You're toast, big guy.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 247,
+  "move": 10.7
+ },
+ "v_hover_attack2": {
+  "words": "Hit them and run!",
+  "speed": 1.1,
+  "row": 20,
+  "heard": "Hit them and run.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 251,
+  "move": 13.3
+ },
+ "v_hover_attack3": {
+  "words": "Poking the big ones!",
+  "speed": 0.92,
+  "row": null,
+  "heard": "Poking the big ones.",
+  "right": true,
+  "sure": -0.49,
+  "hz": 253,
+  "move": 9.8
+ },
+ "v_tank_select0": {
+  "words": "Halberd here. Boots dry.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "Halberd here, boots dry.",
+  "right": true,
+  "sure": -0.58,
+  "hz": 90,
+  "move": 8.0
+ },
+ "v_tank_select1": {
+  "words": "Engine's warm. Coffee isn't.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Engines warm, coffee isn't.",
+  "right": true,
+  "sure": -0.39,
+  "hz": 90,
+  "move": 8.8
+ },
+ "v_tank_select2": {
+  "words": "Sixty tons, listening.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "60 tons listening",
+  "right": true,
+  "sure": -0.3,
+  "hz": 77,
+  "move": 10.3
+ },
+ "v_tank_select3": {
+  "words": "Point me at something.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "Point me at something.",
+  "right": true,
+  "sure": -0.47,
+  "hz": 92,
+  "move": 9.4
+ },
+ "v_tank_select4": {
+  "words": "Go ahead, Harbour.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Go ahead, Harbor.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 97,
+  "move": 7.6
+ },
+ "v_tank_move0": {
+  "words": "Rolling. Mind your toes.",
+  "speed": 1.06,
+  "row": 45,
+  "heard": "Rolling, mind your toes.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 74,
+  "move": 9.5
+ },
+ "v_tank_move1": {
+  "words": "Tracks turning.",
+  "speed": 1.06,
+  "row": 45,
+  "heard": "Tracks turning.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 0,
+  "move": 0
+ },
+ "v_tank_move2": {
+  "words": "Slow and heavy. Watch us.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Slow and heavy, watch us.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 69,
+  "move": 8.5
+ },
+ "v_tank_move3": {
+  "words": "On our way. Eventually.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "on our way, eventually.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 91,
+  "move": 7.5
+ },
+ "v_tank_move4": {
+  "words": "Moving the whole house.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "moving the whole house.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 100,
+  "move": 9.7
+ },
+ "v_tank_attack0": {
+  "words": "Main gun, fire!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Main Gun Fire",
+  "right": true,
+  "sure": -0.61,
+  "hz": 95,
+  "move": 8.1
+ },
+ "v_tank_attack1": {
+  "words": "Knock on their door!",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Knock on their door.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 90,
+  "move": 4.1
+ },
+ "v_tank_attack2": {
+  "words": "Flatten it!",
+  "speed": 0.95,
+  "row": null,
+  "heard": "Flatten it.",
+  "right": true,
+  "sure": -0.49,
+  "hz": 69,
+  "move": 4.4
+ },
+ "v_tank_attack3": {
+  "words": "Put a hole in it!",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Put a hole in it.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 70,
+  "move": 8.8
+ },
+ "v_tank_attack4": {
+  "words": "Nothing personal. Fire!",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Nothing personal. Fire.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 84,
+  "move": 8.8
+ },
+ "v_tank_ability0": {
+  "words": "Brakes on. Barrel up.",
+  "speed": 0.95,
+  "row": 110,
+  "heard": "Brakes on, barrel up.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 83,
+  "move": 7.4
+ },
+ "v_tank_ability1": {
+  "words": "Locked down. Reaching far.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Locked down, reaching far.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 103,
+  "move": 6.6
+ },
+ "v_tank_ability2": {
+  "words": "Planted like a lighthouse.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Planted like a lighthouse",
+  "right": true,
+  "sure": -0.2,
+  "hz": 76,
+  "move": 8.0
+ },
+ "v_tank_retreat0": {
+  "words": "Backing up. Not happy.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Backing up not happy",
+  "right": true,
+  "sure": -0.33,
+  "hz": 89,
+  "move": 7.7
+ },
+ "v_tank_retreat1": {
+  "words": "Reverse! Find the reverse!",
+  "speed": 0.95,
+  "row": 45,
+  "heard": "Reverse. Find the reverse.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 81,
+  "move": 7.5
+ },
+ "v_tank_retreat2": {
+  "words": "Pulling back, guns forward.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Pulling back guns forward.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 93,
+  "move": 10.2
+ },
+ "v_hover_attack4": {
+  "words": "Ooh, that one's mine!",
+  "speed": 0.92,
+  "row": null,
+  "heard": "Ooh, that one's mine.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 190,
+  "move": 9.9
+ },
+ "v_hover_ability0": {
+  "words": "Boost! Hold your lunch!",
+  "speed": 1.1,
+  "row": null,
+  "heard": "Boost. Hold your lunch.",
+  "right": true,
+  "sure": -0.39,
+  "hz": 254,
+  "move": 10.0
+ },
+ "v_hover_ability1": {
+  "words": "Everything to the fans!",
+  "speed": 0.98,
+  "row": null,
+  "heard": "everything to the fans.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 216,
+  "move": 6.2
+ },
+ "v_hover_ability2": {
+  "words": "Too fast? No such thing!",
+  "speed": 1.1,
+  "row": 20,
+  "heard": "Too fast, no such thing.",
+  "right": true,
+  "sure": -0.47,
+  "hz": 239,
+  "move": 9.4
+ },
+ "v_hover_retreat0": {
+  "words": "Nope! Nope! Leaving!",
+  "speed": 1.1,
+  "row": null,
+  "heard": "Nope. Nope. Leaving.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 279,
+  "move": 5.5
+ },
+ "v_hover_retreat1": {
+  "words": "Not running! Just relocating!",
+  "speed": 1.1,
+  "row": 20,
+  "heard": "Not running, just relocating.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 209,
+  "move": 10.3
+ },
+ "v_hover_retreat2": {
+  "words": "Save me a parking spot!",
+  "speed": 1.04,
+  "row": null,
+  "heard": "Save me a parking spot!",
+  "right": true,
+  "sure": -0.4,
+  "hz": 216,
+  "move": 10.2
+ },
+ "v_ship_select0": {
+  "words": "Lamplighter. Go ahead.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Lamplighter, go ahead.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 143,
+  "move": 5.7
+ },
+ "v_ship_select1": {
+  "words": "Kettle's on. Guns, too.",
+  "speed": 1.06,
+  "row": 45,
+  "heard": "Kettles on, guns too.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 142,
+  "move": 5.7
+ },
+ "v_ship_select2": {
+  "words": "Listening on all frequencies.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "listening on all frequencies.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 151,
+  "move": 6.9
+ },
+ "v_ship_select3": {
+  "words": "The sea is patient. Barely.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "The sea is patient, barely.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 132,
+  "move": 9.4
+ },
+ "v_ship_select4": {
+  "words": "Bridge here. Do tell.",
+  "speed": 1.06,
+  "row": 45,
+  "heard": "Bridge here. Do tell.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 155,
+  "move": 5.8
+ },
+ "v_ship_move0": {
+  "words": "Easing her round.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "easing her round.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 137,
+  "move": 10.1
+ },
+ "v_ship_move1": {
+  "words": "New heading. Nice weather.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "New heading, nice weather.",
+  "right": true,
+  "sure": -0.39,
+  "hz": 147,
+  "move": 7.0
+ },
+ "v_ship_move2": {
+  "words": "As the tide allows.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "as the tide allows.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 154,
+  "move": 6.8
+ },
+ "v_ship_move3": {
+  "words": "Slow bell, steady hands.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Slow Bell Steady Hands",
+  "right": true,
+  "sure": -0.45,
+  "hz": 136,
+  "move": 10.8
+ },
+ "v_ship_move4": {
+  "words": "We'll be there by teatime.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "We'll be there by tea time.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 150,
+  "move": 10.7
+ },
+ "v_ship_attack0": {
+  "words": "Open fire, if you please.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Open fire if you please.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 146,
+  "move": 6.4
+ },
+ "v_ship_attack1": {
+  "words": "Spoil their whole day.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "spoil their whole day.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 139,
+  "move": 10.2
+ },
+ "v_ship_attack2": {
+  "words": "One broadside. Politely.",
+  "speed": 0.95,
+  "row": 45,
+  "heard": "one broadside politely.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 146,
+  "move": 6.7
+ },
+ "v_ship_attack3": {
+  "words": "Guns, introduce yourselves.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "Guns, introduce yourselves.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 157,
+  "move": 5.3
+ },
+ "v_ship_attack4": {
+  "words": "Sink it and log it.",
+  "speed": 0.95,
+  "row": 45,
+  "heard": "Sink it and log it.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 155,
+  "move": 5.7
+ },
+ "v_ship_ability0": {
+  "words": "Flare away. Mind your eyes.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "Flair away. Mind your eyes.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 143,
+  "move": 7.1
+ },
+ "v_ship_ability1": {
+  "words": "Lighting the lamp.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "lighting the lamp.",
+  "right": true,
+  "sure": -0.52,
+  "hz": 145,
+  "move": 7.0
+ },
+ "v_ship_ability2": {
+  "words": "Signal sent. Rather bright.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Signal sent rather bright",
+  "right": true,
+  "sure": -0.27,
+  "hz": 133,
+  "move": 7.7
+ },
+ "v_ship_retreat0": {
+  "words": "Full astern, with dignity.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Full astern with dignity.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 140,
+  "move": 6.1
+ },
+ "v_ship_retreat1": {
+  "words": "Making for deep water.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "making for deep water.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 159,
+  "move": 5.7
+ },
+ "v_ship_retreat2": {
+  "words": "We were leaving anyway.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "We were leaving anyway.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 158,
+  "move": 5.3
+ },
+ "a_flood_soon": {
+  "words": "The sea returns in ten seconds! Tanks, to high ground!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "The sea returns in 10 seconds, tanks to high ground.",
+  "right": true,
+  "sure": -0.2,
+  "hz": 197,
+  "move": 6.8
+ },
+ "a_ebb_soon": {
+  "words": "The sea leaves in ten seconds! Ships, to deep water!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "The sea leaves in 10 seconds, ships to deep water.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 201,
+  "move": 5.9
+ },
+ "a_flood": {
+  "words": "High water. The fleet can sail anywhere.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "High water, the fleet can sail anywhere.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 191,
+  "move": 6.4
+ },
+ "a_ebb": {
+  "words": "Low water. The seabed is open to tanks.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Low water, the seabed is open to tanks.",
+  "right": true,
+  "sure": -0.2,
+  "hz": 203,
+  "move": 7.1
+ },
+ "a_vent_taken0": {
+  "words": "Vent secured.",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Vent secured.",
+  "right": true,
+  "sure": -0.66,
+  "hz": 195,
+  "move": 5.6
+ },
+ "a_vent_taken1": {
+  "words": "That vent is ours.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "That vent is ours.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 188,
+  "move": 7.0
+ },
+ "a_vent_taken2": {
+  "words": "New vent on the line. Good work.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "New vent on the line. Good work.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 202,
+  "move": 5.9
+ },
+ "a_vent_lost0": {
+  "words": "We have lost a vent!",
+  "speed": 0.95,
+  "row": null,
+  "heard": "We have lost a vent.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 205,
+  "move": 4.2
+ },
+ "a_vent_lost1": {
+  "words": "The enemy has taken our vent!",
+  "speed": 0.95,
+  "row": 110,
+  "heard": "The enemy has taken our vent.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 190,
+  "move": 5.4
+ },
+ "a_vent_lost2": {
+  "words": "Vent gone dark. Take it back!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Vent gone dark. Take it back.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 206,
+  "move": 3.0
+ },
+ "a_attacked0": {
+  "words": "Our forces are under fire!",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "Our forces are under fire.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 188,
+  "move": 7.9
+ },
+ "a_attacked1": {
+  "words": "Trouble off your screen, Commander!",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Trouble off your screen, Commander.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 190,
+  "move": 6.5
+ },
+ "a_attacked2": {
+  "words": "Your crews are taking hits!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Your crews are taking hits.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 199,
+  "move": 6.3
+ },
+ "a_arrived0": {
+  "words": "New crews, ready for orders.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "New crews ready for orders.",
+  "right": true,
+  "sure": -0.22,
+  "hz": 193,
+  "move": 7.7
+ },
+ "a_arrived1": {
+  "words": "New vehicles have landed.",
+  "speed": 0.95,
+  "row": 110,
+  "heard": "New vehicles have landed.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 195,
+  "move": 6.4
+ },
+ "a_tank_drowned0": {
+  "words": "The sea has taken a tank!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "The sea has taken a tank.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 190,
+  "move": 7.3
+ },
+ "a_tank_drowned1": {
+  "words": "Tank underwater. That was avoidable.",
+  "speed": 1.06,
+  "row": null,
+  "heard": "Tank underwater, that was avoidable.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 196,
+  "move": 5.5
+ },
+ "a_unit_lost0": {
+  "words": "We have lost one of ours.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "We have lost one of ours.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 188,
+  "move": 6.5
+ },
+ "a_unit_lost1": {
+  "words": "One crew down, Commander.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "One crew down, Commander.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 186,
+  "move": 5.7
+ },
+ "a_winning": {
+  "words": "We are nearly there, Commander. Hold those vents!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "We are nearly there, Commander. Hold those vents.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 195,
+  "move": 6.3
+ },
+ "a_losing": {
+  "words": "The enemy is close to winning! Take their vents, now!",
+  "speed": 1.06,
+  "row": 200,
+  "heard": "The enemy is close to winning. Take their vents now.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 202,
+  "move": 6.4
+ },
+ "a_victory": {
+  "words": "Victory! The tide is ours!",
+  "speed": 0.95,
+  "row": 45,
+  "heard": "Victory the tide is ours.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 190,
+  "move": 7.4
+ },
+ "a_defeat": {
+  "words": "Defeat. The sea keeps the rest.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "Defeat the sea keeps the rest.",
+  "right": true,
+  "sure": -0.31,
+  "hz": 189,
+  "move": 6.9
+ },
+ "a_welcome": {
+  "words": "Harbour Control, on the air. Mind the tide, Commander.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Harbor control on the air. Mind the tide, Commander.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 186,
+  "move": 6.6
+ }
+}

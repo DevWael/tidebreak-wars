@@ -22,6 +22,22 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         Check("menu is open", main.HasScreen);
+        Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
+        Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
+        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        float music = Settings.Volume(1);
+        HSlider slider = Find<HSlider>(main).ElementAt(1);
+        Rect2 bar = slider.GetGlobalRect();
+        await Click(new Vector2(bar.Position.X + bar.Size.X * 0.3f, bar.GetCenter().Y), MouseButton.Left);
+        int bus = AudioServer.GetBusIndex("Music");
+        Check("the music slider changes the music", Math.Abs(Settings.Volume(1) - 0.3f) < 0.06f && Math.Abs(Mathf.DbToLinear(AudioServer.GetBusVolumeDb(bus)) - Settings.Volume(1)) < 0.01f, $"{Settings.Volume(1)}");
+        var kept = new ConfigFile();
+        kept.Load("user://settings.cfg");
+        Check("the choice is saved", Math.Abs(kept.GetValue("volume", "Music").AsSingle() - Settings.Volume(1)) < 0.001f);
+        Settings.SetVolume(1, 0);
+        Check("zero is silent", AudioServer.IsBusMute(bus));
+        Settings.SetVolume(1, music);
+        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(10);
@@ -145,16 +161,27 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         int tick = battle.Now.Tick;
         await Frames(20);
+        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("sound settings open during a match", Find<HSlider>(main).Count() == Settings.Volumes.Length && battle.Paused);
+        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("Esc pauses", battle.Paused && main.HasScreen && battle.Now.Tick - tick <= 1);
         await Tap(Key.Escape);
         await Frames(20);
         Check("Esc resumes", !battle.Paused && !main.HasScreen && battle.Now.Tick > tick + 1);
 
-        AudioStreamPlayer[] loops = [.. battle.GetChildren().OfType<Sounds>().Single().GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamWav { LoopMode: AudioStreamWav.LoopModeEnum.Forward })];
-        Check("nine sound loops run", loops.Length == 9 && loops.All(p => p.Playing), $"{loops.Length}");
+        Sounds sounds = battle.Sounds;
+        AudioStreamPlayer[] loops = [.. sounds.GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamOggVorbis { Loop: true })];
+        Check("every background loop runs", loops.Length == Sounds.LoopNames.Length && loops.All(p => p.Playing), $"{loops.Length}");
+        sounds.Play("siren");
+        for (int i = 0; i < 12; i++) sounds.Play(i % 2 == 0 ? "select" : "order");
+        Check("quick clicking does not cut the siren", sounds.SirenPlaying);
+        Check("the crews answered", sounds.Voices.CrewLines > 3, $"{sounds.Voices.CrewLines}");
+        Check("the announcer spoke", sounds.Voices.NewsLines > 0);
+        Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
         Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null);
+        Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);
@@ -216,6 +243,9 @@ public partial class SelfTest(Main main) : Node
         foreach (MouseButton button in buttons) { Button(to, button, false); await Frames(1); }
         await Frames(1);
     }
+
+    private static IEnumerable<T> Find<T>(Node node) where T : Node =>
+        node.GetChildren().Where(c => !c.IsQueuedForDeletion()).SelectMany(c => (c is T found ? [found] : (IEnumerable<T>)[]).Concat(Find<T>(c)));
 
     private static Button? FindButton(Node node, string text)
     {

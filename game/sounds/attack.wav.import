@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://45wfsysk4lvd"
+uid="uid://dvl4i7wqkrnpa"
 path="res://.godot/imported/attack.wav-f70f20667a2b255e2a05eb23aec1449c.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0

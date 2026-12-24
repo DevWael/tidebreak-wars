@@ -4,117 +4,168 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Plays the sounds from res://sounds, which tools/make_sounds.mjs makes. Battle sounds come from their place on the
-/// map; the sea, engines and music are loops whose loudness follows what happens near the view.
+/// Plays the sounds of a match. Battle sounds come from their place on the map; the sea and the engines are loops whose
+/// loudness follows what happens near the view. Speech is in Voices, music in Music.
 /// </summary>
 public partial class Sounds : Node3D
 {
-    public static readonly string[] Channels = ["Effects", "Ambience", "Music"];
-    private static readonly float[] Loudness = [1, 0.8f, 0.6f];
+    private static readonly string[] Channels = ["Effects", "Voices", "Ambience", "Music"];
+    private const float FarAway = 240, MasterGain = 3;
     private static bool _busesReady;
 
+    private static readonly (string Name, int Count)[] Families =
+        [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2)];
+    private static readonly string[] Singles = ["select", "order", "attack", "deny", "click", "arrive", "taken", "lost", "alert", "siren", "surge"];
+    public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships"];
+
+    // Every file has the same measured loudness (tools/sounds/level.py), so this list alone decides what stands out, in dB.
+    // Sounds on the map lose a few dB more with distance.
+    private static readonly Dictionary<string, float> Level = new()
+    {
+        ["explode"] = 3, ["sink"] = 3, ["drown"] = 2, ["naval"] = 1, ["lance"] = 1, ["bolt"] = -1, ["hit"] = -2, ["splash"] = -2, ["lock"] = 1, ["boost"] = 1, ["far"] = 0,
+        ["siren"] = -3, ["surge"] = -4, ["alert"] = -5, ["taken"] = -5, ["lost"] = -5, ["arrive"] = -7, ["select"] = -2, ["order"] = -2, ["attack"] = -2, ["deny"] = -2, ["click"] = -2,
+    };
+
     private readonly Dictionary<string, AudioStream[]> _clips = [];
-    private readonly Dictionary<string, ulong> _last = [];
+    private readonly Dictionary<string, (ulong Time, int Pick)> _last = [];
     private readonly List<AudioStreamPlayer3D> _places = [];
     private readonly List<AudioStreamPlayer> _plain = [];
     private readonly Dictionary<string, AudioStreamPlayer> _loops = [];
     private readonly Dictionary<string, float> _wanted = [];
     private readonly AudioListener3D _ear = new();
+    private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" }, _surge = new() { Bus = "Effects" };
     private int _nextPlace, _nextPlain;
-    private float _heat;
+
+    public Voices Voices { get; } = new();
+    /// <summary>How fierce the fighting near the view is, 0 to 1. The music follows it.</summary>
+    public float Heat { get; private set; }
+    public bool SirenPlaying => _siren.Playing;
 
     public override void _Ready()
     {
         SetUpChannels();
-        foreach (string name in (string[])["lance", "bolt", "naval", "hit", "splash"]) _clips[name] = Load(name, 4);
-        foreach (string name in (string[])["explode", "sink"]) _clips[name] = Load(name, 3);
-        foreach (string name in (string[])["drown", "lock", "boost", "select", "order", "attack", "deny", "arrive", "taken", "lost", "siren", "victory", "defeat"])
-            _clips[name] = [GD.Load<AudioStream>($"res://sounds/{name}.wav")];
+        foreach ((string name, int count) in Families) _clips[name] = [.. Enumerable.Range(0, count).Select(n => Load($"{name}{n}"))];
+        foreach (string name in Singles) _clips[name] = [Load(name)];
+        AddChild(Voices);
         AddChild(_ear);
+        AddChild(_siren);
+        AddChild(_surge);
         _ear.MakeCurrent();
-        for (int i = 0; i < 28; i++)
+        for (int i = 0; i < 32; i++)
         {
-            var player = new AudioStreamPlayer3D { Bus = "Effects", UnitSize = 55, MaxDistance = 520, AttenuationFilterCutoffHz = 6000, MaxDb = 0 };
+            var player = new AudioStreamPlayer3D { Bus = "Effects", UnitSize = 60, MaxDistance = 620, AttenuationFilterCutoffHz = 7000, AttenuationFilterDb = -18, MaxDb = 3 };
             _places.Add(player);
             AddChild(player);
         }
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
             var player = new AudioStreamPlayer { Bus = "Effects" };
             _plain.Add(player);
             AddChild(player);
         }
-        foreach (string name in (string[])["surf", "wind", "rush", "tanks", "hovers", "ships", "music_calm", "music_drums", "music_fight"])
+        foreach (string name in LoopNames)
         {
-            var clip = (AudioStreamWav)GD.Load<AudioStreamWav>($"res://sounds/{name}.wav").Duplicate();
-            clip.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-            clip.LoopEnd = (int)Math.Round(clip.GetLength() * clip.MixRate);
-            var player = new AudioStreamPlayer { Stream = clip, Bus = name.StartsWith("music") ? "Music" : "Ambience", VolumeDb = -60 };
+            var clip = (AudioStreamOggVorbis)Load(name).Duplicate();
+            clip.Loop = true;
+            var player = new AudioStreamPlayer { Stream = clip, Bus = "Ambience", VolumeDb = -60 };
             _loops[name] = player;
             AddChild(player);
+            player.Play((float)GD.RandRange(0, clip.GetLength() * 0.9));
         }
-        // Started together, so the three music layers stay in step.
-        foreach (AudioStreamPlayer player in _loops.Values) player.Play();
     }
 
-    private static AudioStream[] Load(string name, int count) => [.. Enumerable.Range(0, count).Select(n => GD.Load<AudioStream>($"res://sounds/{name}{n}.wav"))];
+    /// <summary>Loads a sound by name. Short effects are .wav files; loops, speech and music are .ogg files.</summary>
+    public static AudioStream Load(string name)
+    {
+        string path = $"res://sounds/{name}.wav";
+        return GD.Load<AudioStream>(ResourceLoader.Exists(path) ? path : $"res://sounds/{name}.ogg");
+    }
 
-    private static void SetUpChannels()
+    public static void SetUpChannels()
     {
         if (_busesReady) return;
         _busesReady = true;
-        AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         for (int i = 0; i < Channels.Length; i++)
         {
             AudioServer.AddBus();
             AudioServer.SetBusName(AudioServer.BusCount - 1, Channels[i]);
-            SetVolume(i, Loudness[i]);
         }
+        // Last in the list, so that the others hear speech after its own volume and mute are applied.
+        AudioServer.MoveBus(AudioServer.GetBusIndex("Voices"), -1);
+        // Godot's compressor cuts 2.08 x overshoot x (1 - 1 / ratio), about twice what the ratio says. Above 1.92 loud sounds would
+        // even come out softer than quiet ones. So 1.45 here means a normal 3:1, and 1.3 a normal 2:1.
+        AddCompressor("Master", -20, 1.3f, 250, gain: MasterGain);
+        AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -0.5f });
+        AddCompressor("Effects", -16, 1.45f, 160);
+        // Everything else makes room when someone speaks: about 4 dB for the battle, 6 for the sea and 8 for the music.
+        AddCompressor("Effects", -30, 1.08f, 420, "Voices");
+        AddCompressor("Ambience", -30, 1.13f, 420, "Voices");
+        AddCompressor("Music", -30, 1.18f, 420, "Voices");
+        Settings.Load();
     }
 
-    public static float Volume(int channel) => Loudness[channel];
-
-    public static void SetVolume(int channel, float loudness)
+    private static void AddCompressor(string bus, float threshold, float ratio, float release, string? listenTo = null, float gain = 0)
     {
-        Loudness[channel] = loudness;
-        int bus = AudioServer.GetBusIndex(Channels[channel]);
-        if (bus < 0) return;
-        AudioServer.SetBusMute(bus, loudness <= 0.01f);
-        AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(Math.Max(0.01f, loudness)));
+        var squeeze = new AudioEffectCompressor { Threshold = threshold, Ratio = ratio, AttackUs = 2000, ReleaseMs = release, Gain = gain };
+        if (listenTo != null) squeeze.Sidechain = listenTo;
+        AudioServer.AddBusEffect(AudioServer.GetBusIndex(bus), squeeze);
     }
 
-    /// <summary>A sound without a place, such as a button or an announcement.</summary>
-    public void Play(string name, float volume = 0)
+    /// <summary>A sound without a place, such as a button or a siren.</summary>
+    public void Play(string name)
     {
-        AudioStreamPlayer player = _plain[_nextPlain = (_nextPlain + 1) % _plain.Count];
+        // The tide has its own players, so that quick clicking can never cut the siren off.
+        AudioStreamPlayer player = name is "siren" ? _siren : name is "surge" ? _surge : FreePlain();
         player.Stream = _clips[name][0];
-        player.VolumeDb = volume;
+        player.VolumeDb = Level[name];
         player.Play();
     }
+
+    private AudioStreamPlayer FreePlain() => _plain.Find(p => !p.Playing) ?? _plain[_nextPlain = (_nextPlain + 1) % _plain.Count];
 
     /// <summary>A sound on the map. The same sound is not started again within the gap, so a big fight stays clear.</summary>
-    public void PlayAt(string name, Vector3 place, float volume = 0, int gap = 40)
+    public void PlayAt(string name, Vector3 place, int gap = 40)
     {
+        // Heard from far above, single shots melt into a distant rumble.
+        if ((place - _ear.Position).Length() > FarAway)
+        {
+            if (name is "hit" or "splash") return;
+            if (name is "lance" or "naval" or "explode") (name, gap) = ("far", 220);
+        }
         ulong now = Time.GetTicksMsec();
-        if (_last.TryGetValue(name, out ulong last) && now - last < (ulong)gap) return;
-        _last[name] = now;
+        bool known = _last.TryGetValue(name, out (ulong Time, int Pick) last);
+        if (known && now - last.Time < (ulong)gap) return;
         AudioStream[] clips = _clips[name];
-        AudioStreamPlayer3D player = _places[_nextPlace = (_nextPlace + 1) % _places.Count];
-        player.Stream = clips[GD.RandRange(0, clips.Length - 1)];
+        int pick = GD.RandRange(0, clips.Length - 1);
+        if (known && pick == last.Pick) pick = (pick + 1) % clips.Length;
+        _last[name] = (now, pick);
+        AudioStreamPlayer3D player = FreePlace();
+        player.Stream = clips[pick];
         player.Position = place;
-        player.VolumeDb = volume;
-        player.PitchScale = (float)GD.RandRange(0.94, 1.06);
+        player.VolumeDb = Level[name] + (float)GD.RandRange(-0.5, 0.5);
+        player.PitchScale = (float)GD.RandRange(0.96, 1.04);
         player.Play();
+    }
+
+    // A quiet player if there is one, else the one that started longest ago.
+    private AudioStreamPlayer3D FreePlace()
+    {
+        for (int i = 1; i <= _places.Count; i++)
+        {
+            int at = (_nextPlace + i) % _places.Count;
+            if (!_places[at].Playing) return _places[_nextPlace = at];
+        }
+        return _places[_nextPlace = (_nextPlace + 1) % _places.Count];
     }
 
     /// <summary>A shot or a loss near the view makes the music stronger for a while.</summary>
-    public void Excite(float amount) => _heat = Math.Min(1, _heat + amount);
+    public void Excite(float amount) => Heat = Math.Min(1, Heat + amount);
 
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
     public void Follow(Vector3 focus, float yaw, float zoom, Snapshot now, bool paused, float delta)
     {
         _ear.Transform = new Transform3D(new Basis(Vector3.Up, yaw), focus + Vector3.Up * zoom * 0.3f);
-        if (!paused) _heat = Math.Max(0, _heat - delta * 0.05f);
+        if (!paused) Heat = Math.Max(0, Heat - delta * 0.05f);
         Span<float> engines = stackalloc float[3];
         for (int i = 0; i < now.Count; i++)
         {
@@ -123,15 +174,13 @@ public partial class Sounds : Node3D
         }
         TidePhase phase = Tide.Phase(now.Tick);
         float near = Mathf.Clamp(1.3f - zoom / 260, 0.25f, 1), water = Tide.Level(now.Tick) / (float)Tide.FloodLevel;
-        _wanted["surf"] = 0.3f + 0.3f * water;
-        _wanted["wind"] = 0.34f;
-        _wanted["rush"] = phase is TidePhase.Rising or TidePhase.Falling ? 0.5f : 0;
-        _wanted["tanks"] = Math.Min(1, engines[0] / 6) * near * 0.55f;
-        _wanted["hovers"] = Math.Min(1, engines[1] / 4) * near * 0.5f;
-        _wanted["ships"] = Math.Min(1, engines[2] / 4) * near * 0.6f;
-        _wanted["music_calm"] = 0.62f;
-        _wanted["music_drums"] = Mathf.Clamp((_heat - 0.08f) * 3, 0, 1) * 0.62f;
-        _wanted["music_fight"] = Mathf.Clamp((_heat - 0.35f) * 2.5f, 0, 1) * 0.6f;
+        _wanted["surf"] = 0.4f + 0.4f * water;
+        _wanted["wind"] = 0.3f + 0.2f * (1 - near);
+        _wanted["gulls"] = 0.35f * (1 - Heat);
+        _wanted["rush"] = phase switch { TidePhase.Rising => 0.8f, TidePhase.Falling => 0.5f, _ => 0 };
+        _wanted["tanks"] = Math.Min(1, engines[0] / 6) * near * 0.8f;
+        _wanted["hovers"] = Math.Min(1, engines[1] / 4) * near * 0.65f;
+        _wanted["ships"] = Math.Min(1, engines[2] / 4) * near * 0.8f;
         foreach ((string name, AudioStreamPlayer player) in _loops)
         {
             float target = _wanted[name] * (paused ? 0.3f : 1), current = Mathf.DbToLinear(player.VolumeDb);
