@@ -19,7 +19,7 @@ It stays 1961, in the pulp world where the sea rises and falls by tens of metres
 
 ## The countries
 
-Each country has the whole army of its union, plus four things of its own: a bonus, a special unit that replaces a standard one, a weapon of mass destruction, and its flag, colours, paint and crew voices.
+Every country can build the nuclear missile, which is the same for all. Each also has the whole army of its union, plus four things of its own: a bonus, a special unit that replaces a standard one, a weapon of mass destruction, and its flag, colours, paint and crew voices.
 
 | Country | Specialty | Bonus | Special unit | Mass destruction |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Each country has the whole army of its union, plus four things of its own: a bon
 | **Germany** | Armour and engineering | Vehicles out of battle repair themselves slowly | **Panther-class tank:** the best tank in a duel, and the most expensive | **Thunder Gun:** a giant railway gun walks twelve shells across an area you steer |
 | **Saudi Arabia** | Air defence and wealth | Held vents pay 10% more | **Desert Shield launcher:** shoots down aircraft, rockets and part of a mass-destruction strike | **Desert Sun:** mirrors in orbit burn a moving beam that you steer |
 | **Malaysia** | Jungle and coast | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast boat who board ships and blow up buildings on the shore | **Monsoon:** a storm of lightning over an area. Stronger over water |
-| **Russia** | Heavy firepower | Rocket and heavy tank shots do 10% more damage | **Furnace launcher:** short range, burns out everything in cover | **Tsar Bomb:** one huge blast, the slowest to arrive |
+| **Russia** | Heavy firepower | Rocket and heavy tank shots do 10% more damage | **Furnace launcher:** short range, burns out everything in cover | **Tsar Bomb:** a giant aircraft carries one huge bomb. The slowest to arrive, and it can be shot down |
 | **China** | Mass production | Factories work 10% faster | **Carrier hunter:** a missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
 | **Egypt** | Crossings and engineers | Land vehicles do not slow down in shallow water | **Crossing engineers:** lay bridges that stay through a Flood, and cut a new ramp into a cliff with water cannon | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
 | **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast armed pickup that repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
@@ -46,23 +46,37 @@ Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Ca
 
 What the research showed: Red Alert 2, Red Alert 3 and Generals all announce such a weapon when it is built, show its place, and run a public countdown (about 6 minutes in Red Alert 3, 10 in Red Alert 2). That countdown is the fun: the whole map must act. Two mistakes to avoid: in Red Alert 3 the price was too high at first and was later halved, and in Generals one side's weapon destroyed about twice as many targets as the others in a community test.
 
-Rules for all ten:
+There are two kinds:
 
-- One building per player: 3,500, a lot of power, first charge 5 minutes, then 6 minutes. Too little power stops the countdown.
+1. **The nuclear missile,** which every country can build. It is the same for all ten, so it never decides which country is stronger.
+2. **The national weapon,** one for each country, all different (the table below).
+
+**The nuclear missile.** A silo opens, the missile climbs out of sight, and it falls on the place you chose.
+
+- One very hot blast: everything near the middle is destroyed, except that a healthy command structure survives, badly damaged. The damage falls off towards the edge.
+- **Fallout** stays on the ground for a minute. It hurts infantry most and vehicles less, and shows as a glowing area that everybody can see.
+- **The sea washes it away.** When a Flood covers the place, the fallout is gone at once. On high ground it stays the full time. So a strike just before Rising is short, and one at Ebb closes the flats for a whole attack.
+- **What helps against it:** leave when the siren sounds, spread the base out, shoot the missile down on its way (the Desert Shield launcher and heavy air defence can, but not always), or destroy or black out the silo before it is ready.
+- It must not make the national weapons pointless: the missile is the strongest against buildings that stand close together, and weaker against armies that can move.
+
+Rules for both kinds:
+
+- One silo and one national weapon per player, each 3,500 and a lot of power. First charge 5 minutes, then 6 minutes. The two never charge at the same time, so owning both gives a choice, not double fire. Too little power stops the countdown.
 - Everybody hears the siren, sees the building and the countdown, and gets at least 10 seconds of warning with the target area on the map. On a hidden map, the building shows as soon as it is finished.
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
 - Each has its own counter: scatter, move out of the line, shoot it down, stay out of the lowland, wait inside.
-- **The player decides before each match.** The match set-up has a switch, "Weapons of mass destruction: allowed / not allowed", next to "Map: hidden / known", and remembers the last choice. When they are not allowed, nobody can build them, the computer included, and the build menu does not show them. The rest of each country stays as strong, so matches without them are fair too, and bot matches test both ways.
+- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (national weapons only), or **none**. It stands next to "Map: hidden / known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
 
 | Weapon | Shape of the damage | What helps against it |
 | --- | --- | --- |
+| **Nuclear missile** (every country) | One big circle, and fallout until the sea washes it away | Evacuate, spread out, shoot it down |
 | Hammer from Orbit | A thin line | Do not build in rows |
-| Force de Frappe | Three middle-sized circles | Hunt the submarine |
+| Force de Frappe | Three smaller nuclear blasts, no fallout | Hunt the submarine |
 | Thunder Gun | Twelve small hits over 20 seconds | Keep moving |
 | Desert Sun | A beam that follows your hand | Scatter to all sides |
 | Monsoon | Random strikes in a wide circle | Few, sturdy things; stay on land |
-| Tsar Bomb | One very big circle | The longest warning: evacuate |
+| Tsar Bomb | A bomb dropped by a slow, giant aircraft: the biggest circle of all | The longest warning: evacuate, or shoot the aircraft down |
 | Dragon Rain | Many small hits, very wide | Shields and repairs |
 | High Dam | A wave over all lowland in its path | High ground |
 | Ghibli | A slow moving storm | Drive out sideways |
@@ -74,7 +88,7 @@ Real countries deserve care, also in a game with a wink.
 
 - Every country is strong, clever and proud. Nobody is the villain, and jokes are about the hammy commanders, never about a people.
 - No real people, living or dead. No religion. No ongoing war as a story, and no real massacre or terror attack.
-- No chemical or biological weapons.
+- Nuclear weapons look terrible and end in silence, not in cheers. No chemical or biological weapons.
 - Flags, building styles, paint and place names are done correctly. Voices have a light touch, not a caricature.
 
 ## What is still open
