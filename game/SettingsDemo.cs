@@ -289,7 +289,7 @@ public sealed partial class Demo : Control
         private void Away()
         {
             bool on = Settings.Has(Habit.PauseAway);
-            DrawTextureRectRegion(GD.Load<Texture2D>("res://assets/menu/home.webp"), new Rect2(Vector2.Zero, Size), new Rect2(500, 300, 1200, 1200 * Size.Y / Size.X), on ? new Color(0.45f, 0.5f, 0.55f) : Colors.White);
+            DrawTextureRectRegion(GD.Load<Texture2D>("res://assets/menu/home.webp"), new Rect2(Vector2.Zero, Size), new Rect2(760, 330, 720 * Size.X / Size.Y, 720), on ? new Color(0.45f, 0.5f, 0.55f) : Colors.White);
             if (on) Look.Plain(this, new Vector2(Size.X * 0.24f, Size.Y * 0.34f), "PAUSED", 40, Menu.Ink, HorizontalAlignment.Center, Look.Title);
             var other = new Rect2(Size.X * 0.46f, Size.Y * 0.16f, Size.X * 0.46f, Size.Y * 0.58f);
             DrawRect(other, new Color("e9eff2"));

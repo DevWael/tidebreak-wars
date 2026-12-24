@@ -69,6 +69,10 @@ Menus. Each number is the mean of three judges.
 | Round | Identity | Hierarchy | Navigation | Type | Craft | Content | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Before | 33 | 41 | 56 | 45 | 38 | 40 | **41.5** |
+| 1 | 81 | 76 | 80 | 80 | 79 | 73 | **78.5** |
+| 2 | 81 | 77 | 82 | 82 | 79 | 78 | **80.1** |
+| 3 | 81 | 80 | 83 | 83 | 79 | 77 | **80.5** |
+| 4 | 81 | 79 | 83 | 82 | 79 | 79 | **80.5** |
 <!-- MENUS: add later rounds here -->
 
 Battle screen.
@@ -76,7 +80,23 @@ Battle screen.
 | Round | Field | Glance | Hierarchy | Legibility | Commands | Craft | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Before | 63 | 72 | 72 | 67 | 70 | 73 | **69.6** |
+| 1 | 76 | 77 | 79 | 76 | 76 | 76 | **76.7** |
+| 2 | 76 | 78 | 78 | 76 | 80 | 76 | **77.4** |
+| 3 | 78 | 78 | 79 | 77 | 82 | 76 | **78.2** |
+| 4 | 76 | 78 | 79 | 76 | 80 | 75 | **77.3** |
+| 5 | 78 | 78 | 80 | 77 | 80 | 76 | **78.1** |
+| 6 | 78 | 79 | 79 | 77 | 82 | 76 | **78.4** |
+| 7 | 77 | 79 | 78 | 77 | 82 | 77 | **78.2** |
 <!-- BATTLE: add later rounds here -->
+
+The goal was 95. It was not reached. The first round brought most of the gain, and from round 3 on the scores move by less than the judges differ among each other (up to 2 points). What still holds them down:
+
+- **The models and their pictures.** Every judge compares them with games that had an art team. New panels do not change that.
+- **Real flags** in an invented world. That is a choice of the game, not a fault of the screens.
+- **Wishes that exclude each other.** One judge wants the unit card always equally wide, the next wants it to be only as wide as what it says. One wants less on the set-up screen, the next misses what was taken away.
+- **The rules for the points.** One plainly noticed defect holds a criterion at 84, so 95 needs three judges who find none on any of 25 pictures.
+
+Rounds that brought nothing are in the table too. By the last rule above, round 7 should have been taken back: it scored no better than round 6. It stayed because it removes two plain mistakes, a hint that spoke against itself and a sign of danger over units that were safe.
 
 ## What these numbers cannot say
 
