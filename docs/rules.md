@@ -52,7 +52,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 `World.Drones.cs`. They answer each other, so that no army of one kind wins.
 
 - **A drone** is whatever flies with the role `scout` or `drone` (`UnitType.IsDrone`). It moves and thinks like any other unit, only over everything. The sea does not matter to it, so the computer raids with it while the tanks stay at home.
-- **A laser** (`guards`, and `shield` for the time it needs) stops one shot after another. The Lightkeeper takes 0.4 s for each, so it covers a tank against one or two missile teams, and many missiles at once come through. Its weapon reaches 15 m high: drones, no jets.
+- **A laser** (`guards`, and `shield` or `shield_ms` for the time it needs) stops one shot after another. The Lightkeeper takes 0.4 s for each, so it covers a tank against one or two missile teams, and many missiles at once come through. Its weapon reaches 15 m high: drones, no jets.
 - **A jammer** (`jams`): `world.IsJammed(i)` says whether a drone obeys. It does not shoot, is slow, and loses 7% of its health a second. The place counts, not the sight, so nobody has to see anybody.
 - Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
 - `EventKind.Intercepted` tells the screen of a shot that never arrives.

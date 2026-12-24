@@ -131,7 +131,7 @@ public sealed class UnitType
         {
             string[] parts = trait.Split('=');
             int amount = 0;
-            if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount) && parts[0] != "shield") throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
+            if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
             switch (parts[0])
             {
                 case "figures": Figures = Math.Max(1, amount); break;
@@ -142,7 +142,8 @@ public sealed class UnitType
                 case "ammo": Ammo = amount; break;
                 case "rearm": RearmTicks = amount * Tide.TicksPerSecond; break;
                 case "pads": Pads = amount; break;
-                case "shield": Shield = (int)(decimal.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture) * Tide.TicksPerSecond); break; // it may be less than a second
+                case "shield": Shield = amount * Tide.TicksPerSecond; break;
+                case "shield_ms": Shield = amount * Tide.TicksPerSecond / 1000; break; // for lasers that are quicker than a second
                 case "guards": Guards = amount * 1000; break;
                 case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
@@ -152,7 +153,7 @@ public sealed class UnitType
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
-        if (Guards > 0 && Shield == 0) throw row.Wrong("traits", "who guards others needs a time to recharge: shield=SECONDS");
+        if (Guards > 0 && Shield == 0) throw row.Wrong("traits", "who guards others needs a time to recharge: shield=SECONDS or shield_ms");
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
