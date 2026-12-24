@@ -228,7 +228,7 @@ Real countries deserve care, also in a game with a wink.
 
 **Russia and the Soviet Union.** Russia leads the Soviet Union in this world, but it plays under its own white, blue and red flag, as the other nine play under theirs. The hammer and sickle does not appear: several countries forbid it by law, many people in them suffered under it, and four of the five countries on that side never had it on their flag. The union shows itself as an alliance, by the words "Soviet Union" and a plain red badge with a gold star, as NATO does by its name and a blue badge. NATO's own emblem is protected, so we do not copy it either.
 
-**Ukraine, Russia and North Korea** are at war in our world today. The game never speaks of that war: no map, unit, weapon or spoken line points to it. Some countries limit showing the North Korean flag, South Korea among them, so ask a lawyer before the game is sold there.
+**Ukraine, Russia and North Korea** are at war in our world today. The game never speaks of that war: no map, unit, weapon or spoken line points to it.
 
 ## What is still open
 
