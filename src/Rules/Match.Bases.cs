@@ -74,6 +74,9 @@ public sealed partial class Match
     /// <summary>One for each player of the set-up.</summary>
     public readonly PlayerState[] Players;
     public bool HasBases => Setup.Mode == MatchMode.Bases;
+    /// <summary>What everybody has in a match with unlimited money. It is filled up in every tick, and nothing costs that much.</summary>
+    public const int Plenty = 1_000_000;
+    public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
     private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer;
 
@@ -216,6 +219,7 @@ public sealed partial class Match
                 if (maker >= 0) Players[p].Queue[n] = job with { Maker = maker }; else GiveBack(Players[p], n);
             }
         if (HasBases) RunEconomy();
+        if (UnlimitedMoney) foreach (PlayerState player in Players) player.Money = Plenty;
     }
 
     private void Obey(Command order)

@@ -71,6 +71,8 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
+**Unlimited money** is a box on the start screen for a match with bases. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
+
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
 **Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
@@ -105,7 +107,7 @@ The first match with a base shows hints from the first power plant to the first 
 | Hold **V** | Shows what floods and what dries |
 | **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
 | **P** | The match stands still while you look around and give orders |
-| **,** and **.** | Slower and faster |
+| **,** and **.** | Slower and faster: 0.5, 0.75, 1, 1.5, 2, 4, 8 and 16 times. A computer that cannot keep up plays as fast as it can |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |
 
 ## Code
@@ -130,7 +132,7 @@ dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a 
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
-tools/selftest.sh                                                       # the same in six parts side by side, on a computer without a screen
+tools/selftest.sh                                                       # the same in parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```

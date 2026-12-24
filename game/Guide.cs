@@ -71,7 +71,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         // Money comes right after power, before the rest of the way.
         int extractor = Array.FindIndex([.. types.All], t => t.OnVent && t.MadeBy.Length > 0), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
-        if (!power && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
+        if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. It needs dry ground, so watch the tide clock." : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
     }
 
