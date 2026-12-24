@@ -45,7 +45,8 @@ public partial class SelfTest
         }
 
         // Everything that can be made has all it needs on the screen.
-        foreach (UnitType type in types.All)
+        // The buildings of the national weapons get theirs one after the other. Until then nobody can make them.
+        foreach (UnitType type in types.All.Where(t => Power.Of(t) == null || t.MadeBy.Length > 0))
         {
             var lacks = new List<string>();
             if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model)) lacks.Add("model");
