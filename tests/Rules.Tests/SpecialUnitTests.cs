@@ -27,9 +27,9 @@ public class SpecialUnitTests
     [Fact]
     public void What_moves_in_another_way_comes_on_top()
     {
-        var match = new Match(Today.Bases(1).With("libya", "usa"));
-        Assert.True(match.IsFor(0, Type("desert-raider")) && match.IsFor(0, Type("mule")));
-        Assert.False(match.IsFor(1, Type("desert-raider")));
+        var match = new Match(Today.Bases(1).With("ukraine", "usa"));
+        Assert.True(match.IsFor(0, Type("steppe-raider")) && match.IsFor(0, Type("skiff-lancer")));
+        Assert.False(match.IsFor(1, Type("steppe-raider")));
         Assert.True(match.IsFor(1, Type("ghost")) && !match.IsFor(1, Type("nightjar")));
     }
 
@@ -78,12 +78,12 @@ public class SpecialUnitTests
     [Fact]
     public void The_raider_repairs_itself_when_it_is_left_in_peace()
     {
-        var match = new Match(Today.Bases(1).With("libya", "usa"));
-        int raider = match.World.Add(Type("desert-raider"), 0, Home + 40 * Map.Width + 30);
+        var match = new Match(Today.Bases(1).With("ukraine", "usa"));
+        int raider = match.World.Add(Type("steppe-raider"), 0, Home + 40 * Map.Width + 30);
         match.World.Health[raider] /= 2;
         int before = match.World.Health[raider];
         Run(match, 200);
-        Assert.InRange(match.World.Health[raider], before + 1, Types[Type("desert-raider")].Health * 100);
+        Assert.InRange(match.World.Health[raider], before + 1, Types[Type("steppe-raider")].Health * 100);
     }
 
     /// <summary>A place on the flats, dry at Ebb and under water at Flood, far from everybody.</summary>
@@ -125,16 +125,16 @@ public class SpecialUnitTests
     [Fact]
     public void A_guard_shoots_down_missiles_at_its_friends_and_needs_time_between_them()
     {
-        var match = new Match(Today.Bases(1).With("saudi-arabia", "egypt"));
+        var match = new Match(Today.Bases(1).With("pakistan", "egypt"));
         World world = match.World;
         int cell = Enumerable.Range(0, Map.Cells - 30).Where(c => c % Map.Width < Map.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
             .First(c => Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
-        int tank = world.Add(Type("halberd"), 0, cell), guard = world.Add(Type("desert-shield"), 0, cell + 4 * Map.Width), full = world.Health[tank];
+        int tank = world.Add(Type("halberd"), 0, cell), guard = world.Add(Type("markhor"), 0, cell + 4 * Map.Width), full = world.Health[tank];
         world.Add(Type("missile-team"), 1, cell + 20);
         match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(tank)]));
         for (int t = 0; t < 60 && world.IsShielded(guard); t++) match.Step();
         Assert.False(world.IsShielded(guard));
-        int used = world.Tick, shield = Types[Type("desert-shield")].Shield;
+        int used = world.Tick, shield = Types[Type("markhor")].Shield;
         Run(match, 20);
         Assert.Equal(full, world.Health[tank]);
         while (!world.IsShielded(guard) && world.Tick < used + 2 * shield) match.Step(); // the next missile uses it up again at once
@@ -147,9 +147,9 @@ public class SpecialUnitTests
         int stopped = 0, hits = 0;
         for (ulong seed = 1; seed <= 24; seed++)
         {
-            var match = new Match(Today.Bases(seed).With("egypt", "saudi-arabia"));
+            var match = new Match(Today.Bases(seed).With("egypt", "pakistan"));
             int theirs = Today.Home(1, Mover.Land);
-            foreach (int side in new[] { -1, 1 }) match.World.Add(Type("desert-shield"), 1, theirs + side * 16);
+            foreach (int side in new[] { -1, 1 }) match.World.Add(Type("markhor"), 1, theirs + side * 16);
             for (int n = 0; n < 2; n++) match.World.Add(Type("fusion-plant"), 0, Home - 20 + (n * 14 - 7) * Map.Width);
             match.World.Add(Type("missile-silo"), 0, Enumerable.Range(0, Map.Cells).Where(c => match.World.CanPlace(Type("missile-silo"), c)).MinBy(c => World.DistanceTo(c, Home)));
             Run(match, 5);

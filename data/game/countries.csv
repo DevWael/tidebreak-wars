@@ -2,10 +2,10 @@ id,union,bonus
 usa,nato,aircraft=90 sight=130
 france,nato,reach=108
 germany,nato,field_repair=15
-saudi-arabia,nato,vents=101
-malaysia,nato,boat_pace=110
+pakistan,nato,vents=101
+ukraine,nato,light_pace=107
 russia,soviet,heavy_damage=130
 china,soviet,factories=110 units=98
 egypt,soviet,wading=1 legs=50 buildings=98
-libya,soviet,light_pace=107
+north-korea,soviet,boat_pace=110
 iran,soviet,boat_price=96

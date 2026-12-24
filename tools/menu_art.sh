@@ -43,11 +43,11 @@ tides) # The same place four times.
     shoot "lamplighter,0,247,238,1,100,0,50" "1,246,240,34,tide-falling,1.1,16,40" 880x420 --tide=425 --level=0.45 $day
     save tide-ebb tide-rising tide-flood tide-falling ;;
 units) # What only one country has. UNITS="COUNTRY,UNIT,DISTANCE[,HEIGHT]" takes only these.
-    for unit in ${UNITS:-egypt,crossing-rig,17 usa,ghost,36,24 france,gun-truck,17 germany,panther,17.5 saudi-arabia,desert-shield,16.5 malaysia,sea-tigers,14 russia,furnace,17 china,carrier-hunter,17 libya,desert-raider,12 iran,drone-truck,15}; do
+    for unit in ${UNITS:-egypt,crossing-rig,17 usa,ghost,36,24 france,gun-truck,17 germany,panther,17.5 pakistan,markhor,16.5 ukraine,steppe-raider,12 russia,furnace,17 china,carrier-hunter,17 north-korea,sea-tigers,14 iran,drone-truck,15}; do
         IFS=, read -r country name far aim <<X
 $unit
 X
-        other=germany; case $country in germany|france|usa|saudi-arabia|malaysia) other=russia ;; esac
+        other=germany; case $country in germany|france|usa|pakistan|ukraine) other=russia ;; esac
         where="$name,0,250,241,1,100,0,66;$name,0,240,226,1,100,0,50"
         at=249.1,241.8
         [ $name = ghost ] && where="$name,0,250,205,1,100,0,60" at=257,226 # it flies on while the picture is taken

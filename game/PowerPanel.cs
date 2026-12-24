@@ -117,7 +117,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Works.Shells => "One shell falls after the other, and the enemy leads them. Keep moving.",
         Works.Beam => "A beam burns what it touches, and the enemy leads it. Scatter to all sides.",
         Works.Bolts => "Lightning strikes at random, harder over water and where units stand. Leave the circle, and the sea first.",
-        Works.Storm => "A sandstorm crosses the map. Nobody inside can aim. Drive out to the side.",
+        Works.Storm => "A storm of ash crosses the map. Nobody inside can aim. Drive out to the side.",
         Works.Swarm => "Drones look for your units in the red area. Anti-air shoots them down one by one.",
         _ => "Everything in the red area is hurt, most in the middle.",
     };

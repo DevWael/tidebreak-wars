@@ -435,11 +435,11 @@ def dragon_battery():
     return m
 
 
-def ghibli_mast():
-    """A great fan that lies on a tower of stone, as the wind towers of the desert, and throws the sand into the sky. The fan turns."""
+def ash_mast():
+    """A great fan that lies on a tower of dark volcanic stone and throws ash into the sky. The fan turns."""
     m = Model(1024, 12)
-    m.slab(octagon(8.6), 0, 0.6, "stone", "concrete", inset=0.02)
-    m.box([0, 4.4, 0], [8.0, 7.6, 8.0], "stone", taper=(0.80, 0.80))
+    m.slab(octagon(8.6), 0, 0.6, "basalt", "concrete", inset=0.02)
+    m.box([0, 4.4, 0], [8.0, 7.6, 8.0], "basalt", taper=(0.80, 0.80))
     for n in range(4):
         m.place(0, 0, 0, n * np.pi / 2)
         # Tall slots that catch the wind, and beams that stick out of the wall.
@@ -448,7 +448,7 @@ def ghibli_mast():
         for x in (-2.9, -0.95, 0.95, 2.9):
             m.box([x, 7.5, 3.6], [0.22, 0.22, 1.2], "dark", bottom=True)
         m.box([0, 1.6, 4.3], [2.2, 2.0, 0.7], "enamel", "team")
-        m.box([3.7, 4.2, 3.7], [1.0, 7.2, 1.0], "stone", taper=(0.7, 0.7))
+        m.box([3.7, 4.2, 3.7], [1.0, 7.2, 1.0], "basalt", taper=(0.7, 0.7))
         m.box([3.2, 8.3, 3.2], [0.9, 1.3, 0.9], "team", taper=(0.3, 0.3))
     m.place()
     m.lathe([0, 8.2, 0], [(3.3, 0), (4.5, 0.6), (4.9, 1.7), (4.6, 1.8), (4.2, 0.9)], ["enamel", "team", "steel", "dark"], 24)
@@ -523,5 +523,5 @@ def drone_hive():
 
 
 MODELS = {"high-dam": (high_dam, "buildings"), "orbital-uplink": (orbital_uplink, "buildings"), "thunder-gun": (thunder_gun, "buildings"), "bomber-base": (bomber_base, "buildings"),
-          "submarine-pen": (submarine_pen, "buildings"), "monsoon-tower": (monsoon_tower, "buildings"), "dragon-battery": (dragon_battery, "buildings"), "ghibli-mast": (ghibli_mast, "buildings"),
+          "submarine-pen": (submarine_pen, "buildings"), "monsoon-tower": (monsoon_tower, "buildings"), "dragon-battery": (dragon_battery, "buildings"), "ash-mast": (ash_mast, "buildings"),
           "drone-hive": (drone_hive, "buildings"), "bomber": (bomber, "powers"), "great-bomb": (great_bomb, "powers")}

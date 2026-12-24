@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The Desert Sun: thin rays from many mirrors in orbit meet in one place, and then the whole beam burns where its player leads it.</summary>
+/// <summary>The Sunflower: thin rays from many mirrors in orbit stand around a place like petals and meet in one place, and then the whole beam burns where its player leads it.</summary>
 public sealed partial class SunStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const int Mirrors = 7;

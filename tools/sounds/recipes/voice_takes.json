@@ -1299,17 +1299,17 @@
   "hz": 131,
   "move": 5.6
  },
- "v_saudi-arabia_select0": {
-  "words": "Desert Shield. The sky is closed.",
+ "v_pakistan_select0": {
+  "words": "Markhor. The sky is closed.",
   "speed": 1.07,
-  "row": null,
-  "heard": "Desert Shield, the sky is closed.",
-  "right": true,
-  "sure": -0.37,
-  "hz": 129,
-  "move": 10.1
+  "row": 60,
+  "heard": "Markour the sky is closed",
+  "right": false,
+  "sure": -0.35,
+  "hz": 139,
+  "move": 6.9
  },
- "v_saudi-arabia_select1": {
+ "v_pakistan_select1": {
   "words": "Radar is turning. Nothing gets by.",
   "speed": 1.0,
   "row": 60,
@@ -1319,7 +1319,7 @@
   "hz": 149,
   "move": 9.9
  },
- "v_saudi-arabia_select2": {
+ "v_pakistan_select2": {
   "words": "We watch. You sleep.",
   "speed": 1.07,
   "row": 60,
@@ -1329,7 +1329,7 @@
   "hz": 132,
   "move": 8.9
  },
- "v_saudi-arabia_select3": {
+ "v_pakistan_select3": {
   "words": "The laser is cool. So are we.",
   "speed": 1.0,
   "row": null,
@@ -1339,7 +1339,7 @@
   "hz": 133,
   "move": 8.0
  },
- "v_saudi-arabia_move0": {
+ "v_pakistan_move0": {
   "words": "Moving the umbrella.",
   "speed": 1.0,
   "row": 60,
@@ -1349,7 +1349,7 @@
   "hz": 137,
   "move": 6.3
  },
- "v_saudi-arabia_move1": {
+ "v_pakistan_move1": {
   "words": "The shield goes with you.",
   "speed": 1.07,
   "row": 60,
@@ -1359,7 +1359,7 @@
   "hz": 133,
   "move": 10.1
  },
- "v_saudi-arabia_move2": {
+ "v_pakistan_move2": {
   "words": "Eight wheels, one horizon.",
   "speed": 1.07,
   "row": null,
@@ -1369,7 +1369,7 @@
   "hz": 135,
   "move": 6.2
  },
- "v_saudi-arabia_attack0": {
+ "v_pakistan_attack0": {
   "words": "Tracking. Not for long.",
   "speed": 1.07,
   "row": 60,
@@ -1379,7 +1379,7 @@
   "hz": 144,
   "move": 6.6
  },
- "v_saudi-arabia_attack1": {
+ "v_pakistan_attack1": {
   "words": "Return it to the sender!",
   "speed": 1.07,
   "row": 60,
@@ -1389,7 +1389,7 @@
   "hz": 136,
   "move": 7.7
  },
- "v_saudi-arabia_attack2": {
+ "v_pakistan_attack2": {
   "words": "That was expensive. For them.",
   "speed": 1.07,
   "row": 60,
@@ -1399,7 +1399,7 @@
   "hz": 127,
   "move": 12.0
  },
- "v_saudi-arabia_retreat0": {
+ "v_pakistan_retreat0": {
   "words": "Covering the way back.",
   "speed": 1.0,
   "row": 60,
@@ -1409,7 +1409,7 @@
   "hz": 142,
   "move": 7.4
  },
- "v_saudi-arabia_retreat1": {
+ "v_pakistan_retreat1": {
   "words": "The shield is moving home.",
   "speed": 1.0,
   "row": null,
@@ -1419,7 +1419,7 @@
   "hz": 136,
   "move": 7.2
  },
- "v_malaysia_select0": {
+ "v_north-korea_select0": {
   "words": "Sea Tigers. Lights off.",
   "speed": 1.07,
   "row": null,
@@ -1429,17 +1429,17 @@
   "hz": 188,
   "move": 6.3
  },
- "v_malaysia_select1": {
-  "words": "Quiet as the mangroves.",
-  "speed": 1.07,
+ "v_north-korea_select1": {
+  "words": "Quiet as the winter sea.",
+  "speed": 1.0,
   "row": null,
-  "heard": "Quiet as the mangroves.",
+  "heard": "Quiet as the winter sea.",
   "right": true,
-  "sure": -0.31,
-  "hz": 192,
-  "move": 6.9
+  "sure": -0.4,
+  "hz": 198,
+  "move": 5.9
  },
- "v_malaysia_select2": {
+ "v_north-korea_select2": {
   "words": "We are closer than you think.",
   "speed": 1.0,
   "row": null,
@@ -1449,7 +1449,7 @@
   "hz": 196,
   "move": 8.6
  },
- "v_malaysia_select3": {
+ "v_north-korea_select3": {
   "words": "Boat ready. Knives, too.",
   "speed": 1.0,
   "row": 60,
@@ -1459,7 +1459,7 @@
   "hz": 181,
   "move": 7.2
  },
- "v_malaysia_move0": {
+ "v_north-korea_move0": {
   "words": "In with the tide.",
   "speed": 1.07,
   "row": 60,
@@ -1469,7 +1469,7 @@
   "hz": 203,
   "move": 10.6
  },
- "v_malaysia_move1": {
+ "v_north-korea_move1": {
   "words": "No wake, no sound.",
   "speed": 1.07,
   "row": null,
@@ -1479,7 +1479,7 @@
   "hz": 209,
   "move": 5.7
  },
- "v_malaysia_move2": {
+ "v_north-korea_move2": {
   "words": "Along the shore, slowly fast.",
   "speed": 1.07,
   "row": null,
@@ -1489,7 +1489,7 @@
   "hz": 178,
   "move": 7.6
  },
- "v_malaysia_attack0": {
+ "v_north-korea_attack0": {
   "words": "Board them!",
   "speed": 1.0,
   "row": null,
@@ -1499,7 +1499,7 @@
   "hz": 202,
   "move": 8.8
  },
- "v_malaysia_attack1": {
+ "v_north-korea_attack1": {
   "words": "Charges set. Mind your ears!",
   "speed": 1.07,
   "row": null,
@@ -1509,7 +1509,7 @@
   "hz": 165,
   "move": 10.0
  },
- "v_malaysia_attack2": {
+ "v_north-korea_attack2": {
   "words": "Now they see us!",
   "speed": 1.07,
   "row": null,
@@ -1519,17 +1519,17 @@
   "hz": 205,
   "move": 9.8
  },
- "v_malaysia_retreat0": {
-  "words": "Back into the green!",
+ "v_north-korea_retreat0": {
+  "words": "Back into the fog!",
   "speed": 1.07,
   "row": null,
-  "heard": "Back into the green.",
+  "heard": "Back into the fog.",
   "right": true,
-  "sure": -0.41,
-  "hz": 194,
-  "move": 13.0
+  "sure": -0.35,
+  "hz": 198,
+  "move": 11.6
  },
- "v_malaysia_retreat1": {
+ "v_north-korea_retreat1": {
   "words": "Like we were never there.",
   "speed": 1.0,
   "row": null,
@@ -1899,7 +1899,7 @@
   "hz": 129,
   "move": 14.7
  },
- "v_libya_select0": {
+ "v_ukraine_select0": {
   "words": "Raider here. Already behind them.",
   "speed": 1.0,
   "row": null,
@@ -1909,7 +1909,7 @@
   "hz": 117,
   "move": 10.6
  },
- "v_libya_select1": {
+ "v_ukraine_select1": {
   "words": "Full tank, two missiles, no map.",
   "speed": 1.0,
   "row": null,
@@ -1919,17 +1919,17 @@
   "hz": 139,
   "move": 8.9
  },
- "v_libya_select2": {
-  "words": "There is sand in everything. It works anyway.",
+ "v_ukraine_select2": {
+  "words": "There is straw in everything. It works anyway.",
   "speed": 1.0,
   "row": null,
-  "heard": "There is sand in everything, it works anyway.",
+  "heard": "There is straw in everything, it works anyway.",
   "right": true,
-  "sure": -0.25,
-  "hz": 120,
-  "move": 9.2
+  "sure": -0.26,
+  "hz": 113,
+  "move": 8.7
  },
- "v_libya_select3": {
+ "v_ukraine_select3": {
   "words": "Did you call? We were passing.",
   "speed": 1.07,
   "row": null,
@@ -1939,7 +1939,7 @@
   "hz": 136,
   "move": 6.9
  },
- "v_libya_move0": {
+ "v_ukraine_move0": {
   "words": "Look for the dust!",
   "speed": 1.0,
   "row": null,
@@ -1949,7 +1949,7 @@
   "hz": 147,
   "move": 3.9
  },
- "v_libya_move1": {
+ "v_ukraine_move1": {
   "words": "Shortcut!",
   "speed": 1.0,
   "row": 60,
@@ -1959,7 +1959,7 @@
   "hz": 140,
   "move": 5.7
  },
- "v_libya_move2": {
+ "v_ukraine_move2": {
   "words": "First to arrive, first to leave.",
   "speed": 1.07,
   "row": null,
@@ -1969,7 +1969,7 @@
   "hz": 140,
   "move": 8.3
  },
- "v_libya_attack0": {
+ "v_ukraine_attack0": {
   "words": "Two gifts, and goodbye!",
   "speed": 1.07,
   "row": 60,
@@ -1979,17 +1979,17 @@
   "hz": 151,
   "move": 8.8
  },
- "v_libya_attack1": {
-  "words": "Hit it from the dune!",
+ "v_ukraine_attack1": {
+  "words": "Hit it from the tall grass!",
   "speed": 1.07,
-  "row": null,
-  "heard": "Hit it from the dune.",
+  "row": 60,
+  "heard": "Hit it from the tall grass.",
   "right": true,
-  "sure": -0.29,
-  "hz": 140,
-  "move": 3.4
+  "sure": -0.33,
+  "hz": 141,
+  "move": 7.8
  },
- "v_libya_attack2": {
+ "v_ukraine_attack2": {
   "words": "Their armour is slow!",
   "speed": 1.0,
   "row": 60,
@@ -1999,7 +1999,7 @@
   "hz": 116,
   "move": 11.3
  },
- "v_libya_retreat0": {
+ "v_ukraine_retreat0": {
   "words": "Gone with the wind!",
   "speed": 1.0,
   "row": 60,
@@ -2009,7 +2009,7 @@
   "hz": 143,
   "move": 8.3
  },
- "v_libya_retreat1": {
+ "v_ukraine_retreat1": {
   "words": "Catch us tomorrow!",
   "speed": 1.07,
   "row": null,

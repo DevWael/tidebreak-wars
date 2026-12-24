@@ -199,7 +199,7 @@ public partial class SpeedTest : Node3D
     // ---- The battle ----
 
     // More tanks and soldiers than ships, all in view, around the vent in the middle of the map.
-    private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "desert-raider", "riflemen"];
+    private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
 
     private async Task Load(string map)
     {

@@ -57,12 +57,12 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
         new("usa", "United States", "Air power", "Sees you before you have finished breakfast.", "Open sea at Flood", "Narrow channels", "Hammer from Orbit: heavy rods fall from space along a line"),
         new("france", "France", "Artillery", "The answer arrives before the question.", "High ground, at every tide", "Fights at short range", "Force de Frappe: three missiles, three targets"),
         new("germany", "Germany", "Armour and engineering", "It runs. If it does not run, it repairs itself.", "Dry flats, for as long as Ebb lasts", "Rising water, when its tanks are far out", "Thunder Gun: twelve heavy shells, you steer them"),
-        new("saudi-arabia", "Saudi Arabia", "Air defence and wealth", "Pays on time, and shoots down what comes uninvited.", "Quiet matches, behind its extractors", "Vents far away from its base", "Desert Sun: a burning beam, you steer it"),
-        new("malaysia", "Malaysia", "Jungle and coast", "Where the shore ends, its road begins.", "Rising water, when its boats come in", "Slow tank battles", "Monsoon: a storm of lightning, worse over water"),
+        new("pakistan", "Pakistan", "Air defence and brine", "The tea is hot, and nothing uninvited stays in the sky.", "Quiet matches, behind its extractors", "Vents far away from its base", "Monsoon: a storm of lightning, worse over water"),
+        new("ukraine", "Ukraine", "Steppe raiders", "There and gone before the wheat stands still.", "Ebb, on the open flats", "Turrets", "Sunflower: a burning beam from orbit, you steer it"),
         new("russia", "Russia", "Heavy firepower", "Few words, large shells.", "Ebb, and a straight attack with tanks", "Fast boats", "Tsar Bomb: the largest blast, from a slow bomber"),
         new("china", "China", "Mass production", "The next one is already on its way.", "Long matches", "Saving: its money is soon spent", "Dragon Rain: sixty rockets over a wide area"),
         new("egypt", "Egypt", "Crossings", "No water has stopped its engineers yet.", "Rising and falling water, when others wait", "The middle of Flood", "High Dam: a wall of water sweeps over the low land"),
-        new("libya", "Libya", "Desert raiders", "There and gone before the dust settles.", "Ebb, on the open flats", "Turrets", "Ghibli: a sandstorm that blinds and grinds down"),
+        new("north-korea", "North Korea", "Raids from the sea", "Where the shore ends, its road begins.", "Rising water, when its boats come in", "Slow tank battles", "Ash Storm: volcanic ash that blinds and grinds down"),
         new("iran", "Iran", "Swarms", "One is a nuisance. Twenty are a plan.", "Flood, with attacks from many sides", "Weapons that hit a whole group", "Thousand Wings: drones that hunt in an area"),
     ];
 
