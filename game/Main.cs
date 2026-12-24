@@ -21,6 +21,11 @@ public partial class Main : Node
     private CanvasLayer _layer = null!;
     private Control? _screen;
     private int _matches;
+    private const string SpeedTestScene = "res://SpeedTest.tscn";
+    private Label? _told;
+    private Label _rate = null!;
+    private double _rateTime;
+    private int _rateFrames;
     private readonly Music _music = new();
     private static AudioStreamPlayer? _click;
     private readonly AudioStreamPlayer _sample = new();
@@ -35,26 +40,71 @@ public partial class Main : Node
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
-        Graphics.Adapts = arguments.Length == 0;
+        Graphics.Adapts = Graphics.OwnsWindow = arguments.Length == 0;
+        if (arguments.Contains("--selftest")) Video.Load("user://graphics-test.cfg"); // the player's own choice stays as it is
+        else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Video.Load();
+        Graphics.ReadOptions(arguments);
+        Graphics.Lowered += Tell;
+        AddChild(new Graphics());
+        _rate = Words(_layer, "", 18, new Color("f5b041"));
+        _rate.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _rate.Position = new Vector2(_rate.Position.X - 220, 46);
+        _rate.CustomMinimumSize = new Vector2(200, 0);
+        _rate.HorizontalAlignment = HorizontalAlignment.Right;
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
-        else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
+        else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
-        else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
+        else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else ShowStart();
     }
 
     public Music Music => _music;
 
+    public override void _ExitTree() => Graphics.Lowered -= Tell;
+
+    /// <summary>A short message that stays for a while, over the battle.</summary>
+    private void Tell(string text)
+    {
+        StopTelling();
+        Label label = _told = Words(_layer, text, 24, new Color("f5b041"));
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        label.Position += Vector2.Down * 330; // under the tide clock and the messages of the battle
+        label.MouseFilter = Control.MouseFilterEnum.Ignore;
+        label.CreateTween().TweenCallback(Callable.From(StopTelling)).SetDelay(9);
+    }
+
+    private void StopTelling()
+    {
+        _told?.QueueFree();
+        _told = null;
+    }
+
+    private void ShowRate(double delta)
+    {
+        _rate.Visible = Video.Has(Setting.ShowRate) && _battle != null;
+        _rateTime += delta;
+        _rateFrames++;
+        if (_rateTime < 0.5) return;
+        _rate.Text = $"{_rateFrames / _rateTime:F0} fps";
+        _rateTime = _rateFrames = 0;
+    }
+
     public override void _Process(double delta)
     {
+        ShowRate(delta);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
     }
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } || _battle == null || _battle.Now.Winner >= 0) return;
+        if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
+        if (_screen is SettingsScreen settings) { settings.GoBack(); GetViewport().SetInputAsHandled(); return; }
+        if (_battle == null || _battle.Now.Winner >= 0) return;
         if (_battle.Paused) Resume(); else ShowPause();
         GetViewport().SetInputAsHandled();
     }
@@ -95,7 +145,8 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
-        AddKey(row, "Sound settings", () => ShowSettings(ShowStart));
+        AddKey(row, "Settings", () => ShowSettings(ShowStart));
+        AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
         AddKey(row, "Sound credits", ShowCredits);
         AddKey(row, "Quit", () => GetTree().Quit());
     }
@@ -114,42 +165,20 @@ public partial class Main : Node
         Words(box, Keys, 18);
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
-        AddKey(row, "Sound settings", () => ShowSettings(ShowPause));
+        AddKey(row, "Settings", () => ShowSettings(ShowPause));
         AddKey(row, "Give up", ShowStart);
     }
 
     private void ShowSettings(Action back)
     {
-        VBoxContainer box = Open("SOUND SETTINGS", "Changes work at once and are remembered");
-        for (int i = 0; i < Settings.Volumes.Length; i++)
-        {
-            int which = i;
-            HBoxContainer row = Row(box);
-            Words(row, Settings.Volumes[i].Name, 22).CustomMinimumSize = new Vector2(300, 0);
-            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Settings.Volume(i), CustomMinimumSize = new Vector2(420, 40), FocusMode = Control.FocusModeEnum.None };
-            row.AddChild(slider);
-            Label share = Words(row, Share(which), 22, new Color("f5b041"));
-            slider.ValueChanged += value =>
-            {
-                Settings.SetVolume(which, (float)value);
-                share.Text = Share(which);
-                Sample(Settings.Volumes[which].Bus);
-            };
-        }
-        for (int i = 0; i < Settings.Switches.Length; i++)
-        {
-            int which = i;
-            var tick = new CheckButton { Text = Settings.Switches[i].Name, ButtonPressed = Settings.IsOn(i), FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(600, 40) };
-            tick.AddThemeFontSizeOverride("font_size", 22);
-            tick.Toggled += on => { Settings.Switch(which, on); _click?.Play(); };
-            box.AddChild(tick);
-        }
-        HBoxContainer keys = Row(box);
-        AddKey(keys, "Back", back, true);
-        AddKey(keys, "Reset", () => { Settings.Reset(); ShowSettings(back); });
+        Close();
+        var settings = new SettingsScreen(_battle != null);
+        settings.Closed += back;
+        settings.Sample += Sample;
+        settings.Measure += () => { SpeedTest.Chooses = true; GetTree().ChangeSceneToFile(SpeedTestScene); };
+        _layer.AddChild(settings);
+        _screen = settings;
     }
-
-    private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";
 
     // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
     private void Sample(string bus)
@@ -256,11 +285,12 @@ public partial class Main : Node
 
     private void Close()
     {
+        StopTelling();
         _screen?.QueueFree();
         _screen = null;
     }
 
-    private static Label Words(Container into, string text, int size, Color? colour = null)
+    private static Label Words(Node into, string text, int size, Color? colour = null)
     {
         var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", size);

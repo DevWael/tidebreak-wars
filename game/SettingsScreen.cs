@@ -10,7 +10,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 {
     public enum Tab { Graphics, Video, Sound }
 
-    private static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Dark = new(0.03f, 0.07f, 0.10f, 0.94f);
+    private static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Dark = new(0.03f, 0.07f, 0.10f, 0.97f);
     private const int Wide = 960;
 
     /// <summary>The player comes back to the part they used last.</summary>
@@ -31,19 +31,19 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     public override void _Ready()
     {
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         // Without a battle behind it the screen is empty, so the sea-dark background fills it.
         if (!overBattle)
         {
             var back = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f), MouseFilter = MouseFilterEnum.Ignore };
-            back.SetAnchorsPreset(LayoutPreset.FullRect);
+            back.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             AddChild(back);
         }
         var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Dark, ContentMarginLeft = 36, ContentMarginRight = 36, ContentMarginTop = 24, ContentMarginBottom = 24 });
-        panel.SetAnchorsPreset(LayoutPreset.LeftWide);
         panel.CustomMinimumSize = new Vector2(Wide, 0);
+        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         AddChild(panel);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
@@ -60,11 +60,15 @@ public partial class SettingsScreen(bool overBattle) : Control
         _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _note.CustomMinimumSize = new Vector2(Wide - 72, 52);
         HBoxContainer row = Line(box);
-        Key(row, "Back", () => Closed?.Invoke(), 170, true);
+        Key(row, "Back", GoBack, 170, true);
         Key(row, "Reset to defaults", Reset, 230);
         Video.Changed += Refresh;
+        Graphics.Holds = true;
         Open(Current);
     }
+
+    /// <summary>The same as the Back button.</summary>
+    public void GoBack() => Closed?.Invoke();
 
     public void Open(Tab tab)
     {
@@ -97,7 +101,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             int which = level;
             _presets.Add(Key(row, Video.Presets[level], () => Video.SetPreset(which), 120));
         }
-        Key(row, "Find the best for me", () => Measure?.Invoke(), 250);
+        if (!overBattle) Key(row, "Find the best for me", () => Measure?.Invoke(), 250); // measuring would end the match
         _own = Words(row, "", 18, Quiet);
         AddList(Setting.Resolution, Setting.KeepSmooth);
     }
@@ -142,7 +146,11 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";
 
-    public override void _ExitTree() => Video.Changed -= Refresh;
+    public override void _ExitTree()
+    {
+        Video.Changed -= Refresh;
+        Graphics.Holds = false;
+    }
 
     public override void _Process(double delta)
     {
@@ -184,7 +192,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         foreach ((Setting setting, Label value) in _values) value.Text = Video.Of(setting).Values[Video.Get(setting)];
         // The size of a window means nothing on a full screen.
-        if (_values.TryGetValue(Setting.WindowSize, out Label? size)) size.Modulate = new Color(1, 1, 1, Video.Has(Setting.Mode) ? 1 : 0.35f);
+        if (_values.TryGetValue(Setting.WindowSize, out Label? size)) size.Modulate = new Color(1, 1, 1, Video.Get(Setting.Mode) == 2 ? 1 : 0.35f);
         int preset = Video.Preset;
         for (int level = 0; level < _presets.Count; level++) Paint(_presets[level], level == preset);
         if (_own != null) _own.Text = preset < 0 ? "Your own mix" : "";

@@ -19,6 +19,7 @@ public partial class UnitModels : Node3D
     private static readonly float[] Recoil = [0.55f, 0, 0.4f], Long = [10.2f, 7.1f, 25.1f];
     /// <summary>A finer model is used while a unit is longer than this on the screen, in points.</summary>
     private static readonly float[] FinerAbove = [420, 190, 60];
+    private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
     private const int Levels = 4;
 
     private readonly MultiMesh[] _groups = new MultiMesh[3 * Levels], _shadows = new MultiMesh[3];
@@ -92,10 +93,10 @@ public partial class UnitModels : Node3D
         _spin[unit] = (_spin[unit] + _delta * (mover == Mover.Hover ? 9 + 16 * speed : 1.6f) * (1 - burnt)) % Mathf.Tau;
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > Long[kind] + 6) return;
 
-        float size = Long[kind] * _points / (place - _eye).Length();
+        float size = Long[kind] * _points / (place - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
         int level = 0;
         while (level < Levels - 1 && size < FinerAbove[level]) level++;
-        if (level == 0 && Graphics.Level != Quality.High) level = 1;
+        if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
         float since = (float)(_clock - _fired[unit]), kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var where = new Transform3D(turn, place);
         var pose = new Color(_turret[unit], kick, _spin[unit], burnt);

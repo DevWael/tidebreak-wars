@@ -48,16 +48,19 @@ public partial class Terrain : Node3D
 
     public override void _EnterTree()
     {
-        Graphics.Changed += SetQuality;
+        Video.Changed += SetQuality;
         SetQuality();
     }
 
-    public override void _ExitTree() => Graphics.Changed -= SetQuality;
+    public override void _ExitTree() => Video.Changed -= SetQuality;
 
     private void SetQuality()
     {
-        _air.GlowEnabled = Graphics.Level != Quality.Low;
-        _air.SsaoEnabled = Graphics.Level == Quality.High;
+        _air.GlowEnabled = Video.Has(Setting.Glow);
+        _air.SsaoEnabled = Video.Has(Setting.Shade);
+        _air.AdjustmentBrightness = Video.BrightnessScale;
+        _sun.ShadowEnabled = Video.Has(Setting.Shadows);
+        foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water]) part.SetShaderParameter("full", Video.Has(Setting.Water));
     }
 
     /// <summary>Colours for the minimap.</summary>

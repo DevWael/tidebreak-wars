@@ -88,7 +88,6 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_effects);
-        AddChild(new Graphics());
         var glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
         AddChild(_ringDraw = Group(new TorusMesh { InnerRadius = 0.93f, OuterRadius = 1f, Rings = 28, RingSegments = 4, Material = glow }, 80));
         AddChild(_flagDraw = Group(new TorusMesh { InnerRadius = 0.75f, OuterRadius = 1f, Rings = 20, RingSegments = 4, Material = glow }, 80));
