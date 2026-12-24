@@ -50,7 +50,16 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you | 36, like you |
 | Admiral | Like Hard, with more orders and more plans | 5 | 42 |
 
-**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Three keys are ours: **B** sends units to safe ground, holding **V** shows what floods and dries, and **Shift + F** lets units use their ability by themselves.
+**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Its manual leaves some keys free, and those are ours:
+
+| Key | What it does |
+| --- | --- |
+| **Shift** + any order | The order waits behind the others. The real way of the whole queue is drawn, with the time of arrival at each step. It turns red where the sea gets there first |
+| **B** | Units go back to safe ground |
+| Hold **V** | Shows what floods and what dries |
+| **P** | The match stands still while you look around and give orders |
+| **,** and **.** | Slower and faster |
+| **Ctrl + F** | Units use their ability by themselves, or stop doing so |
 
 ## Code
 
@@ -140,7 +149,7 @@ Raise the version in `game/export_presets.cfg` first. The Mac program works on A
 
 Nothing follows a script. A unit near the enemy compares the places around it twice a second: what it would destroy there, what it would lose, and whether the sea lets it leave again. The commander sorts units into groups, plays many plans forward in a rough copy of the match and orders the best one. The [object reference](docs/object-reference.md#unit-ai-and-control) has the formulas and the numbers.
 
-A player's order always wins. Shift + F lets selected tanks use Lock Down by themselves.
+A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves.
 
 **Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 

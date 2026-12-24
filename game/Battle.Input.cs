@@ -8,9 +8,12 @@ public partial class Battle
 {
     /// <summary>Where the right button went down, while it scrolls the view.</summary>
     public Vector2? ScrollFrom => _dragging && !_bothDown ? _rightDown : null;
+    public bool Turning => _turning;
     public Rect2? DragBox { get; private set; }
     public Vector3? Pointer { get; private set; }
     public int HoverUnit { get; private set; } = -1;
+    /// <summary>The mouse is on a panel, not on the battlefield.</summary>
+    public bool PointerOnScreen { get; set; }
     private Vector2? _leftDown, _rightDown;
     private Vector3? _formation, _formationEnd;
     private bool _dragging, _turning, _bothDown, _swallow;
@@ -33,6 +36,7 @@ public partial class Battle
             case InputEventPanGesture swipe: Pan(swipe.Delta * 9); break;
             case InputEventMouseMotion motion: Drag(motion); break;
             case InputEventKey { Pressed: true, Echo: false } key: Press(key); break;
+            case InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } when _pendingStays: Pending = null; _pendingStays = false; break;
         }
     }
 
@@ -52,14 +56,14 @@ public partial class Battle
                 return;
             }
             // Waiting for a place: A, D, G, Ctrl or Alt and then a click of either button.
-            if (left && Selected.Count > 0 && (Pending != null || button.CtrlPressed || button.AltPressed)) { OrderTo(button.Position, button.CtrlPressed, button.AltPressed); _swallow = true; return; }
+            if (left && Selected.Count > 0 && (Pending != null || button.CtrlPressed || button.AltPressed)) { OrderTo(button.Position, button.CtrlPressed, button.AltPressed || button.ShiftPressed); _swallow = true; return; }
             if (left) { _leftDown = button.Position; if (button.DoubleClick) { SelectKindAt(button.Position); _swallow = true; } }
             else _rightDown = button.Position;
             return;
         }
         if (_bothDown)
         {
-            if (_formation is { } start && _formationEnd is { } end) OrderFormation(start, end);
+            if (_formation is { } start && _formationEnd is { } end) OrderFormation(start, end, button.ShiftPressed || button.AltPressed);
             _formation = _formationEnd = null;
             _leftDown = _rightDown = null;
             _bothDown = false;
@@ -76,7 +80,7 @@ public partial class Battle
         else if (!left && _rightDown != null)
         {
             _rightDown = null;
-            if (!_dragging) OrderTo(button.Position, button.CtrlPressed, button.AltPressed);
+            if (!_dragging) OrderTo(button.Position, button.CtrlPressed, button.AltPressed || button.ShiftPressed);
         }
         _dragging = false;
     }
@@ -101,9 +105,9 @@ public partial class Battle
     {
         bool ctrl = key.CtrlPressed || key.MetaPressed, alt = key.AltPressed;
         Key code = key.PhysicalKeycode;
-        bool again = code == _lastKey && _clock - _lastKeyTime < 0.4;
+        bool again = code == _lastKey && _time - _lastKeyTime < 0.4;
         _lastKey = code;
-        _lastKeyTime = _clock;
+        _lastKeyTime = _time;
         if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, again); return; }
         int bookmark = Array.IndexOf([Key.J, Key.K, Key.L, Key.Semicolon], code);
         if (bookmark >= 0 && !key.ShiftPressed)
@@ -126,10 +130,13 @@ public partial class Battle
             case Key.D: Await(OrderKind.Reverse); break;
             case Key.G: Await(OrderKind.Move); break;
             case Key.S when !key.ShiftPressed: Give(OrderKind.None, -1, -1); break;
-            case Key.B: Give(OrderKind.Retreat, -1, -1); break; // ours: back to safe ground
-            case Key.X: Give(OrderKind.Scatter, -1, -1); break;
-            case Key.F when key.ShiftPressed: ToggleAuto(); break; // ours, from the object reference
-            case Key.F: UseAbility(); break;
+            case Key.B: Give(OrderKind.Retreat, -1, -1, key.ShiftPressed); break; // ours: back to safe ground
+            case Key.X: Give(OrderKind.Scatter, -1, -1, key.ShiftPressed); break;
+            case Key.F when ctrl: ToggleAuto(); break; // ours
+            case Key.F: UseAbility(key.ShiftPressed); break;
+            case Key.P or Key.Pause: Freeze(); break;
+            case Key.Comma: ChangeSpeed(-1); break;
+            case Key.Period: ChangeSpeed(1); break;
             case Key.Z when ctrl: TogglePlanning(); break;
             case Key.H: LookAt(new Vector2(150, 135)); break;
             case Key.Space: _focus = new Vector3(LastAlert.X, 0, LastAlert.Z); break;
@@ -155,6 +162,6 @@ public partial class Battle
     {
         Vector2 mouse = GetViewport().GetMousePosition();
         Pointer = GroundUnder(mouse);
-        HoverUnit = UnitAt(mouse, null);
+        HoverUnit = PointerOnScreen ? -1 : UnitAt(mouse, null);
     }
 }

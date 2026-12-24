@@ -10,11 +10,12 @@ public partial class Main : Node
         "Same keys as Red Alert 3.\n" +
         "Select: click or drag a box. Shift-click adds or drops a unit. Double-click or W takes that type on screen, W twice takes all. Q takes the army.\n" +
         "Orders: right-click to move or attack. A + right-click attack-moves. D reverses. G forces a move. Ctrl-click forces an attack.\n" +
-        "Hold both buttons and drag to draw a formation. Hold Alt (Option) and click for waypoints. Ctrl-Z plans orders and starts them together.\n" +
-        "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire. Shift + F lets a unit type use its ability by itself, or not.\n" +
+        "Hold both buttons and drag to draw a formation. Hold Shift (or Alt) and order again: it waits behind the others. Ctrl-Z plans orders and starts them together.\n" +
+        "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire. Ctrl + F lets a unit type use its ability by itself, or not.\n" +
         "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it.\n" +
         "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
         "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
+        "P stops the match while you give orders. Comma and full stop make it slower and faster.\n" +
         "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";
 
     // The order of BotLevel. Extra or missing units are always mentioned here.
@@ -69,6 +70,7 @@ public partial class Main : Node
         _rate.HorizontalAlignment = HorizontalAlignment.Right;
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));

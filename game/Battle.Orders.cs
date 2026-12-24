@@ -12,6 +12,16 @@ public partial class Battle
     public Command? LastOrder { get; private set; }
     public int OrdersGiven { get; private set; }
     public double LongestWait { get; private set; }
+    /// <summary>What every unit still has to do, as the player said it.</summary>
+    public OrderBook Book { get; } = new();
+    public Routes Routes { get; }
+    /// <summary>Show the plans of the selected units with all details: while Shift is held, while planning and while the match stands still.</summary>
+    public bool ShowsPlans => Selected.Count > 0 && (Planning || Frozen || Input.IsKeyPressed(Key.Shift));
+    /// <summary>Seconds since the player gave an order.</summary>
+    public double SinceOrder => _time - _orderTime;
+    private double _orderTime = -100;
+    private bool _pendingStays; // Shift was held, so the next click is the same kind of order
+    private readonly Dictionary<Command, Step> _notes = new(ReferenceEqualityComparer.Instance);
     private readonly List<Command> _orders = [];
     private readonly List<Command> _planned = [];
 
@@ -20,14 +30,31 @@ public partial class Battle
 
     private void Say(string text) => Announce(text, new Color("dce7ec"));
 
-    private void Await(OrderKind kind) => Pending = Selected.Count > 0 ? kind : null;
+    private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; }
 
-    private void UseAbility()
+    /// <summary>After Shift and a click the same kind of order can follow at once. It ends when Shift is let go.</summary>
+    private void EndPending(bool queue) { if (queue) _pendingStays = true; else Pending = null; }
+
+    /// <summary>The order that a click at the mouse would give, its place, and whether it would wait behind the others.</summary>
+    public (OrderKind Kind, int Cell, bool Later) Intent()
+    {
+        if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Pointer is not { } place) return (OrderKind.None, -1, false);
+        bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
+        if (Input.IsKeyPressed(Key.Ctrl)) return (OrderKind.ForceFire, CellAt(place), later);
+        if (Pending != null) return (Pending.Value, CellAt(place), later);
+        if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
+        return Now.Team[HoverUnit] == Player ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
+    }
+
+    /// <summary>The middle of a cell, on the ground as it is drawn.</summary>
+    public Vector3 GroundOf(int cell) => Snapshot.OnGround(Match.World.Map, cell);
+
+    private void UseAbility(bool queue)
     {
         if (Selected.Count == 0) return;
         if (Subgroup == Mover.Ship) { _sounds.Play("deny"); Say("The Lamplighter's Flare blinds base defences, which come in the next stage"); return; }
         int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
-        if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units));
+        if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
 
     /// <summary>Lets the selected units of one type use their ability when they see fit, or takes that away again.</summary>
@@ -47,39 +74,40 @@ public partial class Battle
         Say(Planning ? "Planning mode: give orders, then press Ctrl-Z again to start them all" : "Go!");
         if (Planning) return;
         _orders.AddRange(_planned);
+        _orderTime = _time;
         _planned.Clear();
     }
 
-    private void OrderTo(Vector2 screen, bool force, bool waypoint)
+    private void OrderTo(Vector2 screen, bool force, bool queue)
     {
         if (Selected.Count == 0) return;
         OrderKind? pending = Pending;
-        Pending = null;
+        EndPending(queue);
         int unit = UnitAt(screen, force ? null : 1 - Player);
-        if (unit >= 0 && pending == null) { Give(OrderKind.Attack, -1, unit, waypoint); Mark(Now.Place[unit], new Color("ff6a50")); return; }
+        if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (GroundUnder(screen) is not { } place) return;
         OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
-        Give(kind, CellAt(place), -1, waypoint);
+        Give(kind, CellAt(place), -1, queue);
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
     private static int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
 
     /// <summary>An order given on the minimap.</summary>
-    public void OrderToPlace(Vector3 place, bool waypoint)
+    public void OrderToPlace(Vector3 place, bool queue)
     {
         if (Selected.Count == 0) return;
-        Give(Pending ?? OrderKind.Move, CellAt(place), -1, waypoint);
-        Pending = null;
+        Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
+        EndPending(queue);
     }
 
-    private void OrderFormation(Vector3 start, Vector3 end)
+    private void OrderFormation(Vector3 start, Vector3 end, bool queue)
     {
-        if ((end - start).Length() < 6) { Give(OrderKind.Move, CellAt(start), -1); return; }
-        Submit(new Command(Player, OrderKind.Move, CellAt(start), -1, [.. Selected.Order()], CellEnd: CellAt(end)));
+        if ((end - start).Length() < 6) { Give(OrderKind.Move, CellAt(start), -1, queue); return; }
+        Submit(new Command(Player, OrderKind.Move, CellAt(start), -1, [.. Selected.Order()], CellEnd: CellAt(end), Queue: queue || Planning));
     }
 
-    private void Give(OrderKind kind, int cell, int target, bool queue = false)
+    public void Give(OrderKind kind, int cell, int target, bool queue = false)
     {
         if (Selected.Count > 0) Submit(new Command(Player, kind, cell, target, [.. Selected.Order()], Queue: queue || Planning && kind is not (OrderKind.SetStance or OrderKind.None)));
     }
@@ -89,10 +117,12 @@ public partial class Battle
         if (_demo) return;
         (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
+        if (Book.Note(order) is { } step) _notes[order] = step;
+        _orderTime = _time;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
-        int[] ready = order.Kind == OrderKind.Ability ? [.. order.Units.Where(i => Now.AbilityReady[i] <= Now.Tick)] : [];
-        if (order.Kind == OrderKind.Ability && ready.Length == 0) { if (!Planning) _sounds.Play("deny"); return; }
+        int[] ready = order.Kind == OrderKind.Ability && !order.Queue ? [.. order.Units.Where(i => Now.AbilityReady[i] <= Now.Tick)] : [];
+        if (order.Kind == OrderKind.Ability && !order.Queue && ready.Length == 0) { if (!Planning) _sounds.Play("deny"); return; }
         _sounds.Play(order.Kind is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire ? "attack" : "order");
         string? answer = order.Kind switch
         {
@@ -100,12 +130,12 @@ public partial class Battle
             OrderKind.Move or OrderKind.Scatter => "move",
             OrderKind.Retreat or OrderKind.Reverse => "retreat",
             // Tanks that are locked down drive off again, so they answer as if told to move.
-            OrderKind.Ability => Now.Locked[ready[0]] ? "move" : "ability",
+            OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",
             _ => null,
         };
         if (answer != null) _sounds.Voices.Answer(Subgroup, answer);
-        if (order.Kind == OrderKind.Ability) _sounds.PlayAt(Subgroup == Mover.Tank ? "lock" : "boost", Now.Place[order.Units[0]]);
+        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(Subgroup == Mover.Tank ? "lock" : "boost", Now.Place[order.Units[0]]);
     }
 
-    private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _clock; }
+    private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _time; }
 }

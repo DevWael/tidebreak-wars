@@ -17,29 +17,17 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             yield return (unit, new Rect2(36 + n % 18 * (ChipWide + 4), Size.Y - 112 + n++ / 18 * (ChipHigh + 4), ChipWide, ChipHigh));
     }
 
-    public override void _Input(InputEvent input)
-    {
-        if (Battle.Paused || Battle.Now.Winner >= 0) return;
-        if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
-        foreach ((int unit, Rect2 chip) in Chips().ToArray())
-        {
-            if (!chip.HasPoint(press.Position)) continue;
-            if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit); else Battle.SelectOnly(unit);
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-    }
-
     protected override void Paint(Snapshot now)
     {
         var box = new Rect2(20, Size.Y - 188, 884, 168);
         Box(this, box);
+        Area(box);
         Vector2 at = box.Position + new Vector2(16, 30);
         if (Battle.Selected.Count == 0)
         {
             Text(this, at, "Q: select the whole army, or drag a box around units", 21, Ink);
             Text(this, at + new Vector2(0, 32), "Right-click: move or attack     A then right-click: attack-move     D: reverse     G: force move     Ctrl-click: force attack", 15, Quiet);
-            Text(this, at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Alt-click: waypoints", 15, Quiet);
+            Text(this, at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Shift: queue orders     P: stand still", 15, Quiet);
             Text(this, at + new Vector2(0, 80), "Ctrl + number: make a group     H: base     Space: last event     B: back to safe ground     Hold V: tide preview     Esc: all keys", 15, Quiet);
             return;
         }
@@ -52,6 +40,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Text(this, at + new Vector2(850, 0), $"{Battle.Selected.Count} selected", 18, Quiet, HorizontalAlignment.Right);
         foreach ((int unit, Rect2 chip) in Chips())
         {
+            Button(chip, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit); else Battle.SelectOnly(unit); });
             bool active = now.Kind[unit] == Battle.Subgroup;
             DrawRect(chip, active ? new Color("2f5f86") : new Color("1b2f3c"));
             DrawRect(new Rect2(chip.Position + new Vector2(3, ChipHigh - 7), new Vector2((ChipWide - 6) * now.Health[unit], 4)), now.Health[unit] > 0.6f ? Good : now.Health[unit] > 0.3f ? Gold : Bad);
