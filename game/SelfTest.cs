@@ -297,7 +297,7 @@ public partial class SelfTest(Main main) : Node
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null);
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
