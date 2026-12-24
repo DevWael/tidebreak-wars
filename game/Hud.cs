@@ -11,6 +11,11 @@ public sealed partial class Hud : Control
     public double Clock { get; private set; }
     public Rect2 MapBox => _minimap.MapBox;
 
+    /// <summary>What the mouse rests on, and for how long.</summary>
+    public (Rect2 Panel, Rect2 Box, Tip Tip)? TipShown { get; private set; }
+    public double TipAge => Clock - _tipSince;
+    private double _tipSince;
+
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
     public T Part<T>() where T : HudPart => _parts.OfType<T>().First();
@@ -22,7 +27,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), new AlertList(this), _minimap, new MatchControls(this), new SelectionPanel(this), new GroupBar(this), messages, new PointerAdvice(this)])
+        foreach (HudPart part in (HudPart[])[new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), new AlertList(this), _minimap, new MatchControls(this), new SelectionPanel(this), new GroupBar(this), messages, new PointerAdvice(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -36,6 +41,9 @@ public sealed partial class Hud : Control
     {
         Clock += delta;
         Vector2 mouse = GetViewport().GetMousePosition();
+        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        if (tip?.Box != TipShown?.Box) _tipSince = Clock;
+        TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
     }
 
@@ -63,6 +71,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
@@ -77,7 +86,7 @@ public abstract partial class HudPart(Hud hud) : Control
 
     // The places of panels and buttons are noted while they are drawn, so what is seen is what can be clicked.
     private readonly List<Rect2> _areas = [];
-    private readonly List<(Rect2 Box, Action<InputEventMouseButton> Click)> _buttons = [];
+    private readonly List<(Rect2 Box, Action<InputEventMouseButton> Click, Tip? Tip)> _buttons = [];
 
     /// <summary>Whether a point lies on a panel of this part, so that the battlefield behind it gets no click.</summary>
     public bool Covers(Vector2 point) => _areas.Any(a => a.HasPoint(point));
@@ -86,7 +95,15 @@ public abstract partial class HudPart(Hud hud) : Control
     protected void Area(Rect2 box) => _areas.Add(box);
 
     /// <summary>A part of the screen that can be clicked. The last one drawn is on top.</summary>
-    protected void Button(Rect2 box, Action<InputEventMouseButton> click) { _areas.Add(box); _buttons.Add((box, click)); }
+    protected void Button(Rect2 box, Action<InputEventMouseButton> click, Tip? tip = null) { _areas.Add(box); _buttons.Add((box, click, tip)); }
+
+    /// <summary>The button under a point and what it has to say.</summary>
+    public (Rect2 Panel, Rect2 Box, Tip Tip)? TipAt(Vector2 point)
+    {
+        for (int n = _buttons.Count - 1; n >= 0; n--)
+            if (_buttons[n].Box.HasPoint(point)) return _buttons[n].Tip is { } tip ? (_areas.First(a => a.HasPoint(point)), _buttons[n].Box, tip) : null;
+        return null;
+    }
 
     protected bool Hovers(Rect2 box) => !Battle.Paused && box.HasPoint(GetViewport().GetMousePosition());
 

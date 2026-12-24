@@ -381,6 +381,26 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Key2, ctrl: true);
         await Tap(Key.Key5);
 
+        // The unit card does with the mouse what the keys do.
+        SelectionPanel card = main.Hud!.Part<SelectionPanel>();
+        await Frames(2);
+        await Click(card.Buttons[Act.AttackMove].GetCenter(), MouseButton.Left);
+        bool waits = battle.Pending == OrderKind.AttackMove;
+        await Click(card.Buttons[Act.HoldGround].GetCenter(), MouseButton.Left);
+        await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround), 60);
+        bool holds = battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround);
+        await Click(card.Buttons[Act.Guard].GetCenter(), MouseButton.Left);
+        await Click(card.Buttons[Act.OwnAbility].GetCenter(), MouseButton.Left);
+        await Until(() => battle.Selected.All(i => battle.Now.Auto[i]), 60);
+        bool self = battle.Selected.All(i => battle.Now.Auto[i]);
+        await Click(card.Buttons[Act.OwnAbility].GetCenter(), MouseButton.Left);
+        Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
+        Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
+        await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
+        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
+        await Tap(Key.G);
+        await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
+
         // Three events, the last one about two tanks.
         AlertList news = main.Hud!.Part<AlertList>();
         foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);

@@ -83,7 +83,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             {
                 DrawCircle(waits, 13, new Color(Dark, 0.85f * strength));
                 Icon(this, "wait", waits, 17, new Color(Gold, strength));
-                Text(this, waits + new Vector2(18, 6), $"waits {Minutes(leg.Wait)} for the sea", 16, new Color(Gold, strength), font: Strong);
+                Plate(this, waits + new Vector2(24, 6), $"waits {Minutes(leg.Wait)} for the sea", 16, new Color(Gold, strength));
             }
 
             void Finish()
@@ -154,8 +154,8 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             Plain(this, corner + new Vector2(0, 5.5f), $"{number}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
         if (leg == null || !details && leg.Risk == Risk.None && leg.Found) return;
-        Text(this, at + new Vector2(22, 0), step.Order.Kind == OrderKind.AwaitTide ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Danger, strength), font: Strong);
-        if (Warning(leg) is { } warning) Text(this, at + new Vector2(22, 19), warning, 16, new Color(Danger, strength), font: Strong);
+        Plate(this, at + new Vector2(30, 1), step.Order.Kind == OrderKind.AwaitTide ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
+        if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, 16, new Color(Bad, strength));
     }
 
     private string? Warning(RouteLeg leg) => leg.Risk switch

@@ -148,7 +148,7 @@ public partial class Battle : Node3D
     {
         if (_done) return;
         Frozen = !Frozen;
-        Say(Frozen ? "The match stands still. Your orders start when you go on" : "Go!");
+        if (!Frozen) Say("Go!");
     }
 
     public void ChangeSpeed(int step)
