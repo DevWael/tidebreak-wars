@@ -30,7 +30,7 @@ public sealed class TeamView
 
     /// <param name="land">Shared by both sides, so that smoke blocks everybody.</param>
     /// <param name="mapKnown">The ground is known from the start. The enemy still shows only in sight.</param>
-    public TeamView(World world, byte team, Sightlines land, bool mapKnown = false)
+    public TeamView(World world, byte team, Sightlines land, bool mapKnown = false, bool light = true)
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
@@ -39,7 +39,7 @@ public sealed class TeamView
         Array.Fill(_seenAt, int.MinValue / 2);
         if (mapKnown) Vision.KnowAll();
         int home = Map.Home(team, Mover.Tank);
-        Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
+        if (light) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
     }
 
@@ -62,6 +62,7 @@ public sealed class TeamView
     public bool Notices(in Event happened) => happened.Kind switch
     {
         EventKind.VentTaken => true,
+        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         _ => Witnessed(happened.Unit),
     };
@@ -94,10 +95,14 @@ public sealed class TeamView
         if (!CanSee(enemy) || _lights.Exists(l => l.Source == enemy && l.Until > _world.Tick)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
     }
 
+    /// <summary>A building looks out from its roof.</summary>
+    private const int RoofHeight = 6000;
+
     /// <summary>Height of a unit's eyes in mm. Ships and hovercraft rise with the sea; a tank stands on the ground.</summary>
     public static int EyeOf(World world, int unit)
     {
         int ground = world.Map.Ground[world.CellOf(unit)];
+        if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
 

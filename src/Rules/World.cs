@@ -152,10 +152,11 @@ public sealed partial class World
     }
 
     /// <summary>From now on each side only knows what its units have seen. Call it when the first units are in place.</summary>
-    public void OpenEyes(bool mapKnown = false)
+    /// <param name="light">The home ground is always in sight. With bases the buildings do that, as long as they stand.</param>
+    public void OpenEyes(bool mapKnown = false, bool light = true)
     {
         var land = new Sightlines(Map);
-        Views = [new TeamView(this, 0, land, mapKnown), new TeamView(this, 1, land, mapKnown)];
+        Views = [new TeamView(this, 0, land, mapKnown, light), new TeamView(this, 1, land, mapKnown, light)];
     }
 
     private delegate ReadOnlySpan<byte> Bytes(int count);
@@ -181,8 +182,9 @@ public sealed partial class World
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;
-        X[i] = _checkX[i] = Map.CentreX(cell);
-        Y[i] = _checkY[i] = Map.CentreY(cell);
+        // A building with an even number of cells has its middle on the edge between two of them.
+        X[i] = _checkX[i] = Map.CentreX(cell) - (unit.IsBuilding && unit.Wide % 2 == 0 ? Map.CellSize / 2 : 0);
+        Y[i] = _checkY[i] = Map.CentreY(cell) - (unit.IsBuilding && unit.Deep % 2 == 0 ? Map.CellSize / 2 : 0);
         FaceY[i] = team == 0 ? 1000 : -1000;
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
@@ -314,6 +316,8 @@ public sealed partial class World
         return hash.Value;
     }
 
+    /// <summary>The side of a player.</summary>
+    public int SideOf(int player) => _sides[player];
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>

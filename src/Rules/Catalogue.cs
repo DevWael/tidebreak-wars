@@ -11,6 +11,9 @@ public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 /// <summary>The one special thing a unit can do (F). Lock Down: more range, no movement. Surge Boost: a few fast seconds.</summary>
 public enum Ability : byte { None, LockDown, SurgeBoost }
 
+/// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
+public enum Ground : byte { None, Ground, Water, Vent }
+
 /// <summary>The parts of the build menu. None: it cannot be built.</summary>
 public enum Tab : byte { None, Structures, Defences, Infantry, Vehicles, Aircraft, Ships }
 
@@ -41,9 +44,11 @@ public sealed class UnitType
     // Only for buildings.
     public readonly int Wide, Deep;         // the ground it covers, in cells of the map
     public readonly int Power;              // what it makes, or below 0 what it uses
-    public readonly int Income;             // for an extractor: brine-fire in a minute
+    public readonly int Income;             // what it earns, in brine-fire a minute
+    public readonly Ground StandsOn;
+    public bool OnWater => StandsOn == Ground.Water;
+    public bool OnVent => StandsOn == Ground.Vent;
     public readonly int BuildRange;         // new buildings may stand this near to it, in mm from wall to wall
-    public readonly bool OnWater;           // it floats, and stands only where the water is always deep
     // How it is made.
     public readonly Tab Tab;                // where the build menu shows it
     public readonly int BuildTicks;         // with enough power
@@ -70,9 +75,9 @@ public sealed class UnitType
         Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
-        (Income, BuildRange, OnWater) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Number("on_water") > 0);
+        (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
         (Tab, BuildTicks, Supply) = (row.Choice<Tab>("tab"), row.Parts("build_ms", 1000 / Tide.TicksPerSecond), row.Number("supply"));
-        if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
+        if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0) || IsBuilding != (StandsOn != Ground.None)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }
 }
 

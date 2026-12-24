@@ -54,10 +54,10 @@ public sealed partial class Map
         bool onVent = false;
         foreach (Vent vent in Vents)
         {
-            if (building.Income > 0) { onVent |= vent.Cell == cell; continue; }
+            if (building.OnVent) { onVent |= vent.Cell == cell; continue; }
             if (Math.Abs(vent.X - CentreX(cell)) < Match.VentRadius + building.Wide * CellSize / 2 && Math.Abs(vent.Y - CentreY(cell)) < Match.VentRadius + building.Deep * CellSize / 2) return Site.NearVent;
         }
-        if (building.Income > 0 && !onVent) return Site.NeedsVent;
+        if (building.OnVent && !onVent) return Site.NeedsVent;
         switch (FootingOf(building, cell))
         {
             case Footing.Uneven: return Site.Uneven;

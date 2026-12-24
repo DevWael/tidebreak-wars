@@ -126,16 +126,20 @@ public sealed partial class Match
         byte side = Setup.Players[player].Side;
         if (cell is < 0 or >= Map.Cells) return Site.Uneven;
         if (!SeesAll(side, building, cell)) return Site.Unseen;
-        int vent = building.Income > 0 ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
-        if (building.Income > 0 && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
-        if (building.Income == 0 && !InReach(player, building, cell)) return Site.TooFar;
+        int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
+        if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
+        if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell)) return Site.Taken;
         return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(type) ? Site.NoMoney : Site.Fine;
     }
 
-    private bool SeesAll(byte side, UnitType building, int cell) => true;
+    private bool SeesAll(byte side, UnitType building, int cell)
+    {
+        if (World.Views.Count > 0) foreach (int under in Map.Under(building, cell)) if (!World.Views[side].Sees(under)) return false;
+        return true;
+    }
 
     /// <summary>Buildings go near the others of the player. The distance counts from wall to wall.</summary>
     private bool InReach(int player, UnitType building, int cell)

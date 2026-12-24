@@ -31,6 +31,7 @@ public sealed partial class Match
     public IReadOnlyList<Bot> Bots => _bots;
     internal Roads Roads { get; private set; } = null!;
     private readonly List<Bot> _bots = [];
+    private readonly List<Builder> _builders = []; // the computer players of a match with bases
     private int _leader = -1;
     private readonly int[] _extra;                  // units more or fewer in each wave, for each player
     private readonly int[] _types;                 // Units, as numbers in the catalogue
@@ -58,7 +59,12 @@ public sealed partial class Match
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (byte player = 0; player < setup.Players.Length; player++) Add(kind, player);
-        World.OpenEyes(setup.MapKnown);
+        World.OpenEyes(setup.MapKnown, light: !HasBases);
+        if (HasBases)
+        {
+            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level) _builders.Add(new Builder(this, player, level, setup.Seed));
+            return;
+        }
         if (replay || setup.Players.All(p => p.Computer == null)) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
@@ -76,6 +82,7 @@ public sealed partial class Match
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
         for (int n = 0; n < _bots.Count; n++) _bots[(n + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
+        for (int n = 0; n < _builders.Count; n++) _builders[(n + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         RunBases();
         World.Step();
         HoldVents();

@@ -8,21 +8,26 @@ public sealed partial class Match
     private const int MendCost = 25;            // percent of the price, for a repair from nothing to whole
     private const int MendUnits = 200, MendBuildings = 200; // share of the full health in a second, in 1/10000
 
+    private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
+
     private readonly List<(int Maker, bool Defence)> _busy = [];
     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
     public int[] Extractors { get; private set; } = [];
 
     private void StartBases()
     {
-        int command = World.Types.Find("harbour-command"), skiff = World.Types.Find("skiff-lancer");
+        int command = World.Types.Find("harbour-command"), turret = World.Types.Find("sentinel-turret"), skiff = World.Types.Find("skiff-lancer"), tank = World.Types.Find("halberd");
         for (byte player = 0; player < Setup.Players.Length; player++)
         {
             byte side = Setup.Players[player].Side;
             int home = Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
             // Allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
-            World.Add(command, player, side == 0 ? home + step : home - step);
-            for (int n = 0; n < 2; n++) World.Add(skiff, player, side == 0 ? home + step + 12 : home - step - 12);
+            int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
+            World.Add(command, player, At(0));
+            World.Add(turret, player, At(17 + 7 * Map.Width)); // between the two ramps
+            World.Add(tank, player, At(14));
+            for (int n = 0; n < 2; n++) World.Add(skiff, player, At(14));
         }
         CountPower();
     }
@@ -56,7 +61,13 @@ public sealed partial class Match
     private void RunEconomy()
     {
         int tick = World.Tick;
-        if (tick % Tide.TicksPerSecond == 0) foreach (PlayerState player in Players) player.NextSecond(tick);
+        if (tick % Tide.TicksPerSecond == 0)
+        {
+            foreach (PlayerState player in Players) player.NextSecond(tick);
+            // Who holds a vent sees what happens there, so an extractor can be put on it when the units have gone on.
+            for (int v = 0; v < Owner.Length; v++)
+                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.FromAbove, VentSight, tick + Tide.TicksPerSecond + 1);
+        }
         Pump();
         CollectSalvage();
         for (int p = 0; p < Players.Length; p++) Work(p);
@@ -69,7 +80,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || World.TypeOf(i).Income == 0) continue;
-            int vent = Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i));
+            int vent = World.TypeOf(i).OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i)) : -1;
             if (vent >= 0) Extractors[vent] = i;
             if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income;
         }
