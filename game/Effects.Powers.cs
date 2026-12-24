@@ -37,6 +37,10 @@ public partial class Effects
     public void Tear(Vector3 place, Vector3 way, bool wet) =>
         Add(wet ? Kind.Spray : Kind.Smoke, place + Around(1), way * Any(8, 16) + Vector3.Up * Any(1, wet ? 9 : 4), Any(1.4f, 2.4f), 2.2f, Any(0.8f, 1.7f), wet ? Foam : Dust);
 
+    /// <summary>White water that is thrown through the air.</summary>
+    public void Foaming(Vector3 place, Vector3 way, float size) =>
+        Add(Kind.Spray, place + Around(1.2f), way * Any(0.6f, 1.2f) + Around(2.5f), size * Any(0.7f, 1.4f), 2.6f, Any(0.6f, 1.3f), Foam);
+
     /// <summary>A burning piece that is thrown far.</summary>
     public void Fling(Vector3 place, float speed)
     {

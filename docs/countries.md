@@ -12,7 +12,7 @@ The numbers here are starting points for bot matches and playtests.
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Air defence cannot stop the missile yet |
-| National weapons | The rules of all ten are done, tested and measured, and the computer can use them. They wait for their buildings and their looks, one after the other |
+| National weapons | The rules of all ten are done, tested and measured, and the computer can use them. They get their buildings and their looks one after the other. Playable: Egypt's High Dam. The choice "no nuclear missiles" appears on the start screen when all ten are |
 | Special units, voices | To come, in this order |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
@@ -119,6 +119,10 @@ There are two kinds:
 - It must not make the national weapons pointless: the missile is the strongest against buildings that stand close together, and weaker against armies that can move.
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
+
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`: `MissileStrike.cs` for the nuclear missile, `WaveStrike.cs` for the High Dam. A new weapon needs a look, a building in `tools/models/national.py`, a line in `BuildingModels.cs`, words, a picture for the build menu, and `made_by` in `units.csv`. The self-test then aims and launches it by itself. `--showcase=FOLDER --only=strike --weapon=ID --ages=14.5,18` takes pictures.
+
+**How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
 
 **How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 95% and 112% of their average, the Desert Sun at 83% (a person steers it better than the computer), and the nuclear missile at about 125%, which is fine, because everybody has it.
 
