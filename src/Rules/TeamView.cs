@@ -61,7 +61,7 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp => true,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
         EventKind.ShotAtStrike => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
@@ -106,6 +106,7 @@ public sealed class TeamView
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
         int ground = world.Map.Floor[world.CellOf(unit)];
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { Cover: > 0, Speed: [_, _, 0, ..] } house) return ground + house.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
@@ -139,7 +140,7 @@ public sealed class TeamView
     private bool Shows(int unit)
     {
         int x = _world.X[unit], y = _world.Y[unit];
-        if (Vision.Sees(x, y)) return _world.Kind[unit] == Mover.Fixed || !_world.Map.Hides(_world.CellOf(unit)) || IsNear(unit);
+        if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
         if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
@@ -150,11 +151,17 @@ public sealed class TeamView
     /// <summary>How near one has to be to see who stands in a wood.</summary>
     public const int WoodSight = 16_000;
 
-    /// <summary>Whether a unit in a wood is seen: somebody is close to it, or it has just fired.</summary>
-    private bool IsNear(int unit)
+    /// <summary>
+    /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
+    /// place that knows who is hard to see.
+    /// </summary>
+    public int FoundWithin(int unit) => _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
+
+    /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
+    private bool IsNear(int unit, int near)
     {
         foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)WoodSight * WoodSight) return true;
+        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)near * near) return true;
         return false;
     }
 

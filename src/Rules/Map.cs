@@ -60,11 +60,13 @@ public sealed partial class Map
         Array.Fill(Ground, Nowhere);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
+        Bridges = [.. (Plan.Bridges ?? []).Select(Bridge.Lay)];
+        for (int n = 0; n < Bridges.Length; n++) foreach (int cell in Bridges[n].Cells) _deck[cell] = (byte)(n + 1);
         int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice");
         for (int cell = 0; cell < Cells; cell++)
         {
             _ice[cell] = Has(cell) && Kind[cell] == ice;
-            Floor[cell] = _ice[cell] ? IceTop : Ground[cell];
+            Floor[cell] = FloorOf(cell);
             HasIce |= _ice[cell];
         }
         for (int tread = 0; tread < 5; tread++) _speed[tread] = [.. GroundKind.All.Select(g => Math.Max(20, g.Speed[tread]))];
@@ -82,7 +84,7 @@ public sealed partial class Map
             FindRegions(m);
             for (int cell = 0; cell < Cells; cell++) FindSteps(m, cell);
         }
-        for (int cell = 0; cell < Cells; cell++) _ramp[cell] = IsSlope(cell);
+        for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         for (int team = 0; team < 2; team++)
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
@@ -98,6 +100,10 @@ public sealed partial class Map
     public bool IsFrozen(int cell, int tick) => _ice[cell] && tick % Tide.Cycle < IceBreaks;
     /// <summary>Who stands here is only seen from near.</summary>
     public bool Hides(int cell) => GroundKind.All[Kind[cell]].Tall > 0;
+    /// <summary>How much less soldiers suffer here, in percent.</summary>
+    public int CoverAt(int cell) => GroundKind.All[Kind[cell]].Cover;
+    /// <summary>What land units stand on: the ice, the road of a bridge or the ground.</summary>
+    private int FloorOf(int cell) => _ice[cell] ? IceTop : IsDeck(cell) ? Bridges[_deck[cell] - 1].Plan.Deck : Ground[cell];
 
     private readonly int[] _home;               // for each side: the cell of its base and of its fleet
     private readonly int[][] _speed = new int[5][]; // for each tread and kind of ground, in percent
@@ -123,8 +129,11 @@ public sealed partial class Map
     /// <summary>Whether a cell belongs to this map and not only to the grid.</summary>
     public bool Has(int cell) => cell % Width < Wide && cell / Width < High;
 
-    /// <summary>The same place as the other side sees it: the map turned half around. On natural land it is only about the same.</summary>
-    public int Mirror(int cell) => (High - 1 - cell / Width) * Width + Wide - 1 - cell % Width;
+    /// <summary>
+    /// The same place as the other side sees it: the map turned half around, or on a map that has the sea along one edge
+    /// for both sides (Plan.Facing) with left and right exchanged. On natural land it is only about the same.
+    /// </summary>
+    public int Mirror(int cell) => (Plan.Facing ? cell / Width : High - 1 - cell / Width) * Width + Wide - 1 - cell % Width;
 
     /// <summary>The cell a side sends its units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
     public int VentCell(int side, int vent) => side == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
@@ -186,7 +195,7 @@ public sealed partial class Map
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
-        if (_blocked[cell] || _barred[Lane(mover)][cell]) return false;
+        if (_blocked[cell] || _barred[Lane(mover)][cell] || _deck[cell] > 0 && mover != Mover.Ship) return false; // bridges stay clear
         return mover == Mover.Ship || IsLevel(cell);
     }
 
@@ -279,23 +288,25 @@ public sealed partial class Map
         _steps[Lane(mover)][cell] = (byte)steps;
     }
 
+    private readonly Dictionary<(Mover, int), (int From, int To)> _knownTimes = []; // for each height of the ground
+
     private void FindClosedTimes(Mover mover)
     {
-        var known = new Dictionary<int, (int From, int To)>();
-        for (int cell = 0; cell < Cells; cell++)
-        {
-            if (!Has(cell)) { _closedFrom[(int)mover][cell] = Always; continue; }
-            if (mover is Mover.Hover or Mover.Fixed) { _closedFrom[(int)mover][cell] = Never; continue; }
-            if (_ice[cell] && mover == Mover.Land) { (_closedFrom[(int)mover][cell], _closedTo[(int)mover][cell]) = (IceBreaks, 0); continue; }
-            if (!known.TryGetValue(Ground[cell], out var time))
-            {
-                time = ClosedTime(mover, Ground[cell]);
-                known[Ground[cell]] = time;
-            }
-            if (_ice[cell] && time.From != Always) time = (time.From == Never ? 0 : time.From, Math.Max(time.From == Never ? 0 : time.To, IceBreaks)); // held fast until it breaks
-            _closedFrom[(int)mover][cell] = time.From;
-            _closedTo[(int)mover][cell] = time.To;
-        }
+        for (int cell = 0; cell < Cells; cell++) CloseTimes(mover, cell);
+    }
+
+    private void CloseTimes(Mover mover, int cell)
+    {
+        ref int from = ref _closedFrom[(int)mover][cell];
+        ref int to = ref _closedTo[(int)mover][cell];
+        to = 0;
+        if (!Has(cell)) { from = Always; return; }
+        if (mover is Mover.Hover or Mover.Fixed) { from = Never; return; }
+        if (IsDeck(cell)) { from = mover == Mover.Ship ? Always : Never; return; }
+        if (_ice[cell] && mover == Mover.Land) { (from, to) = (IceBreaks, 0); return; }
+        if (!_knownTimes.TryGetValue((mover, Ground[cell]), out var time)) _knownTimes[(mover, Ground[cell])] = time = ClosedTime(mover, Ground[cell]);
+        if (_ice[cell] && time.From != Always) time = (time.From == Never ? 0 : time.From, Math.Max(time.From == Never ? 0 : time.To, IceBreaks)); // held fast until it breaks
+        (from, to) = time;
     }
 
     /// <summary>The part of the cycle in which the water is too deep to drive, or too low to sail. The sea rises once and falls once.</summary>
@@ -319,6 +330,7 @@ public sealed partial class Map
     private void FindRegions(Mover mover)
     {
         int[] region = _region[Lane(mover)];
+        Array.Clear(region);
         var queue = new Queue<int>();
         int next = 0;
         for (int start = 0; start < Cells; start++)
@@ -345,7 +357,7 @@ public sealed partial class Map
 
     private void FindRetreatTimes(int team, Mover mover)
     {
-        int[] time = _retreat[team * Lanes + Lane(mover)] = new int[Cells];
+        int[] time = _retreat[team * Lanes + Lane(mover)] ??= new int[Cells];
         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
         var queue = new PriorityQueue<int, (int, int)>();
         for (int cell = 0; cell < Cells; cell++)

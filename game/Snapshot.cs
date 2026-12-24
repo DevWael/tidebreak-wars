@@ -50,6 +50,9 @@ public sealed class Snapshot
     /// <summary>What is left in each salvage field, from 0 to 1, or -1 when the player does not see it now.</summary>
     public float[] Fields = [];
     public readonly List<Vector3> Wrecks = []; // those in sight that can be collected, now or when the water goes
+    /// <summary>What is left of each bridge, from 0 to 1, and whether it carries. Everybody hears when one falls.</summary>
+    public float[] BridgeHealth = [];
+    public bool[] BridgeStands = [];
     public int[] Owner = [];                // of each vent of the map
     public float[] Capture = [];
     public bool[] Contested = [];
@@ -108,7 +111,7 @@ public sealed class Snapshot
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground, water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
@@ -144,6 +147,8 @@ public sealed class Snapshot
         }
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
+        if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);
+        for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
         foreach (Match.Wreck wreck in match.Wrecks)
             if (Tick >= wreck.From && (all || view.Sees(Map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
@@ -242,8 +247,11 @@ public sealed class Snapshot
         return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
-    /// <summary>Height of the ground as it is drawn, in m.</summary>
-    public static float GroundAt(Map map, int x, int y) => Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+    /// <summary>Height of what is under a unit as it is drawn, in m: the ground, or the road of a bridge.</summary>
+    public static float GroundAt(Map map, int x, int y) => map.BridgeAt(Map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+
+    /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
+    public static float RoofOf(Map map, int cell) => map.KindAt(cell).Id == "house" ? 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>
