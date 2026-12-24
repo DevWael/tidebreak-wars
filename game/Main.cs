@@ -7,10 +7,15 @@ namespace TidebreakWars.Game;
 public partial class Main : Node
 {
     private const string Keys =
-        "Drag a box or press 1 to 4 to select. Right-click to send units or attack.\n" +
-        "Right-click a vent to take it. Press A, then click, to move and fight on the way.\n" +
-        "H sends units to safe ground. S stops them. Hold Alt (Option) to see what floods.\n" +
-        "Move the view with the arrow keys, the screen edges, two fingers or the minimap. Scroll or pinch to zoom.";
+        "Same keys as Red Alert 3.\n" +
+        "Select: click or drag a box. Shift-click adds or drops a unit. Double-click or W takes that type on screen, W twice takes all. Q takes the army.\n" +
+        "Orders: right-click to move or attack. A + right-click attack-moves. D reverses. G forces a move. Ctrl-click forces an attack.\n" +
+        "Hold both buttons and drag to draw a formation. Hold Alt (Option) and click for waypoints. Ctrl-Z plans orders and starts them together.\n" +
+        "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire.\n" +
+        "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it.\n" +
+        "View: arrows, screen edge or right-drag scroll. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
+        "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
+        "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";
 
     private Battle? _battle;
     private CanvasLayer _layer = null!;
@@ -66,7 +71,7 @@ public partial class Main : Node
             "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
             "Hovercraft go anywhere, but they are fragile. Tanks left on the flats when the sea returns will drown.\n" +
             "Fresh units arrive every 30 seconds. Damaged units repair at your base. A match takes about 10 minutes.", 21);
-        Words(box, Keys, 18, new Color("a9bfca"));
+        Words(box, Keys, 16, new Color("a9bfca"));
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
@@ -77,7 +82,7 @@ public partial class Main : Node
     {
         _battle!.Paused = true;
         VBoxContainer box = Open("PAUSED", "The tide is waiting for you");
-        Words(box, Keys, 20);
+        Words(box, Keys, 18);
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
         Button sound = AddKey(row, Sounds.Muted ? "Sound: off" : "Sound: on", () => { });

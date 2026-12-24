@@ -51,14 +51,22 @@ public partial class Hud : Control
         if (_battle.Paused || _battle.Now.Winner >= 0) return;
         Vector2? at = input switch { InputEventMouseButton b => b.Position, InputEventMouseMotion m => m.Position, _ => null };
         if (at is not { } point) return;
-        bool inside = MapBox.HasPoint(point);
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press)
+            foreach ((int unit, Rect2 chip) in Chips().ToArray())
+            {
+                if (!chip.HasPoint(point)) continue;
+                if (press.ButtonIndex == MouseButton.Right) _battle.Deselect(unit); else _battle.SelectOnly(unit);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+        bool inside = MapBox.HasPoint(point) && !_battle.HudHidden;
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
                 Vector2 place = OnMap(point);
-                _battle.OrderToPlace(new Vector3(place.X, 0, place.Y), false);
+                _battle.OrderToPlace(new Vector3(place.X, 0, place.Y), ((InputEventMouseButton)input).AltPressed);
                 GetViewport().SetInputAsHandled();
                 return;
             default: if (!_onMap || input is not InputEventMouseMotion) return; break;
@@ -92,6 +100,7 @@ public partial class Hud : Control
     public override void _Draw()
     {
         Snapshot now = _battle.Now;
+        if (_battle.HudHidden) return;
         DrawBars(now);
         DrawVents(now);
         DrawTide(now);
@@ -193,6 +202,7 @@ public partial class Hud : Control
             float width = now.Kind[i] == Mover.Ship ? 46 : 34, health = Mathf.Clamp(now.Health[i], 0, 1);
             DrawRect(new Rect2(at.X - width / 2 - 1, at.Y - 1, width + 2, 7), new Color(0, 0, 0, 0.7f));
             DrawRect(new Rect2(at.X - width / 2, at.Y, width * health, 5), now.Team[i] != Battle.Player ? TeamColour[1] : health > 0.6f ? Good : health > 0.3f ? Gold : Bad);
+            for (int g = 0; g < 10 && chosen; g++) if (_battle.GroupMembers(g)?.Contains(i) == true) { Text(at + new Vector2(-width / 2 - 12, 7), $"{g}", 14, Ink); break; }
             if (now.Caught[i] && now.Team[i] == Battle.Player && _clock % 0.8 < 0.55)
                 Text(at + new Vector2(0, -6), now.Kind[i] == Mover.Tank ? "Swamped" : "Beached", 15, Bad, HorizontalAlignment.Center);
         }
@@ -232,21 +242,43 @@ public partial class Hud : Control
         DrawRect(box, Line, false, 2);
     }
 
+    private const int ChipWide = 44, ChipHigh = 30;
+
+    /// <summary>The selection window: a small tile for each unit. Left-click keeps only that unit, right-click drops it.</summary>
+    private IEnumerable<(int Unit, Rect2 Box)> Chips()
+    {
+        int n = 0;
+        foreach (int unit in _battle.Selected.OrderBy(i => _battle.Now.Kind[i]).ThenBy(i => i).Take(36))
+            yield return (unit, new Rect2(36 + n % 18 * (ChipWide + 4), Size.Y - 112 + n++ / 18 * (ChipHigh + 4), ChipWide, ChipHigh));
+    }
+
     private void DrawSelection(Snapshot now)
     {
-        var box = new Rect2(20, Size.Y - 118, 880, 98);
+        var box = new Rect2(20, Size.Y - 188, 884, 168);
         Box(box);
-        Vector2 at = box.Position + new Vector2(18, 34);
-        int[] chosen = [.. Enumerable.Range(0, 3).Select(kind => _battle.Selected.Count(i => (int)now.Kind[i] == kind))];
-        if (_battle.Selected.Count == 0) Text(at, "Nothing selected. Drag a box around units, or press 1, 2, 3 or 4.", 20, Ink);
-        else
+        Vector2 at = box.Position + new Vector2(16, 30);
+        if (_battle.Selected.Count == 0)
         {
-            string[] plural = ["tanks", "hovercraft", "ships"], single = ["tank", "hovercraft", "ship"];
-            string list = string.Join(", ", Enumerable.Range(0, 3).Where(k => chosen[k] > 0).Select(k => $"{chosen[k]} {(chosen[k] == 1 ? single[k] : plural[k])}"));
-            Text(at, _battle.AimingAttack ? $"{list}: click where to attack" : list, 22, _battle.AimingAttack ? Gold : Ink);
+            Text(at, "Q: select the whole army, or drag a box around units", 21, Ink);
+            Text(at + new Vector2(0, 32), "Right-click: move or attack     A then right-click: attack-move     D: reverse     G: force move     Ctrl-click: force attack", 15, Quiet);
+            Text(at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Alt-click: waypoints", 15, Quiet);
+            Text(at + new Vector2(0, 80), "Ctrl + number: make a group     H: base     Space: last event     B: back to safe ground     Hold V: tide preview     Esc: all keys", 15, Quiet);
+            return;
         }
-        Text(at + new Vector2(0, 28), "1 tanks   2 hovercraft   3 ships   4 all        Right-click: go or attack   A: move and fight   S: stop", 17, Quiet);
-        Text(at + new Vector2(0, 52), "H: retreat to safe ground        Hold Alt or Option: see what floods and dries        Space: last alert", 17, Quiet);
+        string[] ability = ["Lock Down", "Surge Boost", "Flare"];
+        int first = _battle.Selected.Where(i => now.Kind[i] == _battle.Subgroup).DefaultIfEmpty(-1).Min();
+        string state = first < 0 ? "" : now.Locked[first] ? " (on)" : now.AbilityReady[first] > now.Tick ? $" in {(now.AbilityReady[first] - now.Tick) / Tide.TicksPerSecond + 1} s" : "";
+        string waiting = _battle.Pending switch { OrderKind.AttackMove => "Attack-move: click a place", OrderKind.Reverse => "Reverse: click a place", OrderKind.Move => "Force move: click a place", _ => "" };
+        Text(at, waiting != "" ? waiting : $"{MoverData.Name[(int)_battle.Subgroup]} · F: {ability[(int)_battle.Subgroup]}{state} · {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
+        Text(at + new Vector2(850, 0), $"{_battle.Selected.Count} selected", 18, Quiet, HorizontalAlignment.Right);
+        foreach ((int unit, Rect2 chip) in Chips())
+        {
+            bool active = now.Kind[unit] == _battle.Subgroup;
+            DrawRect(chip, active ? new Color("2f5f86") : new Color("1b2f3c"));
+            DrawRect(new Rect2(chip.Position + new Vector2(3, ChipHigh - 7), new Vector2((ChipWide - 6) * now.Health[unit], 4)), now.Health[unit] > 0.6f ? Good : now.Health[unit] > 0.3f ? Gold : Bad);
+            DrawString(_font, chip.Position + new Vector2(0, 17), now.Kind[unit] switch { Mover.Tank => "Tank", Mover.Hover => "Skiff", _ => "Ship" }, HorizontalAlignment.Center, ChipWide, 13, Ink);
+            if (active) DrawRect(chip, Gold, false, 1.5f);
+        }
     }
 
     private void DrawMessages()
@@ -256,6 +288,7 @@ public partial class Hud : Control
             float fade = (float)Math.Clamp((_messages[m].Until - _clock) / 0.8, 0, 1);
             Text(new Vector2(Size.X / 2, 146 + m * 34), _messages[m].Text, 26, new Color(_messages[m].Colour, fade), HorizontalAlignment.Center);
         }
+        if (_battle.Planning) Text(new Vector2(Size.X / 2, 292), "PLANNING MODE   Ctrl-Z: start all orders", 22, Gold, HorizontalAlignment.Center);
         if (_battle.ShowTide) Text(new Vector2(Size.X / 2, 260), "Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb.", 20, Ink, HorizontalAlignment.Center);
     }
 

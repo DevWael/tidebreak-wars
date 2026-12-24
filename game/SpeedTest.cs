@@ -14,7 +14,7 @@ public partial class SpeedTest : Node3D
     private const int SpeedUp = 5;
     private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp);
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0xA42986CF5EA618F7UL;
+    private const ulong Expected = 0xB6496FE57536C458UL;
 
     private static readonly Vector3[] Size = [new(5.4f, 3.2f, 10.2f), new(3.9f, 2.6f, 7.1f), new(7.1f, 6f, 25f)];
     private static readonly Color[] TeamColour = [new("2468a8"), new("a83226")];

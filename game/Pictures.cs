@@ -29,7 +29,7 @@ public partial class Pictures(Main main, string folder) : Node
         {
             string name = _moments[_next++].Name;
             Save(name);
-            if (name == "ebb") _battle.SelectAll(Mover.Tank);
+            if (name == "ebb") _battle.SelectAll(null);
             if (name == "fight") { _battle.LookAt(new Vector2(224, 200)); _battle.SelectAll(null); }
             if (name == "rising") _battle.Zoom(1.7f);
             _battle.SkipTo(_next < _moments.Length ? _moments[_next].Tick : int.MaxValue);

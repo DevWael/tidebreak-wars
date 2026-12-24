@@ -14,6 +14,10 @@ public sealed class Snapshot
     public readonly Mover[] Kind = new Mover[Capacity];
     public readonly byte[] Team = new byte[Capacity];
     public readonly int[] Destination = new int[Capacity];
+    public readonly int[][] Waypoints = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<int>())];
+    public readonly Stance[] Stances = new Stance[Capacity];
+    public readonly bool[] Locked = new bool[Capacity];
+    public readonly int[] AbilityReady = new int[Capacity];
     public readonly int[] Owner = new int[3];
     public readonly float[] Capture = new float[3];
     public readonly bool[] Contested = new bool[3];
@@ -45,6 +49,10 @@ public sealed class Snapshot
             Caught[i] = world.IsCaught(i);
             Moving[i] = world.IsMoving(i);
             Destination[i] = world.Destination(i);
+            Waypoints[i] = Team[i] == Battle.Player ? [.. world.Waypoints(i)] : [];
+            Stances[i] = world.Stances[i];
+            Locked[i] = world.Locked[i];
+            AbilityReady[i] = world.AbilityReady[i];
         }
         for (int v = 0; v < 3; v++)
         {

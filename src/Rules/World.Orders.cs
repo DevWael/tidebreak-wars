@@ -6,11 +6,24 @@ public sealed partial class World
     private void Obey(Command command)
     {
         int[] units = [.. command.Units.Where(i => i >= 0 && i < Count && Alive[i] && Team[i] == command.Team)];
+        if (units.Length == 0) return;
+        if (command.Kind == OrderKind.SetStance) { foreach (int i in units) Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3); return; }
+        if (command.Kind == OrderKind.Ability) { foreach (int i in units) UseAbility(i); return; }
+        if (command.Queue)
+        {
+            // Units that have nothing to do start at once; the others remember it for later.
+            int[] busy = [.. units.Where(i => Order[i] != OrderKind.None || _plan[i].Count > 0)];
+            for (int n = 0; n < busy.Length; n++) _plan[busy[n]].Add((command.Kind, command.Cell < 0 ? -1 : Slot(busy, n, command.Cell), command.Target));
+            units = [.. units.Except(busy)];
+            if (units.Length == 0) return;
+        }
         foreach (int i in units)
         {
             Release(i);
-            _later[i] = _target[i] = -1;
+            _plan[i].Clear();
+            _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
             _idle[i] = 0;
+            _pace[i] = 0;
             _cautious[i] = command.Cautious;
         }
         switch (command.Kind)
@@ -19,41 +32,125 @@ public sealed partial class World
                 foreach (int i in units) Halt(i);
                 break;
             case OrderKind.Retreat:
-                foreach (int i in units) GoToSafety(i, OrderKind.Retreat);
+                foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
                 break;
-            case OrderKind.Attack when command.Target >= 0 && command.Target < Count && Alive[command.Target]:
+            case OrderKind.Attack:
+                foreach (int i in units) Attack(i, command.Target);
+                break;
+            case OrderKind.ForceFire:
+                foreach (int i in units) FireAtPlace(i, command.Cell);
+                break;
+            case OrderKind.Scatter:
+                int middleX = (int)(units.Sum(i => (long)X[i]) / units.Length), middleY = (int)(units.Sum(i => (long)Y[i]) / units.Length);
                 foreach (int i in units)
                 {
-                    Order[i] = OrderKind.Attack;
-                    _target[i] = command.Target;
-                    Follow(i);
+                    long dx = X[i] - middleX + (i % 3 - 1) * 900, dy = Y[i] - middleY + (i % 2 * 2 - 1) * 700;
+                    int away = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
+                    Go(i, OrderKind.Move, Map.CellAt((int)(X[i] + dx * 12_000 / away), (int)(Y[i] + dy * 12_000 / away)));
                 }
                 break;
-            case OrderKind.Move or OrderKind.AttackMove:
-                foreach (IGrouping<Mover, int> group in units.GroupBy(i => Kind[i]))
-                    Send([.. group], command.Kind, command.Cell);
+            default:
+                foreach (IGrouping<Mover, int> group in units.GroupBy(i => Kind[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
+                if (command.CellEnd < 0) break;
+                int slowest = units.Min(i => MoverData.Speed[(int)Kind[i]]);
+                foreach (int i in units) _pace[i] = slowest;
                 break;
         }
     }
 
-    /// <summary>Sends units of one kind to a place, each to its own spot in a block.</summary>
-    private void Send(int[] units, OrderKind order, int target)
+    private void Attack(int i, int target)
     {
-        Mover kind = Kind[units[0]];
+        if (target < 0 || target >= Count || !Alive[target] || target == i) return;
+        Order[i] = OrderKind.Attack;
+        _target[i] = target;
+        if (!InRange(i, target)) Follow(i);
+    }
+
+    private void FireAtPlace(int i, int cell)
+    {
+        if (cell < 0) return;
+        Halt(i);
+        Order[i] = OrderKind.ForceFire;
+        _fireAt[i] = cell;
+        int place = Near(i, cell, RangeOf(i)) ? -1 : FiringPlace(i, cell);
+        if (place < 0) return;
+        _goal[i] = place;
+        Request(i);
+    }
+
+    private void UseAbility(int i)
+    {
+        if (Tick < AbilityReady[i]) return;
+        if (Kind[i] == Mover.Tank)
+        {
+            // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
+            if (IsCaught(i)) return;
+            Halt(i);
+            Locked[i] = !Locked[i];
+            _busyUntil[i] = Tick + 2 * Tide.TicksPerSecond;
+            AbilityReady[i] = _busyUntil[i];
+        }
+        else if (Kind[i] == Mover.Hover)
+        {
+            // Surge Boost: 60% faster for 4 seconds.
+            _boostUntil[i] = Tick + 4 * Tide.TicksPerSecond;
+            AbilityReady[i] = Tick + 20 * Tide.TicksPerSecond;
+        }
+    }
+
+    private void Unlock(int i)
+    {
+        if (!Locked[i]) return;
+        Locked[i] = false;
+        _busyUntil[i] = Tick + 2 * Tide.TicksPerSecond;
+    }
+
+    /// <summary>Starts the next waypoint. Returns false when there is none.</summary>
+    private bool NextWaypoint(int i)
+    {
+        if (_plan[i].Count == 0) return false;
+        (OrderKind kind, int cell, int target) = _plan[i][0];
+        _plan[i].RemoveAt(0);
+        Release(i);
+        if (kind == OrderKind.Attack) { Attack(i, target); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
+        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
+        return true;
+    }
+
+    private void Go(int i, OrderKind order, int cell)
+    {
+        int place = FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        if (place < 0) return;
+        Unlock(i);
+        Reserve(i, Kind[i], place, 60 * Tide.TicksPerSecond);
+        Order[i] = order;
+        _goal[i] = place;
+        Request(i);
+    }
+
+    /// <summary>The place of one unit in a block around the target.</summary>
+    private int Slot(int[] units, int n, int target)
+    {
         int columns = Math.Max(1, Numbers.Sqrt(units.Length * 3 / 2)), rows = (units.Length + columns - 1) / columns;
-        int gap = MoverData.Reach[(int)kind] * 2 / Map.CellSize;
+        int gap = MoverData.Reach[(int)Kind[units[n]]] * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1; // the two teams line up as mirror images
+        int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
+        int y = Math.Clamp(target / Map.Width + side * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
+        return y * Map.Width + x;
+    }
+
+    /// <summary>Sends units of one kind to a place, each to its own spot: a block, or a line between two places.</summary>
+    private void Send(int[] units, OrderKind order, int target, int end)
+    {
+        if (target < 0) return;
         for (int n = 0; n < units.Length; n++)
         {
-            int i = units[n], region = Map.Region(kind, CellOf(i));
-            int side = Team[i] == 0 ? 1 : -1; // the two teams line up as mirror images
-            int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
-            int y = Math.Clamp(target / Map.Width + side * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
-            int place = FreePlace(i, Team[i], kind, y * Map.Width + x, region);
-            if (place < 0) continue;
-            Reserve(i, kind, place, 60 * Tide.TicksPerSecond);
-            Order[i] = order;
-            _goal[i] = place;
-            Request(i);
+            int cell = Slot(units, n, target);
+            if (end >= 0)
+            {
+                int part = units.Length == 1 ? 500 : n * 1000 / (units.Length - 1);
+                cell = (target / Map.Width * (1000 - part) + end / Map.Width * part) / 1000 * Map.Width + (target % Map.Width * (1000 - part) + end % Map.Width * part) / 1000;
+            }
+            Go(units[n], order, cell);
         }
     }
 
@@ -76,17 +173,18 @@ public sealed partial class World
     /// <summary>Heads for a place from which the attack target is in range.</summary>
     private void Follow(int i)
     {
-        int place = FiringPlace(i, _target[i]);
+        if (Locked[i]) return; // a locked tank waits for the target to come
+        int place = FiringPlace(i, CellOf(_target[i]));
         if (place < 0) { Halt(i); return; }
         _goal[i] = place;
         Request(i);
     }
 
-    private int FiringPlace(int i, int enemy)
+    private int FiringPlace(int i, int goal)
     {
         Mover kind = Kind[i];
-        int region = Map.Region(kind, CellOf(i)), goal = CellOf(enemy), cx = goal % Map.Width, cy = goal / Map.Width;
-        int reach = MoverData.Range[(int)kind] * 8 / 10 / Map.CellSize, best = -1;
+        int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
+        int reach = RangeOf(i) * 8 / 10 / Map.CellSize, best = -1;
         long nearest = long.MaxValue;
         for (int y = Math.Max(0, cy - reach); y <= Math.Min(Map.Height - 1, cy + reach); y += 2)
             for (int x = Math.Max(0, cx - reach); x <= Math.Min(Map.Width - 1, cx + reach); x += 2)
