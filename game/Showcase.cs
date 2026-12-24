@@ -27,7 +27,8 @@ public partial class Showcase(Main main, string folder) : Node
             Pick(Mover.Land);
             Order(OrderKind.Move, 150, 215);
             Order(OrderKind.AttackMove, 224, 200, true);
-            Order(OrderKind.ForceFire, 300, 210, true);
+            Tap(Key.V);
+            Order(OrderKind.ForceFire, 262, 180, true);
             Order(OrderKind.Retreat, -1, -1, true);
             Hold(Key.Shift, true);
             await Mouse(1250, 620);
@@ -89,6 +90,8 @@ public partial class Showcase(Main main, string folder) : Node
     private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(x * 1000), (int)(z * 1000)), -1, queue);
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private static void Hold(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+
+    private static void Tap(Key key) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true, ShiftPressed = true });
 
     private async Task Keys(Key key, bool ctrl)
     {

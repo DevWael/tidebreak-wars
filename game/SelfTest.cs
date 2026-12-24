@@ -64,17 +64,25 @@ public partial class SelfTest(Main main) : Node
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
         // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
         HideWorld(battle);
-        // --only=settings and --only=news check one part of the screen, which is quicker while working on it.
-        if (OS.GetCmdlineUserArgs().Contains("--only=settings")) { await Tap(Key.Escape); await CheckGraphicsSettings(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=news"))
+        // --only=orders, news, menus or settings checks one part. tools/selftest.sh runs all of them side by side.
+        if (Wants("orders")) await CheckOrders(battle);
+        else
         {
             battle.SelectAll(Mover.Land);
+            for (int n = 0; n < 5; n++) await Tap(Key.S);
             await Tap(Key.Key5, ctrl: true);
-            await CheckGroupsAndNews(battle);
-            await CheckTheSeaWarns(battle);
-            return;
         }
+        if (Wants("news")) { await CheckGroupsAndNews(battle); await CheckView(battle); await CheckTheSeaWarns(battle); }
+        if (Wants("menus")) { await CheckMenus(battle); battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()); }
+        if (Wants("settings")) { await Tap(Key.Escape); await CheckGraphicsSettings(); await CheckSpeedTest(battle); }
+        string[] errors = _errors.Seen;
+        Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
+    }
 
+    private static bool Wants(string part) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=")) is not { } only || only[7..].Split(',').Contains(part);
+
+    private async Task CheckOrders(Battle battle)
+    {
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
         OrderKind? Last() => battle.LastOrder?.Kind;
         await Tap(Key.Q);
@@ -153,11 +161,15 @@ public partial class SelfTest(Main main) : Node
         bool planning = battle.Planning;
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
+        Check("the crews answered", battle.Sounds.Voices.CrewLines > 3, $"{battle.Sounds.Voices.CrewLines}");
 
-        await CheckGroupsAndNews(battle);
+    }
 
+    private async Task CheckView(Battle battle)
+    {
+        await Tap(Key.Key5);
         Vector3 before = battle.Focus;
-        given = battle.OrdersGiven;
+        int given = battle.OrdersGiven, size = battle.Selected.Count;
         Vector2 hold = Window(new Vector2(700, 400)), pull = Window(new Vector2(1000, 400));
         Input.WarpMouse(hold);
         Button(hold, MouseButton.Right, true);
@@ -184,7 +196,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Kp5);
         Check("keypad 6 turns and 5 resets", turned && battle.Yaw == 0);
         await Tap(Key.B);
-        Check("B sends units to safe ground", Last() == OrderKind.Retreat);
+        Check("B sends units to safe ground", battle.LastOrder?.Kind == OrderKind.Retreat);
         Hold(Key.V, true);
         await Frames(3);
         Check("V shows the tide preview", battle.ShowTide);
@@ -193,12 +205,15 @@ public partial class SelfTest(Main main) : Node
         Rect2 map = main.Hud!.MapBox;
         await Click(map.Position + map.Size * new Vector2(0.8f, 0.8f), MouseButton.Left);
         Check("the minimap moves the view", battle.Focus.X > 300 && battle.Focus.Z > 250, battle.Focus.ToString());
-        Check("a minimap click keeps the selection", battle.Selected.Count == 9);
+        Check("a minimap click keeps the selection", battle.Selected.Count == size);
         float zoom = battle.WantedZoom;
         await Click(new Vector2(700, 450), MouseButton.WheelUp);
         Check("the wheel zooms", battle.WantedZoom < zoom);
 
-        await CheckTheSeaWarns(battle);
+    }
+
+    private async Task CheckMenus(Battle battle)
+    {
         await Tap(Key.Escape);
         int tick = battle.Now.Tick;
         await Frames(20);
@@ -216,7 +231,6 @@ public partial class SelfTest(Main main) : Node
         sounds.Play("siren");
         for (int i = 0; i < 12; i++) sounds.Play(i % 2 == 0 ? "select" : "order");
         Check("quick clicking does not cut the siren", sounds.SirenPlaying);
-        Check("the crews answered", sounds.Voices.CrewLines > 3, $"{sounds.Voices.CrewLines}");
         Check("the announcer spoke", sounds.Voices.NewsLines > 0);
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
@@ -232,9 +246,10 @@ public partial class SelfTest(Main main) : Node
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
 
-        await Tap(Key.Escape);
-        await CheckGraphicsSettings();
+    }
 
+    private async Task CheckSpeedTest(Battle battle)
+    {
         List<string> misread = Landscape.Of(battle.Match.World.Map).Check(battle.Match.World.Map);
         Check("the landscape shows what the rules say", misread.Count == 0, string.Join("; ", misread));
         foreach (string unit in (string[])["halberd", "skiff-lancer", "lamplighter"]) CheckModel(unit);
@@ -253,9 +268,6 @@ public partial class SelfTest(Main main) : Node
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
         Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "Start: Easy") != null, $"{measures} {tree.CurrentScene?.Name}");
-
-        string[] errors = _errors.Seen;
-        Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -281,8 +293,10 @@ public partial class SelfTest(Main main) : Node
         Check("with Shift held the next click is the same kind of order, and letting go ends it", stays && battle.Pending == null && battle.Selected.Count == size, $"{stays} {battle.Pending} {battle.Selected.Count}");
         await Click(at(vent + new Vector3(10, 0, 10)), MouseButton.Left, ctrl: true, shift: true);
         await Tap(Key.X, shift: true);
+        await Tap(Key.V, shift: true);
+        await Tap(Key.F, shift: true);
         await Tap(Key.B, shift: true);
-        OrderKind[] wanted = [OrderKind.Move, OrderKind.Move, OrderKind.AttackMove, OrderKind.AttackMove, OrderKind.ForceFire, OrderKind.Scatter, OrderKind.Retreat];
+        OrderKind[] wanted = [OrderKind.Move, OrderKind.Move, OrderKind.AttackMove, OrderKind.AttackMove, OrderKind.ForceFire, OrderKind.Scatter, OrderKind.AwaitTide, OrderKind.Ability, OrderKind.Retreat];
         Check("Shift queues every kind of order", Kinds().SequenceEqual(wanted), string.Join(" ", Kinds()));
         await Until(() => battle.Now.Waypoints[unit].Length == wanted.Length - 1, 60);
         Check("the rules hold the same queue", battle.Now.Waypoints[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Waypoints[unit].Length} {steps.Count}");
@@ -291,7 +305,7 @@ public partial class SelfTest(Main main) : Node
         Hold(Key.Shift, true);
         await Frames(3);
         GroupRoute? route = battle.Routes.Groups.FirstOrDefault();
-        Check("the way of the queue is worked out and drawn", route is { Legs.Count: 7 } && route.Legs[0].Points.Count > 10 && route.Legs[1].Arrive > route.Legs[0].Arrive && main.Hud!.Part<OrderLines>().StepsShown >= 5,
+        Check("the way of the queue is worked out and drawn", route is { Legs.Count: 9 } && route.Legs[0].Points.Count > 10 && route.Legs[1].Arrive > route.Legs[0].Arrive && main.Hud!.Part<OrderLines>().StepsShown >= 5,
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
         // Shift and a click on a unit is about the selection, never an order.

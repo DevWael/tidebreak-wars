@@ -1,13 +1,13 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
 /// <summary>An order from a player or a bot. A match is fully described by its set-up and its commands.</summary>
 /// <param name="Player">Who gives it. Only the units of this player obey.</param>
-/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves.</param>
+/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves, for AwaitTide the phase of the sea.</param>
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
@@ -79,7 +79,9 @@ public sealed partial class World
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
     private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
-    private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
+    private readonly List<(OrderKind Kind, int Cell, int Target, int Pace)>[] _plan; // Pace: the speed of a whole line, or 0
+    private readonly int[] _until;          // the phase of the sea that the unit waits for
+    private readonly int[] _firing;         // the tick of the first shot of a force attack, or 0
     private readonly bool[] _queued, _cautious, _moved;
     private readonly byte[] _sides;                 // the side of each player
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
@@ -111,11 +113,11 @@ public sealed partial class World
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>();
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>();
         // These three outlive a unit.
         Generation = new int[capacity];
         _queued = new bool[capacity];
-        _plan = new List<(OrderKind, int, int)>[capacity];
+        _plan = new List<(OrderKind, int, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
         Array.Fill(_reservedBy, -1);
 
@@ -209,6 +211,7 @@ public sealed partial class World
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
             if ((Tick + i) % 40 == 0) Think(i);
+            if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
             if ((Tick + i / 2) % MindEvery == 0) Mind(i);
             Fight(i);
@@ -234,7 +237,7 @@ public sealed partial class World
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
-            foreach ((OrderKind kind, int cell, int target) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); }
+            foreach ((OrderKind kind, int cell, int target, int pace) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); hash.Add(pace); }
         }
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[_joined, LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);

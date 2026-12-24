@@ -60,6 +60,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | **Shift** + number, **Ctrl + Shift** + number | Adds the group to the selection, adds the selected units to the group |
 | **B** | Units go back to safe ground |
 | Hold **V** | Shows what floods and what dries |
+| **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
 | **P** | The match stands still while you look around and give orders |
 | **,** and **.** | Slower and faster |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |
@@ -84,6 +85,7 @@ dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a 
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
+tools/selftest.sh                                                       # the same in three parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```

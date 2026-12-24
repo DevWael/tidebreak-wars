@@ -134,6 +134,7 @@ public partial class Battle
             case Key.X: Give(OrderKind.Scatter, -1, -1, key.ShiftPressed); break;
             case Key.F when ctrl: ToggleAuto(); break; // ours
             case Key.F: UseAbility(key.ShiftPressed); break;
+            case Key.V when key.ShiftPressed: AwaitTide(); break; // ours
             case Key.P or Key.Pause: Freeze(); break;
             case Key.Comma: ChangeSpeed(-1); break;
             case Key.Period: ChangeSpeed(1); break;

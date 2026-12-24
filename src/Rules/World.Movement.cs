@@ -36,6 +36,7 @@ public sealed partial class World
                 return;
             }
             Unlock(i);
+            if (Order[i] == OrderKind.AwaitTide) _plan[i].Insert(0, (OrderKind.AwaitTide, _until[i], -1, 0)); // it waits on safe ground instead
             GoToSafety(i, OrderKind.Retreat);
             return;
         }
