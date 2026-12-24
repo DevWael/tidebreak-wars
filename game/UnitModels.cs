@@ -52,6 +52,9 @@ public partial class UnitModels : Node3D
         // Drones are drawn larger than life too.
         new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
         new("kestrel", 3, 10.8f, 3) { Muzzle = new(2.6f, -0.3f, 1.5f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.5f, -4), Circle = 6.5f, Jets = [new(0.62f, 0.05f, -4.6f), new(-0.62f, 0.05f, -4.6f)] },
+        new("shrike", 3, 3.0f * 1.55f, 2) { Joints = [new(-0.92f, 0.3f, -0.8f), new(0.92f, 0.3f, -0.8f), new(-0.92f, 0.3f, 0.8f), new(0.92f, 0.3f, 0.8f)], Scale = 1.55f, Muzzle = new(0.33f, -0.13f, 0.7f), Spin = 34, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.6f },
+        new("hush", 3, 7.4f, 3) { Joints = [new(-2.35f, 0.9f, 0.1f), new(2.35f, 0.9f, 0.1f)], Axle = new(0, 1.7f, -0.55f), Spin = 14, Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.9f, -2.4f), Circle = 5.4f },
+        new("lightkeeper", 3, 7.6f, 3.9f) { Ring = new(0, 3.02f, -1.75f), Axle = new(0, 3.42f, 1.35f), Muzzle = new(0, 0, 1.0f), FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.2f, 0.6f), Circle = 5.4f },
         new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
         // Special units of the countries.
         new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },

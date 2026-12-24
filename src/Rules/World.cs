@@ -28,6 +28,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// For weapons of mass destruction, which everybody hears. PowerBuilt, PowerReady, Launched, CalledOff: Unit is the player,
 /// Other the type of its building. Struck: Unit is the number of the strike, and a strike can hit many times.
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
+/// 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
@@ -221,7 +222,7 @@ public sealed partial class World
         Born[i] = Tick;
         X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
         Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
-        FaceY[i] = team == 0 ? 1000 : -1000;
+        FaceY[i] = 1000 * Map.South(team);
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
@@ -253,7 +254,7 @@ public sealed partial class World
         // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
         int aside = Team[i] == 0 ? 500 : -500;
         X[i] = _checkX[i] = X[building] + aside;
-        Y[i] = _checkY[i] = Y[building] + aside;
+        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(Team[i]);
         return i;
     }
 
@@ -317,7 +318,7 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        if (Settings.Combat) CountPending();
+        if (Settings.Combat) { FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -332,7 +333,7 @@ public sealed partial class World
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }
+        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SinkDrones(); }
         FindPaths();
         Move();
         if (Settings.Combat) Crush();

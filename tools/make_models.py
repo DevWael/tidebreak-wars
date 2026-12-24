@@ -378,8 +378,11 @@ def shade(points, normals, triangles, ground, reach=9.0, rays=48):
     return seen
 
 
-def build(model, out, ground=True):
+def build(model, out, ground=True, larger=1.0):
+    """larger: a small thing is painted as if it were so many times its size, so that panels, rivets and dirt fit it."""
     side = model.size
+    for f in model.faces:
+        f["points"] = f["points"] * larger
     for f in model.faces:
         p = f["points"]
         f["u"] = unit(p[1] - p[0]) if abs(f["flat"][1]) < 0.9 or len(p) == 4 else np.array([1.0, 0, 0])
@@ -442,7 +445,7 @@ def build(model, out, ground=True):
             k = len(f["points"])
             spot = (f["flatplace"] - f["low"]) * f["scale"]
             high = np.ceil(max(3, f["span"][1] * f["scale"]))
-            place.append(f["points"])
+            place.append(f["points"] / larger)
             normal.append(f["normals"])
             uv.append((f["origin"] + np.stack([spot[:, 0], high - spot[:, 1]], 1)) / side)
             extra.append(np.repeat([[f["part"], float(f["material"] == "team")]], k, 0))
@@ -454,7 +457,7 @@ def build(model, out, ground=True):
     byte = lambda p: (np.clip(p, 0, 1) * 255 + 0.5).astype("u1")
     save(out.with_name(out.name + "_colour.webp"), byte(colour))
     save(out.with_name(out.name + "_detail.webp"), byte(detail), 95)
-    print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", {density:.0f} points a m")
+    print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", {density * larger:.0f} points a m")
 
 
 def main():
@@ -463,9 +466,9 @@ def main():
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for name, (make, folder) in module.MODELS.items():
+        for name, (make, folder, *larger) in module.MODELS.items():
             if not wanted or name in wanted:
-                build(make(), OUT / folder / name, ground=folder != "powers")
+                build(make(), OUT / folder / name, folder != "powers", *larger)
     write_import_settings()
 
 

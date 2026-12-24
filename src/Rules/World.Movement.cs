@@ -154,6 +154,7 @@ public sealed partial class World
                     int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
+                    if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;

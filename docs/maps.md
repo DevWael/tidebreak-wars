@@ -71,12 +71,12 @@ Measured by a checker in all four phases, before anyone plays it (`dotnet run -c
 - Natural shapes: no circles, no straight coast without a reason, no visible mirror: draw each half for itself and measure that the ways are equally long. It may be fair by turning it half around or by exchanging left and right, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
 - No mosque, church or other religious building on a map: nobody fights over one here. Landmarks are clock towers, water towers, lighthouses, castles.
 - 25% to 40% dry at Flood and 60% to 75% dry at Ebb. Sea maps and land maps may leave this range on purpose, and say so on the map card.
-- Each base has high ground for the big buildings, deep water beside it, and two ramps at least 34 m wide.
+- Each base has high ground for the big buildings, deep water beside it, and two ramps at least 34 m wide. The deep water lies within 130 m, or the wave of Egypt's High Dam has nowhere to begin. That wave reaches bases at 7 m at Flood; ground above 9.6 m is always safe from it.
 - At least two ways into every base in every phase, one of them out of sight. No single defence covers both.
 - Each environment is worth entering: it holds a vent, salvage, a useful building or a shorter way.
 - Ships can reach at least two worthwhile targets in every phase.
 - From base to base a tank needs 45 to 70 seconds at Ebb on the small maps.
-- One or two vents of each side are safe, the others are fought over. Equal computers finish a match with bases in 15 to 25 minutes on average, and at most 1 in 20 is still open after 45 (`check matches=40` plays them).
+- One or two vents of each side are safe, the others are fought over. The vents of a pair are equally far as the crow flies too, because computers and people judge by that. When one side wins too often, `growth 40 map="NAME"` shows at which vent it gets ahead. Equal computers finish a match with bases in 15 to 25 minutes on average, and at most 1 in 20 is still open after 45 (`check matches=40` plays them).
 - 300 units find their way as fast as today, and no more get stuck.
 
 **On the map card** the player sees four small pictures, one for each phase, the environments with their one-line rules, the size and the kind of match it suits. On a hidden map the card tells what kinds of land there are, but not where.

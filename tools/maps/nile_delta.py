@@ -28,18 +28,18 @@ NILE = [(312, 1000, 32, 3.6), (300, 860, 31, 3.6), (318, 720, 31, 3.6), (338, 61
 ARM = [[*NILE, (304, 470, 23, 3.0), (274, 440, 18, 2.8), (248, 404, 16, 2.7), (234, 366, 16, 2.8), (239, 334, 17, 3.0), (254, 292, 16, 2.8), (242, 250, 16, 2.6), (212, 214, 17, 2.7), (196, 170, 20, 2.8), (194, 126, 23, 3.2), (188, 84, 32, 4.4), (176, 36, 50, 6.0)],
        [*NILE, (348, 468, 26, 3.0), (388, 440, 25, 2.9), (414, 400, 24, 2.8), (404, 366, 23, 2.9), (401, 343, 23, 3.0), (408, 300, 24, 2.9), (428, 262, 22, 2.7), (430, 222, 22, 2.7), (420, 176, 26, 2.9), (432, 130, 30, 3.3), (450, 84, 38, 4.4), (466, 36, 52, 6.0)]]
 FORDS = [[(246, 400, 17), (229, 234, 17)], [(415, 398, 20), (430, 238, 20)]]                   # x, z and half the length along the river
-LAGOON = [(286, 146), (312, 126), (358, 122), (388, 142), (392, 172), (366, 194), (330, 182), (300, 188)]
-INLET = [(350, 160), (360, 130), (352, 100), (358, 66)]
-TOWN = [(268, 304), (298, 284), (342, 294), (368, 316), (376, 350), (352, 380), (308, 388), (276, 368), (262, 334)]
+LAGOON = [(262, 142), (290, 124), (336, 118), (368, 130), (376, 152), (352, 178), (312, 170), (284, 186), (264, 172)]
+INLET = [(338, 152), (350, 122), (344, 96), (352, 62)]
+TOWN = [(260, 330), (268, 303), (290, 284), (320, 291), (342, 279), (366, 298), (379, 326), (372, 350), (350, 361), (340, 382), (348, 408), (347, 434), (329, 446), (312, 431), (305, 404), (288, 384), (268, 368), (256, 349)]
 STREET = [(258, 331), (290, 326), (330, 334), (378, 338)]
-VILLAGES = [(166, 516, 26, 3), (203, 276, 22, 2), (62, 494, 20, 1), (328, 426, 20, 2), (468, 524, 30, 4), (566, 474, 22, 2), (392, 556, 19, 1)]        # x, z, radius and houses
+VILLAGES = [(166, 516, 26, 3), (203, 276, 22, 2), (62, 494, 20, 1), (468, 524, 30, 4), (566, 474, 22, 2), (392, 556, 19, 1)]        # x, z, radius and houses
 DYKES = [[[(196, 335), (207, 338)], [(130, 442), (166, 452), (216, 430)], [(203, 339), (204, 384), (216, 430), (234, 474), (258, 510), (289, 531)]],
          [[(446, 343), (436, 351)], [(510, 428), (506, 454), (480, 480), (436, 488), (396, 502), (362, 516)], [(445, 346), (454, 382), (449, 420), (432, 452), (420, 490)]]]
-TRACKS = [[[(178, 226), (202, 246), (203, 276), (201, 330)], [(166, 516), (170, 456)], [(62, 494), (110, 470), (142, 460)], [(312, 386), (328, 426)], [(318, 288), (330, 250), (300, 222)]],
+TRACKS = [[[(178, 226), (202, 246), (203, 276), (201, 330)], [(166, 516), (170, 456)], [(62, 494), (110, 470), (142, 460)], [(318, 288), (330, 250), (300, 222)]],
           [[(466, 204), (458, 250), (456, 300), (446, 336)], [(468, 524), (456, 486)], [(566, 474), (512, 442)], [(392, 556), (400, 502)]]]
 BRIDGES = [("West Bridge", (213, 338), (264.4, 330)), ("East Bridge", (372, 336), (430.4, 349.8)), ("Great Nile Bridge", (296.6, 530), (355.4, 518))]
 DECK, ROAD = 3.72, 3.66
-VENTS = [[(44, 362), (112, 548), (268, 238)], [(598, 342), (524, 552), (374, 240)]]
+VENTS = [[(44, 362), (112, 548), (268, 238)], [(598, 342), (530, 530), (374, 240)]]
 ALL_VENTS = VENTS[0] + VENTS[1]
 PYRAMIDS = [(-96, 470, 62, 31), (-176, 566, 58, 29), (-226, 648, 34, 17)]          # x, z, half a side, height; to the west of the river, as in Giza
 HOUSES = {"house-a": (10, 10), "house-b": (14, 10), "house-c": (12, 12), "apartments": (16, 12), "clock-tower": (20, 20), "water-tower": (8, 8), "dovecote": (6, 6)}
@@ -99,7 +99,7 @@ def build():
     land = area(bx, bz, SHORE + [(1500, 1500), (-900, 1500)])
     bx, bz = bend(w, SEED + 12, (44, 9), (16, 5), (6, 1.6))
     lagoon = area(bx, bz, LAGOON)
-    bx, bz = bend(w, SEED + 14, (40, 4), (13, 1.6))
+    bx, bz = bend(w, SEED + 14, (44, 6), (15, 3), (6, 1))
     town = area(bx, bz, TOWN)
     river, p = r["river"], r["plateau"]
 
@@ -198,7 +198,7 @@ def settle(w, r):
     out = [("clock-tower", 324, 308, False), ("dovecote", 301, 363, False), ("water-tower", 352, 304, False)]
     taken = [(hx, hz, *HOUSES[name]) for name, hx, hz, _ in out]
     middle = lambda hx: np.interp(hx, *zip(*STREET))
-    street = lambda hx, hz, a, b: abs(hz - middle(hx)) < 9 + b / 2 or abs(hx - 322) < 6 + a / 2 or (abs(hx - 326) < 15 + a / 2 and 320 < hz < 352 + b / 2)
+    street = lambda hx, hz, a, b: abs(hz - middle(hx)) < 9 + b / 2 or (abs(hx - 322) < 6 + a / 2 and hz < 392) or (abs(hx - 326) < 15 + a / 2 and 320 < hz < 352 + b / 2)
     def put(name, hx, hz, turned, gap, inside):
         a, b = HOUSES[name][::-1] if turned else HOUSES[name]
         hx, hz = 2 * round((hx - a / 2) / 2) + a / 2, 2 * round((hz - b / 2) / 2) + b / 2
@@ -212,8 +212,8 @@ def settle(w, r):
         taken.append((hx, hz, a, b))
         out.append((name, hx, hz, turned))
     # The town: rows of houses along the main street and behind it.
-    for gx in (274, 289, 304, 340, 355, 369):
-        for row in (-16, -33, 16, 33, 50):
+    for gx in (274, 289, 304, 319, 335, 351, 366):
+        for row in (-16, -33, 16, 33, 50, 67, 84, 101):
             name = dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.34, .26, .30, .10])
             put(name, gx + dice.uniform(-.8, .8), middle(gx) + row + dice.uniform(-.8, .8), dice.random() < 0.3 and name == "house-b", 3.5, r["town"])
     for vx, vz, radius, most in VILLAGES:
@@ -350,8 +350,10 @@ def plan(w, h, kind):
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})
     salvage = []
-    for places in ([(268, 226), (298, 268)], [(190, 304), (212, 470)]):
-        found = [fair.pair(p, fair.room(0.1, 1.6, 5), kinds=(0,)) for p in places]
+    cz, cx = np.mgrid[0:h.shape[0], 0:h.shape[1]] * 2 + 1
+    apart = np.minimum.reduce([np.hypot(cx - q[0] / 1000, cz - q[1] / 1000) for v in vents for pair in v["places"] for q in pair]) > 34       # not on top of a vent
+    for places in ([(238, 128), (300, 268)], [(190, 304), (212, 470)]):
+        found = [fair.pair(p, fair.room(0.1, 1.6, 5) & apart, kinds=(0,)) for p in places]
         print("salvage", [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         salvage.append([f[0] for f in found])
     mm = lambda p: [int(p[0] * 1000), int(p[1] * 1000)]

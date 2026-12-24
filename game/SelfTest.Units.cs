@@ -117,6 +117,19 @@ public partial class SelfTest
         Check("and comes home to load", battle.Now.Landed[bomber]);
         await Tap(Key.U);
         await Frames(3);
-        Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")), $"{menu.Pictures.Count}");
+        Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")) && menu.Pictures.ContainsKey(Type("shrike")) && menu.Pictures.ContainsKey(Type("hush")), $"{menu.Pictures.Count}");
+
+        // Machines without a crew: an attack drone does what a click says, until somebody jams it.
+        int drone = await Put("shrike", 0, home + 10), prey = await Put("halberd", 1, home + 34);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 40, Map.CentreY(home) / 1000f), 110, 0);
+        await Frames(2);
+        battle.SelectOnly(drone);
+        await Click(At(prey), MouseButton.Right);
+        await Until(() => battle.Now.Health[prey] < 0.99f || !battle.Now.Alive[prey], 300);
+        Check("an attack drone hits a tank", battle.Now.Health[prey] < 0.99f || !battle.Now.Alive[prey], $"{battle.Now.Order[drone]}");
+        await Put("hush", 1, world.CellOf(drone) + 6);
+        await Until(() => battle.Now.Jammed[drone] || !battle.Now.Alive[drone], 60);
+        Check("a jammer stops it", battle.Now.Jammed[drone] || !battle.Now.Alive[drone]);
+        Shoot("jammed");
     }
 }

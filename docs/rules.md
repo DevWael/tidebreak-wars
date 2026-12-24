@@ -25,6 +25,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
 | `pads=3` | An airfield with room for three |
 | `lasts=90` | It only works for so many seconds |
+| `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (`tools/pack_models.py` packs it), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -45,6 +46,16 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - `blast_mm` hurts everybody in a circle, in full within 30% of it and a quarter at the edge. **Friends take 25%**, the gunner nothing. A shot that was ordered at a place (force attack) spares nobody but the gunner.
 - `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
 - Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
+
+## Drones, lasers and jamming
+
+`World.Drones.cs`. They answer each other, so that no army of one kind wins.
+
+- **A drone** is whatever flies with the role `scout` or `drone` (`UnitType.IsDrone`). It moves and thinks like any other unit, only over everything. The sea does not matter to it, so the computer raids with it while the tanks stay at home.
+- **A laser** (`guards`, and `shield` or `shield_ms` for the time it needs) stops one shot after another. The Lightkeeper takes 0.4 s for each, so it covers a tank against one or two missile teams, and many missiles at once come through. Its weapon reaches 15 m high: drones, no jets.
+- **A jammer** (`jams`): `world.IsJammed(i)` says whether a drone obeys. It does not shoot, is slow, and loses 7% of its health a second. The place counts, not the sight, so nobody has to see anybody.
+- Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
+- `EventKind.Intercepted` tells the screen of a shot that never arrives.
 
 ## Abilities
 
@@ -136,7 +147,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 - `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree.
 - `python3 tools/maps/wadden_sea.py FOLDER` draws a quick sketch into FOLDER in about 20 seconds, `... FOLDER full` writes the real files, and `... FOLDER again full` keeps the land of the last run and only paints and places anew. It needs numpy, scipy, numba and Pillow. `tools/maps/land.py` is the toolbox: noise, shores, channels, creeks that drain like real ones, dunes, dykes, fair places.
-- `Map.Width` and `Height` (320 x 288 cells) are the size of the grid, for all maps. `map.Wide` and `map.High` are the size of this map; the rest of the grid is closed to everybody. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself.
+- `Map.Width` and `Height` (320 x 288 cells) are the size of the grid, for all maps. `map.Wide` and `map.High` are the size of this map; the rest of the grid is closed to everybody. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself. Whatever searches in an order (rings, neighbours, a grid from a corner) starts for the second side from the opposite place: `Map.Opposite`, `Map.South`.
 - `new Map(name, seed, mode)`: the names are in `MapFile.All`. Those with `Practice` are for tests only. The rule tests play on them (`Today.Duel`, `Today.Bases`), and `MapTests` goes over the real ones.
 - **Route searches are spread out.** In a match each side looks at 6,000 cells a tick at most; a longer search goes on in the next tick, and until then the unit keeps its old way. The crowd test still finishes every search at once.
 - `dotnet run -c Release --project src/SpeedTest -- check` measures every rule of [maps.md](maps.md) and prints WRONG where a map breaks one. All other modes take `map="Wadden Sea"`.

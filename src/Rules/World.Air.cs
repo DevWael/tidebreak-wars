@@ -58,7 +58,7 @@ public sealed partial class World
     private (int X, int Y) PadOf(int i, int field)
     {
         (int x, int y) = PadAt(_pad[i]);
-        return Team[i] == 0 ? (X[field] + x, Y[field] + y) : (X[field] - x, Y[field] - y);
+        return (Team[i] == 0 ? X[field] + x : X[field] - x, Y[field] + y * Map.South(Team[i]));
     }
 
     /// <summary>The place on the ground that belongs to an aircraft, or nothing when it has no field.</summary>
