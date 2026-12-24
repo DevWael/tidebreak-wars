@@ -40,12 +40,15 @@ public sealed class Snapshot
     public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
     public bool[] Found = [];              // vents the player has seen
     public readonly ulong[] InSight = new ulong[Sightlines.High * Sightlines.Words], Known = new ulong[Sightlines.High * Sightlines.Words]; // see Vision
+    /// <summary>An enemy building that is out of sight. Everything about it is as the player saw it last, also when it is gone by now.</summary>
+    public readonly bool[] Remembered = new bool[Capacity];
     /// <summary>Shows everything: development pictures, and the end of a match.</summary>
     public bool Open;
     public readonly List<Event> Events = [];
     public int Count, Tick, Winner, LeadChanges;
 
-    public void Read(Match match)
+    /// <param name="before">The snapshot of the last tick: what is remembered comes from there.</param>
+    public void Read(Match match, Snapshot? before = null)
     {
         World world = match.World;
         TeamView view = world.Views[Battle.Player];
@@ -63,11 +66,14 @@ public sealed class Snapshot
         {
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
             Team[i] = world.Team[i];
+            Remembered[i] = false;
             if (!all && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
             Id[i] = world.IdOf(i);
+            Remembered[i] = !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i);
+            if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
@@ -129,6 +135,19 @@ public sealed class Snapshot
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
         return BuildingModels.HeightOf(ground, water, Legs[i], Floats[i]);
+    }
+
+    /// <summary>A building as it was when it was last in sight. Only the sea around it goes on, because everybody knows the tide.</summary>
+    private void Recall(Match match, int i, Snapshot? before)
+    {
+        World world = match.World;
+        (int x, int y, int health, _) = world.Views[Battle.Player].LastSeen(i);
+        float ground = GroundAt(world.Map, x, y);
+        if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
+        else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
+        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, Tide.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
+        Health[i] = health / (world.TypeOf(i).Health * 100f);
+        (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it.</summary>

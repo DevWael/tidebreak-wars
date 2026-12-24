@@ -124,7 +124,7 @@ public partial class Main : Node
         Close();
         EndBattle();
         _matches++;
-        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open, bases);
+        _battle = new Battle(level, demo ? 3 : SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open, bases);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle.AddChild(layer);
@@ -163,10 +163,10 @@ public partial class Main : Node
         _music.Set(Music.Mood.Menu);
         Task.Run(() => Landscape.Of(new Map())); // so that the first match starts sooner
         VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
-        Words(box, "The map is hidden. Send units out to find the enemy and three vents on the seabed. A vent you hold earns a point a second, 1,000 points win.\n" +
+        Words(box, "The map is hidden. Send units out to find the enemy and the vents on the seabed, which lie elsewhere in every match. A vent you hold earns a point a second, 1,000 win.\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
             "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
-            "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes about 10 minutes.", 20);
+            "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes 8 to 10 minutes.", 20);
         Words(box, Keys.Overview(), 16, new Color("a9bfca"));
         HBoxContainer levels = Row(box);
         foreach (BotLevel level in Enum.GetValues<BotLevel>())

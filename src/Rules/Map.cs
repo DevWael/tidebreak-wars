@@ -43,7 +43,8 @@ public sealed partial class Map
     private readonly byte[][] _steps = [new byte[Cells], new byte[Cells], new byte[Cells]];
     private readonly int[][] _retreat = new int[6][]; // for each team and mover
 
-    public Map(string name = Name)
+    /// <param name="seed">Decides where the vents of Saltmarsh Crossing lie. Without it they are always in the same places, for tests.</param>
+    public Map(string name = Name, ulong? seed = null)
     {
         if (name is not (Name or Harbour)) throw new ArgumentException($"There is no map '{name}'", nameof(name));
         _harbour = name == Harbour;
@@ -58,6 +59,7 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = IsSlope(cell);
         for (int team = 0; team < 2; team++)
             for (int m = 0; m < 3; m++) FindRetreatTimes(team, (Mover)m);
+        if (seed is { } match && !_harbour) Vents = new Places(this, match).Vents();
     }
 
     // The middle vent lies exactly between the bases, on the corner of four cells. The others lie in the middle of one.

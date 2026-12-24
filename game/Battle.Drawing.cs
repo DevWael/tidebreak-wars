@@ -106,7 +106,7 @@ public partial class Battle
         int target = Now.Aim[i];
         float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
         _buildings.Draw(i, type, Now.Team[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i], Math.Max(0, 0.45f - Now.Health[i]), age);
-        if (Now.Health[i] < 0.5f)
+        if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
             float wide = type.Wide * 0.55f, deep = type.Deep * 0.55f;
@@ -152,6 +152,7 @@ public partial class Battle
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
+            if (Now.Remembered[i]) DrawBuilding(i, Now.Place[i], level, delta);
             if (!Now.Alive[i]) continue;
             Vector3 place = PlaceOf(i);
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];

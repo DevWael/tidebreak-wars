@@ -198,7 +198,7 @@ public class VisionTests(ITestOutputHelper output)
             var view = new TeamView(match.World, team, new Sightlines(match.World.Map));
             output.WriteLine($"side {team} knows {view.Vision.KnownPercent}% at the start; vents known: {string.Join(' ', match.World.Map.Vents.Select(v => view.Knows(v.Cell)))}");
             Assert.InRange(view.Vision.KnownPercent, 15, 40);
-            Assert.False(view.Knows(Today.Vent(1)));
+            Assert.All(match.World.Map.Vents, vent => Assert.False(view.Knows(vent.Cell)));
             Assert.False(view.Knows(Map.Home(1 - team, Mover.Tank)));
             Assert.False(view.Knows(Map.Home(1 - team, Mover.Ship)));
             Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] != team && view.CanSee(i));

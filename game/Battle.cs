@@ -135,7 +135,7 @@ public partial class Battle : Node3D
         if (_step.IsFaulted) throw _step.Exception!;
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
-        Now.Read(Match);
+        Now.Read(Match, _before);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
         Book.Follow(Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
