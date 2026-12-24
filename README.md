@@ -41,13 +41,22 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 
-**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Two keys are ours: **B** sends units to safe ground and holding **V** shows what floods and dries.
+**Four levels.** The units are equally clever at every level; the commander is not.
+
+| Level | How it leads | Units in each wave | Largest army |
+| --- | --- | --- | --- |
+| Easy | Looks every 6 seconds, sees 40 seconds ahead, sends at most 10 units out, forgets the tide and never repairs | 3 | 30 |
+| Medium | Looks every 2 seconds, knows the tide, sends hurt units home | 4, like you | 36, like you |
+| Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you | 36, like you |
+| Admiral | Like Hard, with more orders and more plans | 5 | 42 |
+
+**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Three keys are ours: **B** sends units to safe ground, holding **V** shows what floods and dries, and **Shift + F** lets units use their ability by themselves.
 
 ## Code
 
 | Folder | What it is |
 | --- | --- |
-| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points, `Bot` the computer player |
+| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
 | `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`. Do not edit them by hand |
@@ -57,6 +66,9 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 ```sh
 dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
+dotnet run -c Release --project src/SpeedTest -- ladder 40              # does each level beat the one below?
+dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
+dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
@@ -123,7 +135,13 @@ godot --headless --path game --export-release Windows ../build/windows/Tidebreak
 
 Raise the version in `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
-**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
+## How the computer thinks
+
+Nothing follows a script. A unit near the enemy compares the places around it twice a second: what it would destroy there, what it would lose, and whether the sea lets it leave again. The commander sorts units into groups, plays many plans forward in a rough copy of the match and orders the best one. The [object reference](docs/object-reference.md#unit-ai-and-control) has the formulas and the numbers.
+
+A player's order always wins. Shift + F lets selected tanks use Lock Down by themselves.
+
+**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
 ## Document tools
 

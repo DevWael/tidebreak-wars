@@ -239,7 +239,9 @@ Saltmarsh Crossing (450 x 400 m, 6 vents, 31% dry at Flood, 68% dry at Ebb) is t
 
 Campaign missions teach one idea each: mission 2 introduces Ebb salvage, mission 4 the first Flood assault, mission 6 the faction tide tool.
 
-**Difficulty.** The four levels are Easy, Medium, Hard and Admiral, called Recruit, Officer, Commander and Admiral in the campaign. Easy to Hard change how well the computer plays. Only Admiral gives it extra income, and the menu says so.
+**Difficulty.** The four levels are Easy, Medium, Hard and Admiral, called Recruit, Officer, Commander and Admiral in the campaign. They change how well the computer leads its army: how fast it reacts, how far it looks ahead and whether it remembers the tide. The units themselves are equally clever on both sides at every level. Easy gets a quarter less income and Admiral a quarter more, and the menu says so.
+
+**How the computer thinks.** Neither units nor commander follow a script. Units compare the places and targets around them and take what is worth most. The commander plays many plans forward in its head, orders the best, and learns during the match how hard you hit and where you like to be at each tide. The [object reference](object-reference.md#unit-ai-and-control) has the details.
 
 **The first hour**
 
@@ -320,7 +322,7 @@ Build the riskiest thing first and stop at each gate. A stage that fails its gat
 
 **Stage 1 status, December 24, 2026.** The rules pass: a 20-minute match with 300 units gave the same result in 10 of 10 replays and used about 1% of its time limit. Units spent 1.3% of their time caught by the water. On an Apple M1 Pro at 6720 x 3542 it averaged 99 frames a second with 300 units and 103 with 600, and the slowest 1% stayed above 80. The Mac also reached exactly the same match result as the Linux development computer. The gate is passed with grey boxes; measure again with real models and on the slowest PC we choose to support. Carry into stage 2: units overlap in crowds, and long ships need a hull-shaped collision.
 
-**Stage 2 status, December 24, 2026.** The tide toy is ready to play: three vents on the seabed, tanks at Ebb, ships at Flood, hovercraft in between, against an Easy or Medium computer. When two Medium computers play each other, a match lasts about 10 minutes, the lead changes twice and vents change hands 12 times. Whether it is fun is still open: people have to play it.
+**Stage 2 status, December 24, 2026.** The tide toy is ready to play: three vents on the seabed, tanks at Ebb, ships at Flood, hovercraft in between, against a computer with four levels. When two Medium computers play each other, a match lasts about 10 minutes, the lead changes twice and vents change hands 12 times. Whether it is fun is still open: people have to play it.
 
 **First playable roster**
 
@@ -367,9 +369,11 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 | Five-minute tide cycle | Gives three to five full cycles in a match | The cycle test shows a clear winner |
 | Start with 6,000 BF, not 10,000 | 10,000 let players skip the early game | Tier 2 comes later than 6:30 in tests |
 | Idle ships and tanks save themselves | Losing units you forgot feels unfair; losing units you risked does not | Testers say it removes tension |
+| Units and commander weigh their options instead of following scripts | The owner asked for AI that is dynamic. In tests with the same orders, units that think beat scripted ones in 97% of matches | Players cannot tell why a unit did something |
+| Units are equally clever at every level | A player's own tanks must never feel dumber than the enemy's | Easy stays too hard for beginners |
 | Admiral difficulty also in skirmish | The menus already offered it | It is no fun to lose to |
 | Structure barges sail at 3 m/s and anchor in 10 s | Slower than every tank, so opponents can react | Testers cannot follow the moving base |
-| Controls copy Red Alert 3's default keys | The owner asked for it, and players of the genre know them. Two keys are ours: B retreats to safe ground, V shows the tide preview | Testers new to the genre struggle |
+| Controls copy Red Alert 3's default keys | The owner asked for it, and players of the genre know them. Three keys are ours: B retreats to safe ground, V shows the tide preview, Shift + F lets units use their ability by themselves | Testers new to the genre struggle |
 | Two factions before three | The tide can be tested with two, and Meridian is the hardest to build | Never |
 | Seabed basins stay deep at Ebb | Submarines had nowhere to go for a third of the match | Fleets hide there and never fight |
 

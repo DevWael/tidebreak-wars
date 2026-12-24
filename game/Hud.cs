@@ -275,6 +275,7 @@ public partial class Hud : Control
         string[] ability = ["Lock Down", "Surge Boost", "Flare"];
         int first = _battle.Selected.Where(i => now.Kind[i] == _battle.Subgroup).DefaultIfEmpty(-1).Min();
         string state = first < 0 ? "" : now.Locked[first] ? " (on)" : now.AbilityReady[first] > now.Tick ? $" in {(now.AbilityReady[first] - now.Tick) / Tide.TicksPerSecond + 1} s" : "";
+        if (first >= 0 && now.Auto[first]) state += " (by itself)";
         string waiting = _battle.Pending switch { OrderKind.AttackMove => "Attack-move: click a place", OrderKind.Reverse => "Reverse: click a place", OrderKind.Move => "Force move: click a place", _ => "" };
         Text(at, waiting != "" ? waiting : $"{MoverData.Name[(int)_battle.Subgroup]} · F: {ability[(int)_battle.Subgroup]}{state} · {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
         Text(at + new Vector2(850, 0), $"{_battle.Selected.Count} selected", 18, Quiet, HorizontalAlignment.Right);

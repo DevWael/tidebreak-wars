@@ -1,12 +1,12 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
 /// <summary>An order from a player or a bot. A match is fully described by its seed and its commands.</summary>
-/// <param name="Cell">A place on the map. For SetStance it is the stance.</param>
+/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
@@ -55,7 +55,7 @@ public sealed partial class World
     // Measurements.
     public int Searches { get; private set; }
     public int CellsSearched { get; private set; }
-    public int Waiting => _requests.Count;
+    public int Waiting => _requests[0].Count + _requests[1].Count;
     public long UnitTicks { get; private set; }
     public long CaughtByWater => CaughtByKind.Sum(); // unit ticks spent on a closed cell
     public readonly long[] CaughtByKind = new long[3];
@@ -65,12 +65,14 @@ public sealed partial class World
 
     private readonly PathFinder _finder;
     private readonly List<PathFinder.Stop>[] _path;
+    private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
     private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
     private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
     private readonly bool[] _queued, _cautious, _moved;
-    private readonly Queue<int> _requests = new();
+    private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
+    private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
     private Random64 _random;
@@ -91,6 +93,10 @@ public sealed partial class World
         _slow = new int[capacity]; _checkX = new int[capacity]; _checkY = new int[capacity]; _idle = new int[capacity]; _spot = new int[capacity];
         _bucketNext = new int[capacity]; _reload = new int[capacity]; _lastHit = new int[capacity]; _target = new int[capacity];
         _queued = new bool[capacity]; _cautious = new bool[capacity]; _moved = new bool[capacity];
+        Auto = new bool[capacity]; Nerve = new int[capacity]; _ownLock = new bool[capacity];
+        _march = new int[capacity]; _step = new int[capacity]; _contact = new int[capacity]; _lastSeen = new int[capacity];
+        _fought = new int[capacity]; _noLock = new int[capacity]; _laterOrder = new OrderKind[capacity];
+        _attacker = new int[capacity]; _pending = new int[capacity]; _landing = new int[capacity]; _inReach = new int[capacity];
         Array.Fill(_reservedBy, -1);
     }
 
@@ -111,7 +117,10 @@ public sealed partial class World
         FaceY[i] = team == 0 ? 1000 : -1000;
         _path[i] = [];
         _plan[i] = [];
-        _guard[i] = _fireAt[i] = -1;
+        _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
+        _lastSeen[i] = _fought[i] = -10_000;
+        Nerve[i] = Character(i);
+        Auto[i] = kind == Mover.Hover; // Surge Boost never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, kind, cell, 60 * Tide.TicksPerSecond);
@@ -127,11 +136,15 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        for (int i = 0; i < Count; i++)
+        if (Settings.Combat) CountPending();
+        for (int n = 0; n < Count; n++)
         {
+            int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
             if ((Tick + i) % 40 == 0) Think(i);
-            if (Settings.Combat) Fight(i);
+            if (!Settings.Combat) continue;
+            if ((Tick + i / 2) % MindEvery == 0) Mind(i);
+            Fight(i);
         }
         if (Settings.Combat) Resolve();
         FindPaths();

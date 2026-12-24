@@ -266,22 +266,24 @@ Locomotion types not in the table: **Naval** ships need water deeper than their 
 
 ## Unit AI and control
 
-Every unit runs the same behaviour layers, so each unit's own entry lists only what is different (its **AI** lines). The player's order always wins; the AI fills the time between orders. The simulation runs at 20 ticks a second, each unit thinks every 4 ticks (5 times a second, staggered across units), and weapons look for targets every 0.5 s and at once when their unit is hit.
+Units are not scripted. Each one compares what it could do now and takes what is worth most, so the same unit acts differently when the odds, its health, its friends or the tide change. The player's order always wins; the AI fills the time between orders. The simulation runs at 20 ticks a second. Each unit near an enemy thinks twice a second, staggered across units, and looks for a better target every 0.4 s.
+
+Units are equally clever on both sides and at every difficulty level.
 
 **Behaviour layers**, highest first
 
 1. **Player order**: Move, attack, force fire, ability or stop. Always wins, and clears any AI plan that conflicts with it.
 2. **Survival**: Swamped, stranded or swimming units head for safe ground; units step out of burning ground and out of a superweapon or strike warning area unless they are on Hold Position.
-3. **Stance**: Engage, chase and return as the stance allows (below).
-4. **Autocast**: Abilities with autocast on fire when their trigger in the unit entry is met.
-5. **Idle**: Take cover, keep spacing, face the last known threat, and give way to traffic.
+3. **Judgement**: Within its stance, stand at the place and shoot at the target that are worth most (below).
+4. **Autocast**: Abilities with autocast on are used when they are worth more than anything else the unit could do.
+5. **Idle**: Keep spacing and give way to traffic. Infantry take cover.
 
 **Stances**
 
 | Stance | Engages | Chases | Returns | Default for |
 | --- | --- | --- | --- | --- |
-| Aggressive | Anything it sees | Up to 60 m past its order point | After 5 s with nothing in sight | Raiders, scouts, flamers and strike aircraft |
-| Guard | Anything within weapon range + 20 m, and anything attacking an ally within 30 m | Up to 30 m | To its guard point after 3 s without a target | Most units |
+| Aggressive | Anything it sees | Up to 60 m past its order point | After 5 s with nothing in sight | Strike aircraft |
+| Guard | Anything within weapon range + 20 m, and anything attacking an ally within 30 m | Up to 30 m | To its guard point after 3 s without a target | All other units |
 | Hold Position | Only what comes into weapon range | Never moves; turns in place | Does not move | Deployed and locked-down units |
 | Hold Fire | Nothing unless ordered; hidden units with ambush on still strike | Never | Does not move | Haulers, builders, transports and the Pike |
 
@@ -298,7 +300,7 @@ Every unit runs the same behaviour layers, so each unit's own entry lists only w
 | Patrol | P, then click | Loops between points on Aggressive. |
 | Stop | S | Cancels all orders and keeps the stance. |
 | Scatter | X | The group spreads out 10 m from its centre. |
-| Ability | F | Uses the unit ability. Right-click its button to switch autocast on or off. |
+| Ability | F | Uses the unit ability. Shift + F switches autocast on or off. |
 | Stance | Q to cycle | Aggressive, Guard, Hold Position, Hold Fire. |
 | Formation move | Right-drag | The group forms a line facing the drag direction and moves at the slowest member's speed. |
 | Retreat to safe ground | H | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
@@ -309,24 +311,38 @@ Every unit runs the same behaviour layers, so each unit's own entry lists only w
 **Choosing a target.** Each weapon scores every enemy it is allowed to hit and fires at the highest score.
 
 ```latex
-S = \frac{M \times P \times (1 + T + F) \times K \times O}{1 + d / R}
+S = \frac{V \times P \times (1 + T) \times K \times O}{1 + d / R}
 ```
 
 | Term | Meaning |
 | --- | --- |
-| M | Damage multiplier of this weapon against the target's armour class (0.25 to 1.5). |
+| V | Value destroyed each second: the target's price, times the hit chance, divided by the time it takes to kill it from its present health. A nearly dead tank is worth eight times a fresh one. |
 | P | Priority weight from the unit's target list: 1.5 for the first class named, 1.2 for the second, 1.0 for the rest. |
-| T | Threat: +0.5 if the target can damage this unit, +0.5 more if it is attacking this unit or an ally within 30 m right now. |
-| F | Finish: +0.5 if this weapon's next shot or salvo would kill it. |
+| T | Threat: +0.5 if the target can hit this unit from where it is, +0.5 more if it is shooting at this unit or an ally within 30 m. |
 | K | Stickiness: 1.25 for the current target, so units do not flick between targets. |
-| O | Overkill: 0.3 if shots already in flight from allies will kill it, otherwise 1. |
+| O | Overkill: 0.3 if shots from allies are about to kill it, otherwise 1. |
 | d / R | Distance to the target over this weapon's range. |
 
-- **Scanning**: Each weapon scans every 0.5 s, and at once when its unit is hit. It considers detected enemies inside its range that its target list allows. A unit with several weapons scores targets for each weapon on its own.
-- **Ties**: Equal scores go to the nearest target.
-- **Retaliation**: A unit that is hit by an enemy it can see adds the threat bonus to that enemy. If no weapon of the unit can reach the attacker for 4 s, it charges the attacker on Aggressive, moves out of the attacker's range on Guard, and stays put on Hold Position.
-- **Calls for help**: A unit under attack alerts allies within 30 m. Those on Guard or Aggressive treat the attacker as a threat to themselves.
-- **Focus fire**: An attack order from the player makes the whole selection fire at one target. Otherwise the overkill term spreads a group's fire over several targets.
+**Choosing a place.** A unit on Guard or Aggressive, or on an attack-move, scores the place where it stands and up to 16 places 10 m and 22 m around it. It goes to the best one if that is clearly better.
+
+```latex
+W = G - C \times L + Z
+```
+
+| Term | Meaning |
+| --- | --- |
+| G | Gain: the best V it could have from there. A target up to 40 m out of range still counts a little, so units close in. |
+| L | Loss: for every enemy that could hit it there, the unit's own price over the time that enemy needs to kill it, times the chance that the enemy picks this unit out of all it can reach. |
+| C | Caution, 0.2 to 2: higher against bad odds within 80 m and for a shaken unit, 35% lower on Aggressive. |
+| Z | Pull towards the goal of the attack-move, which grows the longer the attack hangs back, or towards the guard point. |
+
+- **The sea**: Places that are closed, or from which it could not get back in time, are never chosen. So a chase stops at the edge of the rising water.
+- **What comes out of it**: Ships stay where only they can fire. Hurt units step back behind healthy ones. Light units avoid a tank alone and attack it together. Several units spread their fire instead of wasting it on one dying enemy.
+- **No endless staring**: An attack-move that has had no target and taken no hit for 8 s goes on, whatever it costs. A unit on guard ignores targets it could never reach from its post.
+- **Nerve**: Every unit has a nerve from 0 to 1000, about 500 at rest and a little different for each. A friend lost within 40 m costs 90 and an enemy destroyed adds 60; hits cost a little too. It recovers in about 10 s for each 90 points. Nerve only changes caution: a shaken unit still obeys every order.
+- **Ties**: Equal scores go to the first one found, in an order that favours neither side.
+- **Calls for help**: An enemy that shoots at an ally within 30 m counts as near, even when it is out of the unit's own reach.
+- **Focus fire**: An attack order from the player makes the whole selection fire at one target.
 - **Garrisons**: Infantry inside a building pick their own targets from the building's position, using the building's sight.
 
 **Aiming and pinpointing**
@@ -421,7 +437,7 @@ S = \frac{M \times P \times (1 + T + F) \times K \times O}{1 + d / R}
 - **Deterministic simulation**: a fixed 20 Hz step in fixed-point maths with lockstep multiplayer. Rendering interpolates between ticks at the display rate.
 - **Randomness**: one seeded generator per match. Hit rolls and scatter are drawn when a shot is fired, so a replay re-runs exactly.
 - **Budgets**: up to 600 units; 40 path requests a tick; idle units off screen think once a second.
-- **Tuning**: every number in this section is in `data/ai.json`, so designers can change ranges, weights and timings without code.
+- **Tuning**: the numbers of this section are in `World.Mind.cs`, `World.Combat.cs` and `Skill` in `Bot.cs`. The original pack's `ai.json` holds the first draft.
 
 ## Economy, power and production
 
@@ -449,37 +465,48 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 
 ## Difficulty levels
 
-Easy, Medium and Hard mostly change how well the AI plays. Easy also cuts its income and build speed, Hard never gives it extra resources, and the campaign also scales enemy damage, health and reinforcements.
+The levels change how well the computer leads, not how clever its units are. Easy also gets less income, Hard never gets extra, and Admiral gets 25% more, which the menu says. The campaign also scales enemy damage, health and reinforcements.
 
-| Setting | Easy | Medium | Hard |
-| --- | --- | --- | --- |
-| Campaign name | Recruit | Officer | Commander |
-| AI income | 75% | 100% | 100% (no bonus) |
-| AI build speed | 80% | 100% | 100% |
-| AI orders per minute | 30 | 70 | 140 |
-| Reaction to a threat | 6 s | 3 s | 1 s |
-| First attack | After 8:00 | After 5:00 | After 3:00 (Rusher: 2:00) |
-| Largest attack wave | 16 supply | 40 supply | 70 supply, plus harassment |
-| Vents it expands to | 2 | 4 | Every vent it can hold |
-| Unit abilities | Rarely | When obvious | Every time, timed |
-| Target choice | Nearest enemy | Biggest threat | Focus fire, finishes damaged units, hunts haulers |
-| Retreat | Never | At 25% health | At 40% health, repairs, protects veterans |
-| Tide play | Ignores it; gets stranded | Avoids being stranded | Times every attack to its faction’s best phase |
-| Counter-building | None | Adds anti-air after it sees aircraft | Scouts every 60 s and counters your army mix |
-| Doctrine cards | One, used at random | Two, used sensibly | Three, held for the best moment |
-| Superweapon | Never builds one | Builds one after 18:00; fires at production | Builds one when Tier 3 opens; fires at army clumps before a push |
-| Campaign: enemy damage and health | 75% and 80% | 100% | 115% and 115% |
-| Campaign: your income | 125% | 100% | 100% |
-| Campaign: mission timers | +50% | As designed | -15% |
-| Campaign: enemy reinforcements | 50% | 100% | 125% |
+| Setting | Easy | Medium | Hard | Admiral |
+| --- | --- | --- | --- | --- |
+| Campaign name | Recruit | Officer | Commander | Admiral |
+| AI income | 75% | 100% | 100% (no bonus) | 125% |
+| AI build speed | 80% | 100% | 100% | 100% |
+| AI orders per minute | 30 | 70 | 140 | 200 |
+| Reaction to a threat | 6 s | 2 s | 1 s | 1 s |
+| Looks ahead | 40 s | 60 s | 90 s | 100 s |
+| Plans compared at each look | 10 | 40 | 60 | 80 |
+| Units away from home at once | 10 | All | All | All |
+| Misjudges a plan by up to | 30 points | 5 points | Nothing | Nothing |
+| Learns during the match | Nothing | Nothing | How hard you hit, and where you go at each tide | Same as Hard |
+| First attack | After 8:00 | After 5:00 | After 3:00 (Rusher: 2:00) | After 3:00 (Rusher: 2:00) |
+| Largest attack wave | 16 supply | 40 supply | 70 supply, plus harassment | 90 supply, plus harassment |
+| Vents it expands to | 2 | 4 | Every vent it can hold | Every vent it can hold |
+| Unit abilities | Never | Surge Boost | All, timed | All, timed |
+| Target choice | By its units | By its units | By its units; hunts haulers | By its units; hunts haulers |
+| Repairs | Never | Below 35% health, when it can spare them | Below 40% health, when it can spare them | Same as Hard |
+| Tide play | Forgets it; its units have to save themselves | Arrives when the ground opens and leaves in time | Plans for the next tide | Plans for the next tide |
+| Counter-building | None | Adds anti-air after it sees aircraft | Scouts every 60 s and counters your army mix | Same as Hard |
+| Doctrine cards | One, used at random | Two, used sensibly | Three, held for the best moment | Three, held for the best moment |
+| Superweapon | Never builds one | Builds one after 18:00; fires at production | Builds one when Tier 3 opens; fires at army clumps before a push | Same as Hard |
+| Campaign: enemy damage and health | 75% and 80% | 100% | 115% and 115% | 115% and 115% |
+| Campaign: your income | 125% | 100% | 100% | 100% |
+| Campaign: mission timers | +50% | As designed | -15% | -15% |
+| Campaign: enemy reinforcements | 50% | 100% | 125% | 150% |
+
+**How the computer commands.** It has no script. Each time it looks, it sorts all units into groups and plays many plans forward in a rough copy of the match: groups drive, meet, shoot, take vents, run from the sea and repair. It orders the plan that leaves it with the most points and the most army. Hard and Admiral also look for the enemy's best answer before they change a plan. The plans are cheap guesses, so the computer can be surprised, and it sees nothing that a player cannot see.
+
+It corrects itself during the match. When a fight costs more than expected it treats your army as more dangerous, and when it costs less it grows bolder. It judges by all its fights together, because one says little. It remembers which vents you hold at each stage of the tide and expects you there next time. A personality that falls behind is swapped for another.
 
 | AI personality | How it plays |
 | --- | --- |
-| Turtle | Walls the base with defences, techs fast and wins with its superweapon and Tier 3 units. |
-| Rusher | Spends everything on cheap units and attacks early and often; weak if it is held off. |
-| Tide-timer | Builds for its faction’s best phase and launches its waves as that phase begins. |
+| Turtle | Spares its units. Walls the base with defences, techs fast and wins with its superweapon and Tier 3 units. |
+| Rusher | Trades units for ground. Spends everything on cheap units and attacks early and often; weak if it is held off. |
+| Tide-timer | Plays for what it holds when the tide turns. Builds for its faction’s best phase and launches its waves as that phase begins. |
 
-Any personality can run at any difficulty. A fourth level, Admiral, is available in the campaign and in skirmish: Hard rules plus 25% enemy income, and extra reinforcement waves in the campaign. It is the only level where the AI gets bonus income, and the menu says so.
+Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It is the only level where the AI gets bonus income, and the menu says so.
+
+**In the present test match** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 
 ## Factions and countries
 
@@ -637,9 +664,9 @@ Concord units are expensive and precise: high hit chances, Energy weapons that p
 - **Reliability**: High. 80% hit chance while both units move.
 - **Crush**: Crushed by tracked heavy units on land. **On death**: Small wreck, 105 BF salvage.
 - **Requires**: War Hangar or Naval Yard. **Model**: `concord/units/skiff-lancer`
-- **AI · targets**: Aggressive by default. Heavy, then Light, then ships; haulers score 50% higher as raid targets. Kites: fires on the move at full hit chance and circles at 45 m around slower targets with shorter range.
+- **AI · targets**: Guard by default. Heavy, then Light, then ships; haulers score 50% higher as raid targets. Fires on the move at full hit chance. Its thin armour makes it avoid tanks alone and join in when others draw the fire.
 - **AI · movement**: Hovers over land and water at every phase, so its routes cut straight across the flats.
-- **AI · ability**: Surge Boost, autocast on: to escape below 40% health, or to close the last 30 m on a fleeing hauler.
+- **AI · ability**: Surge Boost, autocast on: when the 2.5 s it saves would spare the skiff, or win it, enough: getting out of fire, or closing in for a kill.
 - **AI · team**: Repairs at a War Hangar or Naval Yard when auto-repair is on.
 
 ### Halberd · Main battle tank
@@ -652,7 +679,7 @@ Concord units are expensive and precise: high hit chances, Energy weapons that p
 - **Requires**: War Hangar, Radar Uplink. **Model**: `concord/units/halberd`
 - **AI · targets**: Guard by default. Heavy, then ships, then Light; it drives over infantry rather than shooting them. Fires on the move at full hit chance and leads moving targets.
 - **AI · movement**: Avoids flats that will flood before it arrives. On Aggressive it drives through enemy infantry to crush them.
-- **AI · ability**: Lock Down, autocast off: when on, it locks after 2 s standing still on Guard or Hold Position with a target 55 to 77 m away. It unlocks when ordered to move or after 5 s without a target, and never locks in the flats with less than 20 s to Flood.
+- **AI · ability**: Lock Down, autocast off: when on, it locks when the longer reach is worth more than the best place it could drive to, counting the 2 s each way. It unlocks when that is no longer so, when ordered to move or after 5 s without a target. It never locks where it would have to leave for the tide within 20 s, and never undoes a lock the player ordered.
 - **AI · team**: Keeps 6 m spacing in formation and slows rather than crush its own infantry.
 
 ### Kestrel · Strike fighter
@@ -677,7 +704,7 @@ Concord units are expensive and precise: high hit chances, Energy weapons that p
 - **Crush**: Rams nothing; cannot be crushed. **On death**: Sinks; the wreck becomes 195 BF of salvage on the seabed at the next Ebb.
 - **Country variant**: Valemont Free Port builds the **Gilded Lamplighter** instead (see Factions and countries).
 - **Requires**: Naval Yard, Radar Uplink. **Model**: `concord/units/lamplighter`
-- **AI · targets**: Guard by default. Ships, then Heavy, then Light, then infantry ashore. Holds at about 65 m, outside most shore guns, and fires on the move at full hit chance.
+- **AI · targets**: Guard by default. Ships, then Heavy, then Light, then infantry ashore. Fires on the move at full hit chance, and keeps about 60 to 70 m from tanks, where they cannot answer.
 - **AI · movement**: Keeps to water at least 1.1 m deep at its arrival time. At the Falling warning it heads for a channel unless on Hold Position.
 - **AI · ability**: Flare, autocast on: fires at the largest group of enemy defences within 90 m when allies are attacking them. The Gilded Lamplighter also fires it where a torpedo came from in the last 10 s.
 - **AI · team**: Escorting another ship, it keeps 20 m off that ship's seaward side.

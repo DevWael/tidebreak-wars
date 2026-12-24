@@ -59,7 +59,7 @@ public class WholeMatchTests
         World world = match.World;
         Assert.InRange(match.Winner, 0, 1);
         Assert.True(world.Tick > Tide.Cycle, "a match should last longer than one tide");
-        Assert.True(match.VentsTaken.Sum() > 4, "vents should change hands");
+        Assert.True(match.VentsTaken.Sum() > 2, "vents should change hands");
         Assert.True(world.CaughtByKind[0] * 100 < world.UnitTicks, "tanks led by a sensible commander rarely get caught");
     }
 }

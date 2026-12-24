@@ -16,7 +16,7 @@ public sealed class Snapshot
     public readonly int[] Destination = new int[Capacity];
     public readonly int[][] Waypoints = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<int>())];
     public readonly Stance[] Stances = new Stance[Capacity];
-    public readonly bool[] Locked = new bool[Capacity];
+    public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
     public readonly int[] Owner = new int[3];
@@ -53,6 +53,7 @@ public sealed class Snapshot
             Waypoints[i] = Team[i] == Battle.Player ? [.. world.Waypoints(i)] : [];
             Stances[i] = world.Stances[i];
             Locked[i] = world.Locked[i];
+            Auto[i] = world.Auto[i];
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
         }

@@ -11,11 +11,26 @@ public partial class Main : Node
         "Select: click or drag a box. Shift-click adds or drops a unit. Double-click or W takes that type on screen, W twice takes all. Q takes the army.\n" +
         "Orders: right-click to move or attack. A + right-click attack-moves. D reverses. G forces a move. Ctrl-click forces an attack.\n" +
         "Hold both buttons and drag to draw a formation. Hold Alt (Option) and click for waypoints. Ctrl-Z plans orders and starts them together.\n" +
-        "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire.\n" +
+        "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire. Shift + F lets a unit type use its ability by itself, or not.\n" +
         "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it.\n" +
         "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
         "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
         "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";
+
+    // The order of BotLevel. Extra or missing units are always mentioned here.
+    private static readonly string[] LevelText =
+    [
+        "Slow, forgets the tide and sends few units at a time. A tank less in each wave, at most 30 units.",
+        "Knows the tide and sends hurt units home. Same units as you, at most 36.",
+        "Quick, looks far ahead and learns your habits. Same units as you.",
+        "Like Hard, but it compares more plans. One extra unit in each wave, at most 42.",
+    ];
+
+    // How the computer led its army, in the order of Temper.
+    private static readonly string[] TemperText = ["carefully, sparing its units", "boldly, trading units for ground", "patiently, playing for the next tide"];
+
+    /// <summary>What the computer made of the player. Only Hard and Admiral learn.</summary>
+    private static string Opinion(Bot bot) => bot.Lessons < 4 || Math.Abs(bot.Respect - 100) < 15 ? "" : $" It found that your army fights {(bot.Respect > 100 ? "better" : "worse")} than it had expected.";
 
     private Battle? _battle;
     private CanvasLayer _layer = null!;
@@ -162,9 +177,17 @@ public partial class Main : Node
             "Hovercraft go anywhere, but they are fragile. Tanks left on the flats when the sea returns will drown.\n" +
             "Fresh units arrive every 30 seconds. Damaged units repair at your base. A match takes about 10 minutes.", 21);
         Words(box, Keys, 16, new Color("a9bfca"));
+        HBoxContainer levels = Row(box);
+        foreach (BotLevel level in Enum.GetValues<BotLevel>())
+        {
+            var column = new VBoxContainer();
+            levels.AddChild(column);
+            AddKey(column, $"Start: {level}", () => LoadMatch(level), level == BotLevel.Easy).CustomMinimumSize = new Vector2(270, 56);
+            Label about = Words(column, LevelText[(int)level], 15, new Color("a9bfca"));
+            about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            about.CustomMinimumSize = new Vector2(270, 0);
+        }
         HBoxContainer row = Row(box);
-        AddKey(row, "Start: Easy", () => LoadMatch(BotLevel.Easy), true);
-        AddKey(row, "Start: Medium", () => LoadMatch(BotLevel.Medium));
         AddKey(row, "Settings", () => ShowSettings(ShowStart));
         AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
         AddKey(row, "Sound credits", ShowCredits);
@@ -234,6 +257,7 @@ public partial class Main : Node
             $"{(won ? "Won" : "Lost")} {now.Score[0]} to {now.Score[1]} against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
             $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. The lead changed {now.LeadChanges} times.\n" +
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
+            $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.";
         SaveMatch(battle, facts);
         VBoxContainer box = Open(won ? "VICTORY" : "DEFEAT", won ? "You used the sea better" : "The sea was on their side");
