@@ -12,7 +12,7 @@ public sealed class Crowd
     public Crowd(int units, ulong seed, int buildings = 0)
     {
         units = units / SquadSize * SquadSize;
-        World = new World(seed, units + buildings, WorldSettings.Crowd, map: buildings > 0 ? Map.Harbour : Map.Name);
+        World = new World(seed, units + buildings, WorldSettings.Crowd, map: new Map(buildings > 0 ? Map.Harbour : Map.Name));
         int tank = World.Types.Find("halberd"), skiff = World.Types.Find("skiff-lancer"), ship = World.Types.Find("lamplighter");
         for (int i = 0; i < units; i++)
         {

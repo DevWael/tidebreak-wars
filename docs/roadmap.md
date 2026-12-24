@@ -15,10 +15,11 @@ Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, t
 4. **Sight** starts at: Halberd 85 m, Skiff Lancer 100 m, Lamplighter 105 m, scouts about 140 m, engineers and haulers 40 m, base 150 m (95 m in the race for vents, where 150 m would show half of the small map at the start). Bots and playtests decide the final numbers.
    Two more rules: an enemy at the edge of sight stays visible for half a second, and whoever shoots at you shows the place he fired from for 3 seconds, even up on a cliff.
    Hidden ground looks like an old sea chart. It gives nothing away: the chart is the same every time and marks nothing real.
+   Vents lie in other places in every match, chosen by its seed: sometimes three with one in the middle, sometimes four with nothing in the middle. They come in mirrored pairs, so the way, the ground and the tide are equal for both sides. The bases stay where they are on today's small map: it has only two plateaus. Several start places come with the maps of wave 4.
 5. **Keep today's damage numbers.** The report that asked for 60% more was wrong.
 6. **A building is a unit with speed 0** in the rules, and an infantry squad is one unit drawn as three figures.
 7. **Our own looks, sounds and stories.** We copy how things work in Red Alert 3, never what they are.
-8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The design is in [countries.md](countries.md). It replaces the invented factions. Before each match the player allows or forbids weapons of mass destruction.
+8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The time is a near future, 2035, in which the Soviet Union never fell: classics, today's weapons and those of the 2030s fight side by side. The design is in [countries.md](countries.md). It replaces the invented factions. Every country can also build the nuclear missile. Before each match the player chooses: all weapons of mass destruction, no nuclear missiles, or none.
 9. **Maps look like real land, never like circles.** Coastlines, river mouths, islands, ridges and sandbanks as nature makes them. The best models are places with a real sea that comes and goes: the Wadden Sea, the bay of Mont-Saint-Michel, the Nile delta, the Gulf, the Strait of Malacca. Today's maps are made of circle shapes in `Map.cs`; that ends.
 10. **Every map has several environments that change how you play:** snow, sea ice, swamp, jungle, desert, delta, town, reefs and more, each with clear rules and its own answer to the tide. The plan with ten maps is in [maps.md](maps.md).
 11. **The sea and buildings.** High ground is safe and scarce. On lowland and flats a building without sea legs stops during the Flood; legs cost 25% more and also let it float on deep water. The sea never destroys a building.
@@ -44,7 +45,7 @@ At most three threads work at once. Every wave ends with something new to play.
 | 0 | Unit AI and four difficulty levels (being finished) | A computer opponent worth fighting |
 | 1 | **Hidden map and scouting** · **Foundation** (done: unit catalogue, players, buildings as units, the frame for bases; see [rules](rules.md)) · **Battle screen and orders** | Today's match on a hidden map, with queued orders and proper alerts |
 | 2 | **Bases, money and power** · **Build menu** · **Natural maps and environments** (map files, real landscapes, ground that changes how you play) | Build your base and your own army on land that looks real |
-| 3 | **Countries and unions** (flags, bonuses, special units, mass destruction) · **Units and abilities** (infantry, engineers, scouts, spies, aircraft) · **Computer that builds and scouts** | Full matches, one country against another |
+| 3 | **Countries and unions** (flags, bonuses, special units, mass destruction) · **Units and abilities** (infantry, engineers, drones, hackers and spies, aircraft, lasers and jamming) · **Computer that builds and scouts** | Full matches, one country against another |
 | 4 | **Models and battle look** · **Things to capture on the map** · **Match set-up, commanders, replays** · **The sea and commander powers** | Characters to fight and powers that bend the tide |
 | 5 | **Story missions with a partner**, then online play | A campaign, then other people |
 
@@ -54,7 +55,7 @@ After wave 3 we stop and let people play before building more.
 
 | Thread | Owns |
 | --- | --- |
-| Hidden map | `Vision.cs`, `TeamView.cs`, `Bot.Scouting.cs`, `Fog.cs`, the fog and chart parts of the shaders; small edits where targets are chosen and in `Snapshot.cs` |
+| Hidden map | `Vision.cs`, `TeamView.cs`, `Places.cs`, `Whereabouts.cs`, `Bot.Scouting.cs`, `Fog.cs`, the fog and chart parts of the shaders; small edits where targets are chosen and in `Snapshot.cs` |
 | Foundation | Finished |
 | Battle screen and build menu | `Battle*.cs`, `Hud.cs`, the panels, `SelfTest.cs` |
 | Bases | `Match.Bases.cs`, new files for economy, production and placement, blocked ground, `data/game/`, building models |

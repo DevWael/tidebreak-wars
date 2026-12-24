@@ -60,9 +60,14 @@ public class BotTests
     public void A_good_commander_sends_hurt_units_home(BotLevel level, bool sends)
     {
         var match = new Match(MatchSetup.Duel(5, level));
-        for (int t = 0; t < 900; t++) match.Step();
         World world = match.World;
-        int tank = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Map.InBase(0, world.CellOf(i)));
+        // It has to find a vent first, and an easy commander takes his time.
+        int tank = -1;
+        for (int t = 0; t < 6000 && (t < 900 || tank < 0); t++)
+        {
+            match.Step();
+            tank = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Map.InBase(0, world.CellOf(i)), -1);
+        }
         world.Health[tank] = Today.Unit(Mover.Tank).Health * 15;
         int from = match.Log.Count;
         for (int t = 0; t < 200; t++) match.Step();
@@ -77,7 +82,7 @@ public class BotTests
         int Drowned(BotLevel level)
         {
             int lost = 0;
-            Parallel.For(1, 7, seed =>
+            Parallel.For(1, 17, seed =>
             {
                 var match = new Match(MatchSetup.Duel((ulong)seed, level));
                 for (int t = 0; t < Tide.Cycle; t++) match.Step();

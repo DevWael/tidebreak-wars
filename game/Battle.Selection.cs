@@ -66,7 +66,7 @@ public partial class Battle
         Vector3? ground = GroundUnder(screen);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || team != null && Now.Team[i] != team) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || team != null && Now.Team[i] != team) continue;
             // A building is where its walls are. A unit in front of it goes first.
             if (Now.Kind[i] == Mover.Fixed)
             {
