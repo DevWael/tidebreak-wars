@@ -250,6 +250,10 @@ class Model:
             n = np.tile(n / max(1e-12, np.linalg.norm(n)), (len(p), 1))
         else:
             n = np.array(normals, float) @ self.base.T
+            lost = np.linalg.norm(n, axis=1) < 0.5  # where a sheet closes to a point, its slope says nothing
+            if lost.any():
+                flat = [np.cross(p[b] - p[a], p[c] - p[a]) for a, b, c in ((0, 1, 2), (0, 2, 3))[:len(p) - 2]]
+                n[lost] = max(flat, key=np.linalg.norm) / max(np.linalg.norm(f) for f in flat)
         uv = np.array(uv, float)
         if normals is not None and np.cross(p[1] - p[0], p[2] - p[0]) @ n.sum(0) < -1e-9:
             p, n, uv = p[::-1], n[::-1], uv[::-1]  # the engine takes the order of the corners for the front
@@ -1485,11 +1489,14 @@ def dovecote():
             if l != "3":
                 m.lid(r1 * 0.56, y1 + r1 * 0.35, 6 if l == "0" else 5, "cap", l)
     small = [(-1.75, 1.75, 7.6), (1.8, 1.7, 8.1), (1.7, -1.8, 7.3), (-1.8, -1.7, 7.9)]
-    for l, a, b, c, d in (("0", 18, 7, 12, 5), ("1", 12, 4, 8, 2), ("2", 8, 3, 6, 1), ("3", 5, 1, 0, 0)):
+    for l, a, b, c, d in (("0", 18, 7, 12, 5), ("1", 12, 4, 8, 2), ("2", 8, 3, 6, 1)):
         tower(0, 0, 2.9, 10.7, 2.05, 0.75, "tower", a, b, l, 0.0)
         for n, (x, z, h) in enumerate(small):
-            if c:
-                tower(x, z, 2.9, h, 1.05, 0.48, "small", c, d, l, n * 1.3)
+            tower(x, z, 2.9, h, 1.05, 0.48, "small", c, d, l, n * 1.3)
+    m.turned([(2.2, 2.9), (0.45, 10.9)], 5, "tower", "3")
+    for x, z, h in small:
+        with m.at(x, 0, z, 0.4):
+            m.turned([(1.15, 2.9), (0.0, h + 1.2)], 4, "small", "3")
     # Sticks where the birds land, and where the keeper climbs.
     for r in range(5):
         y, count = 4.6 + r * 1.35, 7
@@ -1621,21 +1628,25 @@ def reeds():
         s.put((kind == 1) * 1.0, (164, 144, 94), 0.55)
         s.put((kind == 2) * 1.0, (84, 106, 54), 0.40)
         s.times(1 + 0.12 * s.noise(0.05, 0.9))
-        s.put(np.clip(down * 2.2 - 1.6, 0, 1) * np.ones_like(s.up), (66, 66, 44), 0.6)
+        # A triangle is a sheaf of three leaves that meet at the tip. The outer ones end lower, in front of the dark inside.
+        across = (s.x / s.w * 4 - kind - 0.5) / 0.38 / down.clip(0.02)
+        side = np.abs(across) > 0.36
+        s.times(np.where(side, np.where(across > 0, 0.80, 0.92), 1.14) - 0.42 * np.clip(1 - np.abs(np.abs(across) - 0.36) / 0.10, 0, 1) * np.clip(down * 3 - 0.4, 0, 1))
+        s.put(np.clip(down * 2.2 - 1.6, 0, 1) * np.ones_like(s.up), (70, 70, 46), 0.45)
     m.skin("leaf", 1.0, 2.2, leaf)
     m.skin("tuft", 1.0, 0.5, lambda s: (s.fill((126, 134, 82), 0.05, 0.3), s.put(np.clip(1.6 - s.y / 0.2, 0, 1) * np.ones_like(s.up), (142, 124, 94), 1.0), s.times(1 + 0.12 * s.noise(0.05, 0.6))))
-    for l, blades, plumes, tufts, rays, wide in (("0", 70, 12, 3, 9, 0.10), ("1", 38, 8, 2, 7, 0.15), ("2", 28, 5, 1, 5, 0.19), ("3", 20, 2, 0, 0, 0.27)):
+    for l, blades, plumes, tufts, rays, wide in (("0", 70, 12, 3, 9, 0.17), ("1", 38, 8, 2, 7, 0.27), ("2", 28, 5, 1, 5, 0.34), ("3", 20, 2, 0, 0, 0.44)):
         dice = np.random.default_rng(5)
         for n in range(blades):
             a = n * 2.39996 + dice.uniform(-0.3, 0.3)
-            far = 0.80 * np.sqrt((n + 0.5) / blades)
+            far = 0.72 * np.sqrt((n + 0.5) / blades)
             foot = np.array([np.sin(a) * far, -0.15, np.cos(a) * far])
             h = dice.uniform(1.35, 2.25) * (1 - 0.22 * far)
             out = np.array([np.sin(a + dice.uniform(-0.6, 0.6)), 0, np.cos(a + dice.uniform(-0.6, 0.6))])
-            lean = (0.10 + 0.42 * far) * dice.uniform(0.6, 1.3)
+            lean = (0.10 + 0.80 * far) * dice.uniform(0.6, 1.3)
             tip = foot + out * lean * (1.1 if l != "0" else 1.25) + [0, h, 0]
             tip[[0, 2]] = np.clip(tip[[0, 2]], -1.2, 1.2)
-            face = a + dice.uniform(-0.9, 0.9)
+            face = a + dice.uniform(-0.8, 0.8)
             across = np.array([np.cos(face), 0, -np.sin(face)]) * wide * dice.uniform(0.8, 1.25)
             k = 0.25 * dice.choice([0, 0, 1, 2, 3])
             uv = [(k + 0.03, 2.15), (k + 0.22, 2.15), (k + 0.125, 0.05)]
@@ -1690,7 +1701,7 @@ def road(s):
     line = s.area(2.0, ROAD - 0.11, 6.0, ROAD + 0.11, 0, 0.01)
     s.put(line * np.clip(0.75 + 0.6 * s.rough(0.5, 4), 0, 1), (206, 198, 176), 0.8)
     s.put(s.area(3.4, 8.6, 5.6, 9.9, 0, 0.05), (90, 86, 81), 0.6)
-    s.put(s.area(1.2, 2.2, 2.3, 4.4, 0, 0.05), (118, 110, 98), 0.7)
+    s.put(s.area(1.2, 2.2, 2.3, 4.4, 0, 0.05), (110, 103, 94), 0.5)
     for f in (3.1, 6.1, 9.4):  # cracks
         s.times(1 - 0.32 * np.clip(1.2 - np.abs(s.y - f - 0.5 * s.noise(2.0, 60) - 0.20 * s.noise(0.5, 60) - 0.08 * s.noise(0.15, 60)) * s.px * 0.7, 0, 1) * np.clip(2 * s.noise(1.0), 0, 1))
     for f in (2.9, 7.1):
@@ -1828,12 +1839,13 @@ def bridge_pier():
         s.put(np.clip(s.rough(2.0, 5) * 0.8, 0, 1), (150, 132, 106), 0.6)
         s.streaks(0, 99, 0, 3.4, 0.55, (84, 74, 62))
         # The river rises and falls: a pale line, and green and black below it.
-        y = 2.9 + 0.12 * s.noise(1.6, 50)
-        s.put(np.clip((s.y - y) * 4, 0, 1) * np.ones_like(s.up), (92, 92, 66), 0.72)
-        s.put(np.clip((s.y - y - 0.9) * 1.5, 0, 1) * np.ones_like(s.up), (52, 56, 44), 0.8)
+        y = 0.95 + 0.12 * s.noise(1.6, 50)  # 2.8 m below the road; the lowest water stands 3.7 m below it
+        s.put(np.clip((s.y - y) * 4, 0, 1) * np.ones_like(s.up), (104, 100, 74), 0.66)
+        s.put(np.clip((s.y - y - 0.7) * 0.8, 0, 1) * np.ones_like(s.up), (58, 60, 46), 0.62)
         s.put(np.clip(1 - np.abs(s.y - y + 0.08) * 6, 0, 1) * np.ones_like(s.up), (206, 196, 172), 0.5)
     m.skin("body", 19, 7.6, body)
     m.skin("cap", 19, 0.7, lambda s: (s.fill((198, 184, 158), 0.05, 1.2), s.times(1 - 0.25 * (np.abs(s.x / 1.2 % 1 - 0.5) > 0.47)), s.streaks(0, 99, 0, 0.7, 0.4)), 0.9)
+    m.skin("torn2", 2.4, 13.5, lambda s: (s.fill((150, 135, 112), 0.12, 0.6), s.put(np.clip(s.rough(0.5, 4), 0, 1), (100, 88, 72), 0.7), s.times(1 + 0.10 * s.grain())), 0.7)
     m.skin("top", 2.6, 4.0, lambda s: (s.blocks(0.9, 0.7, [(192, 178, 152)], 0.78), s.put(np.clip(s.rough(0.9, 5) + 0.1, 0, 1), DUST, 0.5), s.put(np.clip(s.grain() - 1.7, 0, 1), (222, 216, 200), 0.7)), 0.9)
 
     def ring(half, long, steps):
@@ -1870,8 +1882,31 @@ def bridge_pier():
                 q = [(ax, -1.3, az), (bx, -1.3, bz), peak]
                 m.face(q[::-1] if s > 0 else q, "top", [((a + 1.3), 3.9 - (abs(c) - 6.5) * 1.7) for a, _, c in (q[::-1] if s > 0 else q)], l)
         x, z = (1.2, 6.75) if l != "3" else (1.05, 6.55)
+        if l != "3":  # flat between the two ends
+            m.flat(-x, x, -z, z, -1.3, "torn2", l=l)
+            for s in (1, -1):
+                m.face([(-s * x, -1.3, s * z), (0, -0.6, s * 7.45), (s * x, -1.3, s * z)][::-1], "top", [(2.5, 3.9), (1.3, 2.6), (0.1, 3.9)], l)
+            continue
         for s in (1, -1):
             m.face([(s * x, -1.3, z), (s * x, -1.3, -z), (0, -0.6, -7.45), (0, -0.6, 7.45)][::s], "top", [(1.0, 4), (1.0, 0), (2.3, 0), (2.3, 4)][::s], l)
+    # Where the arches stood on it. A whole bridge hides this: less than 1.2 m from a joint its arches are lower than y = -1.5.
+    m.skin("stump", 3, 1.0, lambda s: (s.blocks(0.8, 0.45, [(150, 134, 110)], 0.6), s.put(np.clip(s.rough(0.7, 5), 0, 1), (112, 98, 80), 0.7), s.times(1 + 0.12 * s.grain()), s.streaks(0, 9, 0.1, 1.0, 0.3)), 0.7)
+    m.skin("torn", 2, 3, lambda s: (s.fill((158, 143, 120), 0.12, 0.5), s.put(np.clip(s.rough(0.35, 4), 0, 1), (104, 92, 76), 0.7), s.times(1 + 0.10 * s.grain())), 0.7)
+    dice = np.random.default_rng(12)
+    z = -6.65
+    while z < 5.6:
+        long = min(dice.uniform(0.9, 2.6), 6.65 - z)
+        h, a, b = dice.uniform(-1.02, -0.62) + dice.uniform(-0.2, 0, 4), -dice.uniform(0.35, 1.15, 2), dice.uniform(0.35, 1.15, 2)
+        h[dice.integers(4)] -= 0.22
+        slant = dice.uniform(-0.4, 0.4, 2) * (abs(z + long / 2) < 5)
+        low = [(a[0], z + long + slant[0]), (b[0], z + long - slant[0]), (b[1], z - slant[1]), (a[1], z + slant[1])]
+        high = [(x * 0.88, h[n], c + (0.08 if n > 1 else -0.08)) for n, (x, c) in enumerate(low)]
+        for n in range(4):
+            k = (n + 1) % 4
+            wide = 1.8 if n % 2 == 0 else long
+            m.face([(low[n][0], -1.32, low[n][1]), (low[k][0], -1.32, low[k][1]), high[k], high[n]], "stump", [(0, 0.6), (wide, 0.6), (wide, 0), (0, 0)], "012" if n % 2 else "01")
+        m.face(high, "torn", [(0, long), (2, long), (2, 0), (0, 0)], "012")
+        z += long - 0.05
     return m
 
 
@@ -1894,8 +1929,8 @@ def bridge_end():
     m = Model("bridge-end", 512, 21)
     bridge_skins(m, 0.8)
     m.panels["road"][3], m.panels["rubble"][3] = 0.95, 0.3
-    m.skin("wing", 6, 8.2, lambda s: (s.blocks(1.2, 0.55, [BRIDGE], 0.74), s.put(np.clip(s.rough(2.0, 5) * 0.7, 0, 1), (150, 132, 106), 0.55), s.streaks(0, 99, 0, 3, 0.55, (84, 74, 62)), s.put(np.clip((s.y - 4.6 - 0.15 * s.noise(1.5, 50)) * 2, 0, 1) * np.ones_like(s.up), (88, 86, 62), 0.7)), 0.9)
-    m.skin("front", 18, 8, lambda s: (s.blocks(1.2, 0.55, [BRIDGE], 0.74), s.put(np.clip(s.rough(2.0, 5) * 0.7, 0, 1), (150, 132, 106), 0.55), s.streaks(0, 99, 0, 3.5, 0.6, (84, 74, 62)), s.put(np.clip((s.y - 4.5 - 0.15 * s.noise(1.5, 50)) * 2, 0, 1) * np.ones_like(s.up), (88, 86, 62), 0.7)), 0.6)
+    m.skin("wing", 6, 8.2, lambda s: (s.blocks(1.2, 0.55, [BRIDGE], 0.74), s.put(np.clip(s.rough(2.0, 5) * 0.7, 0, 1), (150, 132, 106), 0.55), s.streaks(0, 99, 0, 3, 0.55, (84, 74, 62)), s.put(np.clip((s.y - 2.9 - 0.15 * s.noise(1.5, 50)) * 2, 0, 1) * np.ones_like(s.up), (88, 86, 62), 0.7)), 0.9)
+    m.skin("front", 18, 8, lambda s: (s.blocks(1.2, 0.55, [BRIDGE], 0.74), s.put(np.clip(s.rough(2.0, 5) * 0.7, 0, 1), (150, 132, 106), 0.55), s.streaks(0, 99, 0, 3.5, 0.6, (84, 74, 62)), s.put(np.clip((s.y - 2.7 - 0.15 * s.noise(1.5, 50)) * 2, 0, 1) * np.ones_like(s.up), (88, 86, 62), 0.7)), 0.6)
 
     def pylon(s):
         s.blocks(1.0, 0.62, [(204, 191, 166)], 0.76)
@@ -1947,7 +1982,7 @@ def bridge_broken():
     bridge_skins(m)
     m.panels["road"][3] = 0.9
     m.skin("arch", 8, 2.2, masonry(), 0.6, True)
-    m.skin("steel", 0.3, 0.9, one((112, 70, 50), rough=0.8, metal=0.3), 0.5)
+    m.skin("steel", 0.3, 0.9, one((98, 70, 56), rough=0.8, metal=0.3), 0.5)
     m.skin("under", 3, 3, one((120, 108, 92)), 0.3)
     face = 7.7
     under = lambda x: -0.9 - 1.3 * (np.abs(x) / 4) ** 2
@@ -2006,15 +2041,15 @@ def bridge_broken():
     # Bars that held the slab, torn and bent by its weight.
     for n, z in enumerate(np.linspace(-6.9, 6.7, 17)):
         x = np.interp(z, fine, reach) - 0.1
-        long, bend, aside = dice.uniform(0.7, 1.5), dice.uniform(0.2, 1.2), dice.uniform(-0.35, 0.35)
+        long, bend, aside = dice.uniform(0.9, 1.9), dice.uniform(0.2, 1.4), dice.uniform(-0.4, 0.4)
         p = [np.array([x, -0.24, z]), np.array([x + long * 0.55, -0.24 - bend * 0.15, z + aside * 0.3]), np.array([x + long * 0.85, -0.24 - bend * 0.6, z + aside * 0.7]), np.array([x + long * (0.95 if n % 3 else 0.6), -0.24 - bend * 1.25, z + aside])]
         for a, b in zip(p[:-1], p[1:]):
-            m.bar(a, b, 0.07, "steel", "01" if n % 2 == 0 else "0", 2)
+            m.bar(a, b, 0.10, "steel", "01" if n % 2 == 0 else "0", 2)
         if n % 4 == 0:
             m.bar(p[0], p[3], 0.08, "steel", "2", 2)
     # The rest lies in the river.
-    slabs = [((0.9, -4.55, 3.6), 0.25, -0.16, -0.30, [(-1.7, 2.0), (-0.4, 2.5), (1.3, 1.9), (1.9, 0.4), (1.5, -1.6), (0.2, -2.3), (-1.4, -1.9), (-1.8, -0.3)], 0),
-             ((1.7, -4.75, -1.9), -0.35, 0.22, 0.20, [(-1.9, 1.7), (-0.2, 2.2), (1.6, 1.8), (2.0, -0.2), (1.2, -2.1), (-0.8, -1.8), (-2.0, -0.6)], 0),
+    slabs = [((0.9, -4.2, 3.6), 0.25, -0.16, -0.52, [(-1.7, 2.0), (-0.4, 2.5), (1.3, 1.9), (1.9, 0.4), (1.5, -1.6), (0.2, -2.3), (-1.4, -1.9), (-1.8, -0.3)], 0),
+             ((1.9, -4.35, -1.9), -0.35, 0.40, 0.24, [(-1.9, 1.7), (-0.2, 2.2), (1.6, 1.8), (2.0, -0.2), (1.2, -2.1), (-0.8, -1.8), (-2.0, -0.6)], 0),
              ((0.4, -4.9, -5.9), 0.6, -0.30, 0.34, [(-1.3, 1.3), (0.4, 1.6), (1.6, 0.7), (1.3, -1.1), (-0.3, -1.5), (-1.5, -0.4)], 0),
              ((3.0, -5.1, 6.4), 1.1, 0.35, 0.1, [(-0.9, 0.9), (0.7, 1.1), (1.0, -0.5), (-0.2, -1.1), (-1.1, -0.3)], 0)]
     for n, ((x, y, z), turn, tip, roll, outline, _) in enumerate(slabs):

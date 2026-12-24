@@ -394,7 +394,7 @@ def things(w, r):
     add = lambda *a, **k: all_.extend(scatter(dice, *a, **k))
     put = lambda name, x, z, size=1.0, turn=0.0, sink=0.1: all_.append((name, x, z, size, turn, sink))
     for name, hx, hz, turned in r["houses"]:
-        put(name, hx, hz, 1.0, (np.pi / 2 if turned else 0) + (0 if name == "mosque" else np.pi * dice.integers(2)), 0.0)
+        put(name, hx, hz, 1.0, (np.pi / 2 if turned else 0) + (0 if name in ("mosque", "apartments") else np.pi * dice.integers(2)), 0.0)
     clear = (r["dyke"] < -8) & (r["track"] < -5) & (r["ramp"] < -4) & (r["built"] == 0)
     away = np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 20
     add("palm", 0.95 * r["grove"], 90000, (0.75, 1.25), 0.1, gap=5.0)
@@ -408,7 +408,7 @@ def things(w, r):
     # Palms and shrubs at the foot of the desert, where water is near.
     add("palm", np.where((np.abs(r["sand"] + 4) < 7) & clear & away & (r["land"] > 24) & (r["bluff"] < 0.1), 0.22, 0), 60000, (0.7, 1.15), 0.1, gap=6)
     add("shrub", np.where((r["on_sand"] > 0.6) & (r["sand"] < 60) & (slope(h) < 0.5) & clear, 0.07, 0) + np.where((r["coast"] > 0.5) & (h > 1.9) & clear, 0.14, 0), 90000, (0.22, 0.42), 0.03)
-    add("reeds", 0.9 * r["reeds"], 160000, (0.8, 1.35), 0.15, gap=1.9)
+    add("reeds", 0.95 * r["reeds"], 420000, (0.8, 1.35), 0.15, gap=1.45)
     add("stone", np.where((np.abs(r["bluff"] - 0.4) < 0.38) & (r["ramp"] < -2) & (r["dyke"] < -13), 0.5, 0), 90000, (0.2, 0.8), 0.1, power=2)
     add("boulder", np.where((np.abs(r["bluff"] - 0.35) < 0.3) & (r["ramp"] < -5) & (r["dyke"] < -15), 0.25, 0), 14000, (0.6, 1.2), 0.3, power=2, gap=8)
     for bx, bz, turn in ((250, 290, 1.4), (390, 296, 1.7), (334, 484, 0.4), (306, 560, 1.5), (330, 640, 1.6), (314, 730, 1.4), (232, 196, 2.0), (420, 178, 1.2), (330, 60, 0.7), (250, 20, 0.5), (430, -30, 1.0), (320, 800, 1.6)):
