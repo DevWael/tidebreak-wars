@@ -191,6 +191,10 @@ public partial class Battle
                 _sounds.Play("alert");
                 _sounds.Voices.Announce("capturing");
                 break;
+            case EventKind.Promoted:
+                _effects.Promote(Now.Place[happened.Unit] + Vector3.Up * 2, happened.Other);
+                if (Now.Player[happened.Unit] == Player) _sounds.PlayAt("promote", Now.Place[happened.Unit], 900);
+                break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit], 700); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit], 300);

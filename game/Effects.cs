@@ -112,6 +112,13 @@ public partial class Effects : Node3D
         Sparks(to, 3, 6, new Color(1.2f, 1.1f, 0.8f));
     }
 
+    /// <summary>A crew has reached a new level: golden sparks rise from it.</summary>
+    public void Promote(Vector3 place, int level)
+    {
+        Add(Kind.Light, place, Vector3.Up * 2, 3.5f, 1, 0.7f, new Color(1.5f, 1.05f, 0.3f));
+        for (int n = 0; n < 8 * level; n++) Add(Kind.Spark, place + Around(1.4f), new Vector3(Any(-1.5f, 1.5f), Any(7, 13), Any(-1.5f, 1.5f)), 0.09f, 0, Any(0.7f, 1.3f), new Color(1.6f, 1.2f, 0.4f), Any(0, 0.35f));
+    }
+
     /// <summary>A wave of small lights that runs outwards over the water.</summary>
     public void Ping(Vector3 place, float radius, Color colour)
     {
