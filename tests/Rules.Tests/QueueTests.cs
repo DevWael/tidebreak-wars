@@ -89,6 +89,37 @@ public class QueueTests
     }
 
     [Fact]
+    public void All_shells_of_a_queued_force_fire_go_to_one_spot()
+    {
+        var world = new World(1, 20, WorldSettings.Match) { KeepEvents = true };
+        int[] tanks = [.. Enumerable.Range(0, 6).Select(_ => world.Add(Mover.Land, 0, Home))];
+        world.Give(new Command(0, OrderKind.Move, Home + 3, -1, tanks));
+        world.Give(new Command(0, OrderKind.ForceFire, Home + 16, -1, tanks, Queue: true));
+        var spots = new HashSet<(int, int)>();
+        for (int t = 0; t < 400; t++) { world.Events.Clear(); world.Step(); foreach (Event e in world.Events) if (e.Kind == EventKind.GroundShot) spots.Add((e.X, e.Y)); }
+        Assert.Equal((Map.CentreX(Home + 16), Map.CentreY(Home + 16)), Assert.Single(spots));
+    }
+
+    [Fact]
+    public void Force_fire_waits_for_the_sea_and_is_not_forgotten()
+    {
+        // At Flood no tank can come near enough to the middle vent. At the next Ebb it can.
+        var world = new World(1, 20, WorldSettings.Match) { KeepEvents = true };
+        while (world.Tick < Tide.FloodAt) world.Step();
+        int tank = world.Add(Mover.Land, 0, Home);
+        Queue(world, OrderKind.ForceFire, Vent, tank);
+        Queue(world, OrderKind.Move, Home, tank);
+        Run(world, 600);
+        Assert.Equal((OrderKind.ForceFire, 1), (world.Order[tank], world.PlanOf(tank).Length));
+        world.Events.Clear();
+        Run(world, Tide.Cycle - Tide.FloodAt + 1200);
+        Assert.Contains(world.Events, e => e.Kind == EventKind.GroundShot);
+        Run(world, 1200);
+        Assert.Equal(OrderKind.None, world.Order[tank]); // and then it went home
+        Assert.False(world.WaitsForTide(tank));
+    }
+
+    [Fact]
     public void A_unit_waits_for_the_tide_and_then_goes()
     {
         (World world, int ship) = One(Mover.Ship);

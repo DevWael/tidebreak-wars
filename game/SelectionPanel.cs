@@ -48,7 +48,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 20), $"x{count}", 17, Gold, HorizontalAlignment.Right, Strong);
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
-        Button(frame, _ => Battle.Do(Act.NextType), more ? new Tip("Next unit type", "The ability button is for this type.", Act.NextType) : null);
+        Button(frame, _ => Battle.Do(more ? Act.NextType : Act.SameType), more ? new Tip("Next unit type", "The ability button is for this type.", Act.NextType) : new Tip(Keys.Of(Act.SameType).Name, "", Act.SameType));
     }
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
@@ -86,8 +86,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             if (now.Caught[unit] && Clock % 0.8 < 0.5) DrawRect(tile, new Color(Danger, 0.4f));
             Button(tile, press =>
             {
-                if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit);
-                else if (press.CtrlPressed || press.DoubleClick) Battle.SelectOnly(i => Battle.Now.Type[i] == now.Type[unit]);
+                if (Battle.HoldsCtrl(press)) Battle.SelectOnly(i => Battle.Now.Type[i] == now.Type[unit]); // on a Mac this comes as a right-click
+                else if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit);
                 else Battle.SelectOnly(unit);
             });
         }
@@ -122,7 +122,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float x = box.Position.X, y = box.End.Y - side + 2;
         foreach ((Act act, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         x += 16;
-        Stance stance = now.Stances[same[0]];
+        Stance stance = Battle.StanceOf(same[0]);
         foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
 
         void Key(Act act, string icon, bool lit)
@@ -149,7 +149,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             return;
         }
         int ready = same.Count(i => now.AbilityReady[i] <= now.Tick), soonest = same.Min(i => now.AbilityReady[i]) - now.Tick;
-        bool on = same.All(i => now.Locked[i]), hot = Hovers(box), by = same.All(i => now.Auto[i]);
+        bool on = same.All(i => now.Locked[i]), hot = Hovers(box), by = same.All(Battle.AutoOf);
         Color ink = on || ready == 0 ? Ink : new Color("1a1200");
         Part(this, box, on ? new Color("1f5f8a") : ready == 0 ? new Color("1a2c37") : hot ? new Color("ffc457") : Gold, on ? Sea : ready == 0 ? new Color(Line, 0.5f) : new Color("ffe0a0"), 1.5f);
         if (ready == 0 && soonest > 0)

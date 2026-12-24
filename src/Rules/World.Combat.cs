@@ -118,8 +118,11 @@ public sealed partial class World
     private void ShootPlace(int i)
     {
         int cell = _fireAt[i];
+        bool stands = cell >= 0 && _firing[i] == 0 && !IsMoving(i) && _goal[i] < 0 && _later[i] < 0 && !_queued[i] && !Near(i, cell, RangeOf(i));
+        // The sea lies on every place from which it could shoot. When it leaves one, the unit goes there.
+        if (stands && (Tick + i) % 20 == 0 && FiringPlace(i, cell) is >= 0 and var place) { _goal[i] = place; Request(i); return; }
         // With more to do it goes on after a while, or at once when it can never get there.
-        if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || !Near(i, cell, RangeOf(i)) && !IsMoving(i) && _goal[i] < 0))
+        if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || stands && (Tick + i) % 20 == 0 && FiringPlace(i, cell, ever: true) < 0))
         {
             Halt(i);
             NextWaypoint(i);

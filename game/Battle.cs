@@ -17,7 +17,8 @@ public partial class Battle : Node3D
     public readonly ulong Seed;
     public Snapshot Now { get; private set; } = new();
     /// <summary>A menu lies over the battle: nothing moves and nothing can be ordered.</summary>
-    public bool Paused { get; set; }
+    public bool Paused { get => _paused; set { _paused = value; LetGo(); } }
+    private bool _paused;
     /// <summary>The match stands still, but the player can look around and give orders. They start when it goes on.</summary>
     public bool Frozen { get; private set; }
     public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2];
@@ -141,7 +142,7 @@ public partial class Battle : Node3D
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
                 _sounds.Voices.Announce(team == Player ? "winning" : "losing");
-                if (team != Player) Alerts.Add(AlertKind.Score, Now.Found[1] ? VentPlace(1) : new Vector3(150, 0, 135)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+                if (team != Player) Alerts.Add(AlertKind.Score, new Vector3(150, 0, 135)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
             }
         for (int v = 0; v < Now.Owner.Length; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);
@@ -151,7 +152,14 @@ public partial class Battle : Node3D
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
-        foreach (Command order in _orders) { Match.Give(Now.WithIds(order)); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }
+        foreach (Command order in _orders)
+        {
+            _notes.Remove(order, out Step? step);
+            // A planned attack can be so old that another unit has the place of its target in the lists.
+            if (order.Target >= 0 && step is { TargetId: >= 0 } && step.TargetId != Now.Id[order.Target]) { Book.Drop(step); continue; }
+            Match.Give(Now.WithIds(order));
+            step?.SentAt = Now.Tick;
+        }
         _orders.Clear();
         _step = Task.Run(Match.Step);
     }
