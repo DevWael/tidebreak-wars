@@ -54,7 +54,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
             Title(card, icon, phase.ToString());
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head("From the first building to the first tank", "Vents are hot springs. Brine-fire, a salt full of energy, grows around them. It is your money.");
+        if (MatchChoice.Bases) Head("From the first building to the first tank", "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
         else Head("How a match for the vents goes", "Vents are hot springs with brine-fire, a salt full of energy. Both unions want them.");
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -66,7 +66,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
             Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is built at half speed.");
             Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Take a vent: stand on it for 6 seconds. Then build this on it. It digs up brine-fire.");
             Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes your tanks. A yard in deep water makes your ships.");
-            Step(4, Of(Role.Tank), "Attack", "Destroy every enemy building that makes something, and you win.");
+            Step(4, Of(Role.Tank), "Attack", "Destroy the headquarters and every factory of the enemy, and you win.");
         }
         else
         {

@@ -55,7 +55,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply} of {mine.SupplyLimit} places taken");
         else Fact("flag", "Points", $"You {now.Score[0]:N0}, the enemy {now.Score[1]:N0}. {battle.Match.PointsToWin:N0} win");
         Fact("person", "Enemy", $"The computer, {battle.Level}");
-        Fact("attack", "Your goal", battle.Base != null ? "Destroy every enemy building that makes something" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
+        Fact("attack", "Your goal", battle.Base != null ? "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
         // The sea now, as it looks in this phase, and what to do about it.
         TidePhase phase = Tide.Phase(now.Tick);
         TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
@@ -218,7 +218,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
     private string Reason(bool won, Snapshot now)
     {
         string how = battle.Base != null
-            ? won ? "The enemy has no building left that makes something" : "You have no building left that makes something"
+            ? won ? "The enemy has no headquarters and no factory left" : "You have no headquarters and no factory left"
             : won ? $"You were the first to {battle.Match.PointsToWin:N0} points" : $"The enemy was the first to {battle.Match.PointsToWin:N0} points";
         int mine = now.LostToWater[0], theirs = now.LostToWater[1];
         static string Units(int count) => count == 1 ? "one unit" : $"{count} units";

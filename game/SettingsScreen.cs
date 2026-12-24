@@ -169,7 +169,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddSound()
     {
-        Head("How loud");
+        Head("Volume");
         for (int i = 0; i < Settings.Volumes.Length; i++)
         {
             int which = i;
@@ -268,11 +268,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         list.CustomMinimumSize = new Vector2(Menu.Tight ? 132 : 150, 0);
         list.AddChild(new Control { CustomMinimumSize = new Vector2(0, Menu.Tight ? 2 : 6) });
         var group = new ButtonGroup();
-        string[] names = ["General", .. Keys.Parts.Select(p => p.Name), "Fixed"];
+        string[] names = ["General", .. Keys.Parts.Select(p => p.Name), "Fixed keys"];
         for (int n = 0; n < names.Length; n++)
         {
             int part = n;
-            if (n is 1 or 7) Menu.Line(list);
+            // What follows are pages of keys, and the last one those that nobody can change.
+            if (n == 1) Menu.Tag(list, "Keys", Menu.Gold, 19);
+            if (n == 7) Menu.Line(list);
             Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, 0, Menu.Tight ? 42 : 46, size: 19, option: true);
             (key.ButtonGroup, key.Alignment) = (group, HorizontalAlignment.Left);
             key.SetPressedNoSignal(n == _part);
@@ -532,7 +534,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         public override void _Draw()
         {
             if (_info is not { Levels: { } levels } info) return;
-            if (_cost < 0) Look.Plain(this, new Vector2(0, 24), "LINES OF EACH QUALITY", 19, Menu.Ink, font: Look.Title);
+            if (_cost < 0) Look.Plain(this, new Vector2(0, 24), "RESOLUTION AT EACH QUALITY", 19, Menu.Ink, font: Look.Title);
             else Look.Plain(this, new Vector2(0, 22), "SPEED", 19, Menu.Ink, font: Look.Title);
             Color colour = _cost switch { 0 => Look.Good, 1 => Look.Good, 2 => Menu.Gold, _ => Look.Bad };
             for (int n = 0; n < 3 && _cost >= 0; n++) DrawRect(new Rect2(62 + n * 30, 9, 26, 13), n < Math.Max(_cost, 0) ? colour : new Color(1, 1, 1, 0.13f));

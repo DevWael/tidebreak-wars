@@ -152,7 +152,7 @@ public sealed partial class Demo : Control
                     case Setting.FrameLimit: Rates(); return;
                     case Setting.KeepSmooth: Smooth(); return;
                     case Setting.VSync: Says(Video.Has(setting) ? "On: one whole picture" : "Off: the picture can tear"); return;
-                    default: Says(demo._what == "all" ? $"The battle with {value}" : setting is Setting.Smoothing or Setting.Filtering ? $"{Video.Of(setting).Name}: {value} (enlarged)" : $"{Video.Of(setting).Name}: {value}"); return;
+                    default: Says(demo._what == "all" ? $"The battle at {value}" : setting is Setting.Smoothing or Setting.Filtering ? $"{Video.Of(setting).Name}: {value} (enlarged)" : $"{Video.Of(setting).Name}: {value}"); return;
                 }
             }
             if (demo._what == "pace0") { Says($"Scrolling at {Settings.ScrollSpeed * 100:F0}%"); return; }
@@ -279,14 +279,14 @@ public sealed partial class Demo : Control
         {
             Ground();
             int chosen = demo._what.Length > 5 ? demo._what[5] - '0' : -1;
-            string[] icons = ["wave", "note", "attack", "person", "anchor"], names = ["All", "Music", "Battle", "Voices", "Sea"];
+            string[] icons = ["speaker", "note", "attack", "person", "wave"], names = ["All", "Music", "Battle", "Voices", "Sea"];
             float each = (Size.X - 60) / 5, foot = Size.Y - 92, tall = foot - 36;
             for (int n = 0; n < 5; n++)
             {
                 float loud = Settings.Volume(n) * (n == 0 ? 1 : Settings.Volume(0)), x = 30 + each * (n + 0.5f);
                 bool on = n == chosen || chosen < 0;
                 const int steps = 24;
-                float now = loud * (0.80f + 0.20f * Mathf.Sin((float)demo._clock * (5 + n * 1.3f) + n * 2) * Mathf.Sin((float)demo._clock * 2.1f + n));
+                float now = loud * (0.98f + 0.02f * Mathf.Sin((float)demo._clock * (5 + n * 1.3f) + n * 2) * Mathf.Sin((float)demo._clock * 2.1f + n));
                 for (int step = 0; step < steps; step++)
                 {
                     float share = (step + 0.5f) / steps;

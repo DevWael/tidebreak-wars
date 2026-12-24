@@ -24,6 +24,7 @@ public static class Icons
         ["drowns"] = "<path fill='none' stroke='#fff' stroke-width='2.600' stroke-linecap='round' d='M2.500 9c2-2.600 4.400-2.600 6.300 0s4.400 2.600 6.400 0 4.400-2.600 6.300 0M2.500 16c2-2.600 4.400-2.600 6.300 0s4.400 2.600 6.400 0 4.400-2.600 6.300 0'/><path stroke='#fff' stroke-width='3' stroke-linecap='round' d='M4 21L20 3'/>",
         ["rise"] = "<path fill='#fff' d='M12 1l6 6.500h-3.700V13H9.700V7.500H6z'/><path fill='none' stroke='#fff' stroke-width='2.500' stroke-linecap='round' d='M2.500 17c1.600-2.200 3.500-2.200 5 0s3.300 2.200 4.800 0 3.300-2.200 4.800 0 2.900 1.800 4.400.3M2.500 22c1.600-2.200 3.500-2.200 5 0s3.300 2.200 4.800 0 3.300-2.200 4.800 0 2.900 1.800 4.400.3'/>",
         ["fall"] = "<path fill='#fff' d='M12 13.500L6 7h3.700V1.500h4.600V7H18z'/><path fill='none' stroke='#fff' stroke-width='2.500' stroke-linecap='round' d='M2.500 20c1.600-2.200 3.500-2.200 5 0s3.300 2.200 4.800 0 3.300-2.200 4.800 0 2.900 1.800 4.400.3'/>",
+        ["speaker"] = "<path fill='#fff' d='M3 9h4.200L12.500 4.500v15L7.200 15H3z'/><path fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' d='M15.500 9c1.500 1.800 1.500 4.200 0 6M18.300 6.500c3 3.300 3 7.700 0 11'/>",
         ["note"] = "<path fill='#fff' d='M8.500 4.200L20.500 2v14.200a3.300 2.700 0 1 1-2.400-2.600V7.200l-7.200 1.300v10.300a3.300 2.700 0 1 1-2.400-2.600z'/>",
         ["back"] = $"<path {Line} d='M20 12H5M11 5.500L4.500 12l6.500 6.500'/>",
         ["left"] = $"<path {Line} d='M15.500 4.500L8 12l7.500 7.500'/>",

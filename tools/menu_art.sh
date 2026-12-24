@@ -15,9 +15,9 @@ home) # The sea comes in: a tank on the last wet sand, and the warship that take
     shoot "halberd,0,250,240,1,100,50;halberd,0,252,225,1,100,35;lamplighter,0,220,235,1,100,24;lamplighter,0,176,214,1,100,10;skiff-lancer,0,229,208,1,100,20" \
         "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
     save home ;;
-victory)
-    shoot "lamplighter,0,200,264,1,100,5;lamplighter,0,208,234,1,100,30;lamplighter,0,155,234,1,100,12;lamplighter,0,159,274,1,100,3" \
-        "2,200,250,42,victory,1.3,10.8,44" 1920x1080 --tide=185 --level=3 --aim=0.7 --sun=15,-17,ffd08a,3.8,23557f,f3c68a
+victory) # Ships on both sides, above the table with the numbers. A warm horizon would lie on the waves as a yellow net.
+    shoot "lamplighter,0,196,268,1,100,12;lamplighter,0,204,226,1,100,28;lamplighter,0,170,214,1,100,20;lamplighter,0,166,280,1,100,5" \
+        "2,200,250,70,victory,1.3,9,40" 1920x1080 --tide=185 --level=3 --aim=-2 --sun=18,-17,ffd9a0,3.7,1d4568,8fa3b0
     save victory ;;
 defeat)
     shoot "lamplighter,0,232,244,1,12,70;bulwark,0,252,232,1,8,160;halberd,0,246,250,1,6,30" \

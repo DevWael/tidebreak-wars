@@ -132,7 +132,7 @@ public sealed partial class SetupScreen : Control
         (_window, VBoxContainer body) = Menu.Window(this, "Who plays against you?", "One of these ten, also a friend of your own union. Or let chance decide.", _tight ? 1120 : 1240, Close);
         AddFlags(body, _other, Choose, 104, false);
         Union union = Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato;
-        var any = _other[MatchChoice.Any] = new FlagKey(null, $"Chance picks one of the five of {Nation.NameOf(union)}") { CustomMinimumSize = new Vector2(0, 76) };
+        var any = _other[MatchChoice.Any] = new FlagKey(null, $"A random country of {Nation.NameOf(union)}") { CustomMinimumSize = new Vector2(0, 76) };
         any.Pressed += () => { Main.Click(); Choose(MatchChoice.Any); };
         body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         body.AddChild(any);
@@ -296,11 +296,11 @@ public sealed partial class SetupScreen : Control
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
         string union = own.Union == Union.Nato ? "the Soviet Union" : "NATO";
-        _opponent.Show(enemy, enemy?.Specialty ?? $"Chance picks one of the five of {union}");
+        _opponent.Show(enemy, enemy?.Specialty ?? $"A random country of {union}");
         _against.Text = $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
         _mapName.Text = MatchChoice.Map.ToUpper();
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
-        _vents.Text = MatchChoice.Bases ? "Vents" : "New vents each time";
+        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"{real} vents, at these places" : "Vents";
         _marks.QueueRedraw();
         _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
         _rules[1].Text = MatchChoice.MapKnown ? "The land is known" : "The land is hidden by clouds";

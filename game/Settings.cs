@@ -17,7 +17,7 @@ public static class Settings
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
         ("Scroll at the edge of the screen", "edge", "The view moves when the mouse is there.", true),
-        ("Zoom towards the mouse", "zoom_to_mouse", "Without it, towards the middle.", true),
+        ("Zoom towards the mouse", "zoom_to_mouse", "Off: towards the middle of the screen.", true),
         ("Lower the camera when you zoom in", "low_view", "So that you see the horizon.", true),
         ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
         ("Hints in the match", "hints", "They show the way to your first tank. After that they stop by themselves.", true),
