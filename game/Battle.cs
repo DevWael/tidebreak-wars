@@ -67,6 +67,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_buildings);
+        AddChild(_missiles);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
         {

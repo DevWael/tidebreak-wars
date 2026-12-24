@@ -10,6 +10,6 @@ naval-yard,Naval Yard,nato,yard,fixed,hull,,concord-navalyard,,,,1600,3200,0,0,6
 radar-uplink,Radar Uplink,nato,tech,fixed,heavy,,concord-radar,,,,1000,1800,0,0,120,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,80,0,ground
 sentinel-turret,Sentinel Turret,nato,turret,fixed,heavy,,concord-sentinel,twin-lance,,,800,1600,0,0,80,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,25,0,ground
 barracks,Barracks,nato,barracks,fixed,heavy,,concord-barracks,,,,500,1800,0,0,60,7000,0,9000,16,12,-5,structures,15000,0,harbour-command,fusion-plant,25,0,ground
-riflemen,Riflemen,nato,rifles,foot,infantry,dig-in,warden,rifle,,figures=3,200,375,4000,314,70,1500,0,1900,0,0,0,infantry,7000,1,barracks,,0,0,none
+riflemen,Riflemen,nato,rifles,foot,infantry,dig-in,riflemen,rifle,,figures=3,200,375,4000,314,70,1500,0,1900,0,0,0,infantry,7000,1,barracks,,0,0,none
 missile-team,Missile Team,nato,rockets,foot,infantry,quick-load,missile-team,rocket-launcher,,figures=2,350,250,3600,314,70,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
 engineers,Engineers,nato,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,500,160,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none

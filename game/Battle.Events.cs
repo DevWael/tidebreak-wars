@@ -61,23 +61,38 @@ public partial class Battle
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
+    /// <summary>What is seen and heard when a volley leaves.</summary>
+    private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
+    {
+        _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", _ => "naval" } };
+        _sounds.PlayAt(sound, from, gun.Flight == Flight.Instant ? 90 : 40);
+    }
+
     private void React(Event happened)
     {
         var place = new Vector3(happened.X / 1000f, 0, happened.Y / 1000f);
         switch (happened.Kind)
         {
             case EventKind.Shot or EventKind.Miss:
-                Mover kind = Now.Kind[happened.Unit];
+                UnitType shooter = Match.World.Types[Now.Type[happened.Unit]];
                 int other = happened.Other;
+                Weapon? gun = Match.World.Types.GunFor(Now.Type[happened.Unit], Now.Type[other]);
+                if (gun == null) break;
                 Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
-                if (happened.Kind == EventKind.Miss) to += new Vector3((happened.Unit * 7 + Now.Tick) % 7 - 3, -1.5f, (happened.Other * 5 + Now.Tick) % 7 - 3);
-                Color colour = Now.Team[happened.Unit] == 0 ? new Color("8fd8ff") : new Color("ffb27a");
                 Vector3 from = FireOf(happened.Unit, to);
-                _effects.Shot(kind, from, to, colour);
-                _effects.Hit(to, happened.Kind == EventKind.Shot, Snapshot.GroundAt(Match.World.Map, (int)(to.X * 1000), (int)(to.Z * 1000)) < WaterLevel - 0.3f);
-                _sounds.PlayAt(kind switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, from);
-                _sounds.PlayAt(happened.Kind == EventKind.Shot ? "hit" : "splash", to, 70);
+                Launch(gun, from, to, Now.Team[happened.Unit]);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
+                break;
+            case EventKind.Impact:
+                Weapon landed = Match.World.Types.Weapons[happened.Unit];
+                float bed = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
+                bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0;
+                Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
+                _effects.Impact(landed, spot2, struck, wet);
+                _sounds.PlayAt(landed.Blast > 3000 ? "blast" : landed.Flight == Flight.Instant ? "ping" : struck ? "hit" : "splash", spot2, landed.Flight == Flight.Instant ? 110 : 70);
+                if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
+                if (!struck) break;
                 if (Now.Team[happened.Other] != Player) break;
                 _hitAt[happened.Other] = _clock;
                 Vector3 hurt = Now.Place[happened.Other];
@@ -93,15 +108,22 @@ public partial class Battle
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
+                if (Match.World.Types[Now.Type[happened.Unit]].Guns is not [var first, ..]) break;
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = FireOf(happened.Unit, ground);
-                _effects.Shot(Now.Kind[happened.Unit], muzzle, ground, new Color("8fd8ff"));
-                if (Now.Knows(ground)) _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel); // the chart does not tell sand from water
-                _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle);
-                _sounds.PlayAt("splash", ground, 70);
+                Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
+                if (Now.Kind[happened.Unit] == Mover.Foot)
+                {
+                    _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
+                    _sounds.PlayAt("fall", spot, 120);
+                    if (Now.Team[happened.Unit] != Player) break;
+                    _sounds.Voices.Announce("unit_lost");
+                    Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    break;
+                }
                 if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
                 else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed)
@@ -119,6 +141,20 @@ public partial class Battle
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
                 if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
+            case EventKind.Capturing:
+                _sounds.PlayAt("capture", Now.Place[happened.Unit], 400);
+                if (Now.Player[happened.Unit] != Player) break;
+                Alerts.Add(AlertKind.Capturing, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
+                _sounds.Play("alert");
+                _sounds.Voices.Announce("capturing");
+                break;
+            case EventKind.Captured:
+                bool mine = happened.Other == Player;
+                Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);
+                _sounds.Play(mine ? "taken" : "lost");
+                _sounds.Voices.Announce(mine ? "captured" : "building_lost");
+                break;
+            case EventKind.Used when Match.World.Types[Now.Type[happened.Unit]].Ability is { Effect: Effect.Mend }: _sounds.PlayAt("weld", Now.Place[happened.Unit], 300); break;
             case EventKind.Ready when happened.Unit == Player:
                 Alerts.Add(AlertKind.Ready, HomePlace, type: happened.Other);
                 _sounds.Play("arrive");

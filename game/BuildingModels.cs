@@ -19,6 +19,7 @@ public partial class BuildingModels : Node3D
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
+        new("concord-barracks", 16, 1),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen

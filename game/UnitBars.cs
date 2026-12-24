@@ -20,13 +20,13 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!now.Alive[i]) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit;
             if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && !pointed && !now.Caught[i]) continue;
-            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(now.Kind[i]) + 2.2f);
+            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);
             if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             float health = Mathf.Clamp(now.Health[i], 0, 1);
-            int parts = Math.Clamp(type.Health / Notch, 3, 14);
+            int parts = type.Figures > 1 ? type.Figures : Math.Clamp(type.Health / Notch, 3, 14); // of a squad one part for each man
             float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed ? 6 : 5;
             Color colour = now.Team[i] != Battle.Player ? TeamColour[1] : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);

@@ -58,23 +58,71 @@ public partial class Effects : Node3D
         for (int n = 0; n < count; n++) Add(Kind.Spark, place, new Vector3(Any(-1, 1), Any(0.3f, 1.3f), Any(-1, 1)) * speed, 0.09f, 0, Any(0.3f, 0.8f), colour);
     }
 
-    public void Shot(Mover kind, Vector3 from, Vector3 to, Color colour)
+    /// <summary>A volley leaves the barrel. Quick shots are a streak all the way; slow ones fly by themselves: see MissileModels.</summary>
+    public void Shot(Weapon gun, Vector3 from, Vector3 to, Color colour)
     {
         colour = colour.SrgbToLinear();
         Vector3 way = to - from;
-        float length = way.Length(), size = kind switch { Mover.Tank => 1, Mover.Hover => 0.6f, _ => 1.25f };
+        float length = way.Length(), size = Math.Clamp(gun.Damage * gun.Volley / 120f, 0.5f, 1.3f);
         if (length < 0.1f) return;
         way /= length;
-        Add(Kind.Tracer, from, way * length, kind == Mover.Hover ? 0.10f : 0.15f, 0, TracerLife, colour);
+        switch (gun.Flight)
+        {
+            case Flight.Instant:
+                // A burst: three thin streaks, one after another, not all to the same spot.
+                for (int n = 0; n < 3; n++)
+                {
+                    Vector3 end = way * length + Around(0.8f);
+                    Add(Kind.Tracer, from, end, 0.045f, 0, TracerLife * 0.8f, new Color(1f, 0.72f, 0.30f), n * 0.07f);
+                    Add(Kind.Flash, from, way * 1.1f, 0.28f, 0, 0.05f, Warm, n * 0.07f);
+                }
+                Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 1.6f, 0, 0.12f, Warm * 0.4f);
+                return;
+            case Flight.Missile or Flight.Rocket or Flight.Drone:
+                // The back blast.
+                Add(Kind.Light, from, Vector3.Zero, 4, 0, 0.16f, Warm * 0.6f);
+                Add(Kind.Flash, from, -way * 3, 0.8f, 0, 0.12f, Warm);
+                for (int n = 0; n < 5; n++) Add(Kind.Smoke, from - way * (0.5f + n * 0.5f), -way * (2 + 3 * n) + Around(0.8f), 0.5f + 0.15f * n, 1.6f, Any(0.8f, 1.5f), Haze with { A = 0.4f });
+                return;
+        }
+        bool light = gun.Id == "lance-guns";
+        if (gun.Flight is Flight.Bolt or Flight.Shell) Add(Kind.Tracer, from, way * length, light ? 0.10f : 0.15f, 0, TracerLife, colour);
         Add(Kind.Flash, from, way * 4.2f * size, 1.1f * size, 0, 0.10f, Warm.Lerp(colour, 0.25f));
         Add(Kind.Light, from + way * size, Vector3.Zero, 4.5f * size, 0, 0.12f, Warm.Lerp(colour, 0.2f) * 0.45f);
-        if (kind == Mover.Hover) return;
+        if (light) return;
         for (int n = 0; n < 3; n++) Add(Kind.Smoke, from + way * n * 0.7f, way * (3 + 4 * n), (0.55f + 0.25f * n) * size, 1.5f, Any(0.6f, 1.1f), Haze);
     }
 
-    public void Hit(Vector3 place, bool hit, bool onWater)
+    /// <summary>The smoke behind something that flies with an engine. Call it every frame.</summary>
+    public void Trail(Flight flight, Vector3 place, Vector3 way, float delta)
     {
-        if (!hit && onWater) { Splash(place, 1.3f); return; }
+        if (flight is Flight.Bomb or Flight.Torpedo or Flight.Drone) return;
+        float often = delta * 42;
+        for (int n = 0; n < 4 && _random.NextSingle() < often; n++, often -= 1)
+            Add(Kind.Smoke, place - way * (0.8f + Any(0, 1.6f)), -way * 1.5f + Around(0.3f), 0.26f, 1.1f, Any(0.7f, 1.2f), Haze with { A = 0.5f });
+        Add(Kind.Light, place - way * 0.9f, Vector3.Zero, 1.5f, 0, 0.05f, Warm * 0.7f);
+    }
+
+    /// <summary>A shot lands.</summary>
+    public void Impact(Weapon gun, Vector3 place, bool hit, bool onWater)
+    {
+        if (gun.Flight == Flight.Instant)
+        {
+            if (hit) { Sparks(place + Around(1), 2, 6, Ember); return; }
+            if (onWater) Add(Kind.Spray, place, Vector3.Up * 3, 0.4f, 0.4f, 0.5f, Foam); else Add(Kind.Smoke, place + Around(1), Vector3.Up, 0.35f, 0.9f, 0.6f, Dust with { A = 0.5f });
+            return;
+        }
+        if (gun.Blast <= 3000) { Hit(place, hit, onWater); return; }
+        float size = Math.Clamp(gun.Blast / 6000f, 0.6f, 1.9f);
+        if (onWater) { Splash(place, 1.5f * size); if (!hit) return; }
+        Add(Kind.Light, place + Vector3.Up, Vector3.Zero, 8 * size, 0, 0.3f, Warm);
+        for (int n = 0; n < 7; n++) Add(Kind.Fire, place + Around(0.9f * size) + Vector3.Up * 0.5f, Around(5 * size) + Vector3.Up * 4, Any(0.8f, 1.5f) * size, 2.1f * size, Any(0.35f, 0.7f), Colors.White, Any(0, 0.06f));
+        Sparks(place + Vector3.Up, 9, 15 * size, Ember);
+        for (int n = 0; n < 6; n++) Add(Kind.Smoke, place + Around(size) + Vector3.Up, new Vector3(Any(-4, 4), Any(4, 9), Any(-4, 4)) * size, Any(0.8f, 1.3f) * size, 1.9f * size, Any(1.2f, 2.3f), Soot.Lerp(Dust, 0.45f), Any(0, 0.12f));
+    }
+
+    public void Hit(Vector3 place, bool hit, bool onWater)
+    {        if (!hit && onWater) { Splash(place, 1.3f); return; }
         Add(Kind.Light, place, Vector3.Zero, hit ? 5 : 2.5f, 0, 0.18f, Warm * 0.8f);
         if (hit)
         {
@@ -84,6 +132,16 @@ public partial class Effects : Node3D
             return;
         }
         for (int n = 0; n < 5; n++) Add(Kind.Smoke, place + Around(0.5f), new Vector3(Any(-3, 3), Any(2, 6), Any(-3, 3)), 0.6f, 1.5f, Any(0.6f, 1.2f), Dust with { A = 0.7f });
+    }
+
+    /// <summary>Welders at work around a crew of engineers. Call it every frame.</summary>
+    public void Weld(Vector3 place, float reach, float delta)
+    {
+        if (_random.NextSingle() > delta * 9) return;
+        float angle = Any(0, Mathf.Tau), far = Any(1, reach);
+        Vector3 at = place + new Vector3(Mathf.Cos(angle) * far, Any(0.6f, 2.2f), Mathf.Sin(angle) * far);
+        Add(Kind.Light, at, Vector3.Zero, 2.4f, 0, 0.12f, new Color(0.45f, 0.75f, 1.4f));
+        Sparks(at, 5, 5, new Color(0.7f, 0.85f, 1.3f));
     }
 
     public void Splash(Vector3 place, float size)

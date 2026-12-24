@@ -25,6 +25,11 @@ public sealed class UnitType
 {
     public readonly int Index;
     public readonly string Id, Name, Model;
+    /// <summary>What a player should know, from data/game/words.txt: what it is for, what beats it, and what it does at Ebb and at Flood. Empty when nobody has written it.</summary>
+    public string Job { get; internal set; } = "";
+    public string Beware { get; internal set; } = "";
+    public string AtEbb { get; internal set; } = "";
+    public string AtFlood { get; internal set; } = "";
     /// <summary>The union it belongs to: nato or soviet.</summary>
     public readonly string Army;
     public readonly Role Role;
@@ -141,6 +146,20 @@ public sealed class Catalogue
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
         foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
+        UnitType? about = null;
+        foreach (string line in BuiltIn("words.txt").Split('\n', StringSplitOptions.TrimEntries))
+        {
+            if (line.StartsWith('[')) about = _types.FirstOrDefault(t => t.Id == line[1..^1]);
+            else if (about != null && line.IndexOf(": ") is > 0 and var end)
+                switch (line[..end])
+                {
+                    case "job": about.Job = line[(end + 2)..]; break;
+                    case "beware": about.Beware = line[(end + 2)..]; break;
+                    case "ebb": about.AtEbb = line[(end + 2)..]; break;
+                    case "flood": about.AtFlood = line[(end + 2)..]; break;
+                    default: throw new FormatException($"words.txt, {about.Id}: '{line[..end]}' is not job, beware, ebb or flood");
+                }
+        }
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
         int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100;

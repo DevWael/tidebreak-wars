@@ -12,6 +12,7 @@ public partial class Reel(Main main, float seconds) : Node
     private Battle _battle = null!;
     private double _clock, _nextLook, _nextWord;
     private int _word;
+    private static readonly string[] _crews = ["halberd", "skiff-lancer", "lamplighter", "riflemen", "engineers"];
 
     public override void _Ready() => _battle = main.StartMatch(BotLevel.Medium, demo: true, open: true);
 
@@ -28,7 +29,7 @@ public partial class Reel(Main main, float seconds) : Node
         if (_clock < _nextWord) return;
         _nextWord = _clock + 7;
         string[] actions = ["select", "move", "attack", "ability", "retreat"];
-        _battle.Sounds.Voices.Answer((Mover)(_word % 3), actions[_word / 3 % actions.Length]);
+        _battle.Sounds.Voices.Answer(Catalogue.Standard[Catalogue.Standard.Find(_crews[_word % _crews.Length])], actions[_word / _crews.Length % actions.Length]);
         _battle.Sounds.Play(_word % 2 == 0 ? "select" : "order");
         _word++;
     }

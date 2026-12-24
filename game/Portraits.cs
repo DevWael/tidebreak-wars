@@ -11,11 +11,15 @@ public partial class Portraits(string folder) : Node3D
 {
     private static readonly Vector2I Size = new(504, 420);
 
-    // How far away the camera stands, how high it looks, and how the unit is turned.
+    // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
     private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f) };
 
     // High ones need more room above. In m.
     private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12 };
+
+    // --models=NAME,NAME takes only these. "parade" is the picture of all units.
+    private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');
+    private static bool Wants(string model) => Wanted == null || Wanted.Contains(model);
 
     public override async void _Ready()
     {
@@ -35,18 +39,19 @@ public partial class Portraits(string folder) : Node3D
         picture.AddChild(camera);
         // The haze begins behind the model, however far away it stands.
         void Clear(float far) => (air.FogDepthBegin, air.FogDepthEnd) = (far * 1.5f, far * 6);
-        var units = new UnitModels(8);
+        var units = new UnitModels(80);
         picture.AddChild(units);
-        foreach (UnitType type in Catalogue.Standard.All.Where(t => Poses.ContainsKey(t.Model)).DistinctBy(t => t.Model))
+        foreach (UnitType type in Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
-            (float far, float up, float turn) = Poses[type.Model];
+            float size = UnitModels.LengthOf(type), high = UnitModels.HeightOf(type);
+            (float far, float up, float turn) = Poses.GetValueOrDefault(type.Model, (Math.Max(size * 1.72f, high * 2.6f), high * 0.38f, 0.62f));
             camera.Position = new Vector3(0, far * 0.42f, far);
             camera.LookAtFromPosition(camera.Position, new Vector3(0, up, 0));
             Clear(far);
             for (int n = 0; n < 4; n++)
             {
                 units.Begin(camera, 0.05f);
-                units.Draw(0, type, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0);
+                units.Draw(0, type, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0, type.Figures);
                 units.End();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -55,7 +60,7 @@ public partial class Portraits(string folder) : Node3D
         units.Visible = false;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);
-        foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t)).DistinctBy(t => t.Model))
+        foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
             // The larger the building, the farther the camera. Its front looks a little to the left.
             float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 1.8f, tall * 1.7f + size * 0.35f) + 5;
@@ -70,6 +75,39 @@ public partial class Portraits(string folder) : Node3D
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
         }
+        if (Wants("parade")) await Parade(picture, camera, air, units, buildings);
         GetTree().Quit();
+    }
+
+    /// <summary>Everything in rows, in the colours of both sides: one look shows whether a unit can be told from the others.</summary>
+    private async Task Parade(SubViewport picture, Camera3D camera, Godot.Environment air, UnitModels units, BuildingModels buildings)
+    {
+        units.Visible = true;
+        buildings.Visible = false;
+        picture.Size = new Vector2I(1920, 1080);
+        UnitType[] types = [.. Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model))];
+        for (int page = 0; page < 2; page++)
+        {
+            camera.LookAtFromPosition(new Vector3(2, 150, 98), new Vector3(2, 0, -2));
+            (air.FogDepthBegin, air.FogDepthEnd) = (400, 900);
+            for (int turns = 0; turns < 4; turns++)
+            {
+                units.Begin(camera, 0.05f);
+                float x = -46, z = -30, deep = 0;
+                for (int n = 0; n < types.Length; n++)
+                {
+                    float room = Math.Max(5, UnitModels.LengthOf(types[n]) * 0.62f + 3);
+                    if (x + room > 50) { x = -46; z += deep + 5; deep = 0; }
+                    x += room / 2;
+                    deep = Math.Max(deep, UnitModels.LengthOf(types[n]) * 0.8f);
+                    var place = new Vector3(x, types[n].Mover == Mover.Air ? 3 : 0, z + UnitModels.LengthOf(types[n]) * 0.4f);
+                    units.Draw(n, types[n], page, place, new Basis(Vector3.Up, 0.5f), 0.5f, null, n % 2, 0, types[n].Figures);
+                    x += room / 2;
+                }
+                units.End();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            picture.GetTexture().GetImage().SavePng($"{folder}/parade{page}.png");
+        }
     }
 }

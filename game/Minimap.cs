@@ -124,7 +124,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
                 continue;
             }
-            float size = now.Kind[i] == Mover.Ship ? 7 : 5;
+            float size = now.Kind[i] switch { Mover.Ship => 7, Mover.Foot => 4, _ => 5 };
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
         }

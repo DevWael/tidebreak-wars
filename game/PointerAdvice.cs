@@ -43,7 +43,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             shape = kind switch
             {
                 OrderKind.Attack or OrderKind.ForceFire => Cursors.Shape.Attack, OrderKind.AttackMove => Cursors.Shape.AttackMove,
-                OrderKind.Reverse => Cursors.Shape.Reverse, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
+                OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
             };
             PointerRoute[] routes = [.. Battle.Routes.Pointers];
             if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
@@ -58,6 +58,13 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         (_, int cell, bool later) = Battle.Intent();
         if (cell < 0) return;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
+        if (TakingAdvice(now) is { } taking)
+        {
+            Said = taking.Text;
+            Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, 17, Strong) + 14, 24)), new Color(Dark, 0.86f));
+            Plain(this, at, taking.Text, 17, taking.Colour, font: Strong);
+            return;
+        }
         foreach (PointerRoute route in Battle.Routes.Pointers)
         {
             (string text, Color colour) = Advice(route, now, later || Battle.ShowsPlans);
@@ -68,6 +75,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Plain(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
             at.Y += 26;
         }
+    }
+
+    /// <summary>Engineers over an enemy building: whether they can take it.</summary>
+    private (string Text, Color Colour)? TakingAdvice(Snapshot now)
+    {
+        int unit = Battle.HoverUnit;
+        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || !Battle.SubgroupType.Repairs || Battle.Selected.Count == 0) return null;
+        UnitType type = Battle.Match.World.Types[now.Type[unit]];
+        int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
+        return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
     }
 
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)

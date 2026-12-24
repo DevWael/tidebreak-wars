@@ -233,7 +233,7 @@ public partial class SpeedTest : Node3D
         Mover kind = _world.Kind[_shooter];
         Vector3 from = _place[_shooter], way = _place[Target(_shooter)] - from;
         Vector3 to = from + (way.Length() > 45 ? way.Normalized() * 45 : way) + Vector3.Up * 1.8f;
-        _effects.Shot(kind, _units.Fire(_shooter, _world.TypeOf(_shooter), from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        _effects.Shot(_world.TypeOf(_shooter).Guns[0], _units.Fire(_shooter, _world.TypeOf(_shooter), from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
         _effects.Hit(to, true, false);
         if (_shooter % 20 == 0) _effects.Explode(from, 1);
     }

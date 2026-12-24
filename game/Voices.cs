@@ -9,13 +9,13 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Voices : Node
 {
-    private static readonly string[] Crews = ["tank", "hover", "ship"];
+    private static readonly string[] Crews = ["tank", "hover", "ship", "infantry", "engineer"];
     private static readonly (string Action, int Count)[] Actions = [("select", 5), ("move", 5), ("attack", 5), ("ability", 3), ("retreat", 3)];
     /// <summary>Announcements: how many versions there are, and how many seconds must pass before the same one is said again.</summary>
     private static readonly Dictionary<string, (int Count, double Pause)> News = new()
     {
         ["welcome"] = (1, 0), ["flood_soon"] = (1, 0), ["ebb_soon"] = (1, 0), ["flood"] = (1, 0), ["ebb"] = (1, 0), ["vent_taken"] = (3, 4), ["vent_lost"] = (3, 4),
-        ["attacked"] = (3, 25), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
+        ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
     };
     private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat"];
     private const double StaleAfter = 5;
@@ -41,11 +41,14 @@ public partial class Voices : Node
         AddChild(_control);
     }
 
+    /// <summary>Whose voice a type of unit has.</summary>
+    public static string CrewOf(UnitType type) => type.Mover switch { Mover.Foot => type.Repairs ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => "ship", _ => "tank" };
+
     /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
-    public void Answer(Mover crew, string action)
+    public void Answer(UnitType type, string action)
     {
-        if (!Settings.CrewsAnswer || (int)crew >= Crews.Length) return; // buildings have no crew that answers
-        string name = $"v_{Crews[(int)crew]}_{action}";
+        if (!Settings.CrewsAnswer || type.IsBuilding) return; // buildings have no crew that answers
+        string name = $"v_{CrewOf(type)}_{action}";
         if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
         _crewSaid = name;
         _crewStarted = _clock;
