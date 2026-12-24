@@ -37,7 +37,7 @@ At most three threads work at once. Every wave ends with something new to play.
 | Wave | Threads | What you can play after it |
 | --- | --- | --- |
 | 0 | Unit AI and four difficulty levels (being finished) | A computer opponent worth fighting |
-| 1 | **Hidden map and scouting** · **Foundation** (unit catalogue, players, buildings as objects) · **Battle screen and orders** | Today's match on a hidden map, with queued orders and proper alerts |
+| 1 | **Hidden map and scouting** · **Foundation** (done: unit catalogue, players, buildings as units, the frame for bases; see [rules](rules.md)) · **Battle screen and orders** | Today's match on a hidden map, with queued orders and proper alerts |
 | 2 | **Bases, money and power** · **Hidden map, second part** (computer and all sounds obey it, tracks as clues) · **Build panel** | Build your base and your own army |
 | 3 | **Units and abilities** (infantry, engineers, scouts, spies, aircraft, second faction) · **Computer that builds and scouts** · **Models and battle look** | Full matches, Concord against Ironward |
 | 4 | **Maps and things to capture** · **Match set-up, commanders, replays** · **The sea and commander powers** | Several maps, characters to fight, powers that bend the tide |
