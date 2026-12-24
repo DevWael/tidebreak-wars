@@ -25,6 +25,8 @@ public partial class Battle : Node3D
     public Mover Subgroup { get; private set; }
     public Command? LastOrder { get; private set; }
     public float Yaw => _yaw;
+    /// <summary>Where the right button went down, while it scrolls the view.</summary>
+    public Vector2? ScrollFrom => _dragging && !_bothDown ? _rightDown : null;
     public bool ShowTide { get; private set; }
     public Rect2? DragBox { get; private set; }
     public Vector3? Pointer { get; private set; }
@@ -290,9 +292,8 @@ public partial class Battle : Node3D
         if (_bothDown) { _formationEnd = GroundUnder(motion.Position) ?? _formationEnd; return; }
         if (_rightDown is { } right)
         {
-            // Rapid scroll: the view follows the dragged right button.
+            // Rapid scroll starts once the mouse has clearly moved; a plain right-click stays an order.
             if ((motion.Position - right).Length() > 10) _dragging = true;
-            if (_dragging) Pan(motion.Relative * 2.2f);
         }
         else if (_leftDown is { } start)
         {
@@ -438,6 +439,8 @@ public partial class Battle : Node3D
                 if (mouse.Y > size.Y - 6) way.Y++;
             }
         }
+        // Rapid scroll: the view keeps moving while the right button is held, faster the further the mouse is pulled.
+        if (ScrollFrom is { } anchor && !Paused) Pan((GetViewport().GetMousePosition() - anchor) * 3 * delta);
         _focus += new Vector3(way.X, 0, way.Y).Rotated(Vector3.Up, _yaw) * _zoom * 1.1f * delta;
         _focus = new Vector3(Mathf.Clamp(_focus.X, 10, Map.Width * 2 - 10), 0, Mathf.Clamp(_focus.Z, 10, Map.Height * 2 - 10));
         _zoom = Mathf.Lerp(_zoom, _wantedZoom, 1 - Mathf.Exp(-12 * delta));

@@ -109,6 +109,13 @@ public partial class Hud : Control
         DrawSelection(now);
         DrawMessages();
         DrawPointer(now);
+        if (_battle.ScrollFrom is { } anchor)
+        {
+            Vector2 mouse = GetViewport().GetMousePosition();
+            DrawArc(anchor, 14, 0, Mathf.Tau, 28, Ink, 3);
+            DrawLine(anchor, mouse, new Color(Ink, 0.7f), 3);
+            DrawCircle(mouse, 5, Ink);
+        }
         if (_battle.DragBox is { } box) { DrawRect(box, new Color(Good, 0.12f)); DrawRect(box, Good, false, 2); }
     }
 
