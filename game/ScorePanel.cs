@@ -11,6 +11,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
     {
         var box = new Rect2(20, 14, 400, 118);
         Box(this, box);
+        Area(box);
         string[] name = ["You", "Enemy"];
         for (int team = 0; team < 2; team++)
         {

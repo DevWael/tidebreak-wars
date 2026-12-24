@@ -17,7 +17,7 @@ public partial class Battle
     private Color _markColour;
     private Terrain _terrain = null!;
 
-    private float WaterLevel => Tide.Level(Now.Tick) / 1000f;
+    public float WaterLevel => Tide.Level(Now.Tick) / 1000f;
 
     private void LeaveTrails()
     {
@@ -93,7 +93,6 @@ public partial class Battle
         float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
-        if (Paused) delta = 0;
         _units.Begin(Camera, delta);
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
@@ -113,13 +112,11 @@ public partial class Battle
         DrawWrecks(level, delta);
         _units.End();
 
-        double age = _clock - _markTime;
+        double age = _time - _markTime;
         if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
         if (_formation is { } lineStart && _formationEnd is { } lineEnd)
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
-        foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(50))
-            Mark(Snapshot.OnGround(Match.World.Map, cell) is var spot && spot.Y < level ? spot with { Y = level } : spot, 1.8f, new Color("ffe08a"));
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < _vents.Length; v++)

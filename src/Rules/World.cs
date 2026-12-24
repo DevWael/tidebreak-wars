@@ -247,7 +247,8 @@ public sealed partial class World
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
-    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind != OrderKind.Attack ? p.Cell : SlotOf(p.Target) is >= 0 and var target ? CellOf(target) : -1).Where(cell => cell >= 0);
+    public IEnumerable<int> Waypoints(int i) => _plan[i].Where(p => p.Kind != OrderKind.Attack || SlotOf(p.Target) >= 0)
+        .Select(p => p.Kind == OrderKind.Attack ? CellOf(SlotOf(p.Target)) : p.Cell);
 
     /// <summary>The place a unit was ordered to, or -1. A step it takes by itself does not count.</summary>
     public int GoalOf(int i) => _later[i] >= 0 ? _later[i] : Order[i] switch

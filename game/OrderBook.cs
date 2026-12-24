@@ -1,0 +1,65 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>One order in the queue of a unit. All units that got the order share the same step, so it is drawn once.</summary>
+public sealed class Step(Command order)
+{
+    private static int _made;
+
+    public readonly int Id = ++_made;
+    public readonly Command Order = order;
+    /// <summary>The tick at which the match got the order. Until then it waits: in the plan, or because the match is paused.</summary>
+    public int SentAt { get; set; } = int.MaxValue;
+    /// <summary>Where it leads. For an attack this is the last place at which the target was seen, never more.</summary>
+    public int Cell { get; set; } = order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd);
+
+    public bool TargetIsLost { get; set; }
+
+    private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
+}
+
+/// <summary>
+/// Remembers what the player told each unit to do, in order. The rules know this too, but there every unit has its own
+/// parking place; here the order stays the one that the player gave, so a whole group shows one clear line. It also
+/// holds orders that the match has not got yet.
+/// </summary>
+public sealed class OrderBook
+{
+    private readonly List<Step>[] _steps = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new List<Step>())];
+
+    public IReadOnlyList<Step> Of(int unit) => _steps[unit];
+
+    /// <summary>The player gave an order.</summary>
+    public Step? Note(Command order)
+    {
+        if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto) return null;
+        var step = new Step(order);
+        foreach (int unit in order.Units)
+        {
+            if (!order.Queue) _steps[unit].Clear();
+            if (order.Kind != OrderKind.None && (order.Kind != OrderKind.Ability || order.Queue)) _steps[unit].Add(step);
+        }
+        return step;
+    }
+
+    /// <summary>Drops the steps that are done. Called between two ticks, when the rules stand still.</summary>
+    public void Follow(Snapshot now)
+    {
+        for (int unit = 0; unit < now.Count; unit++)
+        {
+            List<Step> steps = _steps[unit];
+            if (steps.Count == 0) continue;
+            if (!now.Alive[unit]) { steps.Clear(); continue; }
+            int known = steps.Count(s => s.SentAt < now.Tick), left = now.Plan[unit].Length + (now.Order[unit] == OrderKind.None ? 0 : 1);
+            if (known > left) steps.RemoveRange(0, known - left);
+            foreach (Step step in steps)
+            {
+                if (step.Order.Kind != OrderKind.Attack || step.TargetIsLost || step.Order.Target is not (>= 0 and var target)) continue;
+                if (!now.Alive[target]) step.TargetIsLost = true; // another unit may have its slot later
+                else step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
+            }
+        }
+    }
+}

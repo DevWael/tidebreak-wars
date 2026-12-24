@@ -300,7 +300,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Patrol | P, then click | Loops between points on Aggressive. |
 | Stop | S | Cancels all orders and keeps the stance. |
 | Scatter | X | The group spreads out 10 m from its centre. |
-| Ability | F | Uses the unit ability. Shift + F switches autocast on or off. |
+| Ability | F | Uses the unit ability. Ctrl + F switches autocast on or off. With Shift it waits in the queue like any other order. |
 | Stance | Q to cycle | Aggressive, Guard, Hold Position, Hold Fire. |
 | Formation move | Right-drag | The group forms a line facing the drag direction and moves at the slowest member's speed. |
 | Retreat to safe ground | H | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
