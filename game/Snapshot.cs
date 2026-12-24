@@ -14,10 +14,13 @@ public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 
 public sealed record PowerState(int Player, int Team, int[] Types, int Left, int Needed, bool Held);
 
 /// <param name="From">The slot of the building it came from, or -1 when it is gone.</param>
-/// <param name="Source">Where that building stands.</param>
+/// <param name="Home">Where that building stood when it launched.</param>
+/// <param name="Source">Where it stands, or nothing when it is gone.</param>
+/// <param name="Health">What is left of a bomber on its way.</param>
 /// <param name="At">Where something that moves is now: a beam, a wave or a storm.</param>
+/// <param name="Coming">The hits of the next seconds, for what can be seen falling. Landed has all so far.</param>
 /// <param name="Washed">How high the sea has been since it hit, in m.</param>
-public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3? Source, Vector3[] Places, Vector3 At);
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hunter[] Hunters, int Health);
 
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
@@ -171,9 +174,9 @@ public sealed class Snapshot
         foreach (Strike strike in match.Strikes)
         {
             int from = world.SlotOf(strike.Source);
-            Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from,
+            Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from, new Vector3(strike.From.X / 1000f, 0, strike.From.Y / 1000f),
                 from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
-                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f)));
+                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Hunters], strike.Health));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();

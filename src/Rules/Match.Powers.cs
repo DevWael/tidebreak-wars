@@ -127,7 +127,7 @@ public sealed partial class Match
             if (power.Works == Works.Swarm)
             {
                 (x, y) = Somewhere(strike, power.Spread);
-                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000)));
+                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000), n));
                 continue;
             }
             if (power.Aim == Aim.Line)
@@ -196,6 +196,12 @@ public sealed partial class Match
             Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.Places[0].X, strike.Places[0].Y);
             return false;
         }
+        // The gun has to stand until its last shot.
+        if (power.Works == Works.Shells && World.SlotOf(strike.Source) < 0)
+        {
+            Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.X, strike.Y);
+            return false;
+        }
         if (flies && tick < strike.Hits) ShootDown(strike);
         if (power.Aim == Aim.Steered && tick >= strike.Start) Follow(strike);
         if (tick < strike.Hits) return true;
@@ -251,6 +257,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
             if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(i, harm * (long)percent);
         strike.Done++;
+        strike.Landed.Add(new Hit(World.Tick, x, y));
         if (World.KeepEvents) World.Events.Add(new Event(EventKind.Struck, strike.Number, World.Types.Find(strike.Power.Id), x, y));
     }
 

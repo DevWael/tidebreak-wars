@@ -40,9 +40,10 @@ class Model:
         self.faces, self.size, self.seed = [], size, seed
         self.part, self.fine, self.at, self.way = 0, 0, np.zeros(3), np.eye(3)
 
-    def place(self, x=0, y=0, z=0, angle=0):
-        """What follows stands here and is turned like this."""
-        self.at, self.way = np.array([x, y, z], float), turn(angle)
+    def place(self, x=0, y=0, z=0, angle=0, tilt=0):
+        """What follows stands here, leans forward by tilt, and is then turned by angle."""
+        c, s = np.cos(tilt), np.sin(tilt)
+        self.at, self.way = np.array([x, y, z], float), turn(angle) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
         return self
 
     def face(self, points, material, normals=None):

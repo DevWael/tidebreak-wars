@@ -36,6 +36,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (plates.Count > 0) y += High + 8;
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 58; }
         if (Battle.Aiming >= 0) PaintAdvice(now);
+        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), "It follows your mouse. A right-click lets it go", 17, Gold);
     }
 
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;
@@ -70,7 +71,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             if ((now.Alive[i] || now.Remembered[i]) && now.Type[i] == type && now.Player[i] == player) { Battle.LookAt(new Vector2(now.Place[i].X, now.Place[i].Z)); return; }
     }
 
-    public static string IconOf(int type) => "nuclear";
+    private string IconOf(int type) => Rules.Power.Of(Battle.Match.World.Types[type]) is { Nuclear: false } power ? power.Id : "nuclear";
 
     private void PaintStrike(Snapshot now, StrikeState strike, float y)
     {
@@ -105,6 +106,14 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private static string Escape(Power power) => "A click shows the place. " + power.Works switch
     {
         Works.Wave => "The wave takes everything that stands lower than its top. Drive up to high ground, or out to the side.",
+        Works.Hits when power.Aim == Aim.Line => "Heavy rods fall along the line. Drive out to the side.",
+        Works.Hits when power.Health > 0 => "A giant bomber brings one huge bomb. Anti-air, fighters and ships can shoot it down on its way.",
+        Works.Hits when power.Spread > 0 => "Many rockets fall all over the red area. Each one is small, so repair what they hit.",
+        Works.Shells => "One shell falls after the other, and the enemy leads them. Keep moving.",
+        Works.Beam => "A beam burns what it touches, and the enemy leads it. Scatter to all sides.",
+        Works.Bolts => "Lightning strikes at random, harder over water and where units stand. Leave the circle, and the sea first.",
+        Works.Storm => "A sandstorm crosses the map. Nobody inside can aim. Drive out to the side.",
+        Works.Swarm => "Drones look for your units in the red area. Anti-air shoots them down one by one.",
         _ => "Everything in the red area is hurt, most in the middle.",
     };
 
