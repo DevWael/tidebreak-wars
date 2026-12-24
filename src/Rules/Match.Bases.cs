@@ -1,11 +1,21 @@
 namespace TidebreakWars.Rules;
 
+/// <summary>What keeps a job from going on.</summary>
+/// <remarks>Waiting: another job of the same building comes first, or the sea stops the building. Ready: a building that waits for its place on the map.</remarks>
+public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready }
+
 /// <summary>One thing a player has ordered to be made.</summary>
 /// <param name="Type">What it will be, in the catalogue.</param>
 /// <param name="Maker">The id of the building that makes it.</param>
 /// <param name="Paid">Brine-fire paid so far. A cancelled job gives it back.</param>
-/// <param name="Ready">A building that is finished and waits for its place on the map.</param>
-public readonly record struct Job(int Type, int Maker, int Paid = 0, bool Ready = false);
+/// <param name="Work">How much of it is done, in half ticks: with too little power a tick does only one.</param>
+public readonly record struct Job(int Type, int Maker, int Paid = 0, int Work = 0, JobState State = JobState.Waiting)
+{
+    public bool Ready => State == JobState.Ready;
+}
+
+/// <summary>Why a player cannot order a type of unit or building now.</summary>
+public enum Lack : byte { None, NoMaker, NeedsBuilding, QueueFull }
 
 /// <summary>What a player has besides units.</summary>
 public sealed class PlayerState(int money)
@@ -15,33 +25,158 @@ public sealed class PlayerState(int money)
     /// <summary>Power is a capacity, not a store: what all buildings make and use together. Counted anew each tick.</summary>
     public int PowerMade, PowerUsed;
     public bool LowPower => PowerUsed > PowerMade;
-    /// <summary>Everything that is ordered, the oldest first. Each maker works on the first job that has its id.</summary>
+    /// <summary>What the army counts for, with the units that are being made. Counted anew each tick.</summary>
+    public int Supply, SupplyLimit;
+    /// <summary>Brine-fire earned in a minute, by the last half minute. Selling does not count.</summary>
+    public int Income { get { int sum = 0; foreach (int part in _earned) sum += part; return sum * 60 / _earned.Length; } }
+    /// <summary>Everything earned so far, and everything spent.</summary>
+    public int Earned { get; private set; }
+    public int Spent { get; internal set; }
+    /// <summary>Everything that is ordered, the oldest first. Each maker works on the first job that has its id, and on the first defence beside it.</summary>
     public readonly List<Job> Queue = [];
+
+    private readonly int[] _earned = new int[30]; // in each of the last seconds
+    internal int Owed;                      // parts of a brine-fire that the extractors have pumped, in 1/1200
+    internal bool WasShort, WasPoor;        // so that an alert comes once
+
+    internal void Earn(int amount, int tick)
+    {
+        Money += amount;
+        Earned += amount;
+        _earned[tick / Tide.TicksPerSecond % _earned.Length] += amount;
+    }
+
+    /// <summary>Forgets what was earned half a minute ago.</summary>
+    internal void NextSecond(int tick) => _earned[tick / Tide.TicksPerSecond % _earned.Length] = 0;
 }
 
-// Bases: what players own besides units, and the orders to build. This is only the frame. Nothing makes money or works
-// on the jobs yet, and nothing asks yet whether a building may make a thing or a place is near enough to a base.
+// Bases: what players own besides units, what they may build and where, and the orders for it. Match.Production has the
+// money and the work, Map.Placement the ground.
 public sealed partial class Match
 {
+    /// <summary>Jobs one building can have in its queue.</summary>
+    public const int LongestQueue = 30;
+    /// <summary>What sea legs cost, in percent of the price of the building.</summary>
+    public const int LegsPercent = 25;
+
     private readonly List<Command> _baseOrders = [];
     /// <summary>One for each player of the set-up.</summary>
     public readonly PlayerState[] Players;
+    public bool HasBases => Setup.Mode == MatchMode.Bases;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair;
+
+    // ---- What the build menu asks. Only between two ticks, not while a step runs ----
+
+    private UnitType TypeAt(int slot) => World.TypeOf(slot);
+
+    private bool Owns(int player, int slot) => World.Alive[slot] && World.Player[slot] == player;
+
+    /// <summary>A building the player needs for a type and does not have, as a number in the catalogue, or -1.</summary>
+    public int Missing(int player, int type)
+    {
+        foreach (int need in World.Types[type].Needs)
+        {
+            bool there = false;
+            for (int i = 0; i < World.Count && !there; i++) there = World.Type[i] == need && Owns(player, i);
+            if (!there) return need;
+        }
+        return -1;
+    }
+
+    /// <summary>The id of the building that would make a type soonest, or -1. A building that the sea has stopped comes last.</summary>
+    public int MakerFor(int player, int type)
+    {
+        int best = -1, least = int.MaxValue;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!Owns(player, i) || !World.Types[type].MadeBy.Contains(World.Type[i])) continue;
+            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? Tide.Cycle : 0);
+            // Of two that are as soon, the one that was built first: that does not depend on slots.
+            if (left > least || left == least && World.Born[i] >= World.Born[World.SlotOf(best)]) continue;
+            (best, least) = (World.IdOf(i), left);
+        }
+        return best;
+    }
+
+    /// <summary>Why the player cannot order a type now. Too little money is no reason: the job waits for it.</summary>
+    public Lack WhyNot(int player, int type)
+    {
+        int maker = MakerFor(player, type);
+        if (maker < 0) return Lack.NoMaker;
+        if (Missing(player, type) >= 0) return Lack.NeedsBuilding;
+        return Jobs(player, maker) >= LongestQueue ? Lack.QueueFull : Lack.None;
+    }
+
+    private int Jobs(int player, int maker) { int count = 0; foreach (Job job in Players[player].Queue) if (job.Maker == maker) count++; return count; }
+
+    /// <summary>What sea legs under a building would cost.</summary>
+    public int LegsCost(int type) => World.Types[type].OnWater ? 0 : World.Types[type].Cost * LegsPercent / 100;
+
+    /// <summary>Whether legs do anything at a place: not on high ground, and not for what floats anyway.</summary>
+    public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell) is Footing.Floods or Footing.Deep;
+
+    /// <summary>What a building would stand on: green, amber or blue in the preview.</summary>
+    public Footing GroundUnder(int type, int cell) => World.Map.FootingOf(World.Types[type], cell);
+
+    /// <summary>Whether a player may put a building with its middle at a cell, and if not, why.</summary>
+    public Site CheckPlace(int player, int type, int cell, bool legs)
+    {
+        UnitType building = World.Types[type];
+        byte side = Setup.Players[player].Side;
+        if (cell is < 0 or >= Map.Cells) return Site.Uneven;
+        if (!SeesAll(side, building, cell)) return Site.Unseen;
+        int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
+        if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
+        if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
+        Site site = World.Map.SiteFor(building, cell, legs, World.Tick);
+        if (site != Site.Fine) return site;
+        if (InTheWay(side, building, cell)) return Site.Taken;
+        return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(type) ? Site.NoMoney : Site.Fine;
+    }
+
+    private bool SeesAll(byte side, UnitType building, int cell)
+    {
+        if (World.Views.Count > 0) foreach (int under in Map.Under(building, cell)) if (!World.Views[side].Sees(under)) return false;
+        return true;
+    }
+
+    /// <summary>Buildings go near the others of the player. The distance counts from wall to wall.</summary>
+    private bool InReach(int player, UnitType building, int cell)
+    {
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!Owns(player, i) || !TypeAt(i).IsBuilding) continue;
+            UnitType from = TypeAt(i);
+            long dx = Math.Max(0, Math.Abs(World.X[i] - Map.CentreX(cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
+            long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.CentreY(cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
+            if (dx * dx + dy * dy <= (long)from.BuildRange * from.BuildRange) return true;
+        }
+        return false;
+    }
+
+    // Own units drive away. An enemy does not, and a ship that lies on the sand cannot.
+    private bool InTheWay(byte side, UnitType building, int cell)
+    {
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
+            if (Math.Abs(World.X[i] - Map.CentreX(cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.CentreY(cell)) < building.Deep * Map.CellSize / 2) return true;
+        }
+        return false;
+    }
+
+    // ---- Orders ----
 
     /// <summary>Carries out the orders for bases. Those for units go to the world.</summary>
     private void RunBases()
     {
         foreach (Command order in _baseOrders) Obey(order);
         _baseOrders.Clear();
-        foreach (PlayerState player in Players) player.PowerMade = player.PowerUsed = 0;
-        for (int i = 0; i < World.Count; i++)
-        {
-            if (!World.Alive[i] || World.TypeOf(i).Power is not (var power and not 0)) continue;
-            if (power > 0) Players[World.Player[i]].PowerMade += power; else Players[World.Player[i]].PowerUsed -= power;
-        }
+        CountPower();
         // Nobody works for a building that is gone.
         foreach (PlayerState player in Players) player.Queue.RemoveAll(job => !job.Ready && World.SlotOf(job.Maker) < 0);
+        if (HasBases) RunEconomy();
     }
 
     private void Obey(Command order)
@@ -53,31 +188,60 @@ public sealed partial class Match
         switch (order.Kind)
         {
             case OrderKind.Build when known:
-                foreach (int maker in buildings) player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
+                foreach (int maker in buildings)
+                    if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)
+                        player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
                 break;
             case OrderKind.Cancel:
                 // The newest one of this type goes first.
                 foreach (int maker in buildings)
                 {
                     int job = player.Queue.FindLastIndex(j => j.Type == order.Type && j.Maker == World.IdOf(maker));
-                    if (job < 0) continue;
-                    player.Money += player.Queue[job].Paid;
-                    player.Queue.RemoveAt(job);
+                    if (job >= 0) GiveBack(player, job);
                 }
                 break;
-            case OrderKind.Place when known && order.Cell is >= 0 and < Map.Cells:
+            case OrderKind.Place when known:
                 int ready = player.Queue.FindIndex(j => j.Type == order.Type && j.Ready);
-                if (ready < 0 || !World.CanPlace(order.Type, order.Cell) || World.Add(order.Type, order.Player, order.Cell) < 0) break;
+                if (ready < 0) break;
+                bool legs = order.Legs && order.Cell is >= 0 and < Map.Cells && WantsLegs(order.Type, order.Cell);
+                if (CheckPlace(order.Player, order.Type, order.Cell, legs) != Site.Fine || World.Add(order.Type, order.Player, order.Cell, legs) < 0)
+                {
+                    Tell(EventKind.Refused, order.Player, order.Type);
+                    break;
+                }
+                if (legs) Spend(player, LegsCost(order.Type));
                 player.Queue.RemoveAt(ready);
                 break;
             case OrderKind.Sell:
                 foreach (int i in buildings)
                 {
                     if (!World.Alive[i]) continue; // named twice
-                    player.Money += (int)((long)World.TypeOf(i).Cost * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
+                    for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready) GiveBack(player, job);
+                    player.Money += (int)((long)PriceOf(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
                     World.Remove(i);
                 }
                 break;
+            case OrderKind.Repair:
+                foreach (int i in buildings) World.Repairing[i] = order.Cell > 0 && World.Health[i] < World.TypeOf(i).Health * 100;
+                break;
         }
     }
+
+    /// <summary>What a building has cost, with its legs.</summary>
+    private int PriceOf(int building) => TypeAt(building).Cost + (World.Legs[building] ? LegsCost(World.Type[building]) : 0);
+
+    private static void GiveBack(PlayerState player, int job)
+    {
+        player.Money += player.Queue[job].Paid;
+        player.Spent -= player.Queue[job].Paid;
+        player.Queue.RemoveAt(job);
+    }
+
+    private static void Spend(PlayerState player, int amount)
+    {
+        player.Money -= amount;
+        player.Spent += amount;
+    }
+
+    private void Tell(EventKind kind, int player, int other, int x = 0, int y = 0) { if (World.KeepEvents) World.Events.Add(new Event(kind, player, other, x, y)); }
 }

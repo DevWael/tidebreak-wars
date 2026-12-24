@@ -8,19 +8,47 @@ public sealed class Crowd
     public int OrdersGiven { get; private set; }
     private readonly int[] _timer;
 
-    public Crowd(int units, ulong seed)
+    /// <param name="buildings">Buildings of both sides that stand in the way, as in a long match.</param>
+    public Crowd(int units, ulong seed, int buildings = 0)
     {
         units = units / SquadSize * SquadSize;
-        World = new World(seed, units, WorldSettings.Crowd);
+        World = new World(seed, units + buildings, WorldSettings.Crowd, map: buildings > 0 ? Map.Harbour : Map.Name);
         int tank = World.Types.Find("halberd"), skiff = World.Types.Find("skiff-lancer"), ship = World.Types.Find("lamplighter");
         for (int i = 0; i < units; i++)
         {
             int squad = i / SquadSize, type = (squad / 2 % 5) switch { 3 => skiff, 4 => ship, _ => tank };
             World.Add(type, (byte)(squad % 2), Map.Home(squad % 2, World.Types[type].Mover));
         }
+        for (int n = 0; n < buildings; n++) Build(_base[n / 2 % _base.Length], (byte)(n % 2));
         _timer = new int[units / SquadSize];
         for (int s = 0; s < _timer.Length; s++) _timer[s] = 1 + World.Random(200);
     }
+
+    // A whole base: some of it on high ground, some on the lowland and the flats, and yards and floating buildings in the harbour.
+    private static readonly string[] _base = ["harbour-command", "fusion-plant", "brine-extractor", "war-hangar", "naval-yard", "fusion-plant", "sentinel-turret", "brine-extractor", "radar-uplink", "war-hangar",
+        "sentinel-turret", "fusion-plant", "brine-extractor", "sentinel-turret", "naval-yard", "war-hangar", "fusion-plant", "sentinel-turret", "brine-extractor", "fusion-plant"];
+
+    /// <summary>Puts a building at the nearest place to the base that the rules allow. Every third one goes out onto the flats.</summary>
+    private void Build(string id, byte side)
+    {
+        int type = World.Types.Find(id), start = _built[side]++ % 3 == 2 ? 78 * Map.Width + 88 : Map.Home(0, Mover.Land);
+        for (int ring = 0; ring < 110; ring++)
+            for (int n = 0; n < Math.Max(1, 8 * ring); n++)
+            {
+                (int x, int y) = ring == 0 ? (0, 0) : (n / (2 * ring)) switch { 0 => (n - ring, -ring), 1 => (ring, n - 3 * ring), 2 => (5 * ring - n, ring), _ => (-ring, 7 * ring - n) };
+                (x, y) = (x + start % Map.Width, y + start / Map.Width);
+                if ((uint)x >= Map.Width || (uint)y >= Map.Height) continue;
+                int cell = side == 0 ? y * Map.Width + x : Map.Cells - 1 - (y * Map.Width + x);
+                bool legs = World.Map.FootingOf(World.Types[type], cell) is Footing.Floods or Footing.Deep;
+                if (!World.CanPlace(type, cell, legs)) continue;
+                World.Add(type, side, cell, legs);
+                Buildings++;
+                return;
+            }
+    }
+
+    private readonly int[] _built = new int[2];
+    public int Buildings { get; private set; }
 
     public void Step()
     {

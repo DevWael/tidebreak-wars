@@ -1,7 +1,8 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>
-/// The stage 2 match. Vents lie on the flats: dry land at Ebb, sea at Flood. A held vent earns a point a
+/// A match. With bases (Match.Bases.cs) each side builds, earns and tries to destroy the other's base. Without them it
+/// is the race of stage 2: vents lie on the flats: dry land at Ebb, sea at Flood. A held vent earns a point a
 /// second, and the first side to reach the limit wins. Fresh units arrive every half minute for every player.
 /// </summary>
 public sealed partial class Match
@@ -30,6 +31,7 @@ public sealed partial class Match
     public IReadOnlyList<Bot> Bots => _bots;
     internal Roads Roads { get; private set; } = null!;
     private readonly List<Bot> _bots = [];
+    private readonly List<Builder> _builders = []; // the computer players of a match with bases
     private int _leader = -1;
     private readonly int[] _extra;                  // units more or fewer in each wave, for each player
     private readonly int[] _types;                 // Units, as numbers in the catalogue
@@ -40,20 +42,29 @@ public sealed partial class Match
     /// <param name="types">Another table of units, for tests and experiments.</param>
     public Match(MatchSetup setup, bool replay = false, Catalogue? types = null)
     {
-        if (setup.Map != Map.Name) throw new ArgumentException($"There is no map '{setup.Map}'", nameof(setup));
         Setup = setup;
         Players = [.. setup.Players.Select(_ => new PlayerState(setup.StartMoney))];
-        World = new World(setup.Seed, 500, WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)]);
+        World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], setup.Map);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
         // A weaker or stronger wave, as the menu says: Easy gets a tank less and may have 30 units, Admiral a unit more and 42.
         _extra = [.. setup.Players.Select(p => p.Computer is { } level ? Skill.Of(level).Extra : 0)];
         _types = [.. Units.Select(World.Types.Find)];
-        for (int kind = 0; kind < Start.Length; kind++)
+        Extractors = new int[vents];
+        Fields = new int[World.Map.Salvage.Length];
+        Array.Fill(Extractors, -1);
+        Array.Fill(Fields, FieldFull);
+        if (HasBases) StartBases();
+        else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (byte player = 0; player < setup.Players.Length; player++) Add(kind, player);
-        World.OpenEyes(setup.MapKnown);
+        World.OpenEyes(setup.MapKnown, light: !HasBases);
+        if (HasBases)
+        {
+            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level) _builders.Add(new Builder(this, player, level, setup.Seed));
+            return;
+        }
         if (replay || setup.Players.All(p => p.Computer == null)) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
@@ -71,10 +82,12 @@ public sealed partial class Match
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
         for (int n = 0; n < _bots.Count; n++) _bots[(n + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
+        for (int n = 0; n < _builders.Count; n++) _builders[(n + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         RunBases();
         World.Step();
         HoldVents();
-        if (World.Tick % ReinforceEvery == 0) Reinforce();
+        if (HasBases) { LeaveWrecks(); FindWinner(); }
+        else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
     /// <summary>How many units of a type a side has received by now by the rules of the match. Everybody may know this.</summary>
@@ -94,8 +107,11 @@ public sealed partial class Match
         foreach (PlayerState player in Players)
         {
             hash.Add(player.Money);
-            foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Ready ? 1 : 0); }
+            hash.Add(player.Owed);
+            foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Work); hash.Add((int)job.State); }
         }
+        foreach (int field in Fields) hash.Add(field);
+        foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
@@ -119,6 +135,7 @@ public sealed partial class Match
         for (int v = 0; v < Owner.Length; v++)
         {
             Vent vent = World.Map.Vents[v];
+            if (Extractors[v] >= 0 && World.Alive[Extractors[v]]) { Contested[v] = false; continue; } // whoever wants it has to destroy the extractor
             int blue = 0, red = 0;
             for (int i = 0; i < World.Count; i++)
             {
@@ -139,8 +156,12 @@ public sealed partial class Match
                     if (World.KeepEvents) World.Events.Add(new Event(EventKind.VentTaken, v, owner, vent.X, vent.Y));
                 }
             }
-            if (Owner[v] >= 0) Points[Owner[v]]++;
         }
+    }
+
+    private void CountPoints()
+    {
+        foreach (int owner in Owner) if (owner >= 0) Points[owner]++;
         int leader = Points[0] == Points[1] ? _leader : Points[0] > Points[1] ? 0 : 1;
         if (leader != _leader) { if (_leader >= 0) LeadChanges++; _leader = leader; }
         int goal = PointsToWin * Tide.TicksPerSecond;

@@ -2,10 +2,10 @@ Faction,Unit,Tier,Cost,Build,Supply,Health,Armour,Speed,Sight,Built at
 concord,Warden,1,200 BF,8 s,1,125 x 3,Infantry,3.2 m/s,70 m,Garrison
 concord,Gull,1,300 BF,10 s,1,180,Air,22 m/s,110 m,Harbour Command
 concord,Tanker,1,600 BF,12 s,1,700,Light,9.5 m/s,50 m,War Hangar
-concord,Skiff Lancer,1,700 BF,14 s,1,420,Light,13 m/s,75 m,War Hangar or Naval Yard
-concord,Halberd,2,"1,100 BF",25 s,2,"1,200",Heavy,6.5 m/s,70 m,War Hangar
+concord,Skiff Lancer,1,700 BF,10 s,1,420,Light,13 m/s,75 m,War Hangar or Naval Yard
+concord,Halberd,2,"1,100 BF",16 s,2,"1,200",Heavy,6.5 m/s,70 m,War Hangar
 concord,Kestrel,2,"1,400 BF",22 s,2,650,Air,42 m/s,90 m,Airfield
-concord,Lamplighter,2,"1,300 BF",28 s,3,"1,500",Hull,8 m/s,90 m,Naval Yard
+concord,Lamplighter,2,"1,300 BF",19 s,3,"1,500",Hull,8 m/s,90 m,Naval Yard
 concord,Skylift,1,Free,—,0,900,Air,16 m/s,60 m,Automatic
 concord,Aegis Walker,3,"2,400 BF",40 s,4,"2,600 + 1,500 shield",Heavy,4.2 m/s,80 m,War Hangar
 concord,Prism Carrier,3,"2,800 BF",45 s,6,"4,200",Hull,6 m/s,110 m,Naval Yard

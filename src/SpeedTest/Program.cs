@@ -2,22 +2,24 @@ using System.Diagnostics;
 using TidebreakWars.Rules;
 
 // Runs matches without graphics.
-//   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays]   speed, and whether replays agree
+//   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story]   whole matches with bases; story prints the first one minute by minute
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
-return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10));
+if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
+return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 
 BotLevel Level(int index) => args.Length > index ? Enum.Parse<BotLevel>(args[index], true) : BotLevel.Medium;
 
-int Crowds(int units, int minutes, int replays)
+int Crowds(int units, int minutes, int replays, int buildings)
 {
     int ticks = minutes * 60 * Tide.TicksPerSecond;
     var results = new (Crowd Crowd, double[] Times, int Searches, int LongestQueue)[replays];
@@ -28,7 +30,7 @@ int Crowds(int units, int minutes, int replays)
     World world = first.Crowd.World;
     ulong print = world.Fingerprint();
     double[] sorted = [.. first.Times.Order()];
-    Console.WriteLine($"{world.Count} units, {minutes} minute match, {replays} replays");
+    Console.WriteLine($"{units} units, {first.Crowd.Buildings} buildings, {minutes} minute match, {replays} replays");
     Console.WriteLine($"  time per tick      average {sorted.Average():F2} ms, 99% under {sorted[(int)(ticks * 0.99)]:F2} ms, worst {sorted[^1]:F2} ms (limit 50 ms)");
     Console.WriteLine($"  path searches      {first.Searches} ({(double)first.Searches / ticks:F1} a tick), longest queue {first.LongestQueue}");
     Console.WriteLine($"  caught by water    {100.0 * world.CaughtByWater / world.UnitTicks:F3}% of unit time");
@@ -41,7 +43,7 @@ int Crowds(int units, int minutes, int replays)
 
     (Crowd, double[], int, int) Play()
     {
-        var crowd = new Crowd(units, 1961);
+        var crowd = new Crowd(units, 1961, buildings);
         var times = new double[ticks];
         int searches = 0, longest = 0;
         for (int t = 0; t < ticks; t++)
@@ -167,4 +169,52 @@ int Bots(int count, BotLevel blue, BotLevel red)
     // Compare this line before and after a change that should not alter the game.
     Console.WriteLine($"  all matches        fingerprint {results.Aggregate(0UL, (sum, m) => sum * 1099511628211UL ^ m.Fingerprint()):X16}");
     return 0;
+}
+
+int Bases(int count, BotLevel blue, BotLevel red, bool story)
+{
+    var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Attack)[count];
+    var lines = new List<string>();
+    Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)n + 1, n == 0 && story ? lines : null));
+    foreach (string line in lines) Console.WriteLine(line);
+    double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
+    double Each(Func<Match, double> value) => played.Average(p => value(p.Match));
+    Console.WriteLine($"{count} matches with bases, {blue} against {red}");
+    Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
+    Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
+    Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
+    Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units, to water {Each(m => m.World.LostToWater.Sum()):F1}");
+    Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
+    Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms");
+    foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())
+        Console.WriteLine($"  first {id,-16} {TimeSpan.FromSeconds(played.Where(p => p.First.ContainsKey(id)).Average(p => p.First[id]) / Tide.TicksPerSecond):m\\:ss} (in {played.Count(p => p.First.ContainsKey(id))} matches)");
+    Console.WriteLine($"  all matches        fingerprint {played.Aggregate(0UL, (sum, p) => sum * 1099511628211UL ^ p.Match.Fingerprint()):X16}");
+    return 0;
+
+    (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
+    {
+        var match = new Match(MatchSetup.Bases(seed, blue, red));
+        World world = match.World;
+        var first = new Dictionary<string, int>();
+        double total = 0, worst = 0;
+        int lost = 0;
+        while (match.Winner < 0 && world.Tick < 45 * 60 * Tide.TicksPerSecond)
+        {
+            long start = Stopwatch.GetTimestamp();
+            match.Step();
+            double time = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            total += time;
+            worst = Math.Max(worst, time);
+            if (time > 40 && tell != null) tell.Add($"  slow tick {world.Tick}: {time:F0} ms, {world.CellsSearched} cells searched");
+            if (world.Tick % 20 == 0) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Born[i] > 0) first.TryAdd(world.TypeOf(i).Id, world.Born[i]);
+            if (world.LostInBattle.Sum() > 0 && lost == 0) { lost = 1; first.TryAdd("loss in battle", world.Tick); }
+            if (tell == null || world.Tick % (60 * Tide.TicksPerSecond) != 0 && match.Winner < 0) continue;
+            tell.Add($"{world.Tick / 1200,3} min {Tide.Phase(world.Tick),-8}" + string.Join("  |", match.Players.Select((p, n) =>
+            {
+                var own = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == n).GroupBy(i => world.TypeOf(i)).OrderBy(g => g.Key.Index).Select(g => $"{g.Count()} {string.Concat(g.Key.Name.Where(char.IsUpper))}{string.Concat(g.Key.Name.Where(char.IsLower).Take(2))}");
+                return $" {p.Money,5} +{p.Income,4} power {p.PowerMade - p.PowerUsed,3}: {string.Join(" ", own)}";
+            })) + $"   vents {string.Concat(match.Owner.Select((o, v) => o < 0 ? "." : match.Extractors[v] < 0 ? "br"[o].ToString() : "BR"[o].ToString()))} lost {string.Join("/", world.LostInBattle)}");
+        }
+        return (match, total / world.Tick, worst, first, lost);
+    }
 }
