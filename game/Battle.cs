@@ -18,7 +18,13 @@ public partial class Battle : Node3D
     public bool Paused { get; set; }
     public Vector3 Focus => _focus;
     public float WantedZoom => _wantedZoom;
-    public bool AimingAttack { get; private set; }
+    /// <summary>The order that waits for a click, after A, D or G.</summary>
+    public OrderKind? Pending { get; private set; }
+    public bool Planning { get; private set; }
+    public bool HudHidden { get; private set; }
+    public Mover Subgroup { get; private set; }
+    public Command? LastOrder { get; private set; }
+    public float Yaw => _yaw;
     public bool ShowTide { get; private set; }
     public Rect2? DragBox { get; private set; }
     public Vector3? Pointer { get; private set; }
@@ -46,8 +52,15 @@ public partial class Battle : Node3D
     private Sounds _sounds = null!;
     private Vector3 _focus;
     private float _zoom = 205, _wantedZoom = 205;
-    private Vector2? _pressed;
-    private bool _dragging, _panning, _started, _done;
+    private Vector2? _leftDown, _rightDown;
+    private Vector3? _formation, _formationEnd;
+    private bool _dragging, _turning, _bothDown, _swallow, _started, _done;
+    private float _yaw;
+    private Key _lastKey;
+    private double _lastKeyTime = -1;
+    private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
+    private readonly Vector3?[] _bookmarks = new Vector3?[4];
+    private readonly List<Command> _planned = [];
     private TidePhase _phase;
     private bool _warned;
     private double _lastAttackAlert = -100;
@@ -112,7 +125,7 @@ public partial class Battle : Node3D
         if (!Paused) AdvanceMatch(delta);
         MoveCamera((float)delta);
         ReadPointer();
-        ShowTide = Input.IsKeyPressed(Key.Alt);
+        ShowTide = Input.IsKeyPressed(Key.V);
         Draw();
     }
 
@@ -134,6 +147,7 @@ public partial class Battle : Node3D
         Now.Read(Match);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
         Selected.RemoveWhere(i => !Now.Alive[i]);
+        FixSubgroup();
         foreach (Event happened in Now.Events) React(happened);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
@@ -180,6 +194,12 @@ public partial class Battle : Node3D
                 _sounds.Play(kind == Mover.Hover ? "shot" : "cannon", far - 7, 0.92f + happened.Unit % 5 * 0.04f, 45);
                 if (Now.Team[happened.Other] == Player && _clock - _lastAttackAlert > 12) { _lastAttackAlert = _clock; LastAlert = Now.Place[happened.Other]; }
                 break;
+            case EventKind.GroundShot:
+                Vector3 muzzle = Now.Place[happened.Unit] + Vector3.Up * 3, ground = place + Vector3.Up * Math.Max(Tide.Level(Now.Tick) / 1000f, Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y));
+                _tracers.Add((muzzle, ground, _clock, new Color("8fd8ff")));
+                _flashes.Add((ground, _clock, 3, 0.25f, new Color("ffd08a")));
+                _sounds.Play("cannon", far - 7, 1, 45);
+                break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
@@ -199,69 +219,203 @@ public partial class Battle : Node3D
 
     // ---- Input ----
 
+    // The keys and clicks of Red Alert 3, from its manual. Extra keys are only added where a Mac has no keypad.
     public override void _UnhandledInput(InputEvent input)
     {
         if (Paused || _done) return;
         switch (input)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left } button:
-                if (button.Pressed && AimingAttack) { AimingAttack = false; OrderTo(button.Position, true); }
-                else if (button.Pressed) { _pressed = button.Position; _dragging = false; if (button.DoubleClick) SelectSameKind(button.Position); }
-                else if (_pressed != null)
-                {
-                    if (_dragging) SelectBox(DragBox!.Value, button.ShiftPressed);
-                    else if (!button.DoubleClick && HoverTicks(button)) SelectAt(button.Position, button.ShiftPressed);
-                    _pressed = null;
-                    DragBox = null;
-                }
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button: Click(button); break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Middle } button:
+                _turning = button.Pressed;
+                if (button.Pressed && button.DoubleClick) ResetCamera();
                 break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } button:
-                if (AimingAttack) AimingAttack = false; else OrderTo(button.Position, false);
-                break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Middle } button: _panning = button.Pressed; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true }: Zoom(0.89f); break;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true }: Zoom(1.12f); break;
             case InputEventMagnifyGesture pinch: Zoom(1 / pinch.Factor); break;
             case InputEventPanGesture swipe: Pan(swipe.Delta * 9); break;
-            case InputEventMouseMotion motion:
-                if (_panning) Pan(-motion.Relative);
-                if (_pressed is { } start && (motion.Position - start).Length() > 8) _dragging = true;
-                if (_dragging && _pressed is { } corner) DragBox = new Rect2(corner, motion.Position - corner).Abs();
-                break;
+            case InputEventMouseMotion motion: Drag(motion); break;
             case InputEventKey { Pressed: true, Echo: false } key: Press(key); break;
         }
     }
 
-    private bool _skipClick;
-    private bool HoverTicks(InputEventMouseButton _)
+    private void Click(InputEventMouseButton button)
     {
-        // The release after a double click must not undo the selection it made.
-        bool take = !_skipClick;
-        _skipClick = false;
-        return take;
+        bool left = button.ButtonIndex == MouseButton.Left;
+        if (button.Pressed)
+        {
+            _dragging = false;
+            // Both buttons together: draw a formation line.
+            if (left ? _rightDown != null : _leftDown != null)
+            {
+                _formation = Selected.Count > 0 ? GroundUnder(button.Position) : null;
+                _formationEnd = _formation;
+                _bothDown = true;
+                DragBox = null;
+                return;
+            }
+            // Waiting for a place: A, D, G, Ctrl or Alt and then a click of either button.
+            if (left && Selected.Count > 0 && (Pending != null || button.CtrlPressed || button.AltPressed)) { OrderTo(button.Position, button.CtrlPressed, button.AltPressed); _swallow = true; return; }
+            if (left) { _leftDown = button.Position; if (button.DoubleClick) { SelectKindAt(button.Position); _swallow = true; } }
+            else _rightDown = button.Position;
+            return;
+        }
+        if (_bothDown)
+        {
+            if (_formation is { } start && _formationEnd is { } end) OrderFormation(start, end);
+            _formation = _formationEnd = null;
+            _leftDown = _rightDown = null;
+            _bothDown = false;
+            _swallow = true;
+            return;
+        }
+        if (_swallow) { _swallow = false; _leftDown = _rightDown = null; DragBox = null; return; }
+        if (left && _leftDown != null)
+        {
+            if (_dragging && DragBox is { } box) SelectBox(box, button.ShiftPressed); else SelectAt(button.Position, button.ShiftPressed);
+            _leftDown = null;
+            DragBox = null;
+        }
+        else if (!left && _rightDown != null)
+        {
+            _rightDown = null;
+            if (!_dragging) OrderTo(button.Position, button.CtrlPressed, button.AltPressed);
+        }
+        _dragging = false;
+    }
+
+    private void Drag(InputEventMouseMotion motion)
+    {
+        if (_turning) { _yaw -= motion.Relative.X * 0.006f; return; }
+        if (_bothDown) { _formationEnd = GroundUnder(motion.Position) ?? _formationEnd; return; }
+        if (_rightDown is { } right)
+        {
+            // Rapid scroll: the view follows the dragged right button.
+            if ((motion.Position - right).Length() > 10) _dragging = true;
+            if (_dragging) Pan(motion.Relative * 2.2f);
+        }
+        else if (_leftDown is { } start)
+        {
+            if ((motion.Position - start).Length() > 8) _dragging = true;
+            if (_dragging) DragBox = new Rect2(start, motion.Position - start).Abs();
+        }
     }
 
     private void Press(InputEventKey key)
     {
-        switch (key.PhysicalKeycode)
+        bool ctrl = key.CtrlPressed || key.MetaPressed, alt = key.AltPressed;
+        Key code = key.PhysicalKeycode;
+        bool again = code == _lastKey && _clock - _lastKeyTime < 0.4;
+        _lastKey = code;
+        _lastKeyTime = _clock;
+        if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, again); return; }
+        int bookmark = Array.IndexOf([Key.J, Key.K, Key.L, Key.Semicolon], code);
+        if (bookmark >= 0 && !key.ShiftPressed)
         {
-            case Key.Key1: SelectAll(Mover.Tank); break;
-            case Key.Key2: SelectAll(Mover.Hover); break;
-            case Key.Key3: SelectAll(Mover.Ship); break;
-            case Key.Key4: SelectAll(null); break;
-            case Key.A: AimingAttack = Selected.Count > 0; break;
-            case Key.S: Give(OrderKind.None, -1, -1); break;
-            case Key.H: Give(OrderKind.Retreat, -1, -1); break;
-            case Key.Space: _focus = new Vector3(LastAlert.X, 0, LastAlert.Z); break;
+            if (ctrl) { _bookmarks[bookmark] = _focus; Say("Camera place saved"); } else if (_bookmarks[bookmark] is { } saved) _focus = saved;
+            return;
         }
+        if (alt && Array.IndexOf([Key.S, Key.A, Key.D, Key.F], code) is >= 0 and var stance)
+        {
+            Give(OrderKind.SetStance, stance, -1);
+            if (Selected.Count > 0) Say(StanceText[stance]);
+            return;
+        }
+        switch (code)
+        {
+            case Key.Q: Choose(i => true); break;
+            case Key.W: SelectKinds(everywhere: again); break;
+            case Key.Tab: CycleSubgroup(key.ShiftPressed ? -1 : 1); break;
+            case Key.A: Await(OrderKind.AttackMove); break;
+            case Key.D: Await(OrderKind.Reverse); break;
+            case Key.G: Await(OrderKind.Move); break;
+            case Key.S when !key.ShiftPressed: Give(OrderKind.None, -1, -1); break;
+            case Key.B: Give(OrderKind.Retreat, -1, -1); break; // ours: back to safe ground
+            case Key.X: Give(OrderKind.Scatter, -1, -1); break;
+            case Key.F: UseAbility(); break;
+            case Key.Z when ctrl: TogglePlanning(); break;
+            case Key.H: LookAt(new Vector2(150, 135)); break;
+            case Key.Space: _focus = new Vector3(LastAlert.X, 0, LastAlert.Z); break;
+            case Key.Kp4 or Key.Bracketleft: _yaw -= 0.26f; break;
+            case Key.Kp6 or Key.Bracketright: _yaw += 0.26f; break;
+            case Key.Kp8 or Key.Equal: Zoom(0.8f); break;
+            case Key.Kp2 or Key.Minus: Zoom(1.25f); break;
+            case Key.Kp5 or Key.Backslash: ResetCamera(); break;
+            case Key.End or Key.Backspace: HudHidden = !HudHidden; break;
+            case Key.F12: SavePicture(); break;
+            case Key.Z or Key.C or Key.E or Key.R or Key.T or Key.Y or Key.U or Key.I or Key.N: Say("That key is for base building, which comes in the next stage"); break;
+        }
+    }
+
+    private static readonly string[] StanceText =
+        ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
+
+    private void Say(string text) => Announce(text, new Color("dce7ec"));
+
+    private void Await(OrderKind kind) => Pending = Selected.Count > 0 ? kind : null;
+
+    private void Group(int number, bool create, bool jump)
+    {
+        if (create) { if (Selected.Count > 0) { _groups[number] = [.. Selected]; Say($"Group {number}: {Selected.Count} units"); } return; }
+        if (_groups[number] is not { } group) return;
+        group.RemoveWhere(i => !Now.Alive[i]);
+        if (group.Count == 0) return;
+        Choose(group.Contains);
+        if (jump) _focus = Middle(group);
+    }
+
+    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).ToArray();
+
+    private Vector3 Middle(IEnumerable<int> units)
+    {
+        Vector3 sum = units.Aggregate(Vector3.Zero, (total, i) => total + Now.Place[i]) / units.Count();
+        return new Vector3(sum.X, 0, sum.Z);
+    }
+
+    private void CycleSubgroup(int step)
+    {
+        for (int n = 1; n <= 3; n++)
+        {
+            int kind = ((int)Subgroup + step * n + 9) % 3;
+            if (!Selected.Any(i => (int)Now.Kind[i] == kind)) continue;
+            Subgroup = (Mover)kind;
+            return;
+        }
+    }
+
+    private void UseAbility()
+    {
+        if (Selected.Count == 0) return;
+        if (Subgroup == Mover.Ship) { Say("The Lamplighter's Flare blinds base defences, which come in the next stage"); return; }
+        int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
+        if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units));
+    }
+
+    /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>
+    private void TogglePlanning()
+    {
+        Planning = !Planning;
+        Say(Planning ? "Planning mode: give orders, then press Ctrl-Z again to start them all" : "Go!");
+        if (Planning) return;
+        _orders.AddRange(_planned);
+        _planned.Clear();
+    }
+
+    private void SavePicture()
+    {
+        string file = $"user://picture-{Time.GetDatetimeStringFromSystem().Replace(':', '-')}.png";
+        GetViewport().GetTexture().GetImage().SavePng(file);
+        Say("Picture saved to " + ProjectSettings.GlobalizePath(file));
     }
 
     public void Zoom(float factor) => _wantedZoom = Mathf.Clamp(_wantedZoom * factor, 55, 330);
 
+    private void ResetCamera() { _yaw = 0; _wantedZoom = 205; }
+
     private void Pan(Vector2 pixels)
     {
         float scale = _zoom / 900f;
-        _focus += new Vector3(pixels.X * scale, 0, pixels.Y * scale * 1.3f);
+        _focus += new Vector3(pixels.X * scale, 0, pixels.Y * scale * 1.3f).Rotated(Vector3.Up, _yaw);
     }
 
     public void LookAt(Vector2 place) => _focus = new Vector3(place.X, 0, place.Y);
@@ -276,7 +430,7 @@ public partial class Battle : Node3D
             if (Input.IsKeyPressed(Key.Up)) way.Y--;
             if (Input.IsKeyPressed(Key.Down)) way.Y++;
             Vector2 mouse = GetViewport().GetMousePosition(), size = GetViewport().GetVisibleRect().Size;
-            if (way == Vector2.Zero && GetWindow().HasFocus() && _pressed == null && new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse))
+            if (way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse))
             {
                 if (mouse.X < 6) way.X--;
                 if (mouse.X > size.X - 6) way.X++;
@@ -284,10 +438,10 @@ public partial class Battle : Node3D
                 if (mouse.Y > size.Y - 6) way.Y++;
             }
         }
-        _focus += new Vector3(way.X, 0, way.Y) * _zoom * 1.1f * delta;
+        _focus += new Vector3(way.X, 0, way.Y).Rotated(Vector3.Up, _yaw) * _zoom * 1.1f * delta;
         _focus = new Vector3(Mathf.Clamp(_focus.X, 10, Map.Width * 2 - 10), 0, Mathf.Clamp(_focus.Z, 10, Map.Height * 2 - 10));
         _zoom = Mathf.Lerp(_zoom, _wantedZoom, 1 - Mathf.Exp(-12 * delta));
-        Camera.Position = _focus + new Vector3(0, _zoom, _zoom * 0.72f);
+        Camera.Position = _focus + new Vector3(0, _zoom, _zoom * 0.72f).Rotated(Vector3.Up, _yaw);
         Camera.LookAt(_focus);
     }
 
@@ -330,70 +484,86 @@ public partial class Battle : Node3D
         return best;
     }
 
+    private void Choose(Func<int, bool> wanted, bool add = false)
+    {
+        if (!add) Selected.Clear();
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Team[i] == Player && wanted(i)) Selected.Add(i);
+        FixSubgroup();
+        if (Selected.Count > 0) _sounds.Play("click", -8);
+    }
+
+    private void FixSubgroup()
+    {
+        if (Selected.Count > 0 && !Selected.Any(i => Now.Kind[i] == Subgroup)) Subgroup = Selected.Select(i => Now.Kind[i]).Min();
+    }
+
+    public void Deselect(int unit) { Selected.Remove(unit); FixSubgroup(); }
+    public void SelectOnly(int unit) => Choose(i => i == unit);
+    public void SelectAll(Mover? kind) => Choose(i => kind == null || Now.Kind[i] == kind);
+
+    private bool OnScreen(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && GetViewport().GetVisibleRect().HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
+
     private void SelectAt(Vector2 screen, bool add)
     {
         int unit = UnitAt(screen, Player);
-        if (!add) Selected.Clear();
-        if (unit < 0) return;
-        if (!Selected.Add(unit) && add) Selected.Remove(unit);
-        _sounds.Play("click", -8);
+        if (unit < 0) { if (!add) Selected.Clear(); return; }
+        if (add && Selected.Contains(unit)) Deselect(unit); else Choose(i => i == unit, add);
     }
 
-    private void SelectSameKind(Vector2 screen)
+    private void SelectKindAt(Vector2 screen)
     {
         int unit = UnitAt(screen, Player);
-        if (unit < 0) return;
-        Selected.Clear();
-        Rect2 view = GetViewport().GetVisibleRect();
-        for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && Now.Team[i] == Player && Now.Kind[i] == Now.Kind[unit] && view.HasPoint(Camera.UnprojectPosition(Now.Place[i]))) Selected.Add(i);
-        _skipClick = true;
+        if (unit >= 0) Choose(i => Now.Kind[i] == Now.Kind[unit] && OnScreen(i));
     }
 
-    private void SelectBox(Rect2 box, bool add)
+    private void SelectKinds(bool everywhere)
     {
-        if (!add) Selected.Clear();
-        for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && Now.Team[i] == Player && !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)))) Selected.Add(i);
-        if (Selected.Count > 0) _sounds.Play("click", -8);
+        var kinds = Selected.Select(i => Now.Kind[i]).ToHashSet();
+        if (kinds.Count > 0) Choose(i => kinds.Contains(Now.Kind[i]) && (everywhere || OnScreen(i)));
     }
 
-    public void SelectAll(Mover? kind)
-    {
-        Selected.Clear();
-        for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && Now.Team[i] == Player && (kind == null || Now.Kind[i] == kind)) Selected.Add(i);
-        if (Selected.Count > 0) _sounds.Play("click", -8);
-    }
+    private void SelectBox(Rect2 box, bool add) =>
+        Choose(i => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i))), add);
 
-    private void OrderTo(Vector2 screen, bool fight)
+    private void OrderTo(Vector2 screen, bool force, bool waypoint)
     {
         if (Selected.Count == 0) return;
-        int enemy = UnitAt(screen, 1 - Player);
-        if (enemy >= 0) { Give(OrderKind.Attack, -1, enemy); Mark(Now.Place[enemy], new Color("ff6a50")); return; }
-        if (GroundUnder(screen) is { } place) OrderToPlace(place, fight);
+        OrderKind? pending = Pending;
+        Pending = null;
+        int unit = UnitAt(screen, force ? null : 1 - Player);
+        if (unit >= 0 && pending == null) { Give(OrderKind.Attack, -1, unit, waypoint); Mark(Now.Place[unit], new Color("ff6a50")); return; }
+        if (GroundUnder(screen) is not { } place) return;
+        OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
+        Give(kind, CellAt(place), -1, waypoint);
+        Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
-    /// <summary>Sends the selection somewhere. A vent is always taken fighting.</summary>
-    public void OrderToPlace(Vector3 place, bool fight)
+    private static int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
+
+    /// <summary>An order given on the minimap.</summary>
+    public void OrderToPlace(Vector3 place, bool waypoint)
     {
         if (Selected.Count == 0) return;
-        int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
-        for (int v = 0; v < 3; v++)
-        {
-            Vector3 vent = VentPlace(v);
-            if (new Vector2(vent.X - place.X, vent.Z - place.Z).Length() > Match.VentRadius / 1000f) continue;
-            fight = true;
-            cell = Match.VentCell[v];
-        }
-        Give(fight ? OrderKind.AttackMove : OrderKind.Move, cell, -1);
-        Mark(place, fight ? new Color("ff9a4d") : new Color("8ff0a8"));
+        Give(Pending ?? OrderKind.Move, CellAt(place), -1, waypoint);
+        Pending = null;
     }
 
-    private void Give(OrderKind kind, int cell, int target)
+    private void OrderFormation(Vector3 start, Vector3 end)
     {
-        if (Selected.Count == 0 || _demo) return;
-        _orders.Add(new Command(Player, kind, cell, target, [.. Selected.Order()]));
+        if ((end - start).Length() < 6) { Give(OrderKind.Move, CellAt(start), -1); return; }
+        Submit(new Command(Player, OrderKind.Move, CellAt(start), -1, [.. Selected.Order()], CellEnd: CellAt(end)));
+    }
+
+    private void Give(OrderKind kind, int cell, int target, bool queue = false)
+    {
+        if (Selected.Count > 0) Submit(new Command(Player, kind, cell, target, [.. Selected.Order()], Queue: queue || Planning && kind is not (OrderKind.SetStance or OrderKind.None)));
+    }
+
+    private void Submit(Command order)
+    {
+        if (_demo) return;
+        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.None) ? _planned : _orders).Add(order);
+        LastOrder = order;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
         _sounds.Play("click", -5, 1.3f);
@@ -438,6 +608,11 @@ public partial class Battle : Node3D
         int flags = 0;
         double age = _clock - _markTime;
         if (age < 0.7) Ring(_flagDraw, flags++, _mark + Vector3.Up * 0.6f, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
+        if (_formation is { } lineStart && _formationEnd is { } lineEnd)
+            for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
+                Ring(_flagDraw, flags++, lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)) + Vector3.Up * 0.6f, 3, new Color("8ff0a8"));
+        foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(76 - flags))
+            Ring(_flagDraw, flags++, new Vector3(Map.CentreX(cell) / 1000f, Math.Max(level, Match.World.Map.Ground[cell] / 1000f) + 0.6f, Map.CentreY(cell) / 1000f), 1.8f, new Color("ffe08a"));
         _flagDraw.Multimesh.VisibleInstanceCount = flags;
 
         for (int v = 0; v < 3; v++)

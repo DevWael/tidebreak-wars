@@ -27,56 +27,104 @@ public partial class SelfTest(Main main) : Node
         await Frames(10);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
 
-        await Tap(Key.Key1);
-        Check("1 selects all tanks", battle.Selected.Count == 10 && battle.Selected.All(i => battle.Now.Kind[i] == Mover.Tank));
-        await Tap(Key.Key3);
-        Check("3 selects all ships", battle.Selected.Count == 5);
-        await Tap(Key.Key4);
-        Check("4 selects everything", battle.Selected.Count == 21);
+        Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
+        OrderKind? Last() => battle.LastOrder?.Kind;
+        await Tap(Key.Q);
+        Check("Q selects the army", battle.Selected.Count == 21, $"{battle.Selected.Count}");
+        await Tap(Key.Tab);
+        Mover second = battle.Subgroup;
+        await Tap(Key.Tab);
+        Check("Tab changes the unit type", battle.Subgroup != second);
 
-        // Drag a box around the whole base.
         battle.LookAt(new Vector2(100, 90));
-        await Frames(4);
-        Vector2 from = battle.Camera.UnprojectPosition(new Vector3(40, 7, 30)), to = battle.Camera.UnprojectPosition(new Vector3(165, 7, 150));
-        from = from.Clamp(new Vector2(10, 180), new Vector2(1500, 780));
-        to = to.Clamp(new Vector2(10, 180), new Vector2(1250, 780));
-        await Drag(from, to);
-        Check("a dragged box selects units", battle.Selected.Count > 3, $"{battle.Selected.Count} units");
+        await Frames(8);
+        int tank = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Team[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank);
+        await Click(At(battle.PlaceOf(tank) + Vector3.Up * 1.5f), MouseButton.Left);
+        Check("a click selects one unit", battle.Selected.Count == 1, $"{battle.Selected.Count}");
+        await Tap(Key.W);
+        await Tap(Key.W);
+        Check("W twice selects that type everywhere", battle.Selected.Count == 10 && battle.Selected.All(i => battle.Now.Kind[i] == Mover.Tank), $"{battle.Selected.Count}");
+        int other = battle.Selected.First(i => i != tank && new Rect2(300, 200, 1300, 650).HasPoint(At(battle.PlaceOf(i))));
+        await Click(At(battle.PlaceOf(other) + Vector3.Up * 1.5f), MouseButton.Left, shift: true);
+        Check("Shift-click drops a unit", battle.Selected.Count == 9, $"{battle.Selected.Count}");
+        await Tap(Key.Key5, ctrl: true);
+        await Tap(Key.Q);
+        await Tap(Key.Key5);
+        Check("Ctrl and a number make a group", battle.Selected.Count == 9, $"{battle.Selected.Count}");
+        await Drag(new Vector2(320, 200), new Vector2(1500, 800), MouseButton.Left);
+        Check("a dragged box selects units", battle.Selected.Count > 3, $"{battle.Selected.Count}");
 
-        await Tap(Key.Key1);
-        int tank = battle.Selected.First();
-        await Click(battle.Camera.UnprojectPosition(battle.PlaceOf(tank) + Vector3.Up * 1.5f), MouseButton.Left);
-        Check("a click selects one unit", battle.Selected.Count == 1, $"{battle.Selected.Count} units");
-
-        await Tap(Key.Key1);
+        await Tap(Key.Key5);
         battle.LookAt(new Vector2(200, 170));
-        await Frames(4);
-        await Click(battle.Camera.UnprojectPosition(battle.VentPlace(1)), MouseButton.Right);
-        Check("right-click gives an order", battle.OrdersGiven == 1);
+        await Frames(8);
+        Vector3 vent = battle.VentPlace(1);
+        await Click(At(vent), MouseButton.Right);
+        Check("right-click moves", Last() == OrderKind.Move && Close(battle.LastOrder!.Cell, Match.VentCell[1]));
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 5, 100);
         Check("the tanks set off", battle.Selected.Count(i => battle.Now.Moving[i]) > 5);
-        Check("they go to the vent", battle.Selected.Any(i => battle.Now.Destination[i] >= 0 && Close(battle.Now.Destination[i], Match.VentCell[1])));
-
         await Tap(Key.S);
         await Until(() => battle.Selected.All(i => !battle.Now.Moving[i]), 100);
         Check("S stops them", battle.Selected.All(i => !battle.Now.Moving[i]));
 
-        await Tap(Key.A);
-        Check("A waits for a click", battle.AimingAttack);
-        await Click(battle.Camera.UnprojectPosition(battle.VentPlace(1) + new Vector3(30, 0, 5)), MouseButton.Left);
-        Check("A and a click give an order", battle.OrdersGiven == 3 && !battle.AimingAttack && battle.Selected.Count == 10, $"orders {battle.OrdersGiven}");
-        await Tap(Key.H);
-        Check("H gives an order", battle.OrdersGiven == 4);
+        foreach ((Key key, OrderKind kind) in new[] { (Key.A, OrderKind.AttackMove), (Key.D, OrderKind.Reverse), (Key.G, OrderKind.Move) })
+        {
+            await Tap(key);
+            bool waits = battle.Pending == kind;
+            await Click(At(vent), MouseButton.Right);
+            Check($"{key} and right-click give {kind}", waits && Last() == kind && battle.Pending == null, $"{Last()}");
+        }
+        await Click(At(vent), MouseButton.Left, ctrl: true);
+        Check("Ctrl-click forces an attack", Last() == OrderKind.ForceFire && battle.Selected.Count == 9);
+        await Tap(Key.X);
+        Check("X scatters", Last() == OrderKind.Scatter);
+        await Tap(Key.D, alt: true);
+        await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround), 60);
+        Check("Alt-D holds ground", battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround));
+        await Tap(Key.S, alt: true);
+        await Tap(Key.F);
+        await Until(() => battle.Selected.All(i => battle.Now.Locked[i]), 60);
+        Check("F locks the tanks down", battle.Selected.All(i => battle.Now.Locked[i]));
 
-        Hold(Key.Alt, true);
+        await Click(At(vent), MouseButton.Right, alt: true);
+        await Click(At(vent + new Vector3(30, 0, 0)), MouseButton.Right, alt: true);
+        await Until(() => battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0), 60);
+        Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0));
+
+        await Drag(At(vent + new Vector3(-30, 0, 0)), At(vent + new Vector3(30, 0, 0)), MouseButton.Right, MouseButton.Left);
+        Check("both buttons draw a formation", Last() == OrderKind.Move && battle.LastOrder!.CellEnd >= 0 && battle.Selected.Count == 9, $"{battle.LastOrder}");
+
+        await Tap(Key.Z, ctrl: true);
+        int given = battle.OrdersGiven;
+        await Click(At(vent), MouseButton.Right);
+        bool planning = battle.Planning;
+        await Tap(Key.Z, ctrl: true);
+        Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
+
+        Vector3 before = battle.Focus;
+        given = battle.OrdersGiven;
+        await Drag(new Vector2(700, 400), new Vector2(900, 500), MouseButton.Right);
+        Check("right-drag scrolls without an order", battle.Focus != before && battle.OrdersGiven == given);
+        await Tap(Key.J, ctrl: true);
+        Vector3 saved = battle.Focus;
+        await Tap(Key.H);
+        bool home = battle.Focus.DistanceTo(new Vector3(150, 0, 135)) < 5;
+        await Tap(Key.J);
+        Check("H goes to base and J to a saved view", home && battle.Focus.DistanceTo(saved) < 5);
+        await Tap(Key.Kp6);
+        bool turned = battle.Yaw != 0;
+        await Tap(Key.Kp5);
+        Check("keypad 6 turns and 5 resets", turned && battle.Yaw == 0);
+        await Tap(Key.B);
+        Check("B sends units to safe ground", Last() == OrderKind.Retreat);
+        Hold(Key.V, true);
         await Frames(3);
-        Check("Alt shows the tide preview", battle.ShowTide);
-        Hold(Key.Alt, false);
+        Check("V shows the tide preview", battle.ShowTide);
+        Hold(Key.V, false);
 
         Rect2 map = main.Hud!.MapBox;
         await Click(map.Position + map.Size * new Vector2(0.8f, 0.8f), MouseButton.Left);
         Check("the minimap moves the view", battle.Focus.X > 300 && battle.Focus.Z > 250, battle.Focus.ToString());
-        Check("a minimap click keeps the selection", battle.Selected.Count == 10);
+        Check("a minimap click keeps the selection", battle.Selected.Count == 9);
         float zoom = battle.WantedZoom;
         await Click(new Vector2(700, 450), MouseButton.WheelUp);
         Check("the wheel zooms", battle.WantedZoom < zoom);
@@ -111,43 +159,47 @@ public partial class SelfTest(Main main) : Node
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private async Task Until(Func<bool> ready, int frames) { for (int i = 0; i < frames && !ready(); i++) await Frames(1); }
 
-    private static void Hold(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+    private static void Hold(Key key, bool down, bool ctrl = false, bool alt = false) =>
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = ctrl, AltPressed = alt });
 
-    private async Task Tap(Key key)
+    private async Task Tap(Key key, bool ctrl = false, bool alt = false)
     {
-        Hold(key, true);
-        await Frames(2);
-        Hold(key, false);
-        await Frames(2);
+        Hold(key, true, ctrl, alt);
+        await Frames(1);
+        Hold(key, false, ctrl, alt);
+        await Frames(1);
     }
 
     // Input events use window pixels; the game works in its own 1920 x 1080 space.
     private Vector2 Window(Vector2 place) => GetViewport().GetScreenTransform() * place;
 
-    private async Task Click(Vector2 place, MouseButton button)
+    private static void Button(Vector2 at, MouseButton button, bool down, bool ctrl = false, bool alt = false, bool shift = false) => Input.ParseInputEvent(new InputEventMouseButton
+        { Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
+
+    private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false)
     {
         place = Window(place);
         Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
         await Frames(1);
-        Input.ParseInputEvent(new InputEventMouseButton { Position = place, GlobalPosition = place, ButtonIndex = button, Pressed = true });
-        await Frames(2);
-        Input.ParseInputEvent(new InputEventMouseButton { Position = place, GlobalPosition = place, ButtonIndex = button, Pressed = false });
+        Button(place, button, true, ctrl, alt, shift);
+        await Frames(1);
+        Button(place, button, false, ctrl, alt, shift);
         await Frames(2);
     }
 
-    private async Task Drag(Vector2 from, Vector2 to)
+    private async Task Drag(Vector2 from, Vector2 to, params MouseButton[] buttons)
     {
         from = Window(from);
         to = Window(to);
-        Input.ParseInputEvent(new InputEventMouseButton { Position = from, GlobalPosition = from, ButtonIndex = MouseButton.Left, Pressed = true });
+        foreach (MouseButton button in buttons) Button(from, button, true);
         for (int i = 1; i <= 5; i++)
         {
             Vector2 at = from.Lerp(to, i / 5f);
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = (to - from) / 5, ButtonMask = MouseButtonMask.Left });
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = (to - from) / 5 });
             await Frames(1);
         }
-        Input.ParseInputEvent(new InputEventMouseButton { Position = to, GlobalPosition = to, ButtonIndex = MouseButton.Left, Pressed = false });
-        await Frames(2);
+        foreach (MouseButton button in buttons) { Button(to, button, false); await Frames(1); }
+        await Frames(1);
     }
 
     private static Button? FindButton(Node node, string text)

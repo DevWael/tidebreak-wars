@@ -19,7 +19,8 @@ public sealed partial class World
                 Request(i);
                 return;
             }
-            // Leave in time for the distance to safe ground.
+            // Leave in time for the distance to safe ground. Hold Ground means what it says.
+            if (Stances[i] == Stance.HoldGround || Locked[i]) return;
             if (IsTrap(Team[i], kind, cell, Tick) || !fighting && !Map.CanPark(kind, cell)) GoToSafety(i, OrderKind.Retreat);
             return;
         }
@@ -70,12 +71,13 @@ public sealed partial class World
 
     private void Arrive(int i)
     {
-        if (Order[i] != OrderKind.Attack) Order[i] = OrderKind.None;
+        if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;
         _goal[i] = -1;
         _idle[i] = 0;
         OrdersDone++;
+        if (Order[i] == OrderKind.None) NextWaypoint(i);
     }
 
     private void FillBuckets()
@@ -104,7 +106,7 @@ public sealed partial class World
             List<PathFinder.Stop> path = _path[i];
             SkipPassedCells(i, path);
             if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
-            else if (IsMoving(i))
+            else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i])
             {
                 int target = path[_next[i]].Cell;
                 if (_next[i] == path.Count - 1 && Near(i, target, 1500)) Arrive(i);
@@ -116,6 +118,9 @@ public sealed partial class World
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Tank && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
                     int speed = PathFinder.SpeedOn(Map, kind, MoverData.Speed[(int)kind], cell, Tick) * _slow[i] / 1000;
+                    if (_pace[i] > 0) speed = Math.Min(speed, _pace[i]);
+                    if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
+                    if (Order[i] == OrderKind.Reverse) speed /= 2;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }
@@ -134,9 +139,11 @@ public sealed partial class World
     {
         int dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i];
         int distance = Math.Max(1, Numbers.Sqrt((long)dx * dx + (long)dy * dy));
-        FaceTowards(i, dx, dy);
+        // In reverse the front of the hull keeps pointing the other way.
+        int way = Order[i] == OrderKind.Reverse ? -1 : 1;
+        FaceTowards(i, dx * way, dy * way);
         // Slow down while the hull turns towards the way to go.
-        int ahead = (int)(((long)FaceX[i] * dx + (long)FaceY[i] * dy) / distance);
+        int ahead = way * (int)(((long)FaceX[i] * dx + (long)FaceY[i] * dy) / distance);
         int step = Math.Min(distance, speed * Math.Clamp(ahead + 250, 200, 1000) / 1000);
         moveX = (int)((long)dx * step / distance);
         moveY = (int)((long)dy * step / distance);

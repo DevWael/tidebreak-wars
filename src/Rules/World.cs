@@ -1,15 +1,21 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance }
+
+/// <summary>How a unit without orders reacts to enemies.</summary>
+public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
 /// <summary>An order from a player or a bot. A match is fully described by its seed and its commands.</summary>
+/// <param name="Cell">A place on the map. For SetStance it is the stance.</param>
+/// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
+/// <param name="Queue">Do this after the orders the units already have.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
-public sealed record Command(byte Team, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false);
+public sealed record Command(byte Team, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false);
 
 /// <summary>Something the drawing side shows or plays a sound for.</summary>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat)
@@ -36,6 +42,9 @@ public sealed partial class World
     public readonly int[] Health;           // 1/100 of a hit point
     public readonly int[] Aim;              // the unit this one is shooting at, or -1
     public readonly OrderKind[] Order;
+    public readonly Stance[] Stances;
+    public readonly bool[] Locked;          // a tank in Lock Down: no movement, more range
+    public readonly int[] AbilityReady;     // the tick from which the ability can be used again
     public int Count { get; private set; }
     public int Tick { get; private set; }
 
@@ -58,6 +67,8 @@ public sealed partial class World
     private readonly List<PathFinder.Stop>[] _path;
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
     private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
+    private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
+    private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
     private readonly bool[] _queued, _cautious, _moved;
     private readonly Queue<int> _requests = new();
     private readonly List<Command> _commands = [];
@@ -72,6 +83,9 @@ public sealed partial class World
         X = new int[capacity]; Y = new int[capacity]; FaceX = new int[capacity]; FaceY = new int[capacity];
         Kind = new Mover[capacity]; Team = new byte[capacity]; Alive = new bool[capacity];
         Health = new int[capacity]; Aim = new int[capacity]; Order = new OrderKind[capacity];
+        Stances = new Stance[capacity]; Locked = new bool[capacity]; AbilityReady = new int[capacity];
+        _guard = new int[capacity]; _busyUntil = new int[capacity]; _boostUntil = new int[capacity]; _pace = new int[capacity]; _fireAt = new int[capacity];
+        _plan = new List<(OrderKind, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
         _next = new int[capacity]; _goal = new int[capacity]; _later = new int[capacity]; _pushX = new int[capacity]; _pushY = new int[capacity];
         _slow = new int[capacity]; _checkX = new int[capacity]; _checkY = new int[capacity]; _idle = new int[capacity]; _spot = new int[capacity];
@@ -96,6 +110,8 @@ public sealed partial class World
         Y[i] = _checkY[i] = Map.CentreY(cell);
         FaceY[i] = team == 0 ? 1000 : -1000;
         _path[i] = [];
+        _plan[i] = [];
+        _guard[i] = _fireAt[i] = -1;
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, kind, cell, 60 * Tide.TicksPerSecond);
@@ -134,12 +150,15 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             Add((uint)X[i]); Add((uint)Y[i]); Add((uint)FaceX[i]); Add((uint)Health[i]);
-            Add((uint)_goal[i]); Add((uint)_next[i]); Add(Alive[i] ? 1UL : 0UL);
+            Add((ulong)Stances[i] << 1 | (Locked[i] ? 1UL : 0UL)); Add((uint)_goal[i]); Add((uint)_next[i]); Add(Alive[i] ? 1UL : 0UL);
         }
         return hash;
     }
 
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
+    /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
+    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind == OrderKind.Attack ? CellOf(p.Target) : p.Cell);
+
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 
     /// <summary>Where the unit is going, or -1.</summary>

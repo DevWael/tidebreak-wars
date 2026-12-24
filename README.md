@@ -33,6 +33,8 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
 
+**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Two keys are ours: **B** sends units to safe ground and holding **V** shows what floods and dries.
+
 ## Code
 
 | Folder | What it is |
@@ -54,7 +56,7 @@ A match is fully described by its seed and its orders. After each match the game
 
 If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 
-**Known limits:** no fog of war, no unit abilities and no base building yet. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
+**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
 
 ## Document tools
 

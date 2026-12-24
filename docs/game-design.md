@@ -369,6 +369,7 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 | Idle ships and tanks save themselves | Losing units you forgot feels unfair; losing units you risked does not | Testers say it removes tension |
 | Admiral difficulty also in skirmish | The menus already offered it | It is no fun to lose to |
 | Structure barges sail at 3 m/s and anchor in 10 s | Slower than every tank, so opponents can react | Testers cannot follow the moving base |
+| Controls copy Red Alert 3's default keys | The owner asked for it, and players of the genre know them. Two keys are ours: B retreats to safe ground, V shows the tide preview | Testers new to the genre struggle |
 | Two factions before three | The tide can be tested with two, and Meridian is the hardest to build | Never |
 | Seabed basins stay deep at Ebb | Submarines had nowhere to go for a third of the match | Fleets hide there and never fight |
 
