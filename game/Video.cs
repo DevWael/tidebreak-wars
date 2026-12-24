@@ -91,9 +91,10 @@ public static class Video
         Changed?.Invoke();
     }
 
-    public static void Reset()
+    /// <param name="graphics">The graphics part, or else the display part.</param>
+    public static void Reset(bool graphics)
     {
-        foreach ((Setting setting, SettingInfo info) in Infos) Chosen[(int)setting] = info.Usual;
+        foreach ((Setting setting, SettingInfo info) in Infos) if (setting >= Setting.Resolution == graphics) Chosen[(int)setting] = info.Usual;
         Save();
         Changed?.Invoke();
     }
