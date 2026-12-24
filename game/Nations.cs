@@ -25,6 +25,7 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Bonus bonus = Country.Find(Id)!.Bonus;
             var gifts = new List<string>();
             void Add(int percent, string words) { if (percent != 100) gifts.Add(string.Format(words, Math.Abs(percent - 100))); }
+            Add(bonus.Aircraft, "Aircraft cost {0}% less");
             Add(bonus.Sight, "Units see {0}% further");
             Add(bonus.Reach, "Ships and turrets reach {0}% further");
             if (bonus.FieldRepair > 0) gifts.Add("Vehicles repair themselves when left in peace");

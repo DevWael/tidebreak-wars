@@ -193,6 +193,7 @@ public class CountryTests
     {
         Assert.Equal((Types[Tank].Cost * 90 / 100, Types[Plant].Cost), (Price("units=90", "halberd"), Price("units=90", "fusion-plant")));
         Assert.Equal((Types[Tank].Cost, Types[Plant].Cost * 90 / 100), (Price("buildings=90", "halberd"), Price("buildings=90", "fusion-plant")));
+        Assert.Equal((Types[Tank].Cost, Types[Types.Find("nightjar")].Cost * 90 / 100), (Price("aircraft=90", "halberd"), Price("aircraft=90", "nightjar")));
         // Turrets and weapons of mass destruction cost everybody the same.
         Assert.Equal(Types[Types.Find("sentinel-turret")].Cost, Price("buildings=90", "sentinel-turret"));
         Assert.Equal(Types[Types.Find("high-dam")].Cost, Price("buildings=90", "high-dam"));

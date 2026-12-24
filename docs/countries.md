@@ -56,7 +56,7 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 | Country | Now | Later as well |
 | --- | --- | --- |
-| United States | Units see further | Aircraft rearm twice as fast |
+| United States | Aircraft cost less, and units see further | Aircraft rearm twice as fast |
 | France | Everything that reaches 70 m or more reaches further: ships and turrets | Artillery |
 | Germany | Vehicles repair themselves after 10 seconds without a hit | |
 | Saudi Arabia | Extractors pay more | |
@@ -69,7 +69,7 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 **What the first 2,000 matches taught.** Speed was a disadvantage: Malaysia and Libya won only 28% and 35%. A fast hovercraft came to the salvage first, stopped, and a unit that stands still is always hit, while the second one was still moving. So now whoever is faster than normal is also harder to hit while moving. And money decides more than guns: 10% more from the extractors won 68%, 10% more damage only 54%.
 
-**What it takes to keep them equal.** After every change to the units the countries drift apart, and the reason is seldom the bonus. On December 24, 2026 Saudi Arabia won 75% because the computer did not know its launcher and saved the money, while France, Russia and China never built their special units, because these were not worth their price. So look first at what is built, then at the numbers. Everything that is tuned stands in `countries.csv`, `units.csv` and `weapons.csv`, and the match tool reads other tables without a new build:
+**What it takes to keep them equal.** After every change to the units the countries drift apart, and the reason is seldom the bonus. On December 24, 2026 France, Russia and China never built their special units, because these were not worth their price, and Saudi Arabia won 75% with a launcher that the computer never bought: it did not know what the launcher was for. So look first at what is built, then at the numbers. Everything that is tuned stands in `countries.csv`, `units.csv` and `weapons.csv`, and the match tool reads other tables without a new build:
 
     dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain why only=china bonuses=FILE units=FILE guns=FILE
 
