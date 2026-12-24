@@ -114,7 +114,8 @@ int Ladder(int count)
     return 0;
 }
 
-// Two players that never think. One sends the whole army to the nearest vent it does not hold, every 20 seconds, as a
+// Two players that never think. They know where the vents are, as a person does who has played before.
+// One sends the whole army to the nearest vent it does not hold, every 20 seconds, as a
 // beginner does. The other gives every unit one vent for good. Easy should lose to both, Medium should beat both.
 int Scripts(int count)
 {
