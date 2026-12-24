@@ -5,7 +5,7 @@ public sealed partial class World
 {
     private void Obey(Command command)
     {
-        int[] units = [.. command.Units.Where(i => i >= 0 && i < Count && Alive[i] && Team[i] == command.Team)];
+        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player)];
         if (units.Length == 0) return;
         if (command.Kind == OrderKind.SetStance) 
         {
@@ -46,7 +46,8 @@ public sealed partial class World
                 foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
                 break;
             case OrderKind.Attack:
-                foreach (int i in units) Attack(i, command.Target);
+                int target = SlotOf(command.Target);
+                foreach (int i in units) Attack(i, target);
                 break;
             case OrderKind.ForceFire:
                 foreach (int i in units) FireAtPlace(i, command.Cell);
@@ -71,7 +72,7 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target >= Count || !Alive[target] || target == i || Blow(i, target) == 0) return;
+        if (target < 0 || target == i || Blow(i, target) == 0) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -134,7 +135,7 @@ public sealed partial class World
         (OrderKind kind, int cell, int target) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);
-        if (kind == OrderKind.Attack) { Attack(i, target); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
+        if (kind == OrderKind.Attack) { Attack(i, SlotOf(target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
@@ -260,9 +261,9 @@ public sealed partial class World
         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
         for (int ring = 0; ring <= 60; ring++)
             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
-                for (int x = Math.Max(0, cx - ring); x <= Math.Min(Map.Width - 1, cx + ring); x++)
+                for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
                 {
-                    if (Math.Max(Math.Abs(x - cx), Math.Abs(y - cy)) != ring) continue;
+                    if ((uint)x >= Map.Width) continue;
                     int place = team == 1 ? Map.Cells - 1 - (y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;

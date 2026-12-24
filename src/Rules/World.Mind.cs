@@ -16,6 +16,7 @@ public sealed partial class World
     /// <summary>0 to 1000: how bold a unit is right now. Losses near it lower this and victories raise it.</summary>
     public readonly int[] Nerve;
     private readonly int[] _march, _step, _contact, _lastSeen, _fought, _noLock, _attacker, _pending, _landing, _inReach;
+    private readonly int[] _character;              // the nerve it returns to: some units are bolder than others
     private readonly bool[] _ownLock;               // the unit locked itself down, so it may unlock itself
 
     // What the unit that is thinking sees: one entry for each enemy near it.
@@ -28,9 +29,6 @@ public sealed partial class World
     // 16 directions, 1000 long. The second half is the first half turned round, so both teams think alike.
     private static readonly int[] WayX = [1000, 924, 707, 383, 0, -383, -707, -924, -1000, -924, -707, -383, 0, 383, 707, 924];
     private static readonly int[] WayY = [0, 383, 707, 924, 1000, 924, 707, 383, 0, -383, -707, -924, -1000, -924, -707, -383];
-
-    /// <summary>Every unit has its own character: some hold their nerve longer than others.</summary>
-    private static int Character(int i) => CalmNerve - 120 + i / 2 * 73 % 241; // units join in pairs, one for each side
 
     /// <summary>Shots that are about to land, so units do not all fire at something that is already lost.</summary>
     private void CountPending()
@@ -55,7 +53,7 @@ public sealed partial class World
 
     private void Mind(int i)
     {
-        Nerve[i] += Math.Sign(Character(i) - Nerve[i]) * 4;
+        Nerve[i] += Math.Sign(_character[i] - Nerve[i]) * 4;
         OrderKind order = Order[i];
         if (Stances[i] == Stance.HoldFire && (order == OrderKind.AttackMove || Locked[i])) CarryOn(i);
         bool free = order is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire;

@@ -26,13 +26,6 @@ public partial class Battle
         if (jump) _focus = Middle(group);
     }
 
-    /// <summary>A unit is gone. Its number may soon belong to another one.</summary>
-    private void Forget(int unit)
-    {
-        Selected.Remove(unit);
-        foreach (HashSet<int>? group in _groups) group?.Remove(unit);
-    }
-
     /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {

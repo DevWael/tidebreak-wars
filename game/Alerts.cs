@@ -65,6 +65,9 @@ public sealed class Alerts(Battle battle)
 
     public bool Has(AlertKind kind, Vector3 place) => _all.Any(a => a.Kind == kind && Clock - a.Last < MergeTime && Flat(a.Place - place).Length() < MergeReach);
 
+    /// <summary>Units that are gone: soon others can have their numbers.</summary>
+    public void Forget(Predicate<int> gone) { foreach (Alert alert in _all) alert.Units.RemoveWhere(gone); }
+
     public void Drop(Alert alert) => _all.Remove(alert);
 
     /// <summary>Called after every tick.</summary>
@@ -93,7 +96,7 @@ public sealed class Alerts(Battle battle)
         foreach (Mover mover in (ReadOnlySpan<Mover>)[Mover.Land, Mover.Ship])
         {
             int[] units = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] == mover && !now.Moving[i] && Left(i) < RiskTicks)];
-            Alert? alert = _all.Find(a => a.Kind == AlertKind.TideRisk && now.Kind[a.Units.First()] == mover);
+            Alert? alert = _all.Find(a => a.Kind == AlertKind.TideRisk && battle.Match.World.Types[a.Types.Keys.First()].Mover == mover);
             if (units.Length == 0) { if (alert != null) _all.Remove(alert); continue; }
             if (alert == null)
             {
@@ -132,7 +135,7 @@ public sealed class Alerts(Battle battle)
         _ => alert.Text,
     };
 
-    private static string Vent(int vent) => vent >= 0 ? Match.VentName[vent] : "vent";
+    private string Vent(int vent) => battle.Match.World.Map.Vents[vent].Name;
 
     /// <summary>"3 Halberds", or "5 units" when they are mixed.</summary>
     private string Names(Alert alert)

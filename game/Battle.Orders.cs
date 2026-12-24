@@ -25,6 +25,21 @@ public partial class Battle
     private readonly List<Command> _orders = [];
     private readonly List<Command> _planned = [];
 
+    /// <summary>Another unit can have the slot of a lost one some seconds later, so groups and plans must drop it before that.</summary>
+    private void ForgetTheLost()
+    {
+        if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned)) return;
+        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
+        Alerts.Forget(i => !Now.Alive[i]);
+        for (int n = 0; n < _planned.Count; n++)
+        {
+            Command old = _planned[n];
+            _planned[n] = old with { Units = [.. old.Units.Where(i => Now.Alive[i])] };
+            if (_notes.Remove(old, out Step? step)) _notes[_planned[n]] = step;
+        }
+        _planned.RemoveAll(order => order.Target >= 0 && !Now.Alive[order.Target]);
+    }
+
     private static readonly string[] StanceText =
         ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
 

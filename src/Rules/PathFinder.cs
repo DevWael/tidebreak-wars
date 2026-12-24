@@ -15,6 +15,10 @@ public sealed class PathFinder(Map map)
     private const int Windows = 3;
     private const int Longest = 2 * Tide.Cycle - 1; // ticks
 
+    // The eight neighbours, row by row, and the way to each in mm.
+    private static readonly int[] Offset = [-Map.Width - 1, -Map.Width, -Map.Width + 1, -1, 1, Map.Width - 1, Map.Width, Map.Width + 1];
+    private static readonly int[] Length = [2828, 2000, 2828, 2000, 2000, 2828, 2000, 2828];
+
     // One entry for each cell and window.
     private readonly int[] _time = new int[Map.Cells * Windows];
     private readonly int[] _parent = new int[Map.Cells * Windows];
@@ -48,7 +52,6 @@ public sealed class PathFinder(Map map)
         _search++;
         _heapSize = 0;
         _mirror = team == 1;
-        int side = _mirror ? -1 : 1;
         int margin = goal == Safety ? 0 : Margin;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
         bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
@@ -75,32 +78,25 @@ public sealed class PathFinder(Map map)
             bool caught = map.IsClosed(mover, cell, tick + now);
             if (caught && mover == Mover.Ship) continue;
             int mustLeave = caught ? 0 : map.UntilClosed(mover, cell, tick + now); // ticks the unit may still wait here
-            int x = cell % Map.Width, y = cell / Map.Width;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int nx = x + dx * side, ny = y + dy * side;
-                    if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
-                    int next = ny * Map.Width + nx;
-                    if (!map.EverOpen(mover, next) || !map.CanStep(mover, cell, next)) continue;
-                    if (dx != 0 && dy != 0)
-                    {
-                        // No cutting across the corner of a cliff.
-                        int sideA = y * Map.Width + nx, sideB = ny * Map.Width + x;
-                        if (!map.CanStep(mover, cell, sideA) || !map.CanStep(mover, cell, sideB) || !map.CanStep(mover, sideA, next) || !map.CanStep(mover, sideB, next)) continue;
-                    }
-                    int length = dx != 0 && dy != 0 ? 2828 : 2000;
-                    int arrive = _time[state] + length * Sub / SpeedOn(map, mover, speed, next, tick + now);
-                    int at = tick + arrive / Sub;
-                    bool closed = map.IsClosed(mover, next, at);
-                    if ((!closed && map.UntilClosed(mover, next, at) >= margin) || (closed && crawl))
-                        Reach(mover, state, next, arrive, false, goal, speed, tick);
-                    if (map.NeverCloses(mover, next)) continue;
-                    // Or stay here and enter when the neighbour next opens.
-                    int wait = map.UntilOpen(mover, next, at) + 1;
-                    if (mustLeave == int.MaxValue || mustLeave >= wait + margin)
-                        Reach(mover, state, next, arrive + wait * Sub, true, goal, speed, tick);
-                }
+            int steps = map.StepsFrom(mover, cell);
+            for (int n = 0; n < 8; n++)
+            {
+                int way = _mirror ? 7 - n : n;
+                if ((steps >> way & 1) == 0) continue;
+                int next = cell + Offset[way], length = Length[way];
+                bool always = map.NeverCloses(mover, next);
+                if (always && _done[next] == _search) continue;
+                int arrive = _time[state] + length * Sub / SpeedOn(map, mover, speed, next, tick + now);
+                if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
+                int at = tick + arrive / Sub;
+                bool closed = map.IsClosed(mover, next, at);
+                if ((!closed && map.UntilClosed(mover, next, at) >= margin) || (closed && crawl))
+                    Reach(mover, state, next, arrive, false, goal, speed, tick);
+                // Or stay here and enter when the neighbour next opens.
+                int wait = map.UntilOpen(mover, next, at) + 1;
+                if (mustLeave == int.MaxValue || mustLeave >= wait + margin)
+                    Reach(mover, state, next, arrive + wait * Sub, true, goal, speed, tick);
+            }
         }
         return false;
     }

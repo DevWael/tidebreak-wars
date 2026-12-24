@@ -47,7 +47,7 @@ public partial class Battle
                 Vector3 to = Now.Place[happened.Other] + Vector3.Up * 1.8f;
                 if (happened.Kind == EventKind.Miss) to += new Vector3((happened.Unit * 7 + Now.Tick) % 7 - 3, -1.5f, (happened.Other * 5 + Now.Tick) % 7 - 3);
                 Color colour = Now.Team[happened.Unit] == 0 ? new Color("8fd8ff") : new Color("ffb27a");
-                Vector3 from = _units.Fire(happened.Unit, kind, Now.Place[happened.Unit], Now.Heading[happened.Unit], to, Now.Tick % 2 == 0);
+                Vector3 from = _units.Fire(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Place[happened.Unit], Now.Heading[happened.Unit], to, Now.Tick % 2 == 0);
                 _effects.Shot(kind, from, to, colour);
                 _effects.Hit(to, happened.Kind == EventKind.Shot, Snapshot.GroundAt(Match.World.Map, (int)(to.X * 1000), (int)(to.Z * 1000)) < WaterLevel - 0.3f);
                 _sounds.PlayAt(kind switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, from);
@@ -66,7 +66,7 @@ public partial class Battle
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
-                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = _units.Fire(happened.Unit, Now.Kind[happened.Unit], Now.Place[happened.Unit], Now.Heading[happened.Unit], ground, Now.Tick % 2 == 0);
+                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = _units.Fire(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Place[happened.Unit], Now.Heading[happened.Unit], ground, Now.Tick % 2 == 0);
                 _effects.Shot(Now.Kind[happened.Unit], muzzle, ground, new Color("8fd8ff"));
                 _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel);
                 _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle);
@@ -79,12 +79,11 @@ public partial class Battle
                 else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
                 if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
-                _wrecks.Add((happened.Unit, Now.Kind[happened.Unit], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
+                _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
                 if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
-                Forget(happened.Unit);
                 break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;

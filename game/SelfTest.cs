@@ -107,7 +107,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(8);
         Vector3 vent = battle.VentPlace(1);
         await Click(At(vent), MouseButton.Right);
-        Check("right-click moves", Last() == OrderKind.Move && Close(battle.LastOrder!.Cell, Match.VentCell[1]));
+        Check("right-click moves", Last() == OrderKind.Move && Close(battle.LastOrder!.Cell, battle.Match.World.Map.Vents[1].Cell));
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 5, 100);
         Check("the tanks set off", battle.Selected.Count(i => battle.Now.Moving[i]) > 5);
         await Tap(Key.S);
@@ -386,12 +386,12 @@ public partial class SelfTest(Main main) : Node
     {
         await Tap(Key.Key5);
         await Tap(Key.D, alt: true);
-        battle.Give(OrderKind.Move, Map.CellAt(180_000, 200_000), -1);
+        battle.Give(OrderKind.Move, Map.CellAt(228_000, 96_000), -1); // on the flats, far from the enemy
         await Frames(6);
         battle.SkipTo(Tide.RisingAt + 400); // the flats are too deep for tanks some 14 seconds later
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk), 200);
         Alert? risk = battle.Alerts.Newest.FirstOrDefault(a => a.Kind == AlertKind.TideRisk);
-        Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? string.Join("; ", (battle.GroupMembers(5) ?? []).Select(i => $"{battle.Now.Place[i]} {battle.Now.Stances[i]} moving {battle.Now.Moving[i]} closes in {battle.Match.World.Map.UntilClosed(Mover.Land, Map.CellAt((int)(battle.Now.Place[i].X * 1000), (int)(battle.Now.Place[i].Z * 1000)), battle.Now.Tick)}")) + $" at {battle.Now.Tick}");
+        Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
         await Frames(3);
         Shoot("risk");
         if (risk == null) return;
