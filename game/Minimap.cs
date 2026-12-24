@@ -58,6 +58,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         bool inside = MapBox.HasPoint(point) && !Battle.HudHidden;
         switch (input)
         {
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.Aiming >= 0:
+                Battle.StrikeAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
@@ -96,6 +100,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         _map.SetImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _pixels));
     }
 
+    private void Diamond(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + Vector2.Up * reach, at + Vector2.Right * reach, at + Vector2.Down * reach, at + Vector2.Left * reach], colour);
+
     protected override void Paint(Snapshot now)
     {
         Rect2 box = MapBox;
@@ -127,6 +133,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 continue;
             }
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;
+            // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
+            if (now.Team[i] != Battle.Player)
+            {
+                Diamond(at, size * 0.78f + 1.6f, new Color(0, 0, 0, 0.6f));
+                Diamond(at, size * 0.78f, TeamColour[now.Team[i]]);
+                continue;
+            }
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
         }
@@ -137,6 +150,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 if (route.Lines[n].Length < 2) continue;
                 Color colour = route.Legs[n].Risk == Risk.None ? Of(route.Legs[n].Kind) : Danger;
                 DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
+            }
+        // Where a strike will hit, for everybody, and where fallout lies.
+        foreach (StrikeState strike in now.Strikes)
+            foreach (Vector3 target in strike.Places)
+            {
+                Vector2 at = box.Position + new Vector2(target.X, target.Z) * scale;
+                bool coming = strike.Done == 0;
+                float reach = (coming ? strike.Power.Outer : strike.Power.Fallout) / 1000f * scale.X, beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 8);
+                Color colour = coming ? Danger : new Color("a8e83a");
+                DrawCircle(at, reach, new Color(colour, coming ? 0.22f + 0.25f * beat : 0.28f));
+                DrawArc(at, reach, 0, Mathf.Tau, 40, colour, coming ? 2.5f : 1.5f, true);
             }
         // Fresh news: a ring closes in on the place and then blinks for a while.
         foreach (Alert alert in Battle.Alerts.Newest)

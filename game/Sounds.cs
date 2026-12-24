@@ -14,8 +14,8 @@ public partial class Sounds : Node3D
     private static bool _busesReady;
 
     private static readonly (string Name, int Count)[] Families =
-        [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2)];
-    private static readonly string[] Singles = ["select", "order", "attack", "deny", "click", "arrive", "taken", "lost", "alert", "siren", "surge"];
+        [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2), ("launch", 1)];
+    private static readonly string[] Singles = ["select", "order", "attack", "deny", "click", "arrive", "taken", "lost", "alert", "siren", "surge", "alarm", "nuke"];
     public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships"];
 
     // Every file has the same measured loudness (tools/sounds/level.py), so this list alone decides what stands out, in dB.
@@ -23,7 +23,7 @@ public partial class Sounds : Node3D
     private static readonly Dictionary<string, float> Level = new()
     {
         ["explode"] = 3, ["sink"] = 3, ["drown"] = 2, ["naval"] = 1, ["lance"] = 1, ["bolt"] = -1, ["hit"] = -2, ["splash"] = -2, ["lock"] = 1, ["boost"] = 1, ["far"] = 0,
-        ["siren"] = -3, ["surge"] = -4, ["alert"] = -5, ["taken"] = -5, ["lost"] = -5, ["arrive"] = -7, ["select"] = -2, ["order"] = -2, ["attack"] = -2, ["deny"] = -2, ["click"] = -2,
+        ["launch"] = 5, ["alarm"] = -4, ["nuke"] = 7, ["siren"] = -3, ["surge"] = -4, ["alert"] = -5, ["taken"] = -5, ["lost"] = -5, ["arrive"] = -7, ["select"] = -2, ["order"] = -2, ["attack"] = -2, ["deny"] = -2, ["click"] = -2,
     };
 
     private readonly Dictionary<string, AudioStream[]> _clips = [];
@@ -33,7 +33,7 @@ public partial class Sounds : Node3D
     private readonly Dictionary<string, AudioStreamPlayer> _loops = [];
     private readonly Dictionary<string, float> _wanted = [];
     private readonly AudioListener3D _ear = new();
-    private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" }, _surge = new() { Bus = "Effects" };
+    private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" }, _surge = new() { Bus = "Effects" }, _alarm = new() { Bus = "Effects" }, _nuke = new() { Bus = "Effects" };
     private int _nextPlace, _nextPlain;
 
     public Voices Voices { get; } = new();
@@ -50,6 +50,8 @@ public partial class Sounds : Node3D
         AddChild(_ear);
         AddChild(_siren);
         AddChild(_surge);
+        AddChild(_alarm);
+        AddChild(_nuke);
         _ear.MakeCurrent();
         for (int i = 0; i < 32; i++)
         {
@@ -115,11 +117,28 @@ public partial class Sounds : Node3D
     public void Play(string name)
     {
         // The tide has its own players, so that quick clicking can never cut the siren off.
-        AudioStreamPlayer player = name is "siren" ? _siren : name is "surge" ? _surge : FreePlain();
+        AudioStreamPlayer player = name switch { "siren" => _siren, "surge" => _surge, "alarm" => _alarm, "nuke" => _nuke, _ => FreePlain() };
         player.Stream = _clips[name][0];
         player.VolumeDb = Level[name];
         player.Play();
     }
+
+    /// <summary>The alarm of a strike ends with the hit.</summary>
+    public void StopAlarm() => _alarm.Stop();
+
+    private float _hush;
+
+    /// <summary>After a nuclear blast there is no music, no sea and no gulls for a while.</summary>
+    /// <param name="amount">0 for everything as usual, 1 for silence.</param>
+    public void Hush(float amount)
+    {
+        if (Mathf.IsEqualApprox(amount, _hush)) return;
+        _hush = amount;
+        foreach ((int which, string bus) in (ReadOnlySpan<(int, string)>)[(1, "Music"), (4, "Ambience")])
+            AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex(bus), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(which) * (1 - 0.97f * amount))));
+    }
+
+    public override void _ExitTree() => Hush(0);
 
     private AudioStreamPlayer FreePlain() => _plain.Find(p => !p.Playing) ?? _plain[_nextPlain = (_nextPlain + 1) % _plain.Count];
 
@@ -159,7 +178,7 @@ public partial class Sounds : Node3D
     }
 
     /// <summary>A shot or a loss near the view makes the music stronger for a while.</summary>
-    public void Excite(float amount) => Heat = Math.Min(1, Heat + amount);
+    public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
     public void Follow(Vector3 focus, float yaw, float zoom, Snapshot now, bool paused, float delta)

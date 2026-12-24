@@ -1,16 +1,20 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
+#include "res://paint.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
-uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry)
+uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry), 3 two halves slide apart (silo)
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
 
 varying flat vec3 team;
 varying flat float enemy;
+varying flat float country; // whose paint it wears; 10 is nobody
+varying vec3 body;           // the place on the model, before anything turns
+varying vec3 facing;
 varying flat float burnt;
 varying flat float asleep; // the sea or a lack of power has stopped it
 varying flat float sight;
@@ -25,7 +29,10 @@ void vertex() {
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
 	team = COLOR.rgb;
-	enemy = COLOR.a;
+	enemy = enemy_of(COLOR.a);
+	country = country_of(COLOR.a);
+	body = VERTEX;
+	facing = NORMAL;
 	asleep = floor(INSTANCE_CUSTOM.a);
 	burnt = fract(INSTANCE_CUSTOM.a);
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
@@ -37,6 +44,7 @@ void vertex() {
 	} else if (part > 0.5) {
 		if (moves == 1) VERTEX.y += INSTANCE_CUSTOM.x;
 		else if (moves == 2) VERTEX.x += INSTANCE_CUSTOM.x;
+		else if (moves == 3) VERTEX.x += sign(VERTEX.x) * INSTANCE_CUSTOM.x;
 		else {
 			if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
 			VERTEX -= ring;
@@ -60,6 +68,12 @@ void fragment() {
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
+	if (country < 9.5) {
+		// Walls are only washed with the colours of the country, so that they still look like walls.
+		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * (0.25 + 1.25 * min(bright, 0.8));
+		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * 0.78, 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
+		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
+	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	ALBEDO = remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);

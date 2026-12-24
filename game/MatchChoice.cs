@@ -1,0 +1,77 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>What the player chose on the start screen. It is kept in match.cfg in the game's user data folder for the next time.</summary>
+public static class MatchChoice
+{
+    /// <summary>In place of the enemy's country: chance picks one of the other union.</summary>
+    public const string Any = "any";
+
+    private const string Path = "user://match.cfg";
+    private static bool _loaded;
+
+    public static string Country { get; private set; } = "egypt";
+    public static string Enemy { get; private set; } = Any;
+    /// <summary>With a base for each side, or for the vents with free units.</summary>
+    public static bool Bases { get; private set; } = true;
+    /// <summary>The ground shows from the start, the enemy still does not.</summary>
+    public static bool MapKnown { get; private set; }
+    public static BotLevel Level { get; private set; } = BotLevel.Easy;
+    public static MassWeapons Weapons { get; private set; } = MassWeapons.All;
+
+    public static void SetCountry(string id) { Country = id; Save(); }
+    public static void SetEnemy(string id) { Enemy = id; Save(); }
+    public static void SetBases(bool bases) { Bases = bases; Save(); }
+    public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
+    public static void SetLevel(BotLevel level) { Level = level; Save(); }
+    public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+
+    /// <summary>The maps to choose from. Every one works for both kinds of match.</summary>
+    public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
+    /// <summary>The title of the map.</summary>
+    public static string Map { get; private set; } = Rules.Map.WaddenSea;
+    public static void SetMap(string title) { Map = title; Save(); }
+
+    /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
+    public static MatchSetup Setup(ulong seed)
+    {
+        MatchSetup match = Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level);
+        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons };
+    }
+
+    private static string Someone(ulong seed)
+    {
+        Rules.Country[] others = [.. Rules.Country.All.Where(c => c.Union != Rules.Country.Find(Country)!.Union)];
+        return others[seed % (ulong)others.Length].Id;
+    }
+
+    /// <summary>Reads the saved choice once. What is broken or no longer exists keeps its first value.</summary>
+    public static void Load()
+    {
+        if (_loaded) return;
+        _loaded = true;
+        var file = new ConfigFile();
+        if (file.Load(Path) != Error.Ok) return;
+        if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
+        string enemy = file.GetValue("match", "enemy", Any).AsString();
+        Enemy = Rules.Country.Find(enemy)?.Id ?? Any;
+        Bases = file.GetValue("match", "bases", true).AsBool();
+        MapKnown = file.GetValue("match", "map_known", false).AsBool();
+        string map = file.GetValue("match", "map", Map).AsString();
+        if (Maps.Any(m => m.Title == map)) Map = map;
+        Level = Read("level", Level);
+        Weapons = Read("weapons", Weapons);
+
+        T Read<T>(string key, T first) where T : struct, Enum => Enum.TryParse(file.GetValue("match", key, "").AsString(), out T saved) && Enum.IsDefined(saved) ? saved : first;
+    }
+
+    private static void Save()
+    {
+        var file = new ConfigFile();
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString())])
+            file.SetValue("match", key, value);
+        if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
+    }
+}

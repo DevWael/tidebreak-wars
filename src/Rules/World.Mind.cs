@@ -38,9 +38,9 @@ public sealed partial class World
             if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
     }
 
-    private int Blow(int i, int enemy) => Types.Blow(Type[i], Type[enemy]);
+    private int Blow(int i, int enemy) => Types.Blow(Type[i], Type[enemy]) * _edge[Player[i]].Damage[Type[i]] / 100;
 
-    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) : 100;
+    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) * 100 / _edge[Player[enemy]].Pace[Type[enemy]] : 100;
 
     /// <summary>What a unit destroys each second when it fires at an enemy, in brine-fire. Finishing off is worth the most.</summary>
     private long Prize(int i, int enemy)
@@ -144,7 +144,7 @@ public sealed partial class World
 
     private void ChoosePlace(int i)
     {
-        int here = CellOf(i), range = TypeOf(i).Range, speed = TypeOf(i).Speed;
+        int here = CellOf(i), range = RangeOf(Player[i], Type[i]), speed = SpeedOf(i);
         (long gain, long loss, _) = Judge(i, X[i], Y[i], range);
         long now = gain - loss * _caution / 1000, stay = now + Pull(i, X[i], Y[i]), best = stay;
         bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire;
@@ -275,7 +275,7 @@ public sealed partial class World
         int post = _guard[i];
         if (post < 0 || IsMoving(i) || _queued[i] || Tick - _lastSeen[i] < (Stances[i] == Stance.Aggressive ? 5 : 3) * Tide.TicksPerSecond) return;
         if (Near(i, post, 4000)) { _guard[i] = -1; return; }
-        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / TypeOf(i).Speed)) Step(i, post);
+        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / SpeedOf(i))) Step(i, post);
         else if (Near(i, post, 12_000)) _guard[i] = -1; // somebody else stands there now
     }
 
@@ -286,7 +286,7 @@ public sealed partial class World
     private bool ConsiderLock(int i, int here, long best, long loss)
     {
         if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i)) return Locked[i];
-        (long gain, _, int target) = Judge(i, X[i], Y[i], TypeOf(i).Range * 7L / 5);
+        (long gain, _, int target) = Judge(i, X[i], Y[i], RangeOf(Player[i], Type[i]) * 7L / 5);
         long value = gain - loss * _caution / 1000 + Pull(i, X[i], Y[i]);
         bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Type[i], here, Tick + 6 * Tide.TicksPerSecond);
         if (Locked[i])

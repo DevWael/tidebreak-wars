@@ -1,0 +1,93 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>What a country does better than the others. Percent of what everybody else has, where nothing else is said.</summary>
+/// <param name="Speed">How fast all its buildings work.</param>
+/// <param name="Price">What units, buildings and sea legs cost.</param>
+/// <param name="Income">What extractors, salvage and the command structure pay.</param>
+/// <param name="Repair">How fast repairs go. Their price for each hit point stays the same.</param>
+/// <param name="Factories">How fast units are made. Buildings are not.</param>
+/// <param name="Vents">What extractors pay.</param>
+/// <param name="BoatPrice">What hovercraft and other small boats cost.</param>
+/// <param name="Reach">The range of long guns: everything that reaches 70 m or more, ships and turrets included.</param>
+/// <param name="HeavyDamage">What tanks and other heavy vehicles do with a shot.</param>
+/// <param name="LightPace">The speed of light vehicles, on land and as hovercraft. Whoever moves faster is also harder to hit: without that the first at a place would only be the first to be shot at.</param>
+/// <param name="BoatPace">The speed of everything that swims: ships and hovercraft.</param>
+/// <param name="Sight">How far units see. Buildings see as far as everybody's.</param>
+/// <param name="FieldRepair">What vehicles that are left in peace repair of themselves in a second, in 1/10000 of their health.</param>
+/// <param name="Wading">1: land vehicles are as fast in shallow water as on dry land.</param>
+/// <param name="Legs">What sea legs cost.</param>
+public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, int Repair = 100, int Factories = 100, int Vents = 100, int BoatPrice = 100, int Reach = 100,
+    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100)
+{
+    public static readonly Bonus None = new();
+
+    /// <summary>Reads "factories=110 sight=115".</summary>
+    internal static Bonus Read(Row row, string column)
+    {
+        Bonus bonus = None;
+        foreach (string part in row.Text(column).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] pair = part.Split('=');
+            if (pair.Length != 2 || !int.TryParse(pair[1], out int to) || to < 0) throw row.Wrong(column, $"'{part}' is not a name with a whole number");
+            bonus = pair[0] switch
+            {
+                "speed" => bonus with { Speed = to }, "price" => bonus with { Price = to }, "income" => bonus with { Income = to }, "repair" => bonus with { Repair = to },
+                "factories" => bonus with { Factories = to }, "vents" => bonus with { Vents = to }, "boat_price" => bonus with { BoatPrice = to }, "reach" => bonus with { Reach = to },
+                "heavy_damage" => bonus with { HeavyDamage = to }, "light_pace" => bonus with { LightPace = to }, "boat_pace" => bonus with { BoatPace = to },
+                "sight" => bonus with { Sight = to }, "field_repair" => bonus with { FieldRepair = to }, "wading" => bonus with { Wading = to }, "legs" => bonus with { Legs = to },
+                _ => throw row.Wrong(column, $"there is no bonus '{pair[0]}'"),
+            };
+        }
+        return bonus;
+    }
+}
+
+/// <summary>The two unions. A side of a match can hold countries of both when alliances are free.</summary>
+public enum Union : byte { Nato, Soviet }
+
+/// <summary>A country that a player can choose: one row of data/game/countries.csv. Its name, flag and colours belong to the drawing side.</summary>
+public sealed class Country
+{
+    /// <summary>All of them, in the order of the table.</summary>
+    public static readonly IReadOnlyList<Country> All = Read(Catalogue.BuiltIn("countries.csv"));
+
+    public readonly int Index;
+    public readonly string Id;
+    public readonly Union Union;
+    public readonly Bonus Bonus;
+
+    private Country(int index, Row row) => (Index, Id, Union, Bonus) = (index, row.Text("id"), row.Choice<Union>("union"), Bonus.Read(row, "bonus"));
+
+    /// <param name="table">The text of countries.csv. Experiments pass their own.</param>
+    public static Country[] Read(string table) => [.. Row.Read(table).Select((row, n) => new Country(n, row))];
+
+    /// <summary>The country with an id, or null when there is none: an old saved choice may name one.</summary>
+    public static Country? Find(string? id) => All.FirstOrDefault(c => c.Id == id);
+
+    public static IEnumerable<Country> Of(Union union) => All.Where(c => c.Union == union);
+}
+
+/// <summary>The numbers of every type of unit for one player: those of the table, with the bonus of his country. Worked out once, before the match.</summary>
+internal sealed class Edge
+{
+    private const int LongGun = 70_000;     // mm
+    public readonly int[] Speed, Range, Damage, Sight, Price, Mends, Pace; // Pace: the speed in percent of the table. Damage in percent, Mends as in Bonus.FieldRepair
+    public readonly bool Wades;
+
+    public Edge(Catalogue types, Bonus bonus)
+    {
+        int[] Each(Func<UnitType, int> value) => [.. types.All.Select(value)];
+        Pace = Each(t => (IsLight(t) ? bonus.LightPace : 100) * (IsBoat(t) ? bonus.BoatPace : 100) / 100);
+        Speed = Each(t => t.Speed * Pace[t.Index] / 100);
+        Range = Each(t => t.Range >= LongGun ? (int)((long)t.Range * bonus.Reach / 100) : t.Range);
+        Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
+        Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
+        Price = Each(t => t.Cost * bonus.Price / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
+        Mends = Each(t => IsVehicle(t) ? bonus.FieldRepair : 0);
+        Wades = bonus.Wading > 0;
+    }
+
+    private static bool IsVehicle(UnitType type) => type.Mover is Mover.Land or Mover.Hover && type.Armour is Armour.Light or Armour.Heavy && !type.IsBuilding;
+    private static bool IsLight(UnitType type) => IsVehicle(type) && type.Armour == Armour.Light;
+    private static bool IsBoat(UnitType type) => type.Mover is Mover.Hover or Mover.Ship;
+}

@@ -35,7 +35,8 @@ public sealed record RouteLeg(OrderKind Kind, int Goal, bool Found, IReadOnlyLis
 /// gets there first. It uses the same route search as the units and changes nothing in the match, so the screen can ask
 /// it at any moment, also while the match runs. One forecast answers one question at a time.
 /// </summary>
-public sealed class RouteForecast(World world)
+/// <param name="player">Whose units: a country may have faster ones. Left out: the numbers of the table.</param>
+public sealed class RouteForecast(World world, int player = -1)
 {
     public const int ForceFireTicks = 10 * Tide.TicksPerSecond;
     private const int LockTicks = 2 * Tide.TicksPerSecond;
@@ -101,9 +102,11 @@ public sealed class RouteForecast(World world)
             goal = cell < 0 ? -1 : Nearest(mover, cell, _map.Region(mover, start));
             if (goal < 0) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
         }
-        int speed = kind == OrderKind.Reverse ? type.Speed / 2 : type.Speed;
+        int speed = player < 0 ? type.Speed : world.SpeedOf(player, type.Index), range = player < 0 ? type.Range : world.RangeOf(player, type.Index);
+        bool wades = player >= 0 && world.EdgeOf(player).Wades;
+        if (kind == OrderKind.Reverse) speed /= 2;
         var path = new List<PathFinder.Stop>();
-        if (!_finder.Find(team, type.Tread, speed, start, goal, tick, path)) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
+        if (!_finder.Find(team, type.Tread, speed, start, goal, tick, path, wades)) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
 
         // The search knows only when each part is entered at the earliest. Walk the way once more for the time at every cell.
         var points = new List<RoutePoint>(path.Count);
@@ -112,10 +115,10 @@ public sealed class RouteForecast(World world)
         bool shoots = kind is OrderKind.Attack or OrderKind.ForceFire;
         foreach (PathFinder.Stop stop in path)
         {
-            if (shoots && Within(from, cell, type.Range * 8L / 10)) break;
+            if (shoots && Within(from, cell, range * 8L / 10)) break;
             long length = from % Map.Width != stop.Cell % Map.Width && from / Map.Width != stop.Cell / Map.Width ? 2828 : 2000;
-            now += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(now >> 4));
-            straight += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(straight >> 4));
+            now += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(now >> 4), wades);
+            straight += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(straight >> 4), wades);
             long opens = (long)stop.NotBefore << 4;
             if (opens > now) { wait += (int)(opens - now >> 4); if (waitAt < 0) waitAt = points.Count; now = opens; }
             points.Add(new RoutePoint(stop.Cell, (int)(now >> 4), _map.IsClosed(mover, stop.Cell, (int)(straight >> 4)) ? Risk.SeaFirst : Risk.None));

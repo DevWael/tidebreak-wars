@@ -10,7 +10,9 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     private const int WideBox = 430, High = 70;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
-    public float Bottom => 12 + High;
+    public float Bottom => 12 + High + NationPanel.HighIn(Battle);
+    /// <summary>Where the strip with the two flags goes.</summary>
+    public static float Edge => 12 + High;
 
     public override void _Process(double delta)
     {

@@ -1,0 +1,23 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>Which paint each player's units and buildings wear. The colours themselves are in paint.gdshaderinc.</summary>
+public static class Paint
+{
+    private const int Plain = 10;
+    private static readonly int[] _country = [.. Enumerable.Repeat(Plain, World.MostPlayers)];
+
+    /// <summary>Set before a match is drawn. A player without a country gets plain enamel.</summary>
+    public static void Choose(MatchSetup setup)
+    {
+        Array.Fill(_country, Plain);
+        Fog.LayPaper();
+        for (int n = 0; n < setup.Players.Length; n++) _country[n] = Country.Find(setup.Players[n].Country)?.Index ?? Plain;
+    }
+
+    /// <summary>The colour of an instance for the unit and building shaders: the colour of the side as light, and in A who painted it.</summary>
+    /// <param name="team">0 for the side of the player at the screen.</param>
+    public static Color Of(int team, int player) => UnitModels.TeamColour[team].SrgbToLinear() with { A = 2 * _country[player] + team };
+}

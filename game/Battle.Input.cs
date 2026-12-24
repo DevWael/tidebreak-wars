@@ -172,6 +172,7 @@ public partial class Battle
             case Act.Vehicles: OpenPage(Tab.Vehicles); break;
             case Act.Aircraft: OpenPage(Tab.Aircraft); break;
             case Act.Ships: OpenPage(Tab.Ships); break;
+            case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
             case Act.NextHauler: Say("Haulers come in a later stage"); break;
