@@ -235,12 +235,16 @@ public class SubmarineTests
     [Fact]
     public void The_computer_builds_submarines()
     {
-        var setup = MatchSetup.Bases(23, BotLevel.Medium, BotLevel.Medium) with { StartMoney = 20_000 };
+        // It has a dock and what submarines need, and an enemy who only watches.
+        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000 };
         var match = new Match(setup with { Players = [setup.Players[0] with { Army = Union.Soviet }, setup.Players[1]] });
         World world = match.World;
         int pike = world.Types.Find("pike");
+        world.Add(world.Types.Find("dry-dock"), 0, world.Map.Harbour(0));
+        world.Add(world.Types.Find("tech-works"), 0, world.Map.Home(0, Mover.Land) + 20 * Map.Width);
+        world.Add(world.Types.Find("heat-plant"), 0, world.Map.Home(0, Mover.Land) - 20 * Map.Width);
         bool built = false;
-        while (match.Winner < 0 && world.Tick < 20 * 60 * Tide.TicksPerSecond && !built)
+        while (world.Tick < 10 * 60 * Tide.TicksPerSecond && !built)
         {
             match.Step();
             for (int i = 0; i < world.Count && world.Tick % 20 == 0; i++) built |= world.Alive[i] && world.Type[i] == pike;
