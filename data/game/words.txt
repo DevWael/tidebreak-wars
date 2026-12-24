@@ -82,3 +82,31 @@ job: Egypt's own weapon. Sends a wall of water from the sea over everything on l
 beware: Too little power stops its countdown. High ground and cliffs stop the wave.
 ebb: The wave sweeps the flats and whoever crosses them.
 flood: It stands three metres higher and reaches the plateaus.
+
+[orbital-hammer]
+job: The own weapon of the United States. Heavy rods fall from space along a line that you draw.
+beware: Too little power stops its countdown. The line is narrow: whoever drives out to the side is safe.
+[thunder-gun]
+job: Germany's own weapon. A railgun that fires twelve shots over the whole map while you lead them with the mouse.
+beware: Too little power stops its countdown. It has to stand until its last shot, and whoever keeps moving is hard to hit.
+[tsar-bomb]
+job: Russia's own weapon. A giant bomber carries the largest bomb of all.
+beware: Too little power stops its countdown. The bomber is slow, and anti-air, fighters and ships can shoot it down.
+[strike-submarine]
+job: France's own weapon. A submarine fires three missiles, and each has its own target. The pen stands in deep water.
+beware: Too little power stops its countdown. Ships can reach it, so guard the water around it.
+[desert-sun]
+job: Saudi Arabia's own weapon. Mirrors in orbit meet in one beam that follows your mouse.
+beware: Too little power stops its countdown. Units that scatter to all sides are hard to catch.
+[monsoon]
+job: Malaysia's own weapon. A storm of lightning over a wide circle, half as strong again over water.
+beware: Too little power stops its countdown. It hits at random, your own units too.
+[dragon-rain]
+job: China's own weapon. Sixty rockets fall all over a wide circle.
+beware: Too little power stops its countdown. Each rocket is small, and what is left can be repaired.
+[ghibli]
+job: Libya's own weapon. A sandstorm crosses the map. Nobody inside can aim, and light things wear down first.
+beware: Too little power stops its countdown. It is slow, so whoever sees it coming drives out to the side.
+[thousand-wings]
+job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
+beware: Too little power stops its countdown. Anti-air shoots the drones down one by one.

@@ -1,0 +1,63 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The Desert Sun: thin rays from many mirrors in orbit meet in one place, and then the whole beam burns where its player leads it.</summary>
+public sealed partial class SunStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
+{
+    private const int Mirrors = 7;
+    private readonly Shaft[] _rays = [.. Enumerable.Range(0, Mirrors).Select(_ => new Shaft(new Color("ffc45a")))];
+    private readonly Shaft _heart = new(new Color("fff0c0"), 0, 0.12f), _beam = new(new Color("ffae3c"), 0, 0.15f), _halo = new(new Color("ff7a1e"));
+    private readonly OmniLight3D _light = new() { OmniRange = 90, OmniAttenuation = 0.9f, LightColor = new Color("ffb45c"), Visible = false };
+    private Vector3? _here;
+    private Vector3 _burnt;
+
+    public override void _Ready()
+    {
+        foreach (Shaft ray in _rays) AddChild(ray);
+        AddChild(_heart);
+        AddChild(_beam);
+        AddChild(_halo);
+        AddChild(_light);
+    }
+
+    public override bool Draw(StrikeState strike, bool over, in Moment at)
+    {
+        Flash = Shake = Hush = 0;
+        Opens = !over;
+        float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning), since = age - warning, lasts = Seconds(strike.Power.Lasts);
+        // The rules move it twenty times in a second; the eye wants it smooth.
+        Vector3 here = _here is { } old && old.DistanceTo(strike.At) < 40 ? old.Lerp(strike.At, 1 - Mathf.Exp(-at.Delta * 11)) : strike.At;
+        here.Y = Math.Max(Terrain.Land.HeightAt(here.X, here.Z), at.Level);
+        _here = here;
+        bool wet = here.Y <= at.Level + 0.01f;
+        float outer = strike.Power.Outer / 1000f, inner = strike.Power.Inner / 1000f, meet = Mathf.SmoothStep(1, warning, age), fade = over ? 0 : Mathf.SmoothStep(lasts, lasts - 0.6f, since);
+        for (int n = 0; n < Mirrors; n++)
+        {
+            float angle = n * Mathf.Tau / Mirrors + age * 0.18f, wide = (1 - meet) * 55;
+            Vector3 foot = here + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * wide;
+            foot.Y = Math.Max(Terrain.Land.HeightAt(foot.X, foot.Z), at.Level);
+            Vector3 sky = here + new Vector3(Mathf.Cos(angle) * 170, 420, Mathf.Sin(angle) * 170);
+            float shine = Mathf.Clamp(age - n * 0.8f, 0, 1) * (since < 0 ? 0.55f + 0.4f * meet : 0.55f) * (since < 0 ? 1 : fade);
+            _rays[n].Show(sky, foot, 0.5f + 0.5f * meet, shine);
+            if (since < 0 && shine > 0.2f) Effects.Glow(foot + Vector3.Up * 0.6f, 3.5f + 3 * meet, new Color(1.2f, 0.75f, 0.3f) * shine, 0.05f);
+        }
+        float power = since < 0 ? 0 : Mathf.Clamp(since / 0.4f, 0, 1) * fade, flicker = 0.93f + 0.07f * Mathf.Sin(at.Now * 31);
+        Vector3 above = here + new Vector3(20, 420, -30);
+        _heart.Show(above, here, inner * 0.45f * power, 2.2f * power * flicker);
+        _beam.Show(above, here, inner * power, 0.85f * power * flicker);
+        _halo.Show(above, here, outer * 0.95f * power, 0.20f * power);
+        (_light.Visible, _light.LightEnergy, _light.Position) = (power > 0.02f, 9 * power * flicker, here + Vector3.Up * 14);
+        if (power > 0.05f)
+        {
+            Effects.Scorch(here, inner, wet, at.Delta);
+            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); _burnt = here; }
+            float near = Nearness(here, at.Focus, 260);
+            Shake = 0.35f * near * power;
+            Flash = 0.10f * near * power + 0.4f * near * Mathf.Exp(-since / 0.15f);
+        }
+        Hum("sunbeam", here, power, 4, at);
+        return !over || fade > 0;
+    }
+}

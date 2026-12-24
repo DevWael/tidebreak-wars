@@ -25,7 +25,8 @@ public partial class BuildingModels : Node3D
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
         new("missile-silo", 16, 3),
-        new("high-dam", 24, 1),
+        new("high-dam", 24, 1), new("orbital-uplink", 18), new("thunder-gun", 30) { Recoil = 1.4f }, new("bomber-base", 28),
+        new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ghibli-mast", 18), new("drone-hive", 18, 1),
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 
@@ -182,6 +183,9 @@ public partial class BuildingModels : Node3D
         _turret[slot] = Mathf.RotateToward(_turret[slot], _turret[slot] + Mathf.AngleDifference(_turret[slot], _shotWay[slot] - heading), 1.2f);
         return pose * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * end);
     }
+
+    /// <summary>Its gun kicks back, without a shot that somebody else has to draw.</summary>
+    public void Kick(int slot, float way) => (_fired[slot], _shotWay[slot]) = (_clock, way);
 
     /// <summary>Shows where a building would stand.</summary>
     /// <param name="place">The middle of its floor: see HeightOf.</param>

@@ -40,9 +40,10 @@ class Model:
         self.faces, self.size, self.seed = [], size, seed
         self.part, self.fine, self.at, self.way = 0, 0, np.zeros(3), np.eye(3)
 
-    def place(self, x=0, y=0, z=0, angle=0):
-        """What follows stands here and is turned like this."""
-        self.at, self.way = np.array([x, y, z], float), turn(angle)
+    def place(self, x=0, y=0, z=0, angle=0, tilt=0):
+        """What follows stands here, leans forward by tilt, and is then turned by angle."""
+        c, s = np.cos(tilt), np.sin(tilt)
+        self.at, self.way = np.array([x, y, z], float), turn(angle) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
         return self
 
     def face(self, points, material, normals=None):
@@ -293,6 +294,13 @@ class Paint:
     def mirror(s):
         joint = np.maximum(lines(s.a, 1.0, 0.05), lines(s.b, 1.0, 0.05))
         return np.array([0.62, 0.72, 0.80]) * (1 - 0.6 * joint)[..., None], 0.25, 0.9, 0, -0.02 * joint
+
+    @staticmethod
+    def tiles(s):
+        """Glazed grey-green roof tiles: round rows that run down the slope."""
+        row, step = np.abs((s.a / 0.42) % 1 - 0.5) * 2, lines(s.b, 0.5, 0.05)
+        colour = np.array([0.10, 0.19, 0.16]) * (0.75 + 0.6 * (1 - row) + 0.25 * noise(s.P, 0.6, 95))[..., None]
+        return colour * (1 - 0.35 * step)[..., None], 0.35, 0.0, 0, 0.06 * np.sqrt(np.clip(1 - row ** 2, 0, 1)) - 0.02 * step
 
     @staticmethod
     def water(s):

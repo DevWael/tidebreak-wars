@@ -19,13 +19,13 @@ nightjar,Nightjar,nato,bomber,air,air,wide-drop,nightjar,guided-bombs,,flies=19 
 airfield,Airfield,nato,airfield,fixed,heavy,,concord-airfield,,,pads=3,1500,2400,0,0,90,14000,0,19000,40,24,-20,structures,30000,0,harbour-command,radar-uplink,25,0,ground
 skyguard,Skyguard Battery,nato,antiair,fixed,heavy,,concord-skyguard,skyguard-missiles,,,900,1400,0,0,110,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,barracks,25,0,ground
 missile-silo,Missile Silo,all,silo,fixed,heavy,,missile-silo,,,,3500,3000,0,0,60,7500,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-orbital-hammer,Orbital Uplink,usa,national-weapon,fixed,heavy,,orbital-uplink,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
-strike-submarine,Submarine Pen,france,national-weapon,fixed,hull,,submarine-pen,,,,3500,3000,0,0,60,13500,0,15000,30,24,-50,defences,60000,0,,radar-uplink,25,0,water
-thunder-gun,Thunder Gun,germany,national-weapon,fixed,heavy,,thunder-gun,,,,3500,3000,0,0,60,9900,0,11000,18,22,-50,defences,60000,0,,radar-uplink,25,0,ground
-desert-sun,Desert Sun Array,saudi-arabia,national-weapon,fixed,heavy,,concord-halo,,,,3500,3000,0,0,60,11700,0,13000,26,26,-50,defences,60000,0,,radar-uplink,25,0,ground
-monsoon,Monsoon Tower,malaysia,national-weapon,fixed,heavy,,monsoon-tower,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
-tsar-bomb,Bomber Base,russia,national-weapon,fixed,heavy,,bomber-base,,,,3500,3000,0,0,60,12600,0,14000,26,28,-50,defences,60000,0,,radar-uplink,25,0,ground
-dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,,radar-uplink,25,0,ground
+orbital-hammer,Orbital Uplink,usa,national-weapon,fixed,heavy,,orbital-uplink,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+strike-submarine,Submarine Pen,france,national-weapon,fixed,hull,,submarine-pen,,,,3500,3000,0,0,60,13500,0,15000,30,24,-50,defences,60000,0,harbour-command,radar-uplink,25,0,water
+thunder-gun,Thunder Gun,germany,national-weapon,fixed,heavy,,thunder-gun,,,,3500,3000,0,0,60,9900,0,11000,18,22,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+desert-sun,Desert Sun Array,saudi-arabia,national-weapon,fixed,heavy,,concord-halo,,,,3500,3000,0,0,60,11700,0,13000,26,26,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+monsoon,Monsoon Tower,malaysia,national-weapon,fixed,heavy,,monsoon-tower,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+tsar-bomb,Bomber Base,russia,national-weapon,fixed,heavy,,bomber-base,,,,3500,3000,0,0,60,12600,0,14000,26,28,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-ghibli,Ghibli Mast,libya,national-weapon,fixed,heavy,,ghibli-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
-thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,,radar-uplink,25,0,ground
+ghibli,Ghibli Mast,libya,national-weapon,fixed,heavy,,ghibli-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground

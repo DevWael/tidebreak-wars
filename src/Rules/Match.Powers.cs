@@ -128,7 +128,7 @@ public sealed partial class Match
             if (power.Works == Works.Swarm)
             {
                 (x, y) = Somewhere(strike, power.Spread);
-                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000)));
+                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000), n));
                 continue;
             }
             if (power.Aim == Aim.Line)
@@ -197,6 +197,12 @@ public sealed partial class Match
             Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.Places[0].X, strike.Places[0].Y);
             return false;
         }
+        // The gun has to stand until its last shot.
+        if (power.Works == Works.Shells && strike.Plan.Count > 0 && World.SlotOf(strike.Source) < 0)
+        {
+            Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.X, strike.Y);
+            return false;
+        }
         if (flies && tick < strike.Hits) ShootDown(strike);
         if (power.Aim == Aim.Steered && tick >= strike.Start) Follow(strike);
         if (tick < strike.Hits) return true;
@@ -208,7 +214,7 @@ public sealed partial class Match
             case Works.Beam: Begin(strike); if (tick % DoseEvery == 0) Dose(strike); break;
             case Works.Storm: Begin(strike); Advance(strike); if (tick % DoseEvery == 0) Dose(strike); break;
             case Works.Wave: Begin(strike); Advance(strike); Wash(strike); break;
-            case Works.Swarm: Begin(strike); Hunt(strike); break;
+            case Works.Swarm when tick < strike.Ends: Begin(strike); Hunt(strike); break;
         }
         if (strike.HasFallout(tick))
         {
@@ -216,6 +222,8 @@ public sealed partial class Match
             if (tick % DoseEvery == 0) Poison(strike);
             return true;
         }
+        // It stays a moment longer than its last hit, so that everybody hears of that one too.
+        if (strike.Landed.Count > 0 && tick < strike.Landed[^1].Tick + Lingers) return true;
         return power.Works switch { Works.Hits or Works.Shells or Works.Bolts => strike.Plan.Count > 0, Works.Swarm => tick < strike.Ends && strike.Hunters.Count > 0, _ => tick < strike.Ends };
     }
 
@@ -253,6 +261,7 @@ public sealed partial class Match
             if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(i, harm * (long)percent);
         for (int n = 0; n < World.Bridges.Length; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(x, y), true) * BridgeHarm * (long)percent / 100);
         strike.Done++;
+        strike.Landed.Add(new Hit(World.Tick, x, y));
         if (World.KeepEvents) World.Events.Add(new Event(EventKind.Struck, strike.Number, World.Types.Find(strike.Power.Id), x, y));
     }
 
@@ -313,6 +322,7 @@ public sealed partial class Match
         return (int)least;
     }
 
+    private const int Lingers = Tide.TicksPerSecond;    // ticks
     private const int Steered = 24_000;         // mm around a steered weapon that count as dangerous
 
     /// <summary>Lightning. Half of it finds something that stands there, and over water it is stronger.</summary>
