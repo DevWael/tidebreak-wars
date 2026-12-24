@@ -69,6 +69,12 @@ void fragment() {
 	float shade = texture(shade_map, at).r * 1.99, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
 	bool hidden = level - place.y > 4.3; // the sea is opaque here, so nobody sees this ground
+#ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
+	hidden = true;
+#endif
+#ifdef WITHOUT_BLENDING
+	part = step(0.5, part);
+#endif
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float height = place.y;
 

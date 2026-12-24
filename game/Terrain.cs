@@ -13,15 +13,24 @@ public partial class Terrain : Node3D
     private readonly MeshInstance3D _surface;
     public Landscape Land { get; }
     public Trails Trails { get; }
+    /// <summary>For the speed test: what draws the ground and the sea.</summary>
+    public ShaderMaterial GroundPaint => _ground;
+    public ShaderMaterial SeaPaint => _water;
+    public MeshInstance3D Sea => _surface;
+    public DirectionalLight3D Sun => _sun;
+    /// <summary>For the speed test: the water stands this high, whatever the time is.</summary>
+    public float? HeldLevel { get; set; }
 
     public Terrain(Map map)
     {
         Land = Landscape.Of(map);
         Trails = new Trails(Land);
         Air look = Land.Air;
+        // The sun is a point: with LightAngularDistance, Godot looks 24 to 48 times into the shadows for every point of the ground,
+        // and again for the water over it, for a soft edge of a few centimetres.
         AddChild(_sun = new DirectionalLight3D
         {
-            RotationDegrees = new Vector3(look.Sun?[0] ?? -44, look.Sun?[1] ?? -92, 0), LightColor = new Color(look.SunColour), LightEnergy = look.SunEnergy, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
+            RotationDegrees = new Vector3(look.Sun?[0] ?? -44, look.Sun?[1] ?? -92, 0), LightColor = new Color(look.SunColour), LightEnergy = look.SunEnergy, ShadowEnabled = true, ShadowBlur = 1.2f,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true, DirectionalShadowFadeStart = 0.95f, ShadowNormalBias = 1.5f,
         });
         AddChild(new WorldEnvironment
@@ -75,6 +84,7 @@ public partial class Terrain : Node3D
     /// <param name="zoom">How far away the camera is; the shadows are kept sharp for that distance.</param>
     public void Show(float level, float tick, float preview, float warning, float zoom)
     {
+        level = HeldLevel ?? level;
         _surface.Position = new Vector3(Map.Width, level, Map.Height);
         float cycle = tick % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
         float damp = cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;

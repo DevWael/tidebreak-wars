@@ -1,0 +1,48 @@
+# Speed
+
+The goal: 60 frames a second in a battle with 300 units on every map, the slowest 1% not below 45, on an Apple M1 Pro with its own screen (3456 x 2168) and with a large one (6720 x 3780), at the preset that the game chooses by itself. A frame then has 16.7 ms.
+
+## Measured
+
+Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
+
+| Preset | 6720 x 3780 window | 3456 x 2168 window |
+| --- | --- | --- |
+| High | 12 fps, 3D 3840 x 2160 | 14 fps, 3D 3456 x 2168 |
+| Medium | 16 fps, 3D 3840 x 2160 | 21 fps, 3D 3110 x 1951 |
+| Low | 24 fps, 3D 3840 x 2160 | 45 fps, 3D 2419 x 1518 |
+
+600 units cost no more than 300. The time goes with the number of points: about 9.5 ms for each million at High, 7 at Medium and 4 at Low, and 6 to 7 ms always. `Graphics.Easier` works with these numbers to find a picture that a slow computer can draw. When a part gets cheaper, measure again and change them.
+
+## The speed test
+
+"Speed test" on the start screen. It takes about three minutes and copies its report. Nothing waits for the screen while it measures.
+
+1. **Tried ...** The best picture that is fast enough while a battle stands still, from High downwards. 14 ms are the limit there, because a battle that goes on needs more.
+2. **PASS, CLOSE or FAIL** for each map: a battle with 300 units that goes on, at that picture. PASS is the goal above.
+3. **Tables** for two maps. The battle stands still, and one thing at a time is switched off. The columns are the time of a whole frame, the work of the graphics card, and how much of it is saved without this thing. After the line come the parts of that work, in the order in which it is done:
+
+| Part | What is in it |
+| --- | --- |
+| depth and normals | The first round over everything that is not transparent. With contact shading it works out the bumps of the ground as well, so the ground is drawn twice |
+| shadows, contact shading, ground and units | The main round |
+| sky | |
+| water and effects | |
+| glow, enlarging and panels | Everything after the 3D picture |
+
+What two things save together is not the sum of both. "Everything again" at the end shows how much the numbers drift, for example because the computer gets warm.
+
+For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works. Without a graphics card use a window of 160 x 90.
+
+## What Godot does with our settings
+
+Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):
+
+- **Contact shading** makes the first round work out the bumps and roughness of every point, so the ground shader runs twice. With edge smoothing both are kept four times for each point and then put together.
+- **Without contact shading** there is no first round on Apple cards at all: they sort out by themselves what is hidden.
+- **The time of the graphics card** is measured with Metal, and a `CompositorEffect` can note the time between the rounds.
+- **Shadows.** With `LightAngularDistance` above 0 Godot looks for what stands between a point and the sun, and then for how soft the edge is, in both shadow maps: 24 to 48 looks for each point at High, and again for the water over the ground. The edge that this made 10 m under an object was 7 cm wide. Without it there are 4 looks, and the pictures differ by 0.2 of 255 on average.
+
+## What is in a point of the ground
+
+Counted in the map files, on the playable part: a place has 1.2 materials on average on Wadden Sea and the White Sea, 1.3 on Bay of the Mount, 1.4 on Malacca and 2.1 in the Nile Delta. More than three are on less than 1% of the ground, except in the Nile Delta (9%).
