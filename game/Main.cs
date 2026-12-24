@@ -56,6 +56,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--screens=")) is { } screens) AddChild(new Screens(this, screens[10..]));
         else if (arguments.Contains("--budget"))
         {
             List<string> wrong;
@@ -213,6 +214,22 @@ public partial class Main : Node
         setup.Quit += () => GetTree().Quit();
         _layer.AddChild(setup);
         _screen = setup;
+    }
+
+    /// <summary>For development pictures: the menus that need no battle.</summary>
+    internal static readonly string[] Previews = ["start", "help", "credits", "graphics", "video", "sound", "controls", "loading"];
+
+    internal void Preview(string name)
+    {
+        switch (name)
+        {
+            case "help": ShowHelp(); break;
+            case "credits": ShowCredits(); break;
+            case "loading": MatchChoice.Load(); ShowLoading(MatchChoice.Setup(1)); break;
+            case "pause": ShowPause(); break;
+            case "graphics" or "video" or "sound" or "controls": ShowSettings(_battle != null ? ShowPause : ShowStart); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
+            default: ShowStart(); break;
+        }
     }
 
     private void ShowHelp()

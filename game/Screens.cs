@@ -1,0 +1,239 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: saves a picture of every menu and of the battle screen in its important moments, always the same ones, so
+/// that two versions of the look can be compared. --screens=FOLDER, with --only=NAME,NAME for some of them.
+/// </summary>
+public partial class Screens(Main main, string folder) : Node
+{
+    private Battle _battle = null!;
+    private readonly string[]? _only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(',');
+
+    public override async void _Ready()
+    {
+        try { await Run(); }
+        catch (Exception problem) { GD.PrintErr(problem); }
+        GetTree().Quit();
+    }
+
+    private bool Wants(string name) => _only == null || _only.Contains(name);
+
+    private async Task Run()
+    {
+        await Menus();
+        await FirstBase();
+        await LargeBase();
+        await Army();
+        await Fleet();
+        await Strike();
+        await Ends();
+    }
+
+    private async Task Menus()
+    {
+        foreach (string name in Main.Previews)
+        {
+            if (!Wants(name)) continue;
+            main.Preview(name);
+            await Mouse(1900, 1060);
+            await Save(name, 6);
+        }
+    }
+
+    /// <summary>The first minute: the hints, the first power plant, and a place for it.</summary>
+    private async Task FirstBase()
+    {
+        if (Wants("place"))
+        {
+            Open(MatchSetup.Bases(2, red: BotLevel.Easy));
+            await Settle();
+            _battle.Build(Type("fusion-plant"));
+            await Settle();
+            _battle.SkipTo(330);
+            await Settle();
+            _battle.StartPlacing(Type("fusion-plant"));
+            Vector2 home = Home;
+            Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(home.X + 34, 4, home.Y - 18));
+            await Mouse(at.X, at.Y);
+            await Save("place");
+        }
+    }
+
+    /// <summary>A base in the middle of a match, built by the computer, with a factory at work and the mouse on a unit.</summary>
+    private async Task LargeBase()
+    {
+        if (!Wants("base") && !Wants("unit") && !Wants("structures")) return;
+        Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
+        _battle.SkipTo(8400);
+        _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+        await Settle();
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        int hangar = Mine(i => TypeName(i) == "war-hangar");
+        if (hangar >= 0) _battle.SelectOnly(hangar);
+        _battle.OpenPage(Tab.Vehicles);
+        foreach (string id in (string[])["halberd", "skiff-lancer", "halberd"]) _battle.Build(Type(id));
+        for (int n = 0; n < 30; n++) await Frames(2);
+        if (Wants("base"))
+        {
+            Rect2 picture = menu.Pictures.GetValueOrDefault(menu.Pictures.Keys.Order().Skip(1).FirstOrDefault());
+            await Mouse(picture.GetCenter().X, picture.GetCenter().Y);
+            for (int n = 0; n < 10; n++) await Frames(2);
+            await Save("base");
+        }
+        if (Wants("structures"))
+        {
+            _battle.Selected.Clear();
+            _battle.OpenPage(Tab.Structures);
+            await Mouse(960, 560);
+            await Save("structures");
+        }
+        if (!Wants("unit")) return;
+        int tank = Mine(i => TypeName(i) == "halberd");
+        if (tank < 0) tank = Mine(i => !_battle.Match.World.Types[_battle.Now.Type[i]].IsBuilding);
+        _battle.SelectOnly(tank);
+        _battle.LookFrom(new Vector2(_battle.Now.Place[tank].X, _battle.Now.Place[tank].Z), 110, 0);
+        await Settle();
+        Rect2 key = main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat];
+        await Mouse(key.GetCenter().X, key.GetCenter().Y);
+        for (int n = 0; n < 10; n++) await Frames(2);
+        await Save("unit");
+    }
+
+    /// <summary>The whole army in a fight for a vent, with groups and news.</summary>
+    private async Task Army()
+    {
+        if (!Wants("army")) return;
+        Open(MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium));
+        _battle.SkipTo(1500);
+        await Settle();
+        _battle.SelectAll(Mover.Land);
+        await Tap(Key.Key1);
+        _battle.SelectAll(Mover.Hover);
+        await Tap(Key.Key2);
+        _battle.SelectAll(Mover.Ship);
+        await Tap(Key.Key3);
+        _battle.SelectAll(null);
+        LookAtFight(165);
+        _battle.Alerts.Add(AlertKind.Arrived, _battle.StartView, 1, 0);
+        _battle.Alerts.Add(AlertKind.VentLost, _battle.VentPlace(1), vent: 1);
+        for (int n = 0; n < 3; n++) _battle.Alerts.Add(AlertKind.Attacked, _battle.VentPlace(0), n, n % 2);
+        await Mouse(960, 470);
+        for (int n = 0; n < 30; n++) await Frames(2);
+        await Save("army");
+    }
+
+    /// <summary>Flood: ships over the flats.</summary>
+    private async Task Fleet()
+    {
+        if (!Wants("fleet")) return;
+        Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Medium));
+        _battle.SkipTo(9600);
+        await Settle();
+        _battle.SelectAll(Mover.Ship);
+        if (_battle.Selected.Count == 0) _battle.SelectAll(Mover.Hover);
+        LookAtFight(180);
+        await Mouse(960, 470);
+        for (int n = 0; n < 20; n++) await Frames(2);
+        await Save("fleet");
+    }
+
+    /// <summary>Choosing the target of a weapon of mass destruction.</summary>
+    private async Task Strike()
+    {
+        if (!Wants("strike")) return;
+        Open(MatchSetup.Bases(2), open: true);
+        Match match = _battle.Match;
+        Map map = match.World.Map;
+        foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (0, "war-hangar"), (0, "fusion-plant"), (0, "fusion-plant"), (0, "missile-silo") })
+            for (int ring = 10, placed = -1; ring < 60 && placed < 0; ring++)
+                for (int turn = 0; turn < 24 && placed < 0; turn++)
+                {
+                    int cell = map.Home(player, Mover.Land) + (int)(ring * Mathf.Cos(turn * Mathf.Tau / 24)) + (int)(ring * Mathf.Sin(turn * Mathf.Tau / 24)) * Map.Width;
+                    if (match.World.CanPlace(Type(id), cell)) placed = match.World.Add(Type(id), player, cell);
+                }
+        _battle.SkipTo(Power.FirstCharge + 100);
+        int to = map.Home(1, Mover.Land);
+        _battle.LookFrom(new Vector2(Map.CentreX(to) / 1000f, Map.CentreY(to) / 1000f), 200, 0);
+        await Settle();
+        _battle.AimStrike(Type("missile-silo"));
+        await Mouse(960, 520);
+        for (int n = 0; n < 10; n++) await Frames(2);
+        await Save("strike");
+    }
+
+    /// <summary>The pause screen over a battle and both results.</summary>
+    private async Task Ends()
+    {
+        if (Wants("pause") || Wants("options"))
+        {
+            Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
+            _battle.SkipTo(8400);
+            await Settle();
+            main.Preview("pause");
+            await Save("pause");
+            if (Wants("options")) { main.Preview("graphics"); await Save("options"); }
+        }
+        foreach ((string name, BotLevel own, BotLevel other) in ((string, BotLevel, BotLevel)[])[("victory", BotLevel.Hard, BotLevel.Easy), ("defeat", BotLevel.Easy, BotLevel.Hard)])
+        {
+            if (Wants(name)) await End(name, own, other);
+        }
+    }
+
+    private async Task End(string name, BotLevel own, BotLevel other)
+    {
+        Open(MatchSetup.Duel(4, own, other));
+        await Settle();
+        _battle.SkipTo(int.MaxValue);
+        for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
+        await Mouse(1900, 1060);
+        await Save(name, 8);
+    }
+
+    // ---- Building blocks ----
+
+    private void Open(MatchSetup setup, bool open = false)
+    {
+        GetViewport().Disable3D = true; // the world is only drawn for the picture itself
+        _battle = main.StartMatch(setup.With("egypt", "germany"), open);
+    }
+
+    private void LookAtFight(float zoom)
+    {
+        Snapshot now = _battle.Now;
+        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
+        _battle.LookFrom(new Vector2(now.Place[unit].X, now.Place[unit].Z), zoom, 0);
+    }
+
+    private Vector2 Home { get { int home = _battle.Match.World.Map.Home(0, Mover.Land); return new(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f); } }
+    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && wanted(i)).DefaultIfEmpty(-1).First();
+    private string TypeName(int i) => _battle.Match.World.Types[_battle.Now.Type[i]].Id;
+    private int Type(string id) => _battle.Match.World.Types.Find(id);
+    private Task Settle() => Frames(4);
+    private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+
+    private async Task Tap(Key key)
+    {
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true, CtrlPressed = true });
+        await Frames(1);
+    }
+
+    private async Task Mouse(float x, float y)
+    {
+        Vector2 at = GetViewport().GetScreenTransform() * new Vector2(x, y);
+        Input.WarpMouse(at);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+        await Frames(2);
+    }
+
+    private async Task Save(string name, int frames = 3)
+    {
+        GetViewport().Disable3D = false;
+        await Frames(frames);
+        GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+        GD.Print($"{Time.GetTicksMsec() / 1000f:F0} s {name}");
+        GetViewport().Disable3D = true;
+    }
+}
