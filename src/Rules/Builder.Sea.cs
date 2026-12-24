@@ -49,7 +49,7 @@ public sealed partial class Builder
     private void Prowl()
     {
         if (_level == BotLevel.Easy) return;
-        int[] boats = [.. _mine.Where(i => _world.TypeOf(i).Dives > 0 && _role[i] is Post.Army or Post.Prowler && _world.Health[i] > _world.TypeOf(i).Health * 55)];
+        int[] boats = [.. _mine.Where(i => _world.TypeOf(i).Dives > 0 && _world.Health[i] > _world.TypeOf(i).Health * (_role[i] switch { Post.Prowler => 55, Post.Army => 90, _ => 101 }))]; // whoever is at the dock stays until it is whole
         foreach (int i in _mine) if (_role[i] == Post.Prowler && !boats.Contains(i)) _role[i] = Post.Army; // it goes home for repairs
         if (boats.Length == 0) return;
         int first = boats[0], here = _world.CellOf(first), best = -1;
@@ -85,7 +85,7 @@ public sealed partial class Builder
                 long far = Far(cell, prey), way = Far(cell, _world.CellOf(boat));
                 if (far > (long)TooFar * TooFar || far < (long)LiesInWait * LiesInWait || way >= nearest || map.Region(Mover.Ship, cell) != region || !map.CanPark(Mover.Ship, cell)) continue;
                 int there = _world.Tick + Numbers.Sqrt(way) / _world.SpeedOf(boat);
-                if (!_world.IsDeep(cell, there) || !_world.IsDeep(cell, there + 25 * Second)) continue;
+                if (!_world.IsDeepAround(cell, there) || !_world.IsDeepAround(cell, there + 25 * Second)) continue;
                 (nearest, best) = (way, cell);
             }
         return best;

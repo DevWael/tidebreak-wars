@@ -110,7 +110,7 @@ public sealed partial class World
                     if (!matters || _seenCount == NearLimit) continue;
                     int n = _seenCount++;
                     _seen[n] = other;
-                    if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives);
+                    if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
                     _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
                     _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.

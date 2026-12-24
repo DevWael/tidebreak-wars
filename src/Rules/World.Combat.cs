@@ -56,7 +56,7 @@ public sealed partial class World
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !IsSilent(i);
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);

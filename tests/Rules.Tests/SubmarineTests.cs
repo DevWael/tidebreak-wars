@@ -141,6 +141,71 @@ public class SubmarineTests
     }
 
     [Fact]
+    public void A_torpedo_at_a_place_gives_it_away_too()
+    {
+        int boat = Add("pike", 0, Harbour), prey = Add("naval-yard", 1, Harbour + 28);
+        _world.OpenEyes(mapKnown: true, light: false);
+        Run(4);
+        _world.Give(new Command(0, OrderKind.ForceFire, _world.CellOf(prey), -1, [boat]));
+        bool found = false;
+        Run(15, () => found |= Found(boat));
+        Assert.True(_world.Health[prey] < _world.TypeOf(prey).Health * 100);
+        Assert.True(found);
+    }
+
+    [Fact]
+    public void When_it_is_found_and_hit_it_fires_back_with_what_it_has()
+    {
+        int boat = Add("pike", 0, Harbour, Stance.Guard);
+        int[] hovers = [Add("skiff-lancer", 1, Harbour + 5, Stance.Aggressive), Add("skiff-lancer", 1, Harbour + 5 + 4 * Map.Width, Stance.Aggressive)];
+        _world.OpenEyes(mapKnown: true, light: false);
+        for (int s = 0; s < 40 && _world.Alive[boat]; s++) { if (s % 4 == 0) _world.Give(new Command(1, OrderKind.AttackMove, _world.CellOf(boat), -1, hovers)); Run(1); }
+        Assert.Contains(hovers, i => !_world.Alive[i] || _world.Health[i] < _world.TypeOf(i).Health * 100);
+    }
+
+    [Fact]
+    public void Silent_running_also_ends_a_fight_with_the_gun()
+    {
+        int boat = Add("pike", 0, Harbour), prey = Add("skiff-lancer", 1, Harbour + 20);
+        _world.OpenEyes(mapKnown: true, light: false);
+        _world.Give(new Command(0, OrderKind.Attack, -1, prey, [boat]));
+        for (int t = 0; t < 200 && _world.Health[prey] == _world.TypeOf(prey).Health * 100; t++) _world.Step();
+        Assert.NotEqual(Depth.Under, _world.DepthOf(boat));
+        _world.Give(new Command(0, OrderKind.Ability, -1, -1, [boat]));
+        Run(1);
+        int health = _world.Health[prey];
+        Run(3);
+        Assert.True(_world.IsSilent(boat));
+        Assert.Equal(health, _world.Health[prey]);
+    }
+
+    [Theory]
+    [InlineData("Wadden Sea")]
+    [InlineData("Strait of Malacca")]
+    [InlineData("Bay of the Mount")]
+    public void Idle_ones_near_deep_water_are_hidden_all_through_the_Ebb(string name)
+    {
+        var map = new Map(name, 5);
+        var world = new World(2, 40, WorldSettings.WithBases, map: map);
+        while (Tide.Phase(world.Tick) != TidePhase.Flood) world.Step();
+        // On flats that are deep only at Flood, 20 to 40 m from water that always is.
+        int[] deep = [.. Enumerable.Range(0, Map.Cells).Where(c => map.Has(c) && world.IsAlwaysDeep(c) && map.CanPark(Mover.Ship, c))];
+        int home = map.Region(Mover.Ship, map.Home(0, Mover.Ship)), count = 0;
+        for (int c = 0; c < Map.Cells && count < 12; c += 331)
+        {
+            if (!map.Has(c) || map.Ground[c] is > 300 or < -1500 || !map.CanPark(Mover.Ship, c) || map.Region(Mover.Ship, c) != home) continue;
+            long near = deep.Min(d => World.DistanceTo(c, d));
+            if (near is < 20_000L * 20_000 or > 40_000L * 40_000) continue;
+            world.Add(world.Types.Find("pike"), 0, c);
+            count++;
+        }
+        Assert.True(count >= 4, $"only {count} places");
+        while (Tide.Phase(world.Tick) != TidePhase.Ebb) world.Step();
+        for (int t = 0; t < 20 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.All(Enumerable.Range(0, count), i => Assert.True(world.IsUnder(i), $"{i} lies in {(Tide.Level(world.Tick) - map.Ground[world.CellOf(i)]) / 1000f} m of water, {world.Order[i]}, moves {world.IsMoving(i)}"));
+    }
+
+    [Fact]
     public void A_drone_on_a_full_sweep_finds_it()
     {
         int boat = Add("pike", 0, Harbour), drone = Add("gull", 1, Harbour + 20);

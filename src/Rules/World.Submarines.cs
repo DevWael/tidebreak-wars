@@ -21,6 +21,16 @@ public sealed partial class World
     /// <summary>Whether a place is deep enough for a submarine to hide. Ice holds it fast at the surface.</summary>
     public bool IsDeep(int cell, int tick) => Tide.Level(tick) - Map.Ground[cell] >= DiveDepth && !Map.IsFrozen(cell, tick);
 
+    /// <summary>Whether a place and everything close to it stays deep at every tide. A unit may stop some metres beside the cell it was sent to.</summary>
+    internal bool IsAlwaysDeep(int cell) => IsDeepAround(cell, 0);
+
+    /// <summary>The same for one moment.</summary>
+    internal bool IsDeepAround(int cell, int tick)
+    {
+        foreach (int near in (ReadOnlySpan<int>)[0, -2, 2, -2 * Map.Width, 2 * Map.Width]) if (cell + near is < 0 or >= Map.Cells || !IsDeep(cell + near, tick)) return false;
+        return true;
+    }
+
     /// <summary>Whether a submarine is under water now.</summary>
     public bool IsUnder(int i) => TypeOf(i).Dives > 0 && Tick >= _upUntil[i];
 
@@ -38,9 +48,10 @@ public sealed partial class World
 
     /// <summary>How near one unit has to be to find another that hides, in mm.</summary>
     /// <param name="near">How near everybody has to be: TeamView.FoundWithin.</param>
-    public int FindsWithin(int i, int hidden, int near)
+    /// <param name="dived">What it would be if that one were under water, for a submarine that looks for a place.</param>
+    public int FindsWithin(int i, int hidden, int near, bool dived = false)
     {
-        bool under = IsUnder(hidden);
+        bool under = dived || IsUnder(hidden);
         int reach = near;
         if (under && !Offline[i]) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Sonar / 2 : TypeOf(i).Sonar);
         // A ship listens under water, a drone looks everywhere.
@@ -67,9 +78,10 @@ public sealed partial class World
 
     /// <summary>
     /// Where it can hide it only uses torpedoes by itself. It comes up for its gun when it is ordered to, or on an attack:
-    /// whoever lies in wait must not give himself away for a truck on the shore.
+    /// whoever lies in wait must not give himself away for a truck on the shore. Once it is found and hit there is nothing to hide.
     /// </summary>
-    private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && Order[i] != OrderKind.AttackMove && Stances[i] != Stance.Aggressive;
+    private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && Order[i] != OrderKind.AttackMove && Stances[i] != Stance.Aggressive
+        && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && Views.Count > 0 && Views[1 - Team[i]].CanSee(i));
 
     /// <summary>The weapon that a unit fires at a place. A torpedo needs water there.</summary>
     private Weapon GunForPlace(int i, int cell)
@@ -92,7 +104,7 @@ public sealed partial class World
             for (int cx = Math.Max(0, x - DeepSearch); cx <= Math.Min(Map.Width - 1, x + DeepSearch); cx += 2)
             {
                 int far = (cx - x) * (cx - x) + (cy - y) * (cy - y), cell = Team[i] == 0 ? cy * Map.Width + cx : Map.Opposite(cy * Map.Width + cx);
-                if (far >= nearest || Map.Ground[cell] > -DiveDepth || Map.Region(Mover.Ship, cell) != region || !CanStand(i, cell, far == 0 ? 0 : Numbers.Sqrt(far) * Map.CellSize / SpeedOf(i))) continue;
+                if (far >= nearest || !IsAlwaysDeep(cell) || Map.Region(Mover.Ship, cell) != region || !CanStand(i, cell, far == 0 ? 0 : Numbers.Sqrt(far) * Map.CellSize / SpeedOf(i))) continue;
                 (nearest, best) = (far, cell);
             }
         if (best >= 0) { _guard[i] = -1; Step(i, best); }

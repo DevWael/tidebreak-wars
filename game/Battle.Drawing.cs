@@ -177,7 +177,7 @@ public partial class Battle
     {
         float wanted = Now.Depths[i] != Depth.Under ? 0 : Now.Silent[i] ? SilentDepth : HiddenDepth;
         if (_sunkId[i] != Now.Id[i]) (_sunkId[i], _sunk[i]) = (Now.Id[i], wanted); // another one has the slot now
-        if (Math.Abs(wanted - _sunk[i]) > 3 && _sunk[i] is 0 or HiddenDepth or SilentDepth) _sounds.PlayAt("dive", place, 400);
+        if (Math.Abs(wanted - _sunk[i]) >= HiddenDepth && _sunk[i] is 0 or HiddenDepth or SilentDepth) _sounds.PlayAt("dive", place, 400);
         _sunk[i] = Mathf.MoveToward(_sunk[i], wanted, delta * 2.6f);
         if (_sunk[i] > 0 && _sunk[i] != wanted && _zoom < 220) _effects.Bubble(new Vector3(place.X, level, place.Z), 7, delta * 2);
         return _sunk[i];
