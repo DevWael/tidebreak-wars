@@ -23,14 +23,14 @@ Speeds are starting points for tests. "Heavy" means tanks and rocket trucks.
 | **Tidal flats** | Firm sand, all go fast; wet sand is slower | Wide open, nowhere to hide. Tracks stay until the water comes | Land becomes sea | Big tank attacks at Ebb, landings at Flood |
 | **Snow and frozen ground** | Deep snow: infantry 30% slower, wheels half speed, tracks 25% slower. Cleared roads are fast | Tracks in the snow give everyone away. White paint hides units that stand still | The shore ice breaks up at Rising | Hold the roads, use aircraft, plan early |
 | **Sea ice** | At Ebb it carries everybody, also tanks over deep water. Whoever is on it when it breaks sinks in 8 seconds | Open | It breaks 10 seconds into Rising. At Ebb it holds ships fast; fjords and leads never freeze | Tank raids across the strait, back in time |
-| **Mangrove and swamp** | Heavy cannot enter, light vehicles 40% slower, infantry a little slower | Infantry and small boats that stand still are hidden | At Flood small boats and hovercraft slip through | Ambushes, infantry, boats |
+| **Mangrove and swamp** | No tanks and no ships, light vehicles at 40%, hovercraft at 60%, infantry a little slower | Who stands in it is seen from 16 m only | At Flood hovercraft slip through over deep water | Ambushes, infantry, boats |
 | **Jungle and forest** | Tanks at half speed or less, no hovercraft; soldiers and paths are quick | Blocks sight. Who stands in it is seen from 16 m only, or when he fires | Dry | Infantry war, surprise, holding crossings |
 | **River delta and farmland** | Fields are fast when dry and muddy after a Flood. Ditches and canals need bridges | Reeds hide infantry | River arms fill, fields flood | Bridges, engineers, hovercraft |
 | **Desert dunes** | Wheels and light vehicles fast, heavy 15% slower | Moving vehicles raise dust that shows from far away. Crests hide you from the other side | Dry; a dry river bed fills once in each cycle | Raids, flanking, long shots |
 | **Salt flat** | The fastest ground of all while dry, sticky mud when wet | Shimmering heat: long range shots hit less often | Wet at Rising, dries slowly | Timing: race over it or be stuck |
 | **Mountains and cliffs** | Few passes, slow climbs | High ground sees far, and shells reach further from it | Coves open and close at its foot | Artillery, aircraft, defending passes |
 | **Coast town and harbour** | Streets are fast but narrow. Buildings can be held by infantry | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
-| **Reefs and islands** | Small land, short distances | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
+| **Reefs and islands** | Rough: tanks at two thirds. Limestone towers that nobody climbs | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
 | **Open sea and deep channels** | — | Submarines hide in deep water | Deep at every phase | Fleets and naval bases |
 
 **Weather** can come later, always announced like the tide: snowfall, sandstorm, monsoon rain, morning fog.
@@ -52,7 +52,7 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
-**State:** Wadden Sea and White Sea are in the game. ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
+**State:** Wadden Sea, White Sea and the Strait of Malacca are in the game. ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 100 matches between two Hard computers ended 52 to 48.
 
