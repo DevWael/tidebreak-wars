@@ -23,6 +23,8 @@ public sealed partial class World
     private readonly int[] _seen = new int[NearLimit];
     private readonly long[] _prize = new long[NearLimit], _threat = new long[NearLimit];
     private readonly int[] _theirReach = new int[NearLimit], _myReach = new int[NearLimit];
+    private readonly int[] _hears = new int[NearLimit]; // for a submarine: from how far each of them would find it
+    private bool _dives, _silent;                   // the unit that is thinking can hide under water, and does its best to
     private int _seenCount, _crusher;                // _crusher: a tank that is about to drive over the infantry that is thinking
     private long _caution;                          // weight of a loss against a gain, in 1/1000
 
@@ -82,6 +84,8 @@ public sealed partial class World
     {
         _seenCount = 0;
         _crusher = -1;
+        _silent = IsSilent(i);
+        _dives = TypeOf(i).Dives > 0 && !(Tick < _upUntil[i] && IsDeep(CellOf(i), Tick)); // while its gun works everybody sees it
         int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = TypeOf(i).Cost;
         int post = Order[i] != OrderKind.None ? -1 : _guard[i] >= 0 ? _guard[i] : CellOf(i);
         long reach = RangeOf(i), notice = reach + (Stances[i] == Stance.Aggressive ? 60_000 : 20_000);
@@ -106,6 +110,7 @@ public sealed partial class World
                     if (!matters || _seenCount == NearLimit) continue;
                     int n = _seenCount++;
                     _seen[n] = other;
+                    if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
                     _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
                     _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
@@ -138,6 +143,7 @@ public sealed partial class World
     {
         long gain = 0, loss = 0;
         int target = -1;
+        bool hides = _dives && IsDeep(Map.CellAt((int)x, (int)y), Tick);
         for (int n = 0; n < _seenCount; n++)
         {
             long dx = X[_seen[n]] - x, dy = Y[_seen[n]] - y;
@@ -147,7 +153,11 @@ public sealed partial class World
             // A few metres of doubt: the enemy moves too.
             long inside = _theirReach[n] + 6000 - distance;
             if (inside > 0 && _theirReach[n] > 0) loss += _threat[n] * Math.Min(inside, 6000) / 6000;
+            if (hides && distance < _hears[n] + 4000) hides = false;
         }
+        // Nobody shoots at what he cannot find. But whoever fires a torpedo shows himself for a moment.
+        if (hides) loss = loss * (target >= 0 && !_silent ? 50 : 5) / 100;
+        if (_silent) gain /= 5; // it cannot fire now, only get away
         return (gain, loss, target);
     }
 
@@ -343,6 +353,8 @@ public sealed partial class World
         if (Tick < AbilityReady[i]) return;
         if (ability.Effect == Effect.Mend) { if (WorthMending(i, ability.Radius) > 250) UseAbility(i); return; }
         if (TypeOf(i).Jams > 0) { if (WouldCatch(i)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Sweep) { if (Suspects(i, ability.Radius)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
         if (ability.Speed > 100)
         {

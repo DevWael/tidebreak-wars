@@ -62,7 +62,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Shrike** | 650 | 11 s | 160 air | 17 m/s | 90 m | Airfield | — |
 | **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
 
-- **Gull Drone.** Small scout drone. Sees far, over every cliff, and tells who hides.
+- **Gull Drone.** Small scout drone. Sees far, over every cliff, and its full sweep finds who hides: submarines, stealth and soldiers in a wood.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
   - Beware: Rifles, anti-air and fighters. It has no weapon.
   - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
@@ -92,9 +92,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
 
-- **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun.
+- **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
   - Sea missiles: 60 x 2 ap every 2.5 s, 80 m. Damage a second: 48 to aircraft.
+  - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
   - Beware: Missile teams on the shore, other ships, and falling water.
   - Ebb: Kept to deep water. On the sand it still fires but cannot move. Flood: Its time. It sails over the flats and shells the lowland.
 
@@ -119,7 +120,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Raiders and engineers.
 - **War Hangar.** Makes vehicles and repairs those that stand near it.
   - Beware: Engineers when it is half destroyed.
-- **Naval Yard.** Makes ships and hovercraft and repairs them. Needs water that is deep at every tide.
+- **Naval Yard.** Makes ships and hovercraft and repairs them. Hears submarines 45 m away. Needs water that is deep at every tide.
   - Beware: Tanks on the shore at Ebb.
 - **Radar Uplink.** Sees far and opens the next stage: tanks and ships.
   - Beware: Losing it stops what needs it.
@@ -225,11 +226,12 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
 
-- **Pike.** Submarine that hunts ships with torpedoes, and has a gun for the shore.
-  - Torpedoes: 260 ap every 4 s, 62 m. Damage a second: 65 to ships.
+- **Pike.** Submarine. Hides in water of 2.5 m and more, where nobody finds it from further than 15 m, and sinks ships with torpedoes. It comes up for its gun.
+  - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
   - Deck gun: 72 ap every 1.5 s, 64 m. Damage a second: 12 to infantry, 48 to light vehicles, 48 to tanks, 48 to ships.
-  - Beware: Frigates that see it first, attack drones, and falling water.
-  - Ebb: Kept to deep water. Flood: Its time. It follows the fleet over the flats.
+  - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
+  - Beware: Frigates that listen, scout drones on a sweep, yards, and falling water, which lifts it up for everybody to see.
+  - Ebb: Hides only in the deep channels. When the sea falls it goes there by itself. Flood: Its time. It hides over the flats as well and follows the fleet.
 
 ### Buildings
 

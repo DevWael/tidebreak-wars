@@ -25,6 +25,8 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
 | `pads=3` | An airfield with room for three |
 | `lasts=90` | It only works for so many seconds |
+| `dives=15` | A submarine. In 2.5 m of water and more nobody finds it from further than 15 m |
+| `sonar=40` | Hears submarines under water up to 40 m away |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
@@ -65,6 +67,18 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - **A jammer** (`jams`): `world.IsJammed(i)` says whether a drone obeys. It does not shoot, is slow, and loses 7% of its health a second. The place counts, not the sight, so nobody has to see anybody.
 - Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
 - `EventKind.Intercepted` tells the screen of a shot that never arrives.
+
+## Submarines
+
+`World.Submarines.cs`. The tide decides where they can hide.
+
+- `world.IsUnder(i)` says whether one is under water, `DepthOf(i)` why not. It needs `World.DiveDepth` (2.5 m) of water and three seconds. Less water lifts it up at once, whatever it is doing. Ask `world.IsDeep(cell, tick)` for any place and time.
+- **Who finds it:** everybody within `dives`, whoever has `sonar` within that, and an active `Effect.Sweep` within its radius (a scout drone looks everywhere, a ship only on and under the sea). It is all in `World.FindsWithin`, and `TeamView.FoundWithin` is still the one place that says who hides. Somebody of that side must also have the place in sight. Whoever is found can be shot at by everything that hits ships.
+- A torpedo that hits shows the submarine for 3 s, like every other shot. Silent Running (`Effect.Dive`) ends that at once and halves all distances for 10 s, but it is slow and unarmed then.
+- Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
+- Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
+- The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
+- `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
 
 ## Abilities
 

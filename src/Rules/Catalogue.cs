@@ -83,6 +83,10 @@ public sealed class UnitType
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
     public readonly int Stealth;
+    /// <summary>A submarine: in deep water nobody finds it from further than this, in mm. 0: it cannot dive.</summary>
+    public readonly int Dives;
+    /// <summary>It hears submarines under water from this far, in mm.</summary>
+    public readonly int Sonar;
     /// <summary>Each shot is one of its drones, which does not come back. So a group of four has four shots.</summary>
     public readonly bool OneWay;
     /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
@@ -150,6 +154,8 @@ public sealed class UnitType
                 case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
+                case "dives": Dives = amount * 1000; break;
+                case "sonar": Sonar = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
                 case "oneway": OneWay = true; break;
                 case "jams": Jams = amount * 1000; break;
@@ -161,6 +167,7 @@ public sealed class UnitType
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
         (Tab, BuildTicks, Supply) = (row.Choice<Tab>("tab"), row.Parts("build_ms", 1000 / Tide.TicksPerSecond), row.Number("supply"));
+        if (Dives > 0 && Mover != Mover.Ship) throw row.Wrong("traits", "only what sails can dive");
         if ((Mover == Mover.Air) != (Height > 0)) throw row.Wrong("traits", "aircraft fly at some height, and nothing else does");
         if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0) || IsBuilding != (StandsOn != Ground.None)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }

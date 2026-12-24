@@ -19,7 +19,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i]) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit;
-            if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && !pointed && !now.Caught[i]) continue;
+            if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && !pointed && !now.Caught[i] && !now.Exposed[i]) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);
@@ -36,6 +36,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
             if (chosen && _group[i] >= 0) Text(this, at + new Vector2(-wide / 2 - 11, 8), $"{_group[i]}", 15, Ink, font: Strong);
             if (pointed) Text(this, at + new Vector2(0, -7), (now.Team[i] == Battle.Player ? "" : Battle.EnemyNation is { } nation ? nation.Name + ": " : "Enemy ") + type.Name, 16, now.Team[i] == Battle.Player ? Ink : TeamColour[1].Lightened(0.25f), HorizontalAlignment.Center, Strong);
+            if (now.Exposed[i] && !now.Caught[i]) Text(this, at + new Vector2(0, pointed ? -26 : -6), "Found", 15, Bad, HorizontalAlignment.Center, Strong);
             if (now.Caught[i] && now.Team[i] == Battle.Player && Clock % 0.8 < 0.55)
                 Text(this, at + new Vector2(0, pointed ? -26 : -6), now.Kind[i] == Mover.Ship ? "Aground" : "Drowning", 16, Bad, HorizontalAlignment.Center, Strong);
         }
