@@ -17,6 +17,8 @@ public sealed class BaseView(Match match)
 
     private readonly Catalogue _types = match.World.Types;
     public int Money { get; private set; }
+    /// <summary>Nobody runs out of money in this match.</summary>
+    public bool Unlimited => match.UnlimitedMoney;
     public int Income { get; private set; }
     public int PowerMade { get; private set; }
     public int PowerUsed { get; private set; }

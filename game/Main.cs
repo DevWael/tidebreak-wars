@@ -160,6 +160,7 @@ public partial class Main : Node
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         StartMatch(setup);
         Battle battle = _battle!;
+        battle.FollowSettings();
         _loading = true;
         ShowLoading(setup);
         battle.Paused = true;
@@ -168,6 +169,7 @@ public partial class Main : Node
         if (!IsInstanceValid(this) || !IsInsideTree() || _battle != battle) return;
         Close();
         battle.Paused = false;
+        if (_away && Settings.Has(Habit.PauseAway)) ShowPause();
     }
 
     /// <summary>Who plays against whom, while the world is built.</summary>
@@ -275,8 +277,12 @@ public partial class Main : Node
         _sampleLeft = 2;
     }
 
+    private bool _away; // another window is in front
+
     public override void _Notification(int what)
     {
+        if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
@@ -344,7 +350,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }
