@@ -72,8 +72,8 @@ vec3 grains(Soil s, int kind, float close) {
 void fragment() {
 	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
-	vec4 sheet = fog.x < 0.9 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
-	float covered = fog.x < 0.9 ? cloud_cover(fog.x, sheet.a) : 0.0;
+	vec4 sheet = fog.x < 0.97 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
 		EMISSION = sheet.rgb;

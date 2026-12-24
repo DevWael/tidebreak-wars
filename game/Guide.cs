@@ -167,8 +167,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         var box = new Rect2(edge - half, half * 2);
         // The point starts at the border of the plate.
         float to = Math.Min(half.X / Math.Max(0.001f, Math.Abs(way.X)), half.Y / Math.Max(0.001f, Math.Abs(way.Y)));
-        Vector2 foot = edge + way * (to + 5);
-        DrawColoredPolygon([foot + way * 22, foot + side * 15, foot - side * 15], Gold);
+        Vector2 foot = edge + way * (to + 14);
+        DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
         Icon(this, "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
         Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, 20, Ink, font: Title);
