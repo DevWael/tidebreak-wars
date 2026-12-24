@@ -23,12 +23,20 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        for (int m = 0; m < _messages.Count; m++)
+        float y = 146;
+        foreach ((string text, Color colour, double until) in _messages) Say(text, 23, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
+        if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
+        if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
+        if (Battle.ShowTide) Say("Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb.", 19, Ink, 1);
+
+        void Say(string text, int size, Color colour, float strength)
         {
-            float fade = (float)Math.Clamp((_messages[m].Until - Clock) / 0.8, 0, 1);
-            Text(this, new Vector2(Size.X / 2, 146 + m * 34), _messages[m].Text, 26, new Color(_messages[m].Colour, fade), HorizontalAlignment.Center);
+            float wide = Wide(text, size, Strong) + 36;
+            var box = new Rect2(Size.X / 2 - wide / 2, y - size - 3, wide, size + 14);
+            Part(this, box, new Color(Dark, 0.62f * strength));
+            DrawRect(new Rect2(box.Position.X, box.Position.Y, 3, box.Size.Y), new Color(colour, strength));
+            Plain(this, new Vector2(Size.X / 2, y), text, size, new Color(colour, strength), HorizontalAlignment.Center, Strong);
+            y += size + 19;
         }
-        if (Battle.Planning) Text(this, new Vector2(Size.X / 2, 292), $"PLANNING MODE   {Keys.Name(Act.Planning)}: start all orders", 22, Gold, HorizontalAlignment.Center);
-        if (Battle.ShowTide) Text(this, new Vector2(Size.X / 2, 260), "Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb.", 20, Ink, HorizontalAlignment.Center);
     }
 }

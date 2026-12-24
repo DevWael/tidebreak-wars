@@ -10,17 +10,34 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private const int MapWidth = 336, MapHeight = 300;
 
     private readonly ImageTexture _map = new();
-    private readonly byte[] _pixels = new byte[Map.Cells * 3];
-    private readonly Color[] _groundColour = new Color[Map.Cells];
+    // Two points for each cell of the rules, as fine as the landscape that is drawn.
+    private const int Wide = Map.Width * 2, High = Map.Height * 2;
+    private readonly byte[] _pixels = new byte[Wide * High * 3];
+    private readonly Color[] _groundColour = new Color[Wide * High];
+    private readonly float[] _height = new float[Wide * High];
+    private float _painted = -1;
     private double _nextMap;
     private bool _onMap;
 
-    public Rect2 MapBox => new(Size.X - MapWidth - 21, 21 + MatchControls.High, MapWidth, MapHeight);
+    public Rect2 MapBox => new(Size.X - MapWidth - 28, 20 + MatchControls.High, MapWidth, MapHeight);
+
+    /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
+    public Rect2 Frame => new(MapBox.Position.X - 12, 12, MapWidth + 24, MapBox.End.Y);
 
     public override void _Ready()
     {
         base._Ready();
-        for (int cell = 0; cell < Map.Cells; cell++) _groundColour[cell] = Terrain.ColourOf(Battle.Match.World.Map.Ground[cell] / 1000f);
+        Landscape land = Landscape.Of(Battle.Match.World.Map);
+        for (int y = 0; y < High; y++)
+            for (int x = 0; x < Wide; x++)
+            {
+                float height = _height[y * Wide + x] = land.HeightAt(x + 0.5f, y + 0.5f);
+                // Light from the upper left makes hills and cliffs stand out.
+                Vector3 up = land.NormalAt(x + 0.5f, y + 0.5f, 1.5f);
+                float light = Mathf.Clamp(0.55f + 0.75f * up.Dot(new Vector3(-0.45f, 0.75f, -0.48f)), 0.45f, 1.25f);
+                Color colour = Terrain.ColourOf(height).Lerp(new Color("6d665c"), Mathf.Clamp(land.RockAt(x, y) * 0.8f, 0, 0.8f));
+                _groundColour[y * Wide + x] = new Color(colour.R * light, colour.G * light, colour.B * light).Clamp();
+            }
         PaintMap();
     }
 
@@ -60,25 +77,27 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private void PaintMap()
     {
         float level = Tide.Level(Battle.Now.Tick) / 1000f;
-        int[] ground = Battle.Match.World.Map.Ground;
-        Color wade = new("7fb9b4"), sail = new("1f6f8a"), deep = new("0c2f4c");
-        for (int cell = 0; cell < Map.Cells; cell++)
-        {
-            float depth = level - ground[cell] / 1000f;
-            Color colour = depth <= 0 ? _groundColour[cell] : depth < 1.2f ? wade : depth < 3 ? sail : deep;
-            _pixels[cell * 3] = (byte)colour.R8;
-            _pixels[cell * 3 + 1] = (byte)colour.G8;
-            _pixels[cell * 3 + 2] = (byte)colour.B8;
-        }
-        _map.SetImage(Image.CreateFromData(Map.Width, Map.Height, false, Image.Format.Rgb8, _pixels));
         Battle.Fog?.PaintMap();
+        if (Math.Abs(level - _painted) < 0.01f) return;
+        _painted = level;
+        Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f6f8a"), deep = new("0c2f4c");
+        for (int n = 0; n < _pixels.Length / 3; n++)
+        {
+            // The same colours say the same as on the battlefield: tanks can wade through the pale water, ships need the dark.
+            float depth = level - _height[n];
+            Color colour = depth <= 0 ? _groundColour[n] : depth < 0.12f ? foam : depth < 1.2f ? wade.Lerp(_groundColour[n], 0.25f) : depth < 3 ? sail : deep;
+            _pixels[n * 3] = (byte)(colour.R * 255);
+            _pixels[n * 3 + 1] = (byte)(colour.G * 255);
+            _pixels[n * 3 + 2] = (byte)(colour.B * 255);
+        }
+        _map.SetImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _pixels));
     }
 
     protected override void Paint(Snapshot now)
     {
         Rect2 box = MapBox;
-        Area(box.Grow(5));
-        DrawRect(box.Grow(5), Back);
+        Box(this, Frame);
+        Area(Frame);
         DrawTextureRect(_map, box, false);
         if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / new Vector2(Map.Width * 2, Map.Height * 2);
@@ -98,6 +117,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
         }
+        // Where the selected units will go.
+        foreach (GroupRoute route in Battle.Routes.Groups)
+            for (int n = 0; n < route.Legs.Count; n++)
+            {
+                if (route.Lines[n].Length < 2) continue;
+                Color colour = route.Legs[n].Risk == Risk.None ? Of(route.Legs[n].Kind) : Danger;
+                DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
+            }
         // Fresh news: a ring closes in on the place and then blinks for a while.
         foreach (Alert alert in Battle.Alerts.Newest)
         {
