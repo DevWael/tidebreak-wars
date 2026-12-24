@@ -69,11 +69,14 @@ public sealed partial class World
     private readonly List<PathFinder.Stop>[] _path;
     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
-    private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
+    private readonly int[] _reload, _lastHit, _target;
+    private readonly int[][] _reservedBy = [new int[Map.Cells], new int[Map.Cells]]; // for each side: it cannot know where a hidden enemy parks
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
     private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
     private readonly bool[] _queued, _cautious, _moved;
     private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
+    /// <summary>What each side sees and remembers. Empty in the crowd test, where nobody looks at anybody.</summary>
+    public IReadOnlyList<TeamView> Views { get; private set; } = [];
     private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
@@ -100,7 +103,15 @@ public sealed partial class World
         _march = new int[capacity]; _step = new int[capacity]; _contact = new int[capacity]; _lastSeen = new int[capacity];
         _fought = new int[capacity]; _noLock = new int[capacity]; _laterOrder = new OrderKind[capacity];
         _attacker = new int[capacity]; _pending = new int[capacity]; _landing = new int[capacity]; _inReach = new int[capacity];
-        Array.Fill(_reservedBy, -1);
+        if (!settings.Combat) (_reservedBy[1], _finder.ReservedUntil[1]) = (_reservedBy[0], _finder.ReservedUntil[0]); // the crowd is one army
+        foreach (int[] places in _reservedBy) Array.Fill(places, -1);
+    }
+
+    /// <summary>From now on each side only knows what its units have seen. Call it when the first units are in place.</summary>
+    public void OpenEyes(MapRule rule)
+    {
+        var land = new Sightlines(Map);
+        Views = [new TeamView(this, 0, land, rule), new TeamView(this, 1, land, rule)];
     }
 
     public int Random(int limit) => _random.Next(limit);
@@ -157,6 +168,7 @@ public sealed partial class World
         Move();
         if (Settings.Combat) Weather();
         Tick++;
+        foreach (TeamView view in Views) view.Look();
     }
 
     /// <summary>A fingerprint of the whole match state. Two computers in step always show the same one.</summary>
@@ -177,7 +189,7 @@ public sealed partial class World
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
-    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind == OrderKind.Attack ? CellOf(p.Target) : p.Cell);
+    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind == OrderKind.Attack ? KnownPlace(i, p.Target) : p.Cell);
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

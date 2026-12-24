@@ -25,6 +25,8 @@ public sealed class TeamView
     public readonly byte Team;
     public readonly Vision Vision;
     public readonly Sightlines Land;
+    /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
+    public readonly int[] Fallen;
     private readonly World _world;
     private readonly int[] _seenAt, _lastX, _lastY, _lastHealth;
     private readonly bool[] _met, _gone;
@@ -35,6 +37,7 @@ public sealed class TeamView
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
+        Fallen = new int[world.Types.Count];
         (_seenAt, _lastX, _lastY, _lastHealth, _met, _gone) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         if (rule == MapRule.MapKnown) Vision.KnowAll();
@@ -90,6 +93,23 @@ public sealed class TeamView
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
 
+    /// <summary>A fingerprint of everything this side knows, and of nothing else.</summary>
+    public ulong Fingerprint()
+    {
+        ulong hash = 14695981039346656037UL;
+        void Add(ulong value) { hash = (hash ^ value) * 1099511628211UL; hash ^= hash >> 29; }
+        foreach (ulong part in Vision.Seen) Add(part);
+        foreach (ulong part in Vision.Found) Add(part);
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (_world.Team[i] == Team || !_met[i]) continue;
+            Add((ulong)i << 2 | (_gone[i] ? 2UL : 0) | (CanSee(i) ? 1UL : 0));
+            Add((uint)_lastX[i]); Add((uint)_lastY[i]); Add((uint)_lastHealth[i]); Add((ulong)_seenAt[i]);
+        }
+        foreach (int fallen in Fallen) Add((ulong)fallen);
+        return hash;
+    }
+
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
     public void Look()
     {
@@ -113,7 +133,7 @@ public sealed class TeamView
                 (_lastX[i], _lastY[i], _lastHealth[i]) = (world.X[i], world.Y[i], world.Health[i]);
             }
             // It was seen to fall, or somebody looked at the place where it was and it is not there any more.
-            else if (_met[i] && !_gone[i]) _gone[i] = Witnessed(i) || Vision.Sees(_lastX[i], _lastY[i]);
+            else if (_met[i] && !_gone[i] && (_gone[i] = Witnessed(i) || Vision.Sees(_lastX[i], _lastY[i])) && Witnessed(i)) Fallen[world.Type[i]]++;
         }
     }
 }

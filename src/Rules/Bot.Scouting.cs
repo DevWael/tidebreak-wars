@@ -1,0 +1,163 @@
+namespace TidebreakWars.Rules;
+
+// What the computer player knows of a hidden map, what it makes of the rest, and how it finds out more.
+public sealed partial class Bot
+{
+    private const int Stale = 60 * Tide.TicksPerSecond; // after this long a unit it lost sight of can be anywhere
+    private const int Half = Forecast.Most;
+
+    private TeamView _view = null!;
+    private int[] _x = [], _y = [], _health = [];       // where and how each unit is, as far as it knows
+    private bool[] _knows = [], _sees = [], _scouts = [];
+    private int[] _wayOf = [], _sentAt = [];            // for each scout: the cell it goes to, and since when
+    private int _nextTrip;
+
+    private bool KnowsVent(int vent) => vent > 2 || _view.Knows(Match.VentCell[vent]);
+
+    /// <summary>Nobody can send units to a vent that he has not found.</summary>
+    private Duty ToVent(int vent, int delay = 0) => KnowsVent(vent) ? new Duty(Goal.Vent, vent, delay) : default;
+
+    /// <summary>Brings its picture of all units and vents up to date.</summary>
+    private void Remember()
+    {
+        if (_x.Length == 0)
+        {
+            int size = _world.X.Length;
+            _view = _world.Views[_team];
+            (_x, _y, _health, _knows, _sees, _scouts, _wayOf, _sentAt) = (new int[size], new int[size], new int[size], new bool[size], new bool[size], new bool[size], new int[size], new int[size]);
+        }
+        for (int i = 0; i < _world.Count; i++)
+        {
+            _sees[i] = _view.CanSee(i);
+            _knows[i] = _sees[i];
+            if (_sees[i]) { (_x[i], _y[i], _health[i]) = (_world.X[i], _world.Y[i], _world.Health[i]); continue; }
+            if (_world.Team[i] == _team || !_view.Remembers(i)) continue;
+            (int x, int y, int health, int tick) = _view.LastSeen(i);
+            if (_world.Tick - tick > Stale) continue;
+            (_x[i], _y[i], _health[i], _knows[i]) = (x, y, health, true);
+        }
+        for (int v = 0; v < 3; v++)
+        {
+            // Everybody hears who took a vent. How far somebody is with taking one, only those who see it know.
+            int owner = _forecast.KnownOwner[v] = _match.Owner[v];
+            _forecast.KnownCapture[v] = _view.Sees(Match.VentCell[v]) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
+        }
+    }
+
+    /// <summary>
+    /// Both sides get the same units at the same time, so it can count: what has come by now, less what it saw fall and
+    /// what it knows the place of, must be somewhere. It takes them to be at the enemy's base.
+    /// </summary>
+    private void GuessTheRest()
+    {
+        int count = 0, missing = 0;
+        Span<int> of = stackalloc int[_world.Types.Count];
+        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(type) - _view.Fallen[type];
+        for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] != _team) { count++; of[_world.Type[i]]--; }
+        foreach (ref int n in of) { n = Math.Max(0, n); missing += n; }
+        int room = Math.Max(0, Match.ArmyLimit - count);
+        for (int type = 0; type < of.Length; type++)
+        {
+            UnitType unit = _world.Types[type];
+            int left = missing <= room ? of[type] : of[type] * room / missing, home = Map.Home(1 - _team, unit.Mover);
+            for (; left > 0 && _groups.Count - _mine < Half; left -= 6)
+            {
+                int size = Math.Min(6, left);
+                _groups.Add(new Group { Team = 1 - _team, Type = unit, Count = size, X = Map.CentreX(home), Y = Map.CentreY(home), Health = size * unit.Health * 9 / 10 });
+                _members.Add([]);
+            }
+        }
+    }
+
+    // ---- Scouts ----
+
+    /// <summary>Sends its fastest units to where it knows least. Until all vents are found they never rest.</summary>
+    private void Explore()
+    {
+        bool searching = !KnowsVent(0) || !KnowsVent(1) || !KnowsVent(2);
+        int out_ = 0;
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (!_scouts[i]) continue;
+            if (!_world.Alive[i] || _world.Health[i] < _world.TypeOf(i).Health * 50) { Dismiss(i); continue; }
+            out_++;
+            bool done = _view.Sees(_wayOf[i]) || _world.Order[i] == OrderKind.None && _world.Tick - _sentAt[i] > Tide.TicksPerSecond;
+            if (!done && Danger(_wayOf[i]) == 0) continue;
+            int next = WhereToLook(i, searching ? 1 : 40);
+            if (next < 0)
+            {
+                Dismiss(i);
+                _nextTrip = _world.Tick + _skill.ScoutRest;
+                out_--;
+            }
+            else if (!Go(i, next)) return;
+        }
+        if (_world.Tick < _nextTrip && !searching) return;
+        for (int wanted = _skill.Scouts; out_ < wanted; out_++)
+        {
+            int best = -1;
+            for (int n = 0; n < _world.Count; n++)
+            {
+                if (!_world.Alive[n] || _world.Team[n] != _team || _scouts[n] || _world.Aim[n] >= 0 || _world.Health[n] < _world.TypeOf(n).Health * 80) continue;
+                if (best < 0 || _world.TypeOf(n).Speed > _world.TypeOf(best).Speed) best = n;
+            }
+            if (best < 0) return;
+            int next = WhereToLook(best, searching ? 1 : 40);
+            if (next < 0) { _nextTrip = _world.Tick + _skill.ScoutRest; return; }
+            if (!Go(best, next)) return;
+        }
+
+        bool Go(int i, int cell)
+        {
+            if (!Pay()) return false;
+            (_scouts[i], _wayOf[i], _sentAt[i], _duty[i]) = (true, cell, _world.Tick, default);
+            Send(OrderKind.Move, cell, [i]);
+            return true;
+        }
+
+        void Dismiss(int i) => (_scouts[i], _duty[i]) = (false, default);
+    }
+
+    /// <summary>The place that would tell it the most for the way there, or -1 when nothing is worth a trip.</summary>
+    private int WhereToLook(int scout, int least)
+    {
+        const int step = 4, look = 5;                   // in cells of sight
+        int best = -1, bestValue = least, region = _world.Map.Region(_world.Kind[scout], _world.CellOf(scout));
+        for (int cy = step / 2; cy < Sightlines.High; cy += step)
+            for (int cx = step / 2; cx < Sightlines.Wide; cx += step)
+            {
+                // Both sides count from their own corner.
+                int x = _team == 0 ? cx : Sightlines.Wide - 1 - cx, y = _team == 0 ? cy : Sightlines.High - 1 - cy;
+                int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2, y * Sightlines.CellSize + Sightlines.CellSize / 2);
+                if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
+                int value = 0;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        int sx = x + dx * look, sy = y + dy * look;
+                        if ((uint)sx >= Sightlines.Wide || (uint)sy >= Sightlines.High) continue;
+                        int at = sy * Sightlines.Wide + sx;
+                        if (!_view.Vision.KnowsCell(at)) value += 10;
+                        else if (!_view.Vision.SeesCell(at)) value += Math.Min(5, (_world.Tick - _view.Vision.LostSightAt(at)) / (15 * Tide.TicksPerSecond));
+                    }
+                long wayX = Map.CentreX(cell) - _world.X[scout], wayY = Map.CentreY(cell) - _world.Y[scout];
+                value -= Numbers.Sqrt(wayX * wayX + wayY * wayY) / 4000 + Danger(cell);
+                for (int other = 0; other < _world.Count; other++)
+                    if (_scouts[other] && other != scout && World.DistanceTo(_wayOf[other], cell) < 100_000L * 100_000) value -= 60;
+                if (value > bestValue) { bestValue = value; best = cell; }
+            }
+        return best;
+    }
+
+    /// <summary>How much a scout would suffer at a place from the enemies it knows of.</summary>
+    private int Danger(int cell)
+    {
+        int danger = 0;
+        for (int g = _mine; g < _known; g++)
+        {
+            long dx = Map.CentreX(cell) - _groups[g].X, dy = Map.CentreY(cell) - _groups[g].Y, near = _groups[g].Type.Range + 10_000;
+            if (_groups[g].Type.Range > 0 && dx * dx + dy * dy < near * near) danger += 25 * _groups[g].Count;
+        }
+        return danger;
+    }
+}

@@ -71,11 +71,11 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target >= Count || !Alive[target] || target == i || Blow(i, target) == 0) return;
+        if (target < 0 || target >= Count || !Knows(i, target) || target == i || Blow(i, target) == 0) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
-        if (!InRange(i, target)) Follow(i);
+        if (!Shows(i, target) || !InRange(i, target)) Follow(i);
     }
 
     private void FireAtPlace(int i, int cell)
@@ -204,8 +204,10 @@ public sealed partial class World
     {
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
-        int place = FiringPlace(i, CellOf(_target[i]));
-        if (place < 0) { Halt(i); return; }
+        bool seen = Shows(i, _target[i]);
+        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
+        if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;
         Request(i);
     }
@@ -236,9 +238,9 @@ public sealed partial class World
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
             {
                 int place = ny * Map.Width + nx;
-                if (_finder.ReservedUntil[place] > Tick + ticks) continue;
-                _finder.ReservedUntil[place] = Tick + ticks;
-                _reservedBy[place] = i;
+                if (_finder.ReservedUntil[Team[i]][place] > Tick + ticks) continue;
+                _finder.ReservedUntil[Team[i]][place] = Tick + ticks;
+                _reservedBy[Team[i]][place] = i;
             }
     }
 
@@ -248,7 +250,7 @@ public sealed partial class World
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = _spot[i] % Map.Width, y = _spot[i] / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
-                if (_reservedBy[ny * Map.Width + nx] == i) _finder.ReservedUntil[ny * Map.Width + nx] = 0;
+                if (_reservedBy[Team[i]][ny * Map.Width + nx] == i) _finder.ReservedUntil[Team[i]][ny * Map.Width + nx] = 0;
         _spot[i] = -1;
     }
 
@@ -266,7 +268,7 @@ public sealed partial class World
                     int place = team == 1 ? Map.Cells - 1 - (y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;
-                    if (_finder.ReservedUntil[place] <= Tick || _reservedBy[place] == unit) return place;
+                    if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;
                 }
         return fallback;
     }

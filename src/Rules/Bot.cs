@@ -16,24 +16,27 @@ public enum Temper { Turtle, Rusher, TideTimer }
 /// <param name="Blunder">How far it can misjudge a plan, in points.</param>
 /// <param name="Away">How many units it dares to have away from home at once.</param>
 /// <param name="Extra">Units more, or fewer, in each wave.</param>
-public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int Horizon, int HurtBelow, bool Tide, bool Replies, int Blunder, int Away, int Extra)
+/// <param name="Scouts">How many units look around the map for it.</param>
+/// <param name="ScoutRest">Ticks between the trips of a scout, once all vents are found.</param>
+public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int Horizon, int HurtBelow, bool Tide, bool Replies, int Blunder, int Away, int Extra, int Scouts, int ScoutRest)
 {
     private const int Second = Rules.Tide.TicksPerSecond;
     public static Skill Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(30, 6 * Second, 10, 40 * Second, 0, false, false, 30, 10, -1),
-        BotLevel.Medium => new(70, 2 * Second, 40, 60 * Second, 35, true, false, 5, 100, 0),
-        BotLevel.Hard => new(140, 1 * Second, 60, 90 * Second, 40, true, true, 0, 100, 0),
-        _ => new(200, 1 * Second, 80, 100 * Second, 40, true, true, 0, 100, 1),
+        BotLevel.Easy => new(30, 6 * Second, 10, 40 * Second, 0, false, false, 30, 10, -1, 1, 90 * Second),
+        BotLevel.Medium => new(70, 2 * Second, 40, 60 * Second, 35, true, false, 5, 100, 0, 1, 40 * Second),
+        BotLevel.Hard => new(140, 1 * Second, 60, 90 * Second, 40, true, true, 0, 100, 0, 2, 20 * Second),
+        _ => new(200, 1 * Second, 80, 100 * Second, 40, true, true, 0, 100, 1, 2, 15 * Second),
     };
 }
 
 /// <summary>
-/// The computer player. It gives the same orders a player can give and sees nothing extra. It has no script: each
+/// The computer player. It gives the same orders a player can give and sees nothing extra: of the enemy and the map
+/// it only knows what its <see cref="TeamView"/> says, and it sends out scouts to learn more. It has no script: each
 /// time it looks, it sorts the units into groups, tries many plans in a <see cref="Forecast"/>, and orders the best.
 /// It also learns during the match: how hard the enemy hits, and where the enemy likes to be at each stage of the tide.
 /// </summary>
-public sealed class Bot
+public sealed partial class Bot
 {
     private const int Slices = 10;              // parts of the tide cycle for the habits
     private const int Commitment = 60;         // points a new plan must win to call back a group that has just set off
@@ -60,6 +63,7 @@ public sealed class Bot
     private readonly List<List<int>> _members = [];
     private readonly List<Duty> _plan = [], _try = [], _enemyHabit = [], _reply = [], _underWay = [];
     private int _mine;                          // the first groups are its own, the rest are the enemy's
+    private int _known;                         // up to here it saw the groups; those after it are a guess
     private readonly Duty[] _duty;              // the duty each unit was last given
     private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _doubted, _changeCost = new int[Forecast.Most];
     private readonly int[,] _habit = new int[Slices, 4]; // the enemy's strength at each vent, and elsewhere
@@ -100,9 +104,11 @@ public sealed class Bot
 
     // ---- What it sees ----
 
-    /// <summary>Sorts all units into groups. When the game gets fog of war, this is the one place that must leave out what is hidden.</summary>
+    /// <summary>Sorts all units it knows of into groups. This is the only place where it looks at the enemy.</summary>
     private void Look()
     {
+        Remember();
+        Explore(); // before the others are sorted into groups
         _groups.Clear();
         _members.Clear();
         _plan.Clear();
@@ -113,6 +119,8 @@ public sealed class Bot
         for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
         _forecast.InHand[_team] = tanks * 15;
         Gather((byte)(1 - _team));
+        _known = _groups.Count;
+        GuessTheRest();
         _enemyHabit.Clear();
         for (int g = _mine; g < _groups.Count; g++) _enemyHabit.Add(Foresee(g));
         for (int g = 0; g < _mine; g++)
@@ -122,7 +130,7 @@ public sealed class Bot
             int prey = _plan[g].Index, at = _members.FindIndex(_mine, m => m.Contains(prey));
             _plan[g] = at < 0 ? default : new Duty(Goal.Hunt, at);
         }
-        for (int i = 0; i < _world.Count; i++) { _oldX[i] = _world.X[i]; _oldY[i] = _world.Y[i]; _oldTick[i] = _world.Tick; }
+        for (int i = 0; i < _world.Count; i++) { _oldX[i] = _x[i]; _oldY[i] = _y[i]; _oldTick[i] = _sees[i] ? _world.Tick : -1; }
     }
 
     private void Gather(byte team)
@@ -130,7 +138,7 @@ public sealed class Bot
         int first = _groups.Count;
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.Team[i] != team) continue;
+            if (!_knows[i] || _world.Team[i] != team || _scouts[i]) continue;
             int home = -1;
             long nearest = 28_000L * 28_000;
             bool full = _groups.Count - first == Forecast.Most;
@@ -138,7 +146,7 @@ public sealed class Bot
             {
                 int leader = _members[g][0];
                 if (_world.Type[leader] != _world.Type[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
-                long far = _world.DistanceBetween(i, leader);
+                long dx = _x[i] - _x[leader], dy = _y[i] - _y[leader], far = dx * dx + dy * dy;
                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
                 nearest = far;
                 home = g;
@@ -151,7 +159,7 @@ public sealed class Bot
         for (int g = first; g < _groups.Count; g++)
         {
             long x = 0, y = 0, health = 0;
-            foreach (int i in _members[g]) { x += _world.X[i]; y += _world.Y[i]; health += _world.Health[i]; }
+            foreach (int i in _members[g]) { x += _x[i]; y += _y[i]; health += _health[i]; }
             int count = _members[g].Count;
             _groups[g] = new Group { Team = team, Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
         }
@@ -187,9 +195,9 @@ public sealed class Bot
         int known = 0;
         foreach (int i in _members[g])
         {
-            if (_oldTick[i] < 0) continue;
-            wayX += _world.X[i] - _oldX[i];
-            wayY += _world.Y[i] - _oldY[i];
+            if (_oldTick[i] < 0 || !_sees[i]) continue;
+            wayX += _x[i] - _oldX[i];
+            wayY += _y[i] - _oldY[i];
             known++;
         }
         int best = -1;
@@ -203,6 +211,7 @@ public sealed class Bot
                 long most = 800; // it must really head that way
                 for (int v = 0; v < 4; v++)
                 {
+                    if (!KnowsVent(v)) continue;
                     int cell = v < 3 ? Match.VentCell[v] : Map.Home(group.Team, group.Kind);
                     long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
                     long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
@@ -211,11 +220,11 @@ public sealed class Bot
             }
         }
         if (best >= 0) return best == 3 ? new Duty(Goal.Home) : new Duty(Goal.Vent, best);
-        for (int v = 0; v < 3; v++) if (Near(group, v)) return new Duty(Goal.Vent, v);
+        for (int v = 0; v < 3; v++) if (KnowsVent(v) && g < _known && Near(group, v)) return new Duty(Goal.Vent, v);
         if (!_skill.Replies) return default;
         int slice = Slice(_world.Tick + 20 * Tide.TicksPerSecond), liked = 0;
         for (int v = 1; v < 3; v++) if (_habit[slice, v] > _habit[slice, liked]) liked = v;
-        return _habit[slice, liked] > _habit[slice, 3] / 3 ? new Duty(Goal.Vent, liked) : default;
+        return KnowsVent(liked) && _habit[slice, liked] > _habit[slice, 3] / 3 ? new Duty(Goal.Vent, liked) : default;
     }
 
     private static bool Near(in Group group, int vent)
@@ -239,13 +248,14 @@ public sealed class Bot
         if (!_skill.Replies) return;
         int slice = Slice(_world.Tick), mine = Total(0, _mine);
         Span<int> seen = stackalloc int[4];
-        for (int g = _mine; g < _groups.Count; g++)
+        for (int g = _mine; g < _known; g++)
         {
             int at = 3;
             for (int v = 0; v < 3; v++) if (Near(_groups[g], v)) at = v;
             seen[at] += Forecast.WorthOf(_groups[g]);
         }
-        for (int v = 0; v < 4; v++) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
+        // Of a vent it cannot see now it learns nothing.
+        for (int v = 0; v < 4; v++) if (v == 3 || _view.Sees(Match.VentCell[v])) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
 
         // Was the last fight as costly as expected? A clever enemy earns respect, a careless one invites attack.
         if (_expected.Tick >= 0 && _world.Tick >= _expected.Tick)
@@ -284,7 +294,7 @@ public sealed class Bot
 
     private void Plan()
     {
-        int enemies = _groups.Count - _mine;
+        int enemies = _known - _mine;
         _underWay.Clear();
         _underWay.AddRange(_plan);
         for (int g = 0; g < _mine; g++)
@@ -300,7 +310,7 @@ public sealed class Bot
         {
             _try.Clear();
             _try.AddRange(_plan);
-            if (n < 3) for (int g = 0; g < _mine; g++) { if (!IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Vent, Vent(n)); } // everything at one place
+            if (n < 3) for (int g = 0; g < _mine; g++) { if (!IsHurt(_members[g][0])) _try[g] = ToVent(Vent(n)); } // everything at one place
             else if (n == 3) for (int g = 0; g < _mine; g++) { if (IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Home); } // repair everyone who needs it
             else
             {
@@ -310,7 +320,7 @@ public sealed class Bot
             int value = Judge(_try);
             if (value > best) { best = value; _plan.Clear(); _plan.AddRange(_try); }
         }
-        if (!_skill.Replies || enemies == 0 || _plan.SequenceEqual(_underWay)) return;
+        if (!_skill.Replies || _groups.Count == _mine || _plan.SequenceEqual(_underWay)) return;
         // Before it changes its mind it looks at both plans with the enemy's eyes: what is the worst answer to each?
         if (best * 2 + WorstCase(_plan) - CostOf(_plan) > Judge(_underWay) * 2 + WorstCase(_underWay)) return;
         _plan.Clear();
@@ -348,7 +358,7 @@ public sealed class Bot
     private void Change(List<Duty> duties, int count, int prey)
     {
         int g = _dice.Next(count), what = _dice.Next(10);
-        Duty duty = what < 6 ? new Duty(Goal.Vent, Vent(_dice.Next(3)), _dice.Next(4) == 0 ? (1 + _dice.Next(4)) * 100 : 0)
+        Duty duty = what < 6 ? ToVent(Vent(_dice.Next(3)), _dice.Next(4) == 0 ? (1 + _dice.Next(4)) * 100 : 0)
             : what < 8 ? new Duty(Goal.Home)
             : what == 8 && prey > 0 ? new Duty(Goal.Hunt, _mine + _dice.Next(prey))
             : default;

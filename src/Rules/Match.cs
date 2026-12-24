@@ -41,7 +41,7 @@ public sealed class Match
     private readonly ulong _seed;
     private readonly int[] _types;                 // Units, as numbers in the catalogue
 
-    public Match(ulong seed, int pointsToWin = 1000)
+    public Match(ulong seed, int pointsToWin = 1000, MapRule rule = MapRule.Hidden)
     {
         PointsToWin = pointsToWin;
         _seed = seed;
@@ -50,6 +50,7 @@ public sealed class Match
         for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (byte team = 0; team < 2; team++) Add(kind, team);
+        World.OpenEyes(rule);
     }
 
     public void AddBot(byte team, BotLevel level)
@@ -76,6 +77,13 @@ public sealed class Match
         World.Step();
         HoldVents();
         if (World.Tick % ReinforceEvery == 0) Reinforce();
+    }
+
+    /// <summary>How many units of a type each side has received by now by the rules of the match. Everybody may know this.</summary>
+    public int Supplied(int type)
+    {
+        int kind = Array.IndexOf(_types, type);
+        return kind < 0 ? 0 : Start[kind] + World.Tick / ReinforceEvery * Wave.Count(w => w == kind);
     }
 
     public int Score(int team) => Points[team] / Tide.TicksPerSecond;
