@@ -83,7 +83,7 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
 | **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
 | **Egypt** | **Crossing Rig** | Floating engineers. Tanks within 17 m of it ride out the Flood on its floats while nobody orders it away | Destroy the rig: the tanks beside it drown |
-| **Libya** | **Desert Raider** | A pickup with two guided missiles over 65 m that repairs itself | Rifles, turrets, and the sea |
+| **Libya** | **Desert Raider** | A pickup with two guided missiles over 58 m that repairs itself | Rifles, turrets, and the sea |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
 
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py` and `tools/make_aircraft.py`.
