@@ -253,7 +253,7 @@ def paint(w, r):
     # Quicksand: smooth, darker and wet, with rings where it has settled. That is how one knows it.
     q = r["quick_in"]
     rings = 0.5 + 0.5 * np.sin(r["quick"] * 1.25 + 2.2 * middle + 1.5 * small)
-    pic = lerp(pic, lerp(c3("6a5d45") * ones, c3("86775a"), rings * 0.6), 0.88 * q)
+    pic = lerp(pic, lerp(c3("4f4532") * ones, c3("6f6248"), rings * 0.6), 0.92 * q)
     pic = lerp(pic, c3("a3987a"), 0.6 * step(0.05, 0.4, q) * step(0.9, 0.5, q))
     # Salt meadows, grazed short by sheep.
     m = lerp(c3("6f7d42") * ones, c3("9a9a5c"), step(-0.1, 0.7, large + ragged))
@@ -294,7 +294,7 @@ def paint(w, r):
     pic = lerp(pic, lerp(c3("957f5c") * ones, c3("b3a17a"), 0.5 + small), 0.85 * earth)
     # Granite: grey with ochre lichen, black weed at the foot where the sea stands.
     lean = slope(blur(h, 0.8))
-    crag = r["mount"] & (h > 1.0) & (r["town"] > 1)
+    crag = r["mount"] & (h > 1.0) & ((r["town"] > 1) | (h > 7))
     skerry = np.minimum.reduce([np.hypot(x - q[0], z - q[1]) - q[2] for q in SKERRIES]) < 2
     steep = np.maximum(np.maximum(step(0.55, 1.0, lean + 0.15 * fine), (crag & (h > 7)).astype(np.float32)) * step(0.8, 1.6, h) * (r["dyke"] < -15) * (r["way"] < 0.3), (skerry & (h > 0.8)).astype(np.float32))
     rock = lerp(c3("5f5b53") * ones, c3("928a7a"), 0.5 + 0.8 * noise(x, z, 5, SEED + 43, 3))
