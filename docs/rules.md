@@ -98,7 +98,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
 
-`bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute.
+`bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute. With `without=airfield,skyguard` nobody can make those, which shows what a unit does to the matches, and `from=1000` plays other ones.
 
 ## What a map for bases needs
 
@@ -184,6 +184,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 ## The rules of the rules
 
 - Whole numbers, one seeded generator (`world.Random`), no clocks, and no loops over things without an order.
-- What a unit does must not depend on the number of its slot.
+- What a unit does must not depend on the number of its slot. Whatever it does only now and then goes by `_beat[i]`, never by `i`: with the slot, the side that was set up first lost the first fight of nearly every match.
+- **Neither side has an edge.** What is searched from a corner is searched from the own corner (`Map.Mirror`, `Builder.Turn`), a vent between four cells has one for each side (`Map.VentCell`), the middle of a building is `Map.MiddleX`, and who is served first is `_first`, which the seed draws. `FairTests` plays a match with the other player first and wants the same match the other way round: it names the tick and the unit where a side is favoured. `sides 100` of the match tool shows what each side has and when.
 - `crowd 300 5 1` prints the fingerprint that `Expected` in `game/SpeedTest.cs` must have. `bots` prints one for whole matches. Only one branch at a time changes them.
 - Before a merge: rule tests, self-test, crowd test, and `bots 100 Hard Hard` and `ladder 40` when the fights can change.

@@ -9,11 +9,13 @@ public class BuilderTests
     private const int Minute = 60 * Tide.TicksPerSecond;
 
     [Theory]
-    [InlineData(BotLevel.Easy)]
-    [InlineData(BotLevel.Hard)]
-    public void It_builds_a_base_and_beats_somebody_who_does_nothing(BotLevel level)
+    [InlineData(BotLevel.Easy, 3)]
+    [InlineData(BotLevel.Easy, 4)] // the seed decides how large its first army shall be, and Easy likes small ones
+    [InlineData(BotLevel.Easy, 6)]
+    [InlineData(BotLevel.Hard, 3)]
+    public void It_builds_a_base_and_beats_somebody_who_does_nothing(BotLevel level, ulong seed)
     {
-        var match = new Match(Today.Bases(3, null, level));
+        var match = new Match(Today.Bases(seed, null, level));
         bool army = false;
         while (match.Winner < 0 && match.World.Tick < 30 * Minute)
         {

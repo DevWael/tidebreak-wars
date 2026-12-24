@@ -7,8 +7,10 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change]   whole matches with bases;
-//                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull]   whole matches with bases;
+//                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
+//                       from plays other matches than the first ones, without leaves units or buildings out
+//   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
@@ -22,6 +24,7 @@ string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
+if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "duels") return Duels(Number(1, 4000), args.Skip(2).ToArray());
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
@@ -249,7 +252,8 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
     var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells)[count];
     var lines = new List<string>();
-    Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)n + 1, n == 0 && story ? lines : null));
+    int from = int.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0") / 2 * 2; // even, so that change still knows who is who
+    Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)(n + from) + 1, n == 0 && story ? lines : null));
     foreach (string line in lines) Console.WriteLine(line);
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
     double Each(Func<Match, double> value) => played.Average(p => value(p.Match));
@@ -404,5 +408,41 @@ int Powers(int count)
     average = rows.Where(r => r.Id != "missile-silo").Average(r => r.Houses + r.Units);
     Console.WriteLine($"{count} matches after {minute} minutes on {map}. Without a strike the enemy loses {nothing:F0} in the same time. All numbers in brine-fire");
     foreach (var row in rows) Console.WriteLine($"  {row.Id,-17} {row.Houses + row.Units,6:F0}  {100 * (row.Houses + row.Units) / average,4:F0}% of the average   buildings {row.Houses,5:F0}, units {row.Units,5:F0}, own losses {row.Own,5:F0}, no strike in {none[Array.FindIndex(tested, t => t?.Id == row.Id)]}");
+    return 0;
+}
+
+
+// What each side has and when, on average, to find out why one of them wins more often.
+int Sides(int count)
+{
+    int[] minutes = [2, 4, 5, 6, 8, 10, 12, 15];
+    var types = Catalogue.Standard;
+    var have = new double[count, minutes.Length, 2, types.Count + 3];
+    var born = new List<(string, int, int)>[count];
+    int from = int.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0");
+    Parallel.For(0, count, parallel, n =>
+    {
+        var match = new Match(MatchSetup.Bases((ulong)(n + from) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map });
+        World w = match.World;
+        born[n] = [];
+        var seen = new HashSet<(int, int)>();
+        while (match.Winner < 0 && w.Tick <= minutes[^1] * 1200)
+        {
+            match.Step();
+            for (int i = 0; i < w.Count; i++) if (w.Alive[i] && w.Born[i] == w.Tick - 1) { if (seen.Add((w.Team[i], w.Type[i]))) born[n].Add((w.TypeOf(i).Id, w.Team[i], w.Tick)); }
+            int at = w.Tick % 1200 == 0 ? Array.IndexOf(minutes, w.Tick / 1200) : -1;
+            if (at < 0) continue;
+            for (int i = 0; i < w.Count; i++) if (w.Alive[i]) have[n, at, w.Team[i], w.Type[i]]++;
+            for (int t = 0; t < 2; t++) { have[n, at, t, types.Count] = match.Players[t].Earned; have[n, at, t, types.Count + 1] = w.LostInBattle[t]; have[n, at, t, types.Count + 2] = match.Players[t].Money; }
+        }
+    });
+    Console.WriteLine("first made, blue and red, in seconds");
+    foreach (var g in born.SelectMany(b => b).GroupBy(b => b.Item1)) Console.WriteLine($"  {g.Key,-16} {string.Join("  ", g.GroupBy(b => b.Item2).OrderBy(b => b.Key).Select(b => $"{b.Average(x => x.Item3) / 20.0,6:F1} (in {b.Count()})"))}");
+    for (int k = 0; k < types.Count + 3; k++)
+    {
+        double All(int at, int t) => Enumerable.Range(0, count).Average(n => have[n, at, t, k]);
+        if (Enumerable.Range(0, minutes.Length).All(a => All(a, 0) + All(a, 1) == 0)) continue;
+        Console.WriteLine($"  {(k < types.Count ? types[k].Id : k == types.Count ? "earned" : k == types.Count + 1 ? "lost" : "money"),-16}" + string.Concat(minutes.Select((m, a) => $" {m,2}: {All(a, 0),5:0.#} {All(a, 1),5:0.#} |")));
+    }
     return 0;
 }

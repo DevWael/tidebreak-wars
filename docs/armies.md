@@ -122,5 +122,5 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Twin lance: 180 energy every 2 s, 70 m. Damage a second: 68 to infantry, 90 to light vehicles, 112 to tanks, 90 to ships.
   - Beware: Too little power, and squads of infantry.
 - **Skyguard Battery.** Shoots down jets and drones. Four missiles at a time.
-  - Skyguard missiles: 70 x 4 ap every 3 s, 95 m. Damage a second: 93 to aircraft.
+  - Skyguard missiles: 50 x 4 ap every 3 s, 95 m. Damage a second: 67 to aircraft.
   - Beware: It cannot hit anything on the ground.

@@ -158,6 +158,10 @@ public sealed partial class Map
     public static int CentreX(int cell) => cell % Width * CellSize + CellSize / 2;
     public static int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
 
+    /// <summary>The middle of a building that is put at a cell, in mm. With an even number of cells it lies between two of them.</summary>
+    public static int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
+    public static int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
+
     public bool IsClosed(Mover mover, int cell, int tick)
     {
         int from = _closedFrom[Sea(mover)][cell];
