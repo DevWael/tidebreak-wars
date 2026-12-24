@@ -211,7 +211,8 @@ public partial class Graphics : Node
     // How long an Apple M1 Pro works at a picture in version 0.13, in ms: always, and for each million points at each preset. What
     // counts here is only how they relate, which should be similar elsewhere. See docs/speed.md.
     private const float Always = 6.5f;
-    private static readonly float[] ForPoints = [4.2f, 7, 9.5f, 13];
+    // High took 9.5 with contact shading, which it does not have any more: 7.5 is an estimate until the next report.
+    private static readonly float[] ForPoints = [4.2f, 7, 7.5f, 13];
     private static float Work(int level, float lines) => Always + ForPoints[level] * lines * lines * 16 / 9 / 1e6f;
 
     /// <summary>The best picture that a computer can draw in time: this preset or a lower one, with fewer lines.</summary>
