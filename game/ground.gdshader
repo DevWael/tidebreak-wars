@@ -1,4 +1,6 @@
 shader_type spatial;
+#include "res://fog.gdshaderinc"
+#include "res://chart.gdshaderinc"
 
 // Sand, grass, rock and reef, mixed by what Landscape painted. The water level makes the sand dark and shiny.
 uniform sampler2DArray colour_layers : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // A: height
@@ -44,6 +46,16 @@ Soil soil(vec2 uv, vec2 dx, vec2 dy, float n, float patch, float part) {
 }
 
 void fragment() {
+	// Nobody has been here yet: the ground is an old chart, and nothing else of it is worked out.
+	vec2 fog = fog_at(place.xz);
+	float covered = fog.x > 0.9 ? 0.0 : chart_cover(fog.x, place.xz);
+	vec3 sheet = covered > 0.0 ? chart(on_sheet(place, CAMERA_POSITION_WORLD)) : vec3(0.0);
+	if (covered >= 1.0) {
+		ALBEDO = vec3(0.0);
+		EMISSION = sheet;
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+	} else {
 	vec2 at = (place.xz - world.xy) / world.zw;
 	vec4 share = texture(layer_map, at), shape = texture(shape_map, at);
 	float patches = share.x * 6.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
@@ -122,11 +134,15 @@ void fragment() {
 	// Outside the map it is a little darker, so the border is clear.
 	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
 	colour *= mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
+	if (fog.x < 0.9) colour = fresh_ink(colour, fog.x, place.xz);
+	colour = remembered(colour, fog.y);
 
-	ALBEDO = colour;
+	ALBEDO = colour * (1.0 - covered);
+	EMISSION = sheet * covered;
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), 0.5 * wet * (1.0 - mixed.z)), 1.0);
 	NORMAL_MAP_DEPTH = 1.1 - 0.5 * mixed.x;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);
-	SPECULAR = mix(0.2, 0.4, wet);
+	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
 	AO = mix(1.0, shape.z, 0.6);
+	}
 }

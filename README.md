@@ -56,11 +56,11 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 
 | Folder | What it is |
 | --- | --- |
-| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines |
+| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`, and the old sea chart by `tools/make_chart.py`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
@@ -111,7 +111,7 @@ On a Mac with a Retina screen Godot counts real pixels, so a full-screen window 
 
 ### Pictures without a graphics card
 
-`tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME[,TURN];..." [WIDTHxHEIGHT] [options]` plays a match between two bots, jumps to each moment and saves what the camera sees. It uses the same renderer as a Mac, in software. A tick is 1/20 second and a tide lasts 6,000 ticks; X and Z are metres on the 448 x 400 map; zoom 55 is closest, 205 normal and 330 farthest. `--quality=Medium` shows another graphics level. `METHOD=gl_compatibility` in front of the command shows the renderer for old computers.
+`tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME[,TURN];..." [WIDTHxHEIGHT] [options]` plays a match between two bots, jumps to each moment and saves what the camera sees. It uses the same renderer as a Mac, in software. A tick is 1/20 second and a tide lasts 6,000 ticks; X and Z are metres on the 448 x 400 map; zoom 55 is closest, 205 normal and 330 farthest. `--quality=Medium` shows another graphics level. `METHOD=gl_compatibility` in front of the command shows the renderer for old computers. `--fog` shows only what the blue side has seen.
 
 ### Models and textures
 
