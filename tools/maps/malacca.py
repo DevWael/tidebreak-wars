@@ -232,7 +232,7 @@ def plan(w, h, kind):
     percent = np.array([int(row[4]) for row in rows])[kind]
     fair = Fair(h, percent, [BASE, turned(BASE)], [FLEET, turned(FLEET)])
     print(f"base to base {fair.ways[0][0][int(turned(BASE)[1] // 2), int(turned(BASE)[0] // 2)]:.0f} s at Ebb")
-    flats, dry, deep = fair.room(-0.9, 1.5, 9), fair.room(1.9, 99, 17.5), nd.distance_transform_edt(h < -1.6) * 2 > 12
+    flats, dry, deep = fair.room(-0.9, 1.5, 9), fair.room(1.9, 99, 17.5) & (nd.distance_transform_edt(~np.isin(kind, [KINDS.index("jungle"), KINDS.index("mangrove")])) * 2 > 15), nd.distance_transform_edt(h < -1.6) * 2 > 12
     vents = []
     for names, places, fits, kinds in ((("West Hill Vent", "East Hill Vent"), [VENTS[0]], dry, (0,)), (("North Strait Vent", "South Strait Vent"), [(120, 34), (196, 96)], deep, (1,)), (("Estate Vent", "Village Vent"), [VENTS[1]], dry, (0,)),
                                        (("West Reef Vent", "East Reef Vent"), [(268, 270), (306, 404)], flats, (0, 1))):
@@ -240,7 +240,7 @@ def plan(w, h, kind):
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})
     salvage = []
-    for places in ([(292, 256), (250, 306)], [(104, 66), (290, 414)]):
+    for places in ([(292, 256), (250, 306)], [(104, 66), (329, 347)]):
         found = [fair.pair(p, fair.room(-0.3, 1.5, 5)) for p in places]
         print("salvage", [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         salvage.append([f[0] for f in found])

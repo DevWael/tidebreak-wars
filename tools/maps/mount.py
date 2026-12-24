@@ -17,10 +17,17 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from houses import (DUST, GREEN, OUT, SAND, SOOT, Model, arches, boards, dish, dish_skin, hut, load, lump, measure, misc, one, sheet, striped, tank, tank_skin)  # noqa: E402,F401
+from houses import Model as Plain  # noqa: E402
+from houses import (DUST, GREEN, OUT, SAND, SOOT, arches, boards, dish, dish_skin, hut, load, lump, measure, misc, one, sheet, striped, tank, tank_skin)  # noqa: E402,F401
 from pack_models import write_import_settings  # noqa: E402
 
 PI = np.pi
+
+
+class Model(Plain):
+    def level(self, n):
+        p, normal, panels, uv = super().level(n)
+        return p, normal / np.linalg.norm(normal, axis=2, keepdims=True), panels, uv
 
 
 # ---------------------------------------------------------------- parts
@@ -925,20 +932,30 @@ def dormer(m, x, y, z, w, h, rise, ridge, k, front, side, roof, l, out=0.22):
 
 def chimney(m, x, y0, y1, z, w, d, l="012", pots=2):
     m.box(x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2, "stack", l=l, without="bt")
-    m.box(x - w / 2 - 0.09, x + w / 2 + 0.09, y1, y1 + 0.18, z - d / 2 - 0.09, z + d / 2 + 0.09, "coping", l=l.replace("2", ""), without="")
+    m.box(x - w / 2 - 0.09, x + w / 2 + 0.09, y1, y1 + 0.18, z - d / 2 - 0.09, z + d / 2 + 0.09, "coping", l=l.replace("2", "").replace("3", ""), without="")
     if "2" in l:
-        m.box(x - w / 2, x + w / 2, y1 - 0.01, y1, z - d / 2, z + d / 2, "coping", l="2", without="bfrkl")
+        m.box(x - w / 2, x + w / 2, y1 - 0.01, y1, z - d / 2, z + d / 2, "coping", l=l.replace("0", "").replace("1", ""), without="bfrkl")
     for n in range(pots):
         a = (n - (pots - 1) / 2) * 0.55
         px, pz = (x + a, z) if w > d else (x, z + a)
         with m.at(px, y1 + 0.18, pz):
-            m.box(-0.14, 0.14, 0, 0.5, -0.14, 0.14, "pot", l="01" if n == 0 else "0", without="b", taper=0.03)
+            m.box(-0.13, 0.13, 0, 0.5 - 0.12 * n, -0.13, 0.13, "pot", l="01", without="b", taper=0.03)
+
+
+def ridge_roll(m, a, b, y, l="01", wide=0.17, high=0.09):
+    """Lead over the ridge, from a to b, each (x, z)."""
+    a, b = np.array(a, float), np.array(b, float)
+    far = np.hypot(*(b - a))
+    side = np.array([b[1] - a[1], a[0] - b[0]]) / far * wide
+    for s in (-1, 1):
+        q = [(a[0] + s * side[0], y - 0.16, a[1] + s * side[1]), (b[0] + s * side[0], y - 0.16, b[1] + s * side[1]), (b[0], y + high, b[1]), (a[0], y + high, a[1])]
+        m.face(q if s < 0 else [q[1], q[0], q[3], q[2]], "lead", m.all_of("lead"), l)
 
 
 def house_skins(m, stack=(1.2, 3.0)):
     m.skin("stack", *stack, lambda s: (granite(s, (GRANITE, WARM), 0.3, 0.5), s.put(np.clip(1.1 - s.y / 0.9 + 0.3 * s.noise(0.4), 0, 1), (48, 45, 43), 0.75), damp(s, 0, 2, 0.5)), 0.7)
     m.skin("coping", 1.4, 1.0, lambda s: (one((126, 122, 112), 0.10, 0.4)(s), s.put(np.clip(s.rough(0.4, 4) - 0.2, 0, 1), LICHEN, 0.6), s.put(s.area(0.3, 0.3, 1.1, 0.7, 0.2), (46, 44, 42), 0.8)), 0.6)
-    m.skin("pot", 0.8, 0.5, lambda s: (one((150, 98, 74), 0.1, 0.3)(s), s.put(np.clip(1 - s.y / 0.2, 0, 1) * np.ones_like(s.up), (52, 42, 38), 0.8)), 0.4)
+    m.skin("pot", 0.8, 0.5, lambda s: (one((134, 98, 80), 0.1, 0.3)(s), s.put(np.clip(1 - s.y / 0.2, 0, 1) * np.ones_like(s.up), (52, 42, 38), 0.8)), 0.4)
     m.skin("cheek", 1.6, 1.0, lambda s: slates(s, ridge=False, new=0), 0.7)
     m.skin("dormer_roof", 2.4, 1.3, lambda s: slates(s, north=0.25, new=1), 0.9)
     m.skin("lead", 2, 0.3, one((112, 116, 118), 0.08, 0.5, 0.6, 0.2), 0.4)
@@ -1059,7 +1076,9 @@ def norman_a():
             dormer(m, x, 6.9, 3.35, 1.5, 1.45, 0.75, ridge, k, "dormer", "cheek", "dormer_roof", "012")
             if s > 0:
                 dormer(m, x - 0.1, 9.2, 1.65, 0.8, 0.6, 0.4, ridge, k, "dormer", "cheek", "dormer_roof", "0")
-    chimney(m, 0.0, 9.6, 13.3, -3.05, 1.3, 0.8)
+    chimney(m, 0.0, 9.6, 13.3, -3.05, 1.3, 0.8, "0123")
+    ridge_roll(m, (0, -4.0), (0, zr), ridge)
+    m.bar((W + 0.08, 0.1, F1 - 0.35), (W + 0.08, wall - 0.1, F1 - 0.35), 0.12, "lead", "01", 3)
     for x in (-1.98, 0.0, 1.98):  # boxes with herbs below the windows
         w = 0.62 if x else 0.9
         m.box(x - w, x + w, 3.62, 3.86, F1, F1 + 0.2, "beam", "herbs", l="01", without="kb")
@@ -1130,10 +1149,13 @@ def norman_b():
             m.face(q if s * t < 0 else [q[1], q[0], q[3], q[2]], "ledge", m.all_of("ledge"), "012")
             q = [(i, ya, t * a), (i, ya + g, t * a), (i, ridge + g, 0), (i, ridge, 0)]
             m.face(q if s * t < 0 else q[::-1], "ledge", m.all_of("ledge"), "01")
-        chimney(m, s * (X - 0.45), ridge - 1.2, ridge + 1.35, 0, 0.8, 1.35, "012")
+        chimney(m, s * (X - 0.45), ridge - 1.2, ridge + 1.35, 0, 0.8, 1.35, "0123")
     m.face([(-5.6, eave, half), (5.6, eave, half), (5.6, ridge, 0), (-5.6, ridge, 0)], "roof_s", [(0, long), (11.2, long), (11.2, 0), (0, 0)])
     m.face([(5.6, eave, -half), (-5.6, eave, -half), (-5.6, ridge, 0), (5.6, ridge, 0)], "roof_n", [(0, long), (11.2, long), (11.2, 0), (0, 0)])
     m.box(-5.4, 5.4, eave - 0.14, eave - 0.02, half - 0.10, half + 0.02, "lead", l="01", without="kblr")  # gutters
+    ridge_roll(m, (-5.35, 0), (5.35, 0), ridge)
+    for x in (-5.35, 5.35):
+        m.bar((x, 0.1, Z + 0.09), (x, eave - 0.1, Z + 0.16), 0.12, "lead", "01", 3)  # rain pipes
     for x in (-3.4, 0.0, 3.4):
         dormer(m, x, 6.05, 3.2, 1.4, 1.35, 0.7, ridge, k, "dormer", "cheek", "dormer_roof", "012")
     with m.at(turn=PI):
@@ -1797,7 +1819,7 @@ def trawler():
             bb, tt, kk = beam[0], top[0], keel_[0]
             back = [(-L, kk, 0), (-L, kk + 0.2 * (tt - kk), -bb * 0.72), (-L, tt, -bb), (-L, tt, bb), (-L, kk + 0.2 * (tt - kk), bb * 0.72)][::-1]
             uv = [(1.45 + z, tt - y_) for _, y_, z in back]
-            m.face([back[0], back[1], back[2], back[3]][::-1], "stern", [uv[k] for k in (3, 2, 1, 0)], l), m.face([back[0], back[3], back[4]][::-1], "stern", [uv[k] for k in (4, 3, 0)], l)
+            m.face(back[:4], "stern", uv[:4], l), m.face([back[0], back[3], back[4]], "stern", [uv[0], uv[3], uv[4]], l)
         deck_y = 1.35
         with m.at(-3.35, deck_y, 0):  # the wheelhouse
             for l in ("012", "3"):
@@ -1811,7 +1833,6 @@ def trawler():
         mast, head = np.array([0.7, deck_y, 0]), np.array([0.55, 7.4, 0])
         m.bar(mast, head, 0.24, "spar", "0123", 4, 0.13)
         m.bar((0.65, 2.6, 0), (-3.6, 5.2, 0.45), 0.14, "spar", "012", 3, 0.10)
-        m.bar((0.66, 5.9, -0.6), (0.66, 5.9, 0.6), 0.09, "spar", "01", 2)
         for a, b in ((head, (5.75, 3.0, 0)), (head, (-5.6, 2.1, 0.9)), (head, (-5.6, 2.1, -0.9)), (head, (0.2, 1.9, 1.95)), (head, (0.2, 1.9, -1.95)), ((-3.6, 5.2, 0.45), head)):
             m.bar(a, b, 0.045, "rope", "01", 2)
         with m.at(-5.2, deck_y + 0.15, 0):  # the gallows over the stern
@@ -1831,151 +1852,167 @@ def trawler():
                 m.box(-0.6, 0.6, -0.35, 0.55, -0.05, 0.05, "rust", l="01", without="b")
         m.bar((-5.95, 0.6, 0), (-6.05, 1.9, 0), 0.16, "rust", "01", 3)
         m.face([(-5.85, 0.45, 0), (-6.0, 0.35, 0.02), (-6.0, 1.3, 0.02), (-5.85, 1.35, 0)], "rust", m.all_of("rust"), "01")
-    # Anchor chain on the sand, and what has fallen overboard.
-    m.bar((5.3, 1.9, -0.7), (6.0, 0.03, -1.5), 0.05, "rope", "01", 2)
+    m.bar((5.72, 2.55, 0.62), (6.0, 0.02, 1.9), 0.06, "rope", "01", 2)  # the anchor chain hangs down to the sand
     return m
 
 
 def sheep():
     m = Model("sheep", 512, 73)
-    m.deep = 0.55
+    m.deep = 0.6
 
     def wool(s):
-        s.fill((206, 200, 184), 0.05, 0.3)
-        s.times(1 + 0.035 * s.noise(0.05) + 0.05 * s.noise(0.12) + 0.03 * s.grain())
-        s.up += 0.006 * s.noise(0.05) + 0.012 * s.noise(0.12)
-        s.put(np.clip(np.abs(s.y / s.h - 0.5) * 3.2 - 0.75 + 0.3 * s.noise(0.2), 0, 1), (142, 128, 104), 0.75)  # the belly is dirty
-        s.put(np.clip(s.noise(0.3) - 0.5, 0, 1), (168, 156, 130), 0.6)
-        s.put(s.spot(0.45, 0.98, 0.10, 0.6), (112, 122, 142), 0.6)  # the mark of the farmer
+        s.fill((198, 190, 170), 0.05, 0.3)
+        s.times(1 + 0.05 * s.noise(0.035) + 0.05 * s.noise(0.08) + 0.03 * s.grain())
+        s.up += 0.005 * s.noise(0.035) + 0.006 * s.noise(0.08)
+        s.put(np.clip(np.abs(s.y / s.h - 0.5) * 3.2 - 0.75 + 0.3 * s.noise(0.2), 0, 1), (138, 124, 100), 0.75)  # the belly is dirty
+        s.put(np.clip(s.noise(0.3) - 0.4, 0, 1), (164, 150, 122), 0.6)
+        s.put(s.spot(0.42, 0.98, 0.09, 0.6), (112, 122, 142), 0.5)  # the mark of the farmer
     m.skin("wool", 1.5, 1.8, wool)
-    m.skin("nape", 0.5, 0.4, one((186, 178, 160), 0.06, 0.12), 0.6)
     m.skin("face", 0.4, 0.4, lambda s: (s.fill((46, 42, 40), 0.12, 0.1), s.put(np.clip(s.noise(0.1) - 0.5, 0, 1), (84, 78, 72), 0.6)), 0.8)
     m.skin("leg", 0.2, 0.5, one((52, 47, 44), 0.12, 0.1), 0.6)
-    flock = [(-0.95, -0.45, 0.4, 1.0, True), (0.75, -0.75, 2.6, 0.95, True), (0.15, 0.65, -0.5, 1.05, True), (1.15, 0.55, 1.5, 0.72, False)]
-    for n, (x, z, turn, size, grazing) in enumerate(flock):
+    flock = [(-0.95, -0.45, 0.4, 1.0, True), (0.75, -0.75, 2.6, 0.95, True), (0.15, 0.65, -0.5, 1.05, True), (1.15, 0.55, 1.5, 0.74, False)]
+    for x, z, turn, size, grazing in flock:
         with m.at(x, 0, z, turn):
             k = size
-            for l, sides, rings in (("0", 9, 6), ("1", 6, 3), ("2", 4, 2), ("3", 3, 1)):
-                t = np.linspace(-1, 1, rings + 1)
-                fat = np.sqrt(np.clip(1.0 - 0.72 * np.abs(t) ** 3.2, 0.05, 1)) if rings > 1 else np.array([0.8, 0.8])
-                a = np.arange(sides + 1) * 2 * PI / sides + (PI / sides)
-                p = np.array([[(0.47 * k * q, k * (0.64 + 0.02 * np.cos(q * 3)) + 0.33 * k * f * np.cos(b), 0.30 * k * f * np.sin(b)) for q, f in zip(t, fat)] for b in a])
-                normals = np.array([[(0.5 * q ** 3, np.cos(b), np.sin(b)) for q in t] for b in a])
-                normals /= np.linalg.norm(normals, axis=2, keepdims=True)
-                for i in range(sides):  # the seam lies under the belly
-                    v0 = 0.9 + 0.8 * (((a[i] / (2 * PI) + 0.5) % 1) * 2 - 1)
-                    v1 = v0 + 1.6 / sides
-                    v1 = min(v1, 1.75)
-                    for j in range(rings):
-                        q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
-                        u = lambda c: 0.05 + 0.7 * (t[c] + 1)
-                        m.face([p[c] for c in q], "wool", [(u(j), v0), (u(j + 1), v0), (u(j + 1), v1), (u(j), v1)], l, [normals[c] for c in q])
-                for j, s in ((0, -1), (rings, 1)):
-                    if l != "3" and (s < 0 or l == "0"):
-                        for i in range(1, sides - 1):
-                            q = [p[0, j], p[i, j], p[i + 1, j]]
-                            m.face(q if s > 0 else q[::-1], "wool", [(0.2, 0.9), (0.4, 0.9), (0.3, 1.1)], l, [(s, 0.3, 0)] * 3)
-            # Neck and head.
-            neck, nose = ((0.36, 0.74, 0.0), (0.74, 0.14, 0.05)) if grazing else ((0.40, 0.76, 0.0), (0.82, 0.94, 0.06))
-            neck, nose = np.array(neck) * k, np.array(nose) * k
-            mid = neck + (nose - neck) * (0.55 if grazing else 0.5) + [0.04 * k, 0.04 * k, 0]
-            m.bar(neck, mid, 0.30 * k, "nape", "0", 5, 0.2 * k), m.bar(neck, mid, 0.34 * k, "nape", "12", 3, 0.24 * k)
-            m.bar(mid - (nose - mid) * 0.15, nose, 0.21 * k, "face", "0", 5, 0.12 * k), m.bar(mid - (nose - mid) * 0.15, nose, 0.23 * k, "face", "12", 3, 0.13 * k), m.bar(neck, nose, 0.23 * k, "face", "3", 2, 0.13 * k)
-            for s in (-1, 1):  # ears
-                m.face([mid + [0, 0.03, s * 0.05 * k], mid + [-0.06 * k, 0.05 * k, s * 0.2 * k], mid + [0.05 * k, 0.0, s * 0.07 * k]], "face", [(0, 0.4), (0.2, 0), (0.4, 0.4)], "01" if s < 0 else "0", [(0, 1, 0)] * 3)
-            for lx, lz in ((-0.34, -0.14), (-0.36, 0.14), (0.33, -0.13), (0.30, 0.14)):
-                m.bar((lx * k, 0.42 * k, lz * k), (lx * k + 0.03, 0, lz * k), 0.10 * k, "leg", "0", 4, 0.07 * k)
-                m.bar((lx * k, 0.42 * k, lz * k), (lx * k + 0.03, 0, lz * k), 0.10 * k, "leg", "1", 2, 0.06 * k)
+            # One fleece from the tail over back and shoulders into the neck. Each ring: place, half height, half width, which way its top looks, lean of the normal.
+            tail, rump, mid, chest = ((-0.50, 0.66), 0, 0, (0, 1), -1), ((-0.36, 0.66), 0.29, 0.255, (0, 1), -0.45), ((-0.02, 0.645), 0.335, 0.31, (0, 1), 0.0), ((0.29, 0.67), 0.30, 0.25, (0, 1), 0.25)
+            neck = ((0.53, 0.50), 0.13, 0.115, (0.80, 0.60), 0.1) if grazing else ((0.45, 0.88), 0.125, 0.115, (-0.70, 0.70), 0.1)
+            nose = np.array((0.70, 0.10, 0.03) if grazing else (0.74, 0.92, 0.05)) * k
+            poll = np.array((0.49, 0.56, 0) if grazing else (0.42, 0.94, 0)) * k
+            for l, sides, rings in (("0", 10, (tail, rump, mid, chest, neck)), ("1", 6, (tail, rump, chest, neck)), ("2", 4, (tail, rump, chest, neck))):
+                a = np.linspace(-PI, PI, sides + 1)
+                p = np.array([[(k * (c[0] + tall * np.cos(b) * up[0]), k * (c[1] + tall * np.cos(b) * up[1]), k * wide * np.sin(b)) for c, tall, wide, up, _ in rings] for b in a])
+                normals = np.array([[(np.cos(b) * up[0] * (abs(lean) < 1) + lean, np.cos(b) * up[1] * (abs(lean) < 1), np.sin(b) * (abs(lean) < 1)) for _, _, _, up, lean in rings] for b in a])
+                along = np.array([0.03, 0.22, 0.75, 1.02, 1.38]) if len(rings) == 5 else np.array([0.03, 0.22, 1.02, 1.38])
+                m.grid(p, "wool", l, normals=normals, show=np.stack(np.broadcast_arrays(along[None], 0.9 + 0.82 * a[:, None] / PI), 2))
+            m.bar(poll, nose, 0.20 * k, "face", "0", 6, 0.11 * k), m.bar(poll, nose, 0.19 * k, "face", "12", 3, 0.12 * k), m.bar(poll if grazing else (0.26 * k, 0.74 * k, 0), nose, 0.20 * k, "face", "3", 2, 0.13 * k)
+            m.box(nose[0] - 0.05 * k, nose[0] + 0.05 * k, nose[1] - 0.02, nose[1] + 0.03, nose[2] - 0.05 * k, nose[2] + 0.05 * k, "face", l="0", without="")
+            ear = poll + (nose - poll) * 0.30
+            for s in (-1, 1):
+                m.face([ear + [-0.03 * k, 0.04 * k, s * 0.05 * k], ear + [0.05 * k, 0.05 * k, s * 0.06 * k], ear + [-0.03 * k, 0.08 * k, s * 0.21 * k]][::-s], "face", [(0, 0.4), (0.4, 0.4), (0.2, 0)][::-s], "01")
+            for lx, lz in ((-0.32, -0.14), (-0.34, 0.14), (0.27, -0.13), (0.24, 0.14)):
+                top, low = np.array((lx, 0.45, lz)) * k, np.array((lx * k + 0.03, 0, lz * k))
+                m.bar(top, low, 0.10 * k, "leg", "0", 4, 0.07 * k), m.bar(top, low, 0.10 * k, "leg", "1", 2, 0.06 * k)
+                m.face([top - [0.06 * k, 0, 0], low, top + [0.06 * k, 0, 0]], "leg", [(0, 0), (0.1, 0.5), (0.2, 0)], "2")
+            # From far off a back, two flanks, breast and tail are enough.
+            back, breast = np.array((-0.34, 0.95, 0)) * k, np.array((0.28, 0.93, 0)) * k
+            low = [np.array(c) * k for c in ((-0.52, 0.42, 0.24), (0.50, 0.42, 0.20), (0.50, 0.42, -0.20), (-0.52, 0.42, -0.24))]
+            n = lambda *c: np.array(c, float)
+            m.face([low[0], low[1], breast, back], "wool", [(0.05, 1.45), (1.35, 1.45), (1.0, 0.9), (0.3, 0.9)], "3", [n(-0.4, 0.2, 1), n(0.4, 0.2, 1), n(0.2, 1, 0.1), n(-0.2, 1, 0.1)])
+            m.face([low[2], low[3], back, breast], "wool", [(1.35, 0.35), (0.05, 0.35), (0.3, 0.9), (1.0, 0.9)], "3", [n(0.4, 0.2, -1), n(-0.4, 0.2, -1), n(-0.2, 1, -0.1), n(0.2, 1, -0.1)])
+            m.face([low[1], low[2], breast], "wool", [(1.35, 1.2), (1.35, 0.6), (1.0, 0.9)], "3", [n(1, 0.3, 0.4), n(1, 0.3, -0.4), n(0.3, 1, 0)])
+            m.face([low[3], low[0], back], "wool", [(0.05, 0.6), (0.05, 1.2), (0.3, 0.9)], "3", [n(-1, 0.3, -0.4), n(-1, 0.3, 0.4), n(-0.3, 1, 0)])
     return m
 
 
-def leaves(s, dark=(38, 42, 30), light=(90, 95, 62), size=0.12):
-    """Leaves of hawthorn, hazel and oak from some way off: bright tips over holes that one cannot see into."""
-    s.fill(dark, 0.10, 0.8)
-    clump = np.clip(0.5 + 0.55 * s.noise(0.62) + 0.30 * s.noise(0.30), 0, 1)  # branches push out; between them it is dark
-    fine = np.clip(0.5 + 0.42 * s.noise(size) + 0.36 * s.noise(size * 0.5) + 0.26 * s.grain(), 0, 1)
-    s.put(np.clip(clump * 1.5 - 0.35, 0, 1) * fine, light, 0.95)
-    s.put(np.clip(fine * clump * 2.2 - 1.15, 0, 1), tuple(1.22 * c for c in light), 0.7)
-    s.up += 0.07 * clump + 0.018 * fine
-    s.put(np.clip(s.noise(0.9) * 0.8 - 0.1, 0, 1), (104, 100, 58), 0.35)
-    s.put(np.clip(s.noise(1.3) * 0.8 - 0.2, 0, 1), (46, 58, 40), 0.5)
-    s.times(1 + 0.10 * s.grain())
+def leaves(s, dark=(36, 41, 27), light=(94, 102, 66), size=0.15, cover=3.2, sky=None):
+    """Leaves of hawthorn, hazel and oak, painted one by one: the twigs that reach out last and brightest, over holes that one
+    cannot see into. sky: how much light falls on each place, 0 to 1."""
+    s.fill(dark, 0.12, 0.8)
+    s.times(0.72)
+    clump = np.clip(0.5 + 0.42 * s.noise(0.75) + 0.30 * s.noise(0.36), 0, 1)
+    if sky is not None:
+        clump = clump * (0.45 + 0.55 * sky)
+    count = int(cover * s.w * s.h / (size * size * 0.5))
+    x, y = s.dice.integers(0, s.nx, count), s.dice.integers(0, s.ny, count)
+    out = clump[y, x] + s.dice.normal(size=count) * 0.10
+    reach = max(2, int(np.ceil(size * s.px * 0.65)))
+    dy, dx = np.mgrid[-reach:reach + 1, -reach:reach + 1]
+    kinds = np.array([light, [c * f for c, f in zip(light, (0.80, 0.92, 0.95))], [c * f for c, f in zip(light, (1.18, 1.06, 0.92))], [c * f for c, f in zip(light, (0.92, 0.84, 0.86))]], float)
+    for n in np.argsort(out):
+        if out[n] < 0.14:
+            continue
+        turn, big = s.dice.uniform(0, 2 * PI), size * s.px * s.dice.uniform(0.40, 0.66)
+        along, across = dx * np.cos(turn) + dy * np.sin(turn), -dx * np.sin(turn) + dy * np.cos(turn)
+        mask = np.clip((1 - np.hypot(along / big, across / (0.52 * big))) * big * 0.7 + 0.35, 0, 1)
+        rows, cols = np.clip(y[n] + dy, 0, s.ny - 1), (x[n] + dx) % s.nx  # the picture runs on at its sides
+        c = kinds[s.dice.choice(4, p=(0.45, 0.25, 0.15, 0.15))] * (0.34 + 0.80 * np.clip(out[n], 0, 1.05)) * s.dice.uniform(0.85, 1.15)
+        c = c * (1.0 + 0.20 * np.sign(across) * np.sign(np.sin(turn) + 0.01) - 0.10 * dy / reach)[..., None]
+        s.c[rows, cols] += (c - s.c[rows, cols]) * mask[..., None]
+        s.up[rows, cols] += (0.10 * out[n] + 0.02 * across / big - s.up[rows, cols]) * mask
+    s.put(np.clip(s.noise(1.3) * 0.7 - 0.15, 0, 1), (92, 88, 50), 0.30)
+    s.put(np.clip(s.noise(1.6) * 0.7 - 0.15, 0, 1), (44, 60, 40), 0.35)
     s.r[:] = 0.85
 
 
 def hedge():
-    """A bank of earth with a hedge on it. Pieces join at x = -4 and 4."""
+    """A bank of earth with a hedge on it, as in the bocage. Pieces join at x = -4 and 4."""
     m = Model("hedge", 512, 74)
-    m.repeats, m.deep = True, 0.42
+    m.repeats, m.deep = True, 0.45
 
     def bank(s):
         """From the ground on one side over the top to the ground on the other side."""
-        leaves(s)
         edge = np.minimum(s.y, s.h - s.y)
-        low = np.clip((0.95 + 0.25 * s.noise(0.6, 50) + 0.12 * s.noise(0.2) - edge) * 3.5, 0, 1)
-        s.put(low, (96, 94, 62), 0.85)
-        s.times(1 + low * (0.22 * s.noise(0.07, 0.3)))
-        s.put(low * np.clip(s.rough(0.6, 4), 0, 1), (112, 96, 72), 0.7)
-        s.put(np.clip(1 - np.abs(edge - 1.15) / 0.22, 0, 1) * np.clip(0.6 + s.noise(0.4), 0, 1), (34, 36, 26), 0.7)
+        leaves(s, sky=np.clip((edge - 0.9) / 1.6, 0, 1) * np.ones_like(s.up))
+        low = np.clip((1.02 + 0.22 * s.noise(0.6, 50) + 0.12 * s.noise(0.2) - edge) * 4, 0, 1)
+        s.put(low, (92, 92, 58), 0.9)
+        s.times(1 + low * (0.20 * s.noise(0.05, 0.3) + 0.10 * s.noise(0.2)))
+        s.put(low * np.clip(s.rough(0.6, 4), 0, 1), (104, 88, 66), 0.7)
+        s.put(np.clip(1 - np.abs(edge - 1.12) / 0.16, 0, 1) * np.clip(0.5 + s.noise(0.4), 0, 1), (30, 32, 22), 0.6)
     m.skin("bank", 8, 6.4, bank, 1.0, True)
-    m.skin("crown", 5.0, 2.6, lambda s: leaves(s, (40, 45, 32), (96, 100, 66), 0.12), 0.85, True)
-    m.skin("sprig", 1.2, 0.8, lambda s: (leaves(s, (66, 72, 48), (104, 108, 70), 0.10), s.times(1.5 - 0.5 * s.y / s.h)), 0.8)  # brighter: they stand in the light
+    m.skin("crown", 6.0, 2.8, lambda s: leaves(s, (38, 43, 29), (100, 107, 69), 0.16, sky=np.clip(1.35 - s.y / s.h, 0, 1) * np.ones_like(s.up)), 0.8, True)
+    m.skin("sprig", 1.2, 0.8, lambda s: leaves(s, (50, 56, 38), (102, 108, 70), 0.15, 5.0, np.ones_like(s.up)), 0.8)
     m.skin("bark", 0.4, 1.6, one((94, 86, 72), 0.14, 0.2), 0.4)
 
-    profile = np.array([(1.0, -0.8), (0.98, 0.15), (0.86, 0.75), (0.93, 1.25), (0.62, 1.82), (0.0, 2.0), (-0.60, 1.86), (-0.94, 1.3), (-0.84, 0.75), (-0.98, 0.15), (-1.0, -0.8)])
+    profile = np.array([(1.0, -0.8), (0.97, 0.15), (0.84, 0.70), (0.97, 1.25), (0.56, 1.82), (0.0, 1.98), (-0.54, 1.84), (-0.98, 1.3), (-0.82, 0.70), (-0.97, 0.15), (-1.0, -0.8)])
     wave = lambda x, a, b: np.sin(x * PI / 4 * a + b)
-    for l, n, rows in (("0", 16, range(11)), ("1", 8, (0, 2, 3, 5, 7, 8, 10)), ("2", 4, (0, 3, 5, 7, 10)), ("3", 1, (0, 4, 6, 10))):
+    far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(profile, axis=0).T))])
+    for l, n, rows in (("0", 16, range(11)), ("1", 6, (0, 3, 4, 6, 7, 10)), ("2", 4, (0, 3, 5, 7, 10)), ("3", 1, (0, 3, 7, 10))):
         x = np.linspace(-4, 4, n + 1)
-        p = []
-        far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(profile, axis=0).T))])
+        p, normals = [], []
         for j in rows:
             z, y = profile[j]
             up = max(0, y - 0.5)
-            dz = 0.14 * wave(x, 2, j * 1.3) + 0.15 * wave(x, 5, j * 2.1)
-            dy = up * (0.15 * wave(x, 3, j * 0.5) + 0.13 * wave(x, 6, j * 0.8) - 0.02)
-            p.append(np.stack([x, y + dy, np.clip(z * (1 - 0.05 * up) + dz * (y > 0) * np.sign(z + 0.01), -1.02, 1.02)], 1))
-        p = np.stack(p, 1)
+            dz = 0.13 * wave(x, 2, j * 1.3) + 0.12 * wave(x, 3, j * 2.1)
+            dy = up * (0.15 * wave(x, 2, 0.8 + j * 0.3) + 0.12 * wave(x, 5, j * 0.8))
+            p.append(np.stack([x, y + dy, np.clip(z + dz * (y > 0) * np.sign(z + 0.01), -1.02, 1.02)], 1))
+            normals.append(np.stack([0.35 * wave(x, 3, j * 1.7), 0.45 + max(0, y) * 0.45 + 0 * x, z * 1.1 + 0 * x], 1))
+        p, normals = np.stack(p, 1), np.stack(normals, 1)
         v = far[list(rows)] / far[-1] * 6.35
-        m.grid(p[:, ::-1], "bank", l, show=np.stack(np.broadcast_arrays((x + 4)[:, None], v[::-1][None]), 2))
-        if l in "01":  # both ends are closed, in case a piece stands alone
+        m.grid(p[:, ::-1], "bank", l, normals=normals[:, ::-1], show=np.stack(np.broadcast_arrays((x + 4)[:, None], v[::-1][None]), 2))
+        if l in "012":  # both ends are closed, in case a piece stands alone
             for i, s in ((0, -1), (n, 1)):
                 for j in range(1, len(rows) - 1):
                     q = [p[i, 0], p[i, j], p[i, j + 1]]
                     m.face(q if s < 0 else q[::-1], "sprig", [(0.6, 0.75), (0.1, 0.1), (1.1, 0.1)], l, [(s, 0.4, 0)] * 3)
-    dice = np.random.default_rng(5)
-    for n, (x, z, h, r) in enumerate(((-2.35, 0.1, 3.7, 1.08), (1.75, -0.1, 3.15, 0.95), (3.1, 0.15, 2.6, 0.6))):
-        m.bar((x, 1.2, z), (x + 0.1, h - r, z), 0.2, "bark", "0", 3, 0.12)
-        for l, k in (("0", 9), ("1", 6), ("2", 4), ("3", 3)):
-            if n == 2 and l != "0" or l == "3" and n:
+    # Small trees that nobody has cut for years: middle, length, height and depth of the crown. No two sides are the same.
+    trees = ((-2.1, 2.45, 0.08, 1.45, 1.22, 1.08), (1.45, 1.90, -0.10, 1.25, 0.80, 0.98), (3.1, 1.95, 0.12, 0.62, 0.60, 0.6))
+    knobs = np.random.default_rng(12).uniform(-1, 1, (3, 12, 7))
+    for n, (x, y, z, rx, h, rz) in enumerate(trees):
+        m.bar((x - 0.1, 1.2, z), (x, y, z), 0.2, "bark", "0", 3, 0.12)
+        for l, k, turns in (("0", 12, (0, 0.17, 0.33, 0.50, 0.66, 0.82)), ("1", 6, (0, 0.23, 0.46, 0.80)), ("2", 5, (0, 0.28, 0.74)), ("3", 4, (0, 0.58))):
+            if n == 2 and l != "0":
                 continue
-            a = np.arange(k + 1) * 2 * PI / k + n
-            rings = [(0.0, h), (0.62, h - 0.32 * r), (1.0, h - 0.95 * r), (0.72, h - 1.5 * r), (0.15, h - 1.7 * r)] if l == "0" else [(0.0, h), (0.80, h - 0.38 * r), (0.98, h - 1.05 * r), (0.35, h - 1.7 * r)] if l == "1" else [(0.0, h), (0.95, h - 0.7 * r), (0.35, h - 1.7 * r)]
-            bump = np.array([[1 + 0.20 * np.sin(2 * b + j * 2 + n) + 0.12 * np.sin(3 * b + j) for j in range(len(rings))] for b in a[:-1]])
-            bump = np.concatenate([bump, bump[:1]])
-            p = np.array([[(x + 0.1 + rr * r * bump[i, j] * np.sin(b), y + 0.10 * np.sin(b * 2 + j) * (rr > 0.2), np.clip(z + rr * r * bump[i, j] * np.cos(b), -1.15, 1.15)) for j, (rr, y) in enumerate(rings)] for i, b in enumerate(a)])
-            q = p - [x + 0.1, h - 0.9 * r, z]
-            m.grid(p, "crown", l, normals=q / np.linalg.norm(q, axis=2, keepdims=True).clip(1e-6))
-    crowns = ((-2.25, 2.75, 1.05), (1.85, 2.30, 0.92))
-    for l, count in (("0", 120), ("1", 30), ("2", 8)):  # tufts that lie on the leaves like tiles and break the outline
+            a = np.arange(k + 1) * 2 * PI / k + 0.5 + n
+            b = np.array(turns) * PI
+            round_ = lambda t: np.sin(t) if t < PI / 2 else 0.35 + 0.65 * np.sin(t)  # below they grow out of the hedge
+            knob = lambda i, j: 1 + (0.24 * knobs[n, i % k * (12 // k), j] if l in "012" and j else 0)
+            p = np.array([[(x + rx * knob(i, j) * round_(t) * np.sin(a[i]) + (0.22 * rx if j == 0 else 0), y + h * np.cos(t) * knob(i, j) - (0.08 if j == 0 else 0), np.clip(z + rz * knob(i, j) * round_(t) * np.cos(a[i]), -1.15, 1.15)) for j, t in enumerate(b)] for i in range(k + 1)])
+            q = (p - [x, y - 0.5 * h, z]) / [rx, h, rz]
+            m.grid(p, "crown", l, normals=q)
+    dice = np.random.default_rng(5)
+    for l, count, size in (("0", 170, 0.42), ("1", 32, 0.70), ("2", 12, 0.90)):  # twigs that reach out and break the outline
         for n in range(count):
-            a = dice.uniform(-1.5, 1.5)
-            if n % 3 == 0:
-                cx, cy, r = crowns[n // 3 % 2]
-                b = dice.uniform(0, 2 * PI)
-                up = dice.uniform(-0.35, 0.95)
-                out = np.array([np.sin(b) * np.sqrt(1 - up * up), up, np.cos(b) * np.sqrt(1 - up * up)])
-                foot_ = np.array([cx, cy, 0]) + out * r * 0.85
+            if n % 2 == 0:
+                x, y, z, rx, h, rz = trees[(0, 1, 0, 1, 2)[n // 2 % 5] if l == "0" else n // 2 % 2]
+                b, up = n * 2.4 + dice.uniform(-0.4, 0.4), dice.uniform(-0.15, 0.80)
+                flat = np.sqrt(1 - up * up)
+                out = np.array([np.sin(b) * flat, up, np.cos(b) * flat])
+                root = np.array([x, y, z]) + out * [rx, h, rz] * 0.80
             else:
-                out = np.array([0, np.cos(a), np.sin(a)])
-                foot_ = np.array([dice.uniform(-3.8, 3.8), 1.15 + 0.72 * np.cos(a), 0.80 * np.sin(a)])
-            way = out * 0.55 + [0, 0.35, 0] + dice.normal(size=3) * 0.45
+                b = dice.uniform(-1.25, 1.25)
+                out = np.array([dice.uniform(-0.3, 0.3), np.cos(b), np.sin(b)])
+                root = np.array([-3.7 + 7.4 * ((n // 2 + 0.5) / (count // 2)) + dice.uniform(-0.15, 0.15), 1.22 + 0.66 * np.cos(b), 0.82 * np.sin(b)])
+            way = out * 0.75 + [0, 0.25, 0] + dice.normal(size=3) * 0.45  # they lie over each other like shingles, tips outwards
             way /= np.linalg.norm(way)
-            side = np.cross(out, way)
+            side = np.cross(out + dice.normal(size=3) * 0.25, way)
             side /= np.linalg.norm(side)
-            size = dice.uniform(0.32, 0.55) * {"0": 1, "1": 1.15, "2": 1.5}[l]
-            q = [foot_ - side * size * 0.6 - way * 0.1, foot_ + side * size * 0.6 - way * 0.1, foot_ + way * size]
+            big = size * dice.uniform(0.8, 1.25)
+            q = [root - side * big * 0.62, root + side * big * 0.62, root + way * big * 0.85]
             q = [np.array([np.clip(c[0], -4, 4), c[1], np.clip(c[2], -1.15, 1.15)]) for c in q]
-            m.face(q, "sprig", [(0, 0.8), (1.0, 0.8), (0.5, 0.0)], l, [out * 0.6 + [0, 0.7, 0]] * 3)
+            if np.cross(q[1] - q[0], q[2] - q[0]) @ (out * 0.5 + [0, 1.5, 0]) < 0:  # the front is the side that sees the sky
+                q[0], q[1] = q[1], q[0]
+            m.face(q, "sprig", [(0.1, 0.8), (1.1, 0.8), (0.6, 0.0)], l, [out * 0.7 + [0, 0.7, 0]] * 3)
     return m
 
 
