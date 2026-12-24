@@ -86,8 +86,8 @@ public class BuildingTests
         Assert.False(_world.CanPlace(Hall, 90 * Map.Width + 50)); // on the ramp
         Assert.False(_world.CanPlace(Hall, 0));                   // half off the map
         int hall = _world.Add(Hall, 0, Home);
-        Assert.False(_world.CanPlace(Plant, Home + 7));
-        Assert.True(_world.CanPlace(Plant, Home + 12));
+        Assert.False(_world.CanPlace(Plant, Home + 12));
+        Assert.True(_world.CanPlace(Plant, Home + 13));
         _world.Health[hall] = 1;
         _world.Add(Tank, 1, Home + 20);
         Run(5);
@@ -208,7 +208,7 @@ public class BuildingTests
         match.Give(place);
         match.Step();
         Assert.Single(me.Queue);
-        me.Queue[0] = me.Queue[0] with { Ready = true };
+        me.Queue[0] = me.Queue[0] with { State = JobState.Ready };
         match.Give(place with { Cell = 90 * Map.Width + 50 }); // on the ramp
         match.Step();
         Assert.Single(me.Queue);
