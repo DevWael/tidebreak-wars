@@ -128,7 +128,8 @@ public sealed class Places(Map map, ulong seed)
     }
 
     /// <summary>Dry for tanks all through the Ebb, and deep enough for ships all through the Flood.</summary>
-    private bool IsFlats(int cell) => map.Ground[cell] is > 0 and < Tide.FloodLevel - Map.ShipDraft - 300 && map.CanPark(Mover.Land, cell);
+    // On a map with more sea than land also reefs that tanks wade over at Ebb.
+    private bool IsFlats(int cell) => map.Ground[cell] > (map.Plan.Wet ? -1000 : 0) && map.Ground[cell] < Tide.FloodLevel - Map.ShipDraft - 300 && map.CanPark(Mover.Land, cell);
 
     private bool HasRoom(int cell, int reach)
     {
@@ -161,6 +162,7 @@ public sealed class Places(Map map, ulong seed)
         (int first, int turned) = Pair(seabed, gap);
         // Two vents need two names, so the second pair lies in another direction.
         (int second, int last) = centre ? (-1, -1) : Pair([.. seabed.Where(c => Wind(c) != Wind(first) && Wind(c) != Wind(turned))], gap);
+        if (second < 0 && !centre) (second, last) = Pair(seabed, gap); // on a narrow strait both pairs may lie the same way
         var vents = new List<Vent> { At(first), At(turned) };
         if (second >= 0) vents.InsertRange(1, [At(second), At(last)]);
         else if (centre) vents.Insert(1, new Vent("Middle Vent", middle, x, y));
