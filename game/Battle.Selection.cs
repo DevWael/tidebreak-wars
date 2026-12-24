@@ -7,13 +7,15 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     public readonly HashSet<int> Selected = [];
-    public Mover Subgroup { get; private set; }
+    /// <summary>The type of the selected units that the ability key is for, as its number in the catalogue.</summary>
+    public int Subgroup { get; private set; }
+    public UnitType SubgroupType => Match.World.Types[Subgroup];
     private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
 
     /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
     private void Group(int number, bool save, bool add, bool jump)
     {
-        if (!save) { PickGroup(number, add, jump); return; }
+        if (!save) { PickGroup(number, add, jump && !add); return; } // adding a group right after making one is no double press
         if (Selected.Count == 0) return;
         if (add && _groups[number] is { } old) old.UnionWith(Selected); else _groups[number] = [.. Selected];
         Say($"Group {number}: {_groups[number]!.Count} units");
@@ -23,20 +25,20 @@ public partial class Battle
     {
         if (_groups[number] is not { Count: > 0 } group) return;
         Choose(group.Contains, add);
-        if (jump) _focus = Middle(group);
+        if (jump && Middle(group) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
     /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {
         if (Alerts.StepBack(_time) is not { } alert) { Say("Nothing has happened yet"); return; }
-        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+        LookAt(new Vector2(alert.Place.X, alert.Place.Z));
     }
 
     /// <summary>Shows the place of an event and selects the units it is about.</summary>
     public void LookInto(Alert alert)
     {
-        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+        LookAt(new Vector2(alert.Place.X, alert.Place.Z));
         if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
     }
 
@@ -50,13 +52,8 @@ public partial class Battle
 
     private void CycleSubgroup(int step)
     {
-        for (int n = 1; n <= 3; n++)
-        {
-            int kind = ((int)Subgroup + step * n + 9) % 3;
-            if (!Selected.Any(i => (int)Now.Kind[i] == kind)) continue;
-            Subgroup = (Mover)kind;
-            return;
-        }
+        int[] types = [.. Selected.Select(i => Now.Type[i]).Distinct().Order()];
+        if (types.Length > 0) Subgroup = types[(Array.IndexOf(types, Subgroup) + step + types.Length) % types.Length];
     }
 
     private int UnitAt(Vector2 screen, int? team)
@@ -83,12 +80,12 @@ public partial class Battle
         FixSubgroup();
         if (Selected.Count == 0) return;
         _sounds.Play("select");
-        _sounds.Voices.Answer(Subgroup, "select");
+        _sounds.Voices.Answer(SubgroupType.Mover, "select");
     }
 
     private void FixSubgroup()
     {
-        if (Selected.Count > 0 && !Selected.Any(i => Now.Kind[i] == Subgroup)) Subgroup = Selected.Select(i => Now.Kind[i]).Min();
+        if (Selected.Count > 0 && !Selected.Any(i => Now.Type[i] == Subgroup)) Subgroup = Selected.Select(i => Now.Type[i]).Min();
     }
 
     public void Deselect(int unit) { Selected.Remove(unit); FixSubgroup(); }

@@ -3,12 +3,12 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// All settings on one panel at the left: graphics, video and sound. Every change works at once: during a match the
+/// All settings on one panel at the left: graphics, video, sound and controls. Every change works at once: during a match the
 /// battle stays visible beside the panel, and the frame rate in the panel tells what a setting costs.
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound }
+    public enum Tab { Graphics, Video, Sound, Controls }
 
     private static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Dark = new(0.03f, 0.07f, 0.10f, 0.97f);
     private const int Wide = 960;
@@ -24,6 +24,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     private readonly Dictionary<Setting, Label> _values = [];
     private readonly List<Button> _presets = [], _tabs = [];
     private readonly VBoxContainer _page = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly Dictionary<(Act Act, int Which), Button> _keys = [];
+    private (Act Act, int Which)? _asks; // the button that waits for a key
     private Label _rate = null!, _note = null!;
     private Label? _own;
     private double _time;
@@ -75,6 +77,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
         _values.Clear();
+        _keys.Clear();
+        _asks = null;
         _presets.Clear();
         _own = null;
         for (int n = 0; n < _tabs.Count; n++) Paint(_tabs[n], n == (int)tab);
@@ -83,14 +87,17 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Graphics: AddGraphics(); break;
             case Tab.Video: AddList(Setting.Mode, Setting.ShowRate); break;
             case Tab.Sound: AddSound(); break;
+            case Tab.Controls: AddControls(); break;
         }
-        Explain(tab == Tab.Sound ? "Changes work at once and are remembered." : "Point at a setting to see what it does. Changes work at once and are remembered.");
+        Explain(tab == Tab.Controls ? KeyHelp : tab == Tab.Sound ? "Changes work at once and are remembered." : "Point at a setting to see what it does. Changes work at once and are remembered.");
         Refresh();
     }
 
     private void Reset()
     {
-        if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); } else Video.Reset(Current == Tab.Graphics);
+        if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
+        else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
+        else Video.Reset(Current == Tab.Graphics);
     }
 
     private void AddGraphics()
@@ -142,6 +149,102 @@ public partial class SettingsScreen(bool overBattle) : Control
             tick.Toggled += on => Settings.Switch(which, on);
             _page.AddChild(tick);
         }
+    }
+
+    // ---- Controls and keys ----
+
+    private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+
+    private void AddControls()
+    {
+        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _page.AddChild(scroll);
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 5);
+        scroll.AddChild(list);
+        for (int i = 0; i < Settings.Habits.Length; i++)
+        {
+            int which = i;
+            HBoxContainer row = Row(list, Settings.Habits[i].Name, Settings.Habits[i].Note);
+            Button key = null!;
+            key = Key(row, OnOff(which), () => { Settings.Set((Habit)which, !Settings.Has((Habit)which)); key.Text = OnOff(which); }, 170);
+            key.Name = $"{(Habit)which}Switch";
+        }
+        for (int i = 0; i < Settings.Paces.Length; i++)
+        {
+            int which = i;
+            HBoxContainer row = Row(list, Settings.Paces[i].Name, "From half to double.");
+            Label value = null!;
+            Key(row, "<", () => Change(-0.25f), 48);
+            value = Words(row, $"{Settings.Pace(which) * 100:F0}%", 20, Ink);
+            value.HorizontalAlignment = HorizontalAlignment.Center;
+            value.CustomMinimumSize = new Vector2(80, 0);
+            Key(row, ">", () => Change(0.25f), 48);
+            void Change(float step) { Settings.SetPace(which, Settings.Pace(which) + step); value.Text = $"{Settings.Pace(which) * 100:F0}%"; }
+        }
+        foreach (Act act in Enum.GetValues<Act>())
+        {
+            if (Array.Find(Keys.Parts, p => p.First == act) is { Name: not null } part) Words(list, part.Name.ToUpper(), 17, Gold).CustomMinimumSize = new Vector2(0, 40);
+            HBoxContainer row = Row(list, Keys.Of(act).Name, Keys.Of(act).Note);
+            for (int which = 0; which < 2; which++)
+            {
+                (Act, int) place = (act, which);
+                Button key = _keys[place] = Key(row, "", () => Ask(place), 170);
+                key.Name = $"{act}{which}";
+                key.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { _asks = null; Keys.Set(act, place.Item2, default); ShowKeys(); Explain($"{Keys.Of(act).Name} has {(Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? "no key now" : "one key less")}."); } };
+            }
+        }
+        ShowKeys();
+    }
+
+    private static string OnOff(int habit) => Settings.Has((Habit)habit) ? "On" : "Off";
+
+    private HBoxContainer Row(VBoxContainer list, string name, string note)
+    {
+        var back = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
+        back.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(1, 1, 1, 0.05f), ContentMarginLeft = 16, ContentMarginRight = 8, ContentMarginTop = 2, ContentMarginBottom = 2 });
+        list.AddChild(back);
+        HBoxContainer row = Line(back);
+        row.MouseFilter = MouseFilterEnum.Pass;
+        Words(row, name, 20, Ink).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (note != "") back.MouseEntered += () => { if (_asks == null) Explain($"{name}: {note}"); };
+        return row;
+    }
+
+    private void Ask((Act Act, int Which) place)
+    {
+        _asks = place;
+        ShowKeys();
+        _keys[place].Text = "Press a key";
+        Paint(_keys[place], true);
+        Explain($"{Keys.Of(place.Act).Name}: press the new key. Esc leaves it as it is.");
+    }
+
+    private void ShowKeys()
+    {
+        foreach (((Act act, int which), Button key) in _keys)
+        {
+            Combo combo = Keys.Get(act, which);
+            key.Text = combo.Code == Godot.Key.None ? "-" : combo.ToString();
+            Paint(key, false);
+            // An action without any key stands out, unless it is one of the few that never had one.
+            if (Keys.Get(act, 0) == default && Keys.Get(act, 1) == default) key.AddThemeColorOverride("font_color", new Color("ff7a66"));
+        }
+    }
+
+    // The new key must come here before the buttons and the menu get it.
+    public override void _Input(InputEvent input)
+    {
+        if (_asks is not { } place || input is not InputEventKey { Echo: false } key) return;
+        GetViewport().SetInputAsHandled();
+        if (!key.Pressed) return;
+        Combo combo = Combo.Of(key);
+        if (combo.Code == Godot.Key.Escape) { _asks = null; ShowKeys(); Explain(KeyHelp); return; }
+        if (!Keys.CanUse(combo.Code)) { if (combo.Code is >= Godot.Key.Key0 and <= Godot.Key.Key9) Explain("The numbers are for groups. Press another key, or Esc."); return; }
+        _asks = null;
+        Act? robbed = Keys.Set(place.Act, place.Which, combo);
+        ShowKeys();
+        Explain(robbed is { } other ? $"{combo} was \"{Keys.Of(other).Name}\"{(Keys.Get(other, 0) == default && Keys.Get(other, 1) == default ? ", which has no key now." : ", which still has its other key.")}" : $"{Keys.Of(place.Act).Name} is {combo} now.");
     }
 
     private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";

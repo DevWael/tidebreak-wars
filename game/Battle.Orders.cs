@@ -43,6 +43,13 @@ public partial class Battle
     private static readonly string[] StanceText =
         ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
 
+    private void SetStance(Stance stance)
+    {
+        if (Selected.Count == 0) return;
+        Give(OrderKind.SetStance, (int)stance, -1);
+        Say(StanceText[(int)stance]);
+    }
+
     private void Say(string text) => Announce(text, new Color("dce7ec"));
 
     private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; }
@@ -67,16 +74,16 @@ public partial class Battle
     private void UseAbility(bool queue)
     {
         if (Selected.Count == 0) return;
-        if (Subgroup == Mover.Ship) { _sounds.Play("deny"); Say("The Lamplighter's Flare blinds base defences, which come in the next stage"); return; }
-        int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
+        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say($"The {SubgroupType.Name} has no ability yet"); return; }
+        int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
 
     /// <summary>Lets the selected units of one type use their ability when they see fit, or takes that away again.</summary>
     private void ToggleAuto()
     {
-        int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
-        if (units.Length == 0 || Subgroup == Mover.Ship) return;
+        int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
+        if (units.Length == 0 || SubgroupType.Ability == Ability.None) return;
         bool on = !Now.Auto[units[0]];
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
         Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
@@ -98,7 +105,7 @@ public partial class Battle
     private void TogglePlanning()
     {
         Planning = !Planning;
-        Say(Planning ? "Planning mode: give orders, then press Ctrl-Z again to start them all" : "Go!");
+        Say(Planning ? "Planning mode: give orders, then the same key again to start them all" : "Go!");
         if (Planning) return;
         _orders.AddRange(_planned);
         _orderTime = _time;
@@ -160,8 +167,8 @@ public partial class Battle
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",
             _ => null,
         };
-        if (answer != null) _sounds.Voices.Answer(Subgroup, answer);
-        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(Subgroup == Mover.Tank ? "lock" : "boost", Now.Place[order.Units[0]]);
+        if (answer != null) _sounds.Voices.Answer(SubgroupType.Mover, answer);
+        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(SubgroupType.Ability == Ability.LockDown ? "lock" : "boost", Now.Place[order.Units[0]]);
     }
 
     private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _time; }

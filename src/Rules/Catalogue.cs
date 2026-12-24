@@ -133,14 +133,3 @@ internal sealed class Row(string[] head, string[] cells)
     public T Choice<T>(string column) where T : struct, Enum =>
         Enum.TryParse(Text(column).Replace("-", ""), true, out T choice) && Enum.IsDefined(choice) ? choice : throw Wrong(column, $"'{Text(column)}' is not one of {string.Join(", ", Enum.GetNames<T>())}");
 }
-
-/// <summary>
-/// Only for the parts of the screen that still ask by kind. It answers for the first three units of the table, which
-/// stand in the order of <see cref="Mover"/>. New code asks the type of the unit instead.
-/// </summary>
-public static class MoverData
-{
-    public static readonly string[] Name = [.. Catalogue.Standard.All.Take(3).Select(t => t.Name)];
-    public static readonly int[] Speed = [.. Catalogue.Standard.All.Take(3).Select(t => t.Speed)];
-    public static bool IsTrap(this World world, int team, Mover kind, int cell, int tick) => world.IsTrap(team, (int)kind, cell, tick);
-}

@@ -16,8 +16,6 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 2. Name a model that `game/UnitModels.cs` knows. Several types may share one.
 3. Run `python3 tools/check.py`: it compares the row with the object reference.
 
-Keep the first three rows where they are until `MoverData` is gone.
-
 ## Buildings
 
 A building is a unit whose mover is `fixed` and whose speed is 0: one more row in `units.csv` with `width_m`, `depth_m` and `power`. Health, damage, targets, weapons and sight work as for any unit, and damage also counts the `structure` column of `damage.csv`. What differs:
@@ -26,7 +24,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - It ignores orders to move. It is not repaired for nothing, does not count for the army limit or lost units, and holds no vent.
 - The sea never closes it. Which building may stand where, and what the Flood does to it, is still to be decided.
 - `reach_mm` keeps the ground around it free of parked units.
-- The screen must know the fourth value of `Mover`: lists with three entries for each kind do not fit a building (`UnitBars`, `Battle.Drawing`, `Voices`, `SelectionPanel`, `Sounds`). `Snapshot.Army` leaves buildings out.
+- The screen asks for the type of a unit, never for a list by `Mover`: buildings are a fourth kind. `Snapshot.Army` leaves buildings out.
 
 **The frame for bases** is in `Match.Bases.cs`. Each player of the set-up has a `PlayerState` in `match.Players`: `Money`, `PowerMade`, `PowerUsed`, `LowPower` and `Queue`, a list of jobs. The orders:
 

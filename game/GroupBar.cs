@@ -49,7 +49,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             }
             Button(box, press =>
             {
-                bool again = _lastGroup == number && Clock - _lastClick < 0.4;
+                bool again = _lastGroup == number && (press.DoubleClick || Clock - _lastClick < 0.4);
                 (_lastGroup, _lastClick) = (number, Clock);
                 Battle.PickGroup(number, add: press.ShiftPressed, jump: again);
             });

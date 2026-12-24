@@ -21,7 +21,7 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i]) _terrain.Trails.Follow(i, Now.Kind[i], Now.Place[i], Now.Heading[i], WaterLevel);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] != Mover.Fixed) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -84,6 +84,13 @@ public partial class Battle
         }
     }
 
+    // The models of buildings come with the build menu.
+    private void DrawBuilding(int i, Vector3 place, float level)
+    {
+        UnitType type = Match.World.Types[Now.Type[i]];
+        if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.3f, new Color(0.62f, 1f, 0.60f));
+    }
+
     private static float Stays(Mover kind, bool drowned) => drowned ? 14 : kind == Mover.Ship ? 9 : 13;
 
     private void Draw(float delta)
@@ -102,6 +109,7 @@ public partial class Battle
             Vector3 place = PlaceOf(i);
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
+            if (kind == Mover.Fixed) { DrawBuilding(i, place, level); continue; }
             if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;

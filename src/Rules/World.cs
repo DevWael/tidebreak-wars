@@ -294,10 +294,6 @@ public sealed partial class World
 
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
-    /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
-    public IEnumerable<int> Waypoints(int i) => _plan[i].Where(p => p.Kind != OrderKind.Attack || KnownSlot(i, p.Target) >= 0)
-        .Select(p => p.Kind == OrderKind.Attack ? KnownPlace(i, KnownSlot(i, p.Target)) : p.Cell);
-
     /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>
     private int KnownSlot(int i, int id)
     {

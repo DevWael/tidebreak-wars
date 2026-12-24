@@ -55,7 +55,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you | 36, like you |
 | Admiral | Like Hard, with more orders and more plans | 5 | 42 |
 
-**Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Its manual leaves some keys free, and those are ours:
+**Controls** are the keys of Red Alert 3. The start screen and the pause screen list them all, and every key can be changed in Settings, Controls. The camera options are there too: zoom towards the mouse, scroll at the edge, speed. Its manual leaves some keys free, and those are ours:
 
 | Key | What it does |
 | --- | --- |

@@ -214,7 +214,7 @@ public partial class SpeedTest : Node3D
         if (_sinceTrail > 1.0 / Tide.TicksPerSecond)
         {
             _sinceTrail = 0;
-            for (int i = 0; i < _world.Count; i++) _terrain.Trails.Follow(i, _world.Kind[i], _place[i], _heading[i], Level);
+            for (int i = 0; i < _world.Count; i++) _terrain.Trails.Follow(i, _world.Kind[i], _world.TypeOf(i).Speed, _place[i], _heading[i], Level);
             _terrain.Trails.Fade(Level);
             Shoot();
         }
