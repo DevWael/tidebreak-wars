@@ -39,7 +39,8 @@ public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Mar
 /// <summary>All units of a match and the rules that move them. The same seed and commands always give the same result.</summary>
 public sealed partial class World
 {
-    private const int SearchBudget = 15_000;    // map cells searched per tick, over all units
+    private const int SearchBudget = 15_000;    // map cells searched per tick in the crowd, over all units
+    private const int SearchShare = 6_000;      // and in a match, for each side. What is not done by then goes on in the next tick
     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
     public const int MostPlayers = 6;
     private const int BucketSize = 26_000;      // mm
@@ -89,7 +90,9 @@ public sealed partial class World
     public long Overlap { get; private set; }       // mm of hull overlap, added up over all unit ticks
     public int OrdersDone { get; private set; }
 
-    private readonly PathFinder _finder;
+    private readonly PathFinder _finder;            // for side 0, and for the crowd
+    private readonly PathFinder[] _finders;         // one for each side, because a long search goes on in the next tick
+    private readonly (int Unit, int Goal)[] _searching = [(-1, 0), (-1, 0)]; // whose way each side is looking for, as an id
     private readonly List<PathFinder.Stop>[] _path;
     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
@@ -121,6 +124,7 @@ public sealed partial class World
         _sides = sides ?? [0, 1];
         if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
         _finder = new PathFinder(Map) { Margin = settings.Margin };
+        _finders = [_finder, new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil }];
         _random = new Random64(seed);
         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
@@ -315,6 +319,7 @@ public sealed partial class World
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
         hash.Add(_turn);
+        if (Views.Count > 0) for (int side = 0; side < 2; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
         for (int side = 0; side < (Settings.Combat ? 2 : 1); side++)
             for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
