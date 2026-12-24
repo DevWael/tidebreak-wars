@@ -73,6 +73,11 @@ public sealed class Snapshot
     public readonly bool[] Landed = new bool[Capacity];
     public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
     public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity], Jammed = new bool[Capacity]; // infantry in deep water; its ability works now; a drone that an enemy jams
+    /// <summary>Of a submarine: whether it is under water, and why not. Silent: it does all it can to stay hidden.</summary>
+    public readonly Depth[] Depths = new Depth[Capacity];
+    public readonly bool[] Silent = new bool[Capacity];
+    /// <summary>An own unit that hides, and that the enemy has found all the same. Its crew hears it.</summary>
+    public readonly bool[] Exposed = new bool[Capacity];
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -126,6 +131,8 @@ public sealed class Snapshot
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Jammed[i] = world.IsJammed(i);
+            (Depths[i], Silent[i]) = (world.DepthOf(i), world.IsSilent(i));
+            Exposed[i] = Team[i] == Battle.Player && view.FoundWithin(i) < int.MaxValue && world.Views[1 - Team[i]].CanSee(i);
             Figures[i] = world.FiguresOf(i);
             Ammo[i] = world.Ammo[i];
             Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;

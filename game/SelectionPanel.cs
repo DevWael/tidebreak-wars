@@ -60,13 +60,13 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (waiting != "" || type.IsBuilding) return;
         // What most of them are doing.
         (string text, bool tide) = same.Select(i => (Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
-        Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : Quiet, HorizontalAlignment.Right);
+        Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : text.StartsWith("Found") ? Bad : Quiet, HorizontalAlignment.Right);
     }
 
-    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
+    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
-        OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : "Ready",
+        OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : now.Depths[i] switch { Depth.Under => "Lies in wait", Depth.Shallow => "Too shallow to hide", _ => "Ready" },
     };
 
     /// <summary>A tile for each unit in two rows. The more there are, the narrower they get.</summary>
@@ -121,6 +121,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m. Best against {best}", 16, text);
         }
         string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", Mover.Foot => "Swims, but cannot fight then", Mover.Air => "Flies over land and sea", _ => "" };
+        if (type.Dives > 0) sea = now.Depths[unit] switch { Depth.Under => now.Exposed[unit] ? "Under water, but the enemy has found it" : $"Under water: found only within {type.Dives / 1000} m", Depth.Up => "Dives again when its gun is silent", _ => $"Needs {World.DiveDepth / 1000f:0.#} m of water to hide" };
+        else if (type.Sonar > 0) sea = $"Hears submarines within {type.Sonar / 1000} m";
         Icon(this, type.Mover == Mover.Ship ? "anchor" : "wave", at + new Vector2(8, 41), 17, Sea);
         Plain(this, at + new Vector2(24, 46), $"{sea}.  {Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s, sees {Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m", 16, text);
     }

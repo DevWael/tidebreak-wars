@@ -80,7 +80,7 @@ public partial class Battle
     private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
     {
         _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
-        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", _ => "naval" } };
+        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", Flight.Torpedo => "torpedo", _ => "naval" } };
         _sounds.PlayAt(sound, from, gun.Flight switch { Flight.Instant => 90, Flight.Beam => 260, _ => 40 });
     }
 
@@ -147,7 +147,8 @@ public partial class Battle
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
-                if (Match.World.Types[Now.Type[happened.Unit]].Guns is not [var first, ..]) break;
+                if (happened.Other < 0) break;
+                Weapon first = Match.World.Types.Weapons[happened.Other];
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = FireOf(happened.Unit, ground);
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 break;
