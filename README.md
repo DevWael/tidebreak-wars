@@ -42,7 +42,7 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
+Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 

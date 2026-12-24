@@ -10,7 +10,8 @@ public sealed partial class Bot
     private readonly int[] _x, _y, _health;             // where and how each unit is, as far as it knows
     private readonly bool[] _knows, _sees, _scouts;
     private readonly int[] _wayOf, _sentAt;             // for each scout: the cell it goes to, and since when
-    private int _nextTrip;
+    private int _nextTrip, _pause;
+    private readonly Queue<(int X, int Y, int Until)> _graves = new(); // where scouts were lost, and how long it remembers that
 
     private bool KnowsVent(int vent) => vent >= _vents.Length || _view.Knows(_vents[vent].Cell);
 
@@ -82,10 +83,19 @@ public sealed partial class Bot
     {
         bool searching = !Enumerable.Range(0, _vents.Length).All(KnowsVent);
         int out_ = 0;
+        while (_graves.TryPeek(out var old) && old.Until < _world.Tick) _graves.Dequeue();
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_scouts[i]) continue;
-            if (!_world.Alive[i] || _world.Health[i] < _world.TypeOf(i).Health * 50) { Dismiss(i); continue; }
+            if (!_world.Alive[i])
+            {
+                // The next one waits a little and stays away from there.
+                _graves.Enqueue((_x[i], _y[i], _world.Tick + 2 * Stale));
+                _pause = _world.Tick + 15 * Tide.TicksPerSecond;
+                Dismiss(i);
+                continue;
+            }
+            if (_world.Health[i] < _world.TypeOf(i).Health * 50) { Dismiss(i); continue; }
             out_++;
             bool done = _view.Sees(_wayOf[i]) || _world.Order[i] == OrderKind.None && _world.Tick - _sentAt[i] > Tide.TicksPerSecond;
             if (!done && Danger(_wayOf[i]) == 0) continue;
@@ -99,7 +109,7 @@ public sealed partial class Bot
             }
             else if (!Go(i, next)) return;
         }
-        if (_world.Tick < _nextTrip && !searching) return;
+        if (_world.Tick < _pause || _world.Tick < _nextTrip && !searching) return;
         for (int wanted = searching && Level > BotLevel.Easy ? 2 : _skill.Scouts; out_ < wanted; out_++)
         {
             int best = -1;
@@ -164,6 +174,11 @@ public sealed partial class Bot
         {
             long dx = Map.CentreX(cell) - _groups[g].X, dy = Map.CentreY(cell) - _groups[g].Y, near = _groups[g].Type.Range + 10_000;
             if (_groups[g].Type.Range > 0 && dx * dx + dy * dy < near * near) danger += 25 * _groups[g].Count;
+        }
+        foreach ((int x, int y, _) in _graves)
+        {
+            long dx = Map.CentreX(cell) - x, dy = Map.CentreY(cell) - y;
+            if (dx * dx + dy * dy < 60_000L * 60_000) danger += 50;
         }
         return danger;
     }

@@ -112,9 +112,10 @@ public sealed partial class World
     private Random64 _random;
 
     /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
-    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, string map = Map.Name)
+    /// <param name="map">Left out: the test map, with the vents always in the same places.</param>
+    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null)
     {
-        Map = new Map(map);
+        Map = map ?? new Map();
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _sides = sides ?? [0, 1];

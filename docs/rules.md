@@ -70,12 +70,41 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Eyes are kept as bits and only look again when they move by 4 m or the sea has lifted them, so 300 units cost about 0.1 ms a tick.
 - In the crowd test `world.Views` is empty and everybody sees everything.
 - `HiddenTests` moves an enemy that nobody sees and checks that nothing changes for the other side. If you add something that reads the enemy, run it.
+- Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
+
+## What a new map must know about places, sight and the chart
+
+**Choosing places (`Places.cs`).**
+
+- A match gives its seed to the map: `new Map(setup.Map, setup.Seed)`. `new Places(map, seed)` then draws from its own dice, so it never disturbs the match. Give each kind of thing its own seed (`seed + 1` for salvage), or a change to one moves all others.
+- `Seabed(room)` lists the cells that will do: level, open to tanks at Ebb and to ships at Flood, in one piece with both bases, with that much room around, and not visible from where the armies start. That last part uses fixed distances (118 m from the base, 131 m from the fleet). A map where armies start in another formation, or with buildings that see 150 m, needs other numbers; `PlacesTests.At_the_start_no_side_sees_a_vent` tells you.
+- `Pair(cells, gap)` takes a cell and its mirror image (`Mirror(cell)` = turned by 180 degrees), away from everything placed before. **Fairness comes from the mirror alone.** A natural map that is not the same when turned has to say itself which place belongs to which: give `Pair` another `Mirror`, or choose pairs by equal travel time for tanks at Ebb and ships at Flood, and check it with 100 bot matches.
+- Lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
+- On today's map the bases cannot move, because there are only two plateaus. With more start places, choose them here too and hand them to `Map.Home`. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Map.Home` as known; with several start places the bot has to find it first.
+
+**What sight needs from a map (`Sightlines` in `Vision.cs`).**
+
+- Only `map.Ground`. It makes cells of 4 m out of it, each the mean of four map cells, rounded down to half metres. So a bump below half a metre never blocks a view, and a wall one map cell thick may vanish: make cliffs, ridges and dunes that should hide something at least 4 m wide.
+- The rule is: ground more than 3 m above the eye is a wall, and the eye is 2 m above the ground, or above the water for what floats. So a step of more than 5 m hides a base from tanks. A ship sees over everything up to 5 m above the water: 8 m at Flood. Hills of 5 to 8 m are the ones that the tide opens and closes, and they make the best scouting. Above 8 m nobody but aircraft looks over.
+- Gentle slopes hide nothing from somebody on them. Forests do not block sight yet; `Land.Smoke` can do that for a place, at the price of looking again through all eyes.
+- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger map needs `FOG_SIZE` in `game/fog.gdshaderinc` and `CHART_PLACE` in `game/chart.gdshaderinc` as well: they are constants in m.
+- A look from low ground costs about 5 microseconds, one from high ground much less. Hilly maps cost more than today's; `VisionTests.Looking_is_cheap_with_300_units` measures it.
+
+**How the fog and the chart are drawn.**
+
+- `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen", green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
+- A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the chart: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
+- The chart itself (`chart.gdshaderinc`) is drawn by ground and water alike on one flat sheet 1 m above the zero level (`on_sheet`), so no hill shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The drawings are `chart.webp`, made by `tools/make_chart.py` as a distance field, and it must never show anything real. It covers -320 to 768 m by -320 to 720 m.
+- Paper and ink are colours at the top of `chart.gdshaderinc`. They were chosen to stand apart from today's sand; check them against snow, desert and jungle ground, and against remembered ground.
+- `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 960x540 --fog` shows what the blue side would see.
+- `Whereabouts.cs` ("where can he be now?") works out how far a lost enemy can have come. It is tested but not on the screen yet.
 
 ## Match
 
 - `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
+- **Vents lie elsewhere in every match.** `new Map(name, seed)` lets `Places` choose them: three with one in the middle, or four without. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
 - Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
 - `match.Fingerprint()` covers everything that can differ between two computers. If you keep something new in `Match` or `PlayerState` that can change the result, add it there.
 

@@ -112,8 +112,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i]) continue;
+            if (!now.Alive[i] && !now.Remembered[i]) continue;
             Vector2 at = box.Position + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
+            if (now.Remembered[i])
+            {
+                // Only the outline: it was there when somebody looked last.
+                DrawRect(new Rect2(at - Vector2.One * 3.5f, Vector2.One * 7), new Color(0, 0, 0, 0.5f));
+                DrawRect(new Rect2(at - Vector2.One * 3, Vector2.One * 6), TeamColour[now.Team[i]], false, 1.5f);
+                continue;
+            }
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
@@ -146,6 +153,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
         corners.Add(corners[0]);
         DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
+        // How many there are is no secret: the computer knows it too. Where they are is.
+        if (now.Found.Contains(false)) Text(this, box.Position + new Vector2(10, 22), $"{now.Found.Count(f => f)} of {now.Found.Length} vents found", 17, Ink);
         DrawRect(box, Line, false, 2);
     }
 }
