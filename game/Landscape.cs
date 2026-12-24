@@ -54,7 +54,7 @@ public sealed class Landscape
     /// <summary>Which of the sixteen materials of assets/terrain they are. 255: none.</summary>
     public readonly byte[] Palette;
     public readonly Half[] Shape = new Half[Wide * High * 2];  // height; the slope, wider and softer, for the shore
-    public readonly byte[] Shade = new byte[Wide * High];      // 128 on flat ground, less in hollows
+    public readonly Half[] Form = new Half[Wide * High * 4];   // for the ground itself: height, how it leans to the east and to the south, and its shade, less in hollows
     public readonly Thing[] Things;
     /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
     public readonly byte[]? Ice;
@@ -102,7 +102,8 @@ public sealed class Landscape
                 // The sea reads the slope to find the distance to its shore. A pool pretends to be flat, so it gets no surf.
                 float still = Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
                 Shape[n * 2 + 1] = (Half)(SlopeOf(near, column, row) * (1 - 0.75f * still));
-                Shade[n] = (byte)(128 * Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
+                Vector3 lean = NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
+                (Form[n * 4], Form[n * 4 + 1], Form[n * 4 + 2], Form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
         });
     }
