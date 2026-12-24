@@ -9,4 +9,4 @@ war-hangar,War Hangar,concord,fixed,heavy,none,concord-hangar,1800,3000,0,0,60,e
 naval-yard,Naval Yard,concord,fixed,hull,none,concord-navalyard,1600,3200,0,0,60,energy,0,0,0,0,0,0,0,0,0,13000,0,15000,30,26,-15,structures,30000,0,harbour-command,fusion-plant,25,0,water
 radar-uplink,Radar Uplink,concord,fixed,heavy,none,concord-radar,1000,1800,0,0,120,energy,0,0,0,0,0,0,0,0,0,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,80,0,ground
 sentinel-turret,Sentinel Turret,concord,fixed,heavy,none,concord-sentinel,800,1600,0,0,80,energy,180,2000,70,90,60,100,150,120,0,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,25,0,ground
-missile-silo,Missile Silo,all,fixed,heavy,none,missile-silo,3500,3000,0,0,60,energy,0,0,0,0,0,0,0,0,0,7500,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
+missile-silo,Missile Silo,all,fixed,heavy,none,missile-silo,3500,3000,0,0,60,energy,0,0,0,0,0,0,0,0,0,7500,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
