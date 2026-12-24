@@ -18,6 +18,7 @@ public sealed class Snapshot
     public readonly Stance[] Stances = new Stance[Capacity];
     public readonly bool[] Locked = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
+    public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
     public readonly int[] Owner = new int[3];
     public readonly float[] Capture = new float[3];
     public readonly bool[] Contested = new bool[3];
@@ -53,6 +54,7 @@ public sealed class Snapshot
             Stances[i] = world.Stances[i];
             Locked[i] = world.Locked[i];
             AbilityReady[i] = world.AbilityReady[i];
+            Aim[i] = world.Aim[i];
         }
         for (int v = 0; v < 3; v++)
         {
@@ -71,12 +73,10 @@ public sealed class Snapshot
         world.Events.Clear();
     }
 
-    /// <summary>Height of the ground in m, smoothed between cells.</summary>
-    public static float GroundAt(Map map, int x, int y)
-    {
-        float fx = Math.Clamp(x / 2000f - 0.5f, 0, Map.Width - 1.001f), fy = Math.Clamp(y / 2000f - 0.5f, 0, Map.Height - 1.001f);
-        int cx = (int)fx, cy = (int)fy, cell = cy * Map.Width + cx;
-        float top = Mathf.Lerp(map.Ground[cell], map.Ground[cell + 1], fx - cx), bottom = Mathf.Lerp(map.Ground[cell + Map.Width], map.Ground[cell + Map.Width + 1], fx - cx);
-        return Mathf.Lerp(top, bottom, fy - cy) / 1000f;
-    }
+    /// <summary>Height of the ground as it is drawn, in m.</summary>
+    public static float GroundAt(Map map, int x, int y) => Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+
+    /// <summary>The middle of a cell, on the ground.</summary>
+    public static Vector3 OnGround(Map map, int cell) =>
+        new(Map.CentreX(cell) / 1000f, GroundAt(map, Map.CentreX(cell), Map.CentreY(cell)), Map.CentreY(cell) / 1000f);
 }

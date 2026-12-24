@@ -38,12 +38,13 @@ public partial class Battle : Node3D
     public event Action<string, Color>? Announced;
 
     private readonly List<Command> _orders = [];
-    private readonly MultiMeshInstance3D[] _units = new MultiMeshInstance3D[3];
-    private readonly MeshInstance3D[] _ventRings = new MeshInstance3D[3];
-    private readonly StandardMaterial3D[] _ventLooks = new StandardMaterial3D[3];
-    private readonly List<(Vector3 From, Vector3 To, double Born, Color Colour)> _tracers = [];
-    private readonly List<(Vector3 Place, double Born, float Size, float Life, Color Colour)> _flashes = [];
-    private MultiMeshInstance3D _tracerDraw = null!, _flashDraw = null!, _ringDraw = null!, _flagDraw = null!;
+    private readonly VentModel[] _vents = new VentModel[3];
+    private readonly List<(int Unit, Mover Kind, int Team, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
+    private readonly UnitModels _units = new(Snapshot.Capacity);
+    private readonly Effects _effects = new();
+    private MultiMeshInstance3D _ringDraw = null!;
+    private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
+    private int _rings;
     private readonly bool _demo;
     private Snapshot _before = new(), _spare = new();
     private Task _step = Task.CompletedTask;
@@ -87,21 +88,18 @@ public partial class Battle : Node3D
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_sounds = new Sounds());
         AddChild(Camera);
-        for (int kind = 0; kind < 3; kind++) AddChild(_units[kind] = Group(UnitShapes.Build((Mover)kind), Snapshot.Capacity));
-        var glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-        AddChild(_tracerDraw = Group(new BoxMesh { Size = Vector3.One, Material = glow }, 200));
-        AddChild(_flashDraw = Group(new SphereMesh { Radius = 1, Height = 2, RadialSegments = 10, Rings = 5, Material = glow }, 200));
-        AddChild(_ringDraw = Group(new TorusMesh { InnerRadius = 0.93f, OuterRadius = 1f, Rings = 28, RingSegments = 4, Material = glow }, 80));
-        AddChild(_flagDraw = Group(new TorusMesh { InnerRadius = 0.75f, OuterRadius = 1f, Rings = 20, RingSegments = 4, Material = glow }, 80));
-        for (int v = 0; v < 3; v++)
+        AddChild(_units);
+        AddChild(_effects);
+        AddChild(_ringDraw = new MultiMeshInstance3D
         {
-            Vector3 place = VentPlace(v);
-            _ventLooks[v] = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-            float radius = Match.VentRadius / 1000f;
-            AddChild(_ventRings[v] = new MeshInstance3D { Position = place, Mesh = new TorusMesh { InnerRadius = radius - 0.7f, OuterRadius = radius, Rings = 48, RingSegments = 4, Material = _ventLooks[v] } });
-            AddChild(new MeshInstance3D { Position = place, Mesh = new CylinderMesh { TopRadius = 1.6f, BottomRadius = 3.6f, Height = 7f, RadialSegments = 7, Material = new StandardMaterial3D { AlbedoColor = new Color("4b4a46") } } });
-            AddChild(new MeshInstance3D { Position = place + Vector3.Up * 13, Mesh = new CylinderMesh { TopRadius = 0.7f, BottomRadius = 1.3f, Height = 19f, RadialSegments = 7, Material = _ventLooks[v] } });
-        }
+            Multimesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = Snapshot.Capacity + 100, VisibleInstanceCount = 0,
+                Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
+            },
+            CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+        for (int v = 0; v < 3; v++) AddChild(_vents[v] = new VentModel(VentPlace(v), _terrain.Land));
         Now.Read(Match);
         _before.Read(Match);
         _focus = new Vector3(150, 0, 135);
@@ -114,7 +112,7 @@ public partial class Battle : Node3D
     public Vector3 VentPlace(int vent)
     {
         int cell = Match.VentCell[vent];
-        return new Vector3(Map.CentreX(cell) / 1000f, Match.World.Map.Ground[cell] / 1000f, Map.CentreY(cell) / 1000f);
+        return Snapshot.OnGround(Match.World.Map, cell);
     }
 
     public Vector3 PlaceOf(int i)
@@ -125,14 +123,14 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
-        _clock += delta;
+        if (!Paused) _clock += delta;
         if (!_started) { _started = true; Announce("Take the vents while the sea is out", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (!Paused) AdvanceMatch(delta);
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || _done, (float)delta);
         ReadPointer();
         ShowTide = Input.IsKeyPressed(Key.V);
-        Draw();
+        Draw((float)delta);
     }
 
     /// <summary>Development only: plays ahead without drawing.</summary>
@@ -155,6 +153,7 @@ public partial class Battle : Node3D
         Selected.RemoveWhere(i => !Now.Alive[i]);
         FixSubgroup();
         foreach (Event happened in Now.Events) React(happened);
+        LeaveTrails();
         for (int team = 0; team < 2; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon) _sounds.Voices.Announce(team == Player ? "winning" : "losing");
         WatchTide();
@@ -195,13 +194,12 @@ public partial class Battle : Node3D
         {
             case EventKind.Shot or EventKind.Miss:
                 Mover kind = Now.Kind[happened.Unit];
-                Vector3 from = Now.Place[happened.Unit] + Vector3.Up * (kind == Mover.Ship ? 4.2f : 2.4f), to = Now.Place[happened.Other] + Vector3.Up * 1.8f;
-                from += (to - from).Normalized() * (kind == Mover.Ship ? 8 : 4);
+                Vector3 to = Now.Place[happened.Other] + Vector3.Up * 1.8f;
                 if (happened.Kind == EventKind.Miss) to += new Vector3((happened.Unit * 7 + Now.Tick) % 7 - 3, -1.5f, (happened.Other * 5 + Now.Tick) % 7 - 3);
                 Color colour = Now.Team[happened.Unit] == 0 ? new Color("8fd8ff") : new Color("ffb27a");
-                _tracers.Add((from, to, _clock, colour));
-                _flashes.Add((from, _clock, 1.1f, 0.09f, colour));
-                _flashes.Add((to, _clock, happened.Kind == EventKind.Shot ? 1.7f : 0.9f, 0.16f, new Color("ffe2a8")));
+                Vector3 from = _units.Fire(happened.Unit, kind, Now.Place[happened.Unit], Now.Heading[happened.Unit], to, Now.Tick % 2 == 0);
+                _effects.Shot(kind, from, to, colour);
+                _effects.Hit(to, happened.Kind == EventKind.Shot, Snapshot.GroundAt(Match.World.Map, (int)(to.X * 1000), (int)(to.Z * 1000)) < WaterLevel - 0.3f);
                 _sounds.PlayAt(kind switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, from);
                 _sounds.PlayAt(happened.Kind == EventKind.Shot ? "hit" : "splash", to, 70);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
@@ -217,17 +215,21 @@ public partial class Battle : Node3D
                 }
                 break;
             case EventKind.GroundShot:
-                Vector3 muzzle = Now.Place[happened.Unit] + Vector3.Up * 3, ground = place + Vector3.Up * Math.Max(Tide.Level(Now.Tick) / 1000f, Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y));
-                _tracers.Add((muzzle, ground, _clock, new Color("8fd8ff")));
-                _flashes.Add((ground, _clock, 3, 0.25f, new Color("ffd08a")));
+                float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
+                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = _units.Fire(happened.Unit, Now.Kind[happened.Unit], Now.Place[happened.Unit], Now.Heading[happened.Unit], ground, Now.Tick % 2 == 0);
+                _effects.Shot(Now.Kind[happened.Unit], muzzle, ground, new Color("8fd8ff"));
+                _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel);
                 _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle);
                 _sounds.PlayAt("splash", ground, 70);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
-                _flashes.Add((spot + Vector3.Up * 2, _clock, 8, 0.45f, water ? new Color("cfeeff") : new Color("ff9d45")));
-                _flashes.Add((spot + Vector3.Up * 3, _clock, 5, 0.25f, new Color("fff3cf")));
+                if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
+                else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
+                else _terrain.Trails.Stain(spot, 5.5f, false, 255);
+                _wrecks.Add((happened.Unit, Now.Kind[happened.Unit], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
@@ -444,6 +446,11 @@ public partial class Battle : Node3D
         _focus += new Vector3(pixels.X * scale, 0, pixels.Y * scale * 1.3f).Rotated(Vector3.Up, _yaw);
     }
 
+    /// <summary>Development only.</summary>
+    public void LookFrom(Vector2 place, float zoom, float yaw) { LookAt(place); _zoom = _wantedZoom = zoom; _yaw = yaw; }
+    /// <summary>Development only.</summary>
+    public void HideHud() => HudHidden = true;
+
     public void LookAt(Vector2 place) => _focus = new Vector3(place.X, 0, place.Y);
 
     private void MoveCamera(float delta)
@@ -456,7 +463,7 @@ public partial class Battle : Node3D
             if (Input.IsKeyPressed(Key.Up)) way.Y--;
             if (Input.IsKeyPressed(Key.Down)) way.Y++;
             Vector2 mouse = GetViewport().GetMousePosition(), size = GetViewport().GetVisibleRect().Size;
-            if (way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse))
+            if (way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && (GetWindow().Mode == Window.ModeEnum.Fullscreen || new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse)))
             {
                 if (mouse.X < 6) way.X--;
                 if (mouse.X > size.X - 6) way.X++;
@@ -616,87 +623,142 @@ public partial class Battle : Node3D
 
     // ---- Drawing ----
 
-    private static MultiMeshInstance3D Group(Mesh mesh, int capacity) => new()
-    {
-        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 },
-        CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)),
-    };
+    private float WaterLevel => Tide.Level(Now.Tick) / 1000f;
 
-    private void Draw()
+    private void LeaveTrails()
+    {
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i]) _terrain.Trails.Follow(i, Now.Kind[i], Now.Place[i], Now.Heading[i], WaterLevel);
+        // The water boils over what just sank.
+        foreach ((_, Mover kind, _, Vector3 place, _, double born, bool drowned) in _wrecks)
+            if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (kind == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(kind, drowned)), true, 210);
+        _terrain.Trails.Fade(WaterLevel);
+    }
+
+    /// <summary>How a unit stands: tanks and hovercraft follow the ground, ships and floating hovercraft rock on the waves.</summary>
+    private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
+    {
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f; // a stranded ship lies still
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
+        if (!floats && !ship)
+        {
+            ahead.Y = Lean(place, ahead, 3.4f);
+            side.Y = Lean(place, side, 2.2f);
+            up = ahead.Cross(side).Normalized();
+        }
+        // A heavy machine tips over an edge, it does not jump.
+        up = _up[i] == Vector3.Zero ? up : _up[i].Lerp(up, 1 - Mathf.Exp(-4 * delta)).Normalized();
+        _up[i] = up;
+        Basis turn = Upright(up, heading);
+        float swell = (float)_clock * 1.1f + i * 1.7f;
+        return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn;
+    }
+
+    private static Basis Upright(Vector3 up, float heading)
+    {
+        Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
+        return new Basis(across, up, across.Cross(up));
+    }
+
+    /// <summary>The slope of the ground under a unit in one direction. Beside a cliff it goes by the side that a unit
+    /// can stand on, and it is never more than 18 degrees.</summary>
+    private float Lean(Vector3 place, Vector3 way, float reach)
+    {
+        Landscape land = _terrain.Land;
+        float here = land.HeightAt(place.X, place.Z);
+        float front = (land.HeightAt(place.X + way.X * reach, place.Z + way.Z * reach) - here) / reach, back = (here - land.HeightAt(place.X - way.X * reach, place.Z - way.Z * reach)) / reach;
+        const float cliff = 0.42f;
+        float slope = Math.Max(Math.Abs(front), Math.Abs(back)) < cliff ? (front + back) / 2 : Math.Abs(front) < Math.Abs(back) ? front : back;
+        return Mathf.Clamp(slope, -0.26f, 0.26f);
+    }
+
+    private void DrawWrecks(float level, float delta)
+    {
+        // A lost unit burns for a while and then sinks into the sand or the sea. A drowned tank stays on the seabed
+        // under foam and bubbles for longer, so that the player sees what the tide did.
+        _wrecks.RemoveAll(w => _clock - w.Born > Stays(w.Kind, w.Drowned));
+        foreach ((int unit, Mover kind, int team, Vector3 place, float heading, double born, bool drowned) in _wrecks)
+        {
+            bool ship = kind == Mover.Ship, wet = drowned || place.Y < level - 0.3f;
+            float stays = Stays(kind, drowned), age = (float)(_clock - born), gone = Mathf.SmoothStep(ship ? 0.5f : stays - 4, stays, age);
+            float tilt = Mathf.SmoothStep(0, ship ? 6 : 1.5f, age);
+            Basis turn = Upright(_up[unit] == Vector3.Zero ? Vector3.Up : _up[unit], heading) * (ship ? Basis.FromEuler(new Vector3(-0.22f * tilt, 0, 0.45f * tilt)) : drowned ? Basis.FromEuler(new Vector3(0.10f * tilt, 0, 0.22f * tilt)) : Basis.Identity);
+            _units.Draw(unit, kind, team, place + Vector3.Down * gone * (ship ? 11 : 5), turn, heading, null, 0, drowned ? Math.Min(0.75f, age * 0.4f) : Math.Min(1, age * 4));
+            var above = new Vector3(place.X, level, place.Z);
+            if (wet && gone < 0.9f)
+                _effects.Bubble(above, ship ? 5 : 2.5f, delta);
+            if (!drowned && gone < 0.6f) _effects.Burn((ship || !wet ? place : above) + Vector3.Up * (ship ? 4 : 1.8f), wet && !ship ? 0.35f : 1 - 0.6f * age / stays, delta);
+        }
+    }
+
+    private static float Stays(Mover kind, bool drowned) => drowned ? 14 : kind == Mover.Ship ? 9 : 13;
+
+    private void Draw(float delta)
     {
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend;
         float level = Mathf.Lerp(Tide.Level(Math.Max(0, Now.Tick - 1)), Tide.Level(Now.Tick), blend) / 1000f;
         float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
-        _terrain.Show(level, ShowTide ? 1 : 0, warning);
-
-        Span<int> next = stackalloc int[3];
-        int rings = 0;
+        _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
+        if (Paused) delta = 0;
+        _units.Begin(Camera, delta);
+        _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i]) continue;
             Vector3 place = PlaceOf(i);
             float heading = i < _before.Count ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
-            if (Now.Kind[i] != Mover.Tank && place.Y >= level - 1.5f) place.Y += 0.18f * Mathf.Sin((float)_clock * 1.6f + i);
-            int kind = (int)Now.Kind[i];
-            MultiMesh group = _units[kind].Multimesh;
-            group.SetInstanceTransform(next[kind], new Transform3D(new Basis(Vector3.Up, heading), place));
-            group.SetInstanceColor(next[kind]++, UnitShapes.TeamColour[Now.Team[i]]);
-            if (Selected.Contains(i) && rings < 70)
-                Ring(_ringDraw, rings++, new Vector3(place.X, Math.Max(place.Y, level) + 0.4f, place.Z), kind == 2 ? 13f : kind == 0 ? 6f : 4.6f, new Color(0.55f, 1f, 0.65f, 0.95f));
+            Mover kind = Now.Kind[i];
+            if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            int target = Now.Aim[i];
+            float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
+            _units.Draw(i, kind, Now.Team[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
+            if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, Smoking[(int)kind]), 0.7f - Now.Health[i], delta);
+            if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
+            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], kind switch { Mover.Ship => 13.5f, Mover.Tank => 6.4f, _ => 4.8f });
         }
-        for (int kind = 0; kind < 3; kind++) _units[kind].Multimesh.VisibleInstanceCount = next[kind];
-        _ringDraw.Multimesh.VisibleInstanceCount = rings;
+        DrawWrecks(level, delta);
+        _units.End();
 
-        int flags = 0;
         double age = _clock - _markTime;
-        if (age < 0.7) Ring(_flagDraw, flags++, _mark + Vector3.Up * 0.6f, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
+        if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
         if (_formation is { } lineStart && _formationEnd is { } lineEnd)
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
-                Ring(_flagDraw, flags++, lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)) + Vector3.Up * 0.6f, 3, new Color("8ff0a8"));
-        foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(76 - flags))
-            Ring(_flagDraw, flags++, new Vector3(Map.CentreX(cell) / 1000f, Math.Max(level, Match.World.Map.Ground[cell] / 1000f) + 0.6f, Map.CentreY(cell) / 1000f), 1.8f, new Color("ffe08a"));
-        _flagDraw.Multimesh.VisibleInstanceCount = flags;
+                Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
+        foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(50))
+            Mark(Snapshot.OnGround(Match.World.Map, cell) is var spot && spot.Y < level ? spot with { Y = level } : spot, 1.8f, new Color("ffe08a"));
+        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < 3; v++)
         {
-            Color colour = Now.Owner[v] < 0 ? new Color("e9e2cf") : UnitShapes.TeamColour[Now.Owner[v]].Lightened(0.25f);
-            if (Now.Contested[v] && _clock % 0.5 < 0.25) colour = new Color("ffd24d");
-            _ventLooks[v].AlbedoColor = new Color(colour, 0.9f);
-            Vector3 place = VentPlace(v);
-            _ventRings[v].Position = new Vector3(place.X, Math.Max(place.Y, level) + 0.35f, place.Z);
+            _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
+            _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
+        }
+        _effects.Draw(delta);
+
+        // The ring of a selected unit is flat, so it goes up to where no bump of the ground hides a part of it.
+        void Choose(Vector3 place, Vector3 up, float radius)
+        {
+            float bump = 0;
+            for (int n = 0; n < 8; n++)
+            {
+                float x = radius * Mathf.Sin(n * Mathf.Tau / 8), z = radius * Mathf.Cos(n * Mathf.Tau / 8);
+                bump = Math.Max(bump, _terrain.Land.HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
+            }
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 1.2f)), up, radius, 0.22f, new Color(0.62f, 1f, 0.60f));
         }
 
-        _tracers.RemoveAll(t => _clock - t.Born > 0.13);
-        int shown = 0;
-        foreach (var tracer in _tracers)
-        {
-            if (shown == 200) break;
-            Vector3 way = tracer.To - tracer.From;
-            float gone = (float)((_clock - tracer.Born) / 0.13), length = Math.Min(way.Length(), 11);
-            Vector3 middle = tracer.From + way * Mathf.Clamp(gone, 0.05f, 0.95f);
-            if (length < 0.1f) continue;
-            Basis basis = Basis.LookingAt(way.Normalized(), Vector3.Up).Scaled(Vector3.One);
-            _tracerDraw.Multimesh.SetInstanceTransform(shown, new Transform3D(basis * Basis.FromScale(new Vector3(0.42f, 0.42f, length)), middle));
-            _tracerDraw.Multimesh.SetInstanceColor(shown++, tracer.Colour);
-        }
-        _tracerDraw.Multimesh.VisibleInstanceCount = shown;
-
-        _flashes.RemoveAll(f => _clock - f.Born > f.Life);
-        shown = 0;
-        foreach (var flash in _flashes)
-        {
-            if (shown == 200) break;
-            float gone = (float)((_clock - flash.Born) / flash.Life);
-            _flashDraw.Multimesh.SetInstanceTransform(shown, new Transform3D(Basis.FromScale(Vector3.One * flash.Size * (0.4f + 0.6f * gone)), flash.Place));
-            _flashDraw.Multimesh.SetInstanceColor(shown++, new Color(flash.Colour, 0.9f * (1 - gone)));
-        }
-        _flashDraw.Multimesh.VisibleInstanceCount = shown;
+        void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
     }
 
-    private static void Ring(MultiMeshInstance3D group, int index, Vector3 place, float radius, Color colour)
+    /// <summary>Where smoke comes out of a damaged unit: the engine of a tank and a hovercraft, the funnel of a ship.</summary>
+    private static readonly Vector3[] Smoking = [new(0, 2.2f, -3), new(0, 2.4f, -1.6f), new(0, 7, -3)];
+
+    private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour)
     {
-        group.Multimesh.SetInstanceTransform(index, new Transform3D(Basis.FromScale(new Vector3(radius, 1, radius)), place));
-        group.Multimesh.SetInstanceColor(index, colour);
+        // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
+        Vector3 across = up.Cross(Vector3.Back).Normalized();
+        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius + 1), up, across.Cross(up) * (radius + 1)), place));
+        _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
+        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(radius, line, 0, 0));
     }
 }

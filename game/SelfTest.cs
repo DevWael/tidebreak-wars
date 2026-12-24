@@ -6,10 +6,19 @@ namespace TidebreakWars.Game;
 /// <summary>Development only: uses the mouse and keys like a player and checks that the game reacts.</summary>
 public partial class SelfTest(Main main) : Node
 {
+    /// <summary>The test itself comes back to the menu once, and must not start again then.</summary>
+    public static bool Started { get; private set; }
+
     private int _failed;
+    private readonly Errors _errors = new();
 
     public override async void _Ready()
     {
+        Started = true;
+        OS.AddLogger(_errors);
+        // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
+        Graphics.Smooth = false;
+        Graphics.Set(Quality.Low, 0.1f);
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -24,7 +33,15 @@ public partial class SelfTest(Main main) : Node
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
-        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("menu-large");
+        Check("the largest text still fits the start menu", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+        Shoot("menu");
+        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Sound")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         float music = Settings.Volume(1);
         HSlider slider = Find<HSlider>(main).ElementAt(1);
         Rect2 bar = slider.GetGlobalRect();
@@ -39,9 +56,15 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Shoot("loading");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
-        await Frames(10);
+        await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
+        // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
+        HideWorld(battle);
+        // --only=settings checks nothing but the settings screen, which is quicker while working on it.
+        if (OS.GetCmdlineUserArgs().Contains("--only=settings")) { await Tap(Key.Escape); await CheckGraphicsSettings(); return; }
 
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
         OrderKind? Last() => battle.LastOrder?.Kind;
@@ -161,7 +184,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         int tick = battle.Now.Tick;
         await Frames(20);
-        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("sound settings open during a match", Find<HSlider>(main).Count() == Settings.Volumes.Length && battle.Paused);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("Esc pauses", battle.Paused && main.HasScreen && battle.Now.Tick - tick <= 1);
@@ -186,8 +209,130 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 20);
+        HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
+
+        await Tap(Key.Escape);
+        await CheckGraphicsSettings();
+
+        List<string> misread = Landscape.Of(battle.Match.World.Map).Check(battle.Match.World.Map);
+        Check("the landscape shows what the rules say", misread.Count == 0, string.Join("; ", misread));
+        foreach (string unit in (string[])["halberd", "skiff-lancer", "lamplighter"]) CheckModel(unit);
+
+        // The speed test replaces the whole scene, so this node moves out of it first.
+        await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        SceneTree tree = GetTree();
+        Callable.From(() => Reparent(tree.Root)).CallDeferred();
+        await Frames(2);
+        await Click(FindButton(main, "Speed test")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => tree.CurrentScene is SpeedTest, 10);
+        await Until(() => tree.CurrentScene.GetChildren().OfType<UnitModels>().Any(), 10);
+        await Frames(3);
+        bool measures = tree.CurrentScene.GetChildren().OfType<UnitModels>().Any() && Graphics.Level == Quality.Low;
+        await Tap(Key.Escape);
+        await Until(() => tree.CurrentScene is Main, 10);
+        await Frames(2);
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "Start: Easy") != null, $"{measures} {tree.CurrentScene?.Name}");
+
+        string[] errors = _errors.Seen;
+        Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
+    }
+
+    /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
+    private void Shoot(string name)
+    {
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
+    }
+
+    /// <summary>All buttons of the menu are inside the picture.</summary>
+    private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+
+    private async Task CheckGraphicsSettings()
+    {
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("pause-large");
+        Check("the largest text still fits the pause screen", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Medium")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        bool medium = Graphics.Level == Quality.Medium;
+        Graphics.Set(Quality.High, 0.1f);
+        Video.Load();
+        Check("the graphics preset works and is remembered", medium && Graphics.Level == Quality.Medium, $"{medium} {Graphics.Level}");
+        // Every arrow of every setting, twice around, so that each value is really applied once.
+        foreach (SettingsScreen.Tab tab in (SettingsScreen.Tab[])[SettingsScreen.Tab.Graphics, SettingsScreen.Tab.Video])
+        {
+            await Click(FindButton(main, tab.ToString())!.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+            Shoot($"settings-{tab}");
+            foreach (Setting setting in Enum.GetValues<Setting>())
+            {
+                if (Find<Button>(main).FirstOrDefault(b => b.Name == $"{setting}More") is not { } more) continue;
+                int first = Video.Get(setting), count = Video.Of(setting).Values.Length;
+                var seen = new HashSet<int>();
+                for (int n = 0; n < count; n++)
+                {
+                    if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
+                    else { Find<ScrollContainer>(main).Single().EnsureControlVisible(more); await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
+                    seen.Add(Video.Get(setting));
+                    await Frames(1);
+                }
+                Check($"setting {setting}", seen.Count == count && Video.Get(setting) == first, $"saw {seen.Count} of {count}");
+            }
+        }
+        Video.SetPreset((int)Quality.High);
+        Video.LowerResolution(0.72f);
+        bool less = Video.LowerPreset() && Graphics.Level == Quality.Medium;
+        Video.Set(Setting.ShowRate, 1);
+        Video.Load();
+        bool still = Graphics.Level == Quality.Medium && Graphics.Scale <= 0.1f + 0.73f;
+        Video.SetPreset((int)Quality.Low);
+        Video.Set(Setting.Scenery, 2);
+        while (Video.LowerPreset()) { }
+        Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
+        Video.SetPreset((int)Quality.High);
+        Video.Set(Setting.ShowRate, 0);
+        Video.Set(Setting.Water, 0);
+        Check("one changed setting makes an own mix", Video.Preset == -1);
+        await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("reset brings High back", Graphics.Level == Quality.High);
+        await Tap(Key.Escape);
+        Check("Esc goes from the settings to the pause screen", FindButton(main, "Resume") != null && !Graphics.Holds);
+        Graphics.Set(Quality.Low, 0.1f);
+    }
+
+    private static void HideWorld(Battle battle)
+    {
+        foreach (Terrain terrain in battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
+    }
+
+    /// <summary>Four levels of detail, each clearly lighter than the one before, and both textures with their smaller copies.</summary>
+    private void CheckModel(string unit)
+    {
+        int[] triangles = [.. UnitModels.LoadLevels($"res://assets/units/{unit}.glb").Take(4).Select(m => m is ArrayMesh shape ? shape.SurfaceGetArrayIndexLen(0) / 3 : 0)];
+        bool lighter = triangles[3] > 0 && Enumerable.Range(1, 3).All(n => triangles[n] < triangles[n - 1] * 0.8f);
+        bool painted = ((string[])["colour", "detail"]).All(map => GD.Load<Texture2D>($"res://assets/units/{unit}_{map}.webp") is CompressedTexture2D { } picture
+            && picture.GetWidth() >= 1024 && picture.GetImage() is { } image && image.HasMipmaps() && image.IsCompressed());
+        Check($"{unit} has 4 levels of detail and its textures", lighter && painted, $"triangles {string.Join(", ", triangles)}, textures {(painted ? "good" : "missing or not compressed")}");
+    }
+
+    /// <summary>Collects what Godot reports as an error, also exceptions in scripts. It can be called from any thread.</summary>
+    private sealed partial class Errors : Logger
+    {
+        private readonly List<string> _seen = [];
+        public string[] Seen { get { lock (_seen) return [.. _seen]; } }
+
+        public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
+        {
+            if (errorType == (int)ErrorType.Warning) return;
+            lock (_seen) _seen.Add($"{(rationale.Length > 0 ? rationale : code)} ({file}:{line})");
+        }
     }
 
     private static bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
@@ -195,7 +340,7 @@ public partial class SelfTest(Main main) : Node
     private void Check(string what, bool good, string detail = "")
     {
         if (!good) _failed++;
-        GD.Print($"{(good ? "ok  " : "FAIL")} {what} {(good ? "" : detail)}");
+        GD.Print($"{(good ? "ok  " : "FAIL")} {Time.GetTicksMsec() / 1000.0,5:F1} s  {what} {(good ? "" : detail)}");
     }
 
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }

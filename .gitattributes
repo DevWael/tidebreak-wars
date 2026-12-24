@@ -1,0 +1,5 @@
+# Models and pictures: never change line endings, never show them as text.
+*.glb binary
+*.webp binary
+*.jpg binary
+*.wav binary
