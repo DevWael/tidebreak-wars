@@ -1,4 +1,6 @@
 shader_type spatial;
+#include "res://fog.gdshaderinc"
+#include "res://chart.gdshaderinc"
 
 // Sand, grass, rock and reef, mixed by what Landscape painted. The water level makes the sand dark and shiny.
 uniform sampler2DArray colour_layers : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // A: height
@@ -15,8 +17,6 @@ uniform float preview;   // 1 while the player looks at the tide preview
 uniform float warning;   // 0 to 1, pulses before the flats flood
 uniform bool full = true; // the Water setting: light on the seabed
 varying vec3 place;
-#include "res://fog.gdshaderinc"
-#include "res://chart.gdshaderinc"
 
 void vertex() { place = VERTEX; }
 

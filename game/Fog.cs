@@ -13,7 +13,7 @@ public sealed partial class Fog : Node
     private const int Wide = Sightlines.Wide, High = Sightlines.High, Cells = Sightlines.Cells;
     private const float Opens = 5, Closes = 1.6f, Draws = 1.25f; // steps a second, from 0 to 1
     private const string Drawing = "res://assets/terrain/chart.webp"; // made by tools/make_chart.py
-    private static readonly Color Paper = new("b39a72"), Dimmed = new(0.03f, 0.05f, 0.08f, 0.52f);
+    private static readonly Color Paper = new("8f7a56"), Dimmed = new(0.03f, 0.05f, 0.08f, 0.52f);
 
     private readonly float[] _found = new float[Cells], _sight = new float[Cells], _pace = new float[Cells];
     private readonly bool[] _foundNow = new bool[Cells], _sightNow = new bool[Cells];
@@ -122,7 +122,7 @@ public sealed partial class Fog : Node
                 var from = new Vector2(worldX - 250, worldZ - 150); // the great compass rose, see chart.gdshaderinc
                 float turn = Mathf.Atan2(from.X, from.Y) / Mathf.Tau * 16, off = from.Length() * Math.Abs(Mathf.Sin((turn - Mathf.Round(turn)) / 16 * Mathf.Tau));
                 if (from.Length() > 24) ink = Math.Max(ink, 0.30f * Math.Clamp(1.4f - off, 0, 1));
-                Color colour = Paper.Lerp(new Color("3a2616"), ink) * (0.94f + 0.09f * Landscape.Noise(worldX, worldZ, 60, 77));
+                Color colour = Paper.Lerp(new Color("2a1a0e"), ink) * (0.94f + 0.09f * Landscape.Noise(worldX, worldZ, 60, 77));
                 (_chart[(y * Map.Width + x) * 3], _chart[(y * Map.Width + x) * 3 + 1], _chart[(y * Map.Width + x) * 3 + 2]) = ((byte)colour.R8, (byte)colour.G8, (byte)colour.B8);
             }
     }

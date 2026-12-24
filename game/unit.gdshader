@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://fog.gdshaderinc"
 
 // One material for a whole kind of unit. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
@@ -17,7 +18,6 @@ varying float paint;
 varying vec3 body;   // the place on the model, before anything turns
 varying vec3 facing; // and the direction it faces
 varying flat float sight;
-#include "res://fog.gdshaderinc"
 
 vec2 turned(vec2 v, float angle) {
 	float s = sin(angle), c = cos(angle);

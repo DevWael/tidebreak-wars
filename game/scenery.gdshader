@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://fog.gdshaderinc"
 
 // Rocks, wrecks, trees and buildings. The same two textures as the units.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
@@ -9,7 +10,6 @@ uniform vec3 tint = vec3(1.0);
 uniform float glow = 2.2;
 varying float shade;
 varying flat float sight;
-#include "res://fog.gdshaderinc"
 
 void vertex() {
 	shade = COLOR.r;

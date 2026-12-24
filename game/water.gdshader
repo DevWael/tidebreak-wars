@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
+#include "res://fog.gdshaderinc"
+#include "res://chart.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height, patches, shade, slope of the ground
@@ -13,8 +15,6 @@ uniform float preview;
 uniform vec3 to_sun;
 uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
 varying vec3 place;
-#include "res://fog.gdshaderinc"
-#include "res://chart.gdshaderinc"
 
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
