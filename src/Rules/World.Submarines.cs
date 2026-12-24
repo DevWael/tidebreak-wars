@@ -99,6 +99,12 @@ public sealed partial class World
         if (TypeOf(i).Dives == 0 || Order[i] != OrderKind.None || IsMoving(i) || _queued[i] || Aim[i] >= 0 || Stances[i] == Stance.HoldGround || IsDeep(CellOf(i), Tick + StaysDeepFor)) return;
         // While the sea rises it only has to wait. Not every look: there may be no such place.
         if (Tide.Phase(Tick) == TidePhase.Rising || (Tick + _beat[i]) / 40 % 4 != 0) return;
+        if (DeepPlace(i) is >= 0 and var place) { _guard[i] = -1; Step(i, place); }
+    }
+
+    /// <summary>The nearest place not far away where it can hide at every tide, or -1. The harbour of the enemy will do as well.</summary>
+    private int DeepPlace(int i)
+    {
         int here = Team[i] == 0 ? CellOf(i) : Map.Opposite(CellOf(i)), x = here % Map.Width, y = here / Map.Width, best = -1, nearest = int.MaxValue, region = Map.Region(Mover.Ship, CellOf(i));
         for (int cy = Math.Max(0, y - DeepSearch); cy <= Math.Min(Map.Height - 1, y + DeepSearch); cy += 2)
             for (int cx = Math.Max(0, x - DeepSearch); cx <= Math.Min(Map.Width - 1, x + DeepSearch); cx += 2)
@@ -107,7 +113,7 @@ public sealed partial class World
                 if (far >= nearest || !IsAlwaysDeep(cell) || Map.Region(Mover.Ship, cell) != region || !CanStand(i, cell, far == 0 ? 0 : Numbers.Sqrt(far) * Map.CellSize / SpeedOf(i))) continue;
                 (nearest, best) = (far, cell);
             }
-        if (best >= 0) { _guard[i] = -1; Step(i, best); }
+        return best;
     }
 
     /// <summary>

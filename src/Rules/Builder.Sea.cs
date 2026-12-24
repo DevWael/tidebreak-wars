@@ -49,10 +49,17 @@ public sealed partial class Builder
     private void Prowl()
     {
         if (_level == BotLevel.Easy) return;
+        // An attack over the flats is over when the sea falls: there they would lie in the open.
+        if (Tide.Phase(_world.Tick) is TidePhase.Falling or TidePhase.Ebb)
+        {
+            int[] late = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.TypeOf(i).Dives > 0)];
+            foreach (int i in late) (_role[i], _sentAt[i]) = (Post.Army, _world.Tick);
+            if (late.Length > 0) Give(OrderKind.Retreat, -1, late);
+        }
         int[] boats = [.. _mine.Where(i => _world.TypeOf(i).Dives > 0 && _world.Health[i] > _world.TypeOf(i).Health * (_role[i] switch { Post.Prowler => 55, Post.Army => 90, _ => 101 }))]; // whoever is at the dock stays until it is whole
         foreach (int i in _mine) if (_role[i] == Post.Prowler && !boats.Contains(i)) _role[i] = Post.Army; // it goes home for repairs
         if (boats.Length == 0) return;
-        int first = boats[0], here = _world.CellOf(first), best = -1;
+        int first = boats[0], here = _world.CellOf(first), best = -1, home = _world.Map.Harbour(_side);
         long most = 0, ours = boats.Sum(i => (long)_world.TypeOf(i).Cost * _world.Health[i] / (_world.TypeOf(i).Health * 100));
         foreach ((int enemy, int at) in Enemies())
         {
@@ -65,9 +72,39 @@ public sealed partial class Builder
             if (worth <= most || Ambush(at, first) is not (>= 0 and var goal)) continue;
             (most, best) = (worth, goal);
         }
-        int[] free = [.. boats.Where(i => best < 0 ? _role[i] == Post.Prowler : _world.Aim[i] < 0 && (_role[i] == Post.Army || Far(_way[i], best) > 20_000L * 20_000 && _world.Tick - _sentAt[i] > 6 * Second))];
+        int[] free = [.. boats.Where(i => best < 0 ? _role[i] == Post.Prowler && CanSail(i, home) : _world.Aim[i] < 0 && (_role[i] == Post.Army || Far(_way[i], best) > 20_000L * 20_000 && _world.Tick - _sentAt[i] > 6 * Second))];
         foreach (int i in free) (_role[i], _way[i], _sentAt[i]) = (best < 0 ? Post.Army : Post.Prowler, best, _world.Tick);
-        if (free.Length > 0) Give(OrderKind.Move, best < 0 ? _world.Map.Harbour(_side) : best, free);
+        if (free.Length > 0) Give(OrderKind.Move, best < 0 ? home : best, free);
+    }
+
+    private int[]? _basins;                         // for each cell that ships can always sail: the number of its piece of sea, from 1 on
+
+    /// <summary>Whether a submarine gets to a place without having to wait on the way: by water that never dries out, or while it is Flood.</summary>
+    private bool CanSail(int boat, int cell)
+    {
+        Map map = _world.Map;
+        if (_basins == null)
+        {
+            _basins = new int[Map.Cells];
+            var queue = new Queue<int>();
+            for (int start = 0, next = 0; start < Map.Cells; start++)
+            {
+                if (_basins[start] > 0 || !IsOpen(start)) continue;
+                _basins[start] = ++next;
+                queue.Enqueue(start);
+                while (queue.TryDequeue(out int from))
+                    foreach (int to in (ReadOnlySpan<int>)[from - 1, from + 1, from - Map.Width, from + Map.Width])
+                    {
+                        if (to is < 0 or >= Map.Cells || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
+                        _basins[to] = next;
+                        queue.Enqueue(to);
+                    }
+            }
+        }
+        int here = _world.CellOf(boat);
+        if (_basins[here] > 0 && _basins[here] == _basins[cell]) return true;
+        return Tide.Phase(_world.Tick) == TidePhase.Flood && Tide.TicksToNextPhase(_world.Tick) > Numbers.Sqrt(Far(here, cell)) * 3L / 2 / _world.SpeedOf(boat);
+        bool IsOpen(int c) => map.Has(c) && map.NeverCloses(Mover.Ship, c);
     }
 
     /// <summary>The place nearest to a submarine from which it reaches its prey and stays hidden, or -1.</summary>
@@ -83,7 +120,7 @@ public sealed partial class Builder
                 if (!OnMap(x, y)) continue;
                 int cell = Turn(y * Map.Width + x);
                 long far = Far(cell, prey), way = Far(cell, _world.CellOf(boat));
-                if (far > (long)TooFar * TooFar || far < (long)LiesInWait * LiesInWait || way >= nearest || map.Region(Mover.Ship, cell) != region || !map.CanPark(Mover.Ship, cell)) continue;
+                if (far > (long)TooFar * TooFar || far < (long)LiesInWait * LiesInWait || way >= nearest || map.Region(Mover.Ship, cell) != region || !map.CanPark(Mover.Ship, cell) || !CanSail(boat, cell)) continue;
                 int there = _world.Tick + Numbers.Sqrt(way) / _world.SpeedOf(boat);
                 if (!_world.IsDeepAround(cell, there) || !_world.IsDeepAround(cell, there + 25 * Second)) continue;
                 (nearest, best) = (way, cell);

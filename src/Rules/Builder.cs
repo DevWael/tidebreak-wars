@@ -618,7 +618,7 @@ public sealed partial class Builder
         Give(OrderKind.AttackMove, intruder, guards, cautious: true);
     }
 
-    private bool MayGo(int unit, int cell) => _world.Kind[unit] == Mover.Hover || !_world.Map.IsClosed(Map.Shore(_world.Kind[unit]), cell, _world.Tick);
+    private bool MayGo(int unit, int cell) => _world.Kind[unit] == Mover.Hover || (_world.TypeOf(unit).Dives == 0 || CanSail(unit, cell)) && !_world.Map.IsClosed(Map.Shore(_world.Kind[unit]), cell, _world.Tick);
 
     private const int RaidParty = 4;
 
