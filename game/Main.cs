@@ -6,24 +6,6 @@ namespace TidebreakWars.Game;
 /// <summary>The start screen, the pause screen and the results.</summary>
 public partial class Main : Node
 {
-    // The order of BotLevel. Extra or missing units are always mentioned here.
-    private static readonly string[] LevelText =
-    [
-        "Slow, forgets the tide and sends few units at a time. A tank less in each wave, at most 30 units.",
-        "Knows the tide and sends hurt units home. Same units as you, at most 36.",
-        "Quick, looks far ahead and learns your habits. Same units as you.",
-        "Like Hard, but it compares more plans. One extra unit in each wave, at most 42.",
-    ];
-
-    // In a match with bases the computer has the same money, prices and army limit as the player.
-    private static readonly string[] BaseLevelText =
-    [
-        "Builds slowly, with long rests. One factory, small attacks.",
-        "Builds steadily with two factories and four extractors.",
-        "Builds without a rest and attacks with larger armies.",
-        "Like Hard, with more factories, extractors and scouts.",
-    ];
-
     // How the computer led its army, in the order of Temper.
     private static readonly string[] TemperText = ["carefully, sparing its units", "boldly, trading units for ground", "patiently, playing for the next tide"];
 
@@ -68,6 +50,7 @@ public partial class Main : Node
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
@@ -128,12 +111,23 @@ public partial class Main : Node
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
 
-    public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false, string? map = null)
+    /// <summary>For development pictures and tests: a match with a level and nothing else chosen.</summary>
+    public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
+    {
+        ulong seed = demo ? 3 : NewSeed();
+        BotLevel? blue = demo ? BotLevel.Medium : null;
+        string map = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Map.WaddenSea;
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map }, open);
+    }
+
+    private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
+
+    public Battle StartMatch(MatchSetup setup, bool open = false)
     {
         Close();
         EndBattle();
         _matches++;
-        _battle = new Battle(level, demo ? 3 : SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open, bases, map ?? OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..]);
+        _battle = new Battle(setup, open);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle.AddChild(layer);
@@ -143,21 +137,44 @@ public partial class Main : Node
     }
 
     /// <summary>Building the world takes a moment. The loading screen stays until the first pictures are drawn.</summary>
-    private async void LoadMatch(BotLevel level)
+    private async void LoadMatch()
     {
-        Open("LOADING", "The tide is coming in");
+        MatchSetup setup = MatchChoice.Setup(NewSeed());
+        ShowLoading(setup);
         for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
-        StartMatch(level, bases: Settings.WithBases);
+        StartMatch(setup);
         Battle battle = _battle!;
         _loading = true;
-        Open("LOADING", "The tide is coming in", solid: true);
+        ShowLoading(setup);
         battle.Paused = true;
         for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         _loading = false;
         if (!IsInstanceValid(this) || !IsInsideTree() || _battle != battle) return;
         Close();
         battle.Paused = false;
+    }
+
+    /// <summary>Who plays against whom, while the world is built.</summary>
+    private void ShowLoading(MatchSetup setup)
+    {
+        VBoxContainer box = Open("LOADING", "The tide is coming in", solid: true);
+        if (Nation.Find(setup.Players[Battle.Player].Country) is not { } own || Nation.Find(setup.Players[1].Country) is not { } enemy) return;
+        HBoxContainer row = Row(box);
+        row.AddThemeConstantOverride("separation", 40);
+        AddFlag(row, own);
+        Words(row, "against", 24, new Color("a9bfca"));
+        AddFlag(row, enemy);
+    }
+
+    private static void AddFlag(Container into, Nation nation)
+    {
+        var column = new VBoxContainer();
+        into.AddChild(column);
+        column.AddChild(new TextureRect { Texture = nation.Flag, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(330, 220), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps });
+        Label name = Words(column, nation.Name, 30);
+        name.HorizontalAlignment = HorizontalAlignment.Center;
+        name.AddThemeFontOverride("font", Look.Title);
     }
 
     private void EndBattle()
@@ -170,41 +187,38 @@ public partial class Main : Node
     {
         EndBattle();
         _music.Set(Music.Mood.Menu);
-        Task.Run(() => Landscape.Of(new Map(Map.WaddenSea))); // so that the first match starts sooner
-        VBoxContainer box = Open("TIDEBREAK WARS", Settings.WithBases ? "Build a base, use the tide, destroy the enemy" : "Tide test: is the moving sea fun?");
-        Words(box, Settings.WithBases ? BasesText : "The map is hidden. Send units out to find the enemy and the vents on the seabed, which lie elsewhere in every match. A vent you hold earns a point a second, 1,000 win.\n" +
-            "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
-            "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
-            "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes 8 to 10 minutes.", 20);
-        Words(box, Keys.Overview(), 16, new Color("a9bfca"));
-        HBoxContainer levels = Row(box);
-        foreach (BotLevel level in Enum.GetValues<BotLevel>())
-        {
-            var column = new VBoxContainer();
-            levels.AddChild(column);
-            AddKey(column, $"Start: {level}", () => LoadMatch(level), level == BotLevel.Easy).CustomMinimumSize = new Vector2(270, 56);
-            Label about = Words(column, (Settings.WithBases ? BaseLevelText : LevelText)[(int)level], 15, new Color("a9bfca"));
-            about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            about.CustomMinimumSize = new Vector2(270, 0);
-        }
-        HBoxContainer row = Row(box);
-        AddKey(row, ModeText, () => { Settings.SetWithBases(!Settings.WithBases); ShowStart(); });
-        Button map = AddKey(row, MapText, () => Settings.SetMapKnown(!Settings.MapKnown));
-        map.Pressed += () => map.Text = MapText;
-        AddKey(row, "Settings", () => ShowSettings(ShowStart));
-        AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
-        AddKey(row, "Sound credits", ShowCredits);
-        AddKey(row, "Quit", () => GetTree().Quit());
+        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map))); // so that the first match starts sooner
+        Close();
+        var setup = new SetupScreen();
+        setup.Start += LoadMatch;
+        setup.Help += ShowHelp;
+        setup.Options += () => ShowSettings(ShowStart);
+        setup.SpeedTest += () => GetTree().ChangeSceneToFile(SpeedTestScene);
+        setup.Credits += ShowCredits;
+        setup.Quit += () => GetTree().Quit();
+        _layer.AddChild(setup);
+        _screen = setup;
     }
+
+    private void ShowHelp()
+    {
+        VBoxContainer box = Open("HOW TO PLAY", MatchChoice.Bases ? "Build a base, use the tide, destroy the enemy" : "Hold the vents, use the tide, get 1,000 points");
+        Words(box, MatchChoice.Bases ? BasesText : VentsText, 20);
+        Words(box, Keys.Overview(), 16, new Color("a9bfca"));
+        AddKey(Row(box), "Back", ShowStart, true);
+    }
+
+    private const string VentsText =
+        "The map is hidden. Send units out to find the enemy and the vents on the seabed, which lie elsewhere in every match. A vent you hold earns a point a second, 1,000 win.\n" +
+        "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
+        "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
+        "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes 8 to 10 minutes.";
 
     private const string BasesText =
         "Your Harbour Command makes buildings. Power first (Fusion Plant), then brine extractors on vents you hold: they pay for everything. War Hangar and Naval Yard make units.\n" +
         "Destroy every enemy building that makes something, and you win. A ready building waits until you find a place for it.\n" +
         "On the flats a building stops at Flood, unless it stands on sea legs. Tanks left there drown. At Flood ships pass where tanks drove before.\n" +
         "The map is hidden, and the computer sees only what its units see. Wrecks hold brine-fire for whoever gets there first.";
-
-    private static string ModeText => Settings.WithBases ? "Match: with bases" : "Match: vents only";
-    private static string MapText => Settings.MapKnown ? "Map: known" : "Map: hidden";
 
     private void ShowCredits()
     {
@@ -266,7 +280,7 @@ public partial class Main : Node
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
         string facts =
-            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
+            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
             $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
             (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
@@ -285,7 +299,7 @@ public partial class Main : Node
             DisplayServer.ClipboardSet($"Tidebreak Wars tide test, match {_matches}\n{facts}\n{Answers()}");
             copy.Text = "Copied";
         };
-        AddKey(row, "Play again", () => LoadMatch(battle.Level));
+        AddKey(row, "Play again", LoadMatch);
         AddKey(row, "Menu", ShowStart);
     }
 
@@ -314,7 +328,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }
@@ -346,7 +360,7 @@ public partial class Main : Node
         _screen = null;
     }
 
-    private static Label Words(Node into, string text, int size, Color? colour = null)
+    internal static Label Words(Node into, string text, int size, Color? colour = null)
     {
         var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", size);
@@ -364,7 +378,10 @@ public partial class Main : Node
         return row;
     }
 
-    private static Button AddKey(Container into, string text, Action press, bool main = false)
+    /// <summary>The sound of a button.</summary>
+    internal static void Click() => _click?.Play();
+
+    internal static Button AddKey(Container into, string text, Action press, bool main = false)
     {
         var button = new Button { Text = text, CustomMinimumSize = new Vector2(190, 56), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 20);

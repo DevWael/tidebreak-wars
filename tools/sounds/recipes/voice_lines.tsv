@@ -86,3 +86,10 @@ a_losing.wav	Harbour Control	The enemy is close to winning! Take their vents, no
 a_victory.wav	Harbour Control	Victory! The tide is ours!
 a_defeat.wav	Harbour Control	Defeat. The sea keeps the rest.
 a_welcome.wav	Harbour Control	Harbour Control, on the air. Mind the tide, Commander.
+a_power_built.wav	Harbour Control	Our strategic weapon stands. The countdown is running.
+a_enemy_power.wav	Harbour Control	Warning. The enemy has built a strategic weapon.
+a_power_ready.wav	Harbour Control	Strategic weapon ready. The decision is yours, Commander.
+a_enemy_ready.wav	Harbour Control	Warning. The enemy can strike at any moment.
+a_strike_soon.wav	Harbour Control	One minute until the enemy can strike.
+a_launched.wav	Harbour Control	Launch confirmed. There is no calling it back.
+a_strike.wav	Harbour Control	Strike incoming! Clear the marked area!

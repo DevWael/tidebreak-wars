@@ -180,6 +180,16 @@ def blur(field, reach):
     return nd.gaussian_filter(field, reach / GRID, mode="nearest")
 
 
+def pads(w, height, places, reach=17.0):
+    """Level ground at places (and at the same places for the other side), so that something can be built there."""
+    for px, pz in [*places, *w.turn(places)]:
+        row, column = int((pz + BEYOND) / GRID), int((px + BEYOND) / GRID)
+        far = np.hypot(w.x - px, w.z - pz) + 3 * noise(w.x, w.z, 14, 991)
+        near = far < reach
+        height = mix(height, float(np.median(height[near])) if near.any() else height[row, column], step(reach + 12, reach, far))
+    return height.astype(np.float32)
+
+
 def slope(height):
     dz, dx = np.gradient(height, GRID)
     return np.hypot(dx, dz)

@@ -3,6 +3,16 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
+/// <param name="Types">Of the buildings, one for each weapon.</param>
+/// <param name="Left">Ticks until he can strike.</param>
+/// <param name="Held">Too little power, or the sea, has stopped the countdown.</param>
+public sealed record PowerState(int Player, int Team, int[] Types, int Left, int Needed, bool Held);
+
+/// <param name="From">The slot of the building it came from, or -1 when it is gone.</param>
+/// <param name="Source">Where that building stands.</param>
+/// <param name="Washed">How high the sea has been since it hit, in m.</param>
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3? Source, Vector3[] Places);
+
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
 /// no number behind. The drawing side only reads this, never the running rules, so nothing can give him away.
@@ -45,6 +55,10 @@ public sealed class Snapshot
     /// <summary>Shows everything: development pictures, and the end of a match.</summary>
     public bool Open;
     public readonly List<Event> Events = [];
+    /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
+    public readonly List<PowerState> Powers = [];
+    /// <summary>Strikes on their way or at work. Everybody sees where they will hit.</summary>
+    public readonly List<StrikeState> Strikes = [];
     public int Count, Tick, Winner, LeadChanges;
 
     /// <param name="before">The snapshot of the last tick: what is remembered comes from there.</param>
@@ -121,6 +135,19 @@ public sealed class Snapshot
             LostInBattle[team] = all || team == Battle.Player ? world.LostInBattle[team] : 0;
             LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
+        }
+        Powers.Clear();
+        for (int p = 0; p < match.Players.Length; p++)
+        {
+            int[] types = [.. match.PowersOf(p).Select(i => world.Type[i])];
+            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), match.ChargeNeeded(p), match.IsHeld(p)));
+        }
+        Strikes.Clear();
+        foreach (Strike strike in match.Strikes)
+        {
+            int from = world.SlotOf(strike.Source);
+            Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from,
+                from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))]));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();

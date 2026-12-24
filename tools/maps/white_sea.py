@@ -31,6 +31,7 @@ HILLS = [(40, 52, 50, 11), (14, 250, 40, 10), (322, 14, 34, 9)]
 FELLS = [[(-70, 120, 74, 17), (-150, 230, 60, 14), (-120, 330, 54, 12), (180, -60, 70, 16), (60, -110, 80, 19), (-60, -60, 70, 15), (-210, 60, 90, 21), (280, -130, 60, 13), (-250, 330, 60, 15), (180, -220, 80, 18), (-60, -230, 90, 20)],
          [(690, 470, 70, 16), (780, 380, 60, 14), (740, 300, 48, 12), (470, 650, 66, 15), (590, 690, 80, 19), (700, 620, 74, 17), (860, 500, 90, 21), (350, 700, 56, 13), (900, 270, 60, 14), (450, 800, 84, 18), (700, 800, 90, 20)]]
 LAKES = [(-20, 350, 60, 14), (90, -30, 70, 15), (-150, -10, 90, 20), (250, -70, 50, 12), (-230, 180, 80, 18), (650, 240, 56, 13), (560, 610, 74, 15), (800, 590, 90, 20), (390, 640, 48, 11), (880, 400, 70, 16)]    # x, z, half length, half width
+VENTS = [(168, 112), (44, 326), (24, 128)]     # on dry land: they need level ground
 ROADS = [[(190, 190), (226, 196), (252, 220), (284, 250)], [(214, 150), (258, 128), (290, 108), (330, 92), (366, 96)], [(176, 130), (160, 98), (146, 62), (128, 24), (60, 10), (12, 110), (28, 170), (24, 300), (40, 356)]]
 
 SHORES = [[(-520, 640), (-400, 560), (-330, 440), (-250, 500), (-170, 440), *SHORE, (404, -110), (470, -150), (436, -230), (500, -330)],
@@ -158,12 +159,13 @@ def build():
     drift = noise(x, z, 13, SEED + 9, 3, stretch=3.2, turn=28)
     snow = step(8, 20, land) * (1 - on)
     height = height + 0.16 * drift * snow * (1 - ramp)
+    height = pads(w, height, VENTS)
     ice = step(0.0, -0.5, height) * (1 - step(-6, 1, lead)) * (land < 20)
     height = mix(height, 3.25, step(-3, 1, lake))
     r.update(height=height.astype(np.float32), hill=hill, islet=islet, bluff=bluff, ramp_in=ramp, large=large, middle=middle, small=small, drift=drift, on_road=on, snow=snow, ice=ice.astype(np.float32), wall=wall)
     # Forest: in belts, never on roads, beaches, ramps or the ground of the base.
     grove = noise(x, z, 72, SEED + 40, 3) + 0.25 * noise(x, z, 20, SEED + 41, 2)
-    clear = (land > 24) & (p < -7) & (r["ramp"] < -6) & (r["road"] < -11) & (lead < -12) & (lake < -3) & (hill < 7.5)
+    clear = (land > 24) & (p < -7) & (r["ramp"] < -6) & (r["road"] < -11) & (lead < -12) & (lake < -3) & (hill < 7.5) & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 26)
     r["forest"] = (step(-0.02, 0.10, grove) * clear).astype(np.float32)
     return w, r
 
@@ -232,7 +234,7 @@ def plan(w, h, kind):
     percent = np.array([int(row.split(",")[4]) for row in (ROOT / "data/game/ground.csv").read_text().splitlines()[1:]])[kind]
     fair = Fair(h, percent, [BASE, turned(BASE)], [FLEET, turned(FLEET)], ice=kind == KINDS.index("ice"))
     print(f"base to base {fair.ways[0][0][int(turned(BASE)[1] // 2), int(turned(BASE)[0] // 2)]:.0f} s at Ebb")
-    flats, dry, deep = fair.room(0.15, 1.5, 13), fair.room(1.9, 99, 11), nd.distance_transform_edt((h < -1.6) & (kind != KINDS.index("ice"))) * 2 > 12
+    flats, dry, deep = fair.room(0.15, 1.5, 15), fair.room(1.9, 99, 14.5), nd.distance_transform_edt((h < -1.6) & (kind != KINDS.index("ice"))) * 2 > 12
     vents = []
     for names, places, fits, kinds in ((("North Terrace Vent", "South Terrace Vent"), [(168, 112)], dry, (0,)), (("North Lead Vent", "South Lead Vent"), [(30, 450)], deep, (1,)), (("Sawmill Vent", "Camp Vent"), [(44, 326), (24, 128)], dry, (0,)),
                                        (("North Bank Vent", "South Bank Vent"), [(452, 124), (404, 118)], flats, (0, 1))):
@@ -240,7 +242,7 @@ def plan(w, h, kind):
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})
     salvage = []
-    for places in ([(300, 252), (352, 196)], [(488, 142), (372, 100)]):
+    for places in ([(300, 252)], [(488, 142), (372, 100)]):
         found = [fair.pair(p, fair.room(0.1, 1.5, 7)) for p in places]
         print("salvage", [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         salvage.append([f[0] for f in found])

@@ -1,0 +1,69 @@
+"""Rebuilds the sounds of the weapons of mass destruction from ~/sound-sources/dl into ~/sound-sources/out.
+   powers.py            build all        powers.py nuke alarm     build only these
+Each one is a few layers of recordings (number = line in index/orig.tsv; get.py --fetch gets them). Also writes powers_sources.tsv."""
+import glob, os, sys, numpy as np, soundfile as sf, librosa
+from scipy.signal import butter, sosfilt, fftconvolve
+B = os.path.expanduser('~/sound-sources'); R = 44100
+INDEX = [l.rstrip('\n').split('\t') for l in open(B + '/index/orig.tsv')]
+used = {}; NOW = None
+
+def raw(i, start=0, dur=None, speed=1.0):
+    """A piece of a recording in stereo. speed below 1 makes it slower and deeper."""
+    f = glob.glob(f'{B}/dl/{i}_*.flac')[0]; used.setdefault(NOW, set()).add(i)
+    with sf.SoundFile(f) as s:
+        s.seek(int(start * s.samplerate)); x = s.read(-1 if dur is None else int(dur * s.samplerate), always_2d=True); r = s.samplerate
+    x = np.repeat(x, 2, 1) if x.shape[1] == 1 else x[:, :2]
+    return np.stack([librosa.resample(c, orig_sr=r * speed, target_sr=R, res_type='soxr_hq') for c in x.T], 1)
+
+def cut(x, kind, f, order=2): return sosfilt(butter(order, f, kind, fs=R, output='sos'), x, axis=0)
+def level(x, db): return x * 10 ** (db / 20) / (np.sqrt(np.convolve((x ** 2).mean(1), np.ones(2205) / 2205, 'same').max()) + 1e-9)
+def fade(x, a=0.005, b=0.05):
+    n, m = int(a * R), int(b * R); x = x.copy(); x[:n] *= np.linspace(0, 1, n)[:, None]; x[-m:] *= (np.linspace(1, 0, m) ** 1.5)[:, None]; return x
+def lay(length, *layers):
+    out = np.zeros((int(length * R), 2))
+    for at, x in layers:
+        s = int(at * R); n = min(len(x), len(out) - s); out[s:s + n] += x[:n]
+    return out
+def bus(x, drive=1.6): return np.tanh(x / np.abs(x).max() * drive) / np.tanh(drive) * 0.89
+def shape(x, points):
+    t = np.arange(len(x)) / R; return x * np.interp(t, *zip(*points))[:, None]
+def hall(x, seconds, mix, dark=3500, seed=3):
+    n = int(seconds * R); r = np.random.default_rng(seed); tail = cut(r.standard_normal((n, 2)) * np.exp(-6.9 * np.arange(n) / n)[:, None], 'lp', dark)
+    wet = np.stack([fftconvolve(x[:, c], tail[:, c])[:len(x)] for c in (0, 1)], 1); return x + wet / (np.abs(wet).max() + 1e-9) * np.abs(x).max() * mix
+
+def nuke():
+    # The light is there at once: a dry crack. Half a second later comes the blast, and it rolls on for a long time.
+    crack = level(fade(cut(raw(520, 0, 1.2), 'hp', 900), 0.001, 0.8), -20)
+    blast = level(fade(raw(6611), 0.004, 1), -6)
+    ground = level(fade(cut(raw(2643, 6, 14, 0.8), 'lp', 180), 0.4, 6), -13)
+    thunder = level(fade(cut(raw(521, 0, 16, 0.7), 'lp', 400), 0.6, 7), -15)
+    t = np.arange(int(3 * R)) / R; f = 46 * np.exp(-t / 1.6) + 24; sub = np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-t / 0.9); sub = level(np.stack([sub, sub], 1), -9)
+    wind = level(fade(cut(raw(2350, 20, 12), 'lp', 900), 3, 5), -27)
+    return shape(bus(lay(18, (0, crack), (0.42, blast), (0.42, sub), (0.7, ground), (1.6, thunder), (5, wind)), 1.8), [(0, 1), (9, 0.75), (18, 0)])
+
+def alarm():
+    # A hand-cranked siren of an old tank, slower and in a wide place. Its steady part goes on until the hit.
+    up, steady = raw(2720, 0.15, 3.4, 0.74), raw(2720, 2.2, 2.6, 0.74)
+    x, piece, over = up, steady, int(0.5 * R)
+    while len(x) < 16 * R:
+        ramp = np.linspace(0, 1, over)[:, None]
+        x = np.concatenate([x[:-over], x[-over:] * np.sqrt(1 - ramp) + piece[:over] * np.sqrt(ramp), piece[over:]])
+    x = cut(cut(x[:16 * R], 'hp', 260), 'lp', 4200)
+    return bus(fade(hall(x, 2.4, 0.5), 0.05, 1.2), 1.2)
+
+def launch():
+    hatch = level(fade(raw(566, 0, 3), 0.01, 0.8), -20)
+    fire = level(fade(raw(2156, 2.2, 9, 0.8), 0.05, 5), -9)
+    roar = level(fade(cut(raw(5637, 24, 11, 0.7), 'lp', 900), 0.3, 6), -9)
+    kick = level(fade(raw(765, 0, 3), 0.002, 1.5), -11)
+    x = lay(11, (0, hatch), (1.1, kick), (1.15, fire), (1.2, roar))
+    return bus(shape(x, [(0, 1), (3, 1), (11, 0)]), 1.7).mean(1, keepdims=True)
+
+MAKE = {'nuke': nuke, 'alarm': alarm, 'launch0': launch}
+if __name__ == '__main__':
+    want = sys.argv[1:] or list(MAKE)
+    for NOW in want: sf.write(f'{B}/out/{NOW}.wav', MAKE[NOW](), R, subtype='PCM_16'); print(NOW)
+    notes = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'powers_sources.tsv')
+    old = [l for l in open(notes).read().splitlines()[1:] if l.split('\t')[0] not in want] if os.path.exists(notes) else []
+    rows = old + [f'{n}\t{INDEX[i][0]}\t{INDEX[i][1]}\tSonniss GameAudioGDC bundle licence (royalty-free, commercial use, no attribution needed)' for n in want for i in sorted(used[n])]
+    open(notes, 'w').write('sound\tsource year\tsource path\tlicence\n' + '\n'.join(sorted(rows)) + '\n')

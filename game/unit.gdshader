@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
+#include "res://paint.gdshaderinc"
 
 // One material for a whole kind of unit. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
@@ -12,6 +13,7 @@ uniform float spin_forward; // 1: spins around the length of the unit, 0: around
 
 varying flat vec3 team;
 varying flat float enemy;
+varying flat float country; // whose paint it wears; 10 is nobody
 varying flat float burnt;
 varying flat float far;
 varying float paint;
@@ -30,7 +32,8 @@ void vertex() {
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb;
-	enemy = COLOR.a;
+	enemy = enemy_of(COLOR.a);
+	country = country_of(COLOR.a);
 	burnt = INSTANCE_CUSTOM.a;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
@@ -98,6 +101,15 @@ void fragment() {
 		dark *= mix(1.7, 1.0, max(pale, step(0.5, paint)));
 	}
 	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
+	if (country < 9.5) {
+		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.
+		float coarse = kind == 2 ? 2.6 : 1.0;
+		vec3 coat = coat_of(country, body, facing, coarse, far) * (0.30 + 1.25 * min(bright, 0.75));
+		coat = mix(colour.rgb * vec3(0.62, 0.62, 0.60), coat, pale);
+		if (kind == 2) coat *= mix(1.5, 1.0, pale);
+		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.25 + 1.15 * min(bright * bright, 0.55)) + 0.015;
+		painted = mix(coat, mark, trim);
+	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	ALBEDO = remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);

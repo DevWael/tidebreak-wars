@@ -118,11 +118,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             int[] against = [.. Enum.GetValues<Armour>().Select(a => type.Prefers[(int)a])];
             string best = ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "infantry", Armour.Light => "light vehicles", Armour.Heavy => "tanks", Armour.Hull => "ships", _ => "aircraft" };
-            Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {type.Range / 1000} m. Best against {best}", 16, text);
+            Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m. Best against {best}", 16, text);
         }
         string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", _ => "" };
         Icon(this, type.Mover == Mover.Ship ? "anchor" : "wave", at + new Vector2(8, 41), 17, Sea);
-        Plain(this, at + new Vector2(24, 46), $"{sea}.  {type.Speed * Tide.TicksPerSecond / 1000f:0.#} m a second, sees {type.Sight / 1000} m", 16, text);
+        Plain(this, at + new Vector2(24, 46), $"{sea}.  {Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m a second, sees {Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m", 16, text);
     }
 
     private static readonly (Act Act, string Icon, OrderKind Waits)[] Orders =
@@ -203,7 +203,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(health * type.Health)} of {type.Health}", 17, Ink, font: Strong);
         (string state, Color colour) = own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : own.NoPower[first] ? ("No power: it does not fire.", Bad)
             : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs: takes a third more damage.", text)
-            : (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {type.Income} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {type.Range / 1000} m." : "", text);
+            : (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m." : "", text);
         Plain(this, at + new Vector2(0, 21), state, 16, colour);
         // What this building works on, the first job large.
         JobView[] jobs = [.. own.Jobs.Where(j => same.Contains(j.Maker))];

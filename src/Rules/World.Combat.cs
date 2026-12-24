@@ -3,13 +3,17 @@ namespace TidebreakWars.Rules;
 // Weapons, damage, repairs and what the water does to units.
 public sealed partial class World
 {
+    private const int FieldRepairAfter = 10 * Tide.TicksPerSecond; // of peace
     private const int LookEvery = 8; // ticks between looks for a better target
 
     private readonly List<(int From, int Enemy)> _hits = [];
     public readonly int[] LostInBattle = new int[2];
     public readonly int[] LostToWater = new int[2];
 
-    public int RangeOf(int i) => Locked[i] && Tick >= _busyUntil[i] ? TypeOf(i).Range * 7 / 5 : TypeOf(i).Range;
+    public int RangeOf(int i) => Locked[i] && Tick >= _busyUntil[i] ? RangeOf(Player[i], Type[i]) * 7 / 5 : RangeOf(Player[i], Type[i]);
+
+    /// <summary>The range of a type that a player has, with what his country adds.</summary>
+    public int RangeOf(int player, int type) => _edge[player].Range[type];
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
@@ -177,6 +181,8 @@ public sealed partial class World
         {
             if (!Alive[i]) continue;
             int full = TypeOf(i).Health * 100;
+            // Some countries repair their vehicles in the field.
+            if (Tick % Tide.TicksPerSecond == 0 && Health[i] < full && _edge[Player[i]].Mends[Type[i]] is > 0 and var share && Quiet(i) > FieldRepairAfter && !IsCaught(i)) Mend(i, share);
             if (Kind[i] == Mover.Fixed)
             {
                 bool wet = IsFlooded(i, Tick);

@@ -51,7 +51,7 @@ def main(m):
     if full:
         write_land(m.NAME, rules, kind)
         lit = colour * (light(h, strong=1.3) * 1.25)[..., None]
-        write_card(m.NAME, rules, np.stack([cells(lit[..., c], w) for c in range(3)], -1))
+        write_card(m.NAME, rules, np.stack([cells(lit[..., c], w) for c in range(3)], -1), None if ice is None else cells(ice, w))
         print(write_view(m.NAME, h, colour, m.stuff(w, r, more), m.things(w, r), getattr(m, "LOOK", {}), ice)[1])
     for level in (0, 3):
         picture = aerial(h, colour, level)

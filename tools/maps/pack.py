@@ -79,9 +79,10 @@ def write_view(name, height, colour, share, things, look=None, ice=None):
     return path, [len(c) for c in chunks]
 
 
-def write_card(name, height, colour):
-    """The picture for the choice of map, one point for each cell of 2 m: the land from above, and below it its heights in 1/16 m from -8 m on."""
+def write_card(name, height, colour, ice=None):
+    """The picture for the choice of map, one point for each cell of 2 m: the land from above, below it its heights in 1/16 m from -8 m on, and below them where the sea freezes."""
     from PIL import Image
     top = (np.clip(colour, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")
     low = np.repeat(np.clip(np.rint((height + 8) * 16), 0, 255).astype("u1")[..., None], 3, -1)
-    Image.fromarray(np.vstack([top, low])).save(ROOT / "game/maps" / f"{name}.card", "WEBP", lossless=True, quality=100, method=6)
+    frost = np.zeros_like(low) if ice is None else np.repeat((np.clip(ice, 0, 1) * 255).astype("u1")[..., None], 3, -1)
+    Image.fromarray(np.vstack([top, low, frost])).save(ROOT / "game/maps" / f"{name}.card", "WEBP", lossless=True, quality=100, method=6)

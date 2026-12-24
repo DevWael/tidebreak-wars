@@ -1,0 +1,2 @@
+id,aim,nuclear,leaves_ms,warning_ms,lasts_ms,shots,inner_m,outer_m,units,structures,edge_percent,fallout_m,fallout_ms
+missile-silo,place,1,3000,15000,0,1,24,64,6000,4600,12,46,60000

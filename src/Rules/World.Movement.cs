@@ -59,6 +59,8 @@ public sealed partial class World
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
     }
 
+    private bool Wades(int i) => _edge[Player[i]].Wades;
+
     private bool WaitingForTide(int i) => IsMoving(i) &&
         (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
 
@@ -66,14 +68,14 @@ public sealed partial class World
     {
         // Look up to 200 cells ahead with the time the unit will really need.
         List<PathFinder.Stop> path = _path[i];
-        int speed = TypeOf(i).Speed, last = Math.Min(path.Count, _next[i] + 200);
+        int speed = SpeedOf(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
             if (Map.IsBlocked(cell)) return false; // somebody has built there
-            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at);
+            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
             if (Map.IsClosed(Kind[i], cell, at))
@@ -141,11 +143,11 @@ public sealed partial class World
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
-                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, TypeOf(i).Speed / 2, out moveX, out moveY);
+                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, SpeedOf(i) / 2, out moveX, out moveY);
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
-                    int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, TypeOf(i).Speed, cell, Tick) * _slow[i] / 1000;
+                    int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
@@ -270,7 +272,7 @@ public sealed partial class World
                             pushY += ox * share / distance / 2;
                         }
                 }
-        int limit = me.Speed * 3 / 2;
+        int limit = SpeedOf(i) * 3 / 2;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }

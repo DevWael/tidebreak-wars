@@ -100,11 +100,20 @@ public partial class Terrain : Node3D
         return Mathf.SmoothStep(Tide.Cycle, Tide.Cycle - 35 * second, cycle);
     }
 
+    private Texture2D? _shapes;
+
+    /// <summary>Gives another shader the height of the ground, so that something can lie on it.</summary>
+    public void Teach(ShaderMaterial paint)
+    {
+        paint.SetShaderParameter("shape_map", _shapes!);
+        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Landscape.Wide, Landscape.High));
+    }
+
     private void SetTextures()
     {
         const int wide = Landscape.Wide, high = Landscape.High;
         byte[] shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan()).ToArray();
-        var shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgh, shape));
+        Texture2D shapes = _shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgh, shape));
         var colour = new Image();
         colour.LoadWebpFromBuffer(Land.Colour);
         colour.GenerateMipmaps();
