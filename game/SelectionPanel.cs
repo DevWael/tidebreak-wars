@@ -63,6 +63,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : text.StartsWith("Found") ? Bad : Quiet, HorizontalAlignment.Right);
     }
 
+    private static readonly string[] RankNames = ["New", "Seasoned", "Veteran", "Elite"];
+
     private string Doing(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? "Holds the link: do not move" : "Breaking in" : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? "Keeps away from the enemy" : "No way in now, waits" : now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
@@ -87,6 +89,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 Part(this, tile, leads ? new Color("24506f") : new Color("142733"), Hovers(tile) ? Ink : leads ? new Color("5aa9d6", 0.8f) : new Color(Line, 0.25f));
                 if (wide > 20) Icon(this, Icons.Of(Battle.Match.World.Types[now.Type[unit]]), tile.GetCenter() - new Vector2(0, 4), 22, leads ? Ink : Quiet);
                 Bar(this, new Rect2(tile.Position.X + 2, tile.End.Y - 6, tile.Size.X - 4, 4), health, OfHealth(health));
+                if (now.Rank[unit] > 0) UnitBars.Chevrons(this, new Vector2(tile.End.X - 7, tile.Position.Y + 7), now.Rank[unit], 0.7f);
             }
             else
             {
@@ -121,6 +124,17 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m. Best against {best}", 16, text);
         }
         if (type.Hacks > 0) Plain(this, at + new Vector2(0, 24), $"Stops enemy buildings up to {type.Hacks / 1000} m away. A hit on it cuts the link", 16, text);
+        // What it has learned, and how far it is on the way to the next level.
+        if (now.Rank[unit] > 0 || now.Learned[unit] > 0.02f)
+        {
+            int rank = now.Rank[unit];
+            var place = new Rect2(box.Position.X + 318, box.Position.Y + 28, box.Size.X - 318, 24);
+            if (rank > 0) UnitBars.Chevrons(this, place.Position + new Vector2(9, 9), rank, 1.35f);
+            Plain(this, place.Position + new Vector2(rank > 0 ? 22 : 0, 14), RankNames[rank], 16, rank > 0 ? Gold : Quiet, font: Strong);
+            if (rank < World.Ranks) Bar(this, new Rect2(place.Position.X, place.End.Y - 4, place.Size.X, 3), now.Learned[unit], Gold);
+            string next = rank == World.Ranks ? "It also repairs itself when it is left in peace." : $"The bar shows how near the next level is: +{World.SkillOf(rank + 1) - 100}% damage and {100 - World.GuileOf(rank + 1)}% less harm. What counts is what it destroys, at 2, 4 and 7 times its own price.";
+            Button(place, _ => { }, new Tip(rank == 0 ? "A new crew" : $"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm", next));
+        }
         string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", Mover.Foot => "Swims, but cannot fight then", Mover.Air => "Flies over land and sea", _ => "" };
         if (type.Dives > 0) sea = now.Depths[unit] switch { Depth.Under => now.Exposed[unit] ? "Under water, but the enemy has found it" : $"Under water: found only within {type.Dives / 1000} m", Depth.Up => "Dives again when its gun is silent", _ => $"Needs {World.DiveDepth / 1000f:0.#} m of water to hide" };
         else if (type.Sonar > 0) sea = $"Hears submarines within {type.Sonar / 1000} m";

@@ -84,6 +84,9 @@ public sealed class Snapshot
     /// <summary>Of a submarine: whether it is under water, and why not. Silent: it does all it can to stay hidden.</summary>
     public readonly Depth[] Depths = new Depth[Capacity];
     public readonly bool[] Silent = new bool[Capacity];
+    /// <summary>The level of a crew, from 0 to 3, and how far it is on the way to the next one, from 0 to 1.</summary>
+    public readonly int[] Rank = new int[Capacity];
+    public readonly float[] Learned = new float[Capacity];
     /// <summary>An own unit that hides, and that the enemy has found all the same. Its crew hears it.</summary>
     public readonly bool[] Exposed = new bool[Capacity];
     /// <summary>Links of hackers that the player knows of: to his own buildings, from his own hackers, and what he sees.</summary>
@@ -144,6 +147,8 @@ public sealed class Snapshot
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Jammed[i] = world.IsJammed(i);
+            Rank[i] = world.Rank[i];
+            Learned[i] = Team[i] == Battle.Player && world.NextRankAt(i) is > 0 and var next ? Math.Min(1, world.DeedsOf(i) / (float)next) : 0;
             (Depths[i], Silent[i]) = (world.DepthOf(i), world.IsSilent(i));
             Exposed[i] = Team[i] == Battle.Player && view.FoundWithin(i) < int.MaxValue && world.Views[1 - Team[i]].CanSee(i);
             Figures[i] = world.FiguresOf(i);
