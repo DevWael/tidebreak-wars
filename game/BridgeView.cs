@@ -9,7 +9,7 @@ public partial class BridgeView : Node3D
     private const float Span = 8, End = 6;      // m: the length of a piece and of the part on the bank
     private readonly Battle _battle;
     private readonly List<(Node3D Whole, Node3D Broken)> _bridges = [];
-    private readonly List<(MeshInstance3D Boat, float Bed, float Luck)> _boats = [];
+    private readonly List<(MeshInstance3D Boat, float Bed, float Draft, float Luck)> _boats = []; // Draft: how deep it lies in the water
     private readonly bool[] _stood;
 
     public BridgeView(Battle battle, Landscape land)
@@ -40,14 +40,17 @@ public partial class BridgeView : Node3D
             _bridges.Add((whole, broken));
         }
         _stood = [.. _bridges.Select(_ => true)];
-        foreach (Landscape.Thing thing in land.Things.Where(t => t.Name == "felucca"))
+        foreach (Landscape.Thing thing in land.Things.Where(Floats))
         {
-            MeshInstance3D boat = Piece("felucca");
+            MeshInstance3D boat = Piece(thing.Name);
             boat.Transform = new Transform3D(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, 0, thing.Z));
             AddChild(boat);
-            _boats.Add((boat, land.HeightAt(thing.X, thing.Z), thing.X * 0.37f));
+            _boats.Add((boat, land.HeightAt(thing.X, thing.Z), thing.Name == "trawler" ? 1.4f : 0, thing.X * 0.37f));
         }
     }
+
+    /// <summary>Boats: they lie on the sand at Ebb and float at Flood.</summary>
+    public static bool Floats(Landscape.Thing thing) => thing.Name is "felucca" or "trawler";
 
     private static MeshInstance3D Piece(string name) => new() { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[1], MaterialOverride = Scenery.Paint(name) };
 
@@ -73,10 +76,11 @@ public partial class BridgeView : Node3D
             if (hurt < 0.35f || !stands && hurt > 0.98f) continue;
             for (int s = -1; s <= 1; s += 2) effects.Burn(On(bridge, 0.5f + 0.16f * s, 5 * s), Mathf.Min(0.8f, hurt * 0.8f), delta);
         }
-        foreach ((MeshInstance3D boat, float bed, float luck) in _boats)
+        foreach ((MeshInstance3D boat, float bed, float draft, float luck) in _boats)
         {
             float swell = (float)clock * 0.9f + luck;
-            boat.Position = boat.Position with { Y = Mathf.Max(level + 0.05f * Mathf.Sin(swell), bed + 0.4f) };
+            boat.Position = boat.Position with { Y = Mathf.Max(level - draft + 0.05f * Mathf.Sin(swell), bed + (draft > 0 ? -0.1f : 0.4f)) };
+            if (level - draft < bed) continue; // aground
             boat.Rotation = new Vector3(0.02f * Mathf.Sin(swell * 0.8f), boat.Rotation.Y, 0.05f * Mathf.Sin(swell));
         }
     }
