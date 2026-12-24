@@ -11,9 +11,10 @@ The numbers here are starting points for bot matches and playtests.
 | Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
-| Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Air defence cannot stop the missile yet |
+| Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Heavy air defence near the target can shoot it down, but never surely |
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
-| Special units, voices | To come, in this order |
+| Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
+| Voices | Being made: a crew for the special unit of each country |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
@@ -67,6 +68,27 @@ Every country can build the nuclear missile, which is the same for all. Each als
 **What the first 2,000 matches taught.** Speed was a disadvantage: Malaysia and Libya won only 28% and 35%. A fast hovercraft came to the salvage first, stopped, and a unit that stands still is always hit, while the second one was still moving. So now whoever is faster than normal is also harder to hit while moving. And money decides more than guns: 10% more from the extractors won 68%, 10% more damage only 54%.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
+
+## Special units
+
+Each country has one unit that nobody else has. It is a row in `data/game/units.csv` with the id of the country as its army. When it has the same role as a unit of the union and moves in the same way, the country has it instead (`Catalogue.InsteadOf`); otherwise it comes on top.
+
+| Country | Unit | What is special | What helps against it |
+| --- | --- | --- | --- |
+| **United States** | **Ghost Bomber,** instead of the Nightjar | Seen only from 38 m, or when it has just dropped its bombs. Two drones fly beside it | Anti-air right beside the target |
+| **France** | **Gun Truck** | Three guided shells over 100 m | Whoever gets close. It has to stand to fire and needs somebody who sees for it |
+| **Germany** | **Panther,** instead of the Halberd | The best tank in a duel. Shoots down the first missile or rocket that would hit it, the next one 9 seconds later | Two missile teams at once, and numbers |
+| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 3 seconds | Tanks and shells: it cannot hit the ground |
+| **Malaysia** | **Sea Tigers,** instead of the Skiff Lancer | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
+| **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
+| **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
+| **Egypt** | **Crossing Rig** | Floating engineers. Tanks within 17 m of it ride out the Flood on its floats while nobody orders it away | Destroy the rig: the tanks beside it drown |
+| **Libya** | **Desert Raider** | A pickup with two guided missiles over 58 m that repairs itself | Rifles, turrets, and the sea |
+| **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
+
+**The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py` and `tools/make_aircraft.py`.
+
+**Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Desert Shield 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
 
 ## Weapons of today and tomorrow
 
@@ -182,5 +204,4 @@ Real countries deserve care, also in a game with a wink.
 ## What is still open
 
 - Crew voices for ten countries. The computer voices we have speak English well; real languages need a test.
-- New models: the special units and the modern weapons use models we have (repainted or combined) until better ones exist.
-- Which special units come first. Suggested: United States, Egypt, Russia and Germany, then the rest.
+- Bridges that Egypt's engineers lay, ramps that they cut into cliffs, and commandos that board ships: ideas for later.

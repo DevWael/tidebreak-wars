@@ -122,6 +122,8 @@ public sealed partial class World
         // Against poor odds a loss counts for more, and so it does for a unit that has seen its friends die.
         long odds = 2000 * foes / Math.Max(1, foes + friends);
         _caution = Math.Clamp(700 * odds / 1000, 300, 1500) * (1500 - Nerve[i]) / 1000 * (Stances[i] == Stance.Aggressive ? 65 : 100) / 100;
+        // Whoever is hurt can be repaired, but only if he comes back.
+        if (friends > Strength(i)) _caution += _caution * 2 * (100 - Health[i] / TypeOf(i).Health) / 100;
     }
 
     /// <summary>What a unit counts for in a fight: its price times the health it has left.</summary>
@@ -162,7 +164,7 @@ public sealed partial class World
             {
                 // The last one is the place it is already going to, so it does not change its mind for nothing.
                 if (n == 16 && _step[i] < 0) break;
-                int far = n < 8 ? 10_000 : 22_000, way = (turn + n % 8 * 2) & 15;
+                int far = n < 8 ? 10_000 : 22_000, way = Team[i] == 1 && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
                 int x = n == 16 ? Map.CentreX(_step[i]) : X[i] + WayX[way] * (far / 1000), y = n == 16 ? Map.CentreY(_step[i]) : Y[i] + WayY[way] * (far / 1000);
                 if (post >= 0 && Beyond(post, x, y, Leash(i)))
                 {

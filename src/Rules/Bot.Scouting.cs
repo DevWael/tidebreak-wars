@@ -13,7 +13,7 @@ public sealed partial class Bot
     private int _nextTrip, _pause;
     private readonly Queue<(int X, int Y, int Until)> _graves = new(); // where scouts were lost, and how long it remembers that
 
-    private bool KnowsVent(int vent) => vent >= _vents.Length || _view.Knows(_vents[vent].Cell);
+    private bool KnowsVent(int vent) => vent >= _vents.Length || _view.Knows(VentCell(vent));
 
     /// <summary>Nobody can send units to a vent that he has not found.</summary>
     private Duty ToVent(int vent, int delay = 0) => KnowsVent(vent) ? new Duty(Goal.Vent, vent, delay) : default;
@@ -38,7 +38,7 @@ public sealed partial class Bot
         {
             // Everybody hears who took a vent. How far somebody is with taking one, only those who see it know.
             int owner = _forecast.KnownOwner[v] = _match.Owner[v];
-            _forecast.KnownCapture[v] = _view.Sees(_vents[v].Cell) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
+            _forecast.KnownCapture[v] = _view.Sees(VentCell(v)) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
         }
     }
 
@@ -58,7 +58,7 @@ public sealed partial class Bot
         {
             UnitType unit = _world.Types[type];
             int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(1 - _team, unit.Mover), places = 1;
-            bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(_vents[v].Cell) && !_world.Map.IsClosed(unit.Mover, _vents[v].Cell, _world.Tick);
+            bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(VentCell(v)) && !_world.Map.IsClosed(unit.Mover, VentCell(v), _world.Tick);
             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) places++;
             int share = left / places;
             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) { Suppose(unit, share, _vents[v].X, _vents[v].Y); left -= share; }
@@ -145,8 +145,8 @@ public sealed partial class Bot
             for (int cx = step / 2; cx < wide; cx += step)
             {
                 // Both sides count from their own corner.
-                int x = _team == 0 ? cx : wide - 1 - cx, y = _team == 0 ? cy : high - 1 - cy;
-                int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2, y * Sightlines.CellSize + Sightlines.CellSize / 2);
+                int x = _team == 0 ? cx : wide - 1 - cx, down = _world.Map.South(_team), y = down > 0 ? cy : high - 1 - cy;
+                int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - _team, y * Sightlines.CellSize + Sightlines.CellSize / 2 - (down > 0 ? 0 : 1));
                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
                 int value = 0;
                 for (int dy = -2; dy <= 2; dy++)

@@ -123,8 +123,11 @@ public sealed partial class Match
 
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
-    /// <summary>Whether a player can ever make a type in this match: it is allowed, and it is not the special thing of another country.</summary>
-    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country);
+    /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
+    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
+
+    /// <summary>What a player has for a type of the union: the special unit of his country, or the type itself.</summary>
+    public int OwnType(int player, int type) => World.Types.InsteadOf(type, Setup.Players[player].Country);
 
     /// <summary>What a type of building makes for a player in this match, in the order to show.</summary>
     public IEnumerable<int> Offers(int player, int maker) => World.Types[maker].Makes.Where(type => IsFor(player, type));
@@ -175,8 +178,8 @@ public sealed partial class Match
         {
             if (!Owns(player, i) || !TypeAt(i).IsBuilding) continue;
             UnitType from = TypeAt(i);
-            long dx = Math.Max(0, Math.Abs(World.X[i] - Map.CentreX(cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
-            long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.CentreY(cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
+            long dx = Math.Max(0, Math.Abs(World.X[i] - Map.MiddleX(building, cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
+            long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
             if (dx * dx + dy * dy <= (long)from.BuildRange * from.BuildRange) return true;
         }
         return false;
@@ -188,7 +191,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
-            if (Math.Abs(World.X[i] - Map.CentreX(cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.CentreY(cell)) < building.Deep * Map.CellSize / 2) return true;
+            if (Math.Abs(World.X[i] - Map.MiddleX(building, cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) < building.Deep * Map.CellSize / 2) return true;
         }
         return false;
     }

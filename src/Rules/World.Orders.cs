@@ -308,8 +308,10 @@ public sealed partial class World
         if (Kind[i] == Mover.Air) return;
         _spot[i] = cell;
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
-        for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
-            for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
+        // The middle of a building with an even number of cells lies between two of them.
+        int right = TypeOf(i).IsBuilding && TypeOf(i).Wide % 2 == 0 ? 1 : 0, below = TypeOf(i).IsBuilding && TypeOf(i).Deep % 2 == 0 ? 1 : 0;
+        for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach - below); ny++)
+            for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach - right); nx++)
             {
                 int place = ny * Map.Width + nx;
                 if (_finder.ReservedUntil[Team[i]][place] > Tick + ticks) continue;
@@ -332,14 +334,14 @@ public sealed partial class World
     private int FreePlace(int unit, int team, Mover kind, int cell, int region)
     {
         // Team 1 looks in the mirrored order, so neither side gets the better places.
-        if (team == 1) cell = Map.Cells - 1 - cell;
+        if (team == 1) cell = Map.Opposite(cell);
         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
         for (int ring = 0; ring <= 60; ring++)
             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
                 for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
                 {
                     if ((uint)x >= Map.Width) continue;
-                    int place = team == 1 ? Map.Cells - 1 - (y * Map.Width + x) : y * Map.Width + x;
+                    int place = team == 1 ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;
                     if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;

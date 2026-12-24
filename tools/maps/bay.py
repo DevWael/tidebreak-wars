@@ -16,7 +16,7 @@ LOOK = {"sun": [-42, -52], "sun_colour": "ffeed2", "sun_energy": 1.9, "sky_top":
 # First the west, then the east. Only the ways are equally long.
 BASE = [(106, 322), (534, 306)]
 FLEET = [(86, 120), (560, 108)]
-YARD = [(104, 206), (538, 192)]
+YARD = [(106, 211), (536, 194)]
 FRONT = [(146, 322), (494, 308)]
 PLATEAU = [[(-60, 250), (26, 246), (82, 240), (134, 250), (164, 280), (170, 322), (160, 366), (136, 392), (84, 402), (20, 396), (-60, 404)],
            [(700, 232), (640, 222), (584, 224), (520, 228), (484, 246), (468, 290), (472, 336), (496, 374), (548, 390), (606, 384), (700, 392)]]
@@ -115,7 +115,7 @@ def build():
     jx, jz = bend(w, SEED + 16, (120, 8), (40, 2))
     border, who = parcels(jx * 0.8, jz * 1.25 + 90, 54, SEED + 17)
     ditch = step(2.2, 0.7, border) * step(6, 12, np.abs(behind)) * polder
-    low = mix(2.12 + 0.22 * large + 0.10 * small + 0.010 * np.clip(land, 0, 40) - mcut, np.where(np.mod(who * 5.3, 1) > 0.64, 2.55, 3.38) + 0.14 * large + 0.03 * small - 0.4 * ditch, polder)      # some plots are water meadows
+    low = mix(2.12 + 0.22 * large + 0.10 * small + 0.010 * np.clip(land, 0, 40) - mcut, np.where(np.mod(who * 5.3, 1) > 0.36, 2.55, 3.38) + 0.14 * large + 0.03 * small - 0.4 * ditch, polder)      # some plots are water meadows
     height = mix(height, low, edge)
     # ---- Hills of granite with fields and hedges behind the bases ----
     inland = np.maximum(step(150, 60, x + 16 * middle), step(490, 580, x + 16 * middle)) * step(4, 40, land) * step(-2, -16, p)
@@ -320,7 +320,7 @@ def ground(w, r):
     share = lambda f: cells(np.asarray(f, np.float32), w)
     h = cells(r["height"], w)
     kind = np.full(h.shape, KINDS.index("sand"), np.uint8)
-    kind[(share(step(0.66, 0.40, r["height"] + 0.2 * r["middle"] - 0.5 * r["bank"])) > 0.5) | (h < 0)] = KINDS.index("mud")
+    kind[(share(step(0.42, 0.22, r["height"] + 0.2 * r["middle"] - 0.4 * r["bank"])) > 0.5) & (h > -0.7)] = KINDS.index("mud")
     kind[share(r["quick_in"]) > 0.5] = KINDS.index("quicksand")
     kind[share(r["salt"]) > 0.5] = KINDS.index("meadow")
     kind[(share(r["polder"]) > 0.5) | (share(r["inland"]) > 0.4)] = KINDS.index("field")

@@ -204,6 +204,14 @@ public sealed partial class Match
             return false;
         }
         if (flies && tick < strike.Hits) ShootDown(strike);
+        if (power.Works == Works.Hits && !flies && power.Aim != Aim.Line) StopMissiles(strike);
+        if (power.Works == Works.Hits && strike.Plan.Count == 0 && strike.Done == 0)
+        {
+            // Everything was shot down.
+            if (tick < strike.Stopped[^1].Tick + Lingers) return true;
+            Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.Places[0].X, strike.Places[0].Y);
+            return false;
+        }
         if (power.Aim == Aim.Steered && tick >= strike.Start) Follow(strike);
         if (tick < strike.Hits) return true;
         switch (power.Works)
@@ -223,7 +231,7 @@ public sealed partial class Match
             return true;
         }
         // It stays a moment longer than its last hit, so that everybody hears of that one too.
-        if (strike.Landed.Count > 0 && tick < strike.Landed[^1].Tick + Lingers) return true;
+        if (strike.Landed.Count > 0 && tick < Math.Max(strike.Landed[^1].Tick, strike.Stopped.Count > 0 ? strike.Stopped[^1].Tick : 0) + Lingers) return true;
         return power.Works switch { Works.Hits or Works.Shells or Works.Bolts => strike.Plan.Count > 0, Works.Swarm => tick < strike.Ends && strike.Hunters.Count > 0, _ => tick < strike.Ends };
     }
 
@@ -280,6 +288,33 @@ public sealed partial class Match
     {
         long gone = Math.Clamp(tick - strike.Start, 0, strike.Power.Warning), all = strike.Power.Warning;
         return ((int)(strike.From.X + (strike.Places[0].X - strike.From.X) * gone / all), (int)(strike.From.Y + (strike.Places[0].Y - strike.From.Y) * gone / all));
+    }
+
+    private const int StoppedBefore = 7;            // ticks before a hit: then it is low enough for air defence, and high enough to do no harm
+    private const int ShieldStops = 35, BatteryStops = 9, StopsAtMost = 70; // percent: a guard, any other heavy anti-air, and all of them together
+
+    /// <summary>
+    /// Heavy anti-air near the target can shoot a falling missile down, but never surely. Rods from orbit are too fast for it.
+    /// Against many small rockets each gun is only half as good.
+    /// </summary>
+    private void StopMissiles(Strike strike)
+    {
+        int side = Setup.Players[strike.Player].Side;
+        for (int n = strike.Plan.Count - 1; n >= 0; n--)
+        {
+            Hit hit = strike.Plan[n];
+            if (hit.Tick != World.Tick + StoppedBefore) continue;
+            int misses = 1000;
+            for (int i = 0; i < World.Count; i++)
+            {
+                if (!World.Alive[i] || World.Team[i] == side || World.Kind[i] == Mover.Air || !World.ShootsAtAircraft(i) || World.TypeOf(i).Guns.Max(g => g.Ceiling) < 100 || !Within(World.X[i], World.Y[i], hit.X, hit.Y, World.RangeOf(i))) continue;
+                int stops = World.TypeOf(i).Guards > 0 ? ShieldStops : BatteryStops;
+                misses = misses * (100 - (strike.Power.Spread > 0 ? stops / 2 : stops)) / 100;
+            }
+            if (misses == 1000 || World.Random(1000) < Math.Max(misses, 1000 - 10 * StopsAtMost)) continue;
+            strike.Plan.RemoveAt(n);
+            strike.Stopped.Add(new Hit(World.Tick, hit.X, hit.Y));
+        }
     }
 
     /// <summary>Everybody on the other side who can hit aircraft shoots at the bomber when it comes near.</summary>
@@ -483,6 +518,7 @@ public sealed partial class Match
         {
             foreach (int number in (ReadOnlySpan<int>)[strike.Number, strike.Power.Index, strike.Start, strike.Source, strike.Done, strike.Washed, strike.X, strike.Y, strike.WantX, strike.WantY, strike.Health]) hash.Add(number);
             foreach ((int x, int y) in strike.Places) hash.Add((long)x << 32 | (uint)y);
+            foreach (Hit hit in strike.Stopped) hash.Add((long)hit.X << 32 | (uint)hit.Y);
             foreach (Hit hit in strike.Plan) { hash.Add(hit.Tick); hash.Add((long)hit.X << 32 | (uint)hit.Y); }
             foreach (Hunter hunter in strike.Hunters) { hash.Add((long)hunter.X << 32 | (uint)hunter.Y); hash.Add((long)hunter.Target << 32 | (uint)hunter.Health); }
             foreach (int caught in strike.Caught) hash.Add(caught);

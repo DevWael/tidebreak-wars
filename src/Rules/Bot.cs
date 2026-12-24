@@ -82,7 +82,7 @@ public sealed partial class Bot
         _skill = Skill.Of(level);
         _roads = match.Roads;
         _forecast = new Forecast(match, _roads);
-        _dice = new Random64(seed * 31 + player + 1);
+        _dice = new Random64(seed * 31 + (ulong)match.TurnOf(player) + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         Temper = (Temper)_dice.Next(3);
         _next = 20;
@@ -271,7 +271,7 @@ public sealed partial class Bot
             seen[at] += Forecast.WorthOf(_groups[g]);
         }
         // Of a vent it cannot see now it learns nothing.
-        for (int v = 0; v <= _vents.Length; v++) if (v == _vents.Length || _view.Sees(_vents[v].Cell)) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
+        for (int v = 0; v <= _vents.Length; v++) if (v == _vents.Length || _view.Sees(VentCell(v))) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
 
         // Was the last fight as costly as expected? A clever enemy earns respect, a careless one invites attack.
         if (_expected.Tick >= 0 && _world.Tick >= _expected.Tick)

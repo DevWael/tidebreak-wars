@@ -31,7 +31,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -119,6 +119,7 @@ public sealed partial class World
     private readonly int[] _field;          // the id of the airfield it belongs to, or -1
     private readonly byte[] _pad;           // its place there
     private readonly int[] _stood;          // ticks that a unit has stood still on quicksand
+    private readonly int[] _beat;           // when it thinks and looks around: every unit has a rhythm of its own
     private readonly int[] _dodged;         // the tick from which infantry can jump out of the way of a tank again
     private readonly bool[] _queued, _cautious, _moved;
     private readonly Edge[] _edge;                  // what each player does better, for each type
@@ -132,6 +133,7 @@ public sealed partial class World
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
     private Random64 _random;
+    private readonly ulong _seed;
 
     /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
     /// <param name="bonuses">What each player does better. Left out: nobody anything.</param>
@@ -141,6 +143,7 @@ public sealed partial class World
         Map = map ?? new Map();
         Types = types ?? Catalogue.Standard;
         Settings = settings;
+        _seed = seed;
         _sides = sides ?? [0, 1];
         if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
         _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
@@ -157,12 +160,12 @@ public sealed partial class World
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
-        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _stood = Fights<int>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
         Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = new int[capacity];
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = new int[capacity]; _shieldFrom = new int[capacity];
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -207,6 +210,7 @@ public sealed partial class World
     /// <param name="quietly">Without an event: it was there before.</param>
     public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
+        _hasRigs |= Types[type].Carries > 0;
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -216,10 +220,9 @@ public sealed partial class World
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;
-        // A building with an even number of cells has its middle on the edge between two of them.
-        X[i] = _checkX[i] = Map.CentreX(cell) - (unit.IsBuilding && unit.Wide % 2 == 0 ? Map.CellSize / 2 : 0);
-        Y[i] = _checkY[i] = Map.CentreY(cell) - (unit.IsBuilding && unit.Deep % 2 == 0 ? Map.CellSize / 2 : 0);
-        FaceY[i] = team == 0 ? 1000 : -1000;
+        X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
+        Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
+        FaceY[i] = 1000 * Map.South(team);
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
@@ -227,6 +230,9 @@ public sealed partial class World
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
+        // Two equal units that meet head-on: whoever thinks first wins. So that is drawn anew for every unit and match. If it
+        // followed from the slot, the side that is set up first would lose the first fight of nearly every match.
+        _beat[i] = Settings.Combat ? (int)(((_seed + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(IdOf(i) + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 4000 : i;
         if (kind != Mover.Air) Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
         if (unit.IsBuilding)
         {
@@ -245,8 +251,10 @@ public sealed partial class World
     {
         int cell = CellOf(building), i = Add(type, Player[building], cell);
         if (i < 0) return i;
-        X[i] = _checkX[i] = X[building];
-        Y[i] = _checkY[i] = Y[building];
+        // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
+        int aside = Team[i] == 0 ? 500 : -500;
+        X[i] = _checkX[i] = X[building] + aside;
+        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(Team[i]);
         return i;
     }
 
@@ -273,7 +281,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = 0;
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -317,12 +325,12 @@ public sealed partial class World
             if (!Alive[i]) continue;
             bool moves = Kind[i] != Mover.Fixed;
             bool jet = TypeOf(i).Jet;
-            if (moves && !jet && (Tick + i) % 40 == 0) Think(i);
+            if (moves && !jet && (Tick + _beat[i]) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
             if (jet) { Pilot(i); if (!Alive[i]) continue; }
-            else if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
+            else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }
@@ -345,6 +353,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             hash.Add(IdOf(i));
+            if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
             if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a sandstorm was, so that other matches keep their number
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
@@ -407,7 +416,21 @@ public sealed partial class World
     /// <summary>Where the unit is going, or -1.</summary>
     public int Destination(int i) => IsMoving(i) ? _path[i][^1].Cell : -1;
 
-    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick);
+    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick) && !IsCarried(i);
+
+    /// <summary>Whether a land vehicle stands on what a floating rig of its side has laid on the water.</summary>
+    public bool IsCarried(int i)
+    {
+        if (!_hasRigs || Kind[i] != Mover.Land) return false;
+        for (int rig = 0; rig < Count; rig++)
+            if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+        return false;
+    }
+
+    /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
+    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && (!IsMoving(rig) || Order[rig] == OrderKind.None);
+
+    private bool _hasRigs; // most matches have none, and then nobody has to look for one
 
     /// <summary>Infantry in deep water: it is slow and cannot do anything, but it does not drown.</summary>
     public bool IsSwimming(int i) => Kind[i] == Mover.Foot && Map.IsClosed(Mover.Land, CellOf(i), Tick);

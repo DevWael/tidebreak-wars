@@ -90,13 +90,13 @@ public sealed partial class World
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { if (TypeOf(i).Jet) BombPlace(i); else ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
-        if (Order[i] == OrderKind.Attack && !TypeOf(i).Jet && (Tick + i) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))
+        if (Order[i] == OrderKind.Attack && !TypeOf(i).Jet && (Tick + _beat[i]) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))
         {
             int there = KnownPlace(i, _target[i]);
             if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), ReachOf(i, _target[i]))) Follow(i);
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
-        if ((Tick + i) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
+        if ((Tick + _beat[i]) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
         if (Aim[i] < 0 || _reload[i] > 0 || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
@@ -156,9 +156,9 @@ public sealed partial class World
         int cell = _fireAt[i];
         bool stands = cell >= 0 && _firing[i] == 0 && !IsMoving(i) && _goal[i] < 0 && _later[i] < 0 && !_queued[i] && !Near(i, cell, RangeOf(i));
         // The sea lies on every place from which it could shoot. When it leaves one, the unit goes there.
-        if (stands && (Tick + i) % 20 == 0 && FiringPlace(i, cell) is >= 0 and var place) { _goal[i] = place; Request(i); return; }
+        if (stands && (Tick + _beat[i]) % 20 == 0 && FiringPlace(i, cell) is >= 0 and var place) { _goal[i] = place; Request(i); return; }
         // With more to do it goes on after a while, or at once when it can never get there.
-        if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || stands && (Tick + i) % 20 == 0 && FiringPlace(i, cell, ever: true) < 0))
+        if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || stands && (Tick + _beat[i]) % 20 == 0 && FiringPlace(i, cell, ever: true) < 0))
         {
             Halt(i);
             NextWaypoint(i);

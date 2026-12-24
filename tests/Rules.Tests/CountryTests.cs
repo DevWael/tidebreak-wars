@@ -92,7 +92,7 @@ public class CountryTests
     {
         Match match = With(country);
         // Far from the War Hangar, which does not stand yet anyway.
-        int tank = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Player[i] == 0 && match.World.Type[i] == Tank), half = match.World.Health[tank] /= 2;
+        int tank = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Player[i] == 0 && match.World.Type[i] == match.OwnType(0, Tank)), half = match.World.Health[tank] /= 2;
         for (int t = 0; t < 20 * Tide.TicksPerSecond; t++) match.Step();
         Assert.Equal(mends, match.World.Health[tank] > half);
     }

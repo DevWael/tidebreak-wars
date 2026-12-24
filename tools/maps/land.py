@@ -389,7 +389,7 @@ class Fair:
     """Finds places for both sides that take each of them equally long to reach."""
 
     def __init__(self, height, percent, lands, seas, ice=None, decks=None, facing=False):
-        self.facing = facing
+        self.facing, self.lands = facing, lands
         self.height, self.ways = height, [[travel(height, percent, lands[s], ice=ice, decks=decks), travel(height, percent, seas[s], True, decks=decks)] for s in (0, 1)]
         gx, gz = np.gradient(height, axis=1) * 2, np.gradient(height, axis=0) * 2
         self.level = (np.abs(gx) < 0.42) & (np.abs(gz) < 0.42)
@@ -422,6 +422,10 @@ class Fair:
                     both = np.isinf(one) & np.isinf(other)      # nobody gets there: that is fair too
                     with np.errstate(invalid="ignore"):
                         wrong = np.maximum(wrong, np.where(both, 0, np.nan_to_num(np.abs(one - other) / np.minimum(one, other), nan=9, posinf=9) * 100))
+            # Computers and people judge by the straight distance from the base, so that has to be alike as well.
+            straight = lambda s, row, column: np.hypot(column * 2 + 1 - self.lands[s][0], row * 2 + 1 - self.lands[s][1])
+            for one, other in ((straight(0, r[n], c[n]), straight(1, r[there], c[there])), (straight(0, r[there], c[there]), straight(1, r[n], c[n]))):
+                wrong = np.maximum(wrong, np.abs(one - other) / np.minimum(one, other) * 100)
             wrong_all = wrong + near[n] * 0.05 + far[there] * 0.03
             m = there[np.argmin(wrong_all)]
             if best is None or wrong_all.min() < best[0]:
