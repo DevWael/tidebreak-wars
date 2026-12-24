@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -13,18 +13,26 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
+/// <param name="Legs">Place the building on sea legs, for a quarter of its price.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
-public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false, int Type = -1);
+public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false, int Type = -1, bool Legs = false);
 
 /// <summary>Something the drawing side shows or plays a sound for. Unit and Other are slots, or a vent and a side for VentTaken.</summary>
+/// <remarks>
+/// For bases. Ready, Refused: Unit is the player, Other the type that is ready to be placed, or that could not be placed
+/// where it was ordered. NoMoney, LowPower, PowerBack: Unit is the player. Offline, Online: Unit is the building that the
+/// sea stopped or let go. Salvaged: Unit is the player, Other the brine-fire he got.
+/// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
-public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat)
+public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
 {
     public static readonly WorldSettings Match = new(130, 8 * Tide.TicksPerSecond, 100, true);
+    /// <summary>A match with bases: units are repaired beside the buildings that make them, not all over the home ground.</summary>
+    public static readonly WorldSettings WithBases = Match with { Bases = true };
     public static readonly WorldSettings Crowd = new(200, 30 * Tide.TicksPerSecond, 400, false);
 }
 
@@ -55,6 +63,13 @@ public sealed partial class World
     public readonly Stance[] Stances;
     public readonly bool[] Locked;          // a tank in Lock Down: no movement, more range
     public readonly int[] Rally;            // for a building: the cell where the units it makes go, or -1
+    public readonly bool[] Legs;            // for a building: it stands on sea legs, above the Flood, or floats on deep water
+    public readonly bool[] Offline;         // the sea stands around a building without legs: it does nothing
+    public readonly bool[] NoPower;         // a weapon that has no power
+    public readonly int[] Born;             // the tick in which it came
+    /// <summary>Units that were lost in this step, for the wrecks they leave. Only in a match with bases.</summary>
+    internal readonly List<(int Type, int X, int Y)> Lost = [];
+    public readonly bool[] Repairing;       // a building that is being repaired for money
     public readonly int[] AbilityReady;     // the tick from which the ability can be used again
     public int Count { get; private set; }
     public int Tick { get; private set; }
@@ -111,6 +126,7 @@ public sealed partial class World
         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
         Health = Each<int>(); Aim = Each<int>(); Order = Each<OrderKind>();
         Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>(); Rally = Each<int>();
+        Legs = Each<bool>(); Offline = Each<bool>(); NoPower = Each<bool>(); Repairing = Each<bool>(); Born = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
         _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>();
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
@@ -137,10 +153,11 @@ public sealed partial class World
     }
 
     /// <summary>From now on each side only knows what its units have seen. Call it when the first units are in place.</summary>
-    public void OpenEyes(bool mapKnown = false)
+    /// <param name="light">The home ground is always in sight. With bases the buildings do that, as long as they stand.</param>
+    public void OpenEyes(bool mapKnown = false, bool light = true)
     {
         var land = new Sightlines(Map);
-        Views = [new TeamView(this, 0, land, mapKnown), new TeamView(this, 1, land, mapKnown)];
+        Views = [new TeamView(this, 0, land, mapKnown, light), new TeamView(this, 1, land, mapKnown, light)];
     }
 
     private delegate ReadOnlySpan<byte> Bytes(int count);
@@ -154,7 +171,8 @@ public sealed partial class World
     /// Adds a unit at the free place nearest to a cell, or a building with its middle right there: ask CanPlace first.
     /// Returns its slot, or -1 when the match is full.
     /// </summary>
-    public int Add(int type, byte player, int cell)
+    /// <param name="legs">For a building: it stands on sea legs.</param>
+    public int Add(int type, byte player, int cell, bool legs = false)
     {
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
@@ -163,8 +181,11 @@ public sealed partial class World
         if (!unit.IsBuilding) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
-        X[i] = _checkX[i] = Map.CentreX(cell);
-        Y[i] = _checkY[i] = Map.CentreY(cell);
+        Legs[i] = legs;
+        Born[i] = Tick;
+        // A building with an even number of cells has its middle on the edge between two of them.
+        X[i] = _checkX[i] = Map.CentreX(cell) - (unit.IsBuilding && unit.Wide % 2 == 0 ? Map.CellSize / 2 : 0);
+        Y[i] = _checkY[i] = Map.CentreY(cell) - (unit.IsBuilding && unit.Deep % 2 == 0 ? Map.CellSize / 2 : 0);
         FaceY[i] = team == 0 ? 1000 : -1000;
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
@@ -178,15 +199,17 @@ public sealed partial class World
         return i;
     }
 
-    /// <summary>Whether the ground is level and free, and keeps clear of the vents, for a building with its middle at a cell. Units on it do not count: they drive out.</summary>
-    public bool CanPlace(int type, int cell)
+    /// <summary>Whether the ground, the sea and what stands there allow a building with its middle at a cell. Units on it do not count: they drive out.</summary>
+    public bool CanPlace(int type, int cell, bool legs = false) => Map.SiteFor(Types[type], cell, legs, Tick) == Site.Fine;
+
+    /// <summary>Puts a new unit into the building that made it. It drives out by itself, or to where it is sent.</summary>
+    internal int AddInside(int type, int building)
     {
-        UnitType building = Types[type];
-        foreach (Vent vent in Map.Vents)
-            if (Math.Abs(vent.X - Map.CentreX(cell)) < Match.VentRadius + building.Wide * Map.CellSize / 2 && Math.Abs(vent.Y - Map.CentreY(cell)) < Match.VentRadius + building.Deep * Map.CellSize / 2) return false;
-        int covered = 0;
-        foreach (int under in Map.Under(building, cell)) { if (!Map.CanPark(Mover.Land, under)) return false; covered++; }
-        return covered == building.Wide * building.Deep;
+        int cell = CellOf(building), i = Add(type, Player[building], cell);
+        if (i < 0) return i;
+        X[i] = _checkX[i] = X[building];
+        Y[i] = _checkY[i] = Y[building];
+        return i;
     }
 
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
@@ -258,7 +281,7 @@ public sealed partial class World
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
             if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
-            Fight(i);
+            if (Offline[i] || NoPower[i]) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) Resolve();
         FindPaths();
@@ -294,6 +317,8 @@ public sealed partial class World
         return hash.Value;
     }
 
+    /// <summary>The side of a player.</summary>
+    public int SideOf(int player) => _sides[player];
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>

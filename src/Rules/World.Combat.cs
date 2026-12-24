@@ -141,12 +141,22 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
+        else if (Settings.Bases && how != EventKind.Sold) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();
         _free.Enqueue((i, Tick + SlotFree));
         Note(how, i, -1);
     }
+
+    /// <summary>Whether the sea stops a building at a tick: more than wading depth around it, and no sea legs.</summary>
+    public bool IsFlooded(int building, int tick) => !Legs[building] && !TypeOf(building).OnWater && Map.IsClosed(Mover.Land, CellOf(building), tick);
+
+    /// <summary>Repairs a unit by a share of its full health, in 1/10000.</summary>
+    internal void Mend(int i, int share) => Health[i] = (int)Math.Min(TypeOf(i).Health * 100L, Health[i] + TypeOf(i).Health * (long)share / 100);
+
+    /// <summary>Ticks since the last hit.</summary>
+    internal int Quiet(int i) => Tick - _lastHit[i];
 
     /// <summary>Water damage for swamped tanks and repairs at home.</summary>
     private void Weather()
@@ -155,12 +165,17 @@ public sealed partial class World
         {
             if (!Alive[i]) continue;
             int full = TypeOf(i).Health * 100;
-            if (Kind[i] == Mover.Land && IsCaught(i))
+            if (Kind[i] == Mover.Fixed)
+            {
+                bool wet = IsFlooded(i, Tick);
+                if (wet != Offline[i]) Note((Offline[i] = wet) ? EventKind.Offline : EventKind.Online, i, Player[i]);
+            }
+            else if (Kind[i] == Mover.Land && IsCaught(i))
             {
                 Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
             }
-            else if (Health[i] < full && Kind[i] != Mover.Fixed && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
+            else if (Health[i] < full && Kind[i] != Mover.Fixed && !Settings.Bases && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second
         }
     }

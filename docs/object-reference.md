@@ -445,19 +445,33 @@ W = G - C \times L + Z
 
 ## Economy, power and production
 
-Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command structure and starting units (Concord: 2 Tankers; Ironward: 1 Foundry Crawler; Meridian: 2 Tinkers), and income comes from vents, salvage and wrecks.
+Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command structure and starting units (Concord: 1 Sentinel Turret, 1 Halberd and 2 Skiff Lancers; Ironward: 1 Foundry Crawler; Meridian: 2 Tinkers), and income comes from vents, salvage and wrecks. The command structure itself earns 150 BF per minute, so that nobody is ever stuck for good.
 
-- **Vents**: hold one with any unit for 20 s, uncontested, to capture it. A held vent pays +40 BF per minute and counts towards Tier 3. An extractor on it adds 6 BF/s (360 per minute) into a 1,500 BF buffer.
-- **Salvage fields**: about 2,000 BF each, exposed only at Ebb, collected at 25 BF/s. What is left waits for the next Ebb.
-- **Wrecks**: 15% of a destroyed vehicle’s cost, collected by any hauler.
-- **Power** is a capacity. When use exceeds capacity, production runs at half speed, defences and radar switch off, and Concord shields stop recharging.
-- **Supply**: armies are capped at 120 supply. Lowland structures without stilts (+25% cost) go offline at Flood; Meridian barges float and stay online.
+- **Vents**: hold one with any unit for 6 s, uncontested, to capture it. It counts towards Tier 3, its owner sees 24 m around it, and he may put an extractor on it from any distance. An extractor pumps 12 BF/s (720 per minute) straight to its owner. While it stands nobody can take the vent: an enemy has to destroy it.
+- **Salvage fields**: 1,500 BF each. Any land or hover unit collects 25 BF/s by standing within 12 m, as long as the field is dry and no enemy stands there too. What is left waits for the next Ebb, and every Flood adds 1,000 BF.
+- **Wrecks**: 15% of a destroyed unit’s cost. They burn for 5 s; then the first land or hover unit that touches one takes all of it. Under water a wreck waits for the Ebb, so a ship that sinks over the flats is money for tanks. After 5 minutes it is gone, and what sinks in deep water is lost.
+- **Paying**: the price is taken bit by bit while a thing is made. Without money the work stops and goes on when some comes in. Cancelling gives back what was paid. A sold building pays half its price for the health it has left.
+- **Queues**: every building works on one thing at a time. The command structure builds a defence and another building at the same time. A finished building waits until it is placed and holds up the next of its kind.
+- **Power** is a capacity. When use exceeds capacity, production runs at half speed, defences switch off, and Concord shields stop recharging. Extractors and the minimap go on.
+- **Repairs**: a building repairs 2% a second for a quarter of its price from nothing to whole. A factory repairs the units it makes within 28 m of its walls for nothing, 2% a second, once they have been left alone for 5 s.
+- **Losing**: a player is out when nothing is left that makes buildings or units.
+- **Supply**: armies are capped at 120 supply.
+
+**Where a building may stand.** The ground must be level, free and in sight, and near the player's other buildings: within 90 m of the Harbour Command, 80 m of a Radar Uplink, 30 m of an extractor and 25 m of any other, from wall to wall. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
+
+| Ground | Without sea legs | With sea legs (+25% of the price, paid when it is placed) |
+| --- | --- | --- |
+| High ground | Always works | Not needed and not charged |
+| Lowland and flats | Can be placed while the water is at most 1.2 m deep. Goes offline while it is deeper: no power, no work, no income, no shots. It takes no harm | Can be placed at any tide and always works |
+| Deep water | Only the Naval Yard | It floats and always works |
+
+A Naval Yard needs deep water at every tide. Slopes, and places half in deep water, are never allowed. Meridian barges float and stay online.
 
 | Faction | Builds by | How it works | Hauling | Power |
 | --- | --- | --- | --- | --- |
 | Concord | Prefab drop | Queue at the Harbour Command, then a Skylift lands it anywhere in radar range. Fragile (double damage) for 5 s while it settles. | Tanker, 500 cargo, fast and unarmed | Fusion Plant: +50 for 700 BF |
 | Ironward | Crawling foundry | A Foundry Crawler drives to the site and assembles the structure in stages. Cheap and tough, never quick. | Hauler, 600 cargo, armoured | Furnace Plant: +60 for 600 BF |
-| Meridian | Anchored flotilla | Built as a barge at the Harbour Palace, sails at 3 m/s to its spot and anchors in 10 s. Can lift anchor and move. | None: Extractor Barges stream 5 BF/s straight to the treasury | Tidal Generator: +30 to +70 for 650 BF |
+| Meridian | Anchored flotilla | Built as a barge at the Harbour Palace, sails at 3 m/s to its spot and anchors in 10 s. Can lift anchor and move. | None: Extractor Barges stream 10 BF/s straight to the treasury | Tidal Generator: +30 to +70 for 650 BF |
 
 | Tier | Unlocked by | Opens |
 | --- | --- | --- |
@@ -513,6 +527,8 @@ Any personality can run at any difficulty. Admiral is available in the campaign 
 **In the present test match** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 
 ## Factions and countries
+
+> Replaced by [Two unions, ten countries](countries.md). The units below stay as the shared armies: Concord becomes NATO, Ironward becomes the Soviet Union, and Meridian's models become special units.
 
 Each faction plays differently, and each of its three countries adds one national bonus and one unique unit or doctrine card that no other country has.
 
@@ -604,10 +620,10 @@ Concord units are expensive and precise: high hit chances, Energy weapons that p
 | **Warden** | 1 | 200 BF | 8 s | 1 | 125 x 3 | Infantry | 3.2 m/s | 70 m | Garrison |
 | **Gull** | 1 | 300 BF | 10 s | 1 | 180 | Air | 22 m/s | 110 m | Harbour Command |
 | **Tanker** | 1 | 600 BF | 12 s | 1 | 700 | Light | 9.5 m/s | 50 m | War Hangar |
-| **Skiff Lancer** | 1 | 700 BF | 14 s | 1 | 420 | Light | 13 m/s | 75 m | War Hangar or Naval Yard |
-| **Halberd** | 2 | 1,100 BF | 25 s | 2 | 1,200 | Heavy | 6.5 m/s | 70 m | War Hangar |
+| **Skiff Lancer** | 1 | 700 BF | 10 s | 1 | 420 | Light | 13 m/s | 75 m | War Hangar or Naval Yard |
+| **Halberd** | 2 | 1,100 BF | 16 s | 2 | 1,200 | Heavy | 6.5 m/s | 70 m | War Hangar |
 | **Kestrel** | 2 | 1,400 BF | 22 s | 2 | 650 | Air | 42 m/s | 90 m | Airfield |
-| **Lamplighter** | 2 | 1,300 BF | 28 s | 3 | 1,500 | Hull | 8 m/s | 90 m | Naval Yard |
+| **Lamplighter** | 2 | 1,300 BF | 19 s | 3 | 1,500 | Hull | 8 m/s | 90 m | Naval Yard |
 | **Skylift** | 1 | Free | — | 0 | 900 | Air | 16 m/s | 60 m | Automatic |
 | **Aegis Walker** | 3 | 2,400 BF | 40 s | 4 | 2,600 + 1,500 shield | Heavy | 4.2 m/s | 80 m | War Hangar |
 | **Prism Carrier** | 3 | 2,800 BF | 45 s | 6 | 4,200 | Hull | 6 m/s | 110 m | Naval Yard |
@@ -753,7 +769,7 @@ Concord units are expensive and precise: high hit chances, Energy weapons that p
 
 ## Concord of Free Harbours: structures
 
-Concord structures arrive as prefabs, so a base can appear anywhere in radar range, but every building draws heavily on power.
+Concord structures arrive as prefabs, so a base can appear anywhere in radar range, but every building draws heavily on power. Until the Garrison comes with the infantry, the War Hangar, the Naval Yard and the Sentinel Turret need a Fusion Plant instead.
 
 | Structure | Tier | Cost | Build | Health | Armour | Power | Footprint | Requires | Role |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -776,14 +792,14 @@ Concord structures arrive as prefabs, so a base can appear anywhere in radar ran
 | Sentinel Turret | Twin lance | Energy | 90 x 2 | 2 s | 70 m | — | 90% | ground, ships | 112 vs Heavy |
 | Skyguard Battery | Skyguard missiles | AP | 70 x 8 | 6 s | 95 m | — | 95% | air | 93 vs Air |
 
-- **Harbour Command**: Queues every Concord structure as a prefab, builds Gulls, and gives radar range for drops. The match starts with one; more can be dropped for 3,500 BF (limit 3). Model `concord/structures/concord-hq`.
+- **Harbour Command**: Queues every Concord structure as a prefab, builds Gulls, and gives radar range for drops. Sees 150 m. The match starts with one; more can be dropped for 3,500 BF after a War Hangar. Model `concord/structures/concord-hq`.
 - **Fusion Plant**: Provides 50 power. Destroyed: explodes for 300 HE within 12 m. Model `concord/structures/concord-power`.
 - **Garrison**: Builds Wardens. Model `concord/structures/concord-barracks`.
 - **War Hangar**: Builds Tankers, Skiff Lancers, Halberds and, at Tier 3, Aegis Walkers. Vehicles within 25 m repair at 1% health per second. Model `concord/structures/concord-hangar`.
-- **Brine Extractor**: Pumps 6 BF/s into a 1,500 BF buffer that Tankers haul to the Harbour Command. Model `concord/structures/concord-extractor`.
+- **Brine Extractor**: Pumps 12 BF/s through a pipe to the Harbour Command. Raiders go for the extractor itself. Tankers come with the infantry and collect salvage faster. Model `concord/structures/concord-extractor`.
 - **Naval Yard**: Builds Skiff Lancers, Lamplighters and, at Tier 3, Prism Carriers. Ships within 25 m repair at 1% health per second. Model `concord/structures/concord-navalyard`.
 - **Airfield**: Builds Kestrels. Three landing pads rearm one Kestrel each in 12 s. Model `concord/structures/concord-airfield`.
-- **Radar Uplink**: Unlocks Tier 2 and the minimap. Extends prefab drop range by 80 m around itself. Model `concord/structures/concord-radar`.
+- **Radar Uplink**: Unlocks Tier 2 and the minimap. Extends prefab drop range by 80 m around itself and sees 120 m. Model `concord/structures/concord-radar`.
 - **Research Spire**: Unlocks Tier 3 while you hold two vents. Model `concord/structures/concord-research`.
 - **Sentinel Turret**: Twin lance turret. Offline without power. Model `concord/structures/concord-sentinel`.
 - **Skyguard Battery**: Eight-cell missile battery. Offline without power. Model `concord/structures/concord-skyguard`.
@@ -981,7 +997,7 @@ Ironward structures are the toughest in the game and the slowest to build: a Fou
 - **Furnace Plant**: Provides 60 power. Destroyed: the furnaces burst, 200 Fire within 10 m. Model `ironward/structures/ironward-furnace`.
 - **Conscript Hall**: Builds Conscript Lines and Stokers. Three doors open for faster rallying. Model `ironward/structures/ironward-hall`.
 - **Foundry**: Builds Haulers, Mules, Foundry Crawlers, Bulwarks, Thunderheads and, at Tier 3, Anvils. Vehicles within 25 m repair at 1% health per second. Model `ironward/structures/ironward-foundry`.
-- **Extractor Bunker**: Pumps 6 BF/s into a 1,500 BF buffer that Haulers collect. Holds 4 infantry who fire from its ports. Model `ironward/structures/ironward-extractor`.
+- **Extractor Bunker**: Pumps 12 BF/s into a 1,500 BF buffer that Haulers collect. Holds 4 infantry who fire from its ports. Model `ironward/structures/ironward-extractor`.
 - **Dry Dock**: Builds Mules and Pikes. Ships within 25 m repair at 1% health per second. Model `ironward/structures/ironward-drydock`.
 - **Zeppelin Mast**: Builds the Zeppelin Forge at Tier 3 and repairs a docked airship at 1% health per second. Model `ironward/structures/ironward-mast`.
 - **Tech Works**: Unlocks Tier 2. The Tier 3 charter (1,500 BF, 45 s) unlocks Tier 3 while you hold two vents. Model `ironward/structures/ironward-techworks`.
@@ -1171,7 +1187,7 @@ Neutral objects belong to no faction: resources to capture, buildings to garriso
 
 | Object | Type | Health | Blocks | Cover | At the tide | In play |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Brine-fire vent** | Resource node | Indestructible | No | None | Works at every phase; sea vents need a barge or an offshore extractor. | Capture by holding it with any unit for 20 s, uncontested: +40 BF per minute and it counts towards the two vents Tier 3 needs. Build an extractor on it for 6 BF/s more. |
+| **Brine-fire vent** | Resource node | Indestructible | No | None | Works at every phase; sea vents need a barge or an offshore extractor. | Capture by holding it with any unit for 6 s, uncontested; it counts towards the two vents Tier 3 needs. Build an extractor on it for 12 BF/s. |
 | **Salvage field** | Resource, tide-exposed | Indestructible | No | None | Exposed only at Ebb; it floods at Rising and keeps what is left for the next Ebb. | Holds about 2,000 BF. A Tanker or Hauler collects 25 BF per second. Meridian Tinkers can tow 100 BF per trip. |
 | **Tide Station** | Capturable building | 4,000 (repairs itself when neutral) | Yes | Heavy for infantry inside | On stilts: stays online at Flood. | Capture with a Tinker, or hold it for 20 s. Once per tide cycle the holder can delay or hasten the next phase by 20 s. Garrisons 4. |
 | **Lighthouse** | Civilian landmark | 3,000 | Yes | Heavy for infantry inside | On a rock base; never floods. | Garrisons 6 infantry, who gain 50% more sight and range. |
@@ -1200,12 +1216,12 @@ Terrain tiles are 48 m squares in one of three height bands, so the tide decides
 
 | Tile | Height band | At Ebb | At Flood | Moves as | Cover | Buildable | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Sand flats** | Seabed flats | Dry sand | Shallow water | Dry sand at Ebb; water at Flood | None | Ebb only: lowland stilts or Meridian barges | The main Ebb battlefield. |
+| **Sand flats** | Seabed flats | Dry sand | Shallow water | Dry sand at Ebb; water at Flood | None | At Ebb, or at any tide on sea legs; Meridian barges | The main Ebb battlefield. |
 | **Wet sand shore** | Flats to lowland | Wet sand | Wading, then shallow | Wet sand | None | Stilts or barges | Where amphibious units land. |
 | **Grass plateau** | High ground | Dry | Dry | Grass | Light in trees | Yes, always online | Scarce and safe; Meridian barges cannot reach it. |
 | **Rock cliff** | Lowland to high ground | Dry | Foot of the cliff floods | Cliff face: only legged units, at half speed | Heavy for infantry at the edge | No | Blocks all wheeled, tracked and hover units. |
 | **Cliff ramp** | Lowland to high ground | Dry | Lower end floods | Packed earth | None | No | The only vehicle route up a cliff. |
-| **Seabed basin** | Below the flats | Deep water | Deep water | Water at every phase | None | Naval structures only | The only place submarines can stay submerged at Ebb. Every map with water starts gives each side one. |
+| **Seabed basin** | Below the flats | Deep water | Deep water | Water at every phase | None | Naval structures, and others on sea legs that float | The only place submarines can stay submerged at Ebb. Every map with water starts gives each side one. |
 | **Sandbar** | Seabed flats | Dry ridge | Shallow water | Dry sand at Ebb | None | No | A walkable bridge between islands at Ebb. |
 | **Water surface** | All water tiles | Waterline low | Waterline high | Water | None | Naval structures only | A 48 m plane placed at the current waterline. |
 

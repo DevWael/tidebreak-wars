@@ -1,0 +1,83 @@
+# Maps: natural land, many environments
+
+The owner's decisions of December 24, 2026:
+
+- Maps look like real land and real water, never like circles.
+- Every map has several environments, and each environment changes how you play: snow slows soldiers and tanks, another place invites you onto the water, and so on. We want great variety.
+- Maps support different ways of playing.
+
+## How it works
+
+1. **A map is made of environments, not decorated with them.** Each map has three to five. You cross from one into another, and your army should change with it.
+2. **One rule you can see, one you can use.** Each environment has at most two or three clear effects. You recognise the place by its look, and the unit card, the cursor and the route line say what it does ("deep snow: tanks half speed"). No hidden numbers.
+3. **The same for everybody.** An environment favours kinds of units (infantry, wheels, tracks, hovercraft, ships, aircraft), never a country by name.
+4. **The tide changes each environment.** This is what no other game has: a mangrove is a maze for infantry at Ebb and a hiding place for boats at Flood.
+5. **Several ways to win on every map.** Each has a land plan, a sea plan and a sneaky plan, and none of them is the best in all four phases.
+
+## The environments
+
+Speeds are starting points for tests. "Heavy" means tanks and rocket trucks.
+
+| Environment | On land | Seeing and hiding | What the tide does | Invites you to |
+| --- | --- | --- | --- | --- |
+| **Tidal flats** | Firm sand, all go fast; wet sand is slower | Wide open, nowhere to hide. Tracks stay until the water comes | Land becomes sea | Big tank attacks at Ebb, landings at Flood |
+| **Snow and frozen ground** | Deep snow: infantry 30% slower, wheels half speed, tracks 25% slower. Cleared roads are fast | Tracks in the snow give everyone away. White paint hides units that stand still | The shore ice breaks up at Rising | Hold the roads, use aircraft, plan early |
+| **Sea ice** | Carries infantry and light vehicles. Heavy units break it and sink | Open | Ships break a channel, and it freezes again slowly. Thick at Ebb, loose floes at Flood | Fast raids across the ice, icebreaking ships |
+| **Mangrove and swamp** | Heavy cannot enter, light vehicles 40% slower, infantry a little slower | Infantry and small boats that stand still are hidden | At Flood small boats and hovercraft slip through | Ambushes, infantry, boats |
+| **Jungle and forest** | Only paths for vehicles; tanks crush new ones slowly | Blocks sight. Infantry hidden | Dry | Infantry war, surprise, holding crossings |
+| **River delta and farmland** | Fields are fast when dry and muddy after a Flood. Ditches and canals need bridges | Reeds hide infantry | River arms fill, fields flood | Bridges, engineers, hovercraft |
+| **Desert dunes** | Wheels and light vehicles fast, heavy 15% slower | Moving vehicles raise dust that shows from far away. Crests hide you from the other side | Dry; a dry river bed fills once in each cycle | Raids, flanking, long shots |
+| **Salt flat** | The fastest ground of all while dry, sticky mud when wet | Shimmering heat: long range shots hit less often | Wet at Rising, dries slowly | Timing: race over it or be stuck |
+| **Mountains and cliffs** | Few passes, slow climbs | High ground sees far, and shells reach further from it | Coves open and close at its foot | Artillery, aircraft, defending passes |
+| **Coast town and harbour** | Streets are fast but narrow. Buildings can be held by infantry | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
+| **Reefs and islands** | Small land, short distances | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
+| **Open sea and deep channels** | — | Submarines hide in deep water | Deep at every phase | Fleets and naval bases |
+
+**Weather** can come later, always announced like the tide: snowfall, sandstorm, monsoon rain, morning fog.
+
+## Ten battlefields
+
+Each is inspired by a real coast, one from every country in the game. They are free interpretations, not exact copies, and any country can fight on any of them.
+
+| Map | Inspired by | Environments | The moment you remember |
+| --- | --- | --- | --- |
+| **Wadden Sea** | Germany's North Sea coast | Tidal flats, dune islands, farmland behind dykes, small harbour, deep channels | You break the dyke, and the Flood takes the enemy's fields |
+| **Nile Delta** | Egypt | River arms, farmland, desert edge, town, lagoon | The battle for the last bridge before the river rises |
+| **Strait of Malacca** | Malaysia | Mangrove, jungle, limestone islands, reefs, open strait | Boats come out of the trees at Flood |
+| **White Sea** | Russia's Arctic coast | Snow, sea ice, pine forest, fjord harbour | The ice breaks under the tanks |
+| **Bay of the Mount** | The bay of Mont-Saint-Michel in France, one of the greatest tides in Europe | Wide flats with quicksand, salt meadows, river mouths, a fortress town on a rock | The rock becomes an island, and nobody gets in or out |
+| **Gulf Coast** | Saudi Arabia | Dunes, salt flat, oil harbour, coral reef | A race over the salt before it turns to mud |
+| **The Narrows** | The Strait of Hormuz in Iran | Bare mountains, coves, islands, deep strait | Whoever holds the cape decides who sails through |
+| **Gulf of Sidra** | Libya | Dunes, stony plateau, dry river bed, old port | Water comes down the dry river while raiders use it as a road |
+| **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
+| **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
+
+**Order:** Wadden Sea first (it is nearest to today's game and proves the natural look), then White Sea and Strait of Malacca (they prove snow, ice and jungle), then Nile Delta. The rest follow.
+
+## Ways to play
+
+- **Sizes:** each map is made for one number of players: 1 against 1 on about 600 to 700 m, 2 against 2 on about 800 m, 3 against 3 on about 950 m. Large maps wait until the speed is measured on the Mac.
+- **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place) and survival against waves.
+- **Different every time:** vents, salvage and useful buildings move between fair places from match to match, and start places can swap, so a map does not become a routine.
+
+## Rules for every map
+
+Measured by a checker in all four phases, before anyone plays it:
+
+- Natural shapes: no circles, no straight coast without a reason, no visible mirror. It may be fair by turning it half around, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
+- 25% to 40% dry at Flood and 60% to 75% dry at Ebb. Sea maps and land maps may leave this range on purpose, and say so on the map card.
+- Each base has high ground for the big buildings, deep water beside it, and two ramps at least 34 m wide.
+- At least two ways into every base in every phase, one of them out of sight. No single defence covers both.
+- Each environment is worth entering: it holds a vent, salvage, a useful building or a shorter way.
+- Ships can reach at least two worthwhile targets in every phase.
+- From base to base a tank needs 45 to 70 seconds at Ebb on the small maps.
+- 300 units find their way as fast as today, and no more get stuck.
+
+**On the map card** the player sees four small pictures, one for each phase, the environments with their one-line rules, the size and the kind of match it suits. On a hidden map the card tells what kinds of land there are, but not where.
+
+## How we build it
+
+1. **Maps as files.** Heights, environments, start places, vents, salvage and objects come from a file, not from code. The tool that makes them starts from natural forms (coastlines, rivers that flow downhill, dunes that follow the wind) and lets a person or an agent shape the rest.
+2. **Environments as rules.** A table gives each kind of ground its speeds for each way of moving, sight and hiding. The path planner, the computer player and the route lines all read it.
+3. **Environments as looks.** Ground materials, plants, light and sound for each, with soft borders. The asset pack has flats, seabed, sandbar, shore, ramp, plateau, cliff and water, and 22 kinds of scenery. Snow, ice, jungle, salt, mud and town need new materials and plants.
+4. **The computer understands them.** It chooses units and ways that fit the land, and is tested on every map.

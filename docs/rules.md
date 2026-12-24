@@ -20,23 +20,41 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 A building is a unit whose mover is `fixed` and whose speed is 0: one more row in `units.csv` with `width_m`, `depth_m` and `power`. Health, damage, targets, weapons and sight work as for any unit, and damage also counts the `structure` column of `damage.csv`. What differs:
 
-- `world.CanPlace(type, cell)` says whether the ground is level, free and clear of every vent, so that vents can be captured. An extractor will need an exception there. Then `world.Add(type, player, cell)` puts the middle of the building right there, and nobody drives over the cells under it (`Map.Under`) until it is gone. A unit that stands there drives out by itself.
-- It ignores orders to move. It is not repaired for nothing, does not count for the army limit or lost units, and holds no vent.
-- The sea never closes it. Which building may stand where, and what the Flood does to it, is still to be decided.
+- `world.Add(type, player, cell, legs)` puts the middle of the building right there, and nobody drives over the cells under it (`Map.Under`) until it is gone. A unit that stands there drives out by itself.
+- It ignores orders to move, does not count for the army or lost units, and holds no vent.
 - `reach_mm` keeps the ground around it free of parked units.
-- The screen asks for the type of a unit, never for a list by `Mover`: buildings are a fourth kind. `Snapshot.Army` leaves buildings out.
+- The screen must know the fourth value of `Mover`. `Snapshot.Army` leaves buildings out.
+- The path planner goes round every building, also round one that the side has not seen yet. That is the one thing a route can give away.
 
-**The frame for bases** is in `Match.Bases.cs`. Each player of the set-up has a `PlayerState` in `match.Players`: `Money`, `PowerMade`, `PowerUsed`, `LowPower` and `Queue`, a list of jobs. The orders:
+**The sea.** `Map.FootingOf` says what a building would stand on: dry, floods, deep or uneven. `world.Legs[i]`: it stands on sea legs. `world.Offline[i]`: the sea stops it now. `world.IsFlooded(i, tick)` says it for any tick, because the tide is a schedule. A building that does something must ask `Offline` first.
 
-| Order | Units | Type | Cell | What it does today |
+**Where it may stand.** `Map.SiteFor` asks the ground, the sea and the neighbours, `match.CheckPlace` adds sight, distance, vents and money. Both answer with a reason (`Site`). `Map.Cuts` makes sure that nobody is shut in: it looks at the ring of cells around the new building and only searches further when the ring falls apart. An average check takes 0.04 ms.
+
+## Matches with bases
+
+`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases` and the map is `Map.Harbour`. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`).
+
+| File | What is in it |
+| --- | --- |
+| `data/game/units.csv` | Price, time, supply, `made_by` (any of them), `needs` (all of them), `build_range_m`, `income`, `stands_on` (ground, water or vent), `tab` of the build menu |
+| `Match.Bases.cs` | `PlayerState`, `Job`, the questions of the build menu, and the orders |
+| `Match.Production.cs` | Income, power, work on the queues, new units, repairs, who has lost |
+| `Match.Salvage.cs` | Salvage fields (`match.Fields`) and wrecks (`match.Wrecks`) |
+| `Map.Placement.cs` | Where a building may stand |
+| `Builder.cs` | The first opponent: a fixed list of buildings, honest sight and money |
+
+| Order | Units | Type | Cell | What it does |
 | --- | --- | --- | --- | --- |
-| `Build` | the building that makes it | what | | Adds a job to the queue |
+| `Build` | the building that makes it | what | | Adds a job to the queue. Ask `match.MakerFor` for the building |
 | `Cancel` | the building that makes it | what | | Takes the newest such job out and gives back what was paid |
-| `Place` | | what | where | Puts a `Ready` job on the map, when the ground allows |
+| `Place` | | what | where | Puts a `Ready` job on the map; `Legs` adds sea legs. A `Refused` event when it cannot |
 | `Sell` | buildings | | | Pays half the price of the health that is left, and removes them |
-| `SetRally` | buildings | | where | Sets `world.Rally[i]` |
+| `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
+| `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
-Left for the thread that builds money and bases: income, paying and working on the jobs (`Paid`, `Ready`), what may make what, the distance to the base, a check that a building never shuts a base in, what low power does, and new units that leave a building for the rally point. The computer player does not build and leaves its buildings alone; it counts armed enemy buildings as groups that stand still.
+A tick does two half ticks of work on a job, or one when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
+
+`bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute.
 
 ## Orders
 

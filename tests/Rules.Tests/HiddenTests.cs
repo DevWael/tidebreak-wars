@@ -114,6 +114,14 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(8, 5200)]
     public void Moving_an_enemy_nobody_sees_changes_nothing_for_the_other_side(int seed, int when)
     {
+        // Sometimes nobody is hidden at that moment, or blue finds him at once. Then another match says more.
+        for (int match = seed; match < seed + 60; match += 10) if (CompareWithOneMoved(match, when) > 25) return;
+        Assert.Fail("no match in which a hidden enemy could be moved for a while");
+    }
+
+    /// <summary>For how many ticks both matches could be compared.</summary>
+    private int CompareWithOneMoved(int seed, int when)
+    {
         var both = new Match(MatchSetup.Duel((ulong)seed, BotLevel.Hard, BotLevel.Hard));
         for (int t = 0; t < when + 200; t++) both.Step();
         var red = both.Log.Where(l => l.Command.Player == 1).ToList();
@@ -137,7 +145,7 @@ public class HiddenTests(ITestOutputHelper output)
             Assert.Equal(Blue(one), Blue(two));
         }
         output.WriteLine($"unit {moved} was somewhere else for {compared} ticks");
-        Assert.True(moved >= 0 && compared > 25);
+        return compared;
     }
 
     private static (int, int, int, int, int) State(World world, int i) => (world.X[i], world.Y[i], world.Health[i], world.Aim[i], world.Destination(i));
@@ -151,6 +159,7 @@ public class HiddenTests(ITestOutputHelper output)
         TeamView blue = world.Views[0];
         var dice = new Random64((ulong)seed);
         int[] hidden = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == 1 && !blue.Witnessed(i))];
+        if (hidden.Length == 0) return -1;
         for (int tries = 0; tries < 5000; tries++)
         {
             int unit = hidden[dice.Next(hidden.Length)], cell = dice.Next(Map.Cells);

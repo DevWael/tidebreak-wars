@@ -1,0 +1,237 @@
+namespace TidebreakWars.Rules;
+
+// Money, power and work: what the extractors pump, what the queues do with it, and who still has a base.
+public sealed partial class Match
+{
+    private const int MendEvery = 10;           // ticks between two repairs
+    private const int MendRange = 28_000;       // mm around the walls of a factory where units are repaired for nothing
+    private const int MendCost = 25;            // percent of the price, for a repair from nothing to whole
+    private const int MendUnits = 200, MendBuildings = 200; // share of the full health in a second, in 1/10000
+
+    private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
+
+    private readonly List<(int Maker, bool Defence)> _busy = [];
+    /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
+    public int[] Extractors { get; private set; } = [];
+
+    private void StartBases()
+    {
+        int command = World.Types.Find("harbour-command"), turret = World.Types.Find("sentinel-turret"), skiff = World.Types.Find("skiff-lancer"), tank = World.Types.Find("halberd");
+        for (byte player = 0; player < Setup.Players.Length; player++)
+        {
+            byte side = Setup.Players[player].Side;
+            int home = Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
+            // Allies stand beside each other on the same plateau.
+            int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
+            int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
+            World.Add(command, player, At(0));
+            World.Add(turret, player, At(17 + 7 * Map.Width)); // between the two ramps
+            World.Add(tank, player, At(14));
+            for (int n = 0; n < 2; n++) World.Add(skiff, player, At(14));
+        }
+        CountPower();
+    }
+
+    /// <summary>Sums up the power and the army of each player. A building that the sea has stopped makes nothing and uses nothing.</summary>
+    private void CountPower()
+    {
+        foreach (PlayerState player in Players) player.PowerMade = player.PowerUsed = player.Supply = 0;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i]) continue;
+            PlayerState player = Players[World.Player[i]];
+            player.Supply += World.TypeOf(i).Supply;
+            if (World.Offline[i]) continue;
+            int power = World.TypeOf(i).Power;
+            if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
+        }
+        if (!HasBases) return;
+        for (int p = 0; p < Players.Length; p++)
+        {
+            PlayerState player = Players[p];
+            player.SupplyLimit = Math.Min(120, 360 / Players.Length);
+            foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
+            if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
+            player.WasShort = player.LowPower;
+        }
+        for (int i = 0; i < World.Count; i++)
+            if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = World.TypeOf(i).Damage > 0 && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower;
+    }
+
+    private void RunEconomy()
+    {
+        int tick = World.Tick;
+        if (tick % Tide.TicksPerSecond == 0)
+        {
+            foreach (PlayerState player in Players) player.NextSecond(tick);
+            // Who holds a vent sees what happens there, so an extractor can be put on it when the units have gone on.
+            for (int v = 0; v < Owner.Length; v++)
+                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.FromAbove, VentSight, tick + Tide.TicksPerSecond + 1);
+        }
+        Pump();
+        CollectSalvage();
+        for (int p = 0; p < Players.Length; p++) Work(p);
+        if (tick % MendEvery == 0) { MendBase(); MendArmy(); }
+    }
+
+    private void Pump()
+    {
+        Array.Fill(Extractors, -1);
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.TypeOf(i).Income == 0) continue;
+            int vent = World.TypeOf(i).OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i)) : -1;
+            if (vent >= 0) Extractors[vent] = i;
+            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income;
+        }
+        const int minute = 60 * Tide.TicksPerSecond;
+        foreach (PlayerState player in Players)
+        {
+            if (player.Owed < minute) continue;
+            player.Earn(player.Owed / minute, World.Tick);
+            player.Owed %= minute;
+        }
+    }
+
+    // ---- Work ----
+
+    /// <summary>Half ticks of work in a type.</summary>
+    private int WorkIn(int type) => World.Types[type].BuildTicks * 2;
+
+    /// <summary>How far a job is, from 0 to 1000.</summary>
+    public int Progress(Job job) => job.Ready ? 1000 : (int)(job.Work * 1000L / Math.Max(1, WorkIn(job.Type)));
+
+    /// <summary>Ticks until a job of the queue is done, with those before it and the power of now. Money is not counted: nobody knows what will come.</summary>
+    public int TicksLeft(Job job, int player)
+    {
+        int work = 0;
+        foreach (Job other in Players[player].Queue)
+        {
+            if (other.Maker != job.Maker || IsDefence(other.Type) != IsDefence(job.Type)) continue;
+            if (!other.Ready) work += WorkIn(other.Type) - other.Work;
+            if (other == job) break;
+        }
+        return work / Pace(player);
+    }
+
+    /// <summary>Ticks until something would be done that is ordered now, or -1 when nobody makes it.</summary>
+    public int TicksFor(int player, int type)
+    {
+        int maker = MakerFor(player, type);
+        return maker < 0 ? -1 : QueueTicks(player, maker, type) + WorkIn(type) / Pace(player);
+    }
+
+    private int QueueTicks(int player, int maker, int type)
+    {
+        int work = 0;
+        foreach (Job job in Players[player].Queue) if (job.Maker == maker && !job.Ready && IsDefence(job.Type) == IsDefence(type)) work += WorkIn(job.Type) - job.Work;
+        return work / Pace(player);
+    }
+
+    private int Pace(int player) => Players[player].LowPower ? 1 : 2;
+
+    private bool IsDefence(int type) => World.Types[type].Tab == Tab.Defences;
+
+    /// <summary>Every building works on its first job, and the one that makes buildings also on its first defence. The price is taken bit by bit.</summary>
+    private void Work(int p)
+    {
+        PlayerState player = Players[p];
+        _busy.Clear();
+        bool poor = false;
+        for (int n = 0; n < player.Queue.Count; n++)
+        {
+            Job job = player.Queue[n];
+            (int, bool) line = (job.Maker, IsDefence(job.Type));
+            if (_busy.Contains(line)) continue;
+            _busy.Add(line);
+            if (job.Ready) continue;
+            int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = World.Types[job.Type].Cost;
+            JobState state = JobState.Working;
+            if (World.Offline[maker]) state = JobState.Waiting;
+            else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
+            else
+            {
+                int work = Math.Min(all, job.Work + Pace(p)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;
+                if (due > player.Money) { state = JobState.NoMoney; poor = true; }
+                else
+                {
+                    Spend(player, due);
+                    if (job.Work == 0) player.Supply += World.Types[job.Type].Supply;
+                    job = job with { Work = work, Paid = job.Paid + due };
+                }
+            }
+            if (job.Work < all) { player.Queue[n] = job with { State = state }; continue; }
+            if (World.Types[job.Type].IsBuilding)
+            {
+                player.Queue[n] = job with { State = JobState.Ready };
+                Tell(EventKind.Ready, p, job.Type);
+            }
+            else if (Deliver(job.Type, maker)) player.Queue.RemoveAt(n--);
+            else player.Queue[n] = job with { State = JobState.ArmyFull };
+        }
+        if (poor && !player.WasPoor) Tell(EventKind.NoMoney, p, -1);
+        player.WasPoor = poor;
+    }
+
+    /// <summary>A new unit starts inside its factory and drives to the rally point, or out to the front.</summary>
+    private bool Deliver(int type, int maker)
+    {
+        int unit = World.AddInside(type, maker);
+        if (unit < 0) return false;
+        int goal = World.Rally[maker];
+        if (goal < 0) goal = World.CellOf(maker) + (World.Team[maker] == 0 ? 1 : -1) * (World.TypeOf(maker).Deep / 2 + 6) * Map.Width;
+        World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));
+        return true;
+    }
+
+    // ---- Repairs ----
+
+    private void MendBase()
+    {
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || !World.Repairing[i] || World.Offline[i]) continue;
+            const int share = MendBuildings * MendEvery / Tide.TicksPerSecond;
+            PlayerState player = Players[World.Player[i]];
+            int cost = Math.Max(1, (int)((long)PriceOf(i) * MendCost * share / 1_000_000));
+            if (player.Money < cost) continue;
+            Spend(player, cost);
+            World.Mend(i, share);
+            if (World.Health[i] == World.TypeOf(i).Health * 100) World.Repairing[i] = false;
+        }
+    }
+
+    /// <summary>A factory repairs the kind of units it makes when they stand near it and are left in peace.</summary>
+    private void MendArmy()
+    {
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Health[i] == World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
+            if (IsAtFactory(i)) World.Mend(i, MendUnits * MendEvery / Tide.TicksPerSecond);
+        }
+    }
+
+    /// <summary>Whether a unit stands where its side repairs it.</summary>
+    public bool IsAtFactory(int unit)
+    {
+        for (int f = 0; f < World.Count; f++)
+        {
+            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.Offline[f] || !World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
+            UnitType factory = World.TypeOf(f);
+            if (Math.Abs(World.X[f] - World.X[unit]) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
+        }
+        return false;
+    }
+
+    // ---- The end ----
+
+    /// <summary>A player is out when nothing is left that makes buildings or units, and a side when all its players are.</summary>
+    private void FindWinner()
+    {
+        bool blue = false, red = false;
+        for (int i = 0; i < World.Count; i++)
+            if (World.Alive[i] && World.TypeOf(i).IsCore) { if (World.Team[i] == 0) blue = true; else red = true; }
+        if (blue && red) return;
+        Winner = blue ? 0 : red ? 1 : World.Random(2);
+    }
+}
