@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 UNITS = ["halberd", "skiff-lancer", "lamplighter"]
@@ -263,11 +263,36 @@ def save(path, pixels, quality=90):
     Image.fromarray(pixels).save(path, method=4, quality=quality, exact=True, alpha_quality=95)
 
 
-def pack_textures(folder, name, out, size):
+# Where red paint gives way to dark steel, so that red is the accent and not everything. For each triangle: its middle, the
+# way it faces, and its part (1 and 2 turn with the turret). The front, the turret and the edges of the roof stay red.
+STEEL = {
+    "bulwark": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) | (np.abs(at[:, 0]) < 1.5) & (at[:, 2] < 0.4)),
+    "mule": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) & (at[:, 1] < 2.0) | (way[:, 1] > 0.5) & (at[:, 2] < -0.4) & (np.abs(at[:, 0]) < 0.55)),
+}
+
+
+def bare_steel(colour, mesh, rule):
+    """Takes the red paint off some triangles of a model. Everything else on them, such as rust, bolts and numbers, stays."""
+    place, normal, uv, extra, faces = mesh
+    corners, size = faces.reshape(-1, 3), colour.shape[0]
+    chosen = rule(place[corners].mean(1), normal[corners].mean(1), extra[corners[:, 0], 0])
+    picture = Image.new("L", (size, size))
+    pen = ImageDraw.Draw(picture)
+    for triangle in corners[chosen]:
+        pen.polygon([tuple(p) for p in uv[triangle] % 1.0001 * size], fill=255, outline=255)
+    c = colour.astype(float)
+    red = np.clip((c[..., 0] - 1.7 * np.maximum(c[..., 1], c[..., 2])) / 12, 0, 1) * (np.asarray(picture) > 0)
+    grey = (c @ np.array([0.45, 0.45, 0.10]))[..., None] * np.array([0.72, 0.75, 0.80])
+    return (c + (grey - c) * red[..., None]).round().astype("u1")
+
+
+def pack_textures(folder, name, out, size, mesh=None):
     part = lambda kind: image(folder / "textures" / f"{name}_{kind}.jpg", size)
     colour, normal, orm = part("BaseColor"), part("Normal"), part("ORM")
     glow = part("Emissive") if (folder / "textures" / f"{name}_Emissive.jpg").exists() else np.zeros_like(colour)
     light = glow.max(2)
+    if name in STEEL:
+        colour = bare_steel(colour, mesh, STEEL[name])
     # Where something glows, show the colour of the glow.
     colour = np.where(light[..., None] > 40, glow, colour)
     save(out.with_name(out.name + "_colour.webp"), np.dstack([colour, light]))
@@ -282,7 +307,7 @@ def pack_object(folder, name, out, first, size, unit, add=None):
     if name in PLANTS:
         levels.append((4, thin_out(levels[-1][1], 0.38, 1.55)))
     write_glb(out.with_suffix(".glb"), levels, unit)
-    pack_textures(folder, name, out, size)
+    pack_textures(folder, name, out, size, levels[0][1])
     return f"{name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels)
 
 

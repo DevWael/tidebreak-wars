@@ -94,7 +94,9 @@ public partial class Battle
         if (type.OnVent)
             for (int v = 0; v < Now.Found.Length; v++)
                 if (Now.Found[v] && VentPlace(v) is var vent && new Vector2(vent.X - at.X, vent.Z - at.Z).Length() < 22) PlaceCell = Match.World.Map.Vents[v].Cell;
-        if (!_step.IsCompleted || PlaceCell == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4) return;
+        if (PlaceCell == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4) return;
+        // The rules may only be asked between two ticks. At the high speeds a tick is always under way, so wait for it.
+        if (!_step.IsCompleted) { if (Speed <= 2) return; _step.Wait(); }
         PlaceGround = Match.GroundUnder(Placing, PlaceCell);
         bool wants = Match.WantsLegs(Placing, PlaceCell);
         if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Player, Placing);

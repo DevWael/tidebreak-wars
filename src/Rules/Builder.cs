@@ -671,7 +671,8 @@ public sealed partial class Builder
         // Those that are on their way go from one building to the next. Whoever is badly hurt goes home.
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
-            if (_world.Health[i] < _world.TypeOf(i).Health * 30 || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
+            // A crew that has learned something is worth more than a new one, so it goes home earlier.
+            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;

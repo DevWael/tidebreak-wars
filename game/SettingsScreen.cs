@@ -3,12 +3,12 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// All settings on one panel at the left: graphics, video, sound and controls. Every change works at once: during a match the
+/// All settings on one panel at the left: graphics, video, sound, gameplay and controls. Every change works at once: during a match the
 /// battle stays visible beside the panel, and the frame rate in the panel tells what a setting costs.
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound, Controls }
+    public enum Tab { Graphics, Video, Sound, Gameplay, Controls }
 
     private static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Dark = new(0.03f, 0.07f, 0.10f, 0.97f);
     private const int Wide = 960;
@@ -55,7 +55,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Words(head, "SETTINGS", 40, Ink).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _rate = Words(head, "", 22, Gold);
         HBoxContainer tabs = Line(box);
-        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Key(tabs, tab.ToString(), () => Open(tab), 180));
+        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Key(tabs, tab.ToString(), () => Open(tab), 166));
         _page.AddThemeConstantOverride("separation", 10);
         box.AddChild(_page);
         _note = Words(box, "", 18, Quiet);
@@ -87,6 +87,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Graphics: AddGraphics(); break;
             case Tab.Video: AddList(Setting.Mode, Setting.ShowRate); break;
             case Tab.Sound: AddSound(); break;
+            case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
         }
         Explain(tab == Tab.Controls ? KeyHelp : tab == Tab.Sound ? "Changes work at once and are remembered." : "Point at a setting to see what it does. Changes work at once and are remembered.");
@@ -96,6 +97,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Reset()
     {
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
+        else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
         else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
         else Video.Reset(Current == Tab.Graphics);
     }
@@ -151,25 +153,67 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
     }
 
-    // ---- Controls and keys ----
+    private void AddGameplay()
+    {
+        VBoxContainer list = List();
+        Choice(list, "GameSpeed", "Game speed at the start", $"For new matches. In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
+            [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
+        Choice(list, "AtOnce", "Built at the same time", "Buildings and units, in each building that makes them. One by one: the next waits until the first is done. More at once uses the money faster. A building that waits for its place counts too. The computer always makes one by one.",
+            [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
+        Choice(list, "NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes. Units that are there already keep theirs.",
+            [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
+        string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
+        Choice(list, "Zoom", "Camera distance", $"Where a match starts. {back}", [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
+        Choice(list, "Tilt", "Camera angle", "How steeply the view looks down. \"Look from lower down when close\" in Controls still tips it up close to the ground.",
+            [.. Settings.Tilts.Select(t => $"{t.Name}, {t.Value:0}°")], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
+        Choice(list, "Turn", "Camera rotation", $"Which way the view is turned at the start. In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}",
+            [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
+        AddHabits(list, Settings.FirstOfPlay, Enum.GetValues<Habit>()[^1]);
+    }
 
-    private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+    /// <summary>A setting with a few values. Past the last one it starts again.</summary>
+    private void Choice(VBoxContainer list, string id, string name, string note, string[] values, Func<int> now, Action<int> choose)
+    {
+        HBoxContainer row = Row(list, name, note);
+        Label value = null!;
+        Key(row, "<", () => Step(-1), 48).Name = $"{id}Less";
+        value = Words(row, values[now()], 20, Ink);
+        value.HorizontalAlignment = HorizontalAlignment.Center;
+        value.CustomMinimumSize = new Vector2(190, 0);
+        Key(row, ">", () => Step(1), 48).Name = $"{id}More";
+        void Step(int step) { choose((now() + step + values.Length) % values.Length); value.Text = values[now()]; }
+    }
 
-    private void AddControls()
+    private void AddHabits(VBoxContainer list, Habit first, Habit last)
+    {
+        for (Habit habit = first; habit <= last; habit++)
+        {
+            Habit which = habit;
+            HBoxContainer row = Row(list, Settings.Habits[(int)habit].Name, Settings.Habits[(int)habit].Note);
+            Button key = null!;
+            key = Key(row, OnOff(which), () => { Settings.Set(which, !Settings.Has(which)); key.Text = OnOff(which); }, 170);
+            key.Name = $"{which}Switch";
+        }
+    }
+
+    private VBoxContainer List()
     {
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _page.AddChild(scroll);
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 5);
         scroll.AddChild(list);
-        for (int i = 0; i < Settings.Habits.Length; i++)
-        {
-            int which = i;
-            HBoxContainer row = Row(list, Settings.Habits[i].Name, Settings.Habits[i].Note);
-            Button key = null!;
-            key = Key(row, OnOff(which), () => { Settings.Set((Habit)which, !Settings.Has((Habit)which)); key.Text = OnOff(which); }, 170);
-            key.Name = $"{(Habit)which}Switch";
-        }
+        return list;
+    }
+
+    // ---- Controls and keys ----
+
+    private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+
+    private void AddControls()
+    {
+        VBoxContainer list = List();
+        AddHabits(list, 0, Settings.FirstOfPlay - 1);
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
             int which = i;
@@ -197,7 +241,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         ShowKeys();
     }
 
-    private static string OnOff(int habit) => Settings.Has((Habit)habit) ? "On" : "Off";
+    private static string OnOff(Habit habit) => Settings.Has(habit) ? "On" : "Off";
 
     private HBoxContainer Row(VBoxContainer list, string name, string note)
     {

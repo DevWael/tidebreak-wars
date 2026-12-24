@@ -59,6 +59,14 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
 - Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
 
+## Veterans
+
+`World.Veterans.cs`. A crew rises at 2, 4 and 7 times its own price of what it has destroyed.
+
+- `world.Rank[i]` is the level, from 0 to 3. `DeedsOf(i)` is what it has destroyed: its share of the harm times the price of the victim, so it does not matter who fires the last shot. Buildings count half. Buildings and one-way drones learn nothing.
+- Damage rises to 106, 112 and 120%, the harm it takes falls to 95, 90 and 84%. The highest level also repairs 1% a second when it is left in peace. Both numbers are inside `Blow` and `Taken`, so units and the computer count with them already.
+- The steps are small on purpose: two new tanks still beat the best one. In 80 matches of the computer, who led after 14 minutes won 65 of 73 with these bonuses and 68 of 72 without them, so they do not decide a match.
+
 ## Drones, lasers and jamming
 
 `World.Drones.cs`. They answer each other, so that no army of one kind wins.
@@ -134,9 +142,12 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Place` | | what | where | Puts a `Ready` job on the map; `Legs` adds sea legs. A `Refused` event when it cannot |
 | `Sell` | buildings | | | Pays half the price of the health that is left, and removes them |
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
+| `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
 **In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
+
+**Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
 
 **Countries.** `PlayerSetup.Country` is the id of a row in `data/game/countries.csv`, and `Bonus` (Country.cs) lists what a country can do better. The world works it out once for each player and type, so always ask `world.SpeedOf`, `RangeOf` and `SightOf`, never `UnitType.Speed`, `Range` and `Sight`, and `Blow(i, enemy)` for damage. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
@@ -227,7 +238,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 ## Match
 
-- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
+- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money or unlimited money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
 - **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
 - Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.

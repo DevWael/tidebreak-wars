@@ -5,9 +5,9 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
-/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
+/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
-/// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
+/// each other, unless --calm is given. --countries=ID,ID gives them the coats of two countries. --panels shows the screen as in a match, with the units of the player selected.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -22,7 +22,10 @@ public partial class Stage(Main main, string folder) : Node
 
     private async Task Run()
     {
-        Battle battle = main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
+        // Who stands for a country wears its coat, as in the matches that people play.
+        string countries = Option("countries", "");
+        Battle battle = countries != "" ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries.Split(',')), open: true)
+            : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         battle.SkipTo(start);
@@ -33,6 +36,7 @@ public partial class Stage(Main main, string folder) : Node
                 int type = world.Types.Find(wanted[0]);
                 int unit = world.Add(type, (byte)wanted[1].ToInt(), Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
+                if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
                 units.Add(unit);
             }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))

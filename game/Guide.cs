@@ -44,7 +44,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         DrawMultilineString(Letters, box.Position + new Vector2(22, 53), hint.Text, HorizontalAlignment.Left, WideCard - 40, 17, 3, Ink);
         var end = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
-        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Controls."));
+        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Gameplay."));
         if (Clock < _byeUntil || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
@@ -71,7 +71,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         // Money comes right after power, before the rest of the way.
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
-        if (!power && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
+        if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. It needs dry ground, so watch the tide clock." : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
     }
 

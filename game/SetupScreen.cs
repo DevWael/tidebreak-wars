@@ -19,6 +19,7 @@ public sealed partial class SetupScreen : ColorRect
     private readonly Dictionary<string, FlagKey> _own = [], _other = [];
     private CountryCard _ownCard = null!, _otherCard = null!;
     private Label _alliance = null!, _about = null!, _kind = null!, _weapons = null!;
+    private CheckBox _unlimited = null!;
 
     // What the computer does better at each level. In a match with bases it has the money, prices and army limit of the player.
     private static readonly string[] WithBases =
@@ -126,6 +127,13 @@ public sealed partial class SetupScreen : ColorRect
         middle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Choices(left, "Match", ["With bases", "Vents only"], MatchChoice.Bases ? 0 : 1, n => MatchChoice.SetBases(n == 0));
         Choices(left, "Land", ["Hidden", "Known"], MatchChoice.MapKnown ? 1 : 0, n => MatchChoice.SetMapKnown(n == 1));
+        _unlimited = new CheckBox { Text = "Unlimited money", TextureFilter = TextureFilterEnum.LinearWithMipmaps, ButtonPressed = MatchChoice.UnlimitedMoney, FocusMode = FocusModeEnum.None };
+        _unlimited.AddThemeFontSizeOverride("font_size", 19);
+        // The boxes of the engine cannot be seen on this dark ground.
+        foreach ((string state, string fill, string line, float share) in (ReadOnlySpan<(string, string, string, float)>)[("unchecked", "1b303d", "a9bfca", 1), ("checked", "3f915c", "ffffff", 1), ("unchecked_disabled", "1b303d", "a9bfca", 0.4f), ("checked_disabled", "3f915c", "ffffff", 0.4f)])
+            _unlimited.AddThemeIconOverride(state, Tick(state.StartsWith("checked"), fill, line, share));
+        _unlimited.Toggled += on => { Main.Click(); MatchChoice.SetUnlimitedMoney(on); Refresh(); };
+        left.AddChild(_unlimited);
         _kind = Note(left, 300);
         Choices(middle, "Computer", Enum.GetNames<BotLevel>(), (int)MatchChoice.Level, n => MatchChoice.SetLevel((BotLevel)n));
         _about = Note(middle, 460);
@@ -243,11 +251,24 @@ public sealed partial class SetupScreen : ColorRect
             MassWeapons.National => "Only the weapon of each country. Nobody can build a missile silo.",
             _ => "Nobody can build any, the computer included.",
         };
-        _kind.Text = (MatchChoice.Bases ? "Build a base and an army, destroy the enemy's. 20 to 25 minutes." : "Free units, and vents to hold: 1,000 points win. 8 to 10 minutes. Countries only look different.") +
+        _unlimited.Disabled = !MatchChoice.Bases;
+        _unlimited.TooltipText = MatchChoice.Bases ? "Nobody runs out of brine-fire, the computer included." : "There is no money in this kind of match.";
+        _kind.Text = (MatchChoice.Bases ? "Build a base and an army, destroy the enemy's. " + (MatchChoice.UnlimitedMoney ? "Money never runs out, for the computer too." : "20 to 25 minutes.") : "Free units, and vents to hold: 1,000 points win. 8 to 10 minutes. Countries only look different.") +
             (MatchChoice.MapKnown ? " You see the land from the start, but not the enemy." : " You uncover the land with your units.");
     }
 
     // ---- Building blocks ----
+
+    /// <summary>The box of a choice that is on or off, drawn finely enough for the largest text.</summary>
+    private static ImageTexture Tick(bool on, string fill, string line, float share)
+    {
+        var image = new Image();
+        image.LoadSvgFromString(FormattableString.Invariant($"<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' opacity='{share}'><rect x='2' y='2' width='20' height='20' rx='4' fill='#{fill}' stroke='#{line}' stroke-width='1.6'/>{(on ? $"<path d='M7 12.5l3.6 3.6L17.2 8.4' fill='none' stroke='#{line}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>" : "")}</svg>"), 3);
+        image.GenerateMipmaps();
+        ImageTexture box = ImageTexture.CreateFromImage(image);
+        box.SetSizeOverride(new Vector2I(24, 24));
+        return box;
+    }
 
     private static HBoxContainer Row(Container into, int gap)
     {
