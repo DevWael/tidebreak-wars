@@ -15,7 +15,7 @@ public partial class Portraits(string folder) : Node3D
     private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (14.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f) };
 
     // High ones need more room above. In m.
-    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 20, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 18, ["concord-halo"] = 22, ["monsoon-tower"] = 25, ["dragon-battery"] = 13, ["ghibli-mast"] = 19, ["drone-hive"] = 14 };
+    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 34, ["dragon-battery"] = 15, ["ghibli-mast"] = 27, ["drone-hive"] = 19 };
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');

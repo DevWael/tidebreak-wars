@@ -404,21 +404,23 @@ def dragon_battery():
                 m.face([c + [np.cos(t) * 0.21, np.sin(t) * 0.21, 0] for t in np.linspace(0, 2 * np.pi, 8, endpoint=False)], "black")
         m.box([0, 0, -3.35], [2.6, 2.2, 0.14], "grille", bottom=True)
         m.place()
-    # The tower that aims: two pillars, two beams across them, and a roof with raised ends.
-    for x in (-2.6, 2.6):
-        m.box([x, 5.0, -6.2], [0.9, 8.6, 0.9], "red")
-        m.box([x, 0.95, -6.2], [1.5, 0.6, 1.5], "stone")
-    m.box([0, 6.6, -6.2], [7.2, 0.6, 0.7], "red", bottom=True)
-    m.box([0, 8.6, -6.2], [8.4, 0.7, 1.0], "team", bottom=True)
-    m.box([0, 9.5, -6.2], [9.4, 0.45, 3.0], "dark", "enamel", bottom=True, taper=(0.55, 0.3))
-    for x in (-4.6, 4.6):
-        m.beam([x, 9.4, -6.2], [x * 1.18, 10.3, -6.2], 0.4, "dark")
-    m.box([0, 3.4, -6.4], [4.0, 4.6, 2.6], "enamel", "steel")
-    m.box([0, 4.4, -5.06], [3.0, 0.9, 0.1], "window")
-    m.part = 3
-    m.box([0, 10.9, -6.2], [2.8, 1.0, 0.3], "grille", bottom=True)
-    m.part = 0
-    m.tube([0, 9.6, -6.2], [0, 10.5, -6.2], 0.25, "steel", 8)
+    # A gate as they stand over Chinese streets: four pillars, three roofs of tiles, the middle one higher. The battery is aimed from
+    # the house behind it.
+    for x, high in ((-6.2, 6.0), (-2.5, 8.2), (2.5, 8.2), (6.2, 6.0)):
+        m.lathe([x, 0.7, -5.6], [(0.62, 0), (0.62, 0.5), (0.40, 0.7), (0.38, high)], ["stone", "stone", "red"], 10)
+    for x, y, wide in ((-4.35, 5.2, 4.4), (4.35, 5.2, 4.4), (0, 7.3, 5.6)):
+        m.box([x, y, -5.6], [wide - 0.6, 0.9, 0.34], "team", bottom=True)
+        m.box([x, y - 1.0, -5.6], [wide - 0.6, 0.35, 0.30], "red", bottom=True)
+        # Brackets under the eaves, then the roof: steep, with a ridge and corners that turn up.
+        m.box([x, y + 0.72, -5.6], [wide * 0.86, 0.5, 0.9], "copper", bottom=True, taper=(1.1, 1.5))
+        m.box([x, y + 1.42, -5.6], [wide + 0.9, 0.9, 2.5], "tiles", bottom=True, taper=(0.80, 0.12))
+        m.box([x, y + 1.98, -5.6], [wide * 0.80, 0.30, 0.34], "tiles")
+        for side in (-1, 1):
+            m.box([x + side * wide * 0.40, y + 2.15, -5.6], [0.30, 0.62, 0.36], "tiles")
+            for front in (-1, 1):
+                m.beam([x + side * (wide * 0.5 + 0.2), y + 1.0, -5.6 + front * 1.05], [x + side * (wide * 0.5 + 0.75), y + 1.5, -5.6 + front * 1.4], 0.2, "tiles")
+    m.box([0, 2.6, -7.6], [6.4, 3.8, 1.8], "enamel", "steel")
+    m.box([0, 3.6, -6.66], [4.6, 0.8, 0.1], "window")
     for x in (-6.4, 6.4):
         for y in (1.1, 1.85):
             m.tube([x - 1.3, y, -7.2], [x + 1.3, y, -7.2], 0.34, "copper", 8)

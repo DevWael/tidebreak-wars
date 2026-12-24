@@ -128,9 +128,10 @@ public partial class Effects
     public void Trace(Vector3 place, Vector3 way, float speed, float size, float delta)
     {
         Add(Kind.Flash, place - way * 2, -way * 4 * size, 0.7f * size, 0, 0.06f, new Color(1.4f, 0.8f, 0.35f));
+        Add(Kind.Light, place, Vector3.Zero, 2.6f * size, 0, 0.06f, Warm);
         // Many fly at the same time, so each leaves only a few puffs.
-        for (int n = 0; n < 2; n++)
-            if (_random.NextSingle() < delta * 16) Add(Kind.Smoke, place - way * (2 + speed * delta * _random.NextSingle()), Around(0.6f), 0.7f * size, 1.3f, Any(1.1f, 2.2f), Haze with { A = 0.5f });
+        for (int n = 0; n < 3; n++)
+            if (_random.NextSingle() < delta * 22) Add(Kind.Smoke, place - way * (2 + speed * delta * _random.NextSingle()), Around(0.6f), 0.7f * size, 1.3f, Any(1.1f, 2.2f), Haze with { A = 0.5f });
     }
 
     /// <summary>Sand that a storm drives along.</summary>

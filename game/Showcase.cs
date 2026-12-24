@@ -146,7 +146,7 @@ public partial class Showcase(Main main, string folder) : Node
             {
                 _battle.SkipTo(start + 1 + (int)(age * Tide.TicksPerSecond) - 4);
                 // From the rules: without fog the snapshot is only read with the next picture.
-                Vector3 place = match.Strikes.Count > 0 && power.Works is Works.Wave or Works.Storm or Works.Beam ? new Vector3(match.Strikes[0].X / 1000f, 0, match.Strikes[0].Y / 1000f) : Spot3Of(to);
+                Vector3 place = match.Strikes.Count > 0 && power.Works is Works.Wave or Works.Storm or Works.Beam or Works.Shells ? new Vector3(match.Strikes[0].X / 1000f, 0, match.Strikes[0].Y / 1000f) : Spot3Of(to);
                 if (atSource) place = Spot3Of(from);
                 _battle.LookFrom(new Vector2(place.X, place.Z), zoom, 0);
                 GetViewport().Disable3D = true;

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class LightningStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const float High = 74, Joints = 9;
-    private readonly PuffCloud _cloud = new(210, 5);
+    private readonly PuffCloud _cloud = new(150, 5);
     private readonly OmniLight3D _light = new() { OmniRange = 150, OmniAttenuation = 0.8f, LightColor = new Color("b9d4ff"), Visible = false };
     private readonly List<Shaft> _links = [];
     private readonly ShaderMaterial _drops = new() { Shader = GD.Load<Shader>("res://rain.gdshader"), RenderPriority = 3 };
@@ -27,11 +27,12 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
         Vector3 struck = strike.Landed.Length > 0 ? new Vector3(strike.Landed[^1].X / 1000f, High, strike.Landed[^1].Y / 1000f) : middle;
         _cloud.Show(at.Camera.GlobalPosition, at.Now * 0.4f, p =>
         {
-            float reach = Mathf.Sqrt(p.B) * wide * 1.08f * grown, turn = p.A * Mathf.Tau + clock * 0.22f * (1.3f - 0.8f * p.B);
+            // Most of it turns around an open middle, so that both players see what happens under it.
+            float ring = 0.35f + 0.65f * Mathf.Sqrt(p.B), reach = ring * wide * 1.12f * grown, turn = p.A * Mathf.Tau + clock * 0.22f * (1.3f - 0.8f * p.B);
             Vector3 place = middle + new Vector3(Mathf.Cos(turn) * reach, High + 13 * p.C + 5 * Mathf.Sin(clock * 0.5f + p.D * 9), Mathf.Sin(turn) * reach);
             float shine = lit * Mathf.Exp(-place.DistanceTo(struck) / 26);
-            Color colour = new Color(0.050f, 0.058f, 0.072f).Lerp(new Color(0.16f, 0.18f, 0.21f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
-            return (place, 10 + 8 * p.D, colour with { A = 0.62f * thick });
+            Color colour = new Color(0.085f, 0.100f, 0.125f).Lerp(new Color(0.27f, 0.30f, 0.34f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
+            return (place, 10 + 8 * p.D, colour with { A = (0.10f + 0.34f * Mathf.SmoothStep(0.55f, 1, ring)) * thick });
         });
         _drops.SetShaderParameter("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
         _drops.SetShaderParameter("floor_y", Math.Max(middle.Y, at.Level));

@@ -296,6 +296,13 @@ class Paint:
         return np.array([0.62, 0.72, 0.80]) * (1 - 0.6 * joint)[..., None], 0.25, 0.9, 0, -0.02 * joint
 
     @staticmethod
+    def tiles(s):
+        """Glazed grey-green roof tiles: round rows that run down the slope."""
+        row, step = np.abs((s.a / 0.42) % 1 - 0.5) * 2, lines(s.b, 0.5, 0.05)
+        colour = np.array([0.10, 0.19, 0.16]) * (0.75 + 0.6 * (1 - row) + 0.25 * noise(s.P, 0.6, 95))[..., None]
+        return colour * (1 - 0.35 * step)[..., None], 0.35, 0.0, 0, 0.06 * np.sqrt(np.clip(1 - row ** 2, 0, 1)) - 0.02 * step
+
+    @staticmethod
     def water(s):
         ripple = noise(s.P * [1, 1, 1.8], 1.1, 91)
         foam = smooth(0.66, 0.80, noise(s.P, 0.5, 92)) * 0.35

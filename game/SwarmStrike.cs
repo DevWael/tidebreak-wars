@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Thousand Wings: drones rise from their hive, circle over an area like birds, and dive one after the other.</summary>
 public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Height = 24, Size = 1.5f;
+    private const float Height = 24, Size = 2.1f;
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;

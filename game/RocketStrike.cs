@@ -18,7 +18,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
         if (_rockets == null)
         {
             var paint = new StandardMaterial3D { AlbedoColor = new Color("b9bcae"), Roughness = 0.5f, Metallic = 0.3f };
-            _rockets = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.26f, Height = 4.2f, RadialSegments = 7, Rings = 0, Material = paint }, InstanceCount = strike.Power.Shots * 2, VisibleInstanceCount = 0 };
+            _rockets = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.10f, BottomRadius = 0.42f, Height = 6, RadialSegments = 7, Rings = 0, Material = paint }, InstanceCount = strike.Power.Shots * 2, VisibleInstanceCount = 0 };
             AddChild(new MultiMeshInstance3D { Multimesh = _rockets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-300, -50, -300), new Vector3(1400, 700, 1400)) });
         }
         int shown = 0;
@@ -35,7 +35,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
                 Vector3 way = (aim * 0.42f + Vector3.Up + new Vector3(Mathf.Sin(n * 2.4f), 0, Mathf.Cos(n * 1.7f)) * 0.07f).Normalized();
                 Vector3 place = home + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Team)) * tube + way * (22 * up + 34 * up * up);
                 Put(place, way);
-                Effects.Trace(place, way, 22 + 68 * up, 0.8f, at.Delta);
+                Effects.Trace(place, way, 22 + 68 * up, 1.2f, at.Delta);
                 if (up < 0.15f) { Effects.Glow(home + Vector3.Up * 6, 9, new Color(1.3f, 0.7f, 0.3f), 0.08f); Shake = 0.35f * Nearness(home, at.Focus, 140); }
             }
             // They fall in the direction in which they flew.
@@ -45,7 +45,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
                 if (left is < 0 or > Falls) continue;
                 Vector3 way = (aim * 0.5f + Vector3.Down).Normalized(), place = Ground(hit, at.Level) - way * left * Speed;
                 Put(place, way);
-                Effects.Trace(place, way, Speed, 0.7f, at.Delta);
+                Effects.Trace(place, way, Speed, 1.7f, at.Delta);
             }
         }
         _rockets.VisibleInstanceCount = shown;
@@ -55,7 +55,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             if (at.Now - Seconds(hit.Tick) > 0.6f) continue;
             Vector3 place = Ground(hit, at.Level);
             bool wet = place.Y <= at.Level + 0.01f;
-            if (wet) Effects.Splash(place, 3); else { Effects.Explode(place, 1.25f); Terrain.Trails.Stain(place, 4.5f, false, 225); }
+            if (wet) Effects.Splash(place, 3); else { Effects.Explode(place, 1.7f); Terrain.Trails.Stain(place, 4.5f, false, 225); }
         }
         if (strike.Landed.Length > 0)
         {

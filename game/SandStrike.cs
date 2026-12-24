@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Ghibli: a sandstorm as high as a tower turns around itself and wanders over the map. Nobody sees into it.</summary>
 public sealed partial class SandStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private readonly PuffCloud _cloud = new(320, 11);
+    private readonly PuffCloud _cloud = new(260, 11);
     private float _blown;
 
     public override void _Ready() => AddChild(_cloud);
@@ -27,8 +27,8 @@ public sealed partial class SandStrike(Terrain terrain, Effects effects) : Strik
             // More of it near the ground and at the edge. It leans forward, and its foot is a rolling wall.
             float up = p.C * p.C, reach = wide * (0.25f + 0.75f * Mathf.Sqrt(p.B)) * (0.82f + 0.30f * up), turn = p.A * Mathf.Tau + now * (0.9f - 0.35f * p.B);
             Vector3 place = new Vector3(middle.X + Mathf.Cos(turn) * reach, ground + 2.5f + up * high + 1.8f * Mathf.Sin(now * 1.3f + p.D * 20), middle.Z + Mathf.Sin(turn) * reach) + way * up * 9;
-            Color sand = new Color(0.36f, 0.245f, 0.125f).Lerp(new Color(0.66f, 0.49f, 0.28f), Mathf.Clamp(0.25f + up * 0.9f + 0.3f * (p.D - 0.5f), 0, 1));
-            return (place, (6.5f + 5.5f * p.D) * (0.6f + 0.4f * risen), sand with { A = 0.66f * thick });
+            Color sand = new Color(0.40f, 0.325f, 0.225f).Lerp(new Color(0.74f, 0.635f, 0.475f), Mathf.Clamp(0.25f + up * 0.9f + 0.3f * (p.D - 0.5f), 0, 1));
+            return (place, (9.5f + 7 * p.D) * (0.6f + 0.4f * risen), sand with { A = 0.46f * thick });
         });
         // Sand runs over the ground in front of it.
         if (thick > 0.3f)
