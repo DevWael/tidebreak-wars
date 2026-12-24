@@ -333,7 +333,7 @@ int Countries(int count, BotLevel level)
         Country[] others = [.. all.Where(o => o.Union == me.Union && o.Id != me.Id)];
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
-        PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id);
+        PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons }, types: types);
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
@@ -357,7 +357,7 @@ int Countries(int count, BotLevel level)
         (strikes[c, m, 0], strikes[c, m, 1]) = (match.Players[side].Strikes, match.Players[1 - side].Strikes);
         (won[c, m], minutes[c, m]) = (match.Winner < 0 ? 0.5 : match.Winner == side ? 1 : 0, match.World.Tick / 60.0 / Tide.TicksPerSecond);
     });
-    Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "a player without a country" : "the others of its union")}");
+    Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "its own union without a country" : "the others of its union")}");
     for (int c = 0; c < tested.Length; c++)
     {
         double share = Enumerable.Range(0, count).Average(m => won[c, m]), length = Enumerable.Range(0, count).Average(m => minutes[c, m]);
