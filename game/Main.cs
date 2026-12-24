@@ -117,7 +117,8 @@ public partial class Main : Node
     {
         ulong seed = demo ? 3 : NewSeed();
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        return StartMatch(bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level), open);
+        string map = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Map.WaddenSea;
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map }, open);
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();

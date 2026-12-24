@@ -8,6 +8,7 @@ import math
 import numba as nb
 import numpy as np
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 
 BEYOND = 320            # metres of world outside the map
 FLOOD = 3.0             # height of the Flood
@@ -179,9 +180,30 @@ def blur(field, reach):
     return nd.gaussian_filter(field, reach / GRID, mode="nearest")
 
 
+def pads(w, height, places, reach=24.0):
+    """Level ground at places (and at the same places for the other side), so that something can be built there."""
+    for px, pz in [*places, *w.turn(places)]:
+        row, column = int((pz + BEYOND) / GRID), int((px + BEYOND) / GRID)
+        far = np.hypot(w.x - px, w.z - pz) + 3 * noise(w.x, w.z, 14, 991)
+        near = far < reach
+        height = mix(height, float(np.median(height[near])) if near.any() else height[row, column], step(reach + 12, reach, far))
+    return height.astype(np.float32)
+
+
 def slope(height):
     dz, dx = np.gradient(height, GRID)
     return np.hypot(dx, dz)
+
+
+def parcels(x, z, size, seed):
+    """Fields of old times, each with its own shape: metres to the nearest border, and a number from 0 to 1 for each field."""
+    dice = np.random.default_rng(seed)
+    gx, gz = np.meshgrid(np.arange(-BEYOND, x.max() + size, size), np.arange(-BEYOND, z.max() + size, size))
+    seeds = np.stack([gx.ravel(), gz.ravel()], 1) + dice.uniform(-0.42, 0.42, (gx.size, 2)) * size
+    far, who = cKDTree(seeds).query(np.stack([x.ravel(), z.ravel()], 1), k=2)
+    a, b = seeds[who[:, 0]], seeds[who[:, 1]]
+    border = (far[:, 1] ** 2 - far[:, 0] ** 2) / (2 * np.maximum(np.hypot(*(a - b).T), 1e-3))
+    return border.reshape(x.shape).astype(np.float32), dice.random(len(seeds))[who[:, 0]].reshape(x.shape).astype(np.float32)
 
 
 # ---- Water that runs ----
@@ -334,10 +356,14 @@ def _travel(height, speed, start, least, most, step_):
     return time.reshape(height.shape)
 
 
-def travel(height, percent, place, ship=False):
+def travel(height, percent, place, ship=False, ice=None):
     """Seconds from a place (in m) to every cell: for a tank at Ebb, or for a ship at Flood."""
+    if ice is not None and not ship:
+        height = np.where(ice, 0.05, height)        # it lies on the water
+    height, percent = np.where(np.asarray(percent) == 0, 999.0, height), np.maximum(percent, 1)      # nobody gets in there
     start = int(place[1] // 2) * height.shape[1] + int(place[0] // 2)
     if ship:
+        height = np.where(height == 999.0, 98.0, height)
         return _travel(height.astype(np.float64), np.full(height.shape, 8.0), start, -99.0, 1.9, 99.0)
     return _travel(height.astype(np.float64), 6.5 * np.where(height < 0, np.minimum(70, percent), percent) / 100, start, -1.2, 99.0, 1.4)
 
@@ -345,8 +371,8 @@ def travel(height, percent, place, ship=False):
 class Fair:
     """Finds places for both sides that take each of them equally long to reach."""
 
-    def __init__(self, height, percent, lands, seas):
-        self.height, self.ways = height, [[travel(height, percent, lands[s]), travel(height, percent, seas[s], True)] for s in (0, 1)]
+    def __init__(self, height, percent, lands, seas, ice=None):
+        self.height, self.ways = height, [[travel(height, percent, lands[s], ice=ice), travel(height, percent, seas[s], True)] for s in (0, 1)]
         gx, gz = np.gradient(height, axis=1) * 2, np.gradient(height, axis=0) * 2
         self.level = (np.abs(gx) < 0.42) & (np.abs(gz) < 0.42)
 
@@ -367,7 +393,7 @@ class Fair:
             if near[n] > reach:
                 break
             far = np.hypot(c - (wide - 1 - c[n]), r - (high - 1 - r[n])) * 2
-            there = np.nonzero(far < reach)[0]
+            there = np.nonzero((far < reach) & (np.hypot(c - c[n], r - r[n]) * 2 > 34))[0]   # not the same place for both
             if not len(there):
                 continue
             wrong = np.zeros(len(there))

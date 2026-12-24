@@ -94,6 +94,8 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **Countries.** `PlayerSetup.Country` is the id of a row in `data/game/countries.csv`, and `Bonus` (Country.cs) lists what a country can do better. The world works it out once for each player and type, so always ask `world.SpeedOf`, `RangeOf` and `SightOf`, never `UnitType.Speed`, `Range` and `Sight`, and `Blow(i, enemy)` for damage. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
+**Weapons of mass destruction.** `match.PowersOf(player)`, `Countdown`, `IsHeld` and `CanStrike` say what a player has; `match.Strikes` what is in the air. Order `Strike` with the type of the building and a cell; a line and a way take `CellEnd` as well, several places take cells in `Units`. Order `Steer` moves what is steered. `Match.FromDanger(strike, x, y)` is the distance to the red area. All of this is public: everybody may read it, also about the enemy.
+
 A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute.
@@ -140,6 +142,10 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - `dotnet run -c Release --project src/SpeedTest -- check` measures every rule of [maps.md](maps.md) and prints WRONG where a map breaks one. All other modes take `map="Wadden Sea"`.
 
 **Kinds of ground.** `data/game/ground.csv` has a row for each kind with the speed for feet, wheels, tracks and hovercraft in percent, and the words that the player reads. `map.Kind[cell]` is its number. `PathFinder.SpeedOn` is the one place that turns it into a speed; routes, forecasts, the way home before the Flood and the computer all use it. `UnitType.Tread` says what a unit moves on.
+
+- **Closed to some.** A speed of 0 in the table closes that ground to whoever moves like this (`map.IsBarred(mover, cell)`): woods to hovercraft, mangrove to tanks and ships. Closed times are only about the sea. So each lane has its own ways and regions: land, hover, ship and foot.
+- **Woods.** `tall_m` above 0 stops the view like a wall of that height. The edge of a wood is seen, and one sees 16 m into it (`TeamView.WoodSight`). A unit in a wood only shows to somebody that near, or when it fires.
+- **Sea ice.** `map.IsIce(cell)` is sea that freezes at Ebb, `map.IsFrozen(cell, tick)` whether it carries now. `map.Floor` is what land units stand on: the ice, or the ground. It breaks at `Map.IceBreaks`; after that tanks on it are in deep water and lose 12% a second. Nothing can be built there (`Site.OnIce`).
 
 **Choosing places (`Places.cs`).**
 

@@ -23,6 +23,9 @@ public sealed class Sightlines
 
     /// <summary>Heights in mm with a border of walls, so that a view never has to ask where the map ends.</summary>
     internal readonly int[] Ground = new int[Across * (High + 2 * Border)];
+    /// <summary>The same without the trees. One sees into the edge of a wood, but not through it.</summary>
+    internal readonly int[] Low = new int[Across * (High + 2 * Border)];
+    internal bool Wooded { get; private set; }
     private readonly int[] _smoke = new int[Across * (High + 2 * Border)], _bare;
     /// <summary>Goes up when smoke comes or goes: every view must be looked at again.</summary>
     internal int Version { get; private set; }
@@ -53,17 +56,24 @@ public sealed class Sightlines
     public Sightlines(Map map)
     {
         Array.Fill(Ground, Wall);
+        Array.Fill(Low, Wall);
         _top = int.MinValue;
         const int fine = CellSize / Map.CellSize;
         (UsedWide, UsedHigh) = (map.Wide * Map.CellSize / CellSize, map.High * Map.CellSize / CellSize);
         for (int y = 0; y < UsedHigh; y++)
             for (int x = 0; x < UsedWide; x++)
             {
-                long sum = 0;
-                for (int n = 0; n < fine * fine; n++) sum += map.Ground[(y * fine + n / fine) * Map.Width + x * fine + n % fine];
-                int height = HalfMetres((int)(sum / (fine * fine)));
-                Ground[At(x, y)] = height;
-                _top = Math.Max(_top, height);
+                long sum = 0, trees = 0;
+                for (int n = 0; n < fine * fine; n++) {
+                    int cell = (y * fine + n / fine) * Map.Width + x * fine + n % fine;
+                    sum += map.Floor[cell];
+                    trees += GroundKind.All[map.Kind[cell]].Tall;
+                }
+                int height = HalfMetres((int)(sum / (fine * fine))), tall = HalfMetres((int)((sum + trees) / (fine * fine)));
+                Low[At(x, y)] = height;
+                Ground[At(x, y)] = tall;
+                Wooded |= tall > height;
+                _top = Math.Max(_top, tall);
             }
         _bare = [.. Ground];
     }
@@ -74,6 +84,8 @@ public sealed class Sightlines
     internal static int At(int x, int y) => (y + Border) * Across + x + Border;
     public static int CellAt(int x, int y) => Math.Clamp(y / CellSize, 0, High - 1) * Wide + Math.Clamp(x / CellSize, 0, Wide - 1);
     internal static int Within(int reach) => _within[Math.Min(reach / CellSize, Border)];
+
+    internal bool IsSmoke(int at) => _smoke[at] > 0;
 
     /// <summary>True when an eye that sees ground up to this height sees everything within its reach.</summary>
     internal bool IsOpen(int limit) => limit >= _top && _smokes == 0;
@@ -161,6 +173,7 @@ public sealed class Vision(Sightlines land)
         int[] ground = land.Ground;
         ulong[] view = eye.View;
         _clear[0] = true; // a unit in the middle of smoke still sees where it stands
+        if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit); return; }
         view[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
         for (int n = 1; n < count; n++)
         {
@@ -170,6 +183,24 @@ public sealed class Vision(Sightlines land)
             if (!clear) continue;
             int x = cx + next.X;
             view[(cy + next.Y - eye.Top) * Words + x / 64] |= 1UL << x % 64;
+        }
+    }
+
+    // Trees stop the view like a wall, but the first of them are seen, and from inside a wood one sees a little way.
+    private void LookAmongTrees(Eye eye, int cx, int cy, int from, int count, int limit)
+    {
+        var around = Sightlines.Around;
+        int near = Sightlines.Within(TeamView.WoodSight);
+        eye.View[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
+        for (int n = 1; n < count; n++)
+        {
+            ref readonly var next = ref around[n];
+            int at = from + next.At;
+            bool open = _clear[next.Before], seen = open && land.Low[at] <= limit && !land.IsSmoke(at);
+            _clear[n] = seen && (land.Ground[at] <= limit || n < near);
+            if (!seen) continue;
+            int x = cx + next.X;
+            eye.View[(cy + next.Y - eye.Top) * Words + x / 64] |= 1UL << x % 64;
         }
     }
 

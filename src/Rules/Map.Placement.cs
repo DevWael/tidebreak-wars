@@ -8,7 +8,7 @@ namespace TidebreakWars.Rules;
 public enum Footing : byte { Dry, Floods, Deep, Uneven }
 
 /// <summary>Whether a building may stand at a place, and if not, why.</summary>
-public enum Site : byte { Fine, Unseen, TooFar, Uneven, Taken, OnRamp, NearVent, NeedsVent, NeedsWater, NeedsLegs, UnderWater, ShutsIn, NoMoney, NeedsLand }
+public enum Site : byte { Fine, Unseen, TooFar, Uneven, Taken, OnRamp, NearVent, NeedsVent, NeedsWater, NeedsLegs, UnderWater, ShutsIn, NoMoney, OnIce, NeedsLand }
 
 // Where buildings may stand, and that they never shut anybody in.
 public sealed partial class Map
@@ -40,6 +40,7 @@ public sealed partial class Map
         foreach (int under in Under(building, cell))
         {
             covered++;
+            if (_ice[under]) return Footing.Uneven;
             if (NeverCloses(Mover.Ship, under)) deep++;
             else if (!IsLevel(under)) return Footing.Uneven;
             else if (!NeverCloses(Mover.Land, under)) floods++;
@@ -58,6 +59,8 @@ public sealed partial class Map
             if (Math.Abs(vent.X - CentreX(cell)) < Match.VentRadius + building.Wide * CellSize / 2 && Math.Abs(vent.Y - CentreY(cell)) < Match.VentRadius + building.Deep * CellSize / 2) return Site.NearVent;
         }
         if (building.OnVent && !onVent) return Site.NeedsVent;
+        if (HasIce) foreach (int under in Under(building, cell)) if (_ice[under]) return Site.OnIce;
+        foreach (int under in Under(building, cell)) if (Hides(under)) return Site.Taken; // a wood
         switch (FootingOf(building, cell))
         {
             case Footing.Uneven: return Site.Uneven;
