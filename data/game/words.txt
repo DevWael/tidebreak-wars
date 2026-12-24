@@ -10,7 +10,7 @@ beware: Turrets, tanks at long range, rifles in numbers.
 ebb: Crosses the flats faster than anybody.
 flood: Goes on over the water where tanks have to leave.
 [lamplighter]
-job: Frigate. Rules the coast and the harbour with a long gun.
+job: Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
 beware: Missile teams on the shore, other ships, and falling water.
 ebb: Kept to deep water. On the sand it still fires but cannot move.
 flood: Its time. It sails over the flats and shells the lowland.
@@ -27,7 +27,7 @@ beware: Raiders and engineers.
 job: Makes vehicles and repairs those that stand near it.
 beware: Engineers when it is half destroyed.
 [naval-yard]
-job: Makes ships and hovercraft and repairs them. Needs water that is deep at every tide.
+job: Makes ships and hovercraft and repairs them. Hears submarines 45 m away. Needs water that is deep at every tide.
 beware: Tanks on the shore at Ebb.
 [radar-uplink]
 job: Sees far and opens the next stage: tanks and ships.
@@ -60,7 +60,7 @@ beware: Jets on the ground burn with it.
 job: Shoots down jets and drones. Four missiles at a time.
 beware: It cannot hit anything on the ground.
 [gull]
-job: Small scout drone. Sees far, over every cliff, and tells who hides.
+job: Small scout drone. Sees far, over every cliff, and its full sweep finds who hides: submarines, stealth and soldiers in a wood.
 beware: Rifles, anti-air and fighters. It has no weapon.
 ebb: Finds vents and salvage on the dry flats.
 flood: Follows ships where nobody else can.
@@ -246,10 +246,10 @@ beware: Everybody with a radar sees where it is. It has no weapon.
 ebb: Drives behind the tanks across the flats.
 flood: Has to leave the flats. On high ground it guards the base.
 [pike]
-job: Submarine that hunts ships with torpedoes, and has a gun for the shore.
-beware: Frigates that see it first, attack drones, and falling water.
-ebb: Kept to deep water.
-flood: Its time. It follows the fleet over the flats.
+job: Submarine. Hides in water of 2.5 m and more, where nobody finds it from further than 15 m, and sinks ships with torpedoes. It comes up for its gun.
+beware: Frigates that listen, scout drones on a sweep, yards, and falling water, which lifts it up for everybody to see.
+ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
+flood: Its time. It hides over the flats as well and follows the fleet.
 [hornets]
 job: Four one-way drones. Each dives at a tank, a ship or a building and is gone.
 beware: Riflemen, lasers and jammers. They do not come back.
@@ -260,3 +260,13 @@ job: Armoured airship. Slow, and it drops three heavy bombs on whatever is below
 beware: Fighters, Skyguards and frigates. It cannot run.
 ebb: Leads an attack over the flats.
 flood: The sea does not matter to it. It goes for the base.
+[hacker]
+job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
+ebb: Walks over the flats and opens the way through turrets for the tanks.
+flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+[codebreaker]
+job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
+ebb: Walks over the flats and opens the way through turrets for the tanks.
+flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.

@@ -37,7 +37,7 @@ public sealed partial class World
             if (!caught && (!IsTrap(Team[i], Type[i], cell, Tick) || IsCarried(i)))
             {
                 int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
-                if (aside >= 0) Step(i, aside);
+                if (aside >= 0) Step(i, aside); else StayDeep(i);
                 return;
             }
             Unlock(i);

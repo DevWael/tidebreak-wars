@@ -37,7 +37,7 @@ public partial class Battle
     {
         if (OwnSteered != null) { _letGo = !_letGo; _sounds.Play("select"); return; }
         if (_demo || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); return; }
-        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
+        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Hacked ? "A hacker has stopped the building" : own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
         StopPlacing();
         StopAiming();

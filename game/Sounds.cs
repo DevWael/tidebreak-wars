@@ -16,7 +16,7 @@ public partial class Sounds : Node3D
     private static readonly (string Name, int Count)[] Families =
         [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2),
          ("rifle", 5), ("ping", 3), ("missile", 4), ("rocket", 3), ("blast", 4), ("fall", 3), ("weld", 2), ("capture", 1),
-         ("laser", 3), ("zap", 2), ("flak", 4), ("torpedo", 2), ("flame", 3), ("dive", 2), ("passby", 2), ("promote", 1), ("launch", 1), ("gates", 1), ("hammer", 2), ("thunder", 3), ("rail", 1)];
+         ("laser", 3), ("zap", 2), ("flak", 4), ("torpedo", 2), ("flame", 3), ("dive", 2), ("sonar", 1), ("passby", 2), ("promote", 1), ("launch", 1), ("gates", 1), ("hammer", 2), ("thunder", 3), ("rail", 1)];
     private static readonly string[] Singles = ["select", "order", "attack", "deny", "click", "arrive", "taken", "lost", "alert", "siren", "surge", "alarm", "nuke", "wave"];
     public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships"];
 
@@ -26,7 +26,7 @@ public partial class Sounds : Node3D
     {
         ["explode"] = 3, ["sink"] = 3, ["drown"] = 2, ["naval"] = 1, ["lance"] = 1, ["bolt"] = -1, ["hit"] = -2, ["splash"] = -2, ["lock"] = 1, ["boost"] = 1, ["far"] = 0,
         ["rifle"] = -3, ["ping"] = -7, ["missile"] = 0, ["rocket"] = 1, ["blast"] = 2, ["fall"] = -4, ["weld"] = -3, ["capture"] = -2,
-        ["laser"] = -3, ["zap"] = -1, ["flak"] = 0, ["torpedo"] = 0, ["flame"] = -2, ["dive"] = -3, ["passby"] = -5, ["promote"] = -4,
+        ["laser"] = -3, ["zap"] = -1, ["flak"] = 0, ["torpedo"] = 0, ["flame"] = -2, ["dive"] = -3, ["sonar"] = -9, ["passby"] = -5, ["promote"] = -4,
         ["launch"] = 5, ["gates"] = 4, ["wave"] = 5, ["hammer"] = 4, ["thunder"] = 3, ["rail"] = 4, ["alarm"] = -4, ["nuke"] = 7, ["siren"] = -3, ["surge"] = -4, ["alert"] = -5, ["taken"] = -5, ["lost"] = -5, ["arrive"] = -7, ["select"] = -2, ["order"] = -2, ["attack"] = -2, ["deny"] = -2, ["click"] = -2,
     };
 

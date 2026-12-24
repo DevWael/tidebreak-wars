@@ -52,6 +52,7 @@ public partial class Stage(Main main, string folder) : Node
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             while (world.Tick < tick) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[4]}.png");

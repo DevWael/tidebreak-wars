@@ -137,6 +137,8 @@ public sealed partial class World
                 if (far >= reach) continue;
                 // Full in the middle, a quarter at the edge.
                 if (gun.Blast > 0 && far > reach * 3 / 10) harm = (int)((long)harm * (1000 - 750L * (far - reach * 3 / 10) / (reach * 7 / 10)) / 1000);
+                // A shot at a place tells where it came from too, when somebody is hurt by it.
+                if (shot.Target < 0 && SlotOf(shot.Shooter) is >= 0 and var gunner) ShowsHimself(gunner, i);
                 if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
                 _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100)));
             }
@@ -158,7 +160,7 @@ public sealed partial class World
         foreach (int i in _guardians)
         {
             long dx = X[i] - x, dy = Y[i] - y, reach = TypeOf(i).Guards;
-            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || Offline[i] || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
+            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || IsStopped(i) || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
             if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, shot.Gun, x, y));
             return true;
         }

@@ -12,6 +12,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Riflemen** | 200 | 7 s | 375 infantry | 4 m/s | 70 m | Barracks | — |
 | **Missile Team** | 350 | 10 s | 250 infantry | 3.6 m/s | 70 m | Barracks | — |
 | **Engineers** | 500 | 10 s | 160 infantry | 3.6 m/s | 40 m | Barracks | — |
+| **Hacker** | 450 | 11 s | 140 infantry | 3.8 m/s | 80 m | Barracks | Radar Uplink |
 
 - **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
@@ -27,6 +28,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Field Workshop: Repairs everything near for 8 seconds.
   - Beware: Everybody. It has no weapon.
   - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
+- **Hacker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - Beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
+  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
 
 ### Vehicles
 
@@ -62,7 +67,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Shrike** | 650 | 11 s | 160 air | 17 m/s | 90 m | Airfield | — |
 | **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
 
-- **Gull Drone.** Small scout drone. Sees far, over every cliff, and tells who hides.
+- **Gull Drone.** Small scout drone. Sees far, over every cliff, and its full sweep finds who hides: submarines, stealth and soldiers in a wood.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
   - Beware: Rifles, anti-air and fighters. It has no weapon.
   - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
@@ -92,9 +97,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
 
-- **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun.
+- **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
   - Sea missiles: 60 x 2 ap every 2.5 s, 80 m. Damage a second: 48 to aircraft.
+  - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
   - Beware: Missile teams on the shore, other ships, and falling water.
   - Ebb: Kept to deep water. On the sand it still fires but cannot move. Flood: Its time. It sails over the flats and shells the lowland.
 
@@ -119,7 +125,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Raiders and engineers.
 - **War Hangar.** Makes vehicles and repairs those that stand near it.
   - Beware: Engineers when it is half destroyed.
-- **Naval Yard.** Makes ships and hovercraft and repairs them. Needs water that is deep at every tide.
+- **Naval Yard.** Makes ships and hovercraft and repairs them. Hears submarines 45 m away. Needs water that is deep at every tide.
   - Beware: Tanks on the shore at Ebb.
 - **Radar Uplink.** Sees far and opens the next stage: tanks and ships.
   - Beware: Losing it stops what needs it.
@@ -151,6 +157,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Conscripts** | 150 | 6 s | 300 infantry | 4 m/s | 65 m | Drill Hall | — |
 | **Grenadiers** | 300 | 9 s | 270 infantry | 3.8 m/s | 65 m | Drill Hall | — |
 | **Sappers** | 450 | 10 s | 180 infantry | 3.6 m/s | 40 m | Drill Hall | — |
+| **Codebreaker** | 400 | 11 s | 150 infantry | 3.8 m/s | 75 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
@@ -166,6 +173,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Field Workshop: Repairs everything near for 8 seconds.
   - Beware: Everybody. It has no weapon.
   - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
+- **Codebreaker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - Beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
+  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
 
 ### Vehicles
 
@@ -225,11 +236,12 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
 
-- **Pike.** Submarine that hunts ships with torpedoes, and has a gun for the shore.
-  - Torpedoes: 260 ap every 4 s, 62 m. Damage a second: 65 to ships.
+- **Pike.** Submarine. Hides in water of 2.5 m and more, where nobody finds it from further than 15 m, and sinks ships with torpedoes. It comes up for its gun.
+  - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
   - Deck gun: 72 ap every 1.5 s, 64 m. Damage a second: 12 to infantry, 48 to light vehicles, 48 to tanks, 48 to ships.
-  - Beware: Frigates that see it first, attack drones, and falling water.
-  - Ebb: Kept to deep water. Flood: Its time. It follows the fleet over the flats.
+  - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
+  - Beware: Frigates that listen, scout drones on a sweep, yards, and falling water, which lifts it up for everybody to see.
+  - Ebb: Hides only in the deep channels. When the sea falls it goes there by itself. Flood: Its time. It hides over the flats as well and follows the fleet.
 
 ### Buildings
 

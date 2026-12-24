@@ -30,6 +30,7 @@ UNITS = ["halberd", "skiff-lancer", "lamplighter"]
 # Soldiers are small on the screen and there are many of them, so they start with a coarser level.
 MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024, None), ("missile-team", "concord/units/warden", 2, 1024, "launcher"),
               ("engineers", "meridian/units/tinker", 2, 1024, None),
+              ("hacker", "concord/units/warden", 2, 1024, "dish"), ("cracker", "ironward/units/conscript", 2, 1024, "dish"),
               ("gull", "concord/units/gull", 0, 1024, None), ("kestrel", "concord/units/kestrel", 0, 1024, None),
               ("conscripts", "ironward/units/conscript", 2, 1024, None), ("grenadiers", "ironward/units/conscript", 2, 1024, "launcher"),
               ("mule", "ironward/units/mule", 0, 1024, None), ("bulwark", "ironward/units/bulwark", 0, 2048, None),
@@ -204,7 +205,19 @@ def add_launcher(mesh, folder, name):
     return add_piece(mesh, box((-0.36, 1.66, 0.22), (0.12, 0.16, 0.26)), dark)
 
 
-ADD = {"launcher": add_launcher}
+def add_dish(mesh, folder, name):
+    """What a hacker carries: a computer on the back with a dish that looks forward over the shoulder, an aerial, and a screen in the hand."""
+    dark, pale = find_colour(folder, name, (40, 42, 46)), find_colour(folder, name, (225, 230, 235))
+    mesh = add_piece(mesh, box((0, 1.33, -0.34), (0.46, 0.56, 0.24)), dark)
+    mesh = add_piece(mesh, box((0, 1.33, -0.475), (0.34, 0.40, 0.03)), pale, paint=1)
+    mesh = add_piece(mesh, tube((-0.17, 1.55, -0.36), (-0.17, 2.02, -0.30), 0.026), dark)
+    mesh = add_piece(mesh, tube((-0.17, 2.02, -0.30), (-0.17, 2.10, -0.06), 0.05, taper=6.2), pale)
+    mesh = add_piece(mesh, tube((-0.17, 2.04, -0.20), (-0.17, 2.16, 0.10), 0.022), dark)
+    mesh = add_piece(mesh, tube((0.19, 1.55, -0.38), (0.19, 2.75, -0.44), 0.018), dark)
+    return add_piece(mesh, box((0.02, 1.22, 0.46), (0.42, 0.05, 0.30)), pale, paint=1)
+
+
+ADD = {"launcher": add_launcher, "dish": add_dish}
 
 
 def thin_out(mesh, keep, grow):

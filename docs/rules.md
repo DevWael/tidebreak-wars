@@ -25,6 +25,9 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
 | `pads=3` | An airfield with room for three |
 | `lasts=90` | It only works for so many seconds |
+| `dives=15` | A submarine. In 2.5 m of water and more nobody finds it from further than 15 m |
+| `sonar=40` | Hears submarines under water up to 40 m away |
+| `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
@@ -66,6 +69,29 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
 - `EventKind.Intercepted` tells the screen of a shot that never arrives.
 
+## Submarines
+
+`World.Submarines.cs`. The tide decides where they can hide.
+
+- `world.IsUnder(i)` says whether one is under water, `DepthOf(i)` why not. It needs `World.DiveDepth` (2.5 m) of water and three seconds. Less water lifts it up at once, whatever it is doing. Ask `world.IsDeep(cell, tick)` for any place and time.
+- **Who finds it:** everybody within `dives`, whoever has `sonar` within that, and an active `Effect.Sweep` within its radius (a scout drone looks everywhere, a ship only on and under the sea). It is all in `World.FindsWithin`, and `TeamView.FoundWithin` is still the one place that says who hides. Somebody of that side must also have the place in sight. Whoever is found can be shot at by everything that hits ships.
+- A torpedo that hits shows the submarine for 3 s, like every other shot. Silent Running (`Effect.Dive`) ends that at once and halves all distances for 10 s, but it is slow and unarmed then.
+- Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
+- Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
+- The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
+- `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
+
+## Hackers
+
+`World.Hackers.cs`. The order `Attack` on an enemy building means "break into it".
+
+- Breaking in takes 4 s within `hacks`; then the building stands still for 15 s (`IsHacked`, `HackerOf`, `HackLeft`): no weapon, power, income, work, sonar, radar or countdown. What an extractor earns meanwhile goes to the hacker's player. After that it has new passwords for 25 s (`PasswordsLeft`), so nobody can hold a building down for ever.
+- **What stops them:** every hit on the hacker ends the link or the breaking in, and so does walking. A friend who pushes him aside does not. In the water he cannot work, so he goes on to dry land. A jammer beside the building seals it (`IsSealed`).
+- While the link is up the other side sees where the hacker stands. Cover Tracks (`Effect.Hide`) stops that for 10 s.
+- On an attack-move they keep back like all who cannot shoot (`KeepsBack`) and take what is worth most within reach (`HackValue`). The reach is longer than that of every turret.
+- `Snapshot.Hacks` has what the player may know: links to his own buildings, of his own hackers, and what he sees.
+- The computer (`Builder.Hackers.cs`) sends one or two along with its army and to vents that nobody guards, and its nearest guards go for a hacker who has shown himself.
+
 ## Abilities
 
 One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`.
@@ -84,7 +110,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - The screen must know the fourth value of `Mover`. `Snapshot.Army` leaves buildings out.
 - The path planner goes round every building, also round one that the side has not seen yet. That is the one thing a route can give away.
 
-**The sea.** `Map.FootingOf` says what a building would stand on: dry, floods, deep or uneven. `world.Legs[i]`: it stands on sea legs. `world.Offline[i]`: the sea stops it now. `world.IsFlooded(i, tick)` says it for any tick, because the tide is a schedule. A building that does something must ask `Offline` first.
+**The sea.** `Map.FootingOf` says what a building would stand on: dry, floods, deep or uneven. `world.Legs[i]`: it stands on sea legs. `world.Offline[i]`: the sea stops it now. `world.IsFlooded(i, tick)` says it for any tick, because the tide is a schedule. A building that does something must ask `world.IsStopped(i)` first: the sea stands around it, or somebody has hacked it.
 
 **Where it may stand.** `Map.SiteFor` asks the ground, the sea and the neighbours, `match.CheckPlace` adds sight, distance, vents and money. Both answer with a reason (`Site`). `Map.Cuts` makes sure that nobody is shut in: it looks at the ring of cells around the new building and only searches further when the ring falls apart. An average check takes 0.04 ms.
 

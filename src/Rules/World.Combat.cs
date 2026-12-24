@@ -56,7 +56,7 @@ public sealed partial class World
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i);
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
@@ -87,6 +87,7 @@ public sealed partial class World
     {
         if (_reload[i] > 0) _reload[i]--;
         if (TypeOf(i).Repairs) { Serve(i); return; }
+        if (TypeOf(i).Hacks > 0) { Hack(i); return; }
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
@@ -102,7 +103,7 @@ public sealed partial class World
         if (Aim[i] < 0 || _reload[i] > 0 || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
-        if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]]) Fire(i, Aim[i]);
+        if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) Fire(i, Aim[i]);
     }
 
     /// <summary>
@@ -117,7 +118,7 @@ public sealed partial class World
         for (int enemy = 0; enemy < Count; enemy++)
         {
             if (Team[enemy] == Team[i] || !Shows(i, enemy)) continue;
-            if (!InRange(i, enemy)) continue;
+            if (!InRange(i, enemy) || TypeOf(i).Dives > 0 && KeepsHidden(i, Types.GunFor(Type[i], Type[enemy])!)) continue;
             reachable++;
             long square = DistanceBetween(i, enemy), range = ReachOf(i, enemy), theirs = ReachOf(enemy, i);
             int threat = 100 + (square <= theirs * theirs ? 50 : 0) + (Aim[enemy] >= 0 && DistanceBetween(i, Aim[enemy]) < 30_000L * 30_000 ? 50 : 0);
@@ -170,10 +171,10 @@ public sealed partial class World
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
-        Weapon gun = TypeOf(i).Guns[0];
-        if (_reload[i] > 0 || !CanFire(i, gun)) return;
+        Weapon gun = GunForPlace(i, cell);
+        if (_reload[i] > 0 || !CanFire(i, gun) || RisesToFire(i, gun)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
-        if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, -1, Map.CentreX(cell), Map.CentreY(cell)));
+        if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
     }
 

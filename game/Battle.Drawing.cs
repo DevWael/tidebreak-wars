@@ -23,7 +23,7 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Now.Depths[i] == Depth.Under);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -165,6 +165,79 @@ public partial class Battle
 
     private static readonly Color Gold = new("ffcf6a");
 
+    /// <summary>The link of a hacker: sparks of light that run from his dish to the building, in the colour of his side. A building that he holds flickers.</summary>
+    private void DrawLink(HackView hack, float level, float delta)
+    {
+        Vector3 to = Now.Place[hack.Building];
+        UnitType type = Match.World.Types[Now.Type[hack.Building]];
+        to.Y = Math.Max(to.Y, level) + 5;
+        if (hack.Hacker >= 0)
+        {
+            Vector3 from = Now.Place[hack.Hacker] + Vector3.Up * 3.4f;
+            Color colour = UnitModels.SideLight[hack.Ours ? 0 : 1];
+            int count = Math.Clamp((int)(from.DistanceTo(to) / 3.5f), 4, 26);
+            for (int n = 0; n < count; n++)
+            {
+                float part = (n + (float)(_clock * (hack.Done ? 3.2 : 1.6) % 1)) / count;
+                if (!hack.Done && part > hack.Part) break;          // it grows towards the building while he is breaking in
+                Ring(from.Lerp(to, part) + Vector3.Up * 2.5f * Mathf.Sin(part * Mathf.Pi), Vector3.Up, 0.34f, 0.55f, colour with { A = 0.95f });
+            }
+        }
+        if (hack.Done) _effects.Jammed(to + new Vector3((GD.Randf() - 0.5f) * type.Wide * 1.6f, GD.Randf() * 3 - 1, (GD.Randf() - 0.5f) * type.Deep * 1.6f), delta * 2.5f);
+    }
+
+    // ---- Under water ----
+
+    private const float HiddenDepth = 3.0f, SilentDepth = 5.6f;     // m: only the tower looks out, or only its tip
+    private readonly float[] _sunk = new float[Snapshot.Capacity];
+    private readonly int[] _sunkId = new int[Snapshot.Capacity];
+    private readonly double[] _swept = new double[Snapshot.Capacity];
+
+    /// <summary>How deep a submarine lies now. It goes down and comes up in its own time, with foam around it.</summary>
+    private float Sink(int i, Vector3 place, float level, float delta)
+    {
+        float wanted = Now.Depths[i] != Depth.Under ? 0 : Now.Silent[i] ? SilentDepth : HiddenDepth;
+        if (_sunkId[i] != Now.Id[i]) (_sunkId[i], _sunk[i]) = (Now.Id[i], wanted); // another one has the slot now
+        if (Math.Abs(wanted - _sunk[i]) >= HiddenDepth && _sunk[i] is 0 or HiddenDepth or SilentDepth) _sounds.PlayAt("dive", place, 400);
+        _sunk[i] = Mathf.MoveToward(_sunk[i], wanted, delta * 2.6f);
+        if (_sunk[i] > 0 && _sunk[i] != wanted && _zoom < 220) _effects.Bubble(new Vector3(place.X, level, place.Z), 7, delta * 2);
+        return _sunk[i];
+    }
+
+    /// <summary>The hull under the dark water: green while nobody knows, red when it is found. That of an enemy is always red.</summary>
+    private void Outline(int i, Vector3 place, float level, float heading, UnitType type)
+    {
+        if (_rings >= _ringDraw.Multimesh.InstanceCount) return;
+        bool seen = Now.Team[i] != Player || Now.Exposed[i];
+        Color colour = seen ? new Color(1f, 0.30f, 0.20f, 0.65f + 0.35f * Mathf.Sin((float)_clock * 6)) : new Color(0.45f, 1f, 0.80f, Now.Silent[i] ? 0.35f : 0.7f);
+        float half = type.Reach / 1000f, wide = 3.6f;
+        var turn = new Basis(Vector3.Up, heading);
+        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 1, half + 1)), new Vector3(place.X, level + 0.35f, place.Z)));
+        _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
+        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(half, 0.3f, 0, 0));
+    }
+
+    /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
+    private void Dots(Vector3 place, float level, float radius, Color colour)
+    {
+        int count = (int)(radius * 0.7f);
+        for (int n = 0; n < count; n++)
+        {
+            float angle = n * Mathf.Tau / count + (float)_clock * 0.05f, x = place.X + radius * Mathf.Sin(angle), z = place.Z + radius * Mathf.Cos(angle);
+            Ring(new Vector3(x, Math.Max(HeightAt(x, z), level) + 0.6f, z), Vector3.Up, 0.45f, 0.5f, colour);
+        }
+    }
+
+    /// <summary>A sonar ping, or a drone that searches: a wave of light that runs outwards, again and again.</summary>
+    private void Sweep(int i, Vector3 place, float level, float radius)
+    {
+        if (_clock < _swept[i]) return;
+        _swept[i] = _clock + 1.9;
+        bool ship = Now.Kind[i] == Mover.Ship;
+        _effects.Ping(new Vector3(place.X, Math.Max(level, HeightAt(place.X, place.Z)) + 0.8f, place.Z), radius, ship ? new Color(0.25f, 1.2f, 0.9f) : new Color(0.5f, 0.8f, 1.4f));
+        _sounds.PlayAt("sonar", place, 1500);
+    }
+
     /// <summary>The salvage on the seabed. A thin golden ring says that it lies dry and can be collected.</summary>
     private void ShowSalvage(float level)
     {
@@ -205,6 +278,7 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
+            if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air)) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
@@ -220,6 +294,10 @@ public partial class Battle
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, 900); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
+            if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
+            if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
+            // How far it hears submarines.
+            if (Selected.Contains(i) && type.Sonar > 0) Dots(place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
             // How far a laser or a jammer protects its friends.
             if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type));
@@ -244,6 +322,7 @@ public partial class Battle
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
+        foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < _vents.Length; v++)
@@ -292,12 +371,14 @@ public partial class Battle
             Vector3 here = MissileModels.On(gun, shot.From, shot.To, part), next = MissileModels.On(gun, shot.From, shot.To, part + 0.02f);
             _missiles.Draw(gun, here, next - here, shot.Team);
             _effects.Trail(gun.Flight, here, (next - here).Normalized(), delta);
+            if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
         }
         _missiles.End();
     }
 
     private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour)
     {
+        if (_rings >= _ringDraw.Multimesh.InstanceCount) return;
         // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
         Vector3 across = up.Cross(Vector3.Back).Normalized();
         _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius + 1), up, across.Cross(up) * (radius + 1)), place));

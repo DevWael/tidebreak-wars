@@ -36,6 +36,8 @@ public sealed class BaseView(Match match)
     public int[] Rally { get; } = new int[Snapshot.Capacity];
     public bool[] Repairing { get; } = new bool[Snapshot.Capacity];
     public bool[] Offline { get; } = new bool[Snapshot.Capacity];
+    /// <summary>Ticks until a building that somebody has hacked works again.</summary>
+    public int[] Hacked { get; } = new int[Snapshot.Capacity];
     public bool[] NoPower { get; } = new bool[Snapshot.Capacity];
     public bool[] Legs { get; } = new bool[Snapshot.Capacity];
     private int _asked = -AskEvery, _buildings;
@@ -59,6 +61,7 @@ public sealed class BaseView(Match match)
         {
             if (!world.Alive[i] || world.Player[i] != Battle.Player || world.Kind[i] != Mover.Fixed) continue;
             buildings = buildings * 31 + world.IdOf(i);
+            Hacked[i] = world.HackLeft(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
         }
         // A new or lost building changes at once what can be made.
