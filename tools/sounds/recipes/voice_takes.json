@@ -140,14 +140,14 @@
   "move": 9.8
  },
  "v_tank_select0": {
-  "words": "Halberd here. Boots dry.",
+  "words": "Tank Halberd. Boots dry.",
   "speed": 1.06,
   "row": 110,
-  "heard": "Halberd here, boots dry.",
+  "heard": "Tank halberd boots dry",
   "right": true,
-  "sure": -0.58,
-  "hz": 90,
-  "move": 8.0
+  "sure": -0.49,
+  "hz": 97,
+  "move": 8.4
  },
  "v_tank_select1": {
   "words": "Engine's warm. Coffee isn't.",
@@ -180,14 +180,14 @@
   "move": 9.4
  },
  "v_tank_select4": {
-  "words": "Go ahead, Harbour.",
+  "words": "Harbour, make it quick.",
   "speed": 0.95,
-  "row": 200,
-  "heard": "Go ahead, Harbor.",
+  "row": null,
+  "heard": "Harbor, make it quick.",
   "right": true,
-  "sure": -0.48,
-  "hz": 97,
-  "move": 7.6
+  "sure": -0.49,
+  "hz": 95,
+  "move": 9.2
  },
  "v_tank_move0": {
   "words": "Rolling. Mind your toes.",
@@ -730,14 +730,14 @@
   "move": 3.0
  },
  "a_attacked0": {
-  "words": "Our forces are under fire!",
+  "words": "Somebody is shooting at us!",
   "speed": 1.06,
   "row": 200,
-  "heard": "Our forces are under fire.",
+  "heard": "Somebody is shooting at us.",
   "right": true,
-  "sure": -0.41,
-  "hz": 188,
-  "move": 7.9
+  "sure": -0.4,
+  "hz": 198,
+  "move": 5.9
  },
  "a_attacked1": {
   "words": "Trouble off your screen, Commander!",
