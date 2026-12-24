@@ -5,17 +5,20 @@ public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse,
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
-/// <summary>An order from a player or a bot. A match is fully described by its seed and its commands.</summary>
+/// <summary>An order from a player or a bot. A match is fully described by its set-up and its commands.</summary>
+/// <param name="Player">Who gives it. Only the units of this player obey.</param>
 /// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves.</param>
+/// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
+/// <param name="Units">Who shall do it, as ids.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
-public sealed record Command(byte Team, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false);
+public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false);
 
-/// <summary>Something the drawing side shows or plays a sound for.</summary>
+/// <summary>Something the drawing side shows or plays a sound for. Unit and Other are slots, or a vent and a side for VentTaken.</summary>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat)
@@ -28,6 +31,8 @@ public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Mar
 public sealed partial class World
 {
     private const int SearchBudget = 15_000;    // map cells searched per tick, over all units
+    public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
+    public const int MostPlayers = 6;
     private const int BucketSize = 26_000;      // mm
     private const int BucketsX = Map.Width * Map.CellSize / BucketSize + 1;
     private const int BucketsY = Map.Height * Map.CellSize / BucketSize + 1;
@@ -39,7 +44,9 @@ public sealed partial class World
     public readonly int[] FaceX, FaceY;     // direction of the hull, 1000 long
     public readonly int[] Type;             // the number of the unit in the catalogue
     public readonly Mover[] Kind;           // how it moves: always the mover of its type
-    public readonly byte[] Team;
+    public readonly byte[] Player;          // who commands it
+    public readonly byte[] Team;            // the side of that player, 0 or 1: allies share it
+    public readonly int[] Generation;       // how many units had this slot before
     public readonly bool[] Alive;
     public readonly int[] Health;           // 1/100 of a hit point
     public readonly int[] Aim;              // the unit this one is shooting at, or -1
@@ -73,64 +80,117 @@ public sealed partial class World
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
     private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
     private readonly bool[] _queued, _cautious, _moved;
+    private readonly byte[] _sides;                 // the side of each player
+    private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
+    private readonly Queue<(int Slot, int From)> _free = new(); // slots of lost units, and the tick from which a new one may have them
     private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
     private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
     private Random64 _random;
 
-    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null)
+    /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
+    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null)
     {
         Types = types ?? Catalogue.Standard;
         Settings = settings;
+        _sides = sides ?? [0, 1];
+        if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
         _finder = new PathFinder(Map) { Margin = settings.Margin };
         _random = new Random64(seed);
-        X = new int[capacity]; Y = new int[capacity]; FaceX = new int[capacity]; FaceY = new int[capacity];
-        Type = new int[capacity]; Kind = new Mover[capacity]; Team = new byte[capacity]; Alive = new bool[capacity];
-        Health = new int[capacity]; Aim = new int[capacity]; Order = new OrderKind[capacity];
-        Stances = new Stance[capacity]; Locked = new bool[capacity]; AbilityReady = new int[capacity];
-        _guard = new int[capacity]; _busyUntil = new int[capacity]; _boostUntil = new int[capacity]; _pace = new int[capacity]; _fireAt = new int[capacity];
+        X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
+        Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
+        Health = Each<int>(); Aim = Each<int>(); Order = Each<OrderKind>();
+        Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>();
+        _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
+        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>();
+        _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
+        _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
+        _cautious = Each<bool>(); _moved = Each<bool>();
+        Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
+        _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
+        _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>();
+        // These three outlive a unit.
+        Generation = new int[capacity];
+        _queued = new bool[capacity];
         _plan = new List<(OrderKind, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
-        _next = new int[capacity]; _goal = new int[capacity]; _later = new int[capacity]; _pushX = new int[capacity]; _pushY = new int[capacity];
-        _slow = new int[capacity]; _checkX = new int[capacity]; _checkY = new int[capacity]; _idle = new int[capacity]; _spot = new int[capacity];
-        _bucketNext = new int[capacity]; _reload = new int[capacity]; _lastHit = new int[capacity]; _target = new int[capacity];
-        _queued = new bool[capacity]; _cautious = new bool[capacity]; _moved = new bool[capacity];
-        Auto = new bool[capacity]; Nerve = new int[capacity]; _ownLock = new bool[capacity];
-        _march = new int[capacity]; _step = new int[capacity]; _contact = new int[capacity]; _lastSeen = new int[capacity];
-        _fought = new int[capacity]; _noLock = new int[capacity]; _laterOrder = new OrderKind[capacity];
-        _attacker = new int[capacity]; _pending = new int[capacity]; _landing = new int[capacity]; _inReach = new int[capacity];
         Array.Fill(_reservedBy, -1);
+
+        T[] Each<T>() where T : unmanaged
+        {
+            var list = new T[capacity];
+            _lists.Add((list, i => list[i] = default, count => System.Runtime.InteropServices.MemoryMarshal.AsBytes(list.AsSpan(0, count))));
+            return list;
+        }
     }
+
+    private delegate ReadOnlySpan<byte> Bytes(int count);
+    // Everything that is kept for each unit. A list made with Each is emptied for a new unit in an old slot, and counts
+    // in the fingerprint, so nobody has to remember to add it there.
+    private readonly List<(Array List, Action<int> Clear, Bytes Read)> _lists = [];
 
     public int Random(int limit) => _random.Next(limit);
 
-    /// <summary>Adds a unit at the free place nearest to a cell. Returns -1 when the match is full.</summary>
-    public int Add(int type, byte team, int cell)
+    /// <summary>Adds a unit at the free place nearest to a cell. Returns its slot, or -1 when the match is full.</summary>
+    public int Add(int type, byte player, int cell)
     {
-        if (Count == X.Length) return -1;
-        int i = Count++;
+        if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
+        byte team = _sides[player];
         cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
-        Type[i] = type;
-        Kind[i] = kind;
-        Team[i] = team;
-        Alive[i] = true;
+        (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         X[i] = _checkX[i] = Map.CentreX(cell);
         Y[i] = _checkY[i] = Map.CentreY(cell);
         FaceY[i] = team == 0 ? 1000 : -1000;
-        _path[i] = [];
-        _plan[i] = [];
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
-        Nerve[i] = Character(i);
+        Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
         Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, cell, 60 * Tide.TicksPerSecond);
+        Note(EventKind.Arrived, i, player);
         return i;
+    }
+
+    /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
+    private bool TakeSlot(out int i)
+    {
+        i = Count;
+        if (_free.TryPeek(out var free) && free.From <= Tick)
+        {
+            i = _free.Dequeue().Slot;
+            Generation[i]++;
+            foreach (var list in _lists) list.Clear(i);
+            for (int other = 0; other < Count; other++)
+            {
+                if (Aim[other] == i) Aim[other] = -1;
+                if (_target[other] == i) _target[other] = -1;
+                if (_attacker[other] == i) _attacker[other] = -1;
+            }
+        }
+        else if (Count == X.Length) return false;
+        else Count++;
+        _path[i] = [];
+        _plan[i] = [];
+        return true;
+    }
+
+    /// <summary>
+    /// The number of a unit that no other unit of this match ever has: its slot and its generation. Orders carry ids, so
+    /// an order that comes late never reaches the unit that has the slot now. Until a slot is used again both are equal.
+    /// </summary>
+    public int IdOf(int slot) => Generation[slot] << 16 | slot;
+
+    /// <summary>The slot of a living unit, or -1 when it is gone.</summary>
+    public int SlotOf(int id)
+    {
+        int slot = id & 0xFFFF;
+        return id >= 0 && slot < Count && Alive[slot] && Generation[slot] == id >> 16 ? slot : -1;
     }
 
     /// <summary>Gives an order. It takes effect at the start of the next step.</summary>
@@ -159,25 +219,34 @@ public sealed partial class World
         Tick++;
     }
 
-    /// <summary>A fingerprint of the whole match state. Two computers in step always show the same one.</summary>
+    /// <summary>A fingerprint of everything that can differ. Two computers in step always show the same one.</summary>
     public ulong Fingerprint()
     {
-        ulong hash = 14695981039346656037UL;
-        void Add(ulong value) { hash = (hash ^ value) * 1099511628211UL; hash ^= hash >> 29; }
-        Add((ulong)Tick);
-        Add(_random.State);
+        var hash = new Hash();
+        hash.Add(Tick);
+        hash.Add((long)_random.State);
+        hash.Add(Count);
+        foreach (var list in _lists) hash.Add(list.Read(Count));
         for (int i = 0; i < Count; i++)
         {
-            Add((uint)X[i]); Add((uint)Y[i]); Add((uint)FaceX[i]); Add((uint)Health[i]);
-            Add((ulong)Stances[i] << 1 | (Locked[i] ? 1UL : 0UL)); Add((uint)_goal[i]); Add((uint)_next[i]); Add(Alive[i] ? 1UL : 0UL);
+            hash.Add(IdOf(i));
+            hash.Add(_queued[i] ? 1 : 0);
+            hash.Add(_path[i].Count);
+            foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
+            foreach ((OrderKind kind, int cell, int target) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); }
         }
-        return hash;
+        foreach (int joined in _joined) hash.Add(joined);
+        foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
+        foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
+        hash.Add(_turn);
+        for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[cell] << 32 | (uint)_reservedBy[cell]); }
+        return hash.Value;
     }
 
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
-    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind == OrderKind.Attack ? CellOf(p.Target) : p.Cell);
+    public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind != OrderKind.Attack ? p.Cell : SlotOf(p.Target) is >= 0 and var target ? CellOf(target) : -1).Where(cell => cell >= 0);
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

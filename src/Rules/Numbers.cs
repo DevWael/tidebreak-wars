@@ -17,6 +17,24 @@ public static class Numbers
     }
 }
 
+/// <summary>Adds up a state into one number.</summary>
+internal struct Hash()
+{
+    public ulong Value { get; private set; } = 14695981039346656037UL;
+
+    public void Add(long part)
+    {
+        Value = (Value ^ (ulong)part) * 1099511628211UL;
+        Value ^= Value >> 29;
+    }
+
+    public void Add(ReadOnlySpan<byte> bytes)
+    {
+        for (; bytes.Length >= 8; bytes = bytes[8..]) Add(System.Buffers.Binary.BinaryPrimitives.ReadInt64LittleEndian(bytes));
+        foreach (byte part in bytes) Add(part);
+    }
+}
+
 /// <summary>The one random generator of a match.</summary>
 public struct Random64(ulong seed)
 {
