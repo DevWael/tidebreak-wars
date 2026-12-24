@@ -8,17 +8,21 @@ public partial class Battle
 {
     /// <summary>The type of the building whose strike the player is aiming now, or -1.</summary>
     public int Aiming { get; private set; } = -1;
-    /// <summary>Where it would hit, on the ground, or nothing while the mouse is on a panel.</summary>
+    /// <summary>The place under the mouse, on the ground, or nothing while the mouse is on a panel.</summary>
     public Vector3? AimPlace { get; private set; }
+    /// <summary>Where it would hit, in mm: what the rules make of the clicks so far and the mouse. Nothing where it cannot work.</summary>
+    public (int X, int Y)[]? AimPlaces { get; private set; }
+    /// <summary>The cells that he has clicked. A line needs two, some weapons three.</summary>
+    public List<int> AimClicks { get; } = [];
     public StrikeView Strikes { get; private set; } = null!;
-    private Spot _aim = null!;
+    private TargetArea _aim = null!;
     private readonly ColorRect _flash = new() { Color = new Color(1, 0.97f, 0.90f, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
     private int _minuteTold = -1;
 
     private void SetUpStrikes()
     {
         AddChild(Strikes = new StrikeView(_terrain, _effects));
-        AddChild(_aim = new Spot(_terrain, Spot.Kind.Target, new Color("ffb52e")));
+        AddChild(_aim = new TargetArea(_terrain, new Color("ffb52e")));
         var above = new CanvasLayer { Layer = 0 };
         AddChild(above);
         above.AddChild(_flash);
@@ -35,19 +39,44 @@ public partial class Battle
         if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
         StopPlacing();
+        StopAiming();
         (Tool, Pending, Aiming) = (Tool.None, null, next);
         _sounds.Play(next >= 0 ? "select" : "deny");
     }
 
-    private void StopAiming() { Aiming = -1; AimPlace = null; }
+    private void StopAiming() { Aiming = -1; AimPlace = null; AimPlaces = null; AimClicks.Clear(); }
 
-    /// <summary>Launches at a place. There is no way back.</summary>
-    public void StrikeAt(Vector3 place)
+    /// <summary>One click while aiming. With the last one it launches, and there is no way back.</summary>
+    public void AimAt(Vector3 place)
     {
-        if (Aiming < 0) return;
-        _orders.Add(new Command(Player, OrderKind.Strike, CellAt(place), -1, [], Type: Aiming));
+        if (Aiming < 0 || Power.Of(Match.World.Types[Aiming]) is not { } power) return;
+        AimClicks.Add(CellAt(place));
+        if (Match.AimAt(power, Guess(power, AimClicks[^1])) is null) { AimClicks.RemoveAt(AimClicks.Count - 1); _sounds.Play("deny"); Say("There is no sea near this place"); return; }
+        if (AimClicks.Count < power.Clicks) { _sounds.Play("select"); return; }
+        _orders.Add(new Command(Player, OrderKind.Strike, AimClicks[0], -1, power.Aim == Aim.Places ? [.. AimClicks] : [], CellEnd: power.Clicks > 1 ? AimClicks[1] : -1, Type: Aiming));
         Count();
         StopAiming();
+    }
+
+    /// <summary>A line can also be drawn: press at one end, let go at the other.</summary>
+    private void AimDrawn(Vector3 place)
+    {
+        if (Aiming >= 0 && AimClicks.Count == 1 && Power.Of(Match.World.Types[Aiming]) is { Aim: Aim.Line or Aim.Way } && (GroundOf(AimClicks[0]) - place).Length() > 25) AimAt(place);
+    }
+
+    /// <summary>A right-click takes the last click back, and ends the aiming when there is none.</summary>
+    private void AimBack()
+    {
+        if (AimClicks.Count == 0) StopAiming(); else AimClicks.RemoveAt(AimClicks.Count - 1);
+    }
+
+    /// <summary>The clicks so far, and for the rest what the mouse says. A line that has no end yet lies towards the enemy's base.</summary>
+    private int[] Guess(Power power, int mouse)
+    {
+        var cells = new List<int>(AimClicks);
+        if (power.Aim is Aim.Line or Aim.Way && cells.Count == 0) { cells.Add(mouse); mouse = Match.World.Map.Home(1 - Player, Mover.Land); }
+        while (cells.Count < power.Clicks) cells.Add(mouse);
+        return [.. cells];
     }
 
     /// <summary>The target area under the mouse, before the order.</summary>
@@ -55,8 +84,10 @@ public partial class Battle
     {
         if (Aiming >= 0 && PowerOf(Player) is not { Left: 0, Held: false }) StopAiming();
         AimPlace = Aiming < 0 || PointerOnScreen ? null : Pointer;
-        if (AimPlace is not { } at || Power.Of(Match.World.Types[Aiming]) is not { } power) { _aim.Hide(); return; }
-        _aim.Show(at, power.Inner / 1000f, power.Outer / 1000f, WaterLevel, 0.9f, (float)_time * 0.5f);
+        AimPlaces = AimPlace is { } at && Power.Of(Match.World.Types[Aiming]) is { } power ? Match.AimAt(power, Guess(power, CellAt(at))) : null;
+        if (AimPlaces is not { } places) { _aim.Hide(); return; }
+        power = Power.Of(Match.World.Types[Aiming])!;
+        _aim.Show(power, [.. places.Select(p => new Vector3(p.X / 1000f, Snapshot.GroundAt(Match.World.Map, p.X, p.Y), p.Y / 1000f))], Now.Tick + power.Warning, WaterLevel, 0.9f, (float)_time * 0.5f);
     }
 
     /// <summary>Draws the strikes and passes their flash and their shaking on.</summary>
@@ -109,15 +140,26 @@ public partial class Battle
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
                 _sounds.Play("alarm");
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
-                if (PowerSource(happened.Other, happened.Unit) is { } silo) _sounds.PlayAt("launch", silo);
+                if (PowerSource(happened.Other, happened.Unit) is { } source) _sounds.PlayAt(Power.Of(Match.World.Types[happened.Other])!.Works == Works.Wave ? "gates" : "launch", source);
                 break;
             case EventKind.CalledOff:
-                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your missile was destroyed in its silo" : "The enemy's missile was destroyed in its silo";
-                Announce(ours ? "Your missile was destroyed before it had left" : "The strike is stopped. The missile never left its silo", ours ? Look.Danger : Look.Good);
+                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your strike was stopped" : "The enemy's strike was stopped";
+                Announce(ours ? "Your strike was stopped before it could hit" : "The strike is stopped", ours ? Look.Danger : Look.Good);
                 _sounds.StopAlarm();
                 break;
             case EventKind.Struck:
                 _sounds.StopAlarm();
+                HearHit(Power.Of(Match.World.Types[happened.Other])!, place);
+                break;
+        }
+    }
+
+    private void HearHit(Power power, Vector3 place)
+    {
+        switch (power.Works)
+        {
+            case Works.Wave: _sounds.Play("wave"); break;
+            default:
                 _sounds.Play("nuke");
                 _sounds.Excite(-1); // the music falls silent
                 break;

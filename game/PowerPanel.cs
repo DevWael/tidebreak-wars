@@ -75,37 +75,63 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private void PaintStrike(Snapshot now, StrikeState strike, float y)
     {
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
-        int inside = Inside(now, strike.Places[0], strike.Power.Outer / 1000f, true);
+        int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
         string text = $"IMPACT IN {Math.Max(0, left):0}", more = inside > 0 ? $"{inside} of yours {(inside == 1 ? "is" : "are")} in the red area" : "Nothing of yours is in the red area";
         float wide = Math.Max(Wide(text, 34, Title), Wide(more, 17, Strong)) + 60;
         var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
         Part(this, box, new Color(0.20f, 0.02f, 0.01f, 0.86f), new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)), 2);
         Plain(this, new Vector2(Size.X / 2, y + 31), text, 34, Danger.Lightened(0.15f), HorizontalAlignment.Center, Title);
         Plain(this, new Vector2(Size.X / 2, y + 48), more, 16, inside > 0 ? new Color("ffd9a0") : Quiet, HorizontalAlignment.Center, Strong);
-        Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip("A strike is on its way", "A click shows the place. Everything in the red area is hurt, most in the middle."));
+        Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip("A strike is on its way", Escape(strike.Power)));
     }
 
-    /// <summary>How many units and buildings stand in a circle, as far as the player knows.</summary>
-    private int Inside(Snapshot now, Vector3 middle, float reach, bool own, bool buildings = true)
+    /// <summary>How many units and buildings stand in a target area, as far as the player knows. For a wave only those on low ground count.</summary>
+    /// <param name="hits">The tick of the first hit.</param>
+    private int Inside(Snapshot now, Power power, (int X, int Y)[] places, int hits, bool own)
     {
         int count = 0;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Battle.Player != own || !buildings && now.Kind[i] == Mover.Fixed) continue;
-            if (new Vector2(now.Place[i].X - middle.X, now.Place[i].Z - middle.Z).Length() < reach) count++;
+            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Battle.Player != own) continue;
+            int x = (int)(now.Place[i].X * 1000), y = (int)(now.Place[i].Z * 1000);
+            if (Match.FromDanger(power, places, x, y) >= 0) continue;
+            if (power.Works == Works.Wave && Battle.Match.World.Map.Ground[Map.CellAt(x, y)] > Match.TopOfWave(power, hits, power.Length / 2)) continue;
+            count++;
         }
         return count;
     }
+
+    /// <summary>What helps against it.</summary>
+    private static string Escape(Power power) => "A click shows the place. " + power.Works switch
+    {
+        Works.Wave => "The wave takes everything that stands lower than its top. Drive up to high ground, or out to the side.",
+        _ => "Everything in the red area is hurt, most in the middle.",
+    };
+
+    private static readonly string[] Counted = ["first", "second", "third", "fourth"];
+
+    /// <summary>What the next click means.</summary>
+    private static string NextClick(Power power, int clicks) => power.Aim switch
+    {
+        Aim.Line => clicks == 0 ? "Click the middle of the line, or draw it" : "Click where it should lead",
+        Aim.Way when power.Works == Works.Wave => clicks == 0 ? "Click where the wave should come from, or draw its way" : "Click where it should run",
+        Aim.Way => clicks == 0 ? "Click where it begins, or draw its way" : "Click where it should go",
+        Aim.Places => $"Choose the {Counted[clicks]} of {power.Shots} targets",
+        Aim.Steered => "Click where it begins. Then lead it with the mouse",
+        _ => "",
+    };
 
     private void PaintAdvice(Snapshot now)
     {
         if (Battle.AimPlace is not { } place) return;
         Power power = Rules.Power.Of(Battle.Match.World.Types[Battle.Aiming])!;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
-        float reach = power.Outer / 1000f;
-        int own = Inside(now, place, reach, true), theirs = Inside(now, place, reach, false);
+        if (NextClick(power, Battle.AimClicks.Count) is { Length: > 0 } next) Say(next, Ink);
+        if (Battle.AimPlaces is not { } places) { Say("There is no sea near this place", Bad); return; }
+        int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
         Say(theirs > 0 ? $"{theirs} of the enemy's, as far as you know" : "You know of no enemy here", theirs > 0 ? Gold : Quiet);
         if (own > 0) Say($"{own} of your own {(own == 1 ? "is" : "are")} in the area", Bad);
+        if (power.Works == Works.Wave) Say(Tide.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : "At Flood it would reach higher ground", Sea);
         if (power.Fallout > 0 && now.Knows(place))
         {
             Map map = Battle.Match.World.Map;

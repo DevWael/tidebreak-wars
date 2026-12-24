@@ -287,22 +287,27 @@ public sealed partial class Match
     /// <summary>How far a place is from what a strike can hurt, in mm. 0 or less: inside the red area.</summary>
     public static int FromDanger(Strike strike, int x, int y)
     {
-        Power power = strike.Power;
+        if (strike.Power.Aim != Aim.Steered) return FromDanger(strike.Power, strike.Places, x, y);
+        return Math.Min(FromDanger(strike.Power, strike.Places, x, y), FromDanger(strike.Power, [(strike.X, strike.Y)], x, y)) - Steered;
+    }
+
+    /// <summary>The same before the order, for places that AimAt gave.</summary>
+    public static int FromDanger(Power power, (int X, int Y)[] places, int x, int y)
+    {
         long least = long.MaxValue;
         if (power.Aim is Aim.Line or Aim.Way)
         {
             // From the line between the two places.
-            ((int ax, int ay), (int bx, int by)) = (strike.Places[0], strike.Places[1]);
+            ((int ax, int ay), (int bx, int by)) = (places[0], places[1]);
             long lx = (bx - ax) / 100, ly = (by - ay) / 100, long2 = Math.Max(1, lx * lx + ly * ly), along = Math.Clamp(((x - ax) / 100L * lx + (y - ay) / 100L * ly) * 1000 / long2, 0, 1000);
             long dx = x - (ax + (bx - ax) * along / 1000), dy = y - (ay + (by - ay) * along / 1000);
-            least = Numbers.Sqrt(dx * dx + dy * dy) - power.Outer;
+            return (int)(Numbers.Sqrt(dx * dx + dy * dy) - power.Outer);
         }
-        else
-            foreach ((int px, int py) in power.Aim == Aim.Steered ? [strike.Places[0], (strike.X, strike.Y)] : strike.Places)
-            {
-                long dx = x - px, dy = y - py;
-                least = Math.Min(least, Numbers.Sqrt(dx * dx + dy * dy) - power.Reach - (power.Aim == Aim.Steered ? Steered : 0));
-            }
+        foreach ((int px, int py) in places)
+        {
+            long dx = x - px, dy = y - py;
+            least = Math.Min(least, Numbers.Sqrt(dx * dx + dy * dy) - power.Reach);
+        }
         return (int)least;
     }
 

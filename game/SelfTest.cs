@@ -591,7 +591,6 @@ public partial class SelfTest(Main main) : Node
         }
     }
 
-    /// <summary>Builds a small base with the mouse, from the first power plant to the first unit.</summary>
     /// <summary>A nuclear strike from the countdown to the fallout, aimed and launched with keys and mouse.</summary>
     private async Task CheckPowers()
     {
@@ -647,8 +646,66 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Count == 0, 60);
         await Frames(4);
         Check("nothing is left of it after a minute", battle.Now.Strikes.Count == 0 && battle.Strikes.Flash < 0.01f && battle.Strikes.Shake < 0.01f);
+        foreach (Power power in Power.All.Where(p => !p.Nuclear && world.Types[world.Types.Find(p.Id)].MadeBy.Length > 0)) await CheckNational(power);
     }
 
+    /// <summary>The weapon of one country, aimed with the mouse in the way it asks for, until nothing is left of it.</summary>
+    private async Task CheckNational(Power power)
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With(power.Country, power.Country == "germany" ? "egypt" : "germany"));
+        await Frames(6);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        Map map = world.Map;
+        int type = world.Types.Find(power.Id), theirs = map.Home(1, Mover.Land), home = map.Home(0, Mover.Land);
+        battle.SkipTo(battle.Now.Tick);
+        foreach (int kind in new[] { world.Types.Find("fusion-plant"), world.Types.Find("fusion-plant"), type })
+        {
+            int cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => World.DistanceTo(c, home));
+            world.Add(kind, 0, cell);
+        }
+        // At Ebb the plateaus are safe from a wave.
+        battle.SkipTo(Power.FirstCharge + 20 + (power.Works == Works.Wave ? Tide.FloodAt : 0));
+        await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
+        await Tap(Key.O);
+        // Two places near the enemy's base, a little beside it.
+        battle.LookFrom(new Vector2(Map.CentreX(theirs) / 1000f, Map.CentreY(theirs) / 1000f), 200, 0);
+        await Frames(4);
+        Vector2 From(float x, float z) => battle.Camera.UnprojectPosition(battle.GroundOf(theirs) + new Vector3(x, 0, z));
+        Vector2 first = From(-30, 20), second = From(10, -10), third = From(25, 25);
+        await Move(first);
+        await Until(() => battle.AimPlaces != null, 60);
+        bool shown = battle.AimPlaces != null && main.Hud!.Part<PowerPanel>().Said != "";
+        Shoot($"aim-{power.Id}");
+        if (power.Aim is Aim.Line or Aim.Way)
+        {
+            // Drawn: press at the beginning, let go at the end.
+            Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true }, first);
+            await Frames(2);
+            await Move(second);
+            Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false }, second);
+        }
+        else for (int n = 0; n < power.Clicks; n++) await Click(n == 0 ? first : n == 1 ? second : third, MouseButton.Left);
+        await Until(() => battle.Now.Strikes.Count > 0, 60);
+        Check($"{world.Types[type].Name}: aimed and launched with the mouse", shown && battle.Now.Strikes.Count == 1 && battle.Aiming < 0, $"{shown} {battle.Now.Strikes.Count} {battle.Aiming}");
+        if (battle.Now.Strikes.Count == 0) return;
+        int start = battle.Now.Strikes[0].Start, before = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
+        foreach (float part in new[] { -0.2f, 0.05f, 0.3f, 0.6f, 0.95f })
+        {
+            battle.SkipTo(start + power.Warning + (int)(part * (part < 0 ? power.Warning : power.Lasts)) + 2);
+            await Frames(3);
+        }
+        int after = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
+        battle.SkipTo(start + power.Warning + power.Lasts + 60 * Tide.TicksPerSecond);
+        await Until(() => battle.Now.Strikes.Count == 0, 60);
+        await Frames(4);
+        Check($"{world.Types[type].Name}: it does harm, and then nothing is left of it", after < before && battle.Now.Strikes.Count == 0 && battle.Strikes.GetChildCount() == 0, $"{before} {after} {battle.Now.Strikes.Count} {battle.Strikes.GetChildCount()}");
+
+        async Task Move(Vector2 to) { Send(new InputEventMouseMotion(), to); await Frames(3); }
+        void Send(InputEventMouse what, Vector2 to) { what.Position = what.GlobalPosition = GetViewport().GetScreenTransform() * to; Input.WarpMouse(what.Position); Input.ParseInputEvent(what); }
+    }
+
+    /// <summary>Builds a small base with the mouse, from the first power plant to the first unit.</summary>
     private async Task CheckBases()
     {
         await Press("Easy");
