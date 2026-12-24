@@ -39,6 +39,15 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
 
+### The two unions
+
+`army` in `units.csv` is `nato`, `soviet`, `all`, or the id of a country. `PlayerSetup.Union` says whose army a player has: that of the union of his country, NATO without a country.
+
+- Ask `match.Own(player, Role.Factory)` for the building or unit that somebody has for a job, and `TypeOf(i).Role` for what something is. A name such as `war-hangar` belongs to one union only.
+- What belongs to a country or to everybody (`missile-silo`, the special units) names the NATO building in `made_by` and `needs`. The same kind of building of the Soviet Union counts as well.
+- `oneway`: each shot is one drone of the group, which does not come back.
+- `bases 100 Medium Medium soviet=1` plays NATO against the Soviet Union with the sides changed. `soviet=2` is Soviet against Soviet. The first light vehicles decide a lot: 10% on the Mule moved the result from 40% to 90%.
+
 ## Weapons and shots
 
 - A volley is decided when it is fired: `Launch` draws the dice, puts a `Shot` for each round into `world.Shots`, and `Land` does the harm when its tick has come. So a match can be played again, and a shot still lands when its gunner has fallen.
