@@ -6,11 +6,15 @@ namespace TidebreakWars.Game;
 /// <summary>Development only: uses the mouse and keys like a player and checks that the game reacts.</summary>
 public partial class SelfTest(Main main) : Node
 {
+    /// <summary>The test itself comes back to the menu once, and must not start again then.</summary>
+    public static bool Started { get; private set; }
+
     private int _failed;
     private readonly Errors _errors = new();
 
     public override async void _Ready()
     {
+        Started = true;
         OS.AddLogger(_errors);
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
@@ -182,6 +186,22 @@ public partial class SelfTest(Main main) : Node
         List<string> misread = Landscape.Of(battle.Match.World.Map).Check(battle.Match.World.Map);
         Check("the landscape shows what the rules say", misread.Count == 0, string.Join("; ", misread));
         foreach (string unit in (string[])["halberd", "skiff-lancer", "lamplighter"]) CheckModel(unit);
+
+        // The speed test replaces the whole scene, so this node moves out of it first.
+        await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        SceneTree tree = GetTree();
+        Callable.From(() => Reparent(tree.Root)).CallDeferred();
+        await Frames(2);
+        await Click(FindButton(main, "Speed test")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => tree.CurrentScene is SpeedTest, 10);
+        await Until(() => tree.CurrentScene.GetChildren().OfType<UnitModels>().Any(), 10);
+        await Frames(3);
+        bool measures = tree.CurrentScene.GetChildren().OfType<UnitModels>().Any() && Graphics.Level == Quality.Low;
+        await Tap(Key.Escape);
+        await Until(() => tree.CurrentScene is Main, 10);
+        await Frames(2);
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "Start: Easy") != null, $"{measures} {tree.CurrentScene?.Name}");
+
         string[] errors = _errors.Seen;
         Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
     }

@@ -28,6 +28,7 @@ public partial class Graphics : Node
     private const double Measure = 2;           // seconds
     private static string _file = "user://graphics.cfg";
     private static bool _wentDown, _keep;
+    private static float? _fixed; // the scale from --scale, for every level
 
     private readonly double[] _frames = new double[1000];
     private int _count, _slow;
@@ -61,7 +62,7 @@ public partial class Graphics : Node
     {
         foreach (string option in options)
             if (option.StartsWith("--quality=")) Set(Enum.Parse<Quality>(option[10..]));
-            else if (option.StartsWith("--scale=")) Set(Level, option[8..].ToFloat());
+            else if (option.StartsWith("--scale=")) Set(Level, _fixed = option[8..].ToFloat());
             else if (option == "--rough") Smooth = false;
     }
 
@@ -69,7 +70,7 @@ public partial class Graphics : Node
     public static void Set(Quality level, float? scale = null)
     {
         Level = level;
-        Scale = scale ?? Steps.First(s => s.Level == level).Scale;
+        Scale = scale ?? _fixed ?? Steps.First(s => s.Level == level).Scale;
         Changed?.Invoke();
     }
 

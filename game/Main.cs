@@ -38,7 +38,7 @@ public partial class Main : Node
         if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
-        else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
+        else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else ShowStart();
     }
 

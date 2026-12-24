@@ -63,7 +63,7 @@ public partial class SpeedTest : Node3D
     private async void Start()
     {
         for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (!IsInsideTree()) return;
+        if (!IsInstanceValid(this) || !IsInsideTree()) return; // Esc was faster
         Graphics.Adapts = false;
         var map = new Map();
         AddChild(_terrain = new Terrain(map));
@@ -247,6 +247,7 @@ public partial class SpeedTest : Node3D
             $"{_triangles / Math.Max(1, _looks) / 1e6:F2} million triangles in {_calls / Math.Max(1, _looks):F0} calls · rules use {share:F1}% of their time limit");
         if (_round == 0 && _ticksPerRound == Tide.Cycle)
             _report.AppendLine(_world.Fingerprint() == Expected ? "PASS · same match result as the development computer" : $"FAIL · different match result: {_world.Fingerprint():X16}");
+        GD.Print(_report.ToString()); // so far, in case the run is stopped
         if (units == 300 && average >= Goal) _best = level;
         if (_round + 1 == _rounds.Count && _best == null && level > Quality.Low) _rounds.Add((300, level - 1));
         if (_round + 1 < _rounds.Count) { StartRound(); return; }
