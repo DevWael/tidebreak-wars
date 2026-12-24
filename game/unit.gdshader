@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://fog.gdshaderinc"
 
 // One material for a whole kind of unit. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
@@ -16,6 +17,7 @@ varying flat float far;
 varying float paint;
 varying vec3 body;   // the place on the model, before anything turns
 varying vec3 facing; // and the direction it faces
+varying flat float sight;
 
 vec2 turned(vec2 v, float angle) {
 	float s = sin(angle), c = cos(angle);
@@ -30,6 +32,7 @@ void vertex() {
 	team = COLOR.rgb;
 	enemy = COLOR.a;
 	burnt = INSTANCE_CUSTOM.a;
+	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	if (part == 1.0 || part == 2.0) {
 		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
@@ -75,6 +78,9 @@ float stripes(vec3 at, vec3 way) {
 }
 
 void fragment() {
+	// An enemy who leaves sight dissolves, grain by grain. Own units are always in sight.
+	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (enemy > 0.5 && sight < 0.55 && grain > sight * 1.8) discard;
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
@@ -93,7 +99,7 @@ void fragment() {
 	}
 	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
-	ALBEDO = painted;
+	ALBEDO = remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
