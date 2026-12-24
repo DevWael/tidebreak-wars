@@ -66,7 +66,7 @@ public class BotTests
         world.Health[tank] = Today.Unit(Mover.Tank).Health * 15;
         int from = match.Log.Count;
         for (int t = 0; t < 200; t++) match.Step();
-        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(tank) && Map.InBase(0, l.Command.Cell));
+        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(world.IdOf(tank)) && Map.InBase(0, l.Command.Cell));
         Assert.Equal(sends, sent);
     }
 
@@ -107,9 +107,12 @@ public class BotTests
                 {
                     Command order = match.Log[next].Command;
                     if (order.Player != 0 || order.Kind == OrderKind.SetAuto) continue;
-                    foreach (int i in order.Units)
-                        if (order.Kind == OrderKind.Move) { if (world.Health[i] < world.TypeOf(i).Health * 35) goingHome.Add(i); }
-                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(i) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                    foreach (int id in order.Units)
+                    {
+                        if (world.SlotOf(id) is not (>= 0 and var i)) continue; // lost in this very tick
+                        if (order.Kind == OrderKind.Move) { if (world.Health[i] < world.TypeOf(i).Health * 35) goingHome.Add(id); }
+                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(id) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                    }
                 }
             }
         });
