@@ -17,16 +17,16 @@ LOOK = {"sun": [-42, -52], "sun_colour": "ffeed2", "sun_energy": 1.9, "sky_top":
 BASE = [(106, 322), (534, 306)]
 FLEET = [(86, 120), (560, 108)]
 YARD = [(106, 211), (536, 194)]
-FRONT = [(146, 322), (494, 308)]
+FRONT = [(146, 322), (492, 298)]
 PLATEAU = [[(-60, 250), (26, 246), (82, 240), (134, 250), (164, 280), (170, 322), (160, 366), (136, 392), (84, 402), (20, 396), (-60, 404)],
            [(700, 232), (640, 222), (584, 224), (520, 228), (484, 246), (468, 290), (472, 336), (496, 374), (548, 390), (606, 384), (700, 392)]]
 RAMPS = [[([(144, 306), (174, 300), (208, 292)], 0.9), ([(126, 378), (146, 408), (168, 438)], 3.4), ([(134, 268), (156, 240), (178, 212)], 1.0)],
-         [([(492, 318), (462, 324), (428, 330)], 0.9), ([(524, 376), (506, 406), (486, 438)], 3.4), ([(510, 246), (488, 218), (470, 188)], 1.0)]]
+         [([(494, 316), (474, 321), (452, 324)], 0.9), ([(524, 376), (506, 406), (486, 438)], 3.4), ([(510, 246), (488, 218), (470, 188)], 1.0)]]
 SHORE = [(-340, 150), (-160, 176), (-40, 168), (30, 178), (70, 214), (104, 230), (138, 222), (164, 238), (182, 286), (184, 330), (196, 356), (232, 370), (276, 384), (312, 410), (346, 430), (396, 424), (440, 418),
          (464, 380), (456, 324), (456, 274), (472, 236), (500, 212), (536, 218), (566, 204), (600, 170), (650, 158), (760, 176), (980, 150)]
 DYKE = [(148, 462), (196, 474), (250, 480), (300, 474), (352, 474), (404, 480), (456, 468), (500, 454)]      # behind the meadows, with the road on top
 # The river wanders over the sands: x, z, half width, depth.
-RIVER = [(300, 1000, 24, 3.0), (316, 780, 23, 3.0), (356, 640, 22, 3.0), (342, 550, 20, 2.9), (328, 474, 19, 2.8), (352, 420, 18, 2.1), (404, 372, 16, 1.2), (434, 316, 15, 1.05), (412, 262, 15, 1.1), (384, 206, 16, 1.2), (366, 144, 20, 1.8), (340, 84, 32, 3.2), (330, 20, 50, 5.0)]
+RIVER = [(300, 1000, 24, 3.0), (316, 780, 23, 3.0), (356, 640, 22, 3.0), (342, 550, 20, 2.9), (328, 474, 19, 2.8), (352, 420, 18, 2.1), (404, 372, 16, 1.2), (420, 318, 15, 1.05), (410, 262, 15, 1.1), (384, 206, 16, 1.2), (366, 144, 20, 1.8), (340, 84, 32, 3.2), (330, 20, 50, 5.0)]
 BRIDGES = [("Couesnon Bridge", (306, 474), (350, 474))]
 DECK, ROAD = 4.32, 4.26
 CAUSEWAY = [(276, 478), (284, 440), (304, 396), (318, 352), (322, 316)]
@@ -34,7 +34,7 @@ MOUNT = (322, 246, 62)                      # the rock: x, z, radius
 TOWN = (322, 266)                           # the middle of its square, where the vent is
 GATE = (322, 311)
 # The wall runs from the gate over these towers to the rock, first in the west, then in the east.
-WALLS = [[(314, 311), (285, 299), (263, 272), (266, 240)], [(330, 311), (360, 301), (383, 270), (377, 236)]]
+WALLS = [[(314, 311), (287, 304), (262, 279), (270, 238)], [(330, 311), (367, 307), (389, 268), (373, 232)]]
 SKERRIES = [(192, 124, 29, 8.5), (448, 138, 19, 6.5), (466, 112, 13, 5.0), (438, 104, 9, 3.8), (268, 74, 14, 5.0)]                    # x, z, radius, height
 QUICK = [[(226, 300, 27), (206, 240, 20), (252, 206, 27), (262, 150, 18)], [(452, 356, 18), (448, 250, 22), (404, 172, 25), (376, 330, 20), (424, 210, 15)]]
 VILLAGES = [(196, 520, 26), (470, 516, 24), (404, 548, 20), (268, 552, 17)]
@@ -243,17 +243,17 @@ def paint(w, r):
     lerp = lambda a, b, t: a + (b - a) * np.clip(t, 0, 1)[..., None]
     ones = np.ones((*h.shape, 1), np.float32)
     # The sands: grey silver, pale where they dry, dark and shining in the runnels.
-    pic = lerp(c3("6e685a") * ones, c3("cbbfa4"), step(0.15, 1.30, h + 0.30 * middle + 0.12 * fine))
+    pic = lerp(c3("8d8067") * ones, c3("cdbb93"), step(0.05, 1.15, h + 0.30 * middle + 0.12 * fine))
     runs = ridges(x, z, 9, SEED + 31, octaves=3, stretch=2.8, turn=80)
-    pic = pic * (1 - 0.28 * step(0.80, 0.98, runs) * step(1.3, 0.6, h))[..., None]
-    pic = pic * (1 + 0.15 * noise(x, z, 4.5, SEED + 32, 3, stretch=2.4, turn=10) + 0.08 * noise(x, z, 2.2, SEED + 33, 1))[..., None]
-    pic = lerp(pic, c3("ddd0b4"), 0.7 * step(0.55, 0.95, r["bank"] + 0.25 * middle) * step(0.5, 1.1, h))
-    pic = lerp(pic, c3("4f4a3d"), 0.62 * step(0.15, 0.8, r["runnel"]))
+    pic = pic * (1 - 0.13 * step(0.80, 0.98, runs) * step(1.3, 0.6, h))[..., None]
+    pic = pic * (1 + 0.07 * noise(x, z, 4.5, SEED + 32, 3, stretch=2.4, turn=10) + 0.04 * noise(x, z, 2.2, SEED + 33, 1))[..., None]
+    pic = lerp(pic, c3("dccaa2"), 0.55 * step(0.55, 0.95, r["bank"] + 0.25 * middle) * step(0.5, 1.1, h))
+    pic = lerp(pic, c3("6d6350"), 0.60 * step(0.15, 0.8, r["runnel"]))
     pic = lerp(pic, c3("5c594a"), step(0.0, -1.6, h))
     # Quicksand: smooth, darker and wet, with rings where it has settled. That is how one knows it.
     q = r["quick_in"]
     rings = 0.5 + 0.5 * np.sin(r["quick"] * 1.25 + 2.2 * middle + 1.5 * small)
-    pic = lerp(pic, lerp(c3("5b5342") * ones, c3("7f745b"), rings * 0.35), 0.92 * q)
+    pic = lerp(pic, lerp(c3("6a5d45") * ones, c3("86775a"), rings * 0.6), 0.88 * q)
     pic = lerp(pic, c3("a3987a"), 0.6 * step(0.05, 0.4, q) * step(0.9, 0.5, q))
     # Salt meadows, grazed short by sheep.
     m = lerp(c3("6f7d42") * ones, c3("9a9a5c"), step(-0.1, 0.7, large + ragged))
@@ -296,14 +296,15 @@ def paint(w, r):
     lean = slope(blur(h, 0.8))
     crag = r["mount"] & (h > 1.0) & (r["town"] > 1)
     skerry = np.minimum.reduce([np.hypot(x - q[0], z - q[1]) - q[2] for q in SKERRIES]) < 2
-    steep = np.maximum(step(0.55, 1.0, lean + 0.15 * fine) * step(0.8, 1.6, h) * (r["dyke"] < -15) * (r["way"] < 0.3), (skerry & (h > 0.8)).astype(np.float32))
-    rock = lerp(c3("7c776d") * ones, c3("aaa28f"), 0.5 + 0.8 * noise(x, z, 5, SEED + 43, 3))
+    steep = np.maximum(np.maximum(step(0.55, 1.0, lean + 0.15 * fine), (crag & (h > 7)).astype(np.float32)) * step(0.8, 1.6, h) * (r["dyke"] < -15) * (r["way"] < 0.3), (skerry & (h > 0.8)).astype(np.float32))
+    rock = lerp(c3("5f5b53") * ones, c3("928a7a"), 0.5 + 0.8 * noise(x, z, 5, SEED + 43, 3))
+    rock = rock * (1 - 0.25 * step(0.55, 0.9, ridges(x, z, 7, SEED + 48, octaves=3)))[..., None]
     rock = lerp(rock, c3("9a8a55"), 0.4 * step(0.2, 0.6, noise(x, z, 9, SEED + 44, 3)))
     rock = lerp(rock, c3("353a2a"), 0.8 * step(3.2, 2.2, h + 0.5 * small) * step(0.3, 0.8, h))
     pic = lerp(pic, rock, 0.95 * steep)
-    pic = lerp(pic, c3("4c6032"), 0.75 * crag * (lean < 1.0) * step(-0.1, 0.3, noise(x, z, 16, SEED + 45, 3)) * step(4, 6, h))
+    pic = lerp(pic, c3("4c6032"), 0.85 * crag * step(1.1, 0.5, lean) * step(-0.25, 0.15, noise(x, z, 16, SEED + 45, 3)) * step(4, 6, h))
     cobble = r["mount"] & (r["town"] < 1) & (h < 6.6)
-    pic = lerp(pic, lerp(c3("7d776a") * ones, c3("a29a86"), 0.5 + 0.6 * small + 0.3 * fine), cobble.astype(np.float32) * 0.95)
+    pic = lerp(pic, lerp(c3("6b655a") * ones, c3("8f8673"), 0.5 + 0.6 * small + 0.3 * fine), cobble.astype(np.float32) * 0.95)
     pic *= (1 + 0.05 * fine + 0.05 * large)[..., None]
     return np.clip(pic, 0, 1).astype(np.float32), dict(steep=steep, tar=np.maximum(tar, cobble), high=high, earth=earth, people=people)
 
@@ -405,7 +406,7 @@ def things(w, r):
     for name, hx, hz, size, _, sink in spots:
         turn = np.arctan2(float(pick(gx, [hx], [hz])[0]), float(pick(gz, [hx], [hz])[0]))
         all_.append((name, hx, hz, size, turn, sink))
-    add("sheep", np.where((r["salt"] > 0.8) & (r["mcut"] < 0.1) & (noise(x, z, 60, SEED + 46, 2) > 0.15) & (r["dyke"] < -16), 0.09, 0), 26000, (0.95, 1.1), 0.0, gap=7)
+    add("sheep", np.where((h > 3.25) & (np.maximum(r["polder"], np.maximum(r["inland"], r["bluff"])) > 0.8) & (r["hedge"] < 0.5) & (slope(h) < 0.25) & (r["ramp"] < -6) & (r["mound"] < -6) & (noise(x, z, 60, SEED + 46, 2) > 0.22) & (r["dyke"] < -16) & (np.minimum(np.hypot(x - BASE[0][0], z - BASE[0][1]), np.hypot(x - BASE[1][0], z - BASE[1][1])) > 62), 0.10, 0), 26000, (0.95, 1.1), 0.0, gap=7)
     away = np.minimum.reduce([np.hypot(x - q[0], z - q[1]) for q in ALL_VENTS]) > 26
     for px, pz, turn, rows in ((196, 172, 1.35, 7), (450, 152, 1.75, 8), (330, 128, 1.5, 6)):
         for n in range(rows):
@@ -416,9 +417,14 @@ def things(w, r):
     for tx_, tz_, turn in ((168, 258, 0.7), (356, 326, 2.0), (474, 262, 1.1), (300, 372, 2.6)):
         put("trawler", tx_, tz_, 1.0, turn, 0.1)
     wood = (r["mount"] & (h > 4) & (h < 14) & (slope(blur(h, 1.2)) < 1.2) & (r["town"] > 5)) | ((r["mound"] > -6) & (r["mound"] < 2) & (r["dyke"] < -12))
-    add("jungle", np.where(wood & (blur((r["built"] > 0).astype(np.float32), 2) < 0.02), 0.6, 0), 60000, (0.35, 0.7), 0.4, gap=5)
+    add("jungle", np.where(wood & (blur((r["built"] > 0).astype(np.float32), 2) < 0.02), 0.6 * (r["way"] < 0.01) * (np.hypot(x - GATE[0], z - GATE[1]) > 24), 0), 60000, (0.46, 0.75), 0.4, gap=5)
     add("jungle", np.where((w.outside > 6) & (r["inland"] > 0.6) & (noise(x, z, 48, SEED + 47, 3) > 0.32), 0.7, 0), 60000, (0.7, 1.2), 0.4, gap=7)
     add("shrub", np.where((r["bluff"] > 0.9) & (r["plateau"] > 2) & (r["plateau"] < 9) & (r["ramp"] < -4), 0.2, 0), 60000, (0.25, 0.44), 0.03)
+    # A market in the square: goods along the houses, never where an extractor stands.
+    for a in np.arange(0, 2 * np.pi, 0.42):
+        qx, qz = TOWN[0] + np.cos(a) * 25 + dice.uniform(-2, 2), TOWN[1] + np.sin(a) * 23 + dice.uniform(-2, 2)
+        if abs(qx - GATE[0]) > 9 and pick(r["built"], [qx], [qz])[0] == 0 and dice.random() < 0.6:
+            put(dice.choice(["crates", "drums"]), qx, qz, dice.uniform(0.7, 1.0), dice.uniform(0, 6.28), 0.05)
     skerry = np.minimum.reduce([np.hypot(x - q[0], z - q[1]) - q[2] for q in SKERRIES])
     add("boulder", np.where(((np.abs(skerry) < 5) | (r["mount"] & (np.abs(np.hypot(x - MOUNT[0], z - MOUNT[1]) - 63) < 6) & (r["way"] < 0.01) & (z < 300))) & (h > -0.5) & (h < 2.6), 0.5, 0), 40000, (0.5, 1.3), 0.4, power=2, gap=5)
     add("stone", np.where((np.abs(r["bluff"] - 0.4) < 0.38) & (r["ramp"] < -2), 0.4, 0) + np.where((np.abs(skerry) < 7) & (h > -0.5), 0.5, 0), 90000, (0.2, 0.7), 0.1, power=2)
