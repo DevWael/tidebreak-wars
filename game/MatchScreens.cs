@@ -170,13 +170,14 @@ public sealed partial class ResultScreen(Battle battle) : Control
         Menu.Words(tip, Tip(won, now), 20, wrap: 1200);
 
         // After a win the next level is the better match, after a defeat the same one again.
+        bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool harder = won && battle.Level < BotLevel.Admiral;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next("Main menu", "To the first screen", () => Home?.Invoke(), 230, "back");
         Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
-        Next("Play again", $"Same countries, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
-        if (harder) Next($"Play on {battle.Level + 1}", "Same countries, a better opponent", () => Harder?.Invoke(), 350, "attack", true);
+        Next("Play again", $"{(chance ? "New opponent" : "Same countries")}, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
+        if (harder) Next($"Play on {battle.Level + 1}", chance ? "Another country, and it plays better" : "Same countries, it plays better", () => Harder?.Invoke(), 350, "attack", true);
         Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
 
         // The name stands in the upper part of the button, what it does in the lower.

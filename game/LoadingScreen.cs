@@ -25,7 +25,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Control root = Menu.Ground("ebb", dark: 0.12f);
+        Control root = Menu.Ground("loading", dark: 0.10f);
         AddChild(root);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

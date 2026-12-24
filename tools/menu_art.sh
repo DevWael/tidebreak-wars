@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes the pictures of the menus from the game itself: game/assets/menu/*.webp. See game/Stage.cs for the numbers.
-#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb flood tides units settings; without a part, all of them
+#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units settings; without a part, all of them
 # FOLDER gets the raw pictures. It needs the same programs as tools/look.sh, and python3 with opencv.
 [ $# -ge 1 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,7 +10,7 @@ shoot() { "$here/stage.sh" "$folder" "$@" --calm > "$folder/log.txt" 2>&1; }
 save() { python3 "$here/menu_art_save.py" "$folder" "$here/../game/assets/menu" "$@"; }
 mkdir -p "$folder"
 
-for part in ${*:-home victory defeat ebb flood tides units settings}; do case $part in
+for part in ${*:-home victory defeat ebb loading flood tides units settings}; do case $part in
 home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
     shoot "halberd,0,250,240,1,100,50;halberd,0,252,225,1,100,35;lamplighter,0,220,235,1,100,24;lamplighter,0,176,214,1,100,10;skiff-lancer,0,229,208,1,100,20" \
         "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
@@ -27,6 +27,10 @@ ebb)
     shoot "bulwark,0,292,298,1,100,65;bulwark,0,284,282,1,100,65;bulwark,0,276,266,1,100,65;bulwark,0,270,250,1,100,65;mule,0,308,286,1,100,65;lamplighter,0,222,224,1,100,20" \
         "2,288,292,30,ebb,0.75,7,42" 1920x1080 --tide=60 --level=0 --sun=30,-20,fff0d8,3.0,2c5f92,cfe0e6
     save ebb ;;
+loading) # The same column higher up: the lower half of that screen is full of panels.
+    shoot "bulwark,0,292,298,1,100,65;bulwark,0,284,282,1,100,65;bulwark,0,276,266,1,100,65;bulwark,0,270,250,1,100,65;mule,0,308,286,1,100,65;lamplighter,0,222,224,1,100,20" \
+        "2,288,292,30,loading,0.75,18.4,42" 1920x1080 --tide=60 --level=0 --aim=-2.8 --sun=30,-20,fff0d8,3.0,2c5f92,cfe0e6
+    save loading ;;
 flood)
     shoot "lamplighter,0,206,258,1,100,15;lamplighter,0,196,226,1,100,25;lamplighter,0,160,262,1,100,10;skiff-lancer,0,218,244,1,100,15;skiff-lancer,0,214,230,1,100,15" \
         "2,200,248,56,flood,1.3,16,44" 1920x1080 --tide=185 --level=3 --sun=38,-17,fff0d8,3.0,2c5f92,cfe0e6
