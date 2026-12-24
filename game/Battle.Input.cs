@@ -113,7 +113,8 @@ public partial class Battle
         else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say("View saved"); }
     }
 
-    private void Do(Act act, bool later, bool again)
+    /// <summary>Does what a key does. The buttons on the screen use it too.</summary>
+    public void Do(Act act, bool later = false, bool again = false)
     {
         switch (act)
         {
@@ -124,7 +125,7 @@ public partial class Battle
             case Act.AttackMove: Await(OrderKind.AttackMove); break;
             case Act.ReverseMove: Await(OrderKind.Reverse); break;
             case Act.ForceMove: Await(OrderKind.Move); break;
-            case Act.Stop: Give(OrderKind.None, -1, -1); break;
+            case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
             case Act.Scatter: Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;

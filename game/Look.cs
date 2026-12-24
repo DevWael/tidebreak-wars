@@ -13,7 +13,7 @@ public static class Look
     /// <summary>Letters for reading, for numbers and names, and narrow ones for titles.</summary>
     public static readonly Font Letters = GD.Load<Font>("res://fonts/Barlow-Medium.ttf"), Strong = GD.Load<Font>("res://fonts/Barlow-SemiBold.ttf"), Title = GD.Load<Font>("res://fonts/BarlowCondensed-Bold.ttf");
 
-    private static readonly StyleBoxFlat _panel = Rounded(Back, 5, Line, 1), _edge = Rounded(new Color(0, 0, 0, 0), 5, new Color(1, 1, 1, 0.07f), 1), _part = Rounded(Colors.White, 3, Colors.White, 0);
+    private static readonly StyleBoxFlat _part = Rounded(Colors.White, 3, Colors.White, 0);
 
     /// <summary>The colour of an order: green to go, orange to fight, blue to pull back.</summary>
     public static Color Of(OrderKind kind) => kind switch
@@ -38,6 +38,13 @@ public static class Look
         on.DrawString(font, place, text, HorizontalAlignment.Left, -1, size, colour);
     }
 
+    /// <summary>Text on a dark plate, for what must be read on sand and on water.</summary>
+    public static void Plate(CanvasItem on, Vector2 place, string text, int size, Color colour)
+    {
+        Part(on, new Rect2(place.X - 7, place.Y - size, Wide(text, size, Strong) + 14, size + 7), new Color(Dark, 0.80f * colour.A));
+        Plain(on, place, text, size, colour, font: Strong);
+    }
+
     /// <summary>Text without an edge, for use on a panel.</summary>
     public static void Plain(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
@@ -51,11 +58,51 @@ public static class Look
         return place;
     }
 
-    /// <summary>A panel with a thin edge and a little light on it.</summary>
-    public static void Box(CanvasItem on, Rect2 box)
+    // The frame of a panel: dark glass in a steel edge with cut corners and a bolt in each. It is drawn once, large, and then put
+    // together from nine pieces, so that the corners keep their shape at every size of the panel and of the screen.
+    private const int FrameSide = 72, Corner = 22, Finer = 4;
+    private static ImageTexture? _frame;
+    private const string FrameShape =
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a303d'/><stop offset='.35' stop-color='#0b1a23'/><stop offset='1' stop-color='#050d13'/></linearGradient>" +
+        "<linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9db4c1'/><stop offset='.4' stop-color='#4d6472'/><stop offset='1' stop-color='#1f2f39'/></linearGradient></defs>" +
+        "<path d='M9 1.5H63L70.5 9V63L63 70.5H9L1.5 63V9z' fill='url(#g)' fill-opacity='.93' stroke='#03080b' stroke-width='3'/>" +
+        "<path d='M9.5 2.5H62.5L69.5 9.5V62.5L62.5 69.5H9.5L2.5 62.5V9.5z' fill='none' stroke='url(#s)' stroke-width='1.6'/>" +
+        "<path d='M10.5 5.2H61.5L66.8 10.5V61.5L61.5 66.8H10.5L5.2 61.5V10.5z' fill='none' stroke='#bfe0f0' stroke-opacity='.13' stroke-width='1'/>" +
+        "<g fill='#8ba3b1' stroke='#03080b' stroke-width='.7'><circle cx='9.5' cy='9.5' r='1.7'/><circle cx='62.5' cy='9.5' r='1.7'/><circle cx='9.5' cy='62.5' r='1.7'/><circle cx='62.5' cy='62.5' r='1.7'/></g>";
+
+    /// <summary>A panel in a steel frame.</summary>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
     {
-        on.DrawStyleBox(_panel, box);
-        on.DrawStyleBox(_edge, box.Grow(-1));
+        if (_frame == null)
+        {
+            var image = new Image();
+            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{FrameSide}' height='{FrameSide}' viewBox='0 0 {FrameSide} {FrameSide}'>{FrameShape}</svg>", Finer);
+            image.GenerateMipmaps();
+            _frame = ImageTexture.CreateFromImage(image);
+        }
+        float corner = Math.Min(Corner, Math.Min(box.Size.X, box.Size.Y) / 2);
+        ReadOnlySpan<float> x = [box.Position.X, box.Position.X + corner, box.End.X - corner, box.End.X], y = [box.Position.Y, box.Position.Y + corner, box.End.Y - corner, box.End.Y], from = [0, Corner, FrameSide - Corner, FrameSide];
+        for (int row = 0; row < 3; row++)
+            for (int column = 0; column < 3; column++)
+                on.DrawTextureRectRegion(_frame, new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]),
+                    new Rect2(from[column] * Finer, from[row] * Finer, (from[column + 1] - from[column]) * Finer, (from[row + 1] - from[row]) * Finer), new Color(1, 1, 1, strength));
+    }
+
+    /// <summary>A small button in the colours of the panels.</summary>
+    public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true)
+    {
+        Part(on, box, lit ? Gold : new Color(0.62f, 0.80f, 0.90f, !works ? 0.03f : hot ? 0.20f : 0.09f), lit ? new Color("ffd98a") : new Color(0.55f, 0.75f, 0.84f, works ? hot ? 0.75f : 0.38f : 0.15f));
+        on.DrawRect(new Rect2(box.Position + new Vector2(2, 1), box.Size.X - 4, 1), new Color(1, 1, 1, lit ? 0.5f : 0.12f));
+    }
+
+    private static readonly Dictionary<string, Texture2D?> _portraits = [];
+
+    /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
+    public static Texture2D? Portrait(UnitType type)
+    {
+        if (_portraits.TryGetValue(type.Model, out Texture2D? ready)) return ready;
+        string file = $"res://assets/portraits/{type.Model}.webp";
+        return _portraits[type.Model] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
     }
 
     /// <summary>A small filled part with round corners.</summary>

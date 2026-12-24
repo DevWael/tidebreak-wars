@@ -4,35 +4,50 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The tide clock at the top: the phase of the sea and the time to the next one.</summary>
+/// <summary>The tide clock at the top: the phase of the sea, the time to the next one, and how high the water stands through the whole cycle.</summary>
 public sealed partial class TideClock(Hud hud) : HudPart(hud)
 {
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
+    private static readonly int[] Begins = [0, Tide.RisingAt, Tide.FloodAt, Tide.FallingAt, Tide.Cycle];
+
+    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 100);
 
     protected override void Paint(Snapshot now)
     {
+        Rect2 box = Box;
+        Look.Box(this, box);
+        Area(box);
         TidePhase phase = Tide.Phase(now.Tick);
         int left = Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
-        var box = new Rect2(Size.X / 2 - 300, 16, 600, 92);
-        Box(this, box);
-        Area(box);
         bool urgent = left < 11 * Tide.TicksPerSecond && phase is TidePhase.Ebb or TidePhase.Flood && left < 11 * Tide.TicksPerSecond;
-        Text(this, box.Position + new Vector2(18, 40), phase.ToString().ToUpper(), 32, PhaseColour[(int)phase]);
+        Plain(this, box.Position + new Vector2(20, 41), phase.ToString().ToUpper(), 35, PhaseColour[(int)phase], font: Title);
         string next = phase switch { TidePhase.Ebb => "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
-        Text(this, box.Position + new Vector2(582, 40), Minutes(left), 32, urgent && Clock % 0.6 < 0.3 ? Bad : Ink, HorizontalAlignment.Right);
-        Text(this, box.Position + new Vector2(494, 38), next, 20, Quiet, HorizontalAlignment.Right);
-        float x = box.Position.X + 18, full = 564;
-        int[] length = [90, 60, 90, 60];
+        Color colour = urgent && Clock % 0.6 < 0.3 ? Bad : Ink;
+        string time = Minutes(left);
+        Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
+        Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, urgent ? Bad : Quiet, HorizontalAlignment.Right);
+
+        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 54, 560, 32);
+        DrawRect(bar, new Color(0, 0, 0, 0.45f));
+        float at = now.Tick % Tide.Cycle / (float)Tide.Cycle;
+        // The height of the water: flat, up, flat, down.
+        float X(int tick) => bar.Position.X + bar.Size.X * tick / Tide.Cycle;
+        float low = bar.End.Y - 4, high = bar.Position.Y + 3;
+        Vector2[] line = [new(X(0), low), new(X(Tide.RisingAt), low), new(X(Tide.FloodAt), high), new(X(Tide.FallingAt), high), new(X(Tide.Cycle), low)];
+        DrawColoredPolygon([.. line, bar.End, new Vector2(bar.Position.X, bar.End.Y)], new Color("2e9be0", 0.42f));
+        DrawPolyline(line, new Color(Sea, 0.9f), 2, true);
         for (int p = 0; p < 4; p++)
         {
-            float width = full * length[p] / 300f;
             bool on = p == (int)phase;
-            var part = new Rect2(x, box.Position.Y + 54, width - 4, 24);
-            DrawRect(part, on ? PhaseColour[p] : new Color(1, 1, 1, 0.12f));
-            DrawString(Letters, part.Position + new Vector2(0, 18), ((TidePhase)p).ToString(), HorizontalAlignment.Center, width - 4, 16, on ? new Color("06121a") : Quiet);
-            x += width;
+            var part = new Rect2(X(Begins[p]), bar.Position.Y, X(Begins[p + 1]) - X(Begins[p]), bar.Size.Y);
+            if (on) DrawRect(part, new Color(PhaseColour[p], 0.30f));
+            if (p > 0) DrawRect(new Rect2(part.Position.X - 1, part.Position.Y, 2, part.Size.Y), new Color(0, 0, 0, 0.55f));
+            Text(this, new Vector2(part.GetCenter().X, bar.Position.Y + 22), ((TidePhase)p).ToString().ToUpper(), 16, on ? Colors.White : new Color(Ink, 0.62f), HorizontalAlignment.Center, Strong);
         }
-        float marker = box.Position.X + 18 + full * (now.Tick % Tide.Cycle) / Tide.Cycle;
-        DrawRect(new Rect2(marker - 2, box.Position.Y + 49, 4, 34), Gold);
+        DrawRect(bar, new Color(Line, 0.6f), false, 1);
+        float marker = bar.Position.X + bar.Size.X * at;
+        DrawRect(new Rect2(marker - 4, bar.Position.Y - 3, 8, bar.Size.Y + 6), new Color(Gold, 0.25f));
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 5, 3, bar.Size.Y + 9), Gold);
+        DrawColoredPolygon([new(marker - 7, bar.Position.Y - 9), new(marker + 7, bar.Position.Y - 9), new(marker, bar.Position.Y)], Gold);
     }
 }
