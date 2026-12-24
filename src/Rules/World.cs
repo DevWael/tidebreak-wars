@@ -1,24 +1,25 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
 /// <summary>An order from a player or a bot. A match is fully described by its set-up and its commands.</summary>
 /// <param name="Player">Who gives it. Only the units of this player obey.</param>
-/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves.</param>
+/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves, for AwaitTide the phase of the sea.</param>
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
+/// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
-public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false);
+public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false, int Type = -1);
 
 /// <summary>Something the drawing side shows or plays a sound for. Unit and Other are slots, or a vent and a side for VentTaken.</summary>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat)
@@ -80,7 +81,9 @@ public sealed partial class World
     private readonly int[] _reload, _lastHit, _target;
     private readonly int[][] _reservedBy = [new int[Map.Cells], new int[Map.Cells]]; // for each side: it cannot know where a hidden enemy parks
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
-    private readonly List<(OrderKind Kind, int Cell, int Target)>[] _plan;
+    private readonly List<(OrderKind Kind, int Cell, int Target, int Pace)>[] _plan; // Pace: the speed of a whole line, or 0
+    private readonly int[] _until;          // the phase of the sea that the unit waits for
+    private readonly int[] _firing;         // the tick of the first shot of a force attack, or 0
     private readonly bool[] _queued, _cautious, _moved;
     private readonly byte[] _sides;                 // the side of each player
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
@@ -114,11 +117,11 @@ public sealed partial class World
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>();
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>();
         // These three outlive a unit.
         Generation = new int[capacity];
         _queued = new bool[capacity];
-        _plan = new List<(OrderKind, int, int)>[capacity];
+        _plan = new List<(OrderKind, int, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
         if (!settings.Combat) (_reservedBy[1], _finder.ReservedUntil[1]) = (_reservedBy[0], _finder.ReservedUntil[0]); // the crowd is one army
         foreach (int[] places in _reservedBy) Array.Fill(places, -1);
@@ -145,14 +148,17 @@ public sealed partial class World
 
     public int Random(int limit) => _random.Next(limit);
 
-    /// <summary>Adds a unit at the free place nearest to a cell. Returns its slot, or -1 when the match is full.</summary>
+    /// <summary>
+    /// Adds a unit at the free place nearest to a cell, or a building with its middle right there: ask CanPlace first.
+    /// Returns its slot, or -1 when the match is full.
+    /// </summary>
     public int Add(int type, byte player, int cell)
     {
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         X[i] = _checkX[i] = Map.CentreX(cell);
@@ -164,10 +170,25 @@ public sealed partial class World
         Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
-        Reserve(i, cell, 60 * Tide.TicksPerSecond);
+        Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
+        if (unit.IsBuilding) Map.Block(unit, cell, true);
         Note(EventKind.Arrived, i, player);
         return i;
     }
+
+    /// <summary>Whether the ground is level and free, and keeps clear of the vents, for a building with its middle at a cell. Units on it do not count: they drive out.</summary>
+    public bool CanPlace(int type, int cell)
+    {
+        UnitType building = Types[type];
+        foreach (Vent vent in Map.Vents)
+            if (Math.Abs(vent.X - Map.CentreX(cell)) < Match.VentRadius + building.Wide * Map.CellSize / 2 && Math.Abs(vent.Y - Map.CentreY(cell)) < Match.VentRadius + building.Deep * Map.CellSize / 2) return false;
+        int covered = 0;
+        foreach (int under in Map.Under(building, cell)) { if (!Map.CanPark(Mover.Land, under)) return false; covered++; }
+        return covered == building.Wide * building.Deep;
+    }
+
+    /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
+    internal void Remove(int i) => Destroy(i, EventKind.Sold);
 
     /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
     private bool TakeSlot(out int i)
@@ -230,9 +251,11 @@ public sealed partial class World
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
-            if ((Tick + i) % 40 == 0) Think(i);
+            bool moves = Kind[i] != Mover.Fixed;
+            if (moves && (Tick + i) % 40 == 0) Think(i);
+            if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
-            if ((Tick + i / 2) % MindEvery == 0) Mind(i);
+            if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
             Fight(i);
         }
         if (Settings.Combat) Resolve();
@@ -257,7 +280,7 @@ public sealed partial class World
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
-            foreach ((OrderKind kind, int cell, int target) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); }
+            foreach ((OrderKind kind, int cell, int target, int pace) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); hash.Add(pace); }
         }
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[_joined, LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);

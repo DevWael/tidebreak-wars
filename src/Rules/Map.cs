@@ -22,8 +22,9 @@ public sealed class Map
     public readonly Vent[] Vents = [At("West Vent", 42, 96), new("Middle Vent", 99 * Width + 111, Width * CellSize / 2, Height * CellSize / 2), At("East Vent", Width - 1 - 42, Height - 1 - 96)];
 
     // For each mover: the part of the tide cycle in which a cell is closed.
-    private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells]];
-    private readonly int[][] _closedTo = [new int[Cells], new int[Cells], new int[Cells]];
+    private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells], new int[Cells]];
+    private readonly int[][] _closedTo = [new int[Cells], new int[Cells], new int[Cells], new int[Cells]];
+    private readonly bool[] _blocked = new bool[Cells]; // under a building
     private readonly int[][] _region = [new int[Cells], new int[Cells], new int[Cells]];
     // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
     private readonly byte[][] _steps = [new byte[Cells], new byte[Cells], new byte[Cells]];
@@ -34,7 +35,7 @@ public sealed class Map
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
                 Ground[y * Width + x] = Shape(x, y);
-        for (int m = 0; m < 3; m++) FindClosedTimes((Mover)m);
+        for (int m = 0; m < 4; m++) FindClosedTimes((Mover)m);
         for (int m = 0; m < 3; m++) FindRegions((Mover)m);
         for (int m = 0; m < 3; m++) for (int cell = 0; cell < Cells; cell++) FindSteps((Mover)m, cell);
         for (int team = 0; team < 2; team++)
@@ -78,6 +79,7 @@ public sealed class Map
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
+        if (_blocked[cell]) return false;
         if (mover == Mover.Ship) return true;
         int x = cell % Width, y = cell / Width;
         return x > 0 && x < Width - 1 && y > 0 && y < Height - 1 &&
@@ -110,9 +112,36 @@ public sealed class Map
         return time == int.MaxValue ? time : (int)((long)time * Pace[(int)mover] / speed);
     }
 
-    /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope.</summary>
+    /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
-        mover == Mover.Ship || Math.Abs(Ground[a] - Ground[b]) <= MaxStep;
+        (!_blocked[b] || _blocked[a]) && (mover == Mover.Ship || Math.Abs(Ground[a] - Ground[b]) <= MaxStep);
+
+    public bool IsBlocked(int cell) => _blocked[cell];
+
+    /// <summary>
+    /// The cells under a building with its middle at a cell. A cell off the map is left out, so a building near the edge
+    /// covers fewer than Wide x Deep.
+    /// </summary>
+    public static IEnumerable<int> Under(UnitType building, int cell)
+    {
+        int left = cell % Width - building.Wide / 2, top = cell / Width - building.Deep / 2;
+        for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep); y++)
+            for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide); x++) yield return y * Width + x;
+    }
+
+    /// <summary>
+    /// Closes the cells under a building for everything that drives or sails, or opens them again. Regions and retreat
+    /// times stay as they are: they were measured without buildings.
+    /// </summary>
+    internal void Block(UnitType building, int cell, bool on)
+    {
+        foreach (int under in Under(building, cell)) _blocked[under] = on;
+        // The steps of the cells around it change too.
+        int left = cell % Width - building.Wide / 2 - 1, top = cell / Width - building.Deep / 2 - 1;
+        for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
+            for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
+                for (int mover = 0; mover < 3; mover++) FindSteps((Mover)mover, y * Width + x);
+    }
 
     /// <summary>
     /// The neighbours a unit can drive to from a cell at some time in the tide cycle. Bit 0 is the one above on the left,
@@ -167,7 +196,7 @@ public sealed class Map
         var known = new Dictionary<int, (int From, int To)>();
         for (int cell = 0; cell < Cells; cell++)
         {
-            if (mover == Mover.Hover) { _closedFrom[1][cell] = Never; continue; }
+            if (mover is Mover.Hover or Mover.Fixed) { _closedFrom[(int)mover][cell] = Never; continue; }
             if (!known.TryGetValue(Ground[cell], out var time))
             {
                 time = ClosedTime(mover, Ground[cell]);

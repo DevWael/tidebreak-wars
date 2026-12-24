@@ -68,6 +68,6 @@ public static class Icons
     public static string Of(OrderKind kind) => kind switch
     {
         OrderKind.AttackMove => "fight", OrderKind.Attack or OrderKind.ForceFire => "attack", OrderKind.Reverse => "reverse",
-        OrderKind.Retreat => "home", OrderKind.Scatter => "scatter", OrderKind.Ability => "ability", _ => "move",
+        OrderKind.Retreat => "home", OrderKind.Scatter => "scatter", OrderKind.Ability => "ability", OrderKind.AwaitTide => "wave", _ => "move",
     };
 }

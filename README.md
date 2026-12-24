@@ -60,6 +60,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | **Shift** + number, **Ctrl + Shift** + number | Adds the group to the selection, adds the selected units to the group |
 | **B** | Units go back to safe ground |
 | Hold **V** | Shows what floods and what dries |
+| **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
 | **P** | The match stands still while you look around and give orders |
 | **,** and **.** | Slower and faster |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |
@@ -68,7 +69,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 
 | Folder | What it is |
 | --- | --- |
-| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
+| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
@@ -84,6 +85,7 @@ dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a 
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
+tools/selftest.sh                                                       # the same in three parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```

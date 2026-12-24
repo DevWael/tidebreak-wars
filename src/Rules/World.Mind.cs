@@ -48,7 +48,8 @@ public sealed partial class World
         if (Blow(i, enemy) == 0) return 0;
         int left = Math.Max(1, Health[enemy] - Math.Max(0, _pending[enemy] - (Aim[i] == enemy ? Blow(i, enemy) : 0)));
         int shots = (left + Blow(i, enemy) - 1) / Blow(i, enemy);
-        return (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * TypeOf(i).Reload);
+        // Never nothing: a rifle does little to a building, but it does not ignore it.
+        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * TypeOf(i).Reload));
     }
 
     private void Mind(int i)
@@ -91,7 +92,7 @@ public sealed partial class World
                     if (other == i) continue;
                     long square = DistanceBetween(i, other);
                     if (square > 100_000L * 100_000) continue;
-                    if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000) comrades++; continue; }
+                    if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000 && Kind[other] != Mover.Fixed) comrades++; continue; }
                     if (!Shows(i, other)) continue;
                     int range = RangeOf(other);
                     int victim = Aim[other];
@@ -121,7 +122,7 @@ public sealed partial class World
     }
 
     /// <summary>What a unit counts for in a fight: its price times the health it has left.</summary>
-    private long Strength(int i) => (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
+    private long Strength(int i) => TypeOf(i).Damage == 0 ? 0 : (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
 
     /// <summary>The gain and the loss each second at a place. A target just out of range still pulls a little.</summary>
     private (long Gain, long Loss, int Target) Judge(int i, long x, long y, long range)

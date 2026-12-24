@@ -36,6 +36,7 @@ public sealed partial class World
                 return;
             }
             Unlock(i);
+            if (Order[i] == OrderKind.AwaitTide) _plan[i].Insert(0, (OrderKind.AwaitTide, _until[i], -1, 0)); // it waits on safe ground instead
             GoToSafety(i, OrderKind.Retreat);
             return;
         }
@@ -69,6 +70,7 @@ public sealed partial class World
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
+            if (Map.IsBlocked(cell)) return false; // somebody has built there
             time += 2400L * 16 / PathFinder.SpeedOn(Map, Kind[i], speed, cell, at);
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
@@ -119,10 +121,10 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i]) Push(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed) Push(i);
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i]) continue;
+            if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
             UnitTicks++;
             Mover kind = Kind[i];
             int cell = CellOf(i), moveX = 0, moveY = 0, oldX = X[i], oldY = Y[i];
@@ -232,7 +234,8 @@ public sealed partial class World
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
-                    if (other == i || Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
+                    if (other == i || Kind[other] == Mover.Fixed) continue; // the ground under a building is closed
+                    if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;

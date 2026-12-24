@@ -37,6 +37,8 @@ public sealed partial class Fog : Node
     }
 
     private static Fog? _shown; // a new match can start before the old one has left
+    /// <summary>Whether the shaders hide anything now.</summary>
+    public static bool IsOn { get; private set; }
 
     public override void _EnterTree()
     {
@@ -44,10 +46,16 @@ public sealed partial class Fog : Node
         RenderingServer.GlobalShaderParameterSet("fog_map", _texture);
         RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
         RenderingServer.GlobalShaderParameterSet("chart_map", GD.Load<Texture2D>(Drawing));
-        RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
+        Switch(true);
     }
 
-    public override void _ExitTree() { if (_shown == this) RenderingServer.GlobalShaderParameterSet("fog_on", 0f); }
+    public override void _ExitTree() { if (_shown == this) Switch(false); }
+
+    private static void Switch(bool on)
+    {
+        IsOn = on;
+        RenderingServer.GlobalShaderParameterSet("fog_on", on ? 1f : 0f);
+    }
 
     /// <summary>Takes over what the player knows now.</summary>
     public void Read(Snapshot now)

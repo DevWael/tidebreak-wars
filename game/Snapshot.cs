@@ -64,9 +64,9 @@ public sealed class Snapshot
             Player[i] = world.Player[i];
             Id[i] = world.IdOf(i);
             if (!Alive[i]) continue;
-            Army[Team[i]]++;
+            if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover or Mover.Fixed => Math.Max(ground, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);

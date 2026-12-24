@@ -38,6 +38,8 @@ public sealed partial class World
     private void Fight(int i)
     {
         if (_reload[i] > 0) _reload[i]--;
+        // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
+        if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
@@ -109,19 +111,27 @@ public sealed partial class World
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;
         Nerve[enemy] = Math.Max(100, Nerve[enemy] - TypeOf(i).Damage * 60 / TypeOf(enemy).Health);
-        if (Health[enemy] <= 0) { LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
+        if (Health[enemy] <= 0) { if (Kind[enemy] != Mover.Fixed) LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
     }
 
     /// <summary>Force attack: shells land on a place and hurt anyone there, friends too.</summary>
     private void ShootPlace(int i)
     {
         int cell = _fireAt[i];
+        // With more to do it goes on after a while, or at once when it can never get there.
+        if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || !Near(i, cell, RangeOf(i)) && !IsMoving(i) && _goal[i] < 0))
+        {
+            Halt(i);
+            NextWaypoint(i);
+            return;
+        }
         if (cell < 0 || !Near(i, cell, RangeOf(i))) return;
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
         if (_reload[i] > 0 || Kind[i] == Mover.Land && IsCaught(i)) return;
         _reload[i] = TypeOf(i).Reload;
+        if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, -1, Map.CentreX(cell), Map.CentreY(cell)));
         for (int other = 0; other < Count; other++) if (Alive[other] && other != i && Near(other, cell, 5000)) _hits.Add((i, other));
     }
@@ -130,6 +140,7 @@ public sealed partial class World
     {
         Alive[i] = false;
         Aim[i] = -1;
+        if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
         Release(i);
         Halt(i);
         _plan[i].Clear();
@@ -149,7 +160,7 @@ public sealed partial class World
                 Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
             }
-            else if (Health[i] < full && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
+            else if (Health[i] < full && Kind[i] != Mover.Fixed && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second
         }
     }

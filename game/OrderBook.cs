@@ -17,6 +17,8 @@ public sealed class Step(Command order)
 
     /// <summary>The id of the target. Another unit can have its slot later.</summary>
     public int TargetId { get; set; } = -1;
+    /// <summary>It is done on the spot: use the ability, or wait for the sea.</summary>
+    public bool OnTheSpot => Order.Kind is OrderKind.Ability or OrderKind.AwaitTide;
 
     private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
 }

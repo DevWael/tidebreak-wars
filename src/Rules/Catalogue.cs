@@ -1,8 +1,8 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>How something moves, and nothing else. What it is, is its number in the <see cref="Catalogue"/>.</summary>
-/// <remarks>Tank is the old name for Land.</remarks>
-public enum Mover { Land, Hover, Ship, Tank = Land }
+/// <remarks>Fixed never moves and never minds the sea: a building. Tank is the old name for Land.</remarks>
+public enum Mover { Land, Hover, Ship, Fixed, Tank = Land }
 
 public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 
@@ -11,7 +11,7 @@ public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 /// <summary>The one special thing a unit can do (F). Lock Down: more range, no movement. Surge Boost: a few fast seconds.</summary>
 public enum Ability : byte { None, LockDown, SurgeBoost }
 
-/// <summary>All numbers of one type of unit: one row of data/game/units.csv.</summary>
+/// <summary>All numbers of one type of unit: one row of data/game/units.csv. A building is a unit that never moves.</summary>
 public sealed class UnitType
 {
     public readonly int Index;
@@ -35,6 +35,10 @@ public sealed class UnitType
     public readonly int Radius;             // mm
     public readonly int[] Hull;             // where the circles are, in mm from the middle
     public readonly int Reach;              // from the middle to the bow, in mm
+    // Only for buildings.
+    public readonly int Wide, Deep;         // the ground it covers, in cells of the map
+    public readonly int Power;              // what it makes, or below 0 what it uses
+    public bool IsBuilding => Mover == Mover.Fixed;
 
     internal UnitType(int index, Row row)
     {
@@ -48,6 +52,8 @@ public sealed class UnitType
         if (Damage > 0 && (Reload == 0 || Range == 0)) throw row.Wrong("damage", "a weapon needs a reload time and a range");
         Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
+        (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
+        if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }
 }
 
@@ -67,7 +73,8 @@ public sealed class Catalogue
         if (_types.DistinctBy(t => t.Id).Count() < _types.Length) throw new FormatException("Two units have the same id");
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
-        _against = [.. from a in _types from b in _types select a.Damage == 0 || a.Prefers[(int)b.Armour] == 0 ? 0 : rows[(int)a.DamageType].Number(armour[(int)b.Armour])];
+        _against = [.. from a in _types from b in _types select a.Damage == 0 || a.Prefers[(int)b.Armour] == 0 ? 0
+            : rows[(int)a.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)a.DamageType].Number("structure") : 100) / 100];
         _blow = [.. _against.Select((percent, n) => percent * _types[n / _types.Length].Damage)];
     }
 
@@ -121,7 +128,7 @@ internal sealed class Row(string[] head, string[] cells)
     /// <summary>A number that must divide without a rest, so that the table never says something else than the game does.</summary>
     public int Parts(string column, int part) => Number(column) % part == 0 ? Number(column) / part : throw Wrong(column, $"must be a multiple of {part}");
 
-    public int[] Numbers(string column) => [.. Text(column).Split(' ').Select(t => int.TryParse(t, out int number) ? number : throw Wrong(column, $"'{t}' is not a whole number"))];
+    public int[] Numbers(string column) => Text(column) == "" ? [] : [.. Text(column).Split(' ').Select(t => int.TryParse(t, out int number) ? number : throw Wrong(column, $"'{t}' is not a whole number"))];
 
     public T Choice<T>(string column) where T : struct, Enum =>
         Enum.TryParse(Text(column).Replace("-", ""), true, out T choice) && Enum.IsDefined(choice) ? choice : throw Wrong(column, $"'{Text(column)}' is not one of {string.Join(", ", Enum.GetNames<T>())}");

@@ -16,7 +16,7 @@ public partial class Main : Node
         "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event, again for the one before.\n" +
         "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
         "P stops the match while you give orders. Comma and full stop make it slower and faster.\n" +
-        "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";
+        "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries. Shift + V: wait for the sea, then do the next order.";
 
     // The order of BotLevel. Extra or missing units are always mentioned here.
     private static readonly string[] LevelText =

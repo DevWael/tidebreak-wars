@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 /// The stage 2 match. Vents lie on the flats: dry land at Ebb, sea at Flood. A held vent earns a point a
 /// second, and the first side to reach the limit wins. Fresh units arrive every half minute for every player.
 /// </summary>
-public sealed class Match
+public sealed partial class Match
 {
     public const int VentRadius = 16_000;           // mm
     public const int CaptureTime = 6 * Tide.TicksPerSecond;
@@ -42,6 +42,7 @@ public sealed class Match
     {
         if (setup.Map != Map.Name) throw new ArgumentException($"There is no map '{setup.Map}'", nameof(setup));
         Setup = setup;
+        Players = [.. setup.Players.Select(_ => new PlayerState(setup.StartMoney))];
         World = new World(setup.Seed, 500, WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)]);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
@@ -62,7 +63,7 @@ public sealed class Match
     public void Give(Command command)
     {
         Log.Add((World.Tick, command));
-        World.Give(command);
+        if (IsForBase(command.Kind)) _baseOrders.Add(command); else World.Give(command);
     }
 
     public void Step()
@@ -70,6 +71,7 @@ public sealed class Match
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
         for (int n = 0; n < _bots.Count; n++) _bots[(n + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
+        RunBases();
         World.Step();
         HoldVents();
         if (World.Tick % ReinforceEvery == 0) Reinforce();
@@ -82,13 +84,18 @@ public sealed class Match
         return kind < 0 ? 0 : (Start[kind] + World.Tick / ReinforceEvery * Wave.Count(w => w == kind)) * Setup.Players.Count(p => p.Side == side);
     }
 
-    /// <summary>A fingerprint of everything that can differ: the world, the vents and the points.</summary>
+    /// <summary>A fingerprint of everything that can differ: the world, the vents, the points and what players own.</summary>
     public ulong Fingerprint()
     {
         var hash = new Hash();
         hash.Add((long)World.Fingerprint());
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Capture, Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
         foreach (bool contested in Contested) hash.Add(contested ? 1 : 0);
+        foreach (PlayerState player in Players)
+        {
+            hash.Add(player.Money);
+            foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Ready ? 1 : 0); }
+        }
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
@@ -101,7 +108,7 @@ public sealed class Match
     public int ArmySize(int player)
     {
         int size = 0;
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player) size++;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.Kind[i] != Mover.Fixed) size++;
         return size;
     }
 
@@ -115,7 +122,7 @@ public sealed class Match
             int blue = 0, red = 0;
             for (int i = 0; i < World.Count; i++)
             {
-                if (!World.Alive[i]) continue;
+                if (!World.Alive[i] || World.Kind[i] == Mover.Fixed) continue;
                 long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
                 if (World.Team[i] == 0) blue++; else red++;
