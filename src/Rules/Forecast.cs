@@ -10,20 +10,21 @@ public sealed class Roads
 
     public Roads(Map map)
     {
-        _land = [.. map.Vents.Select(v => Measure(map, Mover.Hover, v.Cell))];
-        _sea = [.. map.Vents.Select(v => Measure(map, Mover.Ship, v.Cell))];
+        // A vent between four cells has one for each side, and it is as far for the one as for the other.
+        _land = [.. map.Vents.Select((_, v) => Measure(map, Mover.Hover, map.VentCell(0, v), map.VentCell(1, v)))];
+        _sea = [.. map.Vents.Select((_, v) => Measure(map, Mover.Ship, map.VentCell(0, v), map.VentCell(1, v)))];
     }
 
     /// <summary>Metres from a place to a vent, or -1 when there is no way.</summary>
     public int ToVent(Mover kind, int vent, int cell) => (kind == Mover.Ship ? _sea : _land)[vent][cell];
 
-    private static int[] Measure(Map map, Mover kind, int goal)
+    private static int[] Measure(Map map, Mover kind, params int[] goals)
     {
         Tread tread = kind == Mover.Ship ? Tread.Keel : Tread.Tracks;
         var length = new int[Map.Cells];
         Array.Fill(length, -1);
         var queue = new PriorityQueue<int, (int, int)>();
-        queue.Enqueue(goal, (0, goal));
+        foreach (int goal in goals) queue.Enqueue(goal, (0, goal));
         while (queue.TryDequeue(out int cell, out (int So, int) far))
         {
             if (length[cell] >= 0) continue;
@@ -141,7 +142,7 @@ public sealed class Forecast(Match match, Roads roads)
 
     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
     public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
-        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.Vents[vent].Cell, arrive) && !match.World.IsTrap(team, type.Index, _map.Vents[vent].Cell, arrive + InHand[team]);
+        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(team, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(team, vent), arrive + InHand[team]);
 
     private static void Towards(ref Group me, int x, int y, int speed, long length)
     {

@@ -35,7 +35,9 @@ public sealed class Builder
         "fusion-plant", "brine-extractor", "barracks", "war-hangar", "brine-extractor", "radar-uplink", "fusion-plant", "brine-extractor", "airfield",
         "brine-extractor", "naval-yard", "fusion-plant", "brine-extractor", "brine-extractor", "fusion-plant", "brine-extractor", "brine-extractor",
     ];
+    private const int Least = 5, Ahead = 35 * Second; // the smallest army it sends, and how long before the Ebb
     private const int Rich = 2500, MostHangars = 3;
+    // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
     private enum Post : byte { Army, Runner, Attacker, Raider }
@@ -70,7 +72,7 @@ public sealed class Builder
         Array.Fill(_looked, -10_000);
         (_role, _generation, _way, _sentAt, _busyAt) = (new Post[slots], new int[slots], new int[slots], new int[slots], new int[slots]);
         (_expects, _have) = (new int[types.Count], new int[types.Count]);
-        _dice = new Random64(seed * 37 + player + 1);
+        _dice = new Random64(seed * 37 + (ulong)match.TurnOf(player) + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _taste = _dice.Next(1000);
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
@@ -80,8 +82,19 @@ public sealed class Builder
     private PlayerState Me => _match.Players[_player];
     private TeamView View => _world.Views[_side];
 
-    /// <summary>Both sides think in the same corner of the map: this turns a cell round for the second side, and back.</summary>
-    private int Turn(int cell) => _side == 0 ? cell : Map.Cells - 1 - cell;
+    /// <summary>Both sides think in the same corner of the map: this turns a cell of the map round for the second side, and back.</summary>
+    private int Turn(int cell) => _side == 0 ? cell : _world.Map.Mirror(cell);
+
+    /// <summary>The cell in the middle of a unit. That of a building can lie between two cells: then it is the one on the same end for both sides.</summary>
+    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - _world.Team[i], y - _world.Team[i]);
+
+    private bool OnMap(int x, int y) => (uint)x < _world.Map.Wide && (uint)y < _world.Map.High;
+
+    /// <summary>
+    /// The same for the place of a building. One with an even number of cells reaches a cell further to the one side of its
+    /// middle than to the other, so the second side has to put it a cell further to stand on the same ground.
+    /// </summary>
+    private int TurnFor(UnitType building, int cell) => _side == 0 ? cell : Turn(cell) + (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 ? Map.Width : 0);
 
     public void Think()
     {
@@ -138,7 +151,7 @@ public sealed class Builder
                 (int x, int y) = Around(_tried++);
                 x = middle % Map.Width + 2 * x;
                 y = middle / Map.Width + 2 * y;
-                if ((uint)x < Map.Width && (uint)y < Map.Height && TryPlace(job.Type, Turn(y * Map.Width + x))) return;
+                if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
             if (_tried > 3000) _tried = 0;
             return;
@@ -191,7 +204,7 @@ public sealed class Builder
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air, Damage: > 0 }).Sum(i => _world.TypeOf(i).Cost);
         if (!guarding && flyers > 0 && Count(_flak) < Math.Min(4, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
         int turrets = Count(_turret), hangars = Count(_hangar);
-        if (!guarding && turrets < Math.Min(Turrets, Count(_extractor) - 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= 10) Order(_turret);
+        if (!guarding && turrets < (Me.Money > Rich && !_growing ? Turrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= 10) Order(_turret);
         _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || Count(t) < _habits.Extractors && HasRoomForExtractor()));
         // An army for what it has to guard comes before more to guard.
         if (busy || hangars > 0 && !Guarding && Me.Money < 3000) return;
@@ -218,6 +231,22 @@ public sealed class Builder
     {
         long worth = 0;
         foreach (int i in units) if (_world.TypeOf(i).Damage > 0) worth += _world.TypeOf(i).Cost;
+        return (int)(worth / OneStrong);
+    }
+
+    /// <summary>
+    /// The strength it has to expect on the ground: enemies that it has seen and not seen fall, turrets included. One that
+    /// it has lost sight of may be somewhere else by now, so after a minute it slowly counts for less.
+    /// </summary>
+    private int Feared()
+    {
+        long worth = 0;
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (_world.Team[i] == _side || !View.HasMet(i) || View.SawFall(i) || _world.TypeOf(i) is not { Damage: > 0, Jet: false } type || type.Mover == Mover.Ship) continue;
+            int age = View.CanSee(i) ? 0 : _world.Tick - View.LastSeen(i).Tick;
+            worth += type.Cost * (long)Math.Clamp(100 - (age - 60 * Second) / (2 * Second), 40, 100) / 100;
+        }
         return (int)(worth / OneStrong);
     }
 
@@ -275,7 +304,7 @@ public sealed class Builder
     private (int Type, int Score) BestOf(int factory)
     {
         (int Type, int Score) best = (-1, 0);
-        int army = _have.Sum() + 1;
+        int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.Type[e.Unit] == _flak).Sum(e => _world.TypeOf(e.Unit).Cost);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
@@ -290,12 +319,14 @@ public sealed class Builder
             }
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad)) continue;
             int score = Worth(unit);
+            // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
+            if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship).Sum(i => _world.TypeOf(i).Cost) * 5 > army * 2) continue;
+            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship).Sum(i => _world.TypeOf(i).Cost) * 10 > army * 3) continue;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
             best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100);
         }
@@ -370,7 +401,7 @@ public sealed class Builder
     private const int LookCell = 12, LookWide = Map.Width / LookCell, LookHigh = Map.Height / LookCell;
     private readonly int[] _looked;                 // for each large square of the map: when it saw it last
 
-    private static int LookAt(int n) => (n / LookWide * LookCell + LookCell / 2) * Map.Width + n % LookWide * LookCell + LookCell / 2;
+    private int LookAt(int n) => (n / LookWide * LookCell + LookCell / 2) * Map.Width + n % LookWide * LookCell + LookCell / 2 is var cell && _world.Map.Has(cell) ? Turn(cell) : -1;
 
     /// <summary>What anti-air it knows of near a place, or on the way there.</summary>
     private int Flak(int from, int to)
@@ -399,7 +430,7 @@ public sealed class Builder
     private void SendScouts()
     {
         int tick = _world.Tick;
-        for (int n = 0; n < _looked.Length; n++) if (!_world.Map.Has(LookAt(n)) || View.Sees(LookAt(n))) _looked[n] = tick;
+        for (int n = 0; n < _looked.Length; n++) if (LookAt(n) is var cell && (cell < 0 || View.Sees(cell))) _looked[n] = tick;
         int enemyHome = _world.Map.Mirror(Base);
         foreach (int scout in _mine)
         {
@@ -410,6 +441,7 @@ public sealed class Builder
             for (int n = 0; n < _looked.Length; n++)
             {
                 int cell = LookAt(n);
+                if (cell < 0) continue;
                 if (_mine.Any(o => o != scout && _world.TypeOf(o).Role == Role.Scout && _way[o] >= 0 && Far(_way[o], cell) < 60_000L * 60_000)) continue;
                 long age = Math.Min(tick - _looked[n], 180 * Second), near = Numbers.Sqrt(Far(here, cell)) / 1000, home = Numbers.Sqrt(Far(enemyHome, cell)) / 1000;
                 long worth = age / Second * 4 - near * 2 - home / 2;
@@ -462,8 +494,8 @@ public sealed class Builder
         for (int i = 0; i < _world.Count; i++)
         {
             if (_world.Team[i] == _side) continue;
-            if (View.CanSee(i)) yield return (i, _world.CellOf(i));
-            else if (View.Remembers(i) && View.LastSeen(i) is var last && (_world.TypeOf(i).IsBuilding || _world.Tick - last.Tick < 20 * Second)) yield return (i, Map.CellAt(last.X, last.Y));
+            if (View.CanSee(i)) yield return (i, MiddleOf(i, _world.X[i], _world.Y[i]));
+            else if (View.Remembers(i) && View.LastSeen(i) is var last && (_world.TypeOf(i).IsBuilding || _world.Tick - last.Tick < 20 * Second)) yield return (i, MiddleOf(i, last.X, last.Y));
         }
     }
 
@@ -515,8 +547,8 @@ public sealed class Builder
         // One of them is enough to look at the rest of the map.
         if (best >= 0 || _mine.Any(i => i != runner && _role[i] == Post.Runner && _way[i] >= 0 && !View.Knows(_way[i]))) return best;
         if (_way[runner] >= 0 && !View.Knows(_way[runner]) && _world.Order[runner] != OrderKind.None) return _way[runner];
-        for (int y = 6; y < Map.Height; y += 12)
-            for (int x = 6; x < Map.Width; x += 12)
+        for (int y = 6; y < _world.Map.High; y += 12)
+            for (int x = 6; x < _world.Map.Wide; x += 12)
             {
                 int cell = Turn(y * Map.Width + x);
                 if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && !Guarded(cell)) Consider(cell, 0);
@@ -553,7 +585,7 @@ public sealed class Builder
             if (_world.TypeOf(enemy).IsBuilding || !View.CanSee(enemy)) continue;
             foreach (int building in _buildings)
             {
-                long far = Far(at, _world.CellOf(building));
+                long far = Far(at, MiddleOf(building, _world.X[building], _world.Y[building]));
                 if (far < nearest) (nearest, intruder) = (far, at);
             }
         }
@@ -637,29 +669,28 @@ public sealed class Builder
             int factory = _buildings.FirstOrDefault(b => _world.TypeOf(i).MadeBy.Contains(_world.Type[b]), -1);
             if (factory < 0) continue;
             _sentAt[i] = tick;
-            Give(OrderKind.Move, _world.CellOf(factory), [i], cautious: true);
+            Give(OrderKind.Move, MiddleOf(factory, _world.X[factory], _world.Y[factory]), [i], cautious: true);
         }
 
-        // Land units go when the sea has just left the flats, ships when it has just covered them.
+        // Land units set off so that they reach the flats when the sea leaves them, ships when it has just covered them.
         TidePhase phase = Tide.Phase(tick);
-        bool land = phase == TidePhase.Ebb && Tide.TicksToNextPhase(tick) > 65 * Second, sea = phase == TidePhase.Flood && Tide.TicksToNextPhase(tick) > 60 * Second;
-        int tide = tick / Tide.Cycle;
+        bool land = phase == TidePhase.Ebb && Tide.TicksToNextPhase(tick) > 65 * Second || phase == TidePhase.Falling && Tide.TicksToNextPhase(tick) < Ahead;
+        bool sea = phase == TidePhase.Flood && Tide.TicksToNextPhase(tick) > 60 * Second;
+        int tide = (tick + Ahead) / Tide.Cycle;
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             // The Ebb is over and it did not dare. Waiting for ever wins nothing, so next time fewer will do.
             _strikes = tide;
             if (tide > 0) _army = Math.Max(_habits.Attack, _army * 85 / 100);
         }
-        // Infantry is slow, so it sets off while the sea still goes down, and the tanks catch up with it.
-        bool walk = land || phase == TidePhase.Falling && Tide.TicksToNextPhase(tick) < 35 * Second;
-        if (!walk && !sea) return;
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : walk))];
-        int size = Strength(ready);
-        if (size < (sea ? Math.Min(6, _army) : _army) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
+        if (!land && !sea) return;
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land))];
+        // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
+        // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
+        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10));
+        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
-        if (walk && !land) ready = [.. ready.Where(i => _world.Kind[i] == Mover.Foot)];
-        if (ready.Length == 0) return;
         if (size > _habits.Largest)
         {
             int sent = 0;
@@ -707,9 +738,9 @@ public sealed class Builder
         for (int n = 0; n < 500; n++)
         {
             (int x, int y) = Around(n);
-            x = cell % Map.Width + 2 * x;
-            y = cell / Map.Width + 2 * y;
-            if ((uint)x < Map.Width && (uint)y < Map.Height && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
+            if (_side == 1) (x, y) = (-x, -y);
+            (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
+            if (OnMap(x, y) && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
         }
         return false;
     }
@@ -720,9 +751,9 @@ public sealed class Builder
         for (int n = 0; n < 1600; n++)
         {
             (int x, int y) = Around(n);
-            x = cell % Map.Width + 2 * x;
-            y = cell / Map.Width + 2 * y;
-            if ((uint)x < Map.Width && (uint)y < Map.Height && _world.Map.EverOpen(Mover.Ship, y * Map.Width + x) && !_world.Map.IsBlocked(y * Map.Width + x)) return y * Map.Width + x;
+            if (_side == 1) (x, y) = (-x, -y);
+            (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
+            if (OnMap(x, y) && _world.Map.EverOpen(Mover.Ship, y * Map.Width + x) && !_world.Map.IsBlocked(y * Map.Width + x)) return y * Map.Width + x;
         }
         return cell;
     }

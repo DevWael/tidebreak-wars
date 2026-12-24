@@ -56,7 +56,7 @@ public sealed partial class Map
         foreach (Vent vent in Vents)
         {
             if (building.OnVent) { onVent |= vent.Cell == cell; continue; }
-            if (Math.Abs(vent.X - CentreX(cell)) < Match.VentRadius + building.Wide * CellSize / 2 && Math.Abs(vent.Y - CentreY(cell)) < Match.VentRadius + building.Deep * CellSize / 2) return Site.NearVent;
+            if (Math.Abs(vent.X - MiddleX(building, cell)) < Match.VentRadius + building.Wide * CellSize / 2 && Math.Abs(vent.Y - MiddleY(building, cell)) < Match.VentRadius + building.Deep * CellSize / 2) return Site.NearVent;
         }
         if (building.OnVent && !onVent) return Site.NeedsVent;
         if (HasIce) foreach (int under in Under(building, cell)) if (_ice[under]) return Site.OnIce;
