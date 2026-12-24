@@ -52,7 +52,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         HBoxContainer vents = Fact("vent", "Vents", $"{now.Owner.Count(o => o == Battle.Player)} yours, {now.Owner.Count(o => o == 1)} the enemy's, {now.Owner.Count(o => o is not (Battle.Player or 1))} free");
         foreach (int owner in now.Owner.OrderBy(o => o == Battle.Player ? 0 : o == 1 ? 2 : 1))
             vents.AddChild(new ColorRect { Color = owner is Battle.Player or 1 ? Look.TeamColour[owner == Battle.Player ? 0 : 1] : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
-        if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply} of {mine.SupplyLimit} places taken");
+        if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply} of at most {mine.SupplyLimit}");
         else Fact("flag", "Points", $"You {now.Score[0]:N0}, the enemy {now.Score[1]:N0}. {battle.Match.PointsToWin:N0} win");
         Fact("person", "Enemy", $"The computer, {battle.Level}");
         Fact("attack", "Your goal", battle.Base != null ? "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
@@ -177,7 +177,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
         Next("Main menu", "To the first screen", () => Home?.Invoke(), 230, "back");
         Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
         Next("Play again", $"{(chance ? "New opponent" : "Same countries")}, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
-        if (harder) Next($"Play on {battle.Level + 1}", chance ? "Another country, and it plays better" : "Same countries, it plays better", () => Harder?.Invoke(), 350, "attack", true);
+        if (harder) Next($"Play on {battle.Level + 1}", chance ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
         Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
 
         // The name stands in the upper part of the button, what it does in the lower.
@@ -393,7 +393,7 @@ public sealed partial class CreditsScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "What the game is made of, and whose work it is", dark: 0.34f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "What the game is made of, and whose work it is", dark: 0.62f);
         AddChild(root);
         // The words of the file stay as they are: the licences ask for them. Only the list of tracks is taken apart.
         string[] texts = Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Trim().Split("\n\n");

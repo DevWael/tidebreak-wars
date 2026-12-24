@@ -217,17 +217,14 @@ public partial class Battle
         _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(half, 0.3f, wide - 1, 0));
     }
 
-    /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit. Where the circles of several units overlap, only the edge of all of them together is drawn.</summary>
-    private void Dots(int unit, Vector3 place, float level, float radius, Color colour)
+    /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
+    private void Dots(Vector3 place, float level, float radius, Color colour)
     {
         int count = (int)(radius * 0.7f);
         for (int n = 0; n < count; n++)
         {
             float angle = n * Mathf.Tau / count + (float)_clock * 0.05f, x = place.X + radius * Mathf.Sin(angle), z = place.Z + radius * Mathf.Cos(angle);
-            bool inside = false;
-            foreach (int other in Selected)
-                if (other != unit && Match.World.Types[Now.Type[other]].Sonar is > 0 and var hears && new Vector2(Now.Place[other].X - x, Now.Place[other].Z - z).Length() < hears / 1000f - 0.5f) { inside = true; break; }
-            if (!inside) Ring(new Vector3(x, Math.Max(HeightAt(x, z), level) + 0.6f, z), Vector3.Up, 0.45f, 0.5f, colour);
+            Ring(new Vector3(x, Math.Max(HeightAt(x, z), level) + 0.6f, z), Vector3.Up, 0.45f, 0.5f, colour);
         }
     }
 
@@ -299,8 +296,8 @@ public partial class Battle
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
-            // How far it hears submarines.
-            if (Selected.Contains(i) && type.Sonar > 0) Dots(i, place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
+            // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.
+            if (Selected.Count == 1 && Selected.Contains(i) && type.Sonar > 0) Dots(place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
             // How far a laser or a jammer protects its friends.
             if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);

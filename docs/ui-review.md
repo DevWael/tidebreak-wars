@@ -73,6 +73,7 @@ Menus. Each number is the mean of three judges.
 | 2 | 81 | 77 | 82 | 82 | 79 | 78 | **80.1** |
 | 3 | 81 | 80 | 83 | 83 | 79 | 77 | **80.5** |
 | 4 | 81 | 79 | 83 | 82 | 79 | 79 | **80.5** |
+| 5, with the new Gameplay page and rules | 81 | 78 | 82 | 83 | 80 | 78 | **80.6** |
 <!-- MENUS: add later rounds here -->
 
 Battle screen.
@@ -87,6 +88,7 @@ Battle screen.
 | 5 | 78 | 78 | 80 | 77 | 80 | 76 | **78.1** |
 | 6 | 78 | 79 | 79 | 77 | 82 | 76 | **78.4** |
 | 7 | 77 | 79 | 78 | 77 | 82 | 77 | **78.2** |
+| 8, after the merge with submarines, veterans and hackers | 76 | 79 | 77 | 76 | 80 | 76 | **77.4** |
 <!-- BATTLE: add later rounds here -->
 
 The goal was 95. It was not reached. The first round brought most of the gain, and from round 3 on the scores move by less than the judges differ among each other (up to 2 points). What still holds them down:
@@ -97,6 +99,10 @@ The goal was 95. It was not reached. The first round brought most of the gain, a
 - **The rules for the points.** One plainly noticed defect holds a criterion at 84, so 95 needs three judges who find none on any picture.
 
 Rounds that brought nothing are in the table too. By the last rule above, round 7 should have been taken back: it scored no better than round 6. It stayed because it removes two plain mistakes, a hint that spoke against itself and a sign of danger over units that were safe.
+
+The last round of each area judged the code after it was merged with eleven other changes, so its scenes are not quite those of the rounds before: the tide is longer, and the picture of the fleet comes from a match for the vents. After it a few things that the judges named were still put right: the dots around a fleet, the warning about shallow water, the tile of a building in work, the colour of a price, some labels. Nobody has scored those.
+
+Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## What these numbers cannot say
 

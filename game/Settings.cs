@@ -58,7 +58,7 @@ public static class Settings
     public static float Turn { get; private set; }
     public static void SetTurn(float turn) { Turn = turn; Save(); }
     /// <summary>How many things each building of the player makes at the same time.</summary>
-    public static readonly (string Name, int Count)[] Makes = [("One by one", 1), ("Two", 2), ("Three", 3), ("All", Match.LongestQueue)];
+    public static readonly (string Name, int Count)[] Makes = [("One at a time", 1), ("Two at once", 2), ("Three at once", 3), ("All at once", Match.LongestQueue)];
     public static int AtOnce { get; private set; } = 1;
     public static void SetAtOnce(int count) { AtOnce = count; Save(); }
     public static void SetZoom(float zoom) { Zoom = zoom; Save(); }

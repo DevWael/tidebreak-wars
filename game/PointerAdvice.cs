@@ -150,7 +150,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
         return leg.Risk switch
         {
-            Risk.SeaFirst when leg.Wait > 0 => ($"{(map.IsIce(end) ? mover == Mover.Ship ? "ice" : "broken ice" : mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
+            Risk.SeaFirst when leg.Wait > 0 => ($"{Who(now, mover)} would wait for {(map.IsIce(end) ? mover == Mover.Ship ? "open water" : "firm ice" : mover == Mover.Ship ? "deep water" : "dry ground")}, {arrives}", Bad),
             Risk.SeaFirst => ($"{Who(now, mover)} would come too late here", Bad),
             Risk.NoWayBack => ($"{Who(now, mover)} would {(mover == Mover.Ship ? "run aground" : "drown")} here", Bad),
             _ => ($"{arrives}, {after}", Ink),

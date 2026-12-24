@@ -64,7 +64,7 @@ public sealed partial class Demo : Control
 
     private bool Is(Habit habit) => _what == habit.ToString();
     private bool OnScreen => _setting is Setting.Mode or Setting.WindowSize or Setting.Monitor;
-    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen || _what is "GameSpeed" or "AtOnce" or "Tilt" or "Turn" or nameof(Habit.PauseAway);
+    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen || _what is "AtOnce" or "Tilt" or "Turn" or nameof(Habit.PauseAway);
 
     // Which picture, which part of it, and how it is changed.
     private void Update()
@@ -89,6 +89,7 @@ public sealed partial class Demo : Control
             Vector2 now = new Vector2(1190, 640).Lerp(to, near);
             at = new Vector3(now.X, now.Y, 860 - 500 * near);
         }
+        else if (_what == "GameSpeed") at.X += 210 * Mathf.PosMod((float)_clock * 0.16f * Mathf.Sqrt((float)Settings.GameSpeed), 1);
         else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f);
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
@@ -214,17 +215,18 @@ public sealed partial class Demo : Control
         /// <summary>The clock of a match, as fast as it will run.</summary>
         private void Fast()
         {
-            Ground();
-            var middle = new Vector2(Size.X * 0.32f, (Size.Y - 44) / 2);
-            float r = Math.Min(Size.Y * 0.30f, 110), turn = (float)(demo._clock * Settings.GameSpeed * 0.25 % 1) * Mathf.Tau - Mathf.Pi / 2;
-            DrawCircle(middle, r + 9, Look.Brass, true, -1, true);
+            var plate = new Rect2(24, 24, 330, 132);
+            Look.Part(this, plate, new Color("0b1d28", 0.94f), Look.Brass, 2);
+            var middle = new Vector2(plate.Position.X + 66, plate.GetCenter().Y);
+            float r = 42, turn = (float)(demo._clock * Settings.GameSpeed * 0.25 % 1) * Mathf.Tau - Mathf.Pi / 2;
+            DrawCircle(middle, r + 5, Look.Brass, true, -1, true);
             DrawCircle(middle, r, new Color("0e2b3b"), true, -1, true);
-            for (int n = 0; n < 12; n++) { Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 12); DrawLine(middle + way * r * 0.84f, middle + way * r * 0.95f, Menu.Ink, 3, true); }
-            DrawLine(middle, middle + Vector2.FromAngle(turn) * r * 0.76f, Menu.Gold, 6, true);
-            DrawCircle(middle, 9, Menu.Gold, true, -1, true);
-            float x = middle.X + r + 46;
-            Look.Plain(this, new Vector2(x, middle.Y + 18), $"{Settings.GameSpeed:0.##}x", 72, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle.Y + 52), $"A tide in {Rules.Tide.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes", 19, new Color("d3e2ea"));
+            for (int n = 0; n < 12; n++) { Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 12); DrawLine(middle + way * r * 0.84f, middle + way * r * 0.95f, Menu.Ink, 2, true); }
+            DrawLine(middle, middle + Vector2.FromAngle(turn) * r * 0.76f, Menu.Gold, 4, true);
+            DrawCircle(middle, 5, Menu.Gold, true, -1, true);
+            float x = middle.X + r + 26;
+            Look.Plain(this, new Vector2(x, middle.Y + 8), $"{Settings.GameSpeed:0.##}x", 52, Menu.Gold, font: Look.Title);
+            Look.Plain(this, new Vector2(x, middle.Y + 38), $"A tide in {Rules.Tide.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes", 19, new Color("d3e2ea"));
             Says(Settings.GameSpeed == 1 ? "Normal speed" : Settings.GameSpeed < 1 ? "Slower: more time to think" : "Faster");
         }
 

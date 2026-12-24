@@ -48,7 +48,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        (Control root, VBoxContainer body) = Menu.Screen("flood", "Settings", "Changes work at once and are remembered", overBattle, overBattle ? Menu.OverBattle : 0.34f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Settings", "Changes work at once and are remembered", overBattle, overBattle ? Menu.OverBattle : 0.62f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
         foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, tab.ToString(), () => Open(tab), 180, 42, size: 20, option: true));
@@ -250,7 +250,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Head("The match");
         Choice("GameSpeed", "Speed at the start", $"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
-        Choice("AtOnce", "Built at the same time", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
+        Choice("AtOnce", "Build queue", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));

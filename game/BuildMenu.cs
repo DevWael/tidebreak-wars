@@ -97,7 +97,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
             const int size = 18;
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
-            // While all goes well the hand of the clock is enough: the time stands in the list above.
+            // While all goes well the time stands in the list above, and once is enough.
+            if (text.Contains(':'))
+            {
+                var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
+                DrawRect(strip, new Color("123f5c"));
+                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), type.IsBuilding ? "BEING BUILT" : "BEING MADE", 15, new Color("cdefff"), HorizontalAlignment.Center, Title);
+            }
             if (!text.Contains(':')) Part(this, plate, new Color(Dark, 0.80f));
             if (!text.Contains(':')) Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
         }
@@ -125,7 +131,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
-            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : dear ? Bad : Gold, font: Strong);
+            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : own.Money < own.Price[index] ? Bad : Gold, font: Strong);
             // When the money for it will be there.
             if (dear && ready == 0 && own.Income > 0 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
