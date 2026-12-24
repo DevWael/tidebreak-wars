@@ -1,7 +1,7 @@
 Music by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/
-"Surf Shimmy", "Happy Bee - Surf", "Surf Inspector", "Kool Kats", "Hotrock", "Ready Aim Fire", "Volatile Reaction", "NewsSting", "Hero Down"
-Changed for the game: volume, trimmed ends, some tracks shortened.
+"Surf Shimmy", "Happy Bee - Surf", "Surf Inspector", "Kool Kats", "Hotrock", "Ready Aim Fire", "Volatile Reaction", "The Curtain Rises", "Hero Down"
+Changed for the game: volume, tone of the battle tracks, trimmed ends, some tracks shortened or rearranged.
 
 Sound effects built from recordings in the Sonniss GDC Game Audio Bundles (sonniss.com).
 

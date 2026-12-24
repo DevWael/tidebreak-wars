@@ -2,6 +2,7 @@
 
   voice.py pick <tank|hover|ship|control|file name ...>   makes several takes of each line, transcribes them after processing, keeps the best in voice_takes.json
   voice.py build [names ...]                              rebuilds the .wav files in ../out from voice_takes.json, plus voice_lines.tsv and voice_sources.tsv
+  voice.py levels [names ...]                             measures squelch against speech, and how sharp the announcer's s and t are
   voice.py check [names ...]                              transcribes and measures the finished files
 
 Speech: Kokoro-82M (Apache 2.0), run locally. Timbre and delivery come from different blends of its voices, so no crew sounds like a stock voice.
@@ -18,7 +19,7 @@ R = 44100
 # ---------------------------------------------------------------- the lines
 LINES = {
  'tank': {
-  'select': ["Halberd here. Boots dry.", "Engine's warm. Coffee isn't.", "Sixty tons, listening.", "Point me at something.", "Go ahead, Harbour."],
+  'select': ["Tank Halberd. Boots dry.", "Engine's warm. Coffee isn't.", "Sixty tons, listening.", "Point me at something.", "Harbour, make it quick."],
   'move': ["Rolling. Mind your toes.", "Tracks turning.", "Slow and heavy. Watch us.", "On our way. Eventually.", "Moving the whole house."],
   'attack': ["Main gun, fire!", "Knock on their door!", "Flatten it!", "Put a hole in it!", "Nothing personal. Fire!"],
   'ability': ["Brakes on. Barrel up.", "Locked down. Reaching far.", "Planted like a lighthouse."],
@@ -40,7 +41,7 @@ LINES = {
   'flood': "High water. The fleet can sail anywhere.", 'ebb': "Low water. The seabed is open to tanks.",
   'vent_taken': ["Vent secured.", "That vent is ours.", "New vent on the line. Good work."],
   'vent_lost': ["We have lost a vent!", "The enemy has taken our vent!", "Vent gone dark. Take it back!"],
-  'attacked': ["Our forces are under fire!", "Trouble off your screen, Commander!", "Your crews are taking hits!"],
+  'attacked': ["Somebody is shooting at us!", "Trouble off your screen, Commander!", "Your crews are taking hits!"],
   'arrived': ["New crews, ready for orders.", "New vehicles have landed."],
   'tank_drowned': ["The sea has taken a tank!", "Tank underwater. That was avoidable."],
   'unit_lost': ["We have lost one of ours.", "One crew down, Commander."],
@@ -105,6 +106,20 @@ def limit(x, top):
     return x * uniform_filter1d(minimum_filter1d(need, 2 * n + 1), n)
 def loud(x):
     x = np.concatenate([x, np.zeros(max(0, int(.45 * R) - len(x)))]); return pyloudnorm.Meter(R).integrated_loudness(x)
+def weigh(x):
+    """The ear's own weighting (the K filter of the loudness standard)."""
+    for f in pyloudnorm.Meter(R)._filters.values(): x = f.apply_filter(x)
+    return x
+def burst(x, seconds):
+    """Loudest stretch of this length in dB, as the ear weighs it."""
+    n = int(seconds * R); c = np.cumsum(np.concatenate([[0], np.pad(weigh(x), n) ** 2])); return 10 * np.log10((c[n:] - c[:-n]).max() / n + 1e-12)
+def spoken(x):
+    """Level of the speech itself in dB, as the ear weighs it: 20 ms windows, pauses left out."""
+    n = int(.02 * R); w = weigh(x); e = (w[:len(w) // n * n].reshape(-1, n) ** 2).mean(1); return 10 * np.log10(e[e > e.max() * db(-20) ** 2].mean() + 1e-12)
+def tame(x, above):
+    """Holds single spikes to this many dB above the speech, so one hard consonant cannot decide the level of the whole line."""
+    for _ in range(3): x = limit(x, db(spoken(x) + above))
+    return x
 def trim(x, floor=-36):
     e = np.sqrt(sig.fftconvolve(x ** 2, np.ones(220) / 220, 'same').clip(0)); on = np.flatnonzero(e > e.max() * db(floor))
     a, b = max(0, on[0] - int(.006 * R)), min(len(x), on[-1] + int(.03 * R)); x = x[a:b].copy()
@@ -132,42 +147,57 @@ def cut(number, start, length, fade_in=.0008, fade_out=.012):
     x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b) ** 1.5
     return x / np.abs(x).max()
 
+# key_db and end_db: loudest 10 ms of the click or squelch against the loudest 20 ms of speech. noise_db: cabin noise against the speech level. Both as the ear weighs them.
 RADIO = {  # three keys (press) and three squelch ends (release) for each crew, from real sets
- 'tank':  dict(key=[(1130, 8.356, .055), (1130, .055, .04), (7413, .518, .05)], end=[(1130, 4.068, .105), (1130, 4.268, .10), (1130, 4.395, .11)], key_db=-9, end_db=-11,
+ 'tank':  dict(key=[(1130, 8.356, .055), (1130, .055, .04), (7413, .518, .05)], end=[(1130, 4.068, .105), (1130, 4.268, .10), (1130, 4.395, .11)], key_db=-10, end_db=-12,
                low=230, high=4300, amount=2.6, room=6966, wet=-15, noise=(3787, 45., 60), noise_db=-34, tone=[(380, 2.5, .8), (1900, 2.5, .9)]),
  'hover': dict(key=[(1128, 11.285, .03), (1128, .135, .03), (4361, 0, .04)], end=[(1128, 1.632, .125), (1128, 9.80, .15), (1128, 14.84, .13)], key_db=-13, end_db=-12,
                low=320, high=5200, amount=2.0, room=6967, wet=-19, noise=(4247, 4., 20), noise_db=-36, tone=[(300, -2, .7), (3000, 3., .8)]),
- 'ship':  dict(key=[(668, .055, .06), (7413, .02, .06), (7413, .85, .06)], end=[(496, 4., .16), (496, 12., .14), (497, 9., .16)], key_db=-13, end_db=-16,
+ 'ship':  dict(key=[(668, .055, .06), (7413, .02, .06), (7413, .85, .06)], end=[(496, 4., .16), (496, 12., .14), (497, 9., .16)], key_db=-14, end_db=-14,
                low=250, high=4600, amount=1.7, room=6966, wet=-21, noise=(3887, 60., 40), noise_db=-35, tone=[(700, 2., .8), (2400, 2.5, .9)])}
 
 def radio(who, x, number, act):
     c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
     x = filt(filt(x, 'high', c['low'], 4), 'low', c['high'], 4)
-    x = squeeze(x / np.abs(x).max(), -18, 3.5, .002, .07); x /= np.abs(x).max()
+    x = tame(x, 9); x = squeeze(x / np.abs(x).max(), -18, 3.5, .002, .07); x /= np.abs(x).max()
     for hz, gain, q in c['tone']: x = bell(x, hz, gain, q)
     strained = act in ('attack', 'retreat')  # a raised voice has more edge, and pushes the set harder
     if strained: x = bell(x, 2500, 2.5, .7)
     x = drive(x / np.abs(x).max(), c['amount'] * (1.25 if strained else 1)); x = filt(x, 'low', c['high'] * 1.05, 3)
     room = sig.fftconvolve(x, cabin(c['room']))[:len(x) + int(.05 * R)]; dry = np.pad(x, (0, len(room) - len(x)))
-    x = filt(dry + room * db(c['wet']), 'high', c['low'] * .8, 2); x /= np.abs(x).max()
-    key = filt(cut(*c['key'][number % 3]), 'high', 200) * db(c['key_db']); end = filt(cut(*c['end'][(number + number // 3) % 3], .003, .05 if who == 'ship' else .012), 'high', 250)
-    end = filt(end, 'low', 3000 if who == 'ship' else 5500, 2); end *= db(c['end_db']) / np.abs(end).max()
+    x = filt(dry + room * db(c['wet']), 'high', c['low'] * .8, 2); x = tame(x, 9); speech, top = spoken(x), burst(x, .02)
+    key = filt(cut(*c['key'][number % 3]), 'high', 200); key *= db(top + c['key_db'] - burst(key, .01)); end = filt(cut(*c['end'][(number + number // 3) % 3], .003, .05 if who == 'ship' else .012), 'high', 250)
+    end = filt(end, 'low', 3000 if who == 'ship' else 5500, 2); end *= db(top + c['end_db'] - burst(end, .01))
     at = int(.03 * R); stop = at + len(x) + int((.045 if who == 'ship' else .01) * R); y = np.zeros(stop + len(end) + 32)
     y[:len(key)] += key; y[at:at + len(x)] += x
     # Cabin noise rides behind the voice while the key is down, ducked like a real set with automatic gain.
     d, s, l = c['noise']; bed = rec(d, s, l); i = (number * 7919 * 13) % (len(bed) - len(y) - 1); bed = filt(filt(bed[i:i + stop].copy(), 'high', 280, 2), 'low', c['high'], 2)
-    bed *= db(c['noise_db']) / np.sqrt((bed ** 2).mean()) * np.sqrt((x ** 2).mean()) / db(-14); n = int(.02 * R); bed[:n] *= np.linspace(0, 1, n); y[:stop] += bed
+    bed *= db(speech + c['noise_db'] - 10 * np.log10((weigh(bed) ** 2).mean())); n = int(.02 * R); bed[:n] *= np.linspace(0, 1, n); y[:stop] += bed
     y[stop:stop + len(end)] += end; return y
 
 def control(who, x, number, act):
     x = trim(x, -42); x /= np.abs(x).max(); x = filt(x, 'high', 85, 2)
     x = bell(bell(bell(x, 190, 1.5, .8), 420, -1.5, 1.), 3600, 2., .8)
-    hiss = filt(x, 'high', 5500, 2); x = x - hiss + squeeze(hiss, -34, 4, .001, .04)  # softens sharp s sounds
-    x = squeeze(x / np.abs(x).max(), -20, 2.8, .004, .1); x = drive(x / np.abs(x).max(), 1.15, .05)
+    x = tame(x, 10); x = squeeze(x / np.abs(x).max(), -20, 2.8, .004, .1); x = drive(x / np.abs(x).max(), 1.15, .05); x = soften(x)
     h = rec(2640, 0, .35).copy(); h[:int(.006 * R)] *= .3; h = filt(filt(h, 'high', 300, 2), 'low', 6500, 2); h /= np.sqrt((h ** 2).sum())
     y = np.pad(x, (0, int(.22 * R))); y += sig.fftconvolve(x, h)[:len(y)] * db(-17)
     bed = rec(1294, 20., 30); i = (number * 104729) % (len(bed) - len(y)); bed = filt(bed[i:i + len(y)], 'high', 150, 2); y += bed / np.sqrt((bed ** 2).mean()) * db(-62)
     n = int(.18 * R); y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2; return y
+
+def split(x):
+    """The voice below and above 5 kHz without any delay between the two."""
+    top = sig.sosfiltfilt(sig.butter(3, 5000, 'high', fs=R, output='sos'), x); return x - top, top
+def edge(x, seconds=.02):
+    """How far the sharpest s or t sticks out: loudest 20 ms at 5 to 11 kHz against loud speech (95th percentile) at 300 Hz to 3 kHz, in dB."""
+    n = int(seconds * R); f = lambda lo, hi: np.convolve(sig.sosfiltfilt(sig.butter(4, [lo, hi], 'band', fs=R, output='sos'), x) ** 2, np.ones(n) / n, 'valid'); return 10 * np.log10(f(5000, 11000).max() / np.percentile(f(300, 3000), 95))
+def soften(x, over=0., most=8.):
+    """Turns the band above 5 kHz down where it rises over the voice around it, by at most 8 dB. It compares with the voice, not with a fixed level."""
+    body, top = split(x); n = int(.004 * R)
+    smooth = lambda v, k: sig.fftconvolve(v ** 2, sig.windows.hann(k) / sig.windows.hann(k).sum(), 'same').clip(0)
+    # An s has no body of its own, so it is held against the loud speech within a fifth of a second, never against silence.
+    voice = np.maximum(smooth(sig.sosfiltfilt(sig.butter(2, [300, 3000], 'band', fs=R, output='sos'), x), int(.4 * R)) * 2, 1e-7)
+    gap = 10 * np.log10(smooth(top, n) / voice + 1e-9); cut = np.clip(gap - over, 0, most)
+    cut = follow(np.append(cut[22:], np.zeros(22)), 1 - np.exp(-1 / .0005 / R), 1 - np.exp(-1 / .04 / R)); return body + top * db(-cut)
 
 def finish(who, x, number, act=''):
     y = (control if who == 'control' else radio)(who, x, number, act); y = filt(y, 'high', 60, 2)
@@ -182,7 +212,7 @@ def write(name, y):
 def whisper():
     from faster_whisper import WhisperModel
     return WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=1)
-SAME = {'flair': 'flare', 'breaks': 'brakes', 'board': 'bored', 'harbor': 'harbour', '60': 'sixty', '10': 'ten', "i'm": 'im', 'whereto': 'where to', 'halbert': 'halberd', 'teatime': 'tea time', '1': 'one', 'okay': 'ok', 'colour': 'color', 'sea bed': 'seabed', 'skiffs': 'skiff is', "skiff's": 'skiff is', "where to": 'where to'}
+SAME = {'flair': 'flare', 'sync': 'sink', 'breaks': 'brakes', 'board': 'bored', 'harbor': 'harbour', '60': 'sixty', '10': 'ten', "i'm": 'im', 'whereto': 'where to', 'halbert': 'halberd', 'teatime': 'tea time', '1': 'one', 'okay': 'ok', 'colour': 'color', 'sea bed': 'seabed', 'skiffs': 'skiff is', "skiff's": 'skiff is', "where to": 'where to'}
 def plain(t):
     t = re.sub(r"[^a-z0-9' ]", ' ', t.lower().replace('-', ' ')); t = ' '.join(SAME.get(w, w) for w in t.split()); return t.replace("'", '').replace('sea bed', 'seabed').replace(' ', '')
 def hear(y):
@@ -226,6 +256,12 @@ if __name__ == '__main__':
             for i, n, who, _, _ in chosen([]):
                 f.write(f'{n}\t2025\tKokoro-82M v1.0 text to speech (hexgrad), run locally\tApache 2.0\n'); c = RADIO.get(who)
                 for d in dict.fromkeys([2640, 1294] if c is None else [c['key'][i % 3][0], c['end'][(i + i // 3) % 3][0], c['room'], c['noise'][0]]): f.write(f'{n}\t{index[d][0]}\t{index[d][1]}\tSonniss GDC bundle, royalty free\n')
+    elif job == 'levels':  # squelch against speech for the crews, sharpness of s and t for the announcer
+        for i, n, who, act, words in chosen(names):
+            y, _ = sf.read(OUT + n + '.wav'); c = RADIO.get(who)
+            if c is None: print(f'{n:18} L{loud(y):6.1f} s and t {edge(y):+5.1f} dB'); continue
+            tail = int(c['end'][(i + i // 3) % 3][2] * R) + 40; talk, end = y[int(.03 * R):-tail - int(.005 * R)], y[-tail:]
+            print(f'{n:18} L{loud(y):6.1f} squelch {burst(end, .01) - burst(talk, .02):+6.1f} dB against the loudest speech, {burst(end, .01) - spoken(talk):+6.1f} against its level, peak {20 * np.log10(np.abs(end).max()):6.1f} dBFS')
     elif job == 'check':
         for i, n, who, act, words in chosen(names):
             y, r = sf.read(OUT + n + '.wav'); got, sure = hear(y); ok = plain(got) == plain(words)
