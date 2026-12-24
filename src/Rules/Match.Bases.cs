@@ -19,8 +19,8 @@ public readonly record struct Job(int Type, int Maker, int Paid = 0, int Work = 
 }
 
 /// <summary>Why a player cannot order a type of unit or building now.</summary>
-/// <remarks>Forbidden: the set-up of the match leaves it out.</remarks>
-public enum Lack : byte { None, Forbidden, NoMaker, NeedsBuilding, QueueFull }
+/// <remarks>Forbidden: the set-up of the match leaves it out, or it belongs to another country. OnlyOne: he has it already.</remarks>
+public enum Lack : byte { None, Forbidden, NoMaker, NeedsBuilding, QueueFull, OnlyOne }
 
 /// <summary>What a player has besides units.</summary>
 public sealed class PlayerState(int money, Bonus? bonus = null)
@@ -40,6 +40,9 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     public int Spent { get; internal set; }
     /// <summary>Nothing is left that makes buildings or units. What he had belongs to an ally now.</summary>
     public bool Out { get; internal set; }
+    /// <summary>Ticks of work in the next strike, for all his weapons of mass destruction together, and how many he has launched.</summary>
+    public int Charge { get; internal set; }
+    public int Strikes { get; internal set; }
     /// <summary>Everything that is ordered, the oldest first. Each maker works on the first job that has its id, and on the first defence beside it.</summary>
     public readonly List<Job> Queue = [];
 
@@ -72,7 +75,7 @@ public sealed partial class Match
     public readonly PlayerState[] Players;
     public bool HasBases => Setup.Mode == MatchMode.Bases;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -110,17 +113,21 @@ public sealed partial class Match
     /// <summary>Why the player cannot order a type now. Too little money is no reason: the job waits for it.</summary>
     public Lack WhyNot(int player, int type)
     {
-        if (IsForbidden(type)) return Lack.Forbidden;
+        if (!IsFor(player, type)) return Lack.Forbidden;
         int maker = MakerFor(player, type);
         if (maker < 0) return Lack.NoMaker;
         if (Missing(player, type) >= 0) return Lack.NeedsBuilding;
+        if (HasTheOne(player, type)) return Lack.OnlyOne;
         return Jobs(player, maker) >= LongestQueue ? Lack.QueueFull : Lack.None;
     }
 
-    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true;
+    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
-    /// <summary>What a type of building makes in this match, in the order to show.</summary>
-    public IEnumerable<int> Offers(int maker) => World.Types[maker].Makes.Where(type => !IsForbidden(type));
+    /// <summary>Whether a player can ever make a type in this match: it is allowed, and it is not the special thing of another country.</summary>
+    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Faction) is not { } owner || owner.Id == Setup.Players[player].Country);
+
+    /// <summary>What a type of building makes for a player in this match, in the order to show.</summary>
+    public IEnumerable<int> Offers(int player, int maker) => World.Types[maker].Makes.Where(type => IsFor(player, type));
 
     private int Jobs(int player, int maker) { int count = 0; foreach (Job job in Players[player].Queue) if (job.Maker == maker) count++; return count; }
 
@@ -131,7 +138,7 @@ public sealed partial class Match
     public int IncomeOf(int player, int type) => World.Types[type].Income * Players[player].Bonus.Income / 100 * (World.Types[type].OnVent ? Players[player].Bonus.Vents : 100) / 100;
 
     /// <summary>What sea legs under a building would cost a player.</summary>
-    public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent / 100;
+    public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent * Players[player].Bonus.Legs / 10_000;
 
     /// <summary>Whether legs do anything at a place: not on high ground, and not for what floats anyway.</summary>
     public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell) is Footing.Floods or Footing.Deep;
@@ -216,9 +223,11 @@ public sealed partial class Match
         bool known = order.Type >= 0 && order.Type < World.Types.Count;
         switch (order.Kind)
         {
-            case OrderKind.Build when known && !IsForbidden(order.Type):
+            case OrderKind.Strike: Launch(order); break;
+            case OrderKind.Steer: Steer(order); break;
+            case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)
-                    if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)
+                    if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)
                         player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
                 break;
             case OrderKind.Cancel:
@@ -240,6 +249,7 @@ public sealed partial class Match
                 }
                 if (legs) Spend(player, LegsCost(order.Player, order.Type));
                 player.Queue.RemoveAt(ready);
+                if (Power.Of(World.Types[order.Type]) != null) Tell(EventKind.PowerBuilt, order.Player, order.Type, Map.CentreX(order.Cell), Map.CentreY(order.Cell));
                 break;
             case OrderKind.Sell:
                 foreach (int i in buildings)

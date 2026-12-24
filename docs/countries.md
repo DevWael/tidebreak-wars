@@ -4,6 +4,17 @@ The owner's decision of December 24, 2026: teams are real countries, each with i
 
 The numbers here are starting points for bot matches and playtests.
 
+## What is in the game
+
+| Part | State |
+| --- | --- |
+| Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
+| Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
+| Paint and flags on the battlefield | Next |
+| Nuclear missile, national weapons, special units, voices | To come, in this order |
+
+The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
+
 ## The world
 
 It is 2035, and the Soviet Union never fell. The Moon still pulls the sea up and down by tens of metres, and NATO and the Soviet Union race for high ground, deep harbours and the vents on the seabed. (Until December 24, 2026 the game was set in 1961. The owner wants weapons of today and of the 2030s, not only old ones.)
@@ -35,6 +46,17 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | **Egypt** | Crossings and engineers | Land vehicles do not slow down in shallow water | **Crossing engineers:** a crew with bridge-laying robots. Their bridges stay through a Flood, and their water cannon cut a new ramp into a cliff | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
 | **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
 | **Iran** | Swarms | Drones and small boats cost 15% less | **Drone truck:** launches cheap one-way drones that come in groups | **Thousand Wings:** a sky full of drones that hunt whatever they find in an area |
+
+**Bonus today.** Some bonuses in the table wait for units that are being built. Until then, and beside it later, the country has another one that fits it:
+
+| Country | Now | Later as well |
+| --- | --- | --- |
+| United States | Units see 15% further | Aircraft rearm twice as fast |
+| France | Everything that reaches 70 m or more reaches 10% further: ships and turrets | Artillery |
+| Malaysia | Ships and hovercraft are 10% faster | Infantry among trees is hidden |
+| Iran | Hovercraft cost 15% less | Drones |
+
+The other six have what the table says. For Germany "slowly" is 0.6% of its health a second, after 10 seconds without a hit.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
@@ -119,6 +141,10 @@ Real countries deserve care, also in a game with a wink.
 - No real people, living or dead. No religion. No ongoing war as a story, and no real massacre or terror attack.
 - Nuclear weapons look terrible and end in silence, not in cheers. No chemical or biological weapons.
 - Flags, building styles, paint and place names are done correctly. Voices have a light touch, not a caricature.
+
+**Flags.** All ten are the flags of today, so that everybody recognises them. The drawings are in the public domain, from [country-flags](https://github.com/hampusborgos/country-flags), which takes them from Wikimedia Commons and checks them against the law of each country. `tools/flags.gd` makes the files. A flag is always whole and in its own proportions, never mirrored, turned or cropped, and it reads correctly from both sides. The Saudi and the Iranian flag carry sacred words. So flags fly on poles only: they are never painted on vehicles, on the ground or on anything that burns, and a flag is gone before its building falls.
+
+**Russia and the Soviet Union.** Russia leads the Soviet Union in this world, but it plays under its own white, blue and red flag, as the other nine play under theirs. The hammer and sickle does not appear: several countries forbid it by law, many people in them suffered under it, and four of the five countries on that side never had it on their flag. The union shows itself as an alliance, by the words "Soviet Union" and a plain red badge with a gold star, as NATO does by its name and a blue badge. NATO's own emblem is protected, so we do not copy it either.
 
 ## What is still open
 

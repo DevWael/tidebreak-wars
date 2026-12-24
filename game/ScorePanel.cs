@@ -9,7 +9,9 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 {
     private const int WideBox = 400, High = 112;
 
-    public float Bottom => 12 + High;
+    public float Bottom => 12 + High + NationPanel.HighIn(Battle);
+    /// <summary>Where the strip with the two flags goes.</summary>
+    public static float Edge => 12 + High;
 
     protected override void Paint(Snapshot now)
     {

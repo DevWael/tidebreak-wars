@@ -9,6 +9,8 @@ public class CountryTests
     private static readonly Catalogue Types = Catalogue.Standard;
     private static readonly int Tank = Types.Find("halberd"), Skiff = Types.Find("skiff-lancer"), Ship = Types.Find("lamplighter"), Turret = Types.Find("sentinel-turret"), Plant = Types.Find("fusion-plant");
 
+    private static Bonus Of(string country) => Country.Find(country)!.Bonus;
+
     private static Match With(string? blue, string? red = null, MatchMode mode = MatchMode.Bases) =>
         new((mode == MatchMode.Bases ? MatchSetup.Bases(1) : MatchSetup.Duel(1)).With(blue, red));
 
@@ -48,29 +50,31 @@ public class CountryTests
     public void Countries_differ_in_the_numbers_of_their_units()
     {
         World world = With("libya", "france").World;
-        Assert.Equal(Types[Skiff].Speed * 115 / 100, world.SpeedOf(0, Skiff));
+        Assert.Equal(Types[Skiff].Speed * Of("libya").LightPace / 100, world.SpeedOf(0, Skiff));
         Assert.Equal(Types[Tank].Speed, world.SpeedOf(0, Tank));
-        Assert.Equal((Types[Turret].Range * 110 / 100, Types[Ship].Range * 110 / 100, Types[Tank].Range), (world.RangeOf(1, Turret), world.RangeOf(1, Ship), world.RangeOf(1, Tank)));
+        Assert.Equal((Types[Turret].Range * Of("france").Reach / 100, Types[Ship].Range * Of("france").Reach / 100, Types[Tank].Range), (world.RangeOf(1, Turret), world.RangeOf(1, Ship), world.RangeOf(1, Tank)));
         Assert.Equal((Types[Turret].Range, Types[Skiff].Speed), (world.RangeOf(0, Turret), world.SpeedOf(1, Skiff)));
 
         world = With("usa", "malaysia").World;
-        Assert.Equal((Types[Skiff].Sight * 115 / 100, Types[Plant].Sight), (world.EdgeOf(0).Sight[Skiff], world.EdgeOf(0).Sight[Plant]));
-        Assert.Equal((Types[Ship].Speed * 110 / 100, Types[Skiff].Speed * 110 / 100, Types[Tank].Speed), (world.SpeedOf(1, Ship), world.SpeedOf(1, Skiff), world.SpeedOf(1, Tank)));
+        Assert.Equal((Types[Skiff].Sight * Of("usa").Sight / 100, Types[Plant].Sight), (world.EdgeOf(0).Sight[Skiff], world.EdgeOf(0).Sight[Plant]));
+        Assert.Equal((Types[Ship].Speed * Of("malaysia").BoatPace / 100, Types[Skiff].Speed * Of("malaysia").BoatPace / 100, Types[Tank].Speed), (world.SpeedOf(1, Ship), world.SpeedOf(1, Skiff), world.SpeedOf(1, Tank)));
     }
 
     [Fact]
     public void Iran_pays_less_for_small_boats_only()
     {
         Match match = With("iran");
-        Assert.Equal((Types[Skiff].Cost * 85 / 100, Types[Ship].Cost, Types[Tank].Cost), (match.PriceOf(0, Skiff), match.PriceOf(0, Ship), match.PriceOf(0, Tank)));
+        Assert.Equal((Types[Skiff].Cost * Of("iran").BoatPrice / 100, Types[Ship].Cost, Types[Tank].Cost), (match.PriceOf(0, Skiff), match.PriceOf(0, Ship), match.PriceOf(0, Tank)));
         Assert.Equal(Types[Skiff].Cost, match.PriceOf(1, Skiff));
     }
 
     [Theory]
-    [InlineData("russia", 110)]
-    [InlineData("china", 100)]
-    public void Russian_tanks_hit_harder(string country, int percent)
+    [InlineData("russia")]
+    [InlineData("china")]
+    public void Russian_tanks_hit_harder(string country)
     {
+        int percent = Of(country).HeavyDamage;
+        Assert.Equal(country == "russia", percent > 100);
         var world = new World(1, 10, WorldSettings.Match, bonuses: [Country.Find(country)!.Bonus, Bonus.None]);
         int cell = Map.Home(0, Mover.Land), tank = world.Add(Tank, 0, cell), target = world.Add(Tank, 1, cell + 15);
         world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [target]));
@@ -101,7 +105,7 @@ public class CountryTests
         world.Add(Plant, 0, Map.Home(0, Mover.Land) + 22 * Map.Width);
         match.Step();
         Assert.True(world.Alive[hangar] && !match.Players[0].LowPower);
-        Assert.Equal(Types[Skiff].BuildTicks * 100 / 110, match.TicksFor(0, Skiff));
+        Assert.Equal(Types[Skiff].BuildTicks * 100 / Of("china").Factories, match.TicksFor(0, Skiff));
         Assert.Equal(Types[Plant].BuildTicks, match.TicksFor(0, Plant));
     }
 
@@ -128,7 +132,7 @@ public class CountryTests
             for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) match.Step();
             return match.Players[0].Earned;
         }
-        Assert.Equal(72, Earned("saudi-arabia") - Earned(null), 2.0);
+        Assert.Equal(720 * (Of("saudi-arabia").Vents - 100) / 100, Earned("saudi-arabia") - Earned(null), 2.0);
     }
 
     [Fact]
@@ -139,5 +143,38 @@ public class CountryTests
         foreach ((int tick, Command order) in one.Log) { while (again.World.Tick < tick) again.Step(); again.Give(order); }
         while (again.World.Tick < 4000) again.Step();
         Assert.Equal((one.Fingerprint(), one.Fingerprint()), (other.Fingerprint(), again.Fingerprint()));
+    }
+
+    [Fact]
+    public void Egypt_pays_less_for_sea_legs()
+    {
+        Match match = With("egypt");
+        Assert.Equal((Types[Plant].Cost * 25 * Of("egypt").Legs / 10_000, Types[Plant].Cost / 4), (match.LegsCost(0, Plant), match.LegsCost(1, Plant)));
+        Assert.True(match.LegsCost(0, Plant) < match.LegsCost(1, Plant));
+    }
+
+    [Fact]
+    public void Who_moves_faster_is_harder_to_hit()
+    {
+        // The same volley at a fast and at a normal hovercraft on the move: over many shots fewer of them hit.
+        int Hits(Bonus bonus)
+        {
+            int hits = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var world = new World(seed, 10, WorldSettings.Match, bonuses: [Bonus.None, bonus]) { KeepEvents = true };
+                int tank = world.Add(Tank, 0, Map.Home(0, Mover.Land)), skiff = world.Add(Skiff, 1, Map.Home(0, Mover.Land) + 12);
+                world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [skiff]));
+                for (int t = 0; t < 800; t++)
+                {
+                    if (t % 60 == 0) world.Give(new Command(1, OrderKind.Move, Map.Home(0, Mover.Land) + (t % 120 == 0 ? 14 + 10 * Map.Width : 14 - 10 * Map.Width), -1, [skiff]));
+                    world.Health[skiff] = Types[Skiff].Health * 100;
+                    world.Step();
+                }
+                hits += world.Events.Count(e => e.Kind == EventKind.Shot && e.Unit == tank);
+            }
+            return hits;
+        }
+        Assert.True(Hits(new Bonus(LightPace: 160)) < Hits(Bonus.None));
     }
 }

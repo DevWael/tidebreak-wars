@@ -56,6 +56,7 @@ public partial class Battle : Node3D
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         Match = new Match(setup);
+        Paint.Choose(setup);
         if (!open) Fog = new Fog();
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
@@ -72,6 +73,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_buildings);
+        AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
         {

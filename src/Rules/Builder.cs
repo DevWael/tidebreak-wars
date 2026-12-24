@@ -94,8 +94,17 @@ public sealed class Builder
         Attack();
     }
 
-    private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>
-        _match.Give(new Command(_player, kind, cell, -1, [.. units.Select(_world.IdOf)], cautious, Type: type, Legs: legs));
+    private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false, int end = -1) =>
+        _match.Give(new Command(_player, kind, cell, -1, [.. units.Select(_world.IdOf)], cautious, end, Type: type, Legs: legs));
+
+    /// <summary>Sends an army that arrives together: side by side, and nobody faster than the slowest. Fast units that run ahead die alone.</summary>
+    private void March(int goal, IReadOnlyList<int> units)
+    {
+        long fromX = units.Sum(i => (long)_world.X[i]) / units.Count, fromY = units.Sum(i => (long)_world.Y[i]) / units.Count, dx = Map.CentreX(goal) - fromX, dy = Map.CentreY(goal) - fromY;
+        long far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), half = Math.Min(40_000, units.Count * 3_500);
+        int Side(int way) => Map.CellAt((int)Math.Clamp(Map.CentreX(goal) - way * dy * half / far, 0, Map.Width * Map.CellSize - 1), (int)Math.Clamp(Map.CentreY(goal) + way * dx * half / far, 0, Map.Height * Map.CellSize - 1));
+        Give(OrderKind.AttackMove, Side(1), units, cautious: true, end: Side(-1));
+    }
 
     private int Count(int type) => _buildings.Count(i => _world.Type[i] == type);
 
@@ -373,7 +382,7 @@ public sealed class Builder
             ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Supply) <= _habits.Largest)];
         }
         foreach (int i in ready) _role[i] = Role.Attacker;
-        Give(OrderKind.AttackMove, target, ready, cautious: true);
+        March(target, ready);
         if (land) _army = Math.Min(Math.Min(32, _habits.Largest), _army * 5 / 4);
         _attacks++;
     }

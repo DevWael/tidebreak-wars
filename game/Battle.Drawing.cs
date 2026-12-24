@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     private VentModel[] _vents = [];
-    private readonly List<(int Unit, UnitType Type, int Team, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
+    private readonly List<(int Unit, UnitType Type, int Team, int Player, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
     private readonly UnitModels _units = new(Snapshot.Capacity);
     private readonly Effects _effects = new();
     private MultiMeshInstance3D _ringDraw = null!;
@@ -23,7 +23,7 @@ public partial class Battle
     {
         for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] != Mover.Fixed) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel);
         // The water boils over what just sank.
-        foreach ((_, UnitType type, _, Vector3 place, _, double born, bool drowned) in _wrecks)
+        foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
         _terrain.Trails.Fade(WaterLevel);
     }
@@ -77,13 +77,13 @@ public partial class Battle
         // A lost unit burns for a while and then sinks into the sand or the sea. A drowned tank stays on the seabed
         // under foam and bubbles for longer, so that the player sees what the tide did.
         _wrecks.RemoveAll(w => _clock - w.Born > Stays(w.Type.Mover, w.Drowned));
-        foreach ((int unit, UnitType type, int team, Vector3 place, float heading, double born, bool drowned) in _wrecks)
+        foreach ((int unit, UnitType type, int team, int player, Vector3 place, float heading, double born, bool drowned) in _wrecks)
         {
             bool ship = type.Mover == Mover.Ship, wet = drowned || place.Y < level - 0.3f;
             float stays = Stays(type.Mover, drowned), age = (float)(_clock - born), gone = Mathf.SmoothStep(ship ? 0.5f : stays - 4, stays, age);
             float tilt = Mathf.SmoothStep(0, ship ? 6 : 1.5f, age);
             Basis turn = Upright(_up[unit] == Vector3.Zero ? Vector3.Up : _up[unit], heading) * (ship ? Basis.FromEuler(new Vector3(-0.22f * tilt, 0, 0.45f * tilt)) : drowned ? Basis.FromEuler(new Vector3(0.10f * tilt, 0, 0.22f * tilt)) : Basis.Identity);
-            _units.Draw(unit, type, team, place + Vector3.Down * gone * (ship ? 11 : 5), turn, heading, null, 0, drowned ? Math.Min(0.75f, age * 0.4f) : Math.Min(1, age * 4));
+            _units.Draw(unit, type, team, player, place + Vector3.Down * gone * (ship ? 11 : 5), turn, heading, null, 0, drowned ? Math.Min(0.75f, age * 0.4f) : Math.Min(1, age * 4));
             var above = new Vector3(place.X, level, place.Z);
             if (wet && gone < 0.9f)
                 _effects.Bubble(above, ship ? 5 : 2.5f, delta);
@@ -94,6 +94,7 @@ public partial class Battle
     private SalvageModels? _salvage;
     private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
     private readonly BuildingModels _buildings = new();
+    private readonly Flags _flags = new();
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
 
@@ -105,7 +106,8 @@ public partial class Battle
         place.Y = BuildingModels.HeightOf(ground, level, Now.Legs[i], Now.Floats[i]) + (Now.Floats[i] ? 0.05f * Mathf.Sin((float)_clock * 0.9f + i) : 0);
         int target = Now.Aim[i];
         float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
-        _buildings.Draw(i, type, Now.Team[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i], Math.Max(0, 0.45f - Now.Health[i]), age);
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i], Math.Max(0, 0.45f - Now.Health[i]), age);
+        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
         if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
@@ -149,6 +151,7 @@ public partial class Battle
         Fog?.Fade(delta);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
+        _flags.Begin(Camera, delta);
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
@@ -161,7 +164,7 @@ public partial class Battle
             if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
-            _units.Draw(i, Match.World.Types[Now.Type[i]], Now.Team[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
+            _units.Draw(i, Match.World.Types[Now.Type[i]], Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
             if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, Smoking[(int)kind]), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], kind switch { Mover.Ship => 13.5f, Mover.Tank => 6.4f, _ => 4.8f });
@@ -169,6 +172,7 @@ public partial class Battle
         DrawWrecks(level, delta);
         _units.End();
         _buildings.End();
+        _flags.End();
 
         double age = _time - _markTime;
         if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));

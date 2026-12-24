@@ -206,7 +206,7 @@ public partial class SpeedTest : Node3D
                 Vector3 up = _terrain.Land.NormalAt(place.X, place.Z, 2.6f), side = up.Cross(turn.Z).Normalized();
                 turn = new Basis(side, up, side.Cross(up));
             }
-            _units.Draw(i, _world.TypeOf(i), _world.Team[i], place, turn, _heading[i], Mathf.Atan2(target.X - place.X, target.Z - place.Z), _moving[i] ? 1 : 0, 0);
+            _units.Draw(i, _world.TypeOf(i), _world.Team[i], _world.Player[i], place, turn, _heading[i], Mathf.Atan2(target.X - place.X, target.Z - place.Z), _moving[i] ? 1 : 0, 0);
         }
         _units.End();
         // Trails and shots come 20 times a second, as often as in a real match.

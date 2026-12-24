@@ -90,10 +90,11 @@ public partial class UnitModels : Node3D
         _clock += delta;
     }
 
+    /// <param name="player">Whose paint it wears.</param>
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
     /// <param name="burnt">0 for a healthy unit, 1 for a wreck.</param>
-    public void Draw(int unit, UnitType type, int team, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt)
+    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt)
     {
         int kind = _models[type.Model];
         _pose[unit] = new Transform3D(turn, place);
@@ -112,7 +113,7 @@ public partial class UnitModels : Node3D
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var where = new Transform3D(turn, place);
         var pose = new Color(_turret[unit], kick, _spin[unit], burnt);
-        Color colour = TeamColour[team].SrgbToLinear() with { A = team }; // the shader works in linear colours
+        Color colour = Paint.Of(team, player);
         Put(_groups[kind * Levels + level], _next[kind * Levels + level]++, where, colour, pose);
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
         int shade = kind * 2 + (size < CoarseShadow[kind] ? 1 : 0);

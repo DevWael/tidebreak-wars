@@ -94,6 +94,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         _map.SetImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _pixels));
     }
 
+    private void Diamond(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + Vector2.Up * reach, at + Vector2.Right * reach, at + Vector2.Down * reach, at + Vector2.Left * reach], colour);
+
     protected override void Paint(Snapshot now)
     {
         Rect2 box = MapBox;
@@ -125,6 +127,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 continue;
             }
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;
+            // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
+            if (now.Team[i] != Battle.Player)
+            {
+                Diamond(at, size * 0.78f + 1.6f, new Color(0, 0, 0, 0.6f));
+                Diamond(at, size * 0.78f, TeamColour[now.Team[i]]);
+                continue;
+            }
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
         }

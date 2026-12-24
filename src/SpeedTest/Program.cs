@@ -9,7 +9,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
-//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
+//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
@@ -238,6 +238,8 @@ int Countries(int count, BotLevel level)
     Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
     var won = new double[tested.Length, count];
     var minutes = new double[tested.Length, count];
+    // What each side had, for "why": extractors after 5 and 10 minutes, brine-fire earned by then, and units lost by then.
+    var facts = new double[tested.Length, count, 2, 6];
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
         (int c, int m) = (n % tested.Length, n / tested.Length);
@@ -247,7 +249,19 @@ int Countries(int count, BotLevel level)
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons });
-        while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond) match.Step();
+        while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
+        {
+            match.Step();
+            int at = match.World.Tick == 5 * 1200 ? 0 : match.World.Tick == 10 * 1200 ? 1 : -1;
+            if (at >= 0)
+                for (int who = 0; who < 2; who++)
+                {
+                    int p = who == 0 ? side : 1 - side;
+                    facts[c, m, who, at] = match.Extractors.Count(e => e >= 0 && match.World.Player[e] == p);
+                    facts[c, m, who, 2 + at] = match.Players[p].Earned;
+                    facts[c, m, who, 4 + at] = match.World.LostInBattle[p] + match.World.LostToWater[p];
+                }
+        }
         (won[c, m], minutes[c, m]) = (match.Winner < 0 ? 0.5 : match.Winner == side ? 1 : 0, match.World.Tick / 60.0 / Tide.TicksPerSecond);
     });
     Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "a player without a country" : "the others of its union")}");
@@ -255,6 +269,9 @@ int Countries(int count, BotLevel level)
     {
         double share = Enumerable.Range(0, count).Average(m => won[c, m]), length = Enumerable.Range(0, count).Average(m => minutes[c, m]);
         Console.WriteLine($"  {tested[c].Id,-14} wins {100 * share,3:F0}% ± {100 * Math.Sqrt(share * (1 - share) / count):F0}, {length:F0} minutes");
+        if (!args.Contains("why")) continue;
+        string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
+        Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
     }
     return 0;
 }

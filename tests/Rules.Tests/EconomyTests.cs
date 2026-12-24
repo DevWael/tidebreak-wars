@@ -134,7 +134,7 @@ public class EconomyTests
         match.Give(new Command(0, OrderKind.Build, -1, -1, [maker], Type: Plant));
         match.Step();
         Assert.Equal((Lack.Forbidden, 0), (match.WhyNot(0, Plant), match.Players[0].Queue.Count));
-        Assert.DoesNotContain(Plant, match.Offers(Command));
+        Assert.DoesNotContain(Plant, match.Offers(0, Command));
     }
 
     [Fact]

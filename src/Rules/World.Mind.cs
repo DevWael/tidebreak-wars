@@ -40,7 +40,7 @@ public sealed partial class World
 
     private int Blow(int i, int enemy) => Types.Blow(Type[i], Type[enemy]) * _edge[Player[i]].Damage[Type[i]] / 100;
 
-    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) : 100;
+    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) * 100 / _edge[Player[enemy]].Pace[Type[enemy]] : 100;
 
     /// <summary>What a unit destroys each second when it fires at an enemy, in brine-fire. Finishing off is worth the most.</summary>
     private long Prize(int i, int enemy)

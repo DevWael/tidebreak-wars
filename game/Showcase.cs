@@ -111,7 +111,7 @@ public partial class Showcase(Main main, string folder) : Node
     private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false)
     {
         if (_only != null && !_only.Contains(name)) return;
-        _battle = main.StartMatch(BotLevel.Easy, bases: bases);
+        _battle = main.StartMatch((bases ? MatchSetup.Bases(2, red: BotLevel.Easy) : MatchSetup.Duel(2, red: BotLevel.Easy)).With("egypt", "germany"));
         if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
         _battle.SkipTo(tick);
         _battle.LookFrom(place, zoom, 0);

@@ -10,13 +10,14 @@ namespace TidebreakWars.Rules;
 /// <param name="BoatPrice">What hovercraft and other small boats cost.</param>
 /// <param name="Reach">The range of long guns: everything that reaches 70 m or more, ships and turrets included.</param>
 /// <param name="HeavyDamage">What tanks and other heavy vehicles do with a shot.</param>
-/// <param name="LightPace">The speed of light vehicles, on land and as hovercraft.</param>
+/// <param name="LightPace">The speed of light vehicles, on land and as hovercraft. Whoever moves faster is also harder to hit: without that the first at a place would only be the first to be shot at.</param>
 /// <param name="BoatPace">The speed of everything that swims: ships and hovercraft.</param>
 /// <param name="Sight">How far units see. Buildings see as far as everybody's.</param>
 /// <param name="FieldRepair">What vehicles that are left in peace repair of themselves in a second, in 1/10000 of their health.</param>
 /// <param name="Wading">1: land vehicles are as fast in shallow water as on dry land.</param>
+/// <param name="Legs">What sea legs cost.</param>
 public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, int Repair = 100, int Factories = 100, int Vents = 100, int BoatPrice = 100, int Reach = 100,
-    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0)
+    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100)
 {
     public static readonly Bonus None = new();
 
@@ -33,7 +34,7 @@ public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, i
                 "speed" => bonus with { Speed = to }, "price" => bonus with { Price = to }, "income" => bonus with { Income = to }, "repair" => bonus with { Repair = to },
                 "factories" => bonus with { Factories = to }, "vents" => bonus with { Vents = to }, "boat_price" => bonus with { BoatPrice = to }, "reach" => bonus with { Reach = to },
                 "heavy_damage" => bonus with { HeavyDamage = to }, "light_pace" => bonus with { LightPace = to }, "boat_pace" => bonus with { BoatPace = to },
-                "sight" => bonus with { Sight = to }, "field_repair" => bonus with { FieldRepair = to }, "wading" => bonus with { Wading = to },
+                "sight" => bonus with { Sight = to }, "field_repair" => bonus with { FieldRepair = to }, "wading" => bonus with { Wading = to }, "legs" => bonus with { Legs = to },
                 _ => throw row.Wrong(column, $"there is no bonus '{pair[0]}'"),
             };
         }
@@ -70,13 +71,14 @@ public sealed class Country
 internal sealed class Edge
 {
     private const int LongGun = 70_000;     // mm
-    public readonly int[] Speed, Range, Damage, Sight, Price, Mends; // Damage in percent, Mends as in Bonus.FieldRepair
+    public readonly int[] Speed, Range, Damage, Sight, Price, Mends, Pace; // Pace: the speed in percent of the table. Damage in percent, Mends as in Bonus.FieldRepair
     public readonly bool Wades;
 
     public Edge(Catalogue types, Bonus bonus)
     {
         int[] Each(Func<UnitType, int> value) => [.. types.All.Select(value)];
-        Speed = Each(t => t.Speed * (IsLight(t) ? bonus.LightPace : 100) / 100 * (IsBoat(t) ? bonus.BoatPace : 100) / 100);
+        Pace = Each(t => (IsLight(t) ? bonus.LightPace : 100) * (IsBoat(t) ? bonus.BoatPace : 100) / 100);
+        Speed = Each(t => t.Speed * Pace[t.Index] / 100);
         Range = Each(t => t.Range >= LongGun ? (int)((long)t.Range * bonus.Reach / 100) : t.Range);
         Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
