@@ -162,7 +162,7 @@ public sealed partial class World
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
         _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
-        Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
+        _upUntil = Fights<int>(); Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
@@ -212,6 +212,7 @@ public sealed partial class World
     public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
         _hasRigs |= Types[type].Carries > 0;
+        _hasDivers |= Types[type].Dives > 0;
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -231,6 +232,7 @@ public sealed partial class World
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
+        if (unit.Dives > 0) _upUntil[i] = Tick + DiveTicks;
         // Two equal units that meet head-on: whoever thinks first wins. So that is drawn anew for every unit and match. If it
         // followed from the slot, the side that is set up first would lose the first fight of nearly every match.
         _beat[i] = Settings.Combat ? (int)(((_seed + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(IdOf(i) + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 4000 : i;
@@ -338,7 +340,7 @@ public sealed partial class World
         FindPaths();
         Move();
         if (Settings.Combat) Crush();
-        if (Settings.Combat) Weather();
+        if (Settings.Combat) { Weather(); Surface(); }
         Tick++;
         foreach (TeamView view in Views) view.Look();
     }

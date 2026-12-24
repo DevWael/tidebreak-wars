@@ -5,7 +5,7 @@ namespace TidebreakWars.Rules;
 /// only what its side has seen. What it builds follows a fixed list, and it attacks when enough units are together and
 /// the sea is right for them. A computer that plans takes its place later; see the roadmap.
 /// </summary>
-public sealed class Builder
+public sealed partial class Builder
 {
     /// <param name="Reaction">Ticks between two looks at everything.</param>
     /// <param name="Rest">Ticks it waits after it has placed a building, before it orders the next.</param>
@@ -42,7 +42,7 @@ public sealed class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler }
 
     private readonly Match _match;
     private readonly World _world;
@@ -115,10 +115,12 @@ public sealed class Builder
         SendScouts();
         SendBombers();
         SendSupport();
+        HuntSubmarines();
         Mend();
         SendRunners();
         Defend();
         if (_habits.Thrifty) Raid();
+        Prowl();
         Attack();
     }
 
@@ -304,6 +306,7 @@ public sealed class Builder
     {
         (int Type, int Score) best = (-1, 0);
         int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.TypeOf(e.Unit).Role == Role.AntiAir).Sum(e => _world.TypeOf(e.Unit).Cost);
+        bool hunts = _level > BotLevel.Easy && Submarines().Count > 0, hears = _mine.Any(i => _world.TypeOf(i).Sonar > 0);
         // What a jammer would spoil: drones, and whoever fires missiles.
         int flying = _world.Types.All.Where(t => t.IsDrone || t.Guns.Any(g => g.CanBeStopped)).Sum(t => _expects[t.Index]);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
@@ -315,7 +318,7 @@ public sealed class Builder
             if (unit.Damage == 0 || unit.OnlyProtects)
             {
                 int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
-                if (count < want) best = Better(best, type, 600);
+                if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0)) best = Better(best, type, 600);
                 continue;
             }
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad)) continue;
@@ -329,6 +332,8 @@ public sealed class Builder
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
             if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship).Sum(i => _world.TypeOf(i).Cost) * 10 > army * 3) continue;
+            // Somebody has to hear the submarines that it knows of.
+            if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
             best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100);
         }
@@ -350,6 +355,9 @@ public sealed class Builder
             if (weight == 0) continue;
             long gain = Rate(unit, enemy), loss = Rate(enemy, unit);
             weights += weight;
+            // Who hides under water is found late, or not at all.
+            if (unit.Dives > 0 && enemy.Sonar == 0) loss /= 2;
+            if (enemy.Dives > 0 && unit.Sonar == 0) gain /= 2;
             // Even against somebody who cannot answer something is lost now and then.
             if (gain > 0) sum += weight * 1000 * gain / (gain + Math.Max(loss, gain * 15 / 100) + 1);
         }
@@ -610,7 +618,7 @@ public sealed class Builder
         Give(OrderKind.AttackMove, intruder, guards, cautious: true);
     }
 
-    private bool MayGo(int unit, int cell) => _world.Kind[unit] == Mover.Hover || !_world.Map.IsClosed(Map.Shore(_world.Kind[unit]), cell, _world.Tick);
+    private bool MayGo(int unit, int cell) => _world.Kind[unit] == Mover.Hover || (_world.TypeOf(unit).Dives == 0 || CanSail(unit, cell)) && !_world.Map.IsClosed(Map.Shore(_world.Kind[unit]), cell, _world.Tick);
 
     private const int RaidParty = 4;
 

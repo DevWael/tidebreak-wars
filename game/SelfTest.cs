@@ -516,7 +516,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.D, alt: true);
         battle.Give(OrderKind.Move, Flats(battle), -1); // on the flats, far from the enemy
         await Frames(6);
-        battle.SkipTo(Tide.RisingAt + 400); // the flats are too deep for tanks some 14 seconds later
+        battle.SkipTo(Tide.RisingAt + 740); // the flats are too deep for tanks some 14 seconds later
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk), 200);
         Alert? risk = battle.Alerts.Newest.FirstOrDefault(a => a.Kind == AlertKind.TideRisk);
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
@@ -673,7 +673,7 @@ public partial class SelfTest(Main main) : Node
             world.Add(kind, 0, cell);
         }
         // At Ebb the plateaus are safe from a wave.
-        battle.SkipTo(Power.FirstCharge + 20 + (power.Works == Works.Wave ? Tide.FloodAt : 0));
+        battle.SkipTo(power.Works == Works.Wave ? Tide.Cycle + Tide.FloodAt + 20 : Power.FirstCharge + 20);
         await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
         await Tap(Key.O);
         // Two places near the enemy's base, a little beside it.

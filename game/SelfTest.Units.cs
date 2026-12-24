@@ -132,6 +132,20 @@ public partial class SelfTest
         Check("a jammer stops it", battle.Now.Jammed[drone] || !battle.Now.Alive[drone]);
         Shoot("jammed");
 
+        // Submarines: hidden in deep water, found by whoever listens, and the screen says both.
+        int harbour = world.Map.Harbour(0), boat = await Put("pike", 0, harbour);
+        battle.LookFrom(new Vector2(Map.CentreX(harbour) / 1000f, Map.CentreY(harbour) / 1000f), 110, 0);
+        await Until(() => battle.Now.Depths[boat] == Depth.Under, 120);
+        Check("a submarine dives in the harbour", battle.Now.Depths[boat] == Depth.Under && !battle.Now.Exposed[boat], $"{battle.Now.Depths[boat]}");
+        battle.SelectOnly(boat);
+        await Tap(Key.F);
+        await Until(() => battle.Now.Silent[boat], 60);
+        Check("F makes it go silent", battle.Now.Silent[boat]);
+        int hunter = await Put("lamplighter", 1, harbour + 8);
+        await Until(() => battle.Now.Exposed[boat] || !battle.Now.Alive[boat], 300);
+        Check("a frigate beside it finds it, and the player is told", battle.Now.Exposed[boat] || !battle.Now.Alive[boat], $"{battle.Now.Depths[boat]} {battle.Now.Alive[hunter]}");
+        Shoot("submarine");
+
         // The other union: everything it makes is there, and it looks and speaks like itself.
         int bastion = await Put("bastion", 0, home + 40 * Map.Width + 60), bulwark = await Put("bulwark", 0, home + 12), swarm = await Put("hornets", 0, home + 16);
         Check("a Soviet base and army can be drawn", battle.Buildings.Has(world.TypeOf(bastion)) && UnitModels.Has("bulwark") && UnitModels.Has("hornets") && battle.Now.Figures[swarm] == 4);

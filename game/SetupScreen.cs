@@ -194,7 +194,7 @@ public sealed partial class SetupScreen : ColorRect
 
     public override void _Process(double delta)
     {
-        // One tide takes 12 seconds here instead of five minutes.
+        // One tide takes 12 seconds here instead of eight minutes.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
         float sea = Mathf.Snapped(Tide.Level((int)_tideClock) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
