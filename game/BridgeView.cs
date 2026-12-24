@@ -32,7 +32,7 @@ public partial class BridgeView : Node3D
                 Put(falls ? whole : frame, "bridge-span", middle, false);
                 if (n == first) Put(broken, "bridge-broken", middle, false);
                 if (n == first + gap - 1) Put(broken, "bridge-broken", middle, true);
-                if (n > 0) Put(n > first && n < first + gap && n % 2 == 0 ? whole : frame, "bridge-pier", End + Span * n, false);
+                if (n > 0) Put(n > first && n < first + gap ? whole : frame, "bridge-pier", End + Span * n, false);
             }
             frame.AddChild(whole);
             frame.AddChild(broken);

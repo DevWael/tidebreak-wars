@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: saves chosen views of a match between two bots, without panels.
 /// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
 /// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" on another map, --countries=ID,ID between two countries. --warm=N first plays N frames of each view without the 3D picture, so that
-/// wakes, smoke and fights are there to see. Graphics.ReadOptions has more options.
+/// wakes, smoke and fights are there to see. --war-on=0 breaks bridge 0, and puts soldiers into houses and tanks onto the other bridges. Graphics.ReadOptions has more options.
 /// </summary>
 public partial class Views(Main main, string folder, string wanted) : Node
 {
@@ -35,9 +35,27 @@ public partial class Views(Main main, string folder, string wanted) : Node
         string[] view = _views[_next];
         _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--war-on=")) is { } wars && _next == 0) Occupy(int.Parse(wars[9..]));
         _battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;
         if (_warm > 0) GetViewport().Disable3D = true;
         _wait = 3 + _warm;
+    }
+
+    private void Occupy(int bridge)
+    {
+        World world = _battle.Match.World;
+        Map map = world.Map;
+        void Put(string type, byte player, int cell)
+        {
+            int unit = world.Add(world.Types.Find(type), player, cell);
+            (world.X[unit], world.Y[unit], world.Stances[unit]) = (Map.CentreX(cell), Map.CentreY(cell), Stance.HoldGround);
+        }
+        int[] roofs = [.. Enumerable.Range(0, Map.Cells).Where(c => map.KindAt(c).Id == "house" && c % 9 == 0 && c / Map.Width % 5 == 0)];
+        foreach (int cell in roofs) Put("riflemen", (byte)(cell % Map.Width * 2 > map.Wide ? 1 : 0), cell);
+        for (int n = 0; n < map.Bridges.Length; n++)
+            for (int t = 1; t < 5; t++) if (n != bridge) Put("halberd", 1, map.Bridges[n].Cells[map.Bridges[n].Cells.Length * t / 5]);
+        BridgePlan plan = map.Bridges[bridge].Plan;
+        world.HurtBridges((plan.From[0] + plan.To[0]) / 2, (plan.From[1] + plan.To[1]) / 2, 1, World.BridgeHealth * 100);
     }
 }

@@ -11,7 +11,7 @@ from pack import KINDS, ROOT, write_plan
 NAME = "nile-delta"
 WIDE, HIGH = 640, 576
 SEED = 211
-LOOK = {"sun": [-46, -38], "sun_colour": "ffe2b4", "sun_energy": 2.2, "sky_top": "5b86ab", "sky_horizon": "e6d6b8", "exposure": 0.90, "saturation": 1.03, "water": [1.25, 1.12, 0.86]}
+LOOK = {"sun": [-46, -38], "sun_colour": "ffe2b4", "sun_energy": 2.2, "sky_top": "5b86ab", "sky_horizon": "e6d6b8", "exposure": 0.90, "saturation": 1.03, "water": [1.75, 1.02, 0.66]}
 
 # Drawn for the side in the west, and mirrored for the other one.
 BASE = (100, 330)
@@ -25,7 +25,7 @@ ARM = [(320, 1000, 32, 3.6), (320, 700, 31, 3.6), (321, 600, 30, 3.6), (320, 524
 FORDS = [(249, 398, 17), (226, 240, 17)]                    # x, z and half the length along the river
 LAGOON = [(256, 150), (290, 136), (350, 136), (384, 150), (386, 182), (350, 200), (320, 190), (290, 202), (254, 182)]
 TOWN = [(272, 288), (320, 280), (368, 288), (376, 330), (368, 376), (320, 384), (272, 376), (264, 330)]
-VILLAGES = [(176, 516, 27), (206, 276, 19), (320, 424, 17), (60, 496, 20)]          # x, z, radius
+VILLAGES = [(176, 516, 27), (205, 275, 23), (320, 424, 20), (60, 496, 20)]          # x, z, radius
 DYKES = [[(198, 330), (209, 330)], [(130, 440), (150, 470), (196, 498), (244, 517), (284, 524)], [(203, 331), (205, 372), (214, 420), (228, 466), (240, 514)]]
 TRACKS = [[(178, 226), (206, 246), (206, 276), (204, 328)], [(176, 516), (190, 496)], [(320, 380), (320, 424)], [(320, 282), (314, 240), (284, 214)], [(60, 496), (110, 470), (142, 460)]]
 BRIDGES = [("West Bridge", "East Bridge", (214, 330), (266, 330)), ("Great Nile Bridge", None, (290, 524), (350, 524))]
@@ -171,7 +171,9 @@ def build():
     r["built"] = built
     busy = np.minimum.reduce([-r["dyke"] - 7, -r["track"] - 5, -r["ramp"] - 2, -river - 2, land - 20, -town - 3, -r["mound"] - 1] + [np.hypot(x - a, z - b) - 24 for a, b in [*VENTS, *w.turn(VENTS)]])
     near_people = np.maximum(step(-46, -20, r["mound"]), 0.8 * step(-40, -24, river))
-    r["grove"] = ((noise(x, z, 34, SEED + 28, 3) + 0.95 * near_people > 0.86) & (busy > 0) & (r["on_sand"] < 0.2) & (height > 0.5) & (lagoon < -8)).astype(np.float32)
+    clear = (busy > 0) & (r["on_sand"] < 0.2) & (height > 0.5) & (lagoon < -8)
+    grove = shared(w, noise(x, z, 34, SEED + 28, 3) + 0.95 * near_people, clear, BASE, 0.86)
+    r["grove"] = ((grove > 0.86) & clear).astype(np.float32)
     # Reeds: around the lagoon, on its islets and along the river.
     swamp = step(-14, -6, lagoon) * (height < 1.5) * (height > -0.62)
     r["reeds"] = ((np.maximum(swamp, 0.8 * (np.abs(river + 1) < 6) * (land > 30) * (r["ford"] < 0.1)) > 0.5) & (noise(x, z, 15, SEED + 29, 3) > -0.12) & (r["dyke"] < -9) & (r["track"] < -6) & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 22)
@@ -184,11 +186,11 @@ def settle(w, r):
     dice = np.random.default_rng(SEED + 5)
     out = [("mosque", 320, 302, False), ("dovecote", 319, 362, False)]
     taken = [(320, 302, 22, 20), (319, 362, 6, 6)]
-    street = lambda hx, hz, a, b: abs(hz - 330) < 9 + b / 2 or abs(hx - 320) < 7 + a / 2 or (abs(hx - 320) < 24 + a / 2 and abs(hz - 334) < 19 + b / 2)
+    street = lambda hx, hz, a, b: abs(hz - 330) < 9 + b / 2 or abs(hx - 320) < 6 + a / 2 or (abs(hx - 320) < 17 + a / 2 and 330 <= hz < 350 + b / 2)
     def put(name, hx, hz, turned, gap, inside):
         a, b = HOUSES[name][::-1] if turned else HOUSES[name]
         hx, hz = 2 * round((hx - a / 2) / 2) + a / 2, 2 * round((hz - b / 2) / 2) + b / 2
-        if any(abs(hx - q[0]) < (a + q[2]) / 2 + gap and abs(hz - q[1]) < (b + q[3]) / 2 + gap for q in taken):
+        if any(abs(hx - q[0]) < (a + q[2]) / 2 + (1.9 if gap > 3 else gap) and abs(hz - q[1]) < (b + q[3]) / 2 + gap for q in taken):
             return
         corners = [(hx + i * (a / 2 + 2), hz + j * (b / 2 + 2)) for i in (-1, 1) for j in (-1, 1)]
         if not all(pick(inside, [cx], [cz])[0] > 0 for cx, cz in corners) or any(pick(np.maximum(r["dyke"], r["track"]), [cx], [cz])[0] > -5 for cx, cz in corners):
@@ -198,20 +200,20 @@ def settle(w, r):
         taken.append((hx, hz, a, b))
         out.append((name, hx, hz, turned))
     # The town: rows of houses, for both sides in the same places but never the same houses.
-    for gz in np.arange(286, 384, 17):
-        for gx in np.arange(276, 316, 18):
-            shift = dice.uniform(-2, 2, 2)
+    for gz in (312, 296, 346, 362, 377):
+        for gx in (308, 294, 279, 266):
+            shift, flats = dice.uniform(-1, 1, 2), dice.random() < 0.14     # as many closed houses for both
             for flip in (False, True):
-                name = dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.33, .25, .30, .12])
+                name = "apartments" if flats else dice.choice(["house-a", "house-b", "house-c"], p=[.38, .28, .34])
                 qx = gx + shift[0] if not flip else WIDE - gx - shift[0]
-                put(name, qx, gz + shift[1], dice.random() < 0.4 and name != "apartments", 5.9, r["town"])
+                put(name, qx, gz + shift[1], dice.random() < 0.3 and name == "house-b", 4, r["town"])
     for vx, vz, radius in VILLAGES:
         ring = [(vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius)) for _ in range(70)]
         for qx, qz in ring:
             name, turned = dice.choice(["house-a", "house-b", "house-c", "dovecote"], p=[.42, .22, .26, .10]), dice.random() < 0.5
-            put(name, qx, qz, turned, 5.9, r["mound"])
+            put(name, qx, qz, turned, 3, r["mound"])
             if vx != 320:
-                put(name, WIDE - qx, qz, turned, 5.9, r["mound"])
+                put(name, WIDE - qx, qz, turned, 3, r["mound"])
     for vx, vz, radius in FAR_VILLAGES:
         for _ in range(60):
             put(dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.4, .25, .25, .1]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
@@ -268,7 +270,8 @@ def paint(w, r):
     pic = lerp(pic, lerp(dust, c3("7e6748"), 0.55 * near), people)
     # Roads: tarmac under sand on the dykes and in the main street, earth elsewhere.
     main_street = step(8.0, 6.6, np.abs(z - 330) + 0.6 * fine) * step(-4, 2, r["town"])
-    tar = np.maximum(step(-5.4, -4.2, r["dyke"] + 0.5 * fine), main_street)
+    crossing = step(8.0, 6.6, np.abs(z - 330) + 0.6 * fine) * step(170, 182, np.minimum(x, WIDE - x)) * step(222, 216, np.minimum(x, WIDE - x))
+    tar = np.maximum(step(-5.4, -4.2, r["dyke"] + 0.5 * fine), np.maximum(main_street, crossing))
     line = np.maximum(step(0.42, 0.22, np.abs(r["dyke"])) * (np.mod(x + z, 7) < 3.6) * (tar > 0.9), 0)
     asphalt = lerp(c3("65605a") * ones, c3("8b7f6c"), step(-0.3, 0.7, middle + 0.5 * small))
     pic = lerp(pic, c3("a5895f"), 0.85 * step(-9, -6.5, r["dyke"]))
@@ -352,7 +355,7 @@ def plan(w, h, kind):
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})
     salvage = []
-    for places in ([(268, 226), (298, 268)], [(186, 250), (212, 470)]):
+    for places in ([(268, 226), (298, 268)], [(190, 304), (212, 470)]):
         found = [fair.pair(p, fair.room(0.1, 1.6, 5), kinds=(0,)) for p in places]
         print("salvage", [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         salvage.append([f[0] for f in found])

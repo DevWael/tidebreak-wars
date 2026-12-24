@@ -191,6 +191,19 @@ def pads(w, height, places, reach=24.0):
     return height.astype(np.float32)
 
 
+def shared(w, field, clear, home, level, reach=260):
+    """
+    Shifts a field of noise a little on each side, so that around both bases the same area lies above a level. Use it for
+    woods and groves: who has more of them around his base wins less often.
+    """
+    far = [np.hypot(w.x - p[0], w.z - p[1]) for p in (home, w.turn([home])[0])]
+    here = [np.sort(field[clear & (f < reach) & (w.outside < 0) & (f == np.minimum(*far))])[::-1] for f in far]
+    most = [int((v > level).sum()) for v in here]
+    want = min(sum(most) // 2, len(here[0]) - 1, len(here[1]) - 1)
+    first, second = [level - v[want] for v in here]
+    return field + mix(second, first, step(-50, 50, far[1] - far[0]))
+
+
 def slope(height):
     dz, dx = np.gradient(height, GRID)
     return np.hypot(dx, dz)
