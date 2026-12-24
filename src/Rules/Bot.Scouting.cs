@@ -43,7 +43,7 @@ public sealed partial class Bot
 
     /// <summary>
     /// Both sides get the same units at the same time, so it can count: what has come by now, less what it saw fall and
-    /// what it knows the place of, must be somewhere. It takes them to be at the enemy's base.
+    /// what it knows the place of, must be somewhere. It takes them to be at the enemy's base and at the vents he holds.
     /// </summary>
     private void GuessTheRest()
     {
@@ -56,11 +56,20 @@ public sealed partial class Bot
         for (int type = 0; type < of.Length; type++)
         {
             UnitType unit = _world.Types[type];
-            int left = missing <= room ? of[type] : of[type] * room / missing, home = Map.Home(1 - _team, unit.Mover);
+            int left = missing <= room ? of[type] : of[type] * room / missing, home = Map.Home(1 - _team, unit.Mover), places = 1;
+            bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(_vents[v].Cell) && !_world.Map.IsClosed(unit.Mover, _vents[v].Cell, _world.Tick);
+            for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) places++;
+            int share = left / places;
+            for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) { Suppose(unit, share, _vents[v].X, _vents[v].Y); left -= share; }
+            Suppose(unit, left, Map.CentreX(home), Map.CentreY(home));
+        }
+
+        void Suppose(UnitType unit, int left, int x, int y)
+        {
             for (; left > 0 && _groups.Count - _mine < Half; left -= 6)
             {
                 int size = Math.Min(6, left);
-                _groups.Add(new Group { Team = 1 - _team, Type = unit, Count = size, X = Map.CentreX(home), Y = Map.CentreY(home), Health = size * unit.Health * 9 / 10 });
+                _groups.Add(new Group { Team = 1 - _team, Type = unit, Count = size, X = x, Y = y, Health = size * unit.Health * 9 / 10 });
                 _members.Add([]);
             }
         }

@@ -49,7 +49,7 @@ After wave 3 we stop and let people play before building more.
 
 | Thread | Owns |
 | --- | --- |
-| Hidden map | New `Vision.cs`, `TeamView.cs`, `Fog.cs`; the fog input in the shaders; later small edits where targets are chosen and in `Snapshot.cs` |
+| Hidden map | `Vision.cs`, `TeamView.cs`, `Bot.Scouting.cs`, `Fog.cs`, the fog and chart parts of the shaders; small edits where targets are chosen and in `Snapshot.cs` |
 | Foundation | Every existing file in `src/Rules` during wave 1; `Snapshot.cs`; `tools/extract_data.py`; `data/` |
 | Battle screen | `Battle.cs`, `Hud.cs`, new files split from them, `SelfTest.cs` |
 

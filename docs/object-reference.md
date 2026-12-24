@@ -107,7 +107,7 @@ Every weapon in the game uses the same fields, so one data table drives them all
 **Detection and targeting**
 
 - **What can be targeted**: A weapon fires only at what its team detects: visible or revealed units. Radar contacts and decoys can only be hit by force fire at the ground.
-- **Line of sight**: Cliffs block sight between lowland and high ground beyond 15 m of the edge. Trees block infantry sight beyond 30 m. Smoke and fog block it entirely.
+- **Line of sight**: A unit sees ground up to 3 m above its eyes, which are 2 m above the ground, or above the water it floats on. Higher ground is a wall: it hides what is on it and behind it. So a cliff looks down but not up, and at Flood ships and hovercraft see over it. Smoke and fog banks block sight entirely. Trees do not count in the first playable.
 - **Aircraft**: Every unit sees aircraft inside its sight radius; cliffs and trees never hide them. Anti-air weapons can fire at any aircraft their team sees within range; weapons without air in their targets ignore aircraft. The Tier 2 building sounds an air-raid warning at 200 m.
 - **Submerged units**: Hidden while submerged. Once revealed, a submarine can be hit by any weapon that targets ships, and a diver by any weapon that targets ground units.
 - **Power**: A defence marked Needs power switches off while power use exceeds capacity. Unit weapons never need power.
@@ -293,7 +293,7 @@ Units are equally clever on both sides and at every difficulty level.
 | --- | --- | --- |
 | Move | Right-click ground | Paths to the point and ignores enemies on the way. Weapons that fire on the move still fire. |
 | Attack-move | A, then click | Moves and engages whatever it meets under its stance, then carries on to the point. |
-| Attack | Right-click an enemy | Pursues that target until it dies or is lost from sight for 5 s; ignores others unless it cannot reach the target. |
+| Attack | Right-click an enemy | Pursues that target. When it is lost from sight, the unit goes to where it was last seen, and gives up there. Ignores others unless it cannot reach the target. |
 | Force fire | Ctrl + click | Fires at a unit, an ally or the ground. Splash weapons shell the spot. The only way to fire at a radar contact. |
 | Reverse | Alt + right-click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
 | Guard | G, then click | Follows a unit at 8 m or holds an area, and engages anything that attacks it. |
@@ -390,7 +390,7 @@ W = G - C \times L + Z
 | Sonar | Gull Sonar Buoy (40 m for 60 s), Skimmer Listening Post (40 m), Lighthouse Battery beacon (40 m). Reveals submerged and hidden units. |
 | Sweeps and flares | Recon Sweep (60 m for 10 s) and the Gilded Lamplighter's Flare (10 s) reveal everything in the area. |
 | Close contact | Any enemy unit within 8 m reveals a hidden unit. |
-| Firing | A hidden unit that fires is revealed for 3 s to the team it hit. Any unit firing from outside its target's sight shows as a radar contact for 3 s. |
+| Firing | A hidden unit that fires is revealed for 3 s to the team it hit. Any unit firing from outside its target's sight shows the place it fired from, 8 m around, for 3 s: whoever is there can be seen and targeted. |
 
 - **Ambush**: Hidden units hold fire. With ambush on, the default, they wait until a target comes within 70% of their range, or until they are revealed, and then strike.
 - **Shoot and move**: After firing, a hidden unit that can still move relocates 20 to 30 m before it hides again.

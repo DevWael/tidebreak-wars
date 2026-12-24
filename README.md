@@ -152,7 +152,9 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 
 A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves.
 
-**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
+**The hidden map:** you see what your units see. The rest is an old sea chart until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "Map: hidden" on the start screen switches to a known map; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
+
+**Known limits:** no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
 ## Document tools
 

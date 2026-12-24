@@ -235,7 +235,7 @@ public sealed partial class Bot
             }
         }
         if (best >= 0) return best == _vents.Length ? new Duty(Goal.Home) : new Duty(Goal.Vent, best);
-        for (int v = 0; v < _vents.Length; v++) if (KnowsVent(v) && g < _known && Near(group, v)) return new Duty(Goal.Vent, v);
+        for (int v = 0; v < _vents.Length; v++) if (KnowsVent(v) && Near(group, v)) return new Duty(Goal.Vent, v);
         if (!_skill.Replies) return default;
         int slice = Slice(_world.Tick + 20 * Tide.TicksPerSecond), liked = 0;
         for (int v = 1; v < _vents.Length; v++) if (_habit[slice, v] > _habit[slice, liked]) liked = v;
