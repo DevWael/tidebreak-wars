@@ -66,7 +66,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 
 | Folder | What it is |
 | --- | --- |
-| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
+| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |

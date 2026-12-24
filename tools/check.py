@@ -64,19 +64,23 @@ def amount(text):
     return float(first.replace(",", "")) * int(times or 1)
 
 
-def game_checks(units):
+def game_checks(units, structures):
     """data/game/units.csv is what the game loads. It must say the same as the reference."""
-    reference = {u["Unit"]: u for u in units}
+    reference = {u["Unit"]: u for u in units} | {s["Structure"]: s for s in structures}
     weapons = {}
-    for w in table("unit_weapons"):
-        weapons.setdefault(w["Unit"], w)
+    for w in table("unit_weapons") + table("structure_weapons"):
+        weapons.setdefault(w.get("Unit") or w["Structure"], w)
     for row in table("game/units"):
         name, unit, weapon = row["name"], reference.get(row["name"]), weapons.get(row["name"])
         check(unit, f"game/units.csv: {name} is not in the reference")
         if not unit:
             continue
-        want = {"cost": amount(unit["Cost"]), "health": amount(unit["Health"]), "speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"]),
-                "armour": unit["Armour"].lower(), "faction": unit["Faction"]}
+        want = {"cost": amount(unit["Cost"].removeprefix("Start; ")), "health": amount(unit["Health"]), "armour": unit["Armour"].lower(), "faction": unit["Faction"]}
+        if "Speed" in unit:
+            want |= {"speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"])}
+        else:
+            wide, deep = re.match(r"(\d+) x (\d+) m", unit["Footprint"]).groups()
+            want |= {"width_m": float(wide), "depth_m": float(deep), "power": float(unit["Power"])}
         if weapon:
             want |= {"damage_type": weapon["Type"].lower(), "damage": amount(weapon["Damage"]), "reload_ms": amount(weapon["Reload"]) * 1000,
                      "range_m": amount(weapon["Range"]), "hit_percent": amount(weapon["Hit chance"])}
@@ -128,7 +132,7 @@ def pacing_checks():
 
 if __name__ == "__main__":
     units, structures = data_checks()
-    game_checks(units)
+    game_checks(units, structures)
     wreck_checks(units)
     screen_checks(units, structures)
     pacing_checks()

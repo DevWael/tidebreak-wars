@@ -67,12 +67,14 @@ public class BuildingTests
         Assert.True(_world.Alive[hall]);
     }
 
-    [Fact]
-    public void A_unit_under_a_new_building_drives_out()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_unit_under_a_new_building_drives_out(bool ordered)
     {
         int tank = _world.Add(Tank, 0, Home);
         _world.Add(Hall, 0, Home);
-        _world.Give(new Command(0, OrderKind.Move, Home - 20, -1, [tank]));
+        if (ordered) _world.Give(new Command(0, OrderKind.Move, Home - 20, -1, [tank]));
         Run(15);
         Assert.False(_world.Map.IsBlocked(_world.CellOf(tank)));
     }
