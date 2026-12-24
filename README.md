@@ -56,6 +56,12 @@ Every country has its own paint, and its flag flies over its base. Your marks ar
 
 ![Sand-coloured tanks of Egypt against dark French ones](design/shots/countries.jpg)
 
+**Weapons of mass destruction.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The start screen can forbid all of it.
+
+| The launch | Three seconds after the hit |
+| --- | --- |
+| ![A missile leaves its silo](design/shots/launch.jpg) | ![A dark cloud with fire in it over the enemy's base](design/shots/nuclear.jpg) |
+
 There are two kinds of match:
 
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
@@ -115,6 +121,7 @@ dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
 dotnet run -c Release --project src/SpeedTest -- ladder 40              # does each level beat the one below?
 dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
+dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
