@@ -295,6 +295,12 @@ class Paint:
         return np.array([0.62, 0.72, 0.80]) * (1 - 0.6 * joint)[..., None], 0.25, 0.9, 0, -0.02 * joint
 
     @staticmethod
+    def water(s):
+        ripple = noise(s.P * [1, 1, 1.8], 1.1, 91)
+        foam = smooth(0.66, 0.80, noise(s.P, 0.5, 92)) * 0.35
+        return np.array([0.035, 0.16, 0.18]) * (0.7 + 0.7 * ripple)[..., None] + foam[..., None], 0.18, 0.0, 0, 0.05 * ripple
+
+    @staticmethod
     def missile(s):
         colour, worn = Paint.wear(s, np.broadcast_to(np.array([0.88, 0.89, 0.90]), s.P.shape).copy(), 0.6)
         seam = lines(s.P[..., 1], 2.3, 0.05)
@@ -325,12 +331,17 @@ def pack(sizes, side):
 def shade(points, normals, triangles, ground, reach=9.0, rays=48):
     """How much of the sky each point sees, 0 to 1."""
     random = np.random.default_rng(4)
-    a, ab, ac = triangles[:, 0], triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+    low, high = triangles.min(1), triangles.max(1)
     u, v = random.random((2, rays))
     local = np.stack([np.sqrt(u) * np.cos(2 * np.pi * v), np.sqrt(u) * np.sin(2 * np.pi * v), np.sqrt(1 - u)], 1)
     seen = np.zeros(len(points))
     for start in range(0, len(points), 24):
         p, n = points[start:start + 24], normals[start:start + 24]
+        # What is further away than a ray reaches, or behind the face, throws no shade on it.
+        near = triangles[((low < p.max(0) + reach) & (high > p.min(0) - reach)).all(1) & (((triangles - p[0]) @ n[0]).max(1) > 1e-3)]
+        if len(near) == 0:
+            near = triangles[:1]
+        a, ab, ac = near[:, 0], near[:, 1] - near[:, 0], near[:, 2] - near[:, 0]
         side = np.cross(n, np.where(np.abs(n[:, 1:2]) < 0.9, UP, np.array([1.0, 0, 0])))
         side /= np.linalg.norm(side, axis=1, keepdims=True)
         other = np.cross(n, side)

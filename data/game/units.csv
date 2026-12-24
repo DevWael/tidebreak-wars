@@ -26,6 +26,6 @@ desert-sun,Desert Sun Array,saudi-arabia,national-weapon,fixed,heavy,,concord-ha
 monsoon,Monsoon Tower,malaysia,national-weapon,fixed,heavy,,monsoon-tower,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
 tsar-bomb,Bomber Base,russia,national-weapon,fixed,heavy,,bomber-base,,,,3500,3000,0,0,60,12600,0,14000,26,28,-50,defences,60000,0,,radar-uplink,25,0,ground
 dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,,radar-uplink,25,0,ground
-high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,,radar-uplink,25,0,ground
+high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 ghibli,Ghibli Mast,libya,national-weapon,fixed,heavy,,ghibli-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
 thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,,radar-uplink,25,0,ground

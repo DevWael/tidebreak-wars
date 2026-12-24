@@ -77,3 +77,8 @@ flood: Hits what cannot leave: buildings, and ships before the water goes.
 [missile-silo]
 job: Holds one nuclear missile. Everybody hears when it is finished and when it is launched.
 beware: Too little power stops its countdown. Destroy it before it is ready.
+[high-dam]
+job: Egypt's own weapon. Sends a wall of water from the sea over everything on low ground.
+beware: Too little power stops its countdown. High ground and cliffs stop the wave.
+ebb: The wave sweeps the flats and whoever crosses them.
+flood: It stands three metres higher and reaches the plateaus.

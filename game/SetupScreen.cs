@@ -130,8 +130,8 @@ public sealed partial class SetupScreen : ColorRect
         Choices(middle, "Computer", Enum.GetNames<BotLevel>(), (int)MatchChoice.Level, n => MatchChoice.SetLevel((BotLevel)n));
         _about = Note(middle, 460);
         _about.CustomMinimumSize = new Vector2(460, 26);
-        // Only what exists can be chosen: "no nuclear missiles" makes sense when there are other weapons.
-        bool national = Power.All.Any(p => !p.Nuclear && Catalogue.Standard[Catalogue.Standard.Find(p.Id)].MadeBy.Length > 0);
+        // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
+        bool national = Nation.All.All(n => n.Armed);
         MassWeapons[] choices = national ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
         Main.Words(middle, "Weapons of mass destruction", 19);
         Choices(middle, "", national ? ["All", "No nuclear missiles", "None"] : ["Allowed", "None"], Math.Max(0, Array.IndexOf(choices, MatchChoice.Weapons)), n => MatchChoice.SetWeapons(choices[n]));
@@ -231,8 +231,8 @@ public sealed partial class SetupScreen : ColorRect
         foreach ((string id, FlagKey key) in _other) key.Mark(id == MatchChoice.Enemy, Look.TeamColour[1]);
         Nation own = Nation.Find(MatchChoice.Country)!;
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        _ownCard.Show(own, MatchChoice.Bases);
-        _otherCard.Show(enemy, MatchChoice.Bases);
+        _ownCard.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
+        _otherCard.Show(enemy, MatchChoice.Bases, MatchChoice.Weapons);
         _alliance.Text = enemy == null || enemy.Union != own.Union ? "Union against union" : enemy == own ? "A country against itself: an exercise at home" : "Two countries of one union: an exercise between friends";
         _mapName.Text = MatchChoice.Map;
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
@@ -321,11 +321,11 @@ public sealed partial class SetupScreen : ColorRect
     private sealed partial class CountryCard : Control
     {
         private Nation? _nation;
-        private bool _gifts;
+        private bool _gifts, _armed;
 
         public override void _Ready() => TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 
-        public void Show(Nation? nation, bool gifts) { (_nation, _gifts) = (nation, gifts); QueueRedraw(); }
+        public void Show(Nation? nation, bool gifts, MassWeapons weapons) { (_nation, _gifts, _armed) = (nation, gifts, gifts && weapons != MassWeapons.None && nation?.Armed == true); QueueRedraw(); }
 
         public override void _Draw()
         {
@@ -340,14 +340,21 @@ public sealed partial class SetupScreen : ColorRect
             const float x = 256;
             Look.Plain(this, new Vector2(x, 42), nation.Name, 32, Look.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(x + Look.Wide(nation.Name, 32, Look.Title) + 14, 42), nation.Specialty, 20, Look.Gold, font: Look.Strong);
-            Look.Plain(this, new Vector2(x, 70), nation.About, 18, Steel);
+            Look.Plain(this, new Vector2(x, 68), nation.About, 18, Steel);
             string gift = _gifts ? nation.Gift : "Same units as everybody in this kind of match";
-            int letters = 19;
-            while (letters > 13 && Look.Wide(gift, letters, Look.Strong) > Size.X - x) letters--;
-            Look.Plain(this, new Vector2(x, 106), gift, letters, _gifts ? Look.Good : Steel, font: Look.Strong);
+            Line(gift, 96, _gifts ? Look.Good : Steel);
+            if (_armed) Line(nation.Weapon, 121, new Color("ff8f70"));
             string[] parts = nation.Shines.Split(". ");
-            Look.Plain(this, new Vector2(x, 138), parts[0].TrimEnd('.'), 17, Look.Sea);
-            if (parts.Length > 1) Look.Plain(this, new Vector2(x, 162), parts[1].TrimEnd('.'), 17, new Color("ffb27a"));
+            Look.Plain(this, new Vector2(x, _armed ? 147 : 130), parts[0].TrimEnd('.'), 17, Look.Sea);
+            if (parts.Length > 1) Look.Plain(this, new Vector2(x, _armed ? 170 : 156), parts[1].TrimEnd('.'), 17, new Color("ffb27a"));
+
+            // Smaller letters when it is too long.
+            void Line(string text, float y, Color colour)
+            {
+                int letters = 19;
+                while (letters > 13 && Look.Wide(text, letters, Look.Strong) > Size.X - x) letters--;
+                Look.Plain(this, new Vector2(x, y), text, letters, colour, font: Look.Strong);
+            }
         }
     }
 }

@@ -7,7 +7,8 @@ namespace TidebreakWars.Game;
 /// <param name="Specialty">One or two words.</param>
 /// <param name="About">One line with a wink, about the commander or the army, never about a people.</param>
 /// <param name="Shines">The tide it likes, and what it has to be careful with.</param>
-public sealed record Nation(string Id, string Name, string Specialty, string About, string Shines)
+/// <param name="Weapon">Its weapon of mass destruction, in a few words.</param>
+public sealed record Nation(string Id, string Name, string Specialty, string About, string Shines, string Weapon)
 {
     private Texture2D? _flag;
 
@@ -39,19 +40,22 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
         }
     }
 
+    /// <summary>Whether its weapon can be built already.</summary>
+    public bool Armed => Power.All.FirstOrDefault(p => p.Country == Id) is { } power && Catalogue.Standard[Catalogue.Standard.Find(power.Id)].MadeBy.Length > 0;
+
     // The order of the table of the rules.
     public static readonly Nation[] All =
     [
-        new("usa", "United States", "Air power", "Sees you before you have finished breakfast.", "Likes open sea at Flood. Careful in narrow channels."),
-        new("france", "France", "Artillery", "The answer arrives before the question.", "Likes high ground at every tide. Careful when somebody gets close."),
-        new("germany", "Germany", "Armour and engineering", "It runs. If it does not run, it repairs itself.", "Likes a long Ebb. Careful with the last tank on the flats."),
-        new("saudi-arabia", "Saudi Arabia", "Air defence and wealth", "Pays on time, and shoots down what comes uninvited.", "Likes a quiet Flood behind its extractors. Careful with far vents."),
-        new("malaysia", "Malaysia", "Jungle and coast", "Where the shore ends, its road begins.", "Likes Rising, when boats come in with the sea. Careful in a slow tank fight."),
-        new("russia", "Russia", "Heavy firepower", "Few words, large shells.", "Likes Ebb and straight lines. Careful with fast boats."),
-        new("china", "China", "Mass production", "The next one is already on its way.", "Likes long matches. Careful with its money."),
-        new("egypt", "Egypt", "Crossings", "No water has stopped its engineers yet.", "Likes Rising and Falling, when others wait. Careful at full Flood."),
-        new("libya", "Libya", "Desert raiders", "There and gone before the dust settles.", "Likes Ebb and open flats. Careful with turrets."),
-        new("iran", "Iran", "Swarms", "One is a nuisance. Twenty are a plan.", "Likes Flood and many ways in. Careful with weapons that hit everybody at once."),
+        new("usa", "United States", "Air power", "Sees you before you have finished breakfast.", "Likes open sea at Flood. Careful in narrow channels.", "Hammer from Orbit: heavy rods fall along a line"),
+        new("france", "France", "Artillery", "The answer arrives before the question.", "Likes high ground at every tide. Careful when somebody gets close.", "Force de Frappe: three missiles, three targets"),
+        new("germany", "Germany", "Armour and engineering", "It runs. If it does not run, it repairs itself.", "Likes a long Ebb. Careful with the last tank on the flats.", "Thunder Gun: twelve shells that you lead"),
+        new("saudi-arabia", "Saudi Arabia", "Air defence and wealth", "Pays on time, and shoots down what comes uninvited.", "Likes a quiet Flood behind its extractors. Careful with far vents.", "Desert Sun: a burning beam that you lead"),
+        new("malaysia", "Malaysia", "Jungle and coast", "Where the shore ends, its road begins.", "Likes Rising, when boats come in with the sea. Careful in a slow tank fight.", "Monsoon: a storm of lightning, worse over water"),
+        new("russia", "Russia", "Heavy firepower", "Few words, large shells.", "Likes Ebb and straight lines. Careful with fast boats.", "Tsar Bomb: the largest blast, from a slow bomber"),
+        new("china", "China", "Mass production", "The next one is already on its way.", "Likes long matches. Careful with its money.", "Dragon Rain: sixty rockets over a wide area"),
+        new("egypt", "Egypt", "Crossings", "No water has stopped its engineers yet.", "Likes Rising and Falling, when others wait. Careful at full Flood.", "High Dam: a wall of water sweeps the lowland"),
+        new("libya", "Libya", "Desert raiders", "There and gone before the dust settles.", "Likes Ebb and open flats. Careful with turrets.", "Ghibli: a sandstorm that blinds and grinds down"),
+        new("iran", "Iran", "Swarms", "One is a nuisance. Twenty are a plan.", "Likes Flood and many ways in. Careful with weapons that hit everybody at once.", "Thousand Wings: drones that hunt in an area"),
     ];
 
     /// <summary>The nation with an id, or null for a player without a country.</summary>

@@ -59,7 +59,25 @@ def launch():
     x = lay(11, (0, hatch), (1.1, kick), (1.15, fire), (1.2, roar))
     return bus(shape(x, [(0, 1), (3, 1), (11, 0)]), 1.7).mean(1, keepdims=True)
 
-MAKE = {'nuke': nuke, 'alarm': alarm, 'launch0': launch}
+def wave():
+    # A wall of water that takes sixteen seconds to run over the land: it breaks, roars on with new breakers, and drains away.
+    deep = level(fade(cut(raw(2002, 5, 14, 0.6), 'lp', 260), 0.3, 6), -9)
+    flow = level(fade(cut(raw(1503, 5, 17, 0.8), 'hp', 90), 0.8, 6), -14)
+    first = level(fade(raw(1434, 18.4, 5, 0.75), 0.4, 2.5), -9)
+    second, third = level(fade(raw(1435, 23.2, 5, 0.78)[:, ::-1], 0.5, 2.5), -11), level(fade(raw(1434, 18.4, 5, 0.66)[:, ::-1], 0.6, 3), -12)
+    crash = level(fade(raw(1436, 0.4, 3.6, 0.7), 0.003, 1.8), -9)
+    blow = level(fade(cut(raw(5458, 0, 3, 0.7), 'lp', 300), 0.004, 2), -10)
+    x = lay(19, (0, deep), (0.2, flow), (0, first), (1.2, blow), (1.3, crash), (4.3, second), (8.6, third), (7.4, level(crash, -14)))
+    return shape(bus(x, 1.7), [(0, 0.7), (1.2, 1), (12, 0.85), (16, 0.4), (19, 0)])
+
+def gates():
+    # The gates of a dam: chains and steel, then the water shoots out.
+    clank = level(fade(raw(566, 0, 3, 0.7), 0.01, 1), -14)
+    water = level(fade(cut(raw(1503, 5, 9, 1.0), 'hp', 120), 1.2, 4), -10)
+    deep = level(fade(cut(raw(2002, 5, 9, 0.7), 'lp', 240), 1.0, 4), -14)
+    return bus(shape(lay(11, (0, clank), (1.4, level(clank, -19)), (0.9, water), (0.9, deep)), [(0, 1), (6, 0.9), (11, 0)]), 1.5).mean(1, keepdims=True)
+
+MAKE = {'wave': wave, 'gates0': gates, 'nuke': nuke, 'alarm': alarm, 'launch0': launch}
 if __name__ == '__main__':
     want = sys.argv[1:] or list(MAKE)
     for NOW in want: sf.write(f'{B}/out/{NOW}.wav', MAKE[NOW](), R, subtype='PCM_16'); print(NOW)
