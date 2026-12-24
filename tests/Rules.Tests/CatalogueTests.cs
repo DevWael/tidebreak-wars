@@ -34,7 +34,7 @@ public class CatalogueTests
     {
         var types = new Catalogue(Units + Scout, Damage);
         var world = new World(1, 10, WorldSettings.Match, types);
-        int home = Map.Home(0, Mover.Land), scout = world.Add(types.Find("scout-car"), 0, home), enemy = world.Add(types.Find("skiff-lancer"), 1, home + 20);
+        int home = Today.Home(0, Mover.Land), scout = world.Add(types.Find("scout-car"), 0, home), enemy = world.Add(types.Find("skiff-lancer"), 1, home + 20);
         world.Stances[enemy] = Stance.HoldFire;
         world.Give(new Command(0, OrderKind.Attack, -1, enemy, [scout]));
         for (int t = 0; t < 60 * Tide.TicksPerSecond && world.Alive[enemy]; t++) world.Step();
@@ -49,7 +49,7 @@ public class CatalogueTests
     {
         var types = new Catalogue(Units + Hauler, Damage);
         var world = new World(1, 10, WorldSettings.Match, types);
-        int home = Map.Home(0, Mover.Land), hauler = world.Add(types.Find("hauler"), 0, home), enemy = world.Add(types.Find("halberd"), 1, home + 20);
+        int home = Today.Home(0, Mover.Land), hauler = world.Add(types.Find("hauler"), 0, home), enemy = world.Add(types.Find("halberd"), 1, home + 20);
         world.Give(new Command(0, OrderKind.Attack, -1, enemy, [hauler]));
         world.Give(new Command(0, OrderKind.ForceFire, home + 20, -1, [hauler], Queue: true));
         for (int t = 0; t < 60 * Tide.TicksPerSecond && world.Alive[hauler]; t++) { world.Step(); Assert.Equal(-1, world.Aim[hauler]); }

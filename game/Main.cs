@@ -170,7 +170,7 @@ public partial class Main : Node
     {
         EndBattle();
         _music.Set(Music.Mood.Menu);
-        Task.Run(() => Landscape.Of(new Map(Settings.WithBases ? Map.Harbour : Map.Name))); // so that the first match starts sooner
+        Task.Run(() => Landscape.Of(new Map(Map.WaddenSea))); // so that the first match starts sooner
         VBoxContainer box = Open("TIDEBREAK WARS", Settings.WithBases ? "Build a base, use the tide, destroy the enemy" : "Tide test: is the moving sea fun?");
         Words(box, Settings.WithBases ? BasesText : "The map is hidden. Send units out to find the enemy and the vents on the seabed, which lie elsewhere in every match. A vent you hold earns a point a second, 1,000 win.\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +

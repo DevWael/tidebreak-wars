@@ -2,7 +2,7 @@
 // the air, so that no hill, cliff or shore shows through.
 global uniform sampler2D chart_map : filter_linear_mipmap_anisotropic, repeat_disable; // distance to the ink, over the whole world
 
-const vec4 CHART_PLACE = vec4(-320.0, -320.0, 1088.0, 1040.0); // corner and size of the drawing in m
+const vec4 CHART_PLACE = vec4(-320.0, -320.0, 1280.0, 1216.0); // corner and size of the drawing in m
 const vec3 PAPER = vec3(0.285, 0.205, 0.120), INK = vec3(0.022, 0.011, 0.006);
 
 // Where the look through a point of the ground meets the sheet.

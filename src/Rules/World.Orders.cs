@@ -398,7 +398,7 @@ public sealed partial class World
 
         bool Find(int goal)
         {
-            bool result = _finder.Find(team, kind, TypeOf(i).Speed, start, goal, Tick, path);
+            bool result = _finder.Find(team, TypeOf(i).Tread, TypeOf(i).Speed, start, goal, Tick, path);
             CellsSearched += _finder.Opened;
             return result;
         }

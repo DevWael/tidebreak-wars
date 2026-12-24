@@ -1,0 +1,28 @@
+{
+  "title": "Wadden Sea",
+  "about": "The North Sea coast. The mainland with its fields behind the dyke in the south-west, a dune island in the north-east, and between them a sea that comes and goes.",
+  "practice": false,
+  "mirror": false,
+  "starts": [
+    {"land": [168000, 398000], "sea": [122000, 244000], "harbour": [140000, 250000], "front": [212000, 384000], "landReach": 42, "seaReach": 24},
+    {"land": [472000, 178000], "sea": [518000, 332000], "harbour": [500000, 326000], "front": [428000, 192000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Heath Vent", "Island Vent"], "places": [[[97000, 409000], [543000, 165000]]]},
+    {"names": ["West Channel Vent", "East Channel Vent"], "places": [[[39000, 213000], [603000, 365000]]]},
+    {"names": ["Polder Vent", "Village Vent"], "places": [[[269000, 527000], [387000, 51000]]]},
+    {"names": ["South Flats Vent", "North Flats Vent"], "places": [[[303000, 343000], [337000, 237000]], [[327000, 379000], [315000, 191000]], [[283000, 289000], [357000, 293000]]]},
+    {"names": ["West Dune Vent", "East Dune Vent"], "places": [[[43000, 101000], [597000, 475000]]]}
+  ],
+  "salvage": [
+    [[[305000, 297000], [333000, 289000]], [[319000, 261000], [317000, 325000]], [[263000, 279000], [377000, 299000]]],
+    [[[243000, 99000], [401000, 477000]], [[207000, 51000], [435000, 527000]], [[179000, 15000], [463000, 563000]]]
+  ],
+  "lands": [
+    ["Tidal flats", "Sand is fast, mud is slow for tanks. All of it is sea at Flood."],
+    ["Salt meadow", "Never deep, but soft: tanks slow down."],
+    ["Fields behind the dyke", "The dyke hides you from the flats. A gate leads through."],
+    ["Dune islands", "Loose sand is slow. The crests hide you and see far."],
+    ["Deep channels", "Ships sail at every tide, up to the harbours."]
+  ]
+}

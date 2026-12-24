@@ -28,7 +28,7 @@ public sealed partial class Map
     private bool IsSlope(int cell)
     {
         int x = cell % Width, y = cell / Width;
-        if (x is 0 or Width - 1 || y is 0 or Height - 1 || Ground[cell] < 1750) return false; // the edge of the beach is no ramp
+        if (x == 0 || x >= Wide - 1 || y == 0 || y >= High - 1 || Ground[cell] < 1750) return false; // the edge of the beach is no ramp
         int across = Math.Abs(Ground[cell + 1] - Ground[cell - 1]), along = Math.Abs(Ground[cell + Width] - Ground[cell - Width]);
         return Math.Max(across, along) >= 450 && StepsFrom(Mover.Hover, cell) == 0xFF;
     }

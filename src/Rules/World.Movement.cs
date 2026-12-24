@@ -71,7 +71,7 @@ public sealed partial class World
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
             if (Map.IsBlocked(cell)) return false; // somebody has built there
-            time += 2400L * 16 / PathFinder.SpeedOn(Map, Kind[i], speed, cell, at);
+            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at);
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
             if (Map.IsClosed(Kind[i], cell, at))
@@ -143,7 +143,7 @@ public sealed partial class World
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
-                    int speed = PathFinder.SpeedOn(Map, kind, TypeOf(i).Speed, cell, Tick) * _slow[i] / 1000;
+                    int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, TypeOf(i).Speed, cell, Tick) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
@@ -279,7 +279,7 @@ public sealed partial class World
     private bool TryMove(int i, int from, int dx, int dy)
     {
         if (dx == 0 && dy == 0) return false;
-        int x = Math.Clamp(X[i] + dx, 0, Map.Width * Map.CellSize - 1), y = Math.Clamp(Y[i] + dy, 0, Map.Height * Map.CellSize - 1);
+        int x = Math.Clamp(X[i] + dx, 0, Map.Wide * Map.CellSize - 1), y = Math.Clamp(Y[i] + dy, 0, Map.High * Map.CellSize - 1);
         int to = Map.CellAt(x, y);
         if (to != from)
         {

@@ -6,8 +6,8 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>What units do by themselves. Nobody gives them an order in most of these tests.</summary>
 public class MindTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Tank); // a dry plateau, 80 m around
-    private static readonly int Sea = Map.Home(0, Mover.Ship);  // a deep basin
+    private static readonly int Home = Today.Home(0, Mover.Tank); // a dry plateau, 80 m around
+    private static readonly int Sea = Today.Home(0, Mover.Ship);  // a deep basin
     private readonly World _world = new(1, 40, WorldSettings.Match);
 
     private void Run(int seconds, Action? each = null)

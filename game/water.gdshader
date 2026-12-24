@@ -4,7 +4,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://chart.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
-uniform sampler2D shape_map : filter_linear, repeat_disable;  // height, patches, shade, slope of the ground
+uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
 uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
 uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray waves : filter_linear_mipmap_anisotropic, repeat_enable; // 16 frames: normal, normal, whitecaps
@@ -24,7 +24,8 @@ vec3 wave(vec2 uv, float speed) {
 }
 
 void fragment() {
-	vec4 shape = texture(shape_map, (place.xz - world.xy) / world.zw);
+	vec2 shape = texture(shape_map, (place.xz - world.xy) / world.zw).rg;
+	float uneven = texture(paper_map, place.xz / 190.0).r * 2.0 - 1.0; // large soft patches
 	float depth = level - shape.r;
 	if (depth < 0.0) discard;
 	vec2 fog = fog_at(place.xz);
@@ -42,20 +43,20 @@ void fragment() {
 	NORMAL_MAP = vec3(0.5 + lean, 1.0);
 
 	vec3 wade = vec3(0.06, 0.34, 0.33), sail = vec3(0.008, 0.095, 0.115), deep = vec3(0.003, 0.026, 0.060);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * shape.g));
-	colour *= 1.0 + 0.3 * shape.g * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm;
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * uneven));
+	colour *= 1.0 + 0.3 * uneven * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm;
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
 	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4))).r;
 	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r : bubbles;
-	float shore = depth / max(shape.a, 0.02); // distance to the beach in m
-	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * shape.g + 0.05 * (uv.x - uv.y));
+	float shore = depth / max(shape.g, 0.02); // distance to the beach in m
+	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * uneven + 0.05 * (uv.x - uv.y));
 	float near = smoothstep(1.0 + 1.6 * breath + 2.4 * lace, 0.0, shore);
 	float foam = smoothstep(1.0 - near, 1.45 - near, 0.25 + 0.6 * bubbles + 0.25 * lace) * smoothstep(0.0, 0.2, near);
-	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * shape.g);
-	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.a);
+	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * uneven);
+	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.g);
 	foam += 0.35 * smoothstep(0.55, 1.0, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth);
 	vec2 on_map = place.xz / map_size;
 	float inside = step(0.0, min(min(on_map.x, on_map.y), min(1.0 - on_map.x, 1.0 - on_map.y)));

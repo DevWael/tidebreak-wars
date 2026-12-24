@@ -174,7 +174,8 @@ public sealed class Alerts(Battle battle)
     {
         for (int v = 0; v < battle.Now.Owner.Length; v++) if (battle.Now.Found[v] && Flat(battle.VentPlace(v) - place).Length() < 45) return $" at the {Vent(v)}";
         int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
-        return Map.InBase(Battle.Player, cell, 4) ? " at your base" : Map.InBase(1 - Battle.Player, cell, 4) ? " at the enemy base" : "";
+        Map map = battle.Match.World.Map;
+        return map.InBase(Battle.Player, cell, 4) ? " at your base" : map.InBase(1 - Battle.Player, cell, 4) ? " at the enemy base" : "";
     }
 
     private static Vector3 Flat(Vector3 way) => way with { Y = 0 };

@@ -534,7 +534,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         Check("Esc ends the search for a place and opens no menu", placing && battle.Placing < 0 && !main.HasScreen);
         await Tap(Key.E); // the open page again takes up what is ready
-        int home = Map.Home(0, Mover.Land);
+        int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
         await Until(() => view.Said != "", 30);
         string taken = view.Said;

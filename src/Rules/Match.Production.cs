@@ -23,12 +23,12 @@ public sealed partial class Match
         for (int n = 0; n < players; n++)
         {
             byte player = (byte)((first + n) % players), side = Setup.Players[player].Side;
-            int home = Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
+            int home = World.Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
             // Allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
             int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
             World.Add(command, player, At(0));
-            World.Add(turret, player, At(17 + 7 * Map.Width)); // between the two ramps
+            World.Add(turret, player, (side == 0 ? step : -step) + World.Map.Front(side)); // between the two ramps
             World.Add(tank, player, At(14));
             for (int skiffs = 0; skiffs < 2; skiffs++) World.Add(skiff, player, At(14));
         }

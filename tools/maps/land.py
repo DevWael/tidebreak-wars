@@ -13,6 +13,7 @@ BEYOND = 320            # metres of world outside the map
 FLOOD = 3.0             # height of the Flood
 SAFE = 1.8              # from here up tanks are safe at every tide
 SAIL = -1.1             # from here down ships are safe at every tide
+GRID = 1                # metres between two points: 2 makes a quick sketch, the real map is always drawn with 1
 
 
 class World:
@@ -20,8 +21,8 @@ class World:
 
     def __init__(self, wide, high):
         self.wide, self.high = wide, high
-        self.shape = (high + 2 * BEYOND, wide + 2 * BEYOND)
-        z, x = np.mgrid[0:self.shape[0], 0:self.shape[1]].astype(np.float32)
+        self.shape = ((high + 2 * BEYOND) // GRID, (wide + 2 * BEYOND) // GRID)
+        z, x = np.mgrid[0:self.shape[0], 0:self.shape[1]].astype(np.float32) * GRID
         self.x, self.z = x - BEYOND, z - BEYOND
         self.outside = np.maximum(np.maximum(-self.x, self.x - wide), np.maximum(-self.z, self.z - high))
 
@@ -171,15 +172,15 @@ def area(x, z, points, soft=True):
 
 def to_edge(mask):
     """Metres to the edge of a mask that is already on the grid: above 0 inside."""
-    return (nd.distance_transform_edt(mask) - nd.distance_transform_edt(~mask)).astype(np.float32)
+    return (nd.distance_transform_edt(mask) - nd.distance_transform_edt(~mask)).astype(np.float32) * GRID
 
 
 def blur(field, reach):
-    return nd.gaussian_filter(field, reach, mode="nearest")
+    return nd.gaussian_filter(field, reach / GRID, mode="nearest")
 
 
 def slope(height):
-    dz, dx = np.gradient(height)
+    dz, dx = np.gradient(height, GRID)
     return np.hypot(dx, dz)
 
 
@@ -249,7 +250,7 @@ def creeks(world, open_, sea, seed, wild=1.6, size=26, stretch=None):
     if stretch is not None:
         cost *= stretch
     order, to = _drain(cost, open_ | sea, sea)
-    return _gather(order, to, (open_ & ~sea).astype(np.float32).ravel()).reshape(world.shape)
+    return _gather(order, to, (open_ & ~sea).astype(np.float32).ravel() * GRID * GRID).reshape(world.shape)
 
 
 def carve(water, least, wide, deep, power=0.42, most=9.0, soft=0.8):
@@ -265,18 +266,131 @@ def carve(water, least, wide, deep, power=0.42, most=9.0, soft=0.8):
         here = (strength >= level) & (strength < level * 1.35)
         if here.any():
             half = min(most, wide * level * 0.5)
-            far = nd.distance_transform_edt(~here).astype(np.float32)
+            far = nd.distance_transform_edt(~here).astype(np.float32) * GRID
             share = min(1.0, 0.35 + 0.65 * (level - 1) / 5)
             cut = np.maximum(cut, share * step(half + 1.6 * soft, max(0.0, half - 1.2 * soft) * 0.4, far))
         level *= 1.35
     return blur(cut, soft * 0.7) * deep
 
 
+# ---- Things on the ground ----
+
+def pick(field, x, z):
+    """The value of a field at places in metres."""
+    row = np.clip(((np.asarray(z) + BEYOND) / GRID).astype(int), 0, field.shape[0] - 1)
+    return field[row, np.clip(((np.asarray(x) + BEYOND) / GRID).astype(int), 0, field.shape[1] - 1)]
+
+
+def scatter(dice, name, chance, count, size, sink=0.0, power=1.0, gap=0.0, taken=None):
+    """
+    Throws `count` things over the world; each stays with the chance of its place. The size goes from size[0] to size[1],
+    small ones more often with a higher power. Big things keep `gap` metres apart.
+    """
+    high, wide = chance.shape
+    x, z = dice.uniform(-BEYOND + 2, wide * GRID - BEYOND - 2, count), dice.uniform(-BEYOND + 2, high * GRID - BEYOND - 2, count)
+    stay = dice.random(count) < pick(chance, x, z)
+    out, near = [], {}
+    for px, pz in zip(x[stay], z[stay]):
+        if gap:
+            cx, cz = int(px // gap), int(pz // gap)
+            if any((qx - px) ** 2 + (qz - pz) ** 2 < gap * gap for a in (-1, 0, 1) for b in (-1, 0, 1) for qx, qz in near.get((cx + a, cz + b), ())):
+                continue
+            near.setdefault((cx, cz), []).append((px, pz))
+        out.append((name, px, pz, size[0] + (size[1] - size[0]) * dice.random() ** power, dice.uniform(0, math.tau), sink))
+    return out
+
+
+# ---- What the rules make of it: cells of 2 m ----
+
+def cells(field, w, how=np.mean):
+    """The map without the world around it, in cells of 2 m."""
+    edge, size = BEYOND // GRID, 2 // GRID
+    part = field[edge:edge + w.high // GRID, edge:edge + w.wide // GRID]
+    return how(part.reshape(w.high // 2, size, w.wide // 2, size), axis=(1, 3))
+
+
+@nb.njit(cache=True)
+def _travel(height, speed, start, least, most, step_):
+    high, wide = height.shape
+    time = np.full(height.size, np.inf)
+    heap = [(0.0, start)]
+    time[start] = 0
+    while heap:
+        t, n = heapq_pop(heap)
+        if t > time[n]:
+            continue
+        r, c = n // wide, n % wide
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                rr, cc = r + dr, c + dc
+                if (dr == 0 and dc == 0) or rr < 0 or cc < 0 or rr >= high or cc >= wide or not least <= height[rr, cc] <= most or abs(height[rr, cc] - height[r, c]) > step_:
+                    continue
+                if dr and dc and (abs(height[r, cc] - height[r, c]) > step_ or abs(height[rr, c] - height[r, c]) > step_):
+                    continue
+                new = t + (2.828 if dr and dc else 2.0) / speed[rr, cc]
+                if new < time[rr * wide + cc]:
+                    time[rr * wide + cc] = new
+                    heapq_push(heap, (new, rr * wide + cc))
+    return time.reshape(height.shape)
+
+
+def travel(height, percent, place, ship=False):
+    """Seconds from a place (in m) to every cell: for a tank at Ebb, or for a ship at Flood."""
+    start = int(place[1] // 2) * height.shape[1] + int(place[0] // 2)
+    if ship:
+        return _travel(height.astype(np.float64), np.full(height.shape, 8.0), start, -99.0, 1.9, 99.0)
+    return _travel(height.astype(np.float64), 6.5 * np.where(height < 0, np.minimum(70, percent), percent) / 100, start, -1.2, 99.0, 1.4)
+
+
+class Fair:
+    """Finds places for both sides that take each of them equally long to reach."""
+
+    def __init__(self, height, percent, lands, seas):
+        self.height, self.ways = height, [[travel(height, percent, lands[s]), travel(height, percent, seas[s], True)] for s in (0, 1)]
+        gx, gz = np.gradient(height, axis=1) * 2, np.gradient(height, axis=0) * 2
+        self.level = (np.abs(gx) < 0.42) & (np.abs(gz) < 0.42)
+
+    def room(self, low, high, metres):
+        """Cells with level ground between two heights all around them."""
+        fits = self.level & (self.height >= low) & (self.height <= high)
+        fits[[0, 1, -2, -1]] = fits[:, [0, 1, -2, -1]] = False
+        return nd.distance_transform_edt(fits) * 2 > metres
+
+    def pair(self, place, fits, reach=36, kinds=(0, 1)):
+        """The best place near a wanted one, and its fair partner: ((x, z), (x, z)) in mm and the difference in percent."""
+        high, wide = self.height.shape
+        r, c = np.nonzero(fits)
+        near = np.hypot(c * 2 + 1 - place[0], r * 2 + 1 - place[1])
+        order = np.argsort(near)[:40]
+        best = None
+        for n in order:
+            if near[n] > reach:
+                break
+            far = np.hypot(c - (wide - 1 - c[n]), r - (high - 1 - r[n])) * 2
+            there = np.nonzero(far < reach)[0]
+            if not len(there):
+                continue
+            wrong = np.zeros(len(there))
+            for k in kinds:
+                a, b = self.ways[0][k], self.ways[1][k]
+                for one, other in ((a[r[n], c[n]], b[r[there], c[there]]), (a[r[there], c[there]], b[r[n], c[n]])):
+                    one, other = np.broadcast_arrays(np.asarray(one, float), np.asarray(other, float))
+                    both = np.isinf(one) & np.isinf(other)      # nobody gets there: that is fair too
+                    with np.errstate(invalid="ignore"):
+                        wrong = np.maximum(wrong, np.where(both, 0, np.nan_to_num(np.abs(one - other) / np.minimum(one, other), nan=9, posinf=9) * 100))
+            wrong_all = wrong + near[n] * 0.05 + far[there] * 0.03
+            m = there[np.argmin(wrong_all)]
+            if best is None or wrong_all.min() < best[0]:
+                best = (wrong_all.min(), (c[n], r[n]), (c[m], r[m]), wrong[np.argmin(wrong_all)])
+        assert best, f"no fair place near {place}"
+        return [[int(v) * 2000 + 1000 for v in best[1]], [int(v) * 2000 + 1000 for v in best[2]]], best[3]
+
+
 # ---- Pictures ----
 
 def light(height, sun=(-0.55, 0.62, -0.56), strong=1.0):
     """How bright each place is with the sun low in the north-west."""
-    dz, dx = np.gradient(height * strong)
+    dz, dx = np.gradient(height * strong, GRID)
     length = np.sqrt(dx * dx + dz * dz + 1)
     s = np.array(sun) / np.linalg.norm(sun)
     return np.clip((-dx * s[0] + s[1] - dz * s[2]) / length, 0, 1.5) / s[1]

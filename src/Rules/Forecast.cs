@@ -1,6 +1,9 @@
 namespace TidebreakWars.Rules;
 
-/// <summary>How far every place is from each vent along the ground or by sea. The commander measures its trips with it.</summary>
+/// <summary>
+/// How far every place is from each vent along the ground or by sea. The commander measures its trips with it. Slow ground
+/// counts as a longer way.
+/// </summary>
 public sealed class Roads
 {
     private readonly int[][] _land, _sea;   // metres, for each vent
@@ -16,6 +19,7 @@ public sealed class Roads
 
     private static int[] Measure(Map map, Mover kind, int goal)
     {
+        Tread tread = kind == Mover.Ship ? Tread.Keel : Tread.Tracks;
         var length = new int[Map.Cells];
         Array.Fill(length, -1);
         var queue = new PriorityQueue<int, (int, int)>();
@@ -31,7 +35,7 @@ public sealed class Roads
                     int nx = x + dx, ny = y + dy;
                     if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
                     int next = ny * Map.Width + nx;
-                    if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000), next));
+                    if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / Math.Min(90, map.SpeedAt(tread, next)), next));
                 }
         }
         return length;
@@ -103,7 +107,7 @@ public sealed class Forecast(Match match, Roads roads)
         ref Group me = ref _now[g];
         if (me.Kind == Mover.Fixed) return;
         int cell = Map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
-        if (me.Health < full && Map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
+        if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
         {
             if (_map.IsClosed(me.Kind, cell, tick))
@@ -126,7 +130,7 @@ public sealed class Forecast(Match match, Roads roads)
                 Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed, length * 1000L);
                 break;
             case Goal.Home:
-                int home = Map.Home(me.Team, me.Kind);
+                int home = _map.Home(me.Team, me.Kind);
                 Towards(ref me, Map.CentreX(home), Map.CentreY(home), speed, 0);
                 break;
             case Goal.Hunt:

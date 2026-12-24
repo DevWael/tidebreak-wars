@@ -13,7 +13,7 @@ public class BuilderTests
     [InlineData(BotLevel.Hard)]
     public void It_builds_a_base_and_beats_somebody_who_does_nothing(BotLevel level)
     {
-        var match = new Match(MatchSetup.Bases(3, null, level));
+        var match = new Match(Today.Bases(3, null, level));
         bool tanks = false;
         while (match.Winner < 0 && match.World.Tick < 30 * Minute)
         {
@@ -26,7 +26,7 @@ public class BuilderTests
     [Fact]
     public void It_pays_for_everything()
     {
-        var match = new Match(MatchSetup.Bases(5, BotLevel.Medium, BotLevel.Admiral));
+        var match = new Match(Today.Bases(5, BotLevel.Medium, BotLevel.Admiral));
         for (int t = 0; t < 6 * Minute; t++)
         {
             match.Step();
@@ -40,7 +40,7 @@ public class BuilderTests
     {
         List<(int, OrderKind, int, int)> Play(bool secret)
         {
-            var match = new Match(MatchSetup.Bases(8, null, BotLevel.Hard));
+            var match = new Match(Today.Bases(8, null, BotLevel.Hard));
             if (secret)
             {
                 // A large army and two more buildings in the far corner of the other base, where nobody comes in this time.
