@@ -1,0 +1,158 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Draws the units, wrecks, rings and vents of the battle.
+public partial class Battle
+{
+    private readonly VentModel[] _vents = new VentModel[3];
+    private readonly List<(int Unit, Mover Kind, int Team, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
+    private readonly UnitModels _units = new(Snapshot.Capacity);
+    private readonly Effects _effects = new();
+    private MultiMeshInstance3D _ringDraw = null!;
+    private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
+    private int _rings;
+    private Vector3 _mark;
+    private Color _markColour;
+    private Terrain _terrain = null!;
+
+    private float WaterLevel => Tide.Level(Now.Tick) / 1000f;
+
+    private void LeaveTrails()
+    {
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i]) _terrain.Trails.Follow(i, Now.Kind[i], Now.Place[i], Now.Heading[i], WaterLevel);
+        // The water boils over what just sank.
+        foreach ((_, Mover kind, _, Vector3 place, _, double born, bool drowned) in _wrecks)
+            if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (kind == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(kind, drowned)), true, 210);
+        _terrain.Trails.Fade(WaterLevel);
+    }
+
+    /// <summary>How a unit stands: tanks and hovercraft follow the ground, ships and floating hovercraft rock on the waves.</summary>
+    private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
+    {
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f; // a stranded ship lies still
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
+        if (!floats && !ship)
+        {
+            ahead.Y = Lean(place, ahead, 3.4f);
+            side.Y = Lean(place, side, 2.2f);
+            up = ahead.Cross(side).Normalized();
+        }
+        // A heavy machine tips over an edge, it does not jump.
+        up = _up[i] == Vector3.Zero ? up : _up[i].Lerp(up, 1 - Mathf.Exp(-4 * delta)).Normalized();
+        _up[i] = up;
+        Basis turn = Upright(up, heading);
+        float swell = (float)_clock * 1.1f + i * 1.7f;
+        return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn;
+    }
+
+    private static Basis Upright(Vector3 up, float heading)
+    {
+        Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
+        return new Basis(across, up, across.Cross(up));
+    }
+
+    /// <summary>The slope of the ground under a unit in one direction. Beside a cliff it goes by the side that a unit
+    /// can stand on, and it is never more than 18 degrees.</summary>
+    private float Lean(Vector3 place, Vector3 way, float reach)
+    {
+        Landscape land = _terrain.Land;
+        float here = land.HeightAt(place.X, place.Z);
+        float front = (land.HeightAt(place.X + way.X * reach, place.Z + way.Z * reach) - here) / reach, back = (here - land.HeightAt(place.X - way.X * reach, place.Z - way.Z * reach)) / reach;
+        const float cliff = 0.42f;
+        float slope = Math.Max(Math.Abs(front), Math.Abs(back)) < cliff ? (front + back) / 2 : Math.Abs(front) < Math.Abs(back) ? front : back;
+        return Mathf.Clamp(slope, -0.26f, 0.26f);
+    }
+
+    private void DrawWrecks(float level, float delta)
+    {
+        // A lost unit burns for a while and then sinks into the sand or the sea. A drowned tank stays on the seabed
+        // under foam and bubbles for longer, so that the player sees what the tide did.
+        _wrecks.RemoveAll(w => _clock - w.Born > Stays(w.Kind, w.Drowned));
+        foreach ((int unit, Mover kind, int team, Vector3 place, float heading, double born, bool drowned) in _wrecks)
+        {
+            bool ship = kind == Mover.Ship, wet = drowned || place.Y < level - 0.3f;
+            float stays = Stays(kind, drowned), age = (float)(_clock - born), gone = Mathf.SmoothStep(ship ? 0.5f : stays - 4, stays, age);
+            float tilt = Mathf.SmoothStep(0, ship ? 6 : 1.5f, age);
+            Basis turn = Upright(_up[unit] == Vector3.Zero ? Vector3.Up : _up[unit], heading) * (ship ? Basis.FromEuler(new Vector3(-0.22f * tilt, 0, 0.45f * tilt)) : drowned ? Basis.FromEuler(new Vector3(0.10f * tilt, 0, 0.22f * tilt)) : Basis.Identity);
+            _units.Draw(unit, kind, team, place + Vector3.Down * gone * (ship ? 11 : 5), turn, heading, null, 0, drowned ? Math.Min(0.75f, age * 0.4f) : Math.Min(1, age * 4));
+            var above = new Vector3(place.X, level, place.Z);
+            if (wet && gone < 0.9f)
+                _effects.Bubble(above, ship ? 5 : 2.5f, delta);
+            if (!drowned && gone < 0.6f) _effects.Burn((ship || !wet ? place : above) + Vector3.Up * (ship ? 4 : 1.8f), wet && !ship ? 0.35f : 1 - 0.6f * age / stays, delta);
+        }
+    }
+
+    private static float Stays(Mover kind, bool drowned) => drowned ? 14 : kind == Mover.Ship ? 9 : 13;
+
+    private void Draw(float delta)
+    {
+        float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend;
+        float level = Mathf.Lerp(Tide.Level(Math.Max(0, Now.Tick - 1)), Tide.Level(Now.Tick), blend) / 1000f;
+        float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
+        float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
+        _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
+        if (Paused) delta = 0;
+        _units.Begin(Camera, delta);
+        _rings = 0;
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i]) continue;
+            Vector3 place = PlaceOf(i);
+            float heading = i < _before.Count ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
+            Mover kind = Now.Kind[i];
+            if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            int target = Now.Aim[i];
+            float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
+            _units.Draw(i, kind, Now.Team[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
+            if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, Smoking[(int)kind]), 0.7f - Now.Health[i], delta);
+            if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
+            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], kind switch { Mover.Ship => 13.5f, Mover.Tank => 6.4f, _ => 4.8f });
+        }
+        DrawWrecks(level, delta);
+        _units.End();
+
+        double age = _clock - _markTime;
+        if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
+        if (_formation is { } lineStart && _formationEnd is { } lineEnd)
+            for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
+                Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
+        foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(50))
+            Mark(Snapshot.OnGround(Match.World.Map, cell) is var spot && spot.Y < level ? spot with { Y = level } : spot, 1.8f, new Color("ffe08a"));
+        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
+
+        for (int v = 0; v < 3; v++)
+        {
+            _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
+            _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
+        }
+        _effects.Draw(delta);
+
+        // The ring of a selected unit is flat, so it goes up to where no bump of the ground hides a part of it.
+        void Choose(Vector3 place, Vector3 up, float radius)
+        {
+            float bump = 0;
+            for (int n = 0; n < 8; n++)
+            {
+                float x = radius * Mathf.Sin(n * Mathf.Tau / 8), z = radius * Mathf.Cos(n * Mathf.Tau / 8);
+                bump = Math.Max(bump, _terrain.Land.HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
+            }
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 1.2f)), up, radius, 0.22f, new Color(0.62f, 1f, 0.60f));
+        }
+
+        void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
+    }
+
+    /// <summary>Where smoke comes out of a damaged unit: the engine of a tank and a hovercraft, the funnel of a ship.</summary>
+    private static readonly Vector3[] Smoking = [new(0, 2.2f, -3), new(0, 2.4f, -1.6f), new(0, 7, -3)];
+
+    private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour)
+    {
+        // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
+        Vector3 across = up.Cross(Vector3.Back).Normalized();
+        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius + 1), up, across.Cross(up) * (radius + 1)), place));
+        _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
+        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(radius, line, 0, 0));
+    }
+}

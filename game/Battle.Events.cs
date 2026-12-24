@@ -1,0 +1,93 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// What happened in the last tick: sounds, effects, messages and warnings.
+public partial class Battle
+{
+    private TidePhase _phase;
+    private bool _warned;
+    private double _lastAttackAlert = -100, _lastFarAlert = -100;
+    private int NearlyWon => Match.PointsToWin * 85 / 100;
+    public Vector3 LastAlert { get; private set; }
+
+    private void WatchTide()
+    {
+        TidePhase phase = Tide.Phase(Now.Tick);
+        int left = Tide.TicksToNextPhase(Now.Tick);
+        if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
+        {
+            _warned = true;
+            _sounds.Play("siren");
+            _sounds.Voices.Announce(phase == TidePhase.Ebb ? "flood_soon" : "ebb_soon");
+            Announce(phase == TidePhase.Ebb ? "The sea returns in 10 seconds. Get your tanks to high ground" : "The sea leaves in 10 seconds. Get your ships to deep water", new Color("ff9a4d"));
+        }
+        if (phase == _phase) return;
+        _phase = phase;
+        _warned = false;
+        if (phase == TidePhase.Rising) _sounds.Play("surge");
+        if (phase is TidePhase.Flood or TidePhase.Ebb) _sounds.Voices.Announce(phase == TidePhase.Flood ? "flood" : "ebb");
+        if (phase == TidePhase.Flood) Announce("Flood. Your ships can reach every vent", new Color("7fc8ff"));
+        if (phase == TidePhase.Ebb) Announce("Ebb. The flats are dry, send the tanks", new Color("f0d28a"));
+    }
+
+    private void React(Event happened)
+    {
+        var place = new Vector3(happened.X / 1000f, 0, happened.Y / 1000f);
+        switch (happened.Kind)
+        {
+            case EventKind.Shot or EventKind.Miss:
+                Mover kind = Now.Kind[happened.Unit];
+                Vector3 to = Now.Place[happened.Other] + Vector3.Up * 1.8f;
+                if (happened.Kind == EventKind.Miss) to += new Vector3((happened.Unit * 7 + Now.Tick) % 7 - 3, -1.5f, (happened.Other * 5 + Now.Tick) % 7 - 3);
+                Color colour = Now.Team[happened.Unit] == 0 ? new Color("8fd8ff") : new Color("ffb27a");
+                Vector3 from = _units.Fire(happened.Unit, kind, Now.Place[happened.Unit], Now.Heading[happened.Unit], to, Now.Tick % 2 == 0);
+                _effects.Shot(kind, from, to, colour);
+                _effects.Hit(to, happened.Kind == EventKind.Shot, Snapshot.GroundAt(Match.World.Map, (int)(to.X * 1000), (int)(to.Z * 1000)) < WaterLevel - 0.3f);
+                _sounds.PlayAt(kind switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, from);
+                _sounds.PlayAt(happened.Kind == EventKind.Shot ? "hit" : "splash", to, 70);
+                if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
+                if (Now.Team[happened.Other] != Player) break;
+                if (_clock - _lastAttackAlert > 12) { _lastAttackAlert = _clock; LastAlert = Now.Place[happened.Other]; }
+                // Warn only about fights the player cannot see, whatever happens on the screen meanwhile.
+                if (_clock - _lastFarAlert > 20 && !OnScreen(happened.Other))
+                {
+                    _lastFarAlert = _clock;
+                    LastAlert = Now.Place[happened.Other];
+                    _sounds.Play("alert");
+                    _sounds.Voices.Announce("attacked");
+                }
+                break;
+            case EventKind.GroundShot:
+                float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
+                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = _units.Fire(happened.Unit, Now.Kind[happened.Unit], Now.Place[happened.Unit], Now.Heading[happened.Unit], ground, Now.Tick % 2 == 0);
+                _effects.Shot(Now.Kind[happened.Unit], muzzle, ground, new Color("8fd8ff"));
+                _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel);
+                _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle);
+                _sounds.PlayAt("splash", ground, 70);
+                break;
+            case EventKind.Destroyed or EventKind.Drowned:
+                Vector3 spot = _before.Place[happened.Unit];
+                bool water = happened.Kind == EventKind.Drowned;
+                if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
+                else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
+                else _terrain.Trails.Stain(spot, 5.5f, false, 255);
+                _wrecks.Add((happened.Unit, Now.Kind[happened.Unit], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
+                _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
+                _sounds.Excite(0.12f);
+                if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
+                if (water && Now.Team[happened.Unit] == Player) Announce("The sea took one of your tanks", new Color("ff7a66"));
+                break;
+            case EventKind.VentTaken:
+                bool ours = happened.Other == Player;
+                LastAlert = place;
+                _sounds.Play(ours ? "taken" : "lost");
+                _sounds.Voices.Announce(ours ? "vent_taken" : "vent_lost");
+                _sounds.Excite(0.15f);
+                Announce(ours ? $"You hold the {Match.VentName[happened.Unit]}" : $"The enemy took the {Match.VentName[happened.Unit]}", ours ? new Color("8ff0a8") : new Color("ff7a66"));
+                break;
+        }
+    }
+}
