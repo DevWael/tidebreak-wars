@@ -315,4 +315,55 @@ public class MindTests
         Run(6, () => { _world.X[enemy] = _world.X[tank] + 62_000; _world.Health[enemy] = 42_000; });
         Assert.True(_world.X[tank] > from + 10_000);
     }
+
+    [Theory]
+    [InlineData(82, 72)]
+    [InlineData(95, 72)]
+    [InlineData(95, 20)]
+    [InlineData(30, 85)]
+    public void Nobody_gets_stuck_at_the_side_of_a_ramp(int x, int y)
+    {
+        int goal = y * Map.Width + x;
+        int[] units = [Add(Mover.Hover, 0, Home), Add(Mover.Tank, 0, Home + 6)];
+        _world.Give(new Command(0, OrderKind.Move, goal, -1, units));
+        Run(75);
+        Assert.All(units, i => Assert.True(MetresFrom(i, goal) < 20, $"{_world.Kind[i]} stands {MetresFrom(i, goal)} m from its goal"));
+    }
+
+    [Theory]
+    [InlineData(OrderKind.Retreat)]
+    [InlineData(OrderKind.Scatter)]
+    public void Retreat_and_scatter_can_be_planned_after_a_move(OrderKind second)
+    {
+        int tank = Add(Mover.Tank, 0, Home), goal = Home + 12;
+        _world.Give(new Command(0, OrderKind.Move, goal, -1, [tank]));
+        _world.Give(new Command(0, second, -1, -1, [tank], Queue: true));
+        Run(30);
+        Assert.Equal(OrderKind.None, _world.Order[tank]);
+        Assert.True(MetresFrom(tank, goal) < 20);
+    }
+
+    [Fact]
+    public void An_attack_order_given_on_a_ramp_holds()
+    {
+        int tank = Add(Mover.Tank, 0, 70 * Map.Width + 50), enemy = Add(Mover.Ship, 1, Sea, 100, Stance.HoldFire);
+        _world.Give(new Command(0, OrderKind.Move, 104 * Map.Width + 50, -1, [tank]));
+        while (_world.Y[tank] < 92 * Map.CellSize) _world.Step();
+        void Near() { _world.X[enemy] = _world.X[tank] + 30_000; _world.Y[enemy] = _world.Y[tank] + 25_000; _world.Health[enemy] = 150_000; }
+        Near();
+        _world.Give(new Command(0, OrderKind.Attack, -1, enemy, [tank]));
+        Run(8, () => { Near(); Assert.Equal(OrderKind.Attack, _world.Order[tank]); });
+    }
+
+    [Fact]
+    public void A_ship_that_is_aground_goes_when_the_water_returns()
+    {
+        for (int t = 0; t < Tide.FallingAt + 900; t++) _world.Step();
+        int ship = Add(Mover.Ship, 0, Match.VentCell[0]);
+        _world.X[ship] = Map.CentreX(Match.VentCell[1]);
+        _world.Y[ship] = Map.CentreY(Match.VentCell[1]);
+        _world.Give(new Command(0, OrderKind.Move, Sea, -1, [ship]));
+        Run(230);
+        Assert.True(MetresFrom(ship, Sea) < 20, $"{MetresFrom(ship, Sea)} m from the basin");
+    }
 }

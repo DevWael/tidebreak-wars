@@ -87,7 +87,7 @@ public sealed class PathFinder(Map map)
                     {
                         // No cutting across the corner of a cliff.
                         int sideA = y * Map.Width + nx, sideB = ny * Map.Width + x;
-                        if (!map.CanStep(mover, cell, sideA) || !map.CanStep(mover, cell, sideB)) continue;
+                        if (!map.CanStep(mover, cell, sideA) || !map.CanStep(mover, cell, sideB) || !map.CanStep(mover, sideA, next) || !map.CanStep(mover, sideB, next)) continue;
                     }
                     int length = dx != 0 && dy != 0 ? 2828 : 2000;
                     int arrive = _time[state] + length * Sub / SpeedOn(map, mover, speed, next, tick + now);
