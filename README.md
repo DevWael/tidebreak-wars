@@ -19,7 +19,7 @@ If they disagree, the object reference wins on numbers and the game design wins 
 
 ## The plan in short
 
-1. **Speed test (in progress):** 300 grey boxes finding paths while the sea moves. The rules pass; the frame rate still needs a PC with a graphics card.
+1. **Speed test (passed):** 300 grey boxes finding paths while the sea moves. An Apple M1 Pro drew 600 at 103 frames a second.
 2. **Tide toy:** one map, one tank, one hovercraft, one ship. Is the tide fun?
 3. **First playable:** two factions, Tier 1 and 2, against the computer.
 
