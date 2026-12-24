@@ -56,7 +56,7 @@ def list_things(things):
     return bytes(out)
 
 
-def write_view(name, height, colour, share, things):
+def write_view(name, height, colour, share, things, look=None, ice=None):
     """height in m, colour in linear light and the share of each material (a dictionary), one for each metre of the world."""
     from PIL import Image
     high, wide = height.shape
@@ -70,7 +70,8 @@ def write_view(name, height, colour, share, things):
     picture = io.BytesIO()
     Image.fromarray((np.clip(colour, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")).save(picture, "WEBP", quality=95, method=6)
     chunks = [squeeze(steps(np.rint(height * 100).astype("<i2"))), picture.getvalue(), squeeze(steps(parts[..., :4].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))),
-              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), gzip.compress(list_things(things), 9, mtime=0)]
+              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), gzip.compress(list_things(things), 9, mtime=0), json.dumps(look or {}).encode(),
+              squeeze(steps(np.rint(np.clip(ice, 0, 1) * 63).astype("u1") * 4)) if ice is not None else b""]
     path = ROOT / "game/maps" / f"{name}.view"
     path.parent.mkdir(exist_ok=True)
     palette = bytes([MATERIALS.index(m) for m in used] + [255] * (8 - len(used)))

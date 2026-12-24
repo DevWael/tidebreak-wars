@@ -4,8 +4,7 @@ island with dunes and a beach on the open sea in the north-east. The sea comes i
 them, and in the middle the flats are highest: there people cross on foot when the water is gone. On the map itself the
 two sides are the same land turned half around, but every shore, creek, dune and field is drawn anew for each.
 """
-from scipy.spatial import cKDTree
-
+import draw
 from land import *
 from pack import KINDS, ROOT, write_plan
 
@@ -208,17 +207,6 @@ def farm(r, fields):
     return dict(lift=-0.40 * ditch * (1 - road), ditch=ditch * (1 - road), road=road, kind=kind.astype(int), aside=aside, across=shift, deep=v)
 
 
-def parcels(x, z, size, seed):
-    """Fields of old times, each with its own shape: metres to the nearest border, and a number from 0 to 1 for each field."""
-    dice = np.random.default_rng(seed)
-    gx, gz = np.meshgrid(np.arange(-BEYOND, WIDE + BEYOND + size, size), np.arange(-BEYOND, HIGH + BEYOND + size, size))
-    seeds = np.stack([gx.ravel(), gz.ravel()], 1) + dice.uniform(-0.42, 0.42, (gx.size, 2)) * size
-    far, who = cKDTree(seeds).query(np.stack([x.ravel(), z.ravel()], 1), k=2)
-    a, b = seeds[who[:, 0]], seeds[who[:, 1]]
-    border = (far[:, 1] ** 2 - far[:, 0] ** 2) / (2 * np.maximum(np.hypot(*(a - b).T), 1e-3))
-    return border.reshape(x.shape).astype(np.float32), dice.random(len(seeds))[who[:, 0]].reshape(x.shape).astype(np.float32)
-
-
 def hedge(w, r):
     """Metres to the nearest old hedge on the high ground: crooked lines, open around the base."""
     x, z = bend(w, SEED + 300, (60, 9), (20, 2.5))
@@ -309,16 +297,6 @@ def paint(w, r):
     return np.clip(pic, 0, 1).astype(np.float32), dict(steep=steep)
 
 
-def aerial(h, pic, level):
-    """What it will look like from high above."""
-    d = level - h
-    water = np.stack([np.interp(d, [0, .4, 1.3, 3, 8], c) for c in ([.17, .10, .03, .012, .005], [.22, .19, .11, .06, .03], [.20, .19, .14, .09, .07])], -1)
-    cover = (np.interp(d, [0, .05, .8, 2], [0, .30, .8, 1]) * (d > 0))[..., None]
-    shade = np.clip(1 - 0.25 * (blur(h, 5) - h), 0.6, 1.1)
-    lit = light(h, strong=1.3) * shade
-    return (np.clip(mix(pic * lit[..., None], water, cover) * 1.25, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
-
-
 # ---- What the rules get ----
 
 def ground(w, r):
@@ -362,7 +340,7 @@ def plan(w, h, kind):
                   ["Dune islands", "Loose sand is slow. The crests hide you and see far."], ["Deep channels", "Ships sail at every tide, up to the harbours."]]})
 
 
-def stuff(r, paint_):
+def stuff(w, r, paint_):
     """How much of each material lies at each place, for the look from near."""
     h, small = r["height"], r["small"]
     dry = step(0.25, 0.95, h + 0.3 * r["middle"] + 0.12 * small)
@@ -426,28 +404,5 @@ def things(w, r):
 
 
 if __name__ == "__main__":
-    import pickle
     import sys
-    from pathlib import Path
-    from PIL import Image
-    import land
-    from pack import *
-    land.GRID = 1 if "full" in sys.argv else 2
-    # "again" takes the land of the last run and only paints and places anew.
-    store = Path(sys.argv[1]) / f"{NAME}-{land.GRID}.pickle"
-    w, r = pickle.loads(store.read_bytes()) if "again" in sys.argv else build()
-    store.write_bytes(pickle.dumps((w, r)))
-    h = r["height"]
-    edge = BEYOND // land.GRID
-    inside = h[edge:-edge, edge:-edge]
-    print(f"dry at Ebb {np.mean(inside > 0):.0%}, dry at Flood {np.mean(inside > FLOOD):.0%}, safe for tanks {np.mean(inside > SAFE):.0%}, deep {np.mean(inside < SAIL):.0%}")
-    pic, more = paint(w, r)
-    rules, kind = ground(w, r)
-    plan(w, rules, kind)
-    if land.GRID == 1:
-        write_land(NAME, rules, kind)
-        lit = pic * (light(h, strong=1.3) * 1.25)[..., None]
-        write_card(NAME, rules, np.stack([cells(lit[..., c], w) for c in range(3)], -1))
-        print(write_view(NAME, h, pic, stuff(r, more), things(w, r)))
-    for level in (0, 3):
-        Image.fromarray(aerial(h, pic, level)).save(f"{sys.argv[1]}/{NAME}-{level}.png")
+    draw.main(sys.modules[__name__])

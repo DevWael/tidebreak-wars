@@ -1,0 +1,29 @@
+{
+  "title": "White Sea",
+  "about": "The Arctic coast. A strait that freezes at every Ebb and breaks when the sea rises, between two shores of snow, granite and pine forest.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [190000, 166000], "sea": [94000, 236000], "harbour": [94000, 184000], "front": [236000, 190000], "landReach": 42, "seaReach": 24},
+    {"land": [450000, 410000], "sea": [546000, 340000], "harbour": [546000, 392000], "front": [404000, 386000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["North Terrace Vent", "South Terrace Vent"], "places": [[[167000, 111000], [469000, 469000]]]},
+    {"names": ["North Lead Vent", "South Lead Vent"], "places": [[[29000, 451000], [633000, 135000]]]},
+    {"names": ["Sawmill Vent", "Camp Vent"], "places": [[[41000, 327000], [591000, 231000]], [[21000, 149000], [625000, 405000]]]},
+    {"names": ["North Bank Vent", "South Bank Vent"], "places": [[[451000, 131000], [195000, 453000]], [[399000, 119000], [247000, 453000]]]},
+    {"names": ["Cape Vent", "Bay Vent"], "places": [[[323000, 69000], [325000, 511000]]]}
+  ],
+  "salvage": [
+    [[[323000, 277000], [329000, 285000]], [[293000, 245000], [357000, 319000]]],
+    [[[487000, 141000], [159000, 433000]], [[373000, 99000], [273000, 471000]]]
+  ],
+  "lands": [
+    ["Sea ice", "At Ebb it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and who is on it sinks."],
+    ["Deep snow", "Everybody is slow. The cleared roads are fast."],
+    ["Pine forest", "Nobody sees far into it. Slow for tanks, closed to hovercraft."],
+    ["Fjords and leads", "They never freeze: ships sail here at every tide."],
+    ["Granite hills", "They hide what is behind them, also from ships at Flood."]
+  ]
+}
