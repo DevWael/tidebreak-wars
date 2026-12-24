@@ -505,7 +505,7 @@ public partial class SelfTest(Main main) : Node
         Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
         Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
         await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
-        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Safety: back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
+        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
         await Tap(Key.G);
         await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
 

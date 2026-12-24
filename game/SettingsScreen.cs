@@ -431,7 +431,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         _time += delta;
         _frames++;
-        if (_time < 0.5) return;
+        if (_time < (_rate.Text == "" ? 0.15 : 0.5)) return; // the first number comes at once
         double rate = _frames / _time;
         _time = _frames = 0;
         // Below 30 a battle is hard to play, from 50 on it feels smooth.

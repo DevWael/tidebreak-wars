@@ -50,11 +50,15 @@ X
         shoot "$where" "0.5,$at,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
         save own-$country
     done ;;
-settings) # One moment with every value of a setting.
-    shoot "lamplighter,0,226,236,1,40,60;halberd,0,250,240,1,100,50;bulwark,0,243,226,1,8,30;halberd,0,258,226,1,100,50" \
-        "3,248,242,22,x,1.1,7,40,Shadows;3.1,236,236,40,x,1.1,14,40,Water;3.2,250,240,13,x,1.1,9,40,Shade;3.3,244,228,20,x,1.1,8,40,Glow;3.4,250,240,9,x,1.1,8,40,Filtering;3.5,226,236,44,x,1.1,9,24,Smoothing;3.6,244,228,24,x,1.1,9,40,Effects" \
-        960x540 --level=0.12 --tide=5 --sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6
-    shoot "halberd,0,150,372,1,100,50" "2,130,350,60,x,0.5,16,40,Scenery;2.1,150,372,60,x,0.5,16,12,UnitDetail" 960x540 --level=0 --sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6
+settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
+    day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
+    scene="lamplighter,0,226,236,1,40,60;halberd,0,250,240,1,100,50;bulwark,0,243,226,1,8,30;halberd,0,258,226,1,100,50"
+    shoot "$scene" "3,248,242,22,x,1.1,7,40,Shadows;3.1,236,236,40,x,1.1,14,40,Water" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,250,240,13,x,1.1,9,40,Shade;3.1,250,240,9,x,1.1,8,40,Filtering" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,226,236,44,x,1.1,9,24,Smoothing" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,240,232,26,x,1.1,8,40,Glow" 960x540 --level=0.12 --tide=5 $dusk
+    shoot "lamplighter,0,222,238,1,15,60;bulwark,0,250,240,1,8,60;halberd,0,240,224,1,8,30" "5,244,236,30,x,1.1,8,40,Effects" 960x540 --level=0.12 --tide=5 $day
+    shoot "halberd,0,150,372,1,100,50" "2,150,372,60,x,0.5,16,12,UnitDetail;2.1,120,335,40,x,0.5,14,45,Scenery" 960x540 --level=0 $day
     shoot "halberd,0,250,240,1,100,50;halberd,0,243,226,1,100,30;lamplighter,0,220,235,1,100,24" "2,246,238,60,above,1.1,54,40" 960x540 --level=0.12 --sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6
     save above; save settings ;;
 esac; done
