@@ -1,8 +1,12 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What keeps a job from going on.</summary>
-/// <remarks>Waiting: another job of the same building comes first, or the sea stops the building. Ready: a building that waits for its place on the map.</remarks>
-public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready }
+/// <remarks>
+/// Waiting: another job of the same building comes first, or the sea stops the building. NeedsBuilding: a building it
+/// needs was lost since it was ordered. WaitsForEbb: a finished tank stays inside, because the water stands around the
+/// factory. Ready: a building that waits for its place on the map.
+/// </remarks>
+public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready, NeedsBuilding, WaitsForEbb }
 
 /// <summary>One thing a player has ordered to be made.</summary>
 /// <param name="Type">What it will be, in the catalogue.</param>
@@ -34,11 +38,13 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     /// <summary>Everything earned so far, and everything spent.</summary>
     public int Earned { get; private set; }
     public int Spent { get; internal set; }
+    /// <summary>Nothing is left that makes buildings or units. What he had belongs to an ally now.</summary>
+    public bool Out { get; internal set; }
     /// <summary>Everything that is ordered, the oldest first. Each maker works on the first job that has its id, and on the first defence beside it.</summary>
     public readonly List<Job> Queue = [];
 
     private readonly int[] _earned = new int[30]; // in each of the last seconds
-    internal int Owed;                      // parts of a brine-fire that the extractors have pumped, in 1/120000
+    internal int Owed;                      // parts of a brine-fire that extractors and salvage have brought, in 1/120000
     internal bool WasShort, WasPoor;        // so that an alert comes once
 
     internal void Earn(int amount, int tick)
@@ -187,12 +193,21 @@ public sealed partial class Match
         CountPower();
         // Nobody works for a building that is gone.
         foreach (PlayerState player in Players) player.Queue.RemoveAll(job => !job.Ready && World.SlotOf(job.Maker) < 0);
+        // A finished building goes over to another that could have made it, or its price comes back.
+        for (int p = 0; p < Players.Length; p++)
+            for (int n = Players[p].Queue.Count - 1; n >= 0; n--)
+            {
+                Job job = Players[p].Queue[n];
+                if (World.SlotOf(job.Maker) >= 0) continue;
+                int maker = MakerFor(p, job.Type);
+                if (maker >= 0) Players[p].Queue[n] = job with { Maker = maker }; else GiveBack(Players[p], n);
+            }
         if (HasBases) RunEconomy();
     }
 
     private void Obey(Command order)
     {
-        if (order.Player >= Players.Length) return;
+        if (order.Player >= Players.Length || Players[order.Player].Out) return;
         PlayerState player = Players[order.Player];
         int[] buildings = [.. order.Units.Select(World.SlotOf).Where(i => i >= 0 && World.Player[i] == order.Player && World.TypeOf(i).IsBuilding)];
         bool known = order.Type >= 0 && order.Type < World.Types.Count;
@@ -233,7 +248,7 @@ public sealed partial class Match
                 }
                 break;
             case OrderKind.Repair:
-                foreach (int i in buildings) World.Repairing[i] = order.Cell > 0 && World.Health[i] < World.TypeOf(i).Health * 100;
+                foreach (int i in buildings) (World.Repairing[i], _debt[i]) = (order.Cell > 0 && World.Health[i] < World.TypeOf(i).Health * 100, 0);
                 break;
         }
     }

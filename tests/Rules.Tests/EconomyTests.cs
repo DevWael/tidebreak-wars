@@ -56,7 +56,7 @@ public class EconomyTests
         Assert.InRange(Me.Money, 5990, 5999);
         Run(Types[Plant].BuildTicks / 2 - 1);
         Assert.Equal(5650, Me.Money);
-        Assert.Equal((500, Types[Plant].BuildTicks / 2), (_match.Progress(Me.Queue[0]), _match.TicksLeft(Me.Queue[0], 0)));
+        Assert.Equal((500, Types[Plant].BuildTicks / 2), (_match.Progress(Me.Queue[0]), _match.TicksLeft(0, 0)));
         Run(Types[Plant].BuildTicks / 2);
         Assert.Equal(5300, Me.Money);
         Assert.True(Me.Queue[0].Ready);
@@ -218,7 +218,7 @@ public class EconomyTests
         for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.Build, -1, -1, [match.MakerFor(player, Plant)], Type: Plant));
         match.Step();
         Assert.Equal((595, 700), (match.PriceOf(0, Plant), match.PriceOf(1, Plant)));
-        Assert.Equal((272, 299), (match.TicksLeft(match.Players[0].Queue[0], 0), match.TicksLeft(match.Players[1].Queue[0], 1)));
+        Assert.Equal((272, 299), (match.TicksLeft(0, 0), match.TicksLeft(1, 0)));
         for (int t = 0; t < 60 * Second - 1; t++) match.Step();
         Assert.Equal((6000 - 595 + 180, 6000 - 700 + 150), (match.Players[0].Money, match.Players[1].Money));
     }
@@ -367,14 +367,14 @@ public class EconomyTests
     // ---- Selling, repairing, salvage, the end ----
 
     [Fact]
-    public void Repair_costs_a_quarter_of_the_price_and_stops_when_it_is_whole()
+    public void Repair_costs_half_the_price_and_stops_when_it_is_whole()
     {
         int plant = Add(Plant, Home + 20);
         World.Health[plant] = Types[Plant].Health * 50;
         Give(OrderKind.Repair, cell: 1, maker: plant);
         Run(26 * Second);
         Assert.Equal((Types[Plant].Health * 100, false), (World.Health[plant], World.Repairing[plant]));
-        Assert.InRange(6000 - Me.Money, 45, 100);
+        Assert.InRange(6000 - Me.Money, 170, 180);
     }
 
     [Fact]
@@ -473,5 +473,161 @@ public class EconomyTests
         Match first = Play(null);
         Assert.Contains(Enumerable.Range(0, first.World.Count), i => first.World.TypeOf(i).IsBuilding && first.World.Born[i] > 0);
         Assert.Equal(first.Fingerprint(), Play(first).Fingerprint());
+    }
+
+    // ---- What an independent review found ----
+
+    [Fact]
+    public void A_factory_for_tanks_cannot_float_and_keeps_them_inside_while_the_sea_is_there()
+    {
+        Assert.Equal(Site.NeedsLand, Map_.SiteFor(Types[Hangar], Deep, true, 0));
+        Add(Plant, Home - 20);
+        Add(Uplink, Home + 20);
+        int hangar = Add(Hangar, Lowland, legs: true);
+        Run(Tide.FloodAt - Types[Tank].BuildTicks + 100);
+        Build(Tank, hangar);
+        Build(Skiff, hangar);
+        Run(Types[Tank].BuildTicks + 50);
+        Assert.Equal((JobState.WaitsForEbb, 2), (Me.Queue[0].State, Me.Queue.Count));
+        Run(Tide.Cycle - World.Tick);
+        int tank = Enumerable.Range(0, World.Count).Single(i => World.Alive[i] && World.Type[i] == Tank && World.Born[i] > 0);
+        Assert.Equal(Types[Tank].Health * 100, World.Health[tank]);
+    }
+
+    [Fact]
+    public void An_idle_tank_that_the_sea_has_caught_crawls_out()
+    {
+        Alone();
+        Run(Tide.FloodAt);
+        int tank = Add(Tank, Lowland + 6);
+        World.X[tank] = Map.CentreX(Lowland + 6);
+        World.Y[tank] = Map.CentreY(Lowland + 6);
+        Run(60 * Second);
+        Assert.True(World.Alive[tank] && !World.IsCaught(tank));
+    }
+
+    [Fact]
+    public void A_finished_building_goes_over_to_another_maker_or_its_price_comes_back()
+    {
+        int first = Hall, second = Add(Command, Home + 30 * Map.Width);
+        Me.Queue.Add(new Job(Turret, World.IdOf(first), 800, 30_000, JobState.Ready));
+        World.Remove(first);
+        Run(1);
+        Assert.Equal(World.IdOf(second), Me.Queue[0].Maker);
+        Give(OrderKind.Cancel, Turret, maker: second);
+        Run(1);
+        Assert.Equal((6800, 0), (Me.Money, Me.Queue.Count));
+        Add(Hangar, Home - 30);
+        Me.Queue.Add(new Job(Turret, World.IdOf(second), 800, 30_000, JobState.Ready));
+        World.Remove(second);
+        Run(1);
+        Assert.Equal((7600, 0), (Me.Money, Me.Queue.Count));
+    }
+
+    [Fact]
+    public void A_job_stops_when_what_it_needs_is_gone()
+    {
+        Add(Plant, Home - 20);
+        int hangar = Add(Hangar, Home + 20), uplink = Add(Uplink, Home + 20 * Map.Width);
+        Build(Tank, hangar);
+        Build(Tank, hangar);
+        Run(10);
+        World.Remove(uplink);
+        Run(Types[Tank].BuildTicks + 10);
+        Assert.Equal((1, JobState.NeedsBuilding, 0), (Me.Queue.Count, Me.Queue[0].State, Me.Queue[0].Paid)); // the one that was begun is finished
+        Add(Uplink, Home + 20 * Map.Width);
+        Run(2);
+        Assert.Equal(JobState.Working, Me.Queue[0].State);
+    }
+
+    [Fact]
+    public void Repairing_before_a_sale_wins_nothing()
+    {
+        int plant = Add(Plant, Home + 20);
+        World.Health[plant] = Types[Plant].Health;
+        Give(OrderKind.Repair, cell: 1, maker: plant);
+        Run(60 * Second);
+        Assert.Equal(Types[Plant].Health * 100, World.Health[plant]);
+        Give(OrderKind.Sell, maker: plant);
+        Run(1);
+        Assert.InRange(Me.Money, 5990, 6010);
+    }
+
+    [Fact]
+    public void Equal_jobs_are_ready_one_after_the_other()
+    {
+        for (int n = 0; n < 4; n++) Build(Plant, Hall);
+        Run(1);
+        int one = Types[Plant].BuildTicks;
+        Assert.Equal([one - 1, 2 * one - 1, 3 * one - 1, 4 * one - 1], Enumerable.Range(0, 4).Select(n => _match.TicksLeft(0, n)));
+    }
+
+    [Theory]
+    [InlineData(OrderKind.Ability)]
+    [InlineData(OrderKind.AwaitTide)]
+    [InlineData(OrderKind.ForceFire)]
+    [InlineData(OrderKind.SetStance)]
+    public void Nobody_stays_under_a_new_building(OrderKind order)
+    {
+        int tank = Add(Tank, Home + 20), cell = World.CellOf(tank);
+        World.Give(new Command(0, order, order switch { OrderKind.ForceFire => cell + 15, OrderKind.SetStance => (int)Stance.HoldGround, _ => (int)TidePhase.Flood }, -1, [World.IdOf(tank)]));
+        Run(3 * Second);
+        Add(Plant, cell);
+        Run(15 * Second);
+        Assert.False(Map_.IsBlocked(World.CellOf(tank)));
+    }
+
+    [Fact]
+    public void Shells_hurt_a_building_wherever_they_hit_it()
+    {
+        int hangar = Add(Hangar, Home + 20), tank = Add(Tank, Home + 20 + 20 * Map.Width), health = World.Health[hangar];
+        World.Give(new Command(0, OrderKind.ForceFire, World.CellOf(hangar) + 4 + 5 * Map.Width, -1, [World.IdOf(tank)]));
+        Run(5 * Second);
+        Assert.True(World.Health[hangar] < health);
+    }
+
+    [Fact]
+    public void Legs_are_where_a_building_breaks()
+    {
+        Alone();
+        int Loss(bool legs)
+        {
+            int plant = Add(Plant, Lowland, legs), tank = Add(Tank, Lowland + 14, player: 1);
+            World.X[tank] = Map.CentreX(Lowland + 14);
+            World.Y[tank] = Map.CentreY(Lowland + 14);
+            Run(Types[Tank].Reload + 10);
+            int lost = Types[Plant].Health * 100 - World.Health[plant];
+            World.Remove(plant);
+            World.Remove(tank);
+            return lost;
+        }
+        int bare = Loss(false), legs = Loss(true);
+        Assert.True(bare > 0);
+        Assert.Equal(bare * 4 / 3, legs);
+    }
+
+    [Fact]
+    public void Allies_share_salvage_and_a_bonus_counts_to_the_last_coin()
+    {
+        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Income: 110)), new(0), new(1)], MapKnown: true, Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && !match.World.TypeOf(i).IsCore) match.World.Remove(i);
+        match.World.Add(Skiff, 0, match.World.Map.Salvage[0]);
+        match.World.Add(Skiff, 1, match.World.Map.Salvage[0] + 3);
+        for (int t = 0; t < 20 * Second + 2; t++) match.Step();
+        int first = match.Players[0].Money - 6000, second = match.Players[1].Money - 6000;
+        Assert.InRange(first + second, 480, 540);
+        Assert.InRange(first * 100 / second, 105, 115);
+    }
+
+    [Fact]
+    public void A_player_who_is_out_leaves_everything_to_his_ally()
+    {
+        var match = new Match(new MatchSetup(1, [new(0), new(0), new(1)], Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        int hall = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == 0 && match.World.TypeOf(i).IsCore);
+        match.World.Remove(hall);
+        match.Step();
+        Assert.True(match.Players[0].Out);
+        Assert.Equal((0, 12_000, -1), (match.Players[0].Money, match.Players[1].Money, match.Winner));
+        Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Alive[i] && match.World.Player[i] == 0);
     }
 }

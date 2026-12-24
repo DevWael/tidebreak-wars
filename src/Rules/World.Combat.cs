@@ -107,7 +107,8 @@ public sealed partial class World
     {
         if (!Alive[enemy]) return;
         ShowsHimself(i, enemy);
-        Health[enemy] -= Blow(i, enemy);
+        // Sea legs are where a building breaks: a third more damage.
+        Health[enemy] -= Legs[enemy] ? Blow(i, enemy) * 4 / 3 : Blow(i, enemy);
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;
         Nerve[enemy] = Math.Max(100, Nerve[enemy] - TypeOf(i).Damage * 60 / TypeOf(enemy).Health);
@@ -136,7 +137,15 @@ public sealed partial class World
         _reload[i] = TypeOf(i).Reload;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, -1, Map.CentreX(cell), Map.CentreY(cell)));
-        for (int other = 0; other < Count; other++) if (Alive[other] && other != i && Near(other, cell, 5000)) _hits.Add((i, other));
+        for (int other = 0; other < Count; other++) if (Alive[other] && other != i && (Kind[other] == Mover.Fixed ? AtWalls(other, cell, 5000) : Near(other, cell, 5000))) _hits.Add((i, other));
+    }
+
+    /// <summary>Whether a place is on a building or this near to its walls.</summary>
+    private bool AtWalls(int building, int cell, long distance)
+    {
+        UnitType type = TypeOf(building);
+        long dx = Math.Max(0, Math.Abs(X[building] - Map.CentreX(cell)) - type.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs(Y[building] - Map.CentreY(cell)) - type.Deep * Map.CellSize / 2);
+        return dx * dx + dy * dy < distance * distance;
     }
 
     private void Destroy(int i, EventKind how)

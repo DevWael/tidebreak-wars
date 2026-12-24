@@ -194,7 +194,11 @@ public sealed partial class World
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
-        if (unit.IsBuilding) Map.Block(unit, cell, true);
+        if (unit.IsBuilding)
+        {
+            Map.Block(unit, cell, true);
+            for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] != Mover.Fixed && Map.IsBlocked(CellOf(other))) MakeRoom(other);
+        }
         Note(EventKind.Arrived, i, player);
         return i;
     }

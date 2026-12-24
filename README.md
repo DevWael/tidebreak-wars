@@ -8,6 +8,12 @@ A real-time strategy game where the sea floods and drains the map every five min
 | --- | --- |
 | ![Tanks fight for the middle vent on the dry seabed](design/shots/ebb.jpg) | ![Ships fight over the same vent](design/shots/flood.jpg) |
 
+You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building over the Flood:
+
+| A base at Ebb | The same base at Flood |
+| --- | --- |
+| ![A base on high ground, ships at the naval yard, an extractor on legs on the dry shore](design/shots/base-ebb.jpg) | ![The same base when the sea has come in](design/shots/base-flood.jpg) |
+
 The map is hidden at first. You uncover it with your units:
 
 ![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
@@ -47,6 +53,8 @@ A button on the start screen chooses between two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
+**Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
+
 ![A base with the build menu, and a War Hangar making five Skiff Lancers](design/shots/base.jpg)
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Controls.
@@ -55,7 +63,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 
-**Four levels.** The units are equally clever at every level; the commander is not.
+**Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
 | Level | How it leads | Units in each wave | Largest army |
 | --- | --- | --- | --- |
