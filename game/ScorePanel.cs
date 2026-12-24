@@ -7,9 +7,11 @@ namespace TidebreakWars.Game;
 /// <summary>Points, vents and army size of both sides.</summary>
 public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 {
+    public float Bottom => 16 + 118;
+
     protected override void Paint(Snapshot now)
     {
-        var box = new Rect2(20, 14, 400, 118);
+        var box = new Rect2(16, 16, 400, 118);
         Box(this, box);
         Area(box);
         string[] name = ["You", "Enemy"];
@@ -23,7 +25,5 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             DrawRect(new Rect2(36, y + 9, 368, 8), new Color(1, 1, 1, 0.12f));
             DrawRect(new Rect2(36, y + 9, 368 * Math.Min(1, now.Score[team] / (float)Battle.Match.PointsToWin), 8), TeamColour[team]);
         }
-        Text(this, new Vector2(22, 158), $"First to {Battle.Match.PointsToWin} points wins. Each vent you hold earns 1 point a second.", 17, Quiet);
-        Text(this, new Vector2(Size.X - 20, 36), "Esc: pause and keys", 17, Quiet, HorizontalAlignment.Right);
     }
 }

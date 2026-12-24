@@ -12,8 +12,8 @@ public partial class Main : Node
         "Orders: right-click to move or attack. A + right-click attack-moves. D reverses. G forces a move. Ctrl-click forces an attack.\n" +
         "Hold both buttons and drag to draw a formation. Hold Shift (or Alt) and order again: it waits behind the others. Ctrl-Z plans orders and starts them together.\n" +
         "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire. Ctrl + F lets a unit type use its ability by itself, or not.\n" +
-        "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it.\n" +
-        "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
+        "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it. Shift + number adds it to the selection, Ctrl + Shift + number adds units to it.\n" +
+        "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event, again for the one before.\n" +
         "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
         "P stops the match while you give orders. Comma and full stop make it slower and faster.\n" +
         "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";

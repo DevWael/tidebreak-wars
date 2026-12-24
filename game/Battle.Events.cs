@@ -8,9 +8,14 @@ public partial class Battle
 {
     private TidePhase _phase;
     private bool _warned;
-    private double _lastAttackAlert = -100, _lastFarAlert = -100;
+    /// <summary>The news for the list, the minimap and the Space key.</summary>
+    public Alerts Alerts { get; }
+    private readonly double[] _hitAt = [.. Enumerable.Repeat(-100.0, Snapshot.Capacity)];
+    /// <summary>Seconds since a unit was hit.</summary>
+    public double SinceHit(int unit) => _clock - _hitAt[unit];
     private int NearlyWon => Match.PointsToWin * 85 / 100;
-    public Vector3 LastAlert { get; private set; }
+    /// <summary>Where the last thing happened.</summary>
+    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? VentPlace(1);
 
     private void WatchTide()
     {
@@ -38,9 +43,8 @@ public partial class Battle
         for (int v = 0; v < Now.Found.Length; v++)
         {
             if (!Now.Found[v] || _before.Found[v]) continue;
-            LastAlert = VentPlace(v);
             _sounds.Play("arrive");
-            Announce($"You found the {Match.World.Map.Vents[v].Name}" + (Now.Owner[v] == 1 - Player ? ". The enemy holds it" : ""), new Color("ffd98a"));
+            Alerts.Add(AlertKind.VentFound, VentPlace(v), vent: v);
         }
     }
 
@@ -61,15 +65,15 @@ public partial class Battle
                 _sounds.PlayAt(happened.Kind == EventKind.Shot ? "hit" : "splash", to, 70);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 if (Now.Team[happened.Other] != Player) break;
-                if (_clock - _lastAttackAlert > 12) { _lastAttackAlert = _clock; LastAlert = Now.Place[happened.Other]; }
-                // Warn only about fights the player cannot see, whatever happens on the screen meanwhile.
-                if (_clock - _lastFarAlert > 20 && !OnScreen(happened.Other))
-                {
-                    _lastFarAlert = _clock;
-                    LastAlert = Now.Place[happened.Other];
-                    _sounds.Play("alert");
-                    _sounds.Voices.Announce("attacked");
-                }
+                _hitAt[happened.Other] = _clock;
+                Vector3 hurt = Now.Place[happened.Other];
+                // Warn only about fights the player cannot see, but keep up with one that is known.
+                bool known = Alerts.Has(AlertKind.Attacked, hurt);
+                if (!known && OnScreen(happened.Other)) break;
+                Alerts.Add(AlertKind.Attacked, hurt, happened.Other, Now.Type[happened.Other]);
+                if (known) break;
+                _sounds.Play("alert");
+                _sounds.Voices.Announce("attacked");
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
@@ -90,16 +94,15 @@ public partial class Battle
                 _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
-                if (water && Now.Team[happened.Unit] == Player) Announce("The sea took one of your tanks", new Color("ff7a66"));
+                if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;
-                if (Now.Found[happened.Unit]) LastAlert = place;
+                if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit);
+                else Announce("The enemy took a vent that you have not found yet", Look.Danger);
                 _sounds.Play(ours ? "taken" : "lost");
                 _sounds.Voices.Announce(ours ? "vent_taken" : "vent_lost");
                 _sounds.Excite(0.15f);
-                string name = Match.World.Map.Vents[happened.Unit].Name;
-                Announce(ours ? $"You hold the {name}" : Now.Found[happened.Unit] ? $"The enemy took the {name}" : "The enemy took a vent that you have not found yet", ours ? new Color("8ff0a8") : new Color("ff7a66"));
                 break;
         }
     }

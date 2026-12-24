@@ -7,6 +7,8 @@ namespace TidebreakWars.Game;
 /// <summary>The selected units and what they can do, or the main keys when nothing is selected.</summary>
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
+    public Rect2 Card => new(Mathf.Max(16, Size.X / 2 - 442), Size.Y - 184, 884, 168);
+
     private const int ChipWide = 44, ChipHigh = 30;
 
     /// <summary>The selection window: a small tile for each unit. Left-click keeps only that unit, right-click drops it.</summary>
@@ -14,12 +16,12 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         int n = 0;
         foreach (int unit in Battle.Selected.OrderBy(i => Battle.Now.Kind[i]).ThenBy(i => i).Take(36))
-            yield return (unit, new Rect2(36 + n % 18 * (ChipWide + 4), Size.Y - 112 + n++ / 18 * (ChipHigh + 4), ChipWide, ChipHigh));
+            yield return (unit, new Rect2(Card.Position.X + 16 + n % 18 * (ChipWide + 4), Size.Y - 112 + n++ / 18 * (ChipHigh + 4), ChipWide, ChipHigh));
     }
 
     protected override void Paint(Snapshot now)
     {
-        var box = new Rect2(20, Size.Y - 188, 884, 168);
+        Rect2 box = Card;
         Box(this, box);
         Area(box);
         Vector2 at = box.Position + new Vector2(16, 30);

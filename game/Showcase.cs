@@ -39,6 +39,22 @@ public partial class Showcase(Main main, string folder) : Node
             Hold(Key.Shift, true);
             await Mouse(1100, 700);
         });
+        await Scene("alerts", 1720, new Vector2(150, 150), 205, async () =>
+        {
+            Pick(Mover.Land);
+            await Keys(Key.Key1, true);
+            _battle.Give(OrderKind.SetStance, (int)Stance.HoldGround, -1);
+            Pick(Mover.Hover);
+            await Keys(Key.Key2, true);
+            Pick(Mover.Ship);
+            await Keys(Key.Key3, true);
+            _battle.Alerts.Add(AlertKind.Arrived, new Vector3(110, 7, 90), 1, 0);
+            _battle.Alerts.Add(AlertKind.VentLost, _battle.VentPlace(2), vent: 2);
+            for (int n = 0; n < 3; n++) _battle.Alerts.Add(AlertKind.Lost, new Vector3(230, 0, 200), type: 0);
+            _battle.Alerts.Add(AlertKind.Drowned, new Vector3(90, 0, 200), type: 0);
+            for (int n = 0; n < 4; n++) _battle.Alerts.Add(AlertKind.Attacked, new Vector3(320, 0, 260), n, n % 2);
+            await Mouse(200, 300);
+        });
         await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
     }
 
@@ -73,6 +89,12 @@ public partial class Showcase(Main main, string folder) : Node
     private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(x * 1000), (int)(z * 1000)), -1, queue);
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private static void Hold(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+
+    private async Task Keys(Key key, bool ctrl)
+    {
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true, CtrlPressed = ctrl });
+        await Frames(1);
+    }
 
     private async Task Mouse(float x, float y)
     {

@@ -15,7 +15,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private double _nextMap;
     private bool _onMap;
 
-    public Rect2 MapBox => new(Size.X - MapWidth - 20, Size.Y - MapHeight - 20, MapWidth, MapHeight);
+    public Rect2 MapBox => new(Size.X - MapWidth - 21, 21 + MatchControls.High, MapWidth, MapHeight);
 
     public override void _Ready()
     {
@@ -97,6 +97,16 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
+        }
+        // Fresh news: a ring closes in on the place and then blinks for a while.
+        foreach (Alert alert in Battle.Alerts.Newest)
+        {
+            float age = (float)(Battle.Alerts.Clock - alert.Born), old = (float)(Battle.Alerts.Clock - alert.Last);
+            if (old > 7 || age > 1 && old % 0.7f > 0.45f && alert != Battle.Alerts.Shown) continue;
+            Vector2 at = box.Position + new Vector2(alert.Place.X, alert.Place.Z) * scale;
+            float radius = Mathf.Lerp(60, 11, Mathf.Clamp(age / 0.8f, 0, 1));
+            DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.7f), 5, true);
+            DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 2.5f, true);
         }
         // What the camera sees.
         var corners = new List<Vector2>();

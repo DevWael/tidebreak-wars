@@ -53,6 +53,7 @@ public partial class Battle : Node3D
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         Routes = new Routes(this);
+        Alerts = new Alerts(this);
     }
 
     public override void _Ready()
@@ -77,7 +78,7 @@ public partial class Battle : Node3D
         Now.Read(Match);
         _before.Read(Match);
         Fog?.Read(Now);
-        LastAlert = _focus = new Vector3(150, 0, 135);
+        _focus = new Vector3(150, 0, 135);
         _phase = TidePhase.Ebb;
     }
 
@@ -101,6 +102,7 @@ public partial class Battle : Node3D
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
+        Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Input.IsKeyPressed(Key.V);
         Draw((float)played);
@@ -136,9 +138,17 @@ public partial class Battle : Node3D
         Discover();
         LeaveTrails();
         for (int team = 0; team < 2; team++)
-            if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon) _sounds.Voices.Announce(team == Player ? "winning" : "losing");
+            if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
+            {
+                _sounds.Voices.Announce(team == Player ? "winning" : "losing");
+                if (team != Player) Alerts.Add(AlertKind.Score, Now.Found[1] ? VentPlace(1) : new Vector3(150, 0, 135)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+            }
+        for (int v = 0; v < Now.Owner.Length; v++)
+            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);
+        Alerts.Update(_clock);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
+        foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
         foreach (Command order in _orders) { Match.Give(Now.WithIds(order)); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }

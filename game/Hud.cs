@@ -22,7 +22,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), _minimap, new MatchControls(this), new SelectionPanel(this), messages, new PointerAdvice(this)])
+        foreach (HudPart part in (HudPart[])[new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), new AlertList(this), _minimap, new MatchControls(this), new SelectionPanel(this), new GroupBar(this), messages, new PointerAdvice(this)])
         {
             _parts.Add(part);
             AddChild(part);
