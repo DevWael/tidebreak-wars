@@ -63,7 +63,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
     /// <summary>An arrow at the edge for the newest bad news that is not on the screen.</summary>
     private void PointTheWay(double clock)
     {
-        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && clock - a.Last < 6);
+        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && a.Kind is not (AlertKind.NoMoney or AlertKind.NoPower) && clock - a.Last < 6); // a shortage has no place
         if (alert == null) return;
         Vector3 place = alert.Place;
         bool behind = Battle.Camera.IsPositionBehind(place);

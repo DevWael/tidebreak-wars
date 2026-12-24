@@ -121,14 +121,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         // Name and price.
         Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), type.Name, Wide(type.Name, 16, Title) > box.Size.X - 8 ? 15 : 16, Ink, HorizontalAlignment.Center, Title);
-        if (ready == 0)
         {
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
             Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : dear ? Bad : Gold, font: Strong);
             // When the money for it will be there.
-            if (dear && own.Income > 0 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
+            if (dear && ready == 0 && own.Income > 0 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
                 string when = $"in {Minutes((int)(wait + 1) * Tide.TicksPerSecond)}";
                 var side = new Rect2(box.End.X - Wide(when, 16, Strong) - 11, tag.Position.Y, Wide(when, 16, Strong) + 8, 22);
@@ -317,6 +316,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] ? ($"Enough brine-fire {(own.Income > 0 ? "in " + Minutes((int)Math.Min(599L * Tide.TicksPerSecond, (own.Price[type.Index] - own.Money) * 60L * Tide.TicksPerSecond / own.Income) + Tide.TicksPerSecond - 1) : "when you hold a vent")}", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index])}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Click: 1.  Shift-click: 5.  Right-click: cancel" : "Shift-click: 5.  Hold Alt: more about it");
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : "Shift-click: order 5.  Alt: more about it");
     }
 }
