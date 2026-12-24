@@ -134,7 +134,7 @@ public class EconomyTests
         match.Give(new Command(0, OrderKind.Build, -1, -1, [maker], Type: Plant));
         match.Step();
         Assert.Equal((Lack.Forbidden, 0), (match.WhyNot(0, Plant), match.Players[0].Queue.Count));
-        Assert.DoesNotContain(Plant, match.Offers(Command));
+        Assert.DoesNotContain(Plant, match.Offers(0, Command));
     }
 
     [Fact]
@@ -453,7 +453,7 @@ public class EconomyTests
         {
             var match = new Match(Today.Bases(7) with { MapKnown = true }, replay: true);
             var log = from?.Log.ToLookup(l => l.Tick, l => l.Command);
-            var dice = new Random(5);
+            var dice = new Random(8);
             for (int t = 0; t < 4000; t++)
             {
                 if (log != null) foreach (Command order in log[t]) match.Give(order);

@@ -276,7 +276,7 @@ public sealed class Builder
     {
         (int Type, int Score) best = (-1, 0);
         int army = _have.Sum() + 1;
-        foreach (int type in _match.Offers(_world.Type[factory]))
+        foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0) continue;

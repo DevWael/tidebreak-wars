@@ -27,7 +27,7 @@ public sealed partial class World
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0)];
-            int pace = command.CellEnd < 0 ? 0 : units.Min(i => SpeedOf(i));
+            int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
             {
                 int[] all = [.. group];
@@ -70,7 +70,7 @@ public sealed partial class World
             default:
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
                 if (command.CellEnd < 0) break;
-                int slowest = units.Min(i => SpeedOf(i));
+                int slowest = units.Min(SpeedOf);
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }
@@ -379,7 +379,7 @@ public sealed partial class World
                         _queued[next] = false;
                         if (!Alive[next] || _goal[next] == -1) continue;
                         GoBeside(next);
-                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick);
+                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next));
                         _searching[side] = (IdOf(next), _goal[next]);
                         Searches++;
                     }
@@ -416,7 +416,7 @@ public sealed partial class World
     private void FindPath(int i)
     {
         GoBeside(i);
-        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i]);
+        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i));
         CellsSearched += _finder.Opened;
         TakeWay(i, found, _finder);
     }
@@ -463,7 +463,7 @@ public sealed partial class World
             _later[i] = _goal[i];
             _laterOrder[i] = Order[i];
             _goal[i] = PathFinder.Safety;
-            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path);
+            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i));
             CellsSearched += finder.Opened;
             return;
         }

@@ -9,12 +9,12 @@ python=${PYTHON:-$HOME/.local/opt/audio/venv/bin/python}
 mkdir -p "$to"
 level=$(mktemp -d)
 trap 'rm -rf "$level"' EXIT
-cp "$from"/*.* "$level"/
+for file in "$from"/*.wav "$from"/*.ogg; do [ ! -e "$file" ] || cp "$file" "$level"/; done
 "$python" "$(dirname "$0")/level.py" --write "$level"
 for file in "$level"/*; do
   name=$(basename "$file"); name=${name%.*}
   case $name in
-    music_*|surf|wind|rush|gulls|tanks|hovers|ships|v_*|a_*) kind=ogg; other=wav ;;
+    music_*|surf|wind|rush|gulls|tanks|hovers|ships|nuke|alarm|launch*|v_*|a_*) kind=ogg; other=wav ;;
     *) kind=wav; other=ogg ;;
   esac
   rm -f "$to/$name.$other" "$to/$name.$other.import"

@@ -15,7 +15,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }

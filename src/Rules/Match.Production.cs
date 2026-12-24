@@ -86,7 +86,7 @@ public sealed partial class Match
             if (!World.Alive[i] || World.TypeOf(i).Income == 0) continue;
             int vent = World.TypeOf(i).OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i)) : -1;
             if (vent >= 0) Extractors[vent] = i;
-            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income * Players[World.Player[i]].Bonus.Income;
+            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income * Players[World.Player[i]].Bonus.Income / 100 * (vent >= 0 ? Players[World.Player[i]].Bonus.Vents : 100);
         }
         const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
@@ -117,25 +117,25 @@ public sealed partial class Match
             if (other.Maker != job.Maker || IsDefence(other.Type) != IsDefence(job.Type)) continue;
             if (!other.Ready) work += WorkIn(other.Type) - other.Work;
         }
-        return (work + Pace(player) - 1) / Pace(player);
+        return (work + Pace(player, job.Type) - 1) / Pace(player, job.Type);
     }
 
     /// <summary>Ticks until something would be done that is ordered now, or -1 when nobody makes it.</summary>
     public int TicksFor(int player, int type)
     {
         int maker = MakerFor(player, type);
-        return maker < 0 ? -1 : QueueTicks(player, maker, type) + WorkIn(type) / Pace(player);
+        return maker < 0 ? -1 : QueueTicks(player, maker, type) + WorkIn(type) / Pace(player, type);
     }
 
     private int QueueTicks(int player, int maker, int type)
     {
         int work = 0;
         foreach (Job job in Players[player].Queue) if (job.Maker == maker && !job.Ready && IsDefence(job.Type) == IsDefence(type)) work += WorkIn(job.Type) - job.Work;
-        return (work + Pace(player) - 1) / Pace(player);
+        return (work + Pace(player, type) - 1) / Pace(player, type);
     }
 
-    /// <summary>Work done in a tick. Too little power halves it.</summary>
-    private int Pace(int player) => Players[player].Bonus.Speed / (Players[player].LowPower ? 2 : 1);
+    /// <summary>Work done in a tick on something of a type. Too little power halves it.</summary>
+    private int Pace(int player, int type) => Players[player].Bonus.Speed * (World.Types[type].IsBuilding ? 100 : Players[player].Bonus.Factories) / 100 / (Players[player].LowPower ? 2 : 1);
 
     private bool IsDefence(int type) => World.Types[type].Tab == Tab.Defences;
 
@@ -160,7 +160,7 @@ public sealed partial class Match
             else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
             else
             {
-                int work = Math.Min(all, job.Work + Pace(p)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;
+                int work = Math.Min(all, job.Work + Pace(p, job.Type)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;
                 if (due > player.Money) { state = JobState.NoMoney; poor = true; }
                 else
                 {

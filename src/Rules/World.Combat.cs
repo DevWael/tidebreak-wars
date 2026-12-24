@@ -3,6 +3,7 @@ namespace TidebreakWars.Rules;
 // Weapons, damage, repairs and what the water does to units.
 public sealed partial class World
 {
+    private const int FieldRepairAfter = 10 * Tide.TicksPerSecond; // of peace
     private const int LookEvery = 8; // ticks between looks for a better target
 
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
@@ -10,10 +11,16 @@ public sealed partial class World
     public readonly int[] LostToWater = new int[2];
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
-    public int RangeOf(int i) => IsActive(i) ? TypeOf(i).Range * TypeOf(i).Ability.Range / 100 : TypeOf(i).Range;
+    public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);
+
+    /// <summary>The range of the first weapon of a type that a player has, with what his country adds.</summary>
+    public int RangeOf(int player, int type) => _edge[player].Range[type];
+
+    /// <summary>The range of a weapon without an ability, with what the country of its owner adds.</summary>
+    private int BaseReach(int i, Weapon gun) => _edge[Player[i]].Reach(gun.Range);
 
     /// <summary>How far a unit reaches with the weapon that it uses against another. 0: it cannot hit it.</summary>
-    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? IsActive(i) ? gun.Range * TypeOf(i).Ability.Range / 100 : gun.Range : 0;
+    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun) : 0;
 
     /// <summary>What a volley takes away when all of it hits, with everything that changes it now. In 1/100 of a hit point.</summary>
     private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Type[enemy]) * PowerOf(i) / 100);
@@ -22,7 +29,8 @@ public sealed partial class World
     private int PowerOf(int i)
     {
         UnitType type = TypeOf(i);
-        int power = type.Figures > 1 ? 100 * FiguresOf(i) / type.Figures : 100;
+        int power = _edge[Player[i]].Damage[Type[i]];
+        if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
 
@@ -41,7 +49,7 @@ public sealed partial class World
     private int HitChance(int i, int enemy)
     {
         if (!_moved[enemy] || Types.GunFor(Type[i], Type[enemy]) is not { } gun) return 100;
-        return Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100);
+        return Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) * 100 / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
@@ -203,6 +211,8 @@ public sealed partial class World
         {
             if (!Alive[i]) continue;
             int full = TypeOf(i).Health * 100;
+            // Some countries repair their vehicles in the field.
+            if (Tick % Tide.TicksPerSecond == 0 && Health[i] < full && _edge[Player[i]].Mends[Type[i]] is > 0 and var share && Quiet(i) > FieldRepairAfter && !IsCaught(i)) Mend(i, share);
             if (Kind[i] == Mover.Fixed)
             {
                 bool wet = IsFlooded(i, Tick);

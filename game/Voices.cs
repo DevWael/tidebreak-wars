@@ -16,8 +16,9 @@ public partial class Voices : Node
     {
         ["welcome"] = (1, 0), ["flood_soon"] = (1, 0), ["ebb_soon"] = (1, 0), ["flood"] = (1, 0), ["ebb"] = (1, 0), ["vent_taken"] = (3, 4), ["vent_lost"] = (3, 4),
         ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["air_raid"] = (1, 75), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
+        ["power_built"] = (1, 0), ["enemy_power"] = (1, 0), ["power_ready"] = (1, 0), ["enemy_ready"] = (1, 0), ["strike_soon"] = (1, 30), ["launched"] = (1, 0), ["strike"] = (1, 0),
     };
-    private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat"];
+    private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat", "strike", "launched"];
     private const double StaleAfter = 5;
 
     private readonly Dictionary<string, AudioStream[]> _lines = [];

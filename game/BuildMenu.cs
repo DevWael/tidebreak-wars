@@ -196,11 +196,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             string[] names = ["infantry", "light vehicles", "tanks", "ships", "aircraft"];
             string not = string.Join(" and ", Enumerable.Range(0, 5).Where(a => type.Prefers[a] == 0).Select(a => names[a]));
-            lines.Add($"Range {type.Range / 1000} m{(not == "" ? "" : $", cannot hit {not}")}.");
+            lines.Add($"Range {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m{(not == "" ? "" : $", cannot hit {not}")}.");
         }
         if (type.Beware != "") lines.Add($"Beware: {type.Beware}");
         if (type.Ability.Name != "") lines.Add($"{type.Ability.Name}: {type.Ability.Text}.");
         if (type.AtFlood != "") lines.Add($"Flood: {type.AtFlood}");
+        if (type.Income > 0) lines.Add(type.OnVent ? $"Stands on a vent that you hold and earns {Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute." : $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute.");
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add("Makes " + string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)) + ".");
         if (type.IsBuilding) lines.Add(type.OnWater ? "Floats: it needs water that is deep at every tide." : "On ground that floods it needs sea legs, or the Flood stops it.");
         string why = own.Why(type.Index);

@@ -12,7 +12,7 @@ public partial class BuildingModels : Node3D
     private const int Levels = 4;
     private const float Landing = 1.6f;     // seconds in which a new building comes down
 
-    /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along.</param>
+    /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along, 3 two halves slide apart.</param>
     private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0)
     {
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
@@ -24,6 +24,7 @@ public partial class BuildingModels : Node3D
         new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
+        new("missile-silo", 16, 3),
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 
@@ -107,7 +108,7 @@ public partial class BuildingModels : Node3D
     /// <param name="works">It is making something.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100)
     {
         int m = _models[type.Model];
         Model model = Models[m];
@@ -116,7 +117,7 @@ public partial class BuildingModels : Node3D
         if (model.Moves == 0 && !asleep)
             _turret[slot] = Mathf.Wrap(Mathf.RotateToward(_turret[slot], aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, (aim == null ? 0.6f : 3) * _delta), -Mathf.Pi, Mathf.Pi);
         _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
-        float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
+        float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.6f, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
         float left = Math.Clamp(1 - age / Landing, 0, 1);
         place.Y += 22 * left * left;
@@ -129,7 +130,7 @@ public partial class BuildingModels : Node3D
         while (level < Levels - 1 && size < FinerAbove[level]) level++;
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : 0) + Math.Clamp(burnt, 0, 0.99f));
-        Color colour = UnitModels.TeamColour[team].SrgbToLinear() with { A = team };
+        Color colour = Paint.Of(team, player);
         Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
         Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
         if (left > 0 || !(legs || floats) || type.OnWater) return;

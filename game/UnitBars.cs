@@ -35,7 +35,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             DrawRect(bar with { Size = new Vector2(wide * health, 1.5f) }, new Color(1, 1, 1, 0.35f));
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
             if (chosen && _group[i] >= 0) Text(this, at + new Vector2(-wide / 2 - 11, 8), $"{_group[i]}", 15, Ink, font: Strong);
-            if (pointed) Text(this, at + new Vector2(0, -7), $"{(now.Team[i] == Battle.Player ? "" : "Enemy ")}{type.Name}", 16, now.Team[i] == Battle.Player ? Ink : TeamColour[1].Lightened(0.25f), HorizontalAlignment.Center, Strong);
+            if (pointed) Text(this, at + new Vector2(0, -7), (now.Team[i] == Battle.Player ? "" : Battle.EnemyNation is { } nation ? nation.Name + ": " : "Enemy ") + type.Name, 16, now.Team[i] == Battle.Player ? Ink : TeamColour[1].Lightened(0.25f), HorizontalAlignment.Center, Strong);
             if (now.Caught[i] && now.Team[i] == Battle.Player && Clock % 0.8 < 0.55)
                 Text(this, at + new Vector2(0, pointed ? -26 : -6), now.Kind[i] == Mover.Ship ? "Aground" : "Drowning", 16, Bad, HorizontalAlignment.Center, Strong);
         }

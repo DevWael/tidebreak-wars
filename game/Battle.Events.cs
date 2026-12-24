@@ -132,7 +132,7 @@ public partial class Battle
                 bool water = happened.Kind == EventKind.Drowned;
                 if (Now.Kind[happened.Unit] == Mover.Foot)
                 {
-                    _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
+                    _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
                     _sounds.PlayAt("fall", spot, 120);
                     if (Now.Team[happened.Unit] != Player) break;
                     _sounds.Voices.Announce("unit_lost");
@@ -153,7 +153,7 @@ public partial class Battle
                 if (flew) { }
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
-                if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
+                if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
@@ -189,6 +189,7 @@ public partial class Battle
                 Alerts.Add(happened.Kind == EventKind.Offline ? AlertKind.Stopped : AlertKind.Runs, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
+            case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;
                 if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit);

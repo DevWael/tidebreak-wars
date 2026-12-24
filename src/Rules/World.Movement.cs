@@ -62,6 +62,8 @@ public sealed partial class World
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
     }
 
+    private bool Wades(int i) => _edge[Player[i]].Wades;
+
     private bool WaitingForTide(int i) => IsMoving(i) &&
         (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
 
@@ -76,7 +78,7 @@ public sealed partial class World
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
             if (Map.IsBlocked(cell)) return false; // somebody has built there
-            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at);
+            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
             if (Map.IsClosed(Kind[i], cell, at))
@@ -149,7 +151,7 @@ public sealed partial class World
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
-                    int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick) * _slow[i] / 1000;
+                    int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;

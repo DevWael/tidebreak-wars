@@ -74,3 +74,6 @@ job: Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home 
 beware: Fighters and anti-air. Alone it does not come back.
 ebb: Hits tanks that queue at a ramp.
 flood: Hits what cannot leave: buildings, and ships before the water goes.
+[missile-silo]
+job: Holds one nuclear missile. Everybody hears when it is finished and when it is launched.
+beware: Too little power stops its countdown. Destroy it before it is ready.

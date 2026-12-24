@@ -16,7 +16,7 @@ public enum Act
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
-    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, NextHauler,
+    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, NextHauler, Power,
 }
 
 /// <summary>A key with the keys that are held with it. On a Mac, Command counts as Ctrl.</summary>
@@ -115,6 +115,7 @@ public static class Keys
         [Act.Sell] = new("Sell", Key.Z, default),
         [Act.Repair] = new("Repair", Key.C, default),
         [Act.NextHauler] = new("Next hauler", Key.N, default),
+        [Act.Power] = new("Weapon of mass destruction", Key.O, default, "Aims it when it is ready"),
     };
 
     private static readonly Dictionary<Act, Combo[]> _set = _info.ToDictionary(i => i.Key, i => new[] { i.Value.First, i.Value.Second });
@@ -197,7 +198,7 @@ public static class Keys
             $"Shift with any order: it waits behind the others, and the way is drawn. {N(Act.AwaitTide)}: wait for the sea. {N(Act.Planning)}: plan orders, then start them together. {N(Act.Freeze)}: the match stands still.\n" +
             $"{N(Act.Stop)}: stop. {N(Act.Scatter)}: scatter. {N(Act.Ability)}: ability. {N(Act.OwnAbility)}: units use it by themselves. {N(Act.Retreat)}: back to safe ground. Hold {N(Act.TidePreview)}: what floods and dries.\n" +
             $"Stances: {N(Act.Aggressive)} aggressive, {N(Act.Guard)} guard, {N(Act.HoldGround)} hold ground, {N(Act.HoldFire)} hold fire. {N(Act.Slower)} and {N(Act.Faster)}: slower and faster.\n" +
-            (Settings.WithBases ? $"Base: {N(Act.Structures)} structures, {N(Act.Support)} defences, {N(Act.Vehicles)} vehicles, {N(Act.Ships)} ships. {N(Act.Repair)}: repair. {N(Act.Sell)}: sell. {N(Act.Ability)} while finding a place: sea legs. A right-click cancels.\n" : "") +
+            (MatchChoice.Bases ? $"Base: {N(Act.Structures)} structures, {N(Act.Support)} defences, {N(Act.Vehicles)} vehicles, {N(Act.Ships)} ships. {N(Act.Repair)}: repair. {N(Act.Sell)}: sell. {N(Act.Ability)} while finding a place: sea legs. A right-click cancels.\n" : "") +
             $"Groups: Ctrl + number makes one, the number selects it, twice goes there. Shift + number adds it to the selection, Ctrl + Shift + number adds units to it.\n" +
             $"View: arrows, screen edge, or hold the right button and pull. Wheel: zoom. Hold the wheel to turn. {N(Act.ResetView)}: normal view. {N(Act.Base)}: base. {N(Act.LastEvent)}: last event, again for older ones.\n" +
             $"Ctrl + {N(Act.View1)}, {N(Act.View2)}, {N(Act.View3)} or {N(Act.View4)} saves a view, the key alone returns to it. {N(Act.HealthBars)}: all health bars. {N(Act.HideScreen)}: hide the panels. {N(Act.Picture)}: save a picture.";

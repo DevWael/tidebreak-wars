@@ -61,7 +61,7 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff => true,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
@@ -167,7 +167,7 @@ public sealed class TeamView
         {
             if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
-            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.TypeOf(i).Sight);
+            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.SightOf(i));
             else Vision.Close(i);
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);

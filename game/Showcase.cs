@@ -22,6 +22,12 @@ public partial class Showcase(Main main, string folder) : Node
     private async Task Run()
     {
         if (_only == null || _only.Contains("signs")) SaveSigns();
+        if (_only == null || _only.Contains("menu"))
+        {
+            main.ShowStart();
+            await Frames(4);
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/menu.png");
+        }
         await Scene("queue", 60, Spot(170, 150), 230, async () =>
         {
             Pick(Mover.Land);
@@ -88,6 +94,7 @@ public partial class Showcase(Main main, string folder) : Node
             Rect2 picture = main.Hud!.Part<BuildMenu>().Pictures.GetValueOrDefault(Type("skiff-lancer"));
             await Mouse(picture.GetCenter().X, picture.GetCenter().Y);
         }, bases: true);
+        await Strike();
         await Scene("idle", 1400, Spot(200, 170), 205, async () => await Mouse(1100, 700));
     }
 
@@ -102,10 +109,47 @@ public partial class Showcase(Main main, string folder) : Node
         sheet.SavePng($"{folder}/signs.png");
     }
 
-    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false)
+    /// <summary>One nuclear strike from the order to the fallout, some seconds after it. --only=strike, and --ages=2.6,16 for some of them.</summary>
+    private async Task Strike()
+    {
+        if (_only != null && !_only.Contains("strike")) return;
+        (float Age, float Zoom, bool AtSilo)[] views = [(2.6f, 90, true), (9, 260, false), (15.2f, 260, false), (15.6f, 260, false), (16.5f, 260, false), (18.5f, 260, false), (22, 280, false), (30, 300, false), (50, 190, false)];
+        string? ages = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ages="))?[7..];
+        if (ages != null) views = [.. views.Where(v => ages.Split(',').Any(a => Math.Abs(a.ToFloat() - v.Age) < 0.05f))];
+        await Scene("strike", 20, Vector2.Zero, 200, async () =>
+        {
+            Match match = _battle.Match;
+            Map map = match.World.Map;
+            int silo = -1;
+            // Both bases stand there from the start, and nobody plays the other side: the computer would hunt the silo.
+            foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (1, "fusion-plant"), (1, "sentinel-turret"), (0, "war-hangar"), (0, "fusion-plant"), (0, "fusion-plant"), (0, "missile-silo") })
+                for (int ring = 10, placed = -1; ring < 40 && placed < 0; ring++)
+                    for (int turn = 0; turn < 24 && placed < 0; turn++)
+                    {
+                        int cell = map.Home(player, Mover.Land) + (int)(ring * Mathf.Cos(turn * Mathf.Tau / 24)) + (int)(ring * Mathf.Sin(turn * Mathf.Tau / 24)) * Map.Width;
+                        if (match.World.CanPlace(Type(id), cell)) silo = placed = match.World.Add(Type(id), player, cell);
+                    }
+            _battle.SkipTo(6100);
+            int from = match.World.CellOf(silo), to = map.Home(1, Mover.Land);
+            match.Give(new Command(0, OrderKind.Strike, to, -1, [], Type: Type("missile-silo")));
+            foreach ((float age, float zoom, bool atSilo) in views)
+            {
+                int at = atSilo ? from : to;
+                _battle.SkipTo(6101 + (int)(age * Tide.TicksPerSecond) - 4);
+                _battle.LookFrom(new Vector2(Map.CentreX(at) / 1000f, Map.CentreY(at) / 1000f), zoom, 0);
+                GetViewport().Disable3D = true;
+                await Frames(3);
+                GetViewport().Disable3D = false;
+                await Frames(3);
+                GetViewport().GetTexture().GetImage().SavePng($"{folder}/strike-{age:00.0}.png");
+            }
+        }, bases: true, open: true, quiet: true);
+    }
+
+    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false, bool open = false, bool quiet = false)
     {
         if (_only != null && !_only.Contains(name)) return;
-        _battle = main.StartMatch(BotLevel.Easy, bases: bases);
+        _battle = main.StartMatch((bases ? MatchSetup.Bases(2, red: quiet ? null : BotLevel.Easy) : MatchSetup.Duel(2, red: BotLevel.Easy)).With("egypt", "germany"), open);
         if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
         _battle.SkipTo(tick);
         _battle.LookFrom(place, zoom, 0);
@@ -123,8 +167,9 @@ public partial class Showcase(Main main, string folder) : Node
     }
 
     // The scenes were made for a base at (101, 91) with the enemy in the south-east. On Wadden Sea he sits in the north-east.
-    private Vector2 Spot(float x, float z) { Vector3 home = _battle.GroundOf(_battle.Match.World.Map.Home(0, Mover.Land)); return new Vector2(home.X + x - 101, home.Z - z + 91); }
-    private Vector3 Spot3(float x, float z) => new(Spot(x, z).X, 0, Spot(x, z).Y);
+    private static readonly int _home = new Map(Map.WaddenSea).Home(0, Mover.Land);
+    private static Vector2 Spot(float x, float z) => new(Map.CentreX(_home) / 1000f + x - 101, Map.CentreY(_home) / 1000f - z + 91);
+    private static Vector3 Spot3(float x, float z) => new(Spot(x, z).X, 0, Spot(x, z).Y);
 
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private void Make(string id) => _battle.Build(Type(id));

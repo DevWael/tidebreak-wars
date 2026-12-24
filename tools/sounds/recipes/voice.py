@@ -97,7 +97,12 @@ LINES = {
   'unit_lost': ["We have lost one of ours.", "One crew down, Commander."],
   'winning': "We are nearly there, Commander. Hold those vents!", 'losing': "The enemy is close to winning! Take their vents, now!",
   'victory': "Victory! The tide is ours!", 'defeat': "Defeat. The sea keeps the rest.",
-  'welcome': "Harbour Control, on the air. Mind the tide, Commander."}}
+  'welcome': "Harbour Control, on the air. Mind the tide, Commander.",
+  # weapons of mass destruction: no jokes here
+  'power_built': "Our strategic weapon stands. The countdown is running.", 'enemy_power': "Warning. The enemy has built a strategic weapon.",
+  'power_ready': "Strategic weapon ready. The decision is yours, Commander.", 'enemy_ready': "Warning. The enemy can strike at any moment.",
+  'strike_soon': "One minute until the enemy can strike.", 'launched': "Launch confirmed. There is no calling it back.",
+  'strike': "Strike incoming! Clear the marked area!"}}
 
 def lines():
     for who, acts in LINES.items():
@@ -122,7 +127,7 @@ WHO = {
  'redpilot': dict(lang='en-gb', timbre={'bf_alice': .6, 'bf_isabella': .4}, manner={'bf_alice': .6, 'af_bella': .4}, push=1.15, shift=-1.5, speed=1.06, lively=8, pitch=180, tries=(1.0, 1.07)),
  'control': dict(lang='en-gb', timbre={'bf_emma': .6, 'bf_isabella': .4}, manner={'bf_emma': .7, 'bf_isabella': .3}, push=1.1, shift=-.4, speed=1.06, lively=9, pitch=195)}
 # Orders to shoot are quicker and higher; the emergency lines of the announcer too.
-MOOD = {'attack': (1.05, .6), 'retreat': (1.04, .3), 'ability': (1, .1), 'flood_soon': (1.08, .5), 'ebb_soon': (1.08, .5), 'attacked': (1.06, .5), 'losing': (1.06, .4), 'victory': (.98, .5), 'defeat': (.95, -.5)}
+MOOD = {'attack': (1.05, .6), 'retreat': (1.04, .3), 'ability': (1, .1), 'flood_soon': (1.08, .5), 'ebb_soon': (1.08, .5), 'attacked': (1.06, .5), 'losing': (1.06, .4), 'strike': (1.08, .5), 'launched': (.97, -.3), 'enemy_ready': (1.02, .2), 'victory': (.98, .5), 'defeat': (.95, -.5)}
 
 @functools.lru_cache(None)
 def kokoro():

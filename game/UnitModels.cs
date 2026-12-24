@@ -79,7 +79,7 @@ public partial class UnitModels : Node3D
     private float _points, _delta;
     private double _clock;
     // Soldiers who have fallen lie there for a while.
-    private readonly List<(int Model, int Team, Transform3D Place, float Way, double Born)> _fallen = [];
+    private readonly List<(int Model, Color Colour, Transform3D Place, float Way, double Born)> _fallen = [];
     private const float FallenStay = 9;
 
     public UnitModels(int capacity)
@@ -137,12 +137,13 @@ public partial class UnitModels : Node3D
         _clock += delta;
     }
 
+    /// <param name="player">Whose paint it wears.</param>
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
     /// <param name="burnt">0 for a healthy unit, 1 for a wreck.</param>
     /// <param name="figures">How many of a squad are left.</param>
     /// <param name="ground">For a squad: the height under each of its figures.</param>
-    public void Draw(int unit, UnitType type, int team, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null)
+    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null)
     {
         if (!_models.TryGetValue(type.Model, out int m)) return;
         Model model = Models[m];
@@ -151,10 +152,10 @@ public partial class UnitModels : Node3D
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0;
         _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : model.Walks ? 8 : 3.5f) * _delta);
         _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
+        Color colour = Paint.Of(team, player);
         KeepSquad();
         _pose[unit] = new Transform3D(turn, place);
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        Color colour = TeamColour[team].SrgbToLinear() with { A = team }; // the shader works in linear colours
         if (model.Walks) _spin[unit] = (_spin[unit] + _delta * 9.5f * speed) % Mathf.Tau;
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
@@ -177,7 +178,7 @@ public partial class UnitModels : Node3D
             if (_figures[unit] < figures) _figures[unit] = figures;
             // Those who are missing since the last picture have just fallen.
             for (; _figures[unit] > figures; _figures[unit]--)
-                if (_fallen.Count < 200) _fallen.Add((m, team, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
+                if (_fallen.Count < 200) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
         }
     }
 
@@ -206,21 +207,21 @@ public partial class UnitModels : Node3D
     public void End()
     {
         _fallen.RemoveAll(f => _clock - f.Born > FallenStay);
-        foreach ((int m, int team, Transform3D place, float way, double born) in _fallen)
+        foreach ((int m, Color colour, Transform3D place, float way, double born) in _fallen)
         {
             // They fall over and later sink into the sand.
             float age = (float)(_clock - born), fall = Mathf.SmoothStep(0, 0.45f, age) * 1.5f, gone = Mathf.SmoothStep(FallenStay - 2, FallenStay, age);
             var body = new Basis(Vector3.Up, way) * new Basis(Vector3.Right, -fall) * Basis.FromScale(Vector3.One * Models[m].Scale);
-            Put(m, new Transform3D(body, place.Origin + Vector3.Up * (0.25f - gone)), TeamColour[team].SrgbToLinear() with { A = team }, new Color(0, 0, -1, 0.25f));
+            Put(m, new Transform3D(body, place.Origin + Vector3.Up * (0.25f - gone)), colour, new Color(0, 0, -1, 0.25f));
         }
         for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = Math.Min(_next[n], _groups[n].InstanceCount);
         for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = Math.Min(_nextShadow[n], _shadows[n].InstanceCount);
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
-    public void Fall(int unit, UnitType type, int team, Vector3 place, float heading, Func<float, float, float>? ground)
+    public void Fall(int unit, UnitType type, int team, int player, Vector3 place, float heading, Func<float, float, float>? ground)
     {
-        Draw(unit, type, team, place, new Basis(Vector3.Up, heading), heading, null, 0, 0, 0, ground);
+        Draw(unit, type, team, player, place, new Basis(Vector3.Up, heading), heading, null, 0, 0, 0, ground);
         _figures[unit] = 0;
     }
 

@@ -868,5 +868,75 @@
   "sure": -0.38,
   "hz": 186,
   "move": 6.6
+ },
+ "a_power_built": {
+  "words": "Our strategic weapon stands. The countdown is running.",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Our strategic weapon stands. The countdown is running.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 195,
+  "move": 7.3
+ },
+ "a_enemy_power": {
+  "words": "Warning. The enemy has built a strategic weapon.",
+  "speed": 0.95,
+  "row": null,
+  "heard": "Warning, the enemy has built a strategic weapon.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 190,
+  "move": 6.5
+ },
+ "a_power_ready": {
+  "words": "Strategic weapon ready. The decision is yours, Commander.",
+  "speed": 0.95,
+  "row": 110,
+  "heard": "Strategic weapon ready. The decision is yours, Commander.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 184,
+  "move": 7.2
+ },
+ "a_enemy_ready": {
+  "words": "Warning. The enemy can strike at any moment.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "Warning, the enemy can strike at any moment.",
+  "right": true,
+  "sure": -0.24,
+  "hz": 185,
+  "move": 5.7
+ },
+ "a_strike_soon": {
+  "words": "One minute until the enemy can strike.",
+  "speed": 0.95,
+  "row": 110,
+  "heard": "one minute until the enemy can strike.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 197,
+  "move": 5.6
+ },
+ "a_launched": {
+  "words": "Launch confirmed. There is no calling it back.",
+  "speed": 0.95,
+  "row": 45,
+  "heard": "Launch confirmed. There is no calling it back.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 194,
+  "move": 4.8
+ },
+ "a_strike": {
+  "words": "Strike incoming! Clear the marked area!",
+  "speed": 0.95,
+  "row": 200,
+  "heard": "Strike incoming, clear the marked area.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 194,
+  "move": 6.8
  }
 }

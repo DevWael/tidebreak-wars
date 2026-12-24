@@ -105,7 +105,7 @@ public sealed partial class World
                     int n = _seenCount++;
                     _seen[n] = other;
                     _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
-                    _myReach[n] = Types.GunFor(Type[i], Type[other])?.Range ?? 0;
+                    _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
                     int blow = Blow(other, i), shots = blow == 0 ? 0 : Math.Max(1, (Health[i] + blow - 1) / blow);

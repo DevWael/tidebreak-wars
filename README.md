@@ -48,7 +48,15 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-A button on the start screen chooses between two kinds of match:
+The start screen has everything for a match: your country and the computer's, the kind of match, hidden or known map, and how well the computer plays. It remembers what you chose. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
+
+![The start screen: ten flags for you, ten for the computer, and the rules of the match](design/shots/start.jpg)
+
+Every country has its own paint, and its flag flies over its base. Your marks are plain blue; those of the enemy are red with dark bars, and diamonds on the small map.
+
+![Sand-coloured tanks of Egypt against dark French ones](design/shots/countries.jpg)
+
+There are two kinds of match:
 
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
@@ -106,6 +114,7 @@ The first match with a base shows hints from the first power plant to the first 
 dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
 dotnet run -c Release --project src/SpeedTest -- ladder 40              # does each level beat the one below?
+dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
@@ -116,6 +125,10 @@ tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictur
 ```
 
 A match is fully described by its set-up (seed, players, options) and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
+
+## Flags
+
+The ten flags in `game/assets/flags` are drawings in the public domain, from [country-flags](https://github.com/hampusborgos/country-flags) (taken from Wikimedia Commons). `tools/flags.gd` makes the files.
 
 ## Sounds
 

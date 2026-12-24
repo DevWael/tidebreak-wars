@@ -11,6 +11,8 @@ using TidebreakWars.Rules;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
+//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
+//                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 // Add map="White Sea" to play on another map than Wadden Sea.
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
@@ -23,6 +25,7 @@ if (mode == "duels") return Duels(Number(1, 4000), args.Skip(2).ToArray());
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
+if (mode == "countries") return Countries(Number(1, 40), Level(2));
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 
@@ -289,4 +292,53 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         }
         return (match, total / world.Tick, worst, first, cells);
     }
+}
+
+// Every match is played twice with the sides changed. A country is changed when it wins more than 53% or less than 47%,
+// but only many matches can say that: the number behind ± is one standard error.
+int Countries(int count, BotLevel level)
+{
+    string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    string[]? only = Option("only")?.Split(',');
+    IReadOnlyList<Country> all = Option("bonuses") is { } file ? Country.Read(File.ReadAllText(file)) : Country.All;
+    MassWeapons weapons = Enum.Parse<MassWeapons>(Option("weapons") ?? "None", true);
+    Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
+    var won = new double[tested.Length, count];
+    var minutes = new double[tested.Length, count];
+    // What each side had, for "why": extractors after 5 and 10 minutes, brine-fire earned by then, and units lost by then.
+    var facts = new double[tested.Length, count, 2, 6];
+    Parallel.For(0, tested.Length * count, parallel, n =>
+    {
+        (int c, int m) = (n % tested.Length, n / tested.Length);
+        Country me = tested[c];
+        Country[] others = [.. all.Where(o => o.Union == me.Union && o.Id != me.Id)];
+        Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
+        int side = m % 2;
+        PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons });
+        while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
+        {
+            match.Step();
+            int at = match.World.Tick == 5 * 1200 ? 0 : match.World.Tick == 10 * 1200 ? 1 : -1;
+            if (at >= 0)
+                for (int who = 0; who < 2; who++)
+                {
+                    int p = who == 0 ? side : 1 - side;
+                    facts[c, m, who, at] = match.Extractors.Count(e => e >= 0 && match.World.Player[e] == p);
+                    facts[c, m, who, 2 + at] = match.Players[p].Earned;
+                    facts[c, m, who, 4 + at] = match.World.LostInBattle[p] + match.World.LostToWater[p];
+                }
+        }
+        (won[c, m], minutes[c, m]) = (match.Winner < 0 ? 0.5 : match.Winner == side ? 1 : 0, match.World.Tick / 60.0 / Tide.TicksPerSecond);
+    });
+    Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "a player without a country" : "the others of its union")}");
+    for (int c = 0; c < tested.Length; c++)
+    {
+        double share = Enumerable.Range(0, count).Average(m => won[c, m]), length = Enumerable.Range(0, count).Average(m => minutes[c, m]);
+        Console.WriteLine($"  {tested[c].Id,-14} wins {100 * share,3:F0}% ± {100 * Math.Sqrt(share * (1 - share) / count):F0}, {length:F0} minutes");
+        if (!args.Contains("why")) continue;
+        string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
+        Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
+    }
+    return 0;
 }

@@ -27,6 +27,7 @@ public sealed class PathFinder(Map map)
     private readonly bool[] _waited = new bool[Map.Cells * Windows];
     private long[] _heap = new long[4096];
     private int _heapSize, _search;
+    private bool _wades;                    // shallow water does not slow the unit down
     private bool _mirror;                   // team 1 looks at the map from the other side, so equal routes are chosen alike
 
     /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
@@ -44,9 +45,9 @@ public sealed class PathFinder(Map map)
     /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
     public bool WaitsInTheOpen { get; private set; }
 
-    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path)
+    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
     {
-        Begin(team, tread, speed, start, goal, tick);
+        Begin(team, tread, speed, start, goal, tick, wades);
         return Go(int.MaxValue, path) == true;
     }
 
@@ -55,9 +56,10 @@ public sealed class PathFinder(Map map)
     private bool _hopeless;
 
     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
-    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick)
+    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false)
     {
         Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
+        _wades = wades;
         Opened = 0;
         _hopeless = goal != Safety && map.Region(mover, start) != map.Region(mover, goal);
         if (_hopeless) return;
@@ -107,7 +109,7 @@ public sealed class PathFinder(Map map)
                 int next = cell + Offset[way], length = Length[way];
                 bool always = map.NeverCloses(mover, next);
                 if (always && _done[next] == _search) continue;
-                int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now);
+                int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
                 if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
                 int at = tick + arrive / Sub;
                 bool closed = map.IsClosed(mover, next, at);
@@ -171,13 +173,14 @@ public sealed class PathFinder(Map map)
     }
 
     /// <summary>Speed in mm per tick on a cell: by the kind of ground (data/game/ground.csv), and in water by its depth.</summary>
-    public static int SpeedOn(Map map, Tread tread, int speed, int cell, int tick)
+    /// <param name="wades">Shallow water does not slow it down.</param>
+    public static int SpeedOn(Map map, Tread tread, int speed, int cell, int tick, bool wades = false)
     {
         if (tread == Tread.Keel) return speed;
         int depth = Tide.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
         if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
-        return depth <= 0 ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
+        return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }
 
     private static int Guess(int cell, int goal, int speed)
