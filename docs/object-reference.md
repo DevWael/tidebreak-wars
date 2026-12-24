@@ -514,6 +514,8 @@ Any personality can run at any difficulty. Admiral is available in the campaign 
 
 ## Factions and countries
 
+> Replaced by [Two unions, ten countries](countries.md). The units below stay as the shared armies: Concord becomes NATO, Ironward becomes the Soviet Union, and Meridian's models become special units.
+
 Each faction plays differently, and each of its three countries adds one national bonus and one unique unit or doctrine card that no other country has.
 
 | Faction | Strength | Best phase | Weakness | Reliability |
