@@ -29,7 +29,8 @@ public sealed class Trails
     }
 
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
-    public void Follow(int unit, Mover kind, Vector3 place, float heading, float level)
+    /// <param name="speed">Of this type of unit, in mm for each tick.</param>
+    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level)
     {
         Vector3 before = _last[unit];
         _last[unit] = place;
@@ -39,7 +40,7 @@ public sealed class Trails
         var back = new Vector2(-Mathf.Sin(heading), -Mathf.Cos(heading));
         Vector2 from = new(before.X, before.Z), to = new(place.X, place.Z);
         // A ship that only turns on the spot makes little foam; at full speed the streaks are thick and stay long.
-        float pace = Math.Clamp(way / (MoverData.Speed[(int)kind] * 0.0008f), 0, 1);
+        float pace = Math.Clamp(way / (speed * 0.0008f), 0, 1);
         bool floats = kind != Mover.Tank && place.Y <= level + 0.3f && place.Y >= level - 1.6f;
         if (kind == Mover.Tank)
         {

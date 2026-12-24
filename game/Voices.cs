@@ -44,7 +44,7 @@ public partial class Voices : Node
     /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
     public void Answer(Mover crew, string action)
     {
-        if (!Settings.CrewsAnswer) return;
+        if (!Settings.CrewsAnswer || (int)crew >= Crews.Length) return; // buildings have no crew that answers
         string name = $"v_{Crews[(int)crew]}_{action}";
         if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
         _crewSaid = name;

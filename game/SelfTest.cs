@@ -74,7 +74,7 @@ public partial class SelfTest(Main main) : Node
         }
         if (Wants("news")) { await CheckGroupsAndNews(battle); await CheckView(battle); await CheckTheSeaWarns(battle); }
         if (Wants("menus")) { await CheckMenus(battle); battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()); }
-        if (Wants("settings")) { await Tap(Key.Escape); await CheckGraphicsSettings(); await CheckSpeedTest(battle); }
+        if (Wants("settings")) { await Tap(Key.Escape); await CheckControls(battle); await CheckGraphicsSettings(); await CheckSpeedTest(battle); }
         string[] errors = _errors.Seen;
         Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
     }
@@ -88,7 +88,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Q);
         Check("Q selects the army", battle.Selected.Count == 21, $"{battle.Selected.Count}");
         await Tap(Key.Tab);
-        Mover second = battle.Subgroup;
+        int second = battle.Subgroup;
         await Tap(Key.Tab);
         Check("Tab changes the unit type", battle.Subgroup != second);
 
@@ -149,8 +149,8 @@ public partial class SelfTest(Main main) : Node
 
         await Click(At(vent), MouseButton.Right);
         await Click(At(vent + new Vector3(30, 0, 0)), MouseButton.Right, alt: true);
-        await Until(() => battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0), 60);
-        Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0));
+        await Until(() => battle.Selected.Any(i => battle.Now.Plan[i].Length > 0), 60);
+        Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Plan[i].Length > 0));
 
         await Drag(At(vent + new Vector3(-30, 0, 0)), At(vent + new Vector3(30, 0, 0)), MouseButton.Right, MouseButton.Left);
         Check("both buttons draw a formation", Last() == OrderKind.Move && battle.LastOrder!.CellEnd >= 0 && battle.Selected.Count == 9, $"{battle.LastOrder}");
@@ -206,9 +206,21 @@ public partial class SelfTest(Main main) : Node
         await Click(map.Position + map.Size * new Vector2(0.8f, 0.8f), MouseButton.Left);
         Check("the minimap moves the view", battle.Focus.X > 300 && battle.Focus.Z > 250, battle.Focus.ToString());
         Check("a minimap click keeps the selection", battle.Selected.Count == size);
+        battle.LookFrom(new Vector2(224, 200), 205, 0);
+        await Frames(2);
+        var corner = new Vector2(600, 400);
         float zoom = battle.WantedZoom;
-        await Click(new Vector2(700, 450), MouseButton.WheelUp);
-        Check("the wheel zooms", battle.WantedZoom < zoom);
+        Vector3 under = battle.GroundUnder(corner)!.Value;
+        for (int n = 0; n < 3; n++) await Click(corner, MouseButton.WheelUp);
+        await Until(() => Math.Abs(battle.Camera.Position.DistanceTo(battle.Focus) - battle.WantedZoom * 1.232f) < 1, 60);
+        Check("the wheel zooms towards the mouse", battle.WantedZoom < zoom * 0.8f && battle.GroundUnder(corner) is { } still && still.DistanceTo(under) < 5, $"{under} {battle.GroundUnder(corner)}");
+        zoom = battle.WantedZoom;
+        await Tap(Key.Kp2);
+        await Tap(Key.J, ctrl: true);
+        await Tap(Key.Space, shift: true);
+        bool bars = Settings.Has(Habit.HealthBars);
+        await Tap(Key.Space, shift: true);
+        Check("the keypad zooms, and Shift with Space shows all health bars", battle.WantedZoom > zoom && bars && !Settings.Has(Habit.HealthBars));
 
     }
 
@@ -298,8 +310,8 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.B, shift: true);
         OrderKind[] wanted = [OrderKind.Move, OrderKind.Move, OrderKind.AttackMove, OrderKind.AttackMove, OrderKind.ForceFire, OrderKind.Scatter, OrderKind.AwaitTide, OrderKind.Ability, OrderKind.Retreat];
         Check("Shift queues every kind of order", Kinds().SequenceEqual(wanted), string.Join(" ", Kinds()));
-        await Until(() => battle.Now.Waypoints[unit].Length == wanted.Length - 1, 60);
-        Check("the rules hold the same queue", battle.Now.Waypoints[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Waypoints[unit].Length} {steps.Count}");
+        await Until(() => battle.Now.Plan[unit].Length == wanted.Length - 1, 60);
+        Check("the rules hold the same queue", battle.Now.Plan[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Plan[unit].Length} {steps.Count}");
         int answers = battle.Routes.Answers;
         await Until(() => battle.Routes.Answers > answers + 1 && battle.Routes.Groups.Any(r => r.Steps.Length == wanted.Length), 200);
         Hold(Key.Shift, true);
@@ -341,7 +353,7 @@ public partial class SelfTest(Main main) : Node
         Check("the mouse tells when the sea comes", main.Hud!.Part<PointerAdvice>().Said.Contains("floods") && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
         await Tap(Key.S);
         await Until(() => steps.Count == 0, 60);
-        Check("S clears the list", steps.Count == 0 && battle.Now.Waypoints[unit].Length == 0);
+        Check("S clears the list", steps.Count == 0 && battle.Now.Plan[unit].Length == 0);
     }
 
     private async Task CheckGroupsAndNews(Battle battle)
@@ -349,7 +361,7 @@ public partial class SelfTest(Main main) : Node
         GroupBar groups = main.Hud!.Part<GroupBar>();
         int tanks = battle.GroupMembers(5)!.Length;
         await Tap(Key.Q);
-        for (int n = 0; n < 3 && battle.Subgroup != Mover.Ship; n++) await Tap(Key.Tab);
+        for (int n = 0; n < 3 && battle.SubgroupType.Mover != Mover.Ship; n++) await Tap(Key.Tab);
         battle.SelectAll(Mover.Ship);
         await Tap(Key.Key2, ctrl: true);
         int ships = battle.Selected.Count;
@@ -358,7 +370,7 @@ public partial class SelfTest(Main main) : Node
         Rect2 tab = groups.Tabs.First(t => t.Number == 5).Box;
         await Click(tab.GetCenter(), MouseButton.Left);
         bool one = battle.Selected.Count == tanks;
-        await Click(tab.GetCenter(), MouseButton.Left);
+        await Click(tab.GetCenter(), MouseButton.Left, twice: true);
         Vector3 middle = battle.Focus;
         await Tap(Key.Key2, shift: true);
         Check("a click on a tab selects the group, a second one goes there, and Shift with the number adds one", one && battle.Selected.Count == tanks + ships && middle.DistanceTo(battle.Focus) < 1 && battle.Selected.Any(i => battle.Now.Place[i].DistanceTo(battle.Focus) < 60),
@@ -424,6 +436,49 @@ public partial class SelfTest(Main main) : Node
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
     private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+
+    /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>
+    private async Task CheckControls(Battle battle)
+    {
+        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the keys start with those of Red Alert 3", Keys.AllStandard);
+        await Frames(2);
+        Shoot("settings-Controls");
+        await Press("Stop0", Key.K);
+        bool taken = Keys.Get(Act.Stop) == Key.K && Keys.Get(Act.View2) == default;
+        await Press("Scatter1", Key.F5, ctrl: true);
+        await Press("Retreat0", Key.Key4); // a number stays with the groups
+        bool waits = Find<Button>(main).Single(b => b.Name == "Retreat0").Text == "Press a key";
+        await Tap(Key.Escape);
+        Check("a new key takes the place of the old one, numbers stay with the groups, and Esc only ends the question", taken && waits && Keys.Get(Act.Scatter, 1) == new Combo(Key.F5, Ctrl: true) && Keys.Get(Act.Retreat) == Key.B && Find<SettingsScreen>(main).Any());
+        var kept = new ConfigFile();
+        kept.Load("user://settings.cfg");
+        Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
+        await Tap(Key.Escape);
+        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.Contains("K: stop") && l.Text.StartsWith("Your own keys")));
+        await Tap(Key.Escape);
+        battle.SelectAll(Mover.Land);
+        int given = battle.OrdersGiven;
+        await Tap(Key.S);
+        bool silent = battle.OrdersGiven == given;
+        await Tap(Key.K);
+        Check("the new key works in the match and the old one does not", silent && battle.LastOrder?.Kind == OrderKind.None && battle.OrdersGiven == given + 1);
+        await Tap(Key.Escape);
+        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("reset brings the standard keys back", Keys.AllStandard);
+        await Tap(Key.Escape);
+
+        async Task Press(string name, Key key, bool ctrl = false)
+        {
+            Button button = Find<Button>(main).Single(b => b.Name == name);
+            Find<ScrollContainer>(main).Single().EnsureControlVisible(button);
+            await Frames(2);
+            await Click(button.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Tap(key, ctrl: ctrl);
+        }
+    }
 
     private async Task CheckGraphicsSettings()
     {
@@ -536,15 +591,15 @@ public partial class SelfTest(Main main) : Node
     // Input events use window pixels; the game works in its own 1920 x 1080 space.
     private Vector2 Window(Vector2 place) => GetViewport().GetScreenTransform() * place;
 
-    private static void Button(Vector2 at, MouseButton button, bool down, bool ctrl = false, bool alt = false, bool shift = false) => Input.ParseInputEvent(new InputEventMouseButton
-        { Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
+    private static void Button(Vector2 at, MouseButton button, bool down, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false) => Input.ParseInputEvent(new InputEventMouseButton
+        { DoubleClick = twice && down, Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
 
-    private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false)
+    private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
     {
         place = Window(place);
         Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
         await Frames(1);
-        Button(place, button, true, ctrl, alt, shift);
+        Button(place, button, true, ctrl, alt, shift, twice);
         await Frames(1);
         Button(place, button, false, ctrl, alt, shift);
         await Frames(2);

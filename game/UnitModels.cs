@@ -14,6 +14,7 @@ public partial class UnitModels : Node3D
     public static readonly Color[] SideLight = [new("2480ff"), new("ff3a1e")];
     public static readonly float[] Height = [3.8f, 3.4f, 10f];
     // The models. A type of unit names its model in the catalogue, and several types may share one.
+    public static float HeightOf(Mover mover) => (int)mover < Height.Length ? Height[(int)mover] : 9;
     private static readonly string[] File = ["halberd", "skiff-lancer", "lamplighter"];
     private readonly Dictionary<string, int> _models = File.Select((name, n) => (name, n)).ToDictionary(m => m.name, m => m.n);
     // The joints of the models, in m. A turret turns around its ring; the third part spins around its axle.

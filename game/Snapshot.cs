@@ -21,7 +21,6 @@ public sealed class Snapshot
     public readonly int[] Goal = new int[Capacity], Target = new int[Capacity];
     public readonly bool[] WaitsForTide = new bool[Capacity]; // the order goes on when the sea allows
     public readonly (OrderKind Kind, int Cell, int Target)[][] Plan = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<(OrderKind, int, int)>())];
-    public readonly int[][] Waypoints = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<int>())];
     public readonly Stance[] Stances = new Stance[Capacity];
     public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
@@ -66,7 +65,6 @@ public sealed class Snapshot
             Target[i] = mine ? world.TargetOf(i) : -1;
             WaitsForTide[i] = mine && world.WaitsForTide(i);
             Plan[i] = mine ? world.PlanOf(i) : [];
-            Waypoints[i] = mine ? [.. world.Waypoints(i)] : [];
             Stances[i] = world.Stances[i];
             Locked[i] = world.Locked[i];
             Auto[i] = world.Auto[i];

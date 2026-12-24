@@ -261,15 +261,17 @@ The HUD keeps the map clear and puts the tide where the eye already goes. Screen
 - **Top centre:** the Tide Clock, a horizontal bar showing the current phase, time to the next, and the next two phases ahead.
 - **Top left:** brine-fire, power used and available, supply.
 - **Right sidebar:** production in four tabs (structures, infantry, vehicles and ships, aircraft) with build queues and hotkeys. Classic layout, familiar to the genre.
-- **Bottom right:** minimap with a tide overlay that previews which tiles flood or dry next.
-- **Bottom centre:** selected unit card with health, veterancy and the one secondary-ability button.
+- **Top right:** match time, speed and stand-still buttons, and the minimap with the water as it is now and rings for fresh news. The build tabs go below it.
+- **Left:** the last five events. A click goes there and selects the units.
+- **Bottom centre:** selected unit card with health, veterancy and the one secondary-ability button. Above it a tab for each control group.
 - **Bottom left:** three doctrine cards with charge rings.
 
 **Command model**
 
-- Left click selects, right click orders. Attack-move, patrol, waypoints, control groups 0 to 9.
+- Left click selects, right click orders. Attack-move, waypoints, control groups 0 to 9. The full list of orders and keys is in the [object reference](object-reference.md#unit-ai-and-control).
+- **Shift puts any order behind the others.** The real way of the whole queue is drawn with the time of arrival at each step, and turns red where the sea gets there first.
 - One key (F) fires the secondary ability for every selected unit type that has it ready.
-- Holding Alt paints a tide preview on the main view: blue hatch for tiles that will flood, sand hatch for tiles that will dry.
+- Holding V paints a tide preview on the main view: blue hatch for tiles that will flood, sand hatch for tiles that will dry.
 - Units warn before a transition strands them, and idle ones move to safety by themselves. Units that are fighting or on Hold Position stay put. A setting turns this off.
 
 **Reading the battlefield**

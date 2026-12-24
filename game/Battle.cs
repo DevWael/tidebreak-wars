@@ -97,7 +97,7 @@ public partial class Battle : Node3D
         ReadPointer();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
-        ShowTide = Input.IsKeyPressed(Key.V);
+        ShowTide = Keys.Holds(Act.TidePreview);
         Draw((float)played);
     }
 

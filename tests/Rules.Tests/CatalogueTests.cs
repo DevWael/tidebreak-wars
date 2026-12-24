@@ -21,10 +21,6 @@ public class CatalogueTests
         Assert.Equal((325, 50), (types[tank].Speed, types[tank].Reload)); // 6.5 m/s and 2.5 s
     }
 
-    [Fact]
-    public void The_first_three_rows_stand_in_the_order_of_the_movers() // the screen still counts on it, see MoverData
-        => Assert.Equal([Mover.Land, Mover.Hover, Mover.Ship], Catalogue.Standard.All.Take(3).Select(t => t.Mover));
-
     [Theory]
     [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400", "cells")]
     [InlineData("scout-car,Scout Car,concord,wheels,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0", "mover")]

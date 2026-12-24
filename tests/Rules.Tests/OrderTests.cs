@@ -34,7 +34,7 @@ public class OrderTests
         world.Give(new Command(0, OrderKind.Move, Home + 14, -1, [tank], Queue: true));
         world.Give(new Command(0, OrderKind.Move, Home - 14, -1, [tank], Queue: true));
         Run(world, 5);
-        Assert.Single(world.Waypoints(tank));
+        Assert.Single(world.PlanOf(tank));
         int farthest = 0;
         for (int t = 0; t < 500; t++) { world.Step(); farthest = Math.Max(farthest, world.X[tank]); }
         Assert.True(farthest > Map.CentreX(Home) + 24_000);

@@ -61,10 +61,10 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             (string text, Color colour) = Advice(route, now, later || Battle.ShowsPlans);
             if (text == "") continue;
             Said += text + "\n";
-            DrawRect(new Rect2(at + new Vector2(-4, -16), new Vector2(Wide(text, 17, Strong) + 34, 22)), new Color(Dark, 0.55f));
+            Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(text, 17, Strong) + 38, 24)), new Color(Dark, 0.86f));
             Icon(this, Icons.Of(route.Type), at + new Vector2(8, -5), 18, colour);
-            Text(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
-            at.Y += 24;
+            Plain(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
+            at.Y += 26;
         }
     }
 
@@ -81,8 +81,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
         return leg.Risk switch
         {
-            Risk.SeaFirst when leg.Wait > 0 => ($"{(mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Danger),
-            Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Danger),
+            Risk.SeaFirst when leg.Wait > 0 => ($"{(mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
+            Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };
     }
