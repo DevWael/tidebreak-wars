@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the self-test of the game: it plays with mouse and keys and checks that the game reacts. Four parts run side by side,
+# Runs the self-test of the game: it plays with mouse and keys and checks that the game reacts. Five parts run side by side,
 # each with its own settings, which takes about 40 seconds instead of 80.
 #   tools/selftest.sh [WIDTHxHEIGHT] [--shots=FOLDER]
 # It needs xvfb, and GODOT with the path of the program. Build the game first.
@@ -7,14 +7,14 @@ size=${1:-960x540}
 [ $# -gt 0 ] && shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for part in orders news menus,settings bases; do
+for part in orders news menus,settings bases guide; do
     mkdir -p "$work/$part"
     XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
         --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1 &
 done
 wait
 failed=0
-for part in orders news menus,settings bases; do
+for part in orders news menus,settings bases guide; do
     grep -E "^(ok|FAIL|     )" "$work/$part.txt"
     grep -q "^SELFTEST PASS" "$work/$part.txt" || { failed=1; echo "FAIL part $part"; grep -q "^SELFTEST" "$work/$part.txt" || tail -15 "$work/$part.txt"; }
 done

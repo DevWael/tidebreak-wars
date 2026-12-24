@@ -60,7 +60,7 @@ Read across a row: a 100-damage AP shell deals 100 to a Heavy tank, 25 to infant
 - **Minimum**: every hit deals at least 1 damage.
 - **Squads**: health is per soldier, and a squad's weapon line is the fire of the whole squad. Its damage falls in proportion as soldiers die, and the squad is gone with its last soldier.
 - **Health states**: below 50% a unit moves 10% slower; below 25% it moves 20% slower, fires 20% slower and smokes. A structure below 25% produces at half speed.
-- **Repair**: vehicles and ships within 25 m of their own production building repair at 1% of max health per second, free. Structures repair at 2% per second for 15% of their cost per full repair. Engineers repair at 20 HP/s.
+- **Repair**: vehicles and ships within 28 m of a building that makes them repair at 2% of max health per second, free, after 5 s without a hit. Structures repair at 2% per second for half their cost per full repair.
 - **Wrecks**: a destroyed vehicle leaves salvage worth 15% of its cost. A sunken ship becomes salvage on the seabed, reachable at the next Ebb. Sold structures refund 50%.
 
 **Veterancy** comes from the value of enemy health you destroy, measured against your own cost.
@@ -414,7 +414,7 @@ W = G - C \times L + Z
 - **Escorting**: A unit on Guard of another unit follows it at 8 m and engages anything that attacks it. Escorting ships keep to the seaward side.
 - **Allied players**: In team games, allied players' units are allies: shared sight, 25% friendly fire, and no shared control unless the lobby allows it.
 - **Leaving production**: New units leave by the building's exit point (the SOCKET\_exit sockets in the 3D models) and go to the rally point. If the rally point will be under water when a non-amphibious unit arrives, the unit waits at the exit and the rally flag flashes.
-- **Repairs**: Vehicles and ships within 25 m of their own production building repair for free. With auto-repair on, a unit with no order below 30% health drives to the nearest one, and aircraft fly to their pad or mast. Auto-repair is off by default for players and on for the computer.
+- **Repairs**: Vehicles and ships within 28 m of a building that makes them repair for free. With auto-repair on, a unit with no order below 30% health drives to the nearest one, and aircraft fly to their pad or mast. Auto-repair is off by default for players and on for the computer.
 - **Garrisons**: Infantry garrison on order: Pillbox 2, Extractor Bunker 4, Tide Station 4, Lighthouse 6, Fishing hut 3. They leave by themselves when the building falls below 20% health. Fire damage on a garrisoned building also burns the occupants at 50%.
 - **Base defence**: Idle units on Guard within 40 m of your structures answer attacks on those structures.
 - **Construction**: Units keep clear of building footprints and Skylift drop zones. A builder whose site is under fire waits 40 m away until it is quiet, unless it was ordered to go anyway.
@@ -433,7 +433,7 @@ W = G - C \times L + Z
 | Flak Tower | 85 m | Aircraft, nearest first | Needs 10 power. Leads its targets. Pauses for 3 s after 8 s of fire. |
 | Lighthouse Battery | 75 m | Ships, then Heavy, then Light | Needs 10 power. Its beacon spots for every allied weapon and reveals submerged units within 40 m. |
 | Coral Battery | 90 m | Aircraft, nearest first | Needs 10 power. Splits a salvo over two aircraft when both are under 300 HP. |
-| Production buildings | — | — | Hold a build queue, a rally point and their exit points; repair vehicles or ships within 25 m. |
+| Production buildings | — | — | Hold a build queue, a rally point and their exit points; repair the units they make within 28 m of their walls. |
 | Superweapons | — | — | Fire only when ordered. The computer's targeting is under Difficulty levels. |
 
 ### Engine notes
