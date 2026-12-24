@@ -102,8 +102,21 @@ public partial class SelfTest(Main main) : Node
 
         Vector3 before = battle.Focus;
         given = battle.OrdersGiven;
-        await Drag(new Vector2(700, 400), new Vector2(900, 500), MouseButton.Right);
-        Check("right-drag scrolls without an order", battle.Focus != before && battle.OrdersGiven == given);
+        Vector2 hold = Window(new Vector2(700, 400)), pull = Window(new Vector2(1000, 400));
+        Input.WarpMouse(hold);
+        Button(hold, MouseButton.Right, true);
+        await Frames(2);
+        Input.WarpMouse(pull);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = pull, GlobalPosition = pull, Relative = pull - hold });
+        await Frames(4);
+        Vector3 halfway = battle.Focus;
+        await Frames(6);
+        Check("holding the right button keeps scrolling", halfway.X > before.X && battle.Focus.X > halfway.X, $"{before} {halfway} {battle.Focus}");
+        Button(pull, MouseButton.Right, false);
+        await Frames(2);
+        Vector3 rest = battle.Focus;
+        await Frames(4);
+        Check("letting go stops it and gives no order", battle.Focus.DistanceTo(rest) < 0.5f && battle.OrdersGiven == given);
         await Tap(Key.J, ctrl: true);
         Vector3 saved = battle.Focus;
         await Tap(Key.H);

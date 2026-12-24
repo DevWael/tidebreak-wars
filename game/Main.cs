@@ -13,7 +13,7 @@ public partial class Main : Node
         "Hold both buttons and drag to draw a formation. Hold Alt (Option) and click for waypoints. Ctrl-Z plans orders and starts them together.\n" +
         "S stops, X scatters, F uses the ability, Tab changes the unit type. Stances: Alt + A aggressive, S guard, D hold ground, F hold fire.\n" +
         "Groups: Ctrl (or Command) + number makes one, the number selects it, twice jumps to it.\n" +
-        "View: arrows, screen edge or right-drag scroll. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
+        "View: arrows, screen edge, or hold the right button and pull. Wheel zooms. Hold the wheel, or press [ and ], to turn. \\ resets. H base, Space last event.\n" +
         "Ctrl + J, K, L or ; saves a view and the letter alone returns to it. End hides the panels. F12 saves a picture. \n" +
         "Two extra keys for the sea: B sends units back to safe ground, and holding V shows what floods and dries.";
 
