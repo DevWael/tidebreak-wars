@@ -62,7 +62,7 @@ public class VisionTests(ITestOutputHelper output)
         foreach (Mover kind in Enum.GetValues<Mover>())
         {
             (World world, TeamView view) = Alone(kind, Cell(112, 150), kind == Mover.Ship ? Flood : Ebb, viewer: 0);
-            int metres = TeamView.Sight[(int)kind] / 1000, x = world.X[0], y = world.Y[0];
+            int metres = world.TypeOf(0).Sight / 1000, x = world.X[0], y = world.Y[0];
             Assert.True(view.Vision.Sees(x - (metres - 5) * 1000, y));
             Assert.False(view.Vision.Sees(x - (metres + 5) * 1000, y));
         }

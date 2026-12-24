@@ -10,8 +10,6 @@ public enum MapRule : byte { Hidden, MapKnown }
 /// </summary>
 public sealed class TeamView
 {
-    // First numbers, from the roadmap; bots and playtests decide.
-    public static readonly int[] Sight = [85_000, 100_000, 105_000]; // mm: tank, hovercraft, ship
     /// <summary>150 m on the large maps to come. On this small one that would show half of it at the start.</summary>
     public const int BaseSight = 95_000;
     /// <summary>How high above the ground, or above the water it floats on, a unit has its eyes.</summary>
@@ -100,7 +98,7 @@ public sealed class TeamView
         for (int i = 0; i < world.Count; i++)
         {
             if (world.Team[i] != Team) continue;
-            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), Sight[(int)world.Kind[i]]);
+            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.TypeOf(i).Sight);
             else Vision.Close(i);
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);
