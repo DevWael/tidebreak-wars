@@ -1,0 +1,214 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The start screen, the pause screen and the results.</summary>
+public partial class Main : Node
+{
+    private const string Keys =
+        "Drag a box or press 1 to 4 to select. Right-click to send units or attack.\n" +
+        "Right-click a vent to take it. Press A, then click, to move and fight on the way.\n" +
+        "H sends units to safe ground. S stops them. Hold Alt (Option) to see what floods.\n" +
+        "Move the view with the arrow keys, the screen edges, two fingers or the minimap. Scroll or pinch to zoom.";
+
+    private Battle? _battle;
+    private CanvasLayer _layer = null!;
+    private Control? _screen;
+    private int _matches;
+
+    public override void _Ready()
+    {
+        AddChild(_layer = new CanvasLayer { Layer = 2 });
+        string[] arguments = OS.GetCmdlineUserArgs();
+        string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
+        if (pictures != null) AddChild(new Pictures(this, pictures));
+        else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
+        else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
+        else ShowStart();
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } || _battle == null || _battle.Now.Winner >= 0) return;
+        if (_battle.Paused) Resume(); else ShowPause();
+        GetViewport().SetInputAsHandled();
+    }
+
+    public Hud? Hud { get; private set; }
+    public bool HasScreen => _screen != null;
+
+    public Battle StartMatch(BotLevel level, bool demo = false)
+    {
+        Close();
+        EndBattle();
+        _matches++;
+        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), demo);
+        AddChild(_battle);
+        var layer = new CanvasLayer { Layer = 1 };
+        _battle.AddChild(layer);
+        layer.AddChild(Hud = new Hud(_battle));
+        _battle.Finished += ShowResult;
+        return _battle;
+    }
+
+    private void EndBattle()
+    {
+        _battle?.QueueFree();
+        _battle = null;
+    }
+
+    public void ShowStart()
+    {
+        EndBattle();
+        VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
+        Words(box, "Three vents lie on the seabed. Each one you hold earns a point a second. First to 1,000 points wins.\n\n" +
+            "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
+            "Hovercraft go anywhere, but they are fragile. Tanks left on the flats when the sea returns will drown.\n" +
+            "Fresh units arrive every 30 seconds. Damaged units repair at your base. A match takes about 10 minutes.", 21);
+        Words(box, Keys, 18, new Color("a9bfca"));
+        HBoxContainer row = Row(box);
+        AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
+        AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Quit", () => GetTree().Quit());
+    }
+
+    private void ShowPause()
+    {
+        _battle!.Paused = true;
+        VBoxContainer box = Open("PAUSED", "The tide is waiting for you");
+        Words(box, Keys, 20);
+        HBoxContainer row = Row(box);
+        AddKey(row, "Resume", Resume, true);
+        Button sound = AddKey(row, Sounds.Muted ? "Sound: off" : "Sound: on", () => { });
+        sound.Pressed += () => { Sounds.Muted = !Sounds.Muted; sound.Text = Sounds.Muted ? "Sound: off" : "Sound: on"; };
+        AddKey(row, "Give up", ShowStart);
+    }
+
+    private void Resume()
+    {
+        Close();
+        if (_battle != null) _battle.Paused = false;
+    }
+
+    private void ShowResult()
+    {
+        Battle battle = _battle!;
+        Snapshot now = battle.Now;
+        bool won = now.Winner == Battle.Player;
+        int seconds = now.Tick / Tide.TicksPerSecond;
+        string facts =
+            $"{(won ? "Won" : "Lost")} {now.Score[0]} to {now.Score[1]} against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
+            $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. The lead changed {now.LeadChanges} times.\n" +
+            $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
+            $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.";
+        SaveMatch(battle, facts);
+        VBoxContainer box = Open(won ? "VICTORY" : "DEFEAT", won ? "You used the sea better" : "The sea was on their side");
+        Words(box, facts, 20);
+        Words(box, "Three quick questions, then paste the answers to Claude:", 20, new Color("f5b041"));
+        Ask(box, "Was the moving sea fun?", ["1 annoying", "2", "3", "4", "5 great"]);
+        Ask(box, "Were you ever just waiting?", ["Often", "Sometimes", "Rarely", "Never"]);
+        Ask(box, "Do you want to play again now?", ["Yes", "Maybe later", "No"]);
+        HBoxContainer row = Row(box);
+        Button copy = AddKey(row, "Copy for Claude", () => { }, true);
+        copy.Pressed += () =>
+        {
+            DisplayServer.ClipboardSet($"Tidebreak Wars tide test, match {_matches}\n{facts}\n{Answers()}");
+            copy.Text = "Copied";
+        };
+        AddKey(row, "Play again", () => StartMatch(battle.Level));
+        AddKey(row, "Menu", ShowStart);
+    }
+
+    private readonly Dictionary<string, string> _chosen = [];
+    private string Answers() => string.Join("\n", _chosen.Select(a => $"{a.Key} {a.Value}"));
+
+    private void Ask(VBoxContainer box, string question, string[] answers)
+    {
+        _chosen[question] = "(no answer)";
+        HBoxContainer row = Row(box);
+        row.AddThemeConstantOverride("separation", 10);
+        Words(row, question, 20).CustomMinimumSize = new Vector2(360, 0);
+        var group = new ButtonGroup();
+        foreach (string answer in answers)
+        {
+            Button button = AddKey(row, answer, () => _chosen[question] = answer);
+            button.ToggleMode = true;
+            button.ButtonGroup = group;
+            button.CustomMinimumSize = new Vector2(120, 44);
+        }
+    }
+
+    /// <summary>The seed and the orders are enough to play the whole match again.</summary>
+    private static void SaveMatch(Battle battle, string facts)
+    {
+        using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
+        if (file == null) return;
+        file.StoreLine(facts);
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} fingerprint {battle.Match.World.Fingerprint():X16}");
+        foreach ((int tick, Command order) in battle.Match.Log)
+            if (order.Team == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
+    }
+
+    // ---- Building blocks ----
+
+    private VBoxContainer Open(string title, string line)
+    {
+        Close();
+        var shade = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f, _battle == null ? 1 : 0.78f) };
+        shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _layer.AddChild(shade);
+        _screen = shade;
+        var centre = new CenterContainer();
+        centre.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        shade.AddChild(centre);
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 22);
+        centre.AddChild(box);
+        Words(box, title, 64);
+        Words(box, line, 24, new Color("f5b041"));
+        return box;
+    }
+
+    private void Close()
+    {
+        _screen?.QueueFree();
+        _screen = null;
+    }
+
+    private static Label Words(Container into, string text, int size, Color? colour = null)
+    {
+        var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", colour ?? new Color("eaf4f8"));
+        label.AddThemeConstantOverride("line_spacing", 6);
+        into.AddChild(label);
+        return label;
+    }
+
+    private static HBoxContainer Row(VBoxContainer box)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        box.AddChild(row);
+        return row;
+    }
+
+    private static Button AddKey(Container into, string text, Action press, bool main = false)
+    {
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(190, 56), FocusMode = Control.FocusModeEnum.None };
+        button.AddThemeFontSizeOverride("font_size", 20);
+        foreach ((string state, Color colour) in (ReadOnlySpan<(string, Color)>)[
+            ("normal", main ? new Color("f5b041") : new Color("1b2f3c")), ("hover", main ? new Color("ffc766") : new Color("2a4658")), ("pressed", new Color("3f8f5a"))])
+        {
+            var style = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 16, ContentMarginRight = 16 };
+            style.SetCornerRadiusAll(6);
+            button.AddThemeStyleboxOverride(state, style);
+        }
+        button.AddThemeColorOverride("font_color", main ? new Color("1a1200") : new Color("eaf4f8"));
+        button.AddThemeColorOverride("font_hover_color", main ? new Color("1a1200") : Colors.White);
+        button.Pressed += press;
+        into.AddChild(button);
+        return button;
+    }
+}

@@ -10,9 +10,8 @@ public sealed class PathFinder(Map map)
     /// <summary>A cell of a route. The unit must not enter it before the given tick (0: go when ready).</summary>
     public readonly record struct Stop(int Cell, int NotBefore);
 
-    public const int Safety = -1;           // goal: the nearest free place that is safe all cycle
+    public const int Safety = -2;           // goal: the nearest free place that is safe all cycle
     private const int Sub = 16;             // search time is in 1/16 ticks
-    private const int Margin = 400;         // ticks a cell must stay open after arrival: room for traffic jams
     private const int Windows = 3;
     private const int Longest = 2 * Tide.Cycle - 1; // ticks
 
@@ -24,6 +23,9 @@ public sealed class PathFinder(Map map)
     private readonly bool[] _waited = new bool[Map.Cells * Windows];
     private long[] _heap = new long[4096];
     private int _heapSize, _search;
+
+    /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
+    public int Margin { get; set; } = 400;
 
     /// <summary>For each cell, the tick until which a unit has reserved it as a place to stand.</summary>
     public readonly int[] ReservedUntil = new int[Map.Cells];
@@ -37,7 +39,7 @@ public sealed class PathFinder(Map map)
     /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
     public bool WaitsInTheOpen { get; private set; }
 
-    public bool Find(Mover mover, int speed, int start, int goal, int tick, List<Stop> path)
+    public bool Find(int team, Mover mover, int speed, int start, int goal, int tick, List<Stop> path)
     {
         path.Clear();
         Opened = 0;
@@ -59,12 +61,12 @@ public sealed class PathFinder(Map map)
             _done[state] = _search;
             Opened++;
             int cell = state % Map.Cells, now = _time[state] / Sub;
-            if (goal == Safety ? map.IsSafe(mover, cell) && ReservedUntil[cell] <= tick : cell == goal)
+            if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[cell] <= tick : cell == goal)
             {
                 Duration = now;
                 for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
                 path.Reverse();
-                WaitOnSafeGround(mover, start, tick, path);
+                WaitOnSafeGround(team, mover, start, tick, path);
                 return true;
             }
             bool caught = map.IsClosed(mover, cell, tick + now);
@@ -104,19 +106,19 @@ public sealed class PathFinder(Map map)
     /// The search waits right at the water's edge. Units wait further back, on level safe ground,
     /// so a queue never blocks a ramp or gets pushed into the sea.
     /// </summary>
-    private void WaitOnSafeGround(Mover mover, int start, int tick, List<Stop> path)
+    private void WaitOnSafeGround(int team, Mover mover, int start, int tick, List<Stop> path)
     {
         WaitsInTheOpen = false;
         for (int gate = path.Count - 1; gate >= 0; gate--)
         {
             if (path[gate].NotBefore == 0) continue;
             int leave = gate, travel = 0;
-            while (leave > 0 && !map.IsSafe(mover, path[leave - 1].Cell) && map.NeverCloses(mover, path[leave - 1].Cell) && path[leave - 1].NotBefore == 0)
+            while (leave > 0 && !map.IsSafe(team, mover, path[leave - 1].Cell) && map.NeverCloses(mover, path[leave - 1].Cell) && path[leave - 1].NotBefore == 0)
             {
                 leave--;
                 travel += 2400 / (MoverData.Speed[(int)mover] * 9 / 10);
             }
-            if (!map.IsSafe(mover, leave > 0 ? path[leave - 1].Cell : start))
+            if (!map.IsSafe(team, mover, leave > 0 ? path[leave - 1].Cell : start))
             {
                 WaitsInTheOpen |= path[gate].NotBefore - tick > 30 * Tide.TicksPerSecond;
                 continue;

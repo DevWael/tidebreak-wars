@@ -14,7 +14,7 @@ public partial class SpeedTest : Node3D
     private const int SpeedUp = 5;
     private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp);
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0xF63D8304400F7D9FUL;
+    private const ulong Expected = 0xA42986CF5EA618F7UL;
 
     private static readonly Vector3[] Size = [new(5.4f, 3.2f, 10.2f), new(3.9f, 2.6f, 7.1f), new(7.1f, 6f, 25f)];
     private static readonly Color[] TeamColour = [new("2468a8"), new("a83226")];
@@ -23,6 +23,7 @@ public partial class SpeedTest : Node3D
     private readonly StringBuilder _report = new();
     private readonly List<double> _frames = [];
     private readonly MultiMeshInstance3D[] _groups = new MultiMeshInstance3D[6];
+    private Crowd _crowd = null!;
     private World _world = null!;
     private Task _step = Task.CompletedTask;
     private double _stepTime, _stepTotal, _sinceTick;
@@ -33,8 +34,7 @@ public partial class SpeedTest : Node3D
     private bool _finished;
     private Camera3D _camera = null!;
     private Label _label = null!;
-    private MeshInstance3D _water = null!;
-    private ShaderMaterial _waterLook = null!;
+    private Terrain _terrain = null!;
     private ulong _lastFrame;
     private string? _pictures; // folder for development screenshots, one for each phase
     private TidePhase? _pictured;
@@ -44,17 +44,9 @@ public partial class SpeedTest : Node3D
         foreach (string argument in OS.GetCmdlineUserArgs())
             if (argument.StartsWith("--ticks=")) _ticksPerRound = int.Parse(argument[8..]);
             else if (argument.StartsWith("--pictures=")) _pictures = argument[11..];
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-52, 38, 0), ShadowEnabled = true, LightEnergy = 0.8f, DirectionalShadowMaxDistance = 600 });
-        AddChild(new WorldEnvironment
-        {
-            Environment = new Godot.Environment
-            {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("9fb9c6"),
-                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("c8d8e2"), AmbientLightEnergy = 0.45f,
-            },
-        });
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        AddChild(_terrain = new Terrain(new Map()));
         AddChild(_camera = new Camera3D { Fov = 42, Far = 1500 });
-        BuildGround(new Map());
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_label = new Label { Position = new Vector2(28, 22) });
@@ -91,7 +83,8 @@ public partial class SpeedTest : Node3D
     private void StartRound()
     {
         _round++;
-        _world = new World(_sizes[_round], 1961);
+        _crowd = new Crowd(_sizes[_round], 1961);
+        _world = _crowd.World;
         _from = new Vector3[_world.Count];
         _to = new Vector3[_world.Count];
         _heading = new float[_world.Count];
@@ -126,11 +119,11 @@ public partial class SpeedTest : Node3D
         ticks = Math.Min(ticks, _ticksPerRound - _world.Tick);
         _sinceTick = Math.Min(_sinceTick - ticks * TickLength, TickLength);
         _stepCount += ticks;
-        World world = _world;
+        Crowd crowd = _crowd;
         _step = Task.Run(() =>
         {
             long start = Stopwatch.GetTimestamp();
-            for (int t = 0; t < ticks; t++) world.Step();
+            for (int t = 0; t < ticks; t++) crowd.Step();
             _stepTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         });
     }
@@ -157,9 +150,7 @@ public partial class SpeedTest : Node3D
             int group = (int)_world.Kind[i] * 2 + _world.Team[i];
             _groups[group].Multimesh.SetInstanceTransform(next[group]++, new Transform3D(new Basis(Vector3.Up, _heading[i]), _from[i].Lerp(_to[i], blend)));
         }
-        float level = Tide.Level(_world.Tick) / 1000f;
-        _water.Position = new Vector3(Map.Width, level, Map.Height);
-        _waterLook.SetShaderParameter("level", level);
+        _terrain.Show(Tide.Level(_world.Tick) / 1000f, 0, 0);
     }
 
     private void ShowStatus()
@@ -186,33 +177,5 @@ public partial class SpeedTest : Node3D
         DisplayServer.ClipboardSet(text);
         _label.Text = text + "\nThe result is copied. Paste it to Claude, then press Esc to quit.";
         if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
-    }
-
-    private void BuildGround(Map map)
-    {
-        var points = new Vector3[Map.Cells];
-        var colours = new Color[Map.Cells];
-        var triangles = new int[(Map.Width - 1) * (Map.Height - 1) * 6];
-        var heights = Image.CreateEmpty(Map.Width, Map.Height, false, Image.Format.Rf);
-        for (int cell = 0, n = 0; cell < Map.Cells; cell++)
-        {
-            int x = cell % Map.Width, y = cell / Map.Width;
-            float height = map.Ground[cell] / 1000f;
-            points[cell] = new Vector3(x * 2 + 1, height, y * 2 + 1);
-            colours[cell] = height > 4 ? new Color("7f9a5b") : height > 1.4f ? new Color("c9b483") : height > 0 ? new Color("d8c799") : new Color("7d7a62");
-            heights.SetPixel(x, y, new Color(height, 0, 0));
-            if (x == Map.Width - 1 || y == Map.Height - 1) continue;
-            foreach (int corner in (ReadOnlySpan<int>)[cell, cell + 1, cell + Map.Width, cell + 1, cell + Map.Width + 1, cell + Map.Width]) triangles[n++] = corner;
-        }
-        var tool = new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
-        for (int i = 0; i < points.Length; i++) { tool.SetColor(colours[i]); tool.AddVertex(points[i]); }
-        foreach (int corner in triangles) tool.AddIndex(corner);
-        tool.GenerateNormals();
-        tool.SetMaterial(new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 1 });
-        AddChild(new MeshInstance3D { Mesh = tool.Commit() });
-        _waterLook = new ShaderMaterial { Shader = GD.Load<Shader>("res://water.gdshader") };
-        _waterLook.SetShaderParameter("ground", ImageTexture.CreateFromImage(heights));
-        AddChild(_water = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Map.Width * 2, Map.Height * 2), Material = _waterLook } });
     }
 }
