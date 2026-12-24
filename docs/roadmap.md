@@ -18,7 +18,7 @@ Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, t
 5. **Keep today's damage numbers.** The report that asked for 60% more was wrong.
 6. **A building is a unit with speed 0** in the rules, and an infantry squad is one unit drawn as three figures.
 7. **Our own looks, sounds and stories.** We copy how things work in Red Alert 3, never what they are.
-8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The design is in [countries.md](countries.md). It replaces the invented factions. Every country can also build the nuclear missile. Before each match the player chooses: all weapons of mass destruction, no nuclear missiles, or none.
+8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The time is a near future, 2035, in which the Soviet Union never fell: classics, today's weapons and those of the 2030s fight side by side. The design is in [countries.md](countries.md). It replaces the invented factions. Every country can also build the nuclear missile. Before each match the player chooses: all weapons of mass destruction, no nuclear missiles, or none.
 9. **Maps look like real land, never like circles.** Coastlines, river mouths, islands, ridges and sandbanks as nature makes them. The best models are places with a real sea that comes and goes: the Wadden Sea, the bay of Mont-Saint-Michel, the Nile delta, the Gulf, the Strait of Malacca. Today's maps are made of circle shapes in `Map.cs`; that ends.
 10. **Every map has several environments that change how you play:** snow, sea ice, swamp, jungle, desert, delta, town, reefs and more, each with clear rules and its own answer to the tide. The plan with ten maps is in [maps.md](maps.md).
 11. **The sea and buildings.** High ground is safe and scarce. On lowland and flats a building without sea legs stops during the Flood; legs cost 25% more and also let it float on deep water. The sea never destroys a building.
@@ -44,7 +44,7 @@ At most three threads work at once. Every wave ends with something new to play.
 | 0 | Unit AI and four difficulty levels (being finished) | A computer opponent worth fighting |
 | 1 | **Hidden map and scouting** · **Foundation** (done: unit catalogue, players, buildings as units, the frame for bases; see [rules](rules.md)) · **Battle screen and orders** | Today's match on a hidden map, with queued orders and proper alerts |
 | 2 | **Bases, money and power** · **Build menu** · **Natural maps and environments** (map files, real landscapes, ground that changes how you play) | Build your base and your own army on land that looks real |
-| 3 | **Countries and unions** (flags, bonuses, special units, mass destruction) · **Units and abilities** (infantry, engineers, scouts, spies, aircraft) · **Computer that builds and scouts** | Full matches, one country against another |
+| 3 | **Countries and unions** (flags, bonuses, special units, mass destruction) · **Units and abilities** (infantry, engineers, drones, hackers and spies, aircraft, lasers and jamming) · **Computer that builds and scouts** | Full matches, one country against another |
 | 4 | **Models and battle look** · **Things to capture on the map** · **Match set-up, commanders, replays** · **The sea and commander powers** | Characters to fight and powers that bend the tide |
 | 5 | **Story missions with a partner**, then online play | A campaign, then other people |
 
