@@ -58,6 +58,8 @@ public sealed class UnitType
     public int[] Needs { get; internal set; } = [];
     /// <summary>What this building makes, in the order of the table.</summary>
     public int[] Makes { get; internal set; } = [];
+    /// <summary>Something it makes cannot swim, so it has to stand where the ground falls dry.</summary>
+    public bool MakesLandUnits { get; internal set; }
     /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
     public bool IsCore => Makes.Length > 0;
     public bool IsBuilding => Mover == Mover.Fixed;
@@ -103,6 +105,7 @@ public sealed class Catalogue
             if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
+        foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
         _against = [.. from a in _types from b in _types select a.Damage == 0 || a.Prefers[(int)b.Armour] == 0 ? 0

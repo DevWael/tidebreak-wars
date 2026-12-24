@@ -52,8 +52,8 @@ public sealed class BaseView(Match match)
         (Money, Income, PowerMade, PowerUsed, Supply, SupplyLimit) = (player.Money, player.Income, player.PowerMade, player.PowerUsed, player.Supply, player.SupplyLimit);
         World world = match.World;
         _jobs.Clear();
-        foreach (Job job in player.Queue)
-            _jobs.Add(new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(job, Battle.Player)));
+        for (int n = 0; n < player.Queue.Count; n++)
+            if (player.Queue[n] is var job) _jobs.Add(new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(Battle.Player, n)));
         int buildings = 0;
         for (int i = 0; i < world.Count; i++)
         {

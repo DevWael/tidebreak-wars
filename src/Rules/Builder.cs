@@ -12,15 +12,19 @@ public sealed class Builder
     /// <param name="Extractors">How many it wants.</param>
     /// <param name="Guards">Supply of the army it wants for each extractor before it builds on.</param>
     /// <param name="Attack">Supply of the first army it sends out. Each later one is a quarter larger.</param>
-    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack);
+    /// <param name="Largest">Supply it sends out at once at most. The rest stays at home.</param>
+    /// <param name="Most">Supply of its whole army at most.</param>
+    /// <param name="Idle">Ticks a factory stands still after each unit.</param>
+    /// <param name="Thrifty">Whether it collects salvage, repairs its buildings and builds a fleet.</param>
+    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty);
 
     private const int Second = Tide.TicksPerSecond, Runners = 2;
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 12),
-        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12),
-        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 9),
-        _ => new(1 * Second, 0, 6, 4, 8),
+        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 6, 6, 10, 25 * Second, false),
+        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true),
+        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 9, 70, 120, 0, true),
+        _ => new(1 * Second, 4 * Second, 6, 6, 9, 90, 120, 0, true),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -42,7 +46,7 @@ public sealed class Builder
     private readonly int[] _plan;
     private readonly int _command, _plant, _extractor, _hangar, _yard, _turret, _skiff, _tank, _ship;
     private readonly Role[] _role;
-    private readonly int[] _generation, _way, _sentAt;
+    private readonly int[] _generation, _way, _sentAt, _busyAt; // _busyAt: until when a factory has enough to do
     private Random64 _dice;
     private int _next, _restUntil, _army, _tried, _attacks;
     private readonly List<int> _mine = [], _buildings = [];
@@ -55,7 +59,7 @@ public sealed class Builder
         (_command, _plant, _extractor, _hangar, _yard) = (types.Find("harbour-command"), types.Find("fusion-plant"), types.Find("brine-extractor"), types.Find("war-hangar"), types.Find("naval-yard"));
         (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), types.Find("skiff-lancer"), types.Find("halberd"), types.Find("lamplighter"));
         int slots = _world.X.Length;
-        (_role, _generation, _way, _sentAt) = (new Role[slots], new int[slots], new int[slots], new int[slots]);
+        (_role, _generation, _way, _sentAt, _busyAt) = (new Role[slots], new int[slots], new int[slots], new int[slots], new int[slots]);
         _dice = new Random64(seed * 37 + player + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
@@ -77,7 +81,7 @@ public sealed class Builder
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_world.Alive[i] || _world.Player[i] != _player) continue;
-            if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i]) = (_world.Generation[i], Role.Army, -1, 0);
+            if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Role.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
         if (_buildings.Count == 0) return;
@@ -108,6 +112,7 @@ public sealed class Builder
             {
                 int vent = FreeVent();
                 if (vent >= 0 && TryPlace(job.Type, _world.Map.Vents[vent].Cell)) return;
+                if (vent < 0) _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type)); // somebody has taken it
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
@@ -151,6 +156,15 @@ public sealed class Builder
         return best;
     }
 
+    /// <summary>Whether there is a vent for one more extractor, with those that it and its allies have ordered.</summary>
+    private bool HasRoomForExtractor()
+    {
+        int free = 0;
+        for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0) free++;
+        for (int p = 0; p < _match.Players.Length; p++) if (_match.Setup.Players[p].Side == _side) free -= _match.Players[p].Queue.Count(j => j.Type == _extractor);
+        return free > 0;
+    }
+
     private void OrderBuildings()
     {
         if (_world.Tick < _restUntil) return;
@@ -165,7 +179,7 @@ public sealed class Builder
         foreach (int type in _plan)
         {
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
-            if (Count(type) >= so || type == _extractor && (so > _habits.Extractors || FreeVent() < 0) ) continue;
+            if (Count(type) >= so || type == _extractor && (so > _habits.Extractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
             if (_match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
@@ -190,6 +204,7 @@ public sealed class Builder
             int id = _world.IdOf(factory);
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (_world.Type[factory] == _yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
             if (saving || Me.Queue.Any(j => j.Maker == id)) continue;
+            if (_busyAt[factory] > _world.Tick || Me.Supply >= _habits.Most) continue;
             int skiffs = _mine.Count(i => _world.Type[i] == _skiff), tanks = _mine.Count(i => _world.Type[i] == _tank);
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
             if (_world.Type[factory] == _yard && _mine.Count(i => _world.Type[i] == _ship) * 2 > tanks + 3) continue;
@@ -197,11 +212,13 @@ public sealed class Builder
             if (_match.Missing(_player, type) >= 0) type = _skiff;
             if (type == _skiff && skiffs > 8) continue; // it waits for its uplink
             Give(OrderKind.Build, -1, [factory], type);
+            _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }
 
     private void Mend()
     {
+        if (!_habits.Thrifty) return;
         int[] hurt = [.. _buildings.Where(i => !_world.Repairing[i] && _world.Health[i] < _world.TypeOf(i).Health * 70)];
         if (hurt.Length > 0 && Me.Money > 400) Give(OrderKind.Repair, 1, hurt);
     }
@@ -259,7 +276,7 @@ public sealed class Builder
             Consider(cell, Far(Base, cell) / 2);
         }
         if (best >= 0) return best;
-        for (int f = 0; f < _match.Fields.Length; f++)
+        for (int f = 0; f < (_habits.Thrifty ? _match.Fields.Length : 0); f++)
         {
             int cell = _world.Map.Salvage[f];
             // What lies there it only knows when it looks. Under water there is nothing to get.
@@ -323,10 +340,10 @@ public sealed class Builder
     {
         int tick = _world.Tick;
         // Those that are on their way go from one building to the next. Whoever is badly hurt goes home.
-        int[] sent = [.. _mine.Where(i => _role[i] == Role.Attacker)];
-        foreach (int i in sent)
+        int[] away = [.. _mine.Where(i => _role[i] == Role.Attacker)];
+        foreach (int i in away)
             if (_world.Health[i] < _world.TypeOf(i).Health * 30 || _world.Order[i] == OrderKind.Retreat) _role[i] = Role.Army;
-        int[] free = [.. sent.Where(i => _role[i] == Role.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
+        int[] free = [.. away.Where(i => _role[i] == Role.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))
         {
             int goal = Target(_world.CellOf(part.First()), part.Key);
@@ -350,9 +367,14 @@ public sealed class Builder
         if (size < (sea ? Math.Min(6, _army) : _army) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
         int target = Target(Base, sea);
         if (target < 0) return;
+        if (size > _habits.Largest)
+        {
+            int sent = 0;
+            ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Supply) <= _habits.Largest)];
+        }
         foreach (int i in ready) _role[i] = Role.Attacker;
         Give(OrderKind.AttackMove, target, ready, cautious: true);
-        if (land) _army = Math.Min(32, _army * 5 / 4);
+        if (land) _army = Math.Min(Math.Min(32, _habits.Largest), _army * 5 / 4);
         _attacks++;
     }
 

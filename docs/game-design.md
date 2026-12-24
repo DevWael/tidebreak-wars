@@ -95,7 +95,7 @@ The first lines come from bot matches with bases, those for Tier 3 and superweap
 **Base building**
 
 - Structures snap to a shared grid that covers land, flats and deep water.
-- **One choice for the sea.** High ground is safe, small and free. Everywhere else the player decides: build cheap and lose the building’s work during every Flood, or pay 25% more for sea legs that lift it over the Flood or let it float on deep water. The sea never destroys a building; it stops it, at a time everybody can read on the clock.
+- **One choice for the sea.** High ground is safe, small and free. Everywhere else the player decides: build cheap and lose the building’s work during every Flood, or pay 25% more for sea legs that lift it over the Flood or let it float on deep water, where it breaks more easily: a third more damage. The sea never destroys a building; it stops it, at a time everybody can read on the clock.
 - The preview shows it before the player pays: green always dry, amber floods, blue deep.
 - Each faction places buildings differently. See Factions.
 

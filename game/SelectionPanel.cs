@@ -189,7 +189,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Bar(this, new Rect2(at.X, at.Y - 12, 190, 10), health, OfHealth(health));
         Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(health * type.Health)} of {type.Health}", 17, Ink, font: Strong);
         (string state, Color colour) = own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : own.NoPower[first] ? ("No power: it does not fire.", Bad)
-            : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs.", text)
+            : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs: takes a third more damage.", text)
             : (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {type.Income} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {type.Range / 1000} m." : "", text);
         Plain(this, at + new Vector2(0, 21), state, 16, colour);
         // What this building works on, the first job large.
@@ -206,7 +206,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             DrawRect(tile, job.State == JobState.Ready ? Good : new Color(Line, 0.6f), false, 1.2f);
             Button(tile, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type); else if (job.State == JobState.Ready) Battle.StartPlacing(job.Type); }, new Tip(made.Name, job.State switch
             {
-                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
             }));
             x += 51;
         }
@@ -223,7 +223,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Icon(this, icon, key.Position + new Vector2(28, high / 2), 28, new Color(Ink, works ? 1 : 0.3f));
             Plain(this, key.Position + new Vector2(52, high / 2 + 8), name, 22, new Color(Ink, works ? 1 : 0.3f), font: Title);
             Plain(this, new Vector2(key.End.X - 12, key.GetCenter().Y + 6), Keys.Name(act), 16, new Color(Gold, works ? 1 : 0.3f), HorizontalAlignment.Right, Strong);
-            Button(key, _ => { if (works) Battle.TakeTool(tool); }, new Tip(Keys.Of(act).Name, tool == Tool.Sell ? $"Pays {same.Average(i => (own.Price[type.Index] + (own.Legs[i] ? Battle.Match.LegsCost(Battle.Player, type.Index) : 0)) * now.Health[i]) / 2:N0} brine-fire{(same.Length > 1 ? " each" : "")}." : "Costs a quarter of the price for a repair from nothing to whole.", act));
+            Button(key, _ => { if (works) Battle.TakeTool(tool); }, new Tip(Keys.Of(act).Name, tool == Tool.Sell ? $"Pays {same.Average(i => (own.Price[type.Index] + (own.Legs[i] ? Battle.Match.LegsCost(Battle.Player, type.Index) : 0)) * now.Health[i]) / 2:N0} brine-fire{(same.Length > 1 ? " each" : "")}." : "Costs half the price for a repair from nothing to whole.", act));
             _shown[act] = key;
         }
     }

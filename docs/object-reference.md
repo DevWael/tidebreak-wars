@@ -453,8 +453,9 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 - **Paying**: the price is taken bit by bit while a thing is made. Without money the work stops and goes on when some comes in. Cancelling gives back what was paid. A sold building pays half its price for the health it has left.
 - **Queues**: every building works on one thing at a time. The command structure builds a defence and another building at the same time. A finished building waits until it is placed and holds up the next of its kind.
 - **Power** is a capacity. When use exceeds capacity, production runs at half speed, defences switch off, and Concord shields stop recharging. Extractors and the minimap go on.
-- **Repairs**: a building repairs 2% a second for a quarter of its price from nothing to whole. A factory repairs the units it makes within 28 m of its walls for nothing, 2% a second, once they have been left alone for 5 s.
-- **Losing**: a player is out when nothing is left that makes buildings or units.
+- **Repairs**: a building repairs 2% a second for half its price from nothing to whole, so repairing before a sale wins nothing. A factory repairs the units it makes within 28 m of its walls for nothing, 2% a second, once they have been left alone for 5 s.
+- **Losing**: a player is out when nothing is left that makes buildings or units. In a team everything he still has goes to an ally.
+- **What a job needs** is asked again when its turn comes: without a Radar Uplink the next Halberd waits, and the one that was begun is finished.
 - **Supply**: armies are capped at 120 supply.
 
 **Where a building may stand.** The ground must be level, free and in sight, and near the player's other buildings: within 90 m of the Harbour Command, 80 m of a Radar Uplink, 30 m of an extractor and 25 m of any other, from wall to wall. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
@@ -462,10 +463,10 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 | Ground | Without sea legs | With sea legs (+25% of the price, paid when it is placed) |
 | --- | --- | --- |
 | High ground | Always works | Not needed and not charged |
-| Lowland and flats | Can be placed while the water is at most 1.2 m deep. Goes offline while it is deeper: no power, no work, no income, no shots. It takes no harm | Can be placed at any tide and always works |
-| Deep water | Only the Naval Yard | It floats and always works |
+| Lowland and flats | Can be placed while the water is at most 1.2 m deep. Goes offline while it is deeper: no power, no work, no income, no shots. It takes no harm | Can be placed at any tide and always works, but takes a third more damage |
+| Deep water | Only the Naval Yard | It floats and always works, and takes a third more damage. Not for a War Hangar: tanks could not drive out |
 
-A Naval Yard needs deep water at every tide. Slopes, and places half in deep water, are never allowed. Meridian barges float and stay online.
+A tank that is finished while the sea stands around its factory stays inside until the Ebb. A Naval Yard needs deep water at every tide. Slopes, and places half in deep water, are never allowed. Meridian barges float and stay online.
 
 | Faction | Builds by | How it works | Hauling | Power |
 | --- | --- | --- | --- | --- |
@@ -524,7 +525,7 @@ It corrects itself during the match. When a fight costs more than expected it tr
 
 Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It is the only level where the AI gets bonus income, and the menu says so.
 
-**In matches with bases** a simpler opponent plays for now. It pays for everything, earns like a player, sees only what its units and buildings see, and gets no help at any level. It builds from a fixed list, replaces what it loses, takes the vents of its own half with two hovercraft, collects salvage at Ebb, sends its army to whatever is attacked, and attacks with tanks when the flats fall dry and with ships when they are covered. The levels differ in how often it looks (every 8, 4, 2 or 1 s), how long it rests between buildings (40, 15, 4 or 0 s), how many extractors it wants (2, 4, 6 or 6), and how small an army it dares to attack with. A computer that plans takes its place in wave 3.
+**In matches with bases** a simpler opponent plays for now. It pays for everything, earns like a player, sees only what its units and buildings see, and gets no help at any level. It builds from a fixed list, replaces what it loses, takes the vents of its own half with two hovercraft, collects salvage at Ebb, sends its army to whatever is attacked, and attacks with tanks when the flats fall dry and with ships when they are covered. The levels differ in how often it looks (every 8, 4, 2 or 1 s), how long it rests between buildings (40, 15, 4 or 4 s), how many extractors it wants (2, 4, 6 or 6), and how large an army it keeps for each of them. Easy keeps at most 10 supply, sends 6 at once, builds no ships, collects no salvage and never repairs: a slow, simple plan with a few tanks beats it in 8 of 12 matches and never lost. A computer that plans takes its place in wave 3.
 
 **In the race for vents** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 

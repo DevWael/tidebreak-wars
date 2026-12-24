@@ -52,6 +52,8 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
+**In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
+
 **Countries.** `PlayerSetup.Bonus` holds what a player does better than others: work speed, prices, income and repairs, in percent. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
 A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
