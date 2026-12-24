@@ -151,6 +151,10 @@ def build():
     under = height
     height = mix(height, top, bluff)
     height = mix(height, mix(top, np.maximum(under, 0.4), np.clip((r["fall"] - 0.10) / 0.86, 0, 1)), ramp)
+    # At the foot of the southern ramp the bank began lower than at the northern one, so the second side came back to
+    # its vents eight seconds later at every tide. Now gravel lies there as high as in the north.
+    foot = near_line(x, z, curve([(304, 460, 0), (304, 470, 0), (304, 486, 0)], 2))[0]
+    height = mix(height, np.maximum(height, 0.76 + 0.03 * small), step(14, 9, foot) * step(0.15, 0.35, height))
     # Roads are cut a little into the land, so they run even.
     even = blur(height, 7)
     on = step(7, 4, -r["road"]) * (land > 4)

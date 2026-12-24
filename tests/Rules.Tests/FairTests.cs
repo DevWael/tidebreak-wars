@@ -66,24 +66,29 @@ public class FairTests
     public static TheoryData<string> Maps => MapTests.Maps;
 
     [Theory, MemberData(nameof(Maps))]
-    public void The_commander_does_not_think_that_tanks_drown_on_their_way_to_a_vent(string title)
+    public void The_commander_thinks_that_his_tanks_get_to_every_vent_and_take_it(string title)
     {
-        // A group drives in a straight line in his head. On the Nile Delta that line crossed the river of the second side, so
-        // its tanks stayed at home, and the first side won 80 of 100 races.
+        // In his head a group once drove in a straight line and drowned in every river on it. On the Nile Delta that was the
+        // side with the river, so its tanks stayed at home and the first side won 80 of 100 races. Then the river did no harm,
+        // but whoever drove into it stood there for ever. The real tanks go round by the ford or the bridge, and so must these.
         var match = new Match(MatchSetup.Duel(1) with { Map = title });
         Map map = match.World.Map;
-        var forecast = new Forecast(match, new Roads(map));
+        var roads = new Roads(map);
+        var forecast = new Forecast(match, roads);
+        Array.Fill(forecast.KnownOwner, -1);
         UnitType tank = Today.Unit(Mover.Land);
+        var finder = new PathFinder(map);
         for (int side = 0; side < 2; side++)
-        {
-            int home = map.Home(side, Mover.Land);
-            var group = new Group { Team = side, Type = tank, Count = 6, X = Map.CentreX(home), Y = Map.CentreY(home), Health = 6 * tank.Health };
             for (int vent = 0; vent < map.Vents.Length; vent++)
             {
-                forecast.Play([group], [new Duty(Goal.Vent, vent)], 60 * Tide.TicksPerSecond, true);
+                int home = map.Home(side, Mover.Land), late = 0;
+                var group = new Group { Team = side, Type = tank, Count = 6, X = Map.CentreX(home), Y = Map.CentreY(home), Health = 6 * tank.Health };
+                Assert.True(finder.Find(side, tank.Tread, tank.Speed, home, map.VentCell(side, vent), 0, []));
+                while (forecast.OwnerAtEnd(vent) != side && late < 120 * Tide.TicksPerSecond || late == 0) forecast.Play([group], [new Duty(Goal.Vent, vent)], late += Tide.TicksPerSecond * 3, true);
                 Assert.Equal((title, side, vent, 6 * tank.Cost), (title, side, vent, forecast.Worth[side]));
+                // It has the vent when the first tank is within 14 m, so a little earlier than at the end of the way.
+                Assert.InRange(late - Match.CaptureTime, finder.Duration * 8 / 10, finder.Duration * 11 / 10);
             }
-        }
     }
 
     [Fact]
@@ -94,6 +99,43 @@ public class FairTests
         var map = new Map("Bay of the Mount");
         var places = new Places(map, 1);
         Assert.True(places.Difference(Map.CellAt(297_000, 361_000), Map.CellAt(355_000, 365_000)) > 6);
+    }
+
+    [Theory, MemberData(nameof(Maps))]
+    public void Both_sides_are_back_at_their_vents_equally_early_after_the_Flood(string title)
+    {
+        // On the White Sea the foot of one ramp was 40 cm too low, so at every tide the second side came back eight seconds later.
+        const int matches = 12;
+        var places = new Places(new Map(title), 1);
+        long ahead = 0, vents = 0;
+        for (ulong seed = 1; seed <= matches; seed++)
+        {
+            Vent[] drawn = new Places(new Map(title), seed).Vents();
+            for (int n = 0; n < drawn.Length / 2; n++, vents++)
+                ahead += places.TimeTo(0, Places.Way.TankAtFalling, drawn[n].Cell) - places.TimeTo(1, Places.Way.TankAtFalling, drawn[drawn.Length - 1 - n].Cell);
+        }
+        Assert.InRange(ahead / vents / 16, -4 * Tide.TicksPerSecond, 4 * Tide.TicksPerSecond);
+    }
+
+    [Theory]
+    [InlineData("White Sea", 1)]
+    [InlineData("Wadden Sea", 1)]
+    [InlineData("Bay of the Mount", 2)]
+    [InlineData("Strait of Malacca", 2)]
+    [InlineData("Nile Delta", 4)] // it has few places for vents, see Places.Vents
+    public void Both_sides_have_their_vents_equally_far_from_dry_ground(string title, int seconds)
+    {
+        // On the White Sea those of the first side lay 14 m nearer to its shore. Tanks on the shore reached them at Flood and
+        // were back first when the sea fell, and the first side won 125 of 200 races.
+        const int matches = 12;
+        var places = new Places(new Map(title), 1);
+        int nearer = 0, vents = 0;
+        for (ulong seed = 1; seed <= matches; seed++)
+        {
+            Vent[] drawn = new Places(new Map(title), seed).Vents();
+            for (int n = 0; n < drawn.Length / 2; n++, vents++) nearer += places.ToDry(drawn[n].Cell) - places.ToDry(drawn[drawn.Length - 1 - n].Cell);
+        }
+        Assert.InRange(nearer / vents, -seconds * Tide.TicksPerSecond, seconds * Tide.TicksPerSecond);
     }
 
     [Theory, MemberData(nameof(Maps))]
