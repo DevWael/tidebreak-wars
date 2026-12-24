@@ -28,14 +28,17 @@ public static class MatchChoice
     public static void SetLevel(BotLevel level) { Level = level; Save(); }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
 
-    /// <summary>The map that fits the kind of match.</summary>
-    public static string Map => Bases ? Rules.Map.Harbour : Rules.Map.Name;
+    /// <summary>The maps to choose from. Every one works for both kinds of match.</summary>
+    public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
+    /// <summary>The title of the map.</summary>
+    public static string Map { get; private set; } = Rules.Map.WaddenSea;
+    public static void SetMap(string title) { Map = title; Save(); }
 
     /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
     public static MatchSetup Setup(ulong seed)
     {
         MatchSetup match = Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level);
-        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { MapKnown = MapKnown, Weapons = Weapons };
+        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons };
     }
 
     private static string Someone(ulong seed)
@@ -56,6 +59,8 @@ public static class MatchChoice
         Enemy = Rules.Country.Find(enemy)?.Id ?? Any;
         Bases = file.GetValue("match", "bases", true).AsBool();
         MapKnown = file.GetValue("match", "map_known", false).AsBool();
+        string map = file.GetValue("match", "map", Map).AsString();
+        if (Maps.Any(m => m.Title == map)) Map = map;
         Level = Read("level", Level);
         Weapons = Read("weapons", Weapons);
 
@@ -65,7 +70,7 @@ public static class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

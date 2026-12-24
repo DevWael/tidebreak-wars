@@ -6,12 +6,12 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Every kind of order can wait behind the others.</summary>
 public class QueueTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Land), Vent = Today.Vent(1);
+    private static readonly int Home = Today.Home(0, Mover.Land), Vent = Today.Vent(1);
 
     private static (World, int) One(Mover kind = Mover.Land, int cell = -1)
     {
         var world = new World(1, 20, WorldSettings.Match);
-        return (world, world.Add(kind, 0, cell < 0 ? Map.Home(0, kind) : cell));
+        return (world, world.Add(kind, 0, cell < 0 ? Today.Home(0, kind) : cell));
     }
 
     private static void Run(World world, int ticks) { for (int t = 0; t < ticks; t++) world.Step(); }

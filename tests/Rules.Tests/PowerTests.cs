@@ -8,13 +8,13 @@ public class PowerTests
 {
     private static readonly Catalogue Types = Catalogue.Standard;
     private static readonly int Silo = Types.Find("missile-silo"), Plant = Types.Find("fusion-plant"), Command = Types.Find("harbour-command"), Tank = Types.Find("halberd");
-    private static readonly int Home = Map.Home(0, Mover.Land), Theirs = Map.Home(1, Mover.Land);
+    private static readonly int Home = new Map(Map.PracticeBases).Home(0, Mover.Land), Theirs = new Map(Map.PracticeBases).Home(1, Mover.Land);
     private static readonly Power Nuke = Power.All.First(p => p.Nuclear);
 
     /// <summary>A match in which player 0 has a silo with enough power, far from his command building.</summary>
     private static (Match Match, int Silo) Armed(MassWeapons weapons = MassWeapons.All, ulong seed = 1)
     {
-        var match = new Match(MatchSetup.Bases(seed) with { Weapons = weapons });
+        var match = new Match(MatchSetup.Bases(seed) with { Map = Map.PracticeBases, Weapons = weapons });
         for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Map.Width);
         return (match, match.World.Add(Silo, 0, Home + 24 * Map.Width - 4));
     }
@@ -80,7 +80,7 @@ public class PowerTests
     [InlineData(MassWeapons.None, false)]
     public void The_player_decides_before_the_match_whether_there_are_nuclear_missiles(MassWeapons weapons, bool allowed)
     {
-        var match = new Match(MatchSetup.Bases(1) with { Weapons = weapons });
+        var match = new Match(MatchSetup.Bases(1) with { Map = Map.PracticeBases, Weapons = weapons });
         Assert.Equal(allowed, match.IsFor(0, Silo));
         Assert.Equal(allowed, match.WhyNot(0, Silo) != Lack.Forbidden);
     }

@@ -92,14 +92,18 @@ public partial class Battle : Node3D
             _fieldSeen = new float[Match.World.Map.Salvage.Length];
             Array.Fill(_fieldSeen, 1);
         }
+        SetUpStrikes();
         Now.Read(Match);
         _before.Read(Match);
         Fog?.Read(Now);
-        _focus = new Vector3(150, 0, 135);
+        _focus = StartView;
         _phase = TidePhase.Ebb;
     }
 
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
+
+    /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
+    public Vector3 StartView { get { Vector3 home = GroundOf(Match.World.Map.Home(0, Mover.Land)); return (home + 0.18f * (GroundOf(Match.World.Map.Home(1, Mover.Land)) - home)) with { Y = 0 }; } }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 
@@ -120,6 +124,7 @@ public partial class Battle : Node3D
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
         FindPlace();
+        FindTarget();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Keys.Holds(Act.TidePreview);
@@ -161,7 +166,7 @@ public partial class Battle : Node3D
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
                 _sounds.Voices.Announce(team == Player ? "winning" : "losing");
-                if (team != Player) Alerts.Add(AlertKind.Score, new Vector3(150, 0, 135)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+                if (team != Player) Alerts.Add(AlertKind.Score, StartView).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
             }
         for (int v = 0; v < Now.Owner.Length; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);

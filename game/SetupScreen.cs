@@ -120,18 +120,72 @@ public sealed partial class SetupScreen : ColorRect
     private void AddRules()
     {
         VBoxContainer panel = Framed(_box, Wide);
-        HBoxContainer row = Row(panel, 34);
+        HBoxContainer row = Row(panel, 22);
+        AddMap(row);
         VBoxContainer left = Column(row), middle = Column(row), right = Column(row);
         middle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Choices(left, "Match", ["With bases", "Vents only"], MatchChoice.Bases ? 0 : 1, n => MatchChoice.SetBases(n == 0));
-        Choices(left, "Map", ["Hidden", "Known"], MatchChoice.MapKnown ? 1 : 0, n => MatchChoice.SetMapKnown(n == 1));
-        _kind = Note(left, 470);
+        Choices(left, "Land", ["Hidden", "Known"], MatchChoice.MapKnown ? 1 : 0, n => MatchChoice.SetMapKnown(n == 1));
+        _kind = Note(left, 300);
         Choices(middle, "Computer", Enum.GetNames<BotLevel>(), (int)MatchChoice.Level, n => MatchChoice.SetLevel((BotLevel)n));
-        _about = Note(middle, 500);
+        _about = Note(middle, 460);
         Button start = Main.AddKey(right, "START", () => Start?.Invoke(), true);
-        start.CustomMinimumSize = new Vector2(250, 92);
+        start.CustomMinimumSize = new Vector2(180, 92);
         start.AddThemeFontSizeOverride("font_size", 38);
         start.AddThemeFontOverride("font", Look.Title);
+    }
+
+    // ---- The map ----
+
+    private const int MapWide = 190, MapHigh = 171;
+    private readonly TextureRect _map = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, CustomMinimumSize = new Vector2(MapWide, MapHigh), TextureFilter = TextureFilterEnum.LinearWithMipmaps };
+    private readonly ImageTexture _mapPicture = new();
+    private Label _mapName = null!, _mapAbout = null!, _tide = null!;
+    private float _sea = -1;
+    private double _tideClock;
+
+    /// <summary>The land from above, with a sea that comes and goes, so that the player sees what he will fight over.</summary>
+    private void AddMap(HBoxContainer row)
+    {
+        var both = new HBoxContainer();
+        both.AddThemeConstantOverride("separation", 14);
+        row.AddChild(both);
+        both.AddChild(_map);
+        _map.Texture = _mapPicture;
+        _tide = Main.Words(_map, "", 15);
+        _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _tide.AddThemeConstantOverride("outline_size", 6);
+        _tide.Position = new Vector2(8, 4);
+        VBoxContainer words = Column(both);
+        HBoxContainer name = Row(words, 6);
+        if (MatchChoice.Maps.Length > 1) Small(Main.AddKey(name, "<", () => NextMap(-1)), 36);
+        _mapName = Main.Words(name, "", 22);
+        _mapName.AddThemeFontOverride("font", Look.Title);
+        _mapName.CustomMinimumSize = new Vector2(110, 0);
+        _mapName.HorizontalAlignment = HorizontalAlignment.Center;
+        if (MatchChoice.Maps.Length > 1) Small(Main.AddKey(name, ">", () => NextMap(1)), 36);
+        _mapAbout = Note(words, 200);
+        _mapAbout.CustomMinimumSize = new Vector2(200, 110);
+    }
+
+    private void NextMap(int step)
+    {
+        int now = Array.FindIndex(MatchChoice.Maps, m => m.Title == MatchChoice.Map);
+        MatchChoice.SetMap(MatchChoice.Maps[(now + step + MatchChoice.Maps.Length) % MatchChoice.Maps.Length].Title);
+        _sea = -1;
+        Refresh();
+    }
+
+    public override void _Process(double delta)
+    {
+        // One tide takes 12 seconds here instead of five minutes.
+        _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
+        float sea = Mathf.Snapped(Tide.Level((int)_tideClock) / 1000f, 0.1f);
+        if (Mathf.IsEqualApprox(sea, _sea)) return;
+        _sea = sea;
+        _tide.Text = $"{Tide.Phase((int)_tideClock)}";
+        MapPlan? plan = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map);
+        if (plan != null) _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
     }
 
     private static Label Note(Container into, float wide)
@@ -147,13 +201,14 @@ public sealed partial class SetupScreen : ColorRect
     private void Choices(Container into, string name, string[] options, int chosen, Action<int> choose)
     {
         HBoxContainer row = Row(into, 8);
-        Main.Words(row, name, 19).CustomMinimumSize = new Vector2(92, 0);
+        Main.Words(row, name, 19).CustomMinimumSize = new Vector2(82, 0);
         var group = new ButtonGroup();
         for (int n = 0; n < options.Length; n++)
         {
             int option = n;
             Button key = Main.AddKey(row, options[n], () => { choose(option); Refresh(); });
-            Small(key, 112);
+            Small(key, 94);
+            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) if (key.GetThemeStylebox(state) is StyleBoxFlat style) (style.ContentMarginLeft, style.ContentMarginRight) = (8, 8);
             key.ToggleMode = true;
             key.ButtonGroup = group;
             key.SetPressedNoSignal(n == chosen);
@@ -171,6 +226,8 @@ public sealed partial class SetupScreen : ColorRect
         _ownCard.Show(own, MatchChoice.Bases);
         _otherCard.Show(enemy, MatchChoice.Bases);
         _alliance.Text = enemy == null || enemy.Union != own.Union ? "Union against union" : enemy == own ? "A country against itself: an exercise at home" : "Two countries of one union: an exercise between friends";
+        _mapName.Text = MatchChoice.Map;
+        _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
         _about.Text = (MatchChoice.Bases ? WithBases : ForVents)[(int)MatchChoice.Level];
         _kind.Text = (MatchChoice.Bases ? "Build a base and an army, destroy the enemy's. 20 to 25 minutes." : "Free units, and vents to hold: 1,000 points win. 8 to 10 minutes. Countries only look different.") +
             (MatchChoice.MapKnown ? " You see the land from the start, but not the enemy." : " You uncover the land with your units.");

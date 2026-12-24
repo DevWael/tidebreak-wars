@@ -9,10 +9,11 @@ public class CountryTests
     private static readonly Catalogue Types = Catalogue.Standard;
     private static readonly int Tank = Types.Find("halberd"), Skiff = Types.Find("skiff-lancer"), Ship = Types.Find("lamplighter"), Turret = Types.Find("sentinel-turret"), Plant = Types.Find("fusion-plant");
 
+    private static readonly int Home = new Map(Map.PracticeBases).Home(0, Mover.Land);
     private static Bonus Of(string country) => Country.Find(country)!.Bonus;
 
     private static Match With(string? blue, string? red = null, MatchMode mode = MatchMode.Bases) =>
-        new((mode == MatchMode.Bases ? MatchSetup.Bases(1) : MatchSetup.Duel(1)).With(blue, red));
+        new((mode == MatchMode.Bases ? MatchSetup.Bases(1) with { Map = Map.PracticeBases } : MatchSetup.Duel(1) with { Map = Map.Practice }).With(blue, red));
 
     [Fact]
     public void There_are_five_countries_in_each_union()
@@ -76,7 +77,7 @@ public class CountryTests
         int percent = Of(country).HeavyDamage;
         Assert.Equal(country == "russia", percent > 100);
         var world = new World(1, 10, WorldSettings.Match, bonuses: [Country.Find(country)!.Bonus, Bonus.None]);
-        int cell = Map.Home(0, Mover.Land), tank = world.Add(Tank, 0, cell), target = world.Add(Tank, 1, cell + 15);
+        int cell = Home, tank = world.Add(Tank, 0, cell), target = world.Add(Tank, 1, cell + 15);
         world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [target]));
         int before = world.Health[target];
         while (world.Health[target] == before) { world.Step(); Assert.True(world.Tick < 400); }
@@ -101,8 +102,8 @@ public class CountryTests
     {
         Match match = With("china");
         World world = match.World;
-        int hangar = world.Add(Types.Find("war-hangar"), 0, Map.Home(0, Mover.Land) - 12 * Map.Width - 24);
-        world.Add(Plant, 0, Map.Home(0, Mover.Land) + 22 * Map.Width);
+        int hangar = world.Add(Types.Find("war-hangar"), 0, Home - 12 * Map.Width - 24);
+        world.Add(Plant, 0, Home + 22 * Map.Width);
         match.Step();
         Assert.True(world.Alive[hangar] && !match.Players[0].LowPower);
         Assert.Equal(Types[Skiff].BuildTicks * 100 / Of("china").Factories, match.TicksFor(0, Skiff));
@@ -112,10 +113,10 @@ public class CountryTests
     [Fact]
     public void Egyptian_tanks_are_not_slowed_by_shallow_water()
     {
-        var map = new Map();
+        var map = new Map(Map.Practice);
         int tick = Tide.RisingAt + 12 * Tide.TicksPerSecond, speed = Types[Tank].Speed;
         int wet = Enumerable.Range(0, Map.Cells).First(c => Tide.Level(tick) - map.Ground[c] is > 0 and < Map.WadeDepth);
-        Assert.Equal((speed * 7 / 10, speed * 9 / 10), (PathFinder.SpeedOn(map, Mover.Land, speed, wet, tick), PathFinder.SpeedOn(map, Mover.Land, speed, wet, tick, wades: true)));
+        Assert.Equal((speed * 7 / 10, speed * 9 / 10), (PathFinder.SpeedOn(map, Tread.Tracks, speed, wet, tick), PathFinder.SpeedOn(map, Tread.Tracks, speed, wet, tick, wades: true)));
         Assert.True(With("egypt").World.EdgeOf(0).Wades);
         Assert.False(With("egypt").World.EdgeOf(1).Wades);
     }
@@ -163,11 +164,11 @@ public class CountryTests
             for (ulong seed = 1; seed <= 12; seed++)
             {
                 var world = new World(seed, 10, WorldSettings.Match, bonuses: [Bonus.None, bonus]) { KeepEvents = true };
-                int tank = world.Add(Tank, 0, Map.Home(0, Mover.Land)), skiff = world.Add(Skiff, 1, Map.Home(0, Mover.Land) + 12);
+                int tank = world.Add(Tank, 0, Home), skiff = world.Add(Skiff, 1, Home + 12);
                 world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [skiff]));
                 for (int t = 0; t < 800; t++)
                 {
-                    if (t % 60 == 0) world.Give(new Command(1, OrderKind.Move, Map.Home(0, Mover.Land) + (t % 120 == 0 ? 14 + 10 * Map.Width : 14 - 10 * Map.Width), -1, [skiff]));
+                    if (t % 60 == 0) world.Give(new Command(1, OrderKind.Move, Home + (t % 120 == 0 ? 14 + 10 * Map.Width : 14 - 10 * Map.Width), -1, [skiff]));
                     world.Health[skiff] = Types[Skiff].Health * 100;
                     world.Step();
                 }

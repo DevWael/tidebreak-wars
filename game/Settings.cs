@@ -21,6 +21,7 @@ public static class Settings
         ("Look from lower down when close", "low_view", "Close to the ground the view tips up, so that you see faces, waves and the horizon.", true),
         ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
         ("Hints in the match", "hints", "Shows the way from the first power plant to the first tank. After that it switches itself off.", true),
+        ("Bright flashes", "bright_flashes", "A nuclear blast makes the whole screen white for a moment. Without it the flash is faint.", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -113,4 +114,4 @@ public static class Settings
     }
 }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes }

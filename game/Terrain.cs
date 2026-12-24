@@ -70,10 +70,6 @@ public partial class Terrain : Node3D
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water]) part.SetShaderParameter("full", Video.Has(Setting.Water));
     }
 
-    /// <summary>Colours for the minimap.</summary>
-    public static Color ColourOf(float height) =>
-        height > 4 ? new Color("6f8f45") : height > 1.4f ? new Color("d3bd8a") : height > 0 ? new Color("b09a70") : new Color("7d7a62");
-
     /// <param name="tick">Decides how far the sand has dried.</param>
     /// <param name="zoom">How far away the camera is; the shadows are kept sharp for that distance.</param>
     public void Show(float level, float tick, float preview, float warning, float zoom)
@@ -92,22 +88,36 @@ public partial class Terrain : Node3D
         _sun.DirectionalShadowSplit1 = 0.55f;
     }
 
+    private Texture2D? _shapes;
+
+    /// <summary>Gives another shader the height of the ground, so that something can lie on it.</summary>
+    public void Teach(ShaderMaterial paint)
+    {
+        paint.SetShaderParameter("shape_map", _shapes!);
+        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Landscape.Wide, Landscape.High));
+    }
+
     private void SetTextures()
     {
         const int wide = Landscape.Wide, high = Landscape.High;
         byte[] shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan()).ToArray();
-        var shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgbah, shape));
-        var layers = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, Land.Layers));
+        Texture2D shapes = _shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgh, shape));
+        var colour = new Image();
+        colour.LoadWebpFromBuffer(Land.Colour);
+        colour.GenerateMipmaps();
         var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("shape_map", shapes);
             part.SetShaderParameter("trails", Trails.Texture);
             part.SetShaderParameter("foam_map", foam);
-            part.SetShaderParameter("world", new Vector4(-Landscape.Beyond - 0.5f, -Landscape.Beyond - 0.5f, wide, high));
+            part.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
             part.SetShaderParameter("map_size", new Vector2(Landscape.MapWide, Landscape.MapHigh));
         }
-        _ground.SetShaderParameter("layer_map", layers);
+        _ground.SetShaderParameter("land_colour", ImageTexture.CreateFromImage(colour));
+        _ground.SetShaderParameter("shade_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Shade)));
+        for (int n = 0; n < 2; n++) _ground.SetShaderParameter($"share_{n}", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, Land.Share[n])));
+        _ground.SetShaderParameter("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
         _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
         _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
         _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);

@@ -46,6 +46,7 @@ public static class Icons
         ["lock"] = $"<path {Line} d='M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11'/>",
         ["flag"] = $"<path {Line} d='M6 22V3'/><path fill='#fff' d='M7 3.5h12l-3.5 4 3.5 4H7z'/>",
         ["legs"] = $"<path {Line} d='M3 9h18M6 9v7M12 9v7M18 9v7M2 19c2-2 4-2 6 0s4 2 6 0 4-2 8 0'/>",
+        ["nuclear"] = "<circle fill='#fff' cx='12' cy='12' r='2.1'/><path fill='#fff' d='M9.9 8.4L7 3.3a10 10 0 0 1 10 0l-2.9 5.1a4.2 4.2 0 0 0-4.2 0zM16.2 12H22a10 10 0 0 1-5 8.7l-2.9-5.1a4.2 4.2 0 0 0 2.1-3.6zM7.8 12H2a10 10 0 0 0 5 8.7l2.9-5.1A4.2 4.2 0 0 1 7.8 12z'/>",
         ["hold"] = "<path fill='#fff' d='M12 2l10 10-10 10L2 12z'/>",
     };
 

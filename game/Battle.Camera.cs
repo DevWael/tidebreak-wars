@@ -68,6 +68,7 @@ public partial class Battle
         float low = Settings.Has(Habit.LowView) ? Mathf.SmoothStep(125, 55, _zoom) : 0, steep = Mathf.DegToRad(Mathf.Lerp(54.2f, 38, low)), far = _zoom * 1.232f;
         Camera.Position = _focus + new Vector3(0, far * Mathf.Sin(steep), far * Mathf.Cos(steep)).Rotated(Vector3.Up, _yaw);
         Camera.LookAt(_focus);
+        Camera.Position += Shaking;
     }
 
     /// <summary>The spot on the ground, or on the water above it, under a point of the screen.</summary>

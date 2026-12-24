@@ -106,7 +106,7 @@ public sealed class RouteForecast(World world, int player = -1)
         bool wades = player >= 0 && world.EdgeOf(player).Wades;
         if (kind == OrderKind.Reverse) speed /= 2;
         var path = new List<PathFinder.Stop>();
-        if (!_finder.Find(team, mover, speed, start, goal, tick, path, wades)) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
+        if (!_finder.Find(team, type.Tread, speed, start, goal, tick, path, wades)) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
 
         // The search knows only when each part is entered at the earliest. Walk the way once more for the time at every cell.
         var points = new List<RoutePoint>(path.Count);
@@ -117,8 +117,8 @@ public sealed class RouteForecast(World world, int player = -1)
         {
             if (shoots && Within(from, cell, range * 8L / 10)) break;
             long length = from % Map.Width != stop.Cell % Map.Width && from / Map.Width != stop.Cell / Map.Width ? 2828 : 2000;
-            now += length * 16 / PathFinder.SpeedOn(_map, mover, speed, stop.Cell, (int)(now >> 4), wades);
-            straight += length * 16 / PathFinder.SpeedOn(_map, mover, speed, stop.Cell, (int)(straight >> 4), wades);
+            now += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(now >> 4), wades);
+            straight += length * 16 / PathFinder.SpeedOn(_map, type.Tread, speed, stop.Cell, (int)(straight >> 4), wades);
             long opens = (long)stop.NotBefore << 4;
             if (opens > now) { wait += (int)(opens - now >> 4); if (waitAt < 0) waitAt = points.Count; now = opens; }
             points.Add(new RoutePoint(stop.Cell, (int)(now >> 4), _map.IsClosed(mover, stop.Cell, (int)(straight >> 4)) ? Risk.SeaFirst : Risk.None));

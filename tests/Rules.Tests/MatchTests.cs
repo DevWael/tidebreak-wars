@@ -14,7 +14,7 @@ public class CrowdTests
 
     private static ulong Play(ulong seed)
     {
-        var crowd = new Crowd(100, seed);
+        var crowd = new Crowd(100, seed, map: new Map());
         for (int t = 0; t < 2000; t++) crowd.Step();
         return crowd.World.Fingerprint();
     }
@@ -39,7 +39,7 @@ public class ReplayTests
         Assert.Equal(first.Fingerprint(), replay.Fingerprint());
     }
 
-    internal static Match Bots(ulong seed) => new(MatchSetup.Duel(seed, BotLevel.Medium, BotLevel.Medium));
+    internal static Match Bots(ulong seed) => new(Today.Duel(seed, BotLevel.Medium, BotLevel.Medium));
 }
 
 public class WholeMatchTests
@@ -65,7 +65,7 @@ public class CombatTests
     public void Tanks_shoot_enemies_in_range_and_win_two_against_one()
     {
         World world = Empty();
-        int home = Map.Home(0, Mover.Tank);
+        int home = Today.Home(0, Mover.Tank);
         world.Add(Mover.Tank, 0, home);
         world.Add(Mover.Tank, 0, home + 4);
         int enemy = world.Add(Mover.Tank, 1, home + 15);
@@ -105,7 +105,7 @@ public class CombatTests
     public void Orders_only_move_your_own_units()
     {
         World world = Empty();
-        int enemy = world.Add(Mover.Tank, 1, Map.Home(1, Mover.Tank));
+        int enemy = world.Add(Mover.Tank, 1, Today.Home(1, Mover.Tank));
         world.Give(new Command(0, OrderKind.Move, Today.Vent(1), -1, [enemy, 99, -4]));
         for (int t = 0; t < 40; t++) world.Step();
         Assert.False(world.IsMoving(enemy));

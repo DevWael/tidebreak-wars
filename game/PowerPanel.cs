@@ -1,0 +1,129 @@
+using Godot;
+using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The public countdowns of all weapons of mass destruction, under the tide clock, and the time until a strike hits. A click
+/// on the own one starts to aim. At the mouse it says what a strike would do there.
+/// </summary>
+public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
+{
+    private const int High = 46, Gap = 8;
+
+    /// <summary>The plate of the player, for the self-test.</summary>
+    public Rect2? Own { get; private set; }
+    /// <summary>The last lines at the mouse, for the self-test.</summary>
+    public string Said { get; private set; } = "";
+
+    protected override void Paint(Snapshot now)
+    {
+        Own = null;
+        Said = "";
+        var plates = now.Powers.SelectMany(p => p.Types.Select(t => (Power: p, Type: t))).ToList();
+        StrikeState[] coming = [.. now.Strikes.Where(s => s.Done == 0)];
+        float y = Hud.Part<TideClock>().Box.End.Y + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
+        foreach ((PowerState power, int type) in plates)
+        {
+            float wide = WideOf(type);
+            PaintPlate(now, power, type, new Rect2(x, y, wide, High));
+            x += wide + Gap;
+        }
+        if (plates.Count > 0) y += High + 8;
+        foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 58; }
+        if (Battle.Aiming >= 0) PaintAdvice(now);
+    }
+
+    private string NameOf(int type) => Battle.Match.World.Types[type].Name;
+    private float WideOf(int type) => Wide(NameOf(type), 17, Strong) + 172;
+
+    private void PaintPlate(Snapshot now, PowerState power, int type, Rect2 box)
+    {
+        bool own = power.Player == Battle.Player, ready = power.Left == 0 && !power.Held, aiming = own && Battle.Aiming == type, soon = !ready && power.Left < 60 * Tide.TicksPerSecond;
+        Color side = TeamColour[power.Team], light = ready ? own ? Gold : Danger : power.Held ? Quiet : soon && !own ? Danger : Ink;
+        float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
+        Box(this, box);
+        if (ready || aiming) Part(this, box.Grow(-4), new Color(light, aiming ? 0.35f : 0.10f + 0.16f * beat), light, 1.5f);
+        // How far it is, as a line along the bottom.
+        Bar(this, new Rect2(box.Position.X + 8, box.End.Y - 9, box.Size.X - 16, 3), 1 - power.Left / (float)power.Needed, power.Held ? Quiet : side);
+        if (Nation.Find(Battle.Match.Setup.Players[power.Player].Country) is { } nation) SetupScreen.DrawFlag(this, nation.Flag, new Rect2(box.Position + new Vector2(9, 8), 40, 26));
+        else Icon(this, "flag", box.Position + new Vector2(28, 21), 22, side);
+        Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
+        Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, side, font: Strong);
+        string time = ready ? "READY" : power.Held ? "HELD" : Minutes(power.Left + Tide.TicksPerSecond - 1);
+        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
+        string about = own
+            ? ready ? $"Click or press {Keys.Name(Act.Power)}, then choose a target. Everybody sees it and has {Rules.Power.Of(Battle.Match.World.Types[type])!.Warning / Tide.TicksPerSecond} seconds to leave." : power.Held ? "The countdown stands still. It needs power, and dry feet." : "The enemy sees this countdown too, and where the building stands."
+            : ready ? "The enemy can strike at any moment. Spread out, and destroy the building." : power.Held ? "The enemy's countdown stands still: he has too little power." : "The enemy can strike when this is over. Destroy the building, or his power plants, before that.";
+        Button(box, _ => { if (own) Battle.AimStrike(type); else LookAt(now, type, power.Player); }, new Tip(NameOf(type), about, own ? Act.Power : null));
+        if (own) Own = box;
+    }
+
+    /// <summary>A click on the enemy's countdown shows where the building stands.</summary>
+    private void LookAt(Snapshot now, int type, int player)
+    {
+        for (int i = 0; i < now.Count; i++)
+            if ((now.Alive[i] || now.Remembered[i]) && now.Type[i] == type && now.Player[i] == player) { Battle.LookAt(new Vector2(now.Place[i].X, now.Place[i].Z)); return; }
+    }
+
+    public static string IconOf(int type) => "nuclear";
+
+    private void PaintStrike(Snapshot now, StrikeState strike, float y)
+    {
+        float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
+        int inside = Inside(now, strike.Places[0], strike.Power.Outer / 1000f, true);
+        string text = $"IMPACT IN {Math.Max(0, left):0}", more = inside > 0 ? $"{inside} of yours {(inside == 1 ? "is" : "are")} in the red area" : "Nothing of yours is in the red area";
+        float wide = Math.Max(Wide(text, 34, Title), Wide(more, 17, Strong)) + 60;
+        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
+        Part(this, box, new Color(0.20f, 0.02f, 0.01f, 0.86f), new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)), 2);
+        Plain(this, new Vector2(Size.X / 2, y + 31), text, 34, Danger.Lightened(0.15f), HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(Size.X / 2, y + 48), more, 16, inside > 0 ? new Color("ffd9a0") : Quiet, HorizontalAlignment.Center, Strong);
+        Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip("A strike is on its way", "A click shows the place. Everything in the red area is hurt, most in the middle."));
+    }
+
+    /// <summary>How many units and buildings stand in a circle, as far as the player knows.</summary>
+    private int Inside(Snapshot now, Vector3 middle, float reach, bool own, bool buildings = true)
+    {
+        int count = 0;
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Battle.Player != own || !buildings && now.Kind[i] == Mover.Fixed) continue;
+            if (new Vector2(now.Place[i].X - middle.X, now.Place[i].Z - middle.Z).Length() < reach) count++;
+        }
+        return count;
+    }
+
+    private void PaintAdvice(Snapshot now)
+    {
+        if (Battle.AimPlace is not { } place) return;
+        Power power = Rules.Power.Of(Battle.Match.World.Types[Battle.Aiming])!;
+        Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
+        float reach = power.Outer / 1000f;
+        int own = Inside(now, place, reach, true), theirs = Inside(now, place, reach, false);
+        Say(theirs > 0 ? $"{theirs} of the enemy's, as far as you know" : "You know of no enemy here", theirs > 0 ? Gold : Quiet);
+        if (own > 0) Say($"{own} of your own {(own == 1 ? "is" : "are")} in the area", Bad);
+        if (power.Fallout > 0 && now.Knows(place))
+        {
+            Map map = Battle.Match.World.Map;
+            int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), hits = now.Tick + power.Warning;
+            string sea = Tide.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout for a full minute" : Washes(map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
+            Say(sea, Sea);
+        }
+
+        void Say(string text, Color colour)
+        {
+            float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, 17, Strong));
+            Plate(this, at with { X = left }, text, 17, colour);
+            Said += text + "\n";
+            at.Y += 26;
+        }
+    }
+
+    /// <summary>Ticks from a moment until the sea stands higher than a place.</summary>
+    private static int Washes(int ground, int from)
+    {
+        for (int t = 0; t < Tide.Cycle; t += Tide.TicksPerSecond) if (Tide.Level(from + t) > ground) return t;
+        return int.MaxValue;
+    }
+}

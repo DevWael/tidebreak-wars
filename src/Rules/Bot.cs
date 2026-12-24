@@ -131,7 +131,7 @@ public sealed partial class Bot
         _mine = _groups.Count;
         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
         int tanks = 0;
-        for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
+        for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !_world.Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
         _forecast.InHand[_team] = tanks * 15;
         Gather((byte)(1 - _team));
         _known = _groups.Count;
@@ -228,7 +228,7 @@ public sealed partial class Bot
                 for (int v = 0; v <= _vents.Length; v++)
                 {
                     if (!KnowsVent(v)) continue;
-                    int cell = v < _vents.Length ? _vents[v].Cell : Map.Home(group.Team, group.Kind);
+                    int cell = v < _vents.Length ? _vents[v].Cell : _world.Map.Home(group.Team, group.Kind);
                     long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
                     long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
                     if (along > most) { most = along; best = v; }
@@ -253,7 +253,7 @@ public sealed partial class Bot
     private int Vent(int n) => _team == 0 ? n : _vents.Length - 1 - n;
 
     /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
-    private int VentCell(int vent) => _team == 0 ? _vents[vent].Cell : Map.Cells - 1 - _vents[Vent(vent)].Cell;
+    private int VentCell(int vent) => _world.Map.VentCell(_team, vent);
 
     private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
 
@@ -317,7 +317,7 @@ public sealed partial class Bot
         {
             // A group that has just set off is given time to get somewhere.
             int since = (_world.Tick - _orderedAt[_members[g][0]]) / Tide.TicksPerSecond;
-            bool hurt = IsHurt(_members[g][0]), onItsWayHome = hurt && _plan[g].Goal == Goal.Home && !Map.InBase(_team, CellOf(g));
+            bool hurt = IsHurt(_members[g][0]), onItsWayHome = hurt && _plan[g].Goal == Goal.Home && !_world.Map.InBase(_team, CellOf(g));
             // Nor is a hurt unit turned round on its way home.
             _changeCost[g] = _plan[g].Goal == Goal.Stand ? 0 : onItsWayHome ? ChangeCost + Commitment : hurt ? ChangeCost : ChangeCost + Commitment * Math.Max(0, 20 - since) / 20;
         }
@@ -436,7 +436,7 @@ public sealed partial class Bot
         PermitAbilities();
         CallOff();
         int away = 0;
-        for (int g = 0; g < _mine; g++) if (!Map.InBase(_team, CellOf(g))) away += _groups[g].Count;
+        for (int g = 0; g < _mine; g++) if (!_world.Map.InBase(_team, CellOf(g))) away += _groups[g].Count;
         for (int g = 0; g < _mine; g++)
         {
             if (_plan[g].Goal == Goal.Stand || _plan[g].Delay > 0) continue;
@@ -445,7 +445,7 @@ public sealed partial class Bot
             for (int other = g; other < _mine; other++)
             {
                 if (_plan[other] != _plan[g] || !IsTime(other)) continue;
-                if (_plan[g].Goal != Goal.Home && Map.InBase(_team, CellOf(other)))
+                if (_plan[g].Goal != Goal.Home && _world.Map.InBase(_team, CellOf(other)))
                 {
                     if (away + _groups[other].Count > _skill.Away) continue; // the rest guards the base
                     away += _groups[other].Count;
@@ -469,7 +469,7 @@ public sealed partial class Bot
                 foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
                 {
                     int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships && !NearestWillDo(i))];
-                    if (part.Length > 0) Send(OrderKind.Move, Map.Home(_team, _world.Kind[part[0]]), part);
+                    if (part.Length > 0) Send(OrderKind.Move, _world.Map.Home(_team, _world.Kind[part[0]]), part);
                 }
             }
             else Send(OrderKind.AttackMove, duty.Goal == Goal.Vent ? VentCell(duty.Index) : Map.CellAt(_groups[duty.Index].X, _groups[duty.Index].Y), [.. units]);
@@ -487,7 +487,7 @@ public sealed partial class Bot
             {
                 bool drives = _world.Order[i] is OrderKind.Move or OrderKind.AttackMove;
                 if (!drives && _plan[g].Goal == Goal.Stand) _duty[i] = default;
-                if (drives && _duty[i].Goal != Goal.Stand && _duty[i] != Lasting(_plan[g]) && !Map.InBase(_team, _world.CellOf(i)))
+                if (drives && _duty[i].Goal != Goal.Stand && _duty[i] != Lasting(_plan[g]) && !_world.Map.InBase(_team, _world.CellOf(i)))
                 {
                     // One look may be a whim. It stops them when it still thinks so at the next.
                     if (_doubted[i] == _world.Tick - _skill.Reaction) units.Add(i);
@@ -530,7 +530,7 @@ public sealed partial class Bot
         }
         if (_duty[i] != duty) return true;
         if (_world.Order[i] != OrderKind.None || _world.Tick - _orderedAt[i] < 4 * Tide.TicksPerSecond) return false;
-        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Land || !_world.Map.IsSafe(_team, Mover.Land, _world.CellOf(i)));
+        if (duty.Goal == Goal.Home) return !_world.Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Land || !_world.Map.IsSafe(_team, Mover.Land, _world.CellOf(i)));
         long dx = _vents[duty.Index].X - _world.X[i], dy = _vents[duty.Index].Y - _world.Y[i];
         return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
     }

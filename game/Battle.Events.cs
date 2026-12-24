@@ -12,7 +12,7 @@ public partial class Battle
     public List<(Vector3 Place, string Text, double Born)> Floats { get; } = [];
     public double MatchClock => _clock;
     /// <summary>The first building of the player, or where a base would be.</summary>
-    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : new Vector3(150, 0, 135);
+    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : StartView;
     /// <summary>The news for the list, the minimap and the Space key.</summary>
     public Alerts Alerts { get; }
     private readonly double[] _hitAt = [.. Enumerable.Repeat(-100.0, Snapshot.Capacity)];
@@ -20,7 +20,7 @@ public partial class Battle
     public double SinceHit(int unit) => _clock - _hitAt[unit];
     private int NearlyWon => Match.PointsToWin * 85 / 100;
     /// <summary>Where the last thing happened.</summary>
-    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? new Vector3(150, 0, 135);
+    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? StartView;
 
     private void WatchTide()
     {
@@ -135,6 +135,7 @@ public partial class Battle
                 Alerts.Add(happened.Kind == EventKind.Offline ? AlertKind.Stopped : AlertKind.Runs, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
+            case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;
                 if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit);

@@ -6,7 +6,7 @@ A real-time strategy game where the sea floods and drains the map every five min
 
 | The game today, at Ebb | The same place at Flood |
 | --- | --- |
-| ![Tanks fight for the middle vent on the dry seabed](design/shots/ebb.jpg) | ![Ships fight over the same vent](design/shots/flood.jpg) |
+| ![Wadden Sea at Ebb: dry flats with creeks between two bases](design/shots/ebb.jpg) | ![The same coast at Flood: the flats are open sea](design/shots/flood.jpg) |
 
 You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building over the Flood:
 

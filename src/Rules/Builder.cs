@@ -125,7 +125,7 @@ public sealed class Builder
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            int middle = Turn(Base) + (job.Type == _turret ? 16 * Map.Width + 22 : job.Type == _yard ? 50 - 29 * Map.Width : 0);
+            int middle = Turn(job.Type == _turret ? _world.Map.Front(_side) : job.Type == _yard ? _world.Map.Harbour(_side) : Base);
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -211,7 +211,7 @@ public sealed class Builder
         {
             if (_world.Type[factory] != _hangar && _world.Type[factory] != _yard) continue;
             int id = _world.IdOf(factory);
-            if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (_world.Type[factory] == _yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
+            if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, _world.Type[factory] == _yard ? _world.Map.Home(_side, Mover.Ship) : _world.Map.Front(_side), [factory]);
             if (saving || Me.Queue.Any(j => j.Maker == id)) continue;
             if (_busyAt[factory] > _world.Tick || Me.Supply >= _habits.Most) continue;
             int skiffs = _mine.Count(i => _world.Type[i] == _skiff), tanks = _mine.Count(i => _world.Type[i] == _tank);
@@ -313,7 +313,7 @@ public sealed class Builder
     }
 
     /// <summary>Its own half of the map. The other half is for the army.</summary>
-    private bool IsNear(int cell) => Far(Base, cell) <= Far(Turn(Map.Cells - 1 - Turn(Base)), cell);
+    private bool IsNear(int cell) => Far(Base, cell) <= Far(_world.Map.Home(1 - _side, Mover.Land), cell);
 
     /// <summary>Whether it knows of enemies at a place that a lone hovercraft should not meet.</summary>
     private bool Guarded(int cell)
@@ -406,7 +406,7 @@ public sealed class Builder
             nearest = Far(from, cell);
             best = cell;
         }
-        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : Turn(Map.Cells - 1 - Turn(Base));
+        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : _world.Map.Home(1 - _side, Mover.Land);
     }
 
     /// <summary>The nearest place to a cell that ships reach at Flood.</summary>

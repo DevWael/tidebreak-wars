@@ -11,6 +11,8 @@ public sealed class Sightlines
     public const int Words = (Wide + 63) / 64;      // a row of the grid, as bits
     public const int Farthest = 200_000;            // mm; nobody sees further
     public const int SeesUp = 3000;                 // mm above the eye
+    /// <summary>The part of the grid that this map uses.</summary>
+    public readonly int UsedWide, UsedHigh;
     internal const int Border = Farthest / CellSize, Across = Wide + 2 * Border;
     private const int Wall = int.MaxValue;
 
@@ -53,8 +55,9 @@ public sealed class Sightlines
         Array.Fill(Ground, Wall);
         _top = int.MinValue;
         const int fine = CellSize / Map.CellSize;
-        for (int y = 0; y < High; y++)
-            for (int x = 0; x < Wide; x++)
+        (UsedWide, UsedHigh) = (map.Wide * Map.CellSize / CellSize, map.High * Map.CellSize / CellSize);
+        for (int y = 0; y < UsedHigh; y++)
+            for (int x = 0; x < UsedWide; x++)
             {
                 long sum = 0;
                 for (int n = 0; n < fine * fine; n++) sum += map.Ground[(y * fine + n / fine) * Map.Width + x * fine + n % fine];
@@ -149,7 +152,7 @@ public sealed class Vision(Sightlines land)
         Looks++;
         int cx = eye.Cell % Wide, cy = eye.Cell / Wide, cells = Math.Min(eye.Reach / Sightlines.CellSize, Sightlines.Border);
         eye.Top = Math.Max(0, cy - cells);
-        eye.Rows = Math.Min(High - 1, cy + cells) - eye.Top + 1;
+        eye.Rows = Math.Min(land.UsedHigh - 1, cy + cells) - eye.Top + 1;
         if (eye.View.Length < eye.Rows * Words) eye.View = new ulong[(2 * cells + 1) * Words];
         Array.Clear(eye.View);
         if (land.IsOpen(eye.Limit)) { FillCircle(eye, cx, cy, cells); return; }
@@ -170,12 +173,12 @@ public sealed class Vision(Sightlines land)
         }
     }
 
-    private static void FillCircle(Eye eye, int cx, int cy, int cells)
+    private void FillCircle(Eye eye, int cx, int cy, int cells)
     {
         for (int row = 0; row < eye.Rows; row++)
         {
             int dy = eye.Top + row - cy, half = Numbers.Sqrt(cells * cells - dy * dy);
-            int left = Math.Max(0, cx - half), right = Math.Min(Wide - 1, cx + half);
+            int left = Math.Max(0, cx - half), right = Math.Min(land.UsedWide - 1, cx + half);
             for (int word = left / 64; word <= right / 64; word++)
             {
                 int first = Math.Max(left - word * 64, 0), last = Math.Min(right - word * 64, 63);
@@ -218,7 +221,7 @@ public sealed class Vision(Sightlines land)
         {
             int count = 0;
             foreach (ulong part in _found) count += System.Numerics.BitOperations.PopCount(part);
-            return count * 100 / Sightlines.Cells;
+            return Math.Min(100, count * 100 / (land.UsedWide * land.UsedHigh));
         }
     }
 }

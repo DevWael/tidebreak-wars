@@ -1,0 +1,154 @@
+using TidebreakWars.Rules;
+
+/// <summary>Measures the rules of docs/maps.md for a map, in all four phases of the tide. Everything it does not like starts with "WRONG".</summary>
+internal static class MapCheck
+{
+    private static readonly (string Name, int Tick)[] _phases = [("Ebb", 600), ("Rising", (Tide.RisingAt + Tide.FloodAt) / 2), ("Flood", Tide.FloodAt + 600), ("Falling", (Tide.FallingAt + Tide.Cycle) / 2)];
+
+    public static int All(string? only)
+    {
+        int wrong = 0;
+        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += One(plan);
+        Console.WriteLine(wrong == 0 ? "All maps keep the rules" : $"{wrong} rules broken");
+        return wrong == 0 ? 0 : 1;
+    }
+
+    private static int One(MapPlan plan)
+    {
+        int wrong = 0;
+        var map = new Map(plan.Title);
+        void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
+        Console.WriteLine($"{plan.Title}, {map.Wide * 2} x {map.High * 2} m");
+        int[] cells = [.. Enumerable.Range(0, Map.Cells).Where(map.Has)];
+        double Share(Func<int, bool> like) => 100.0 * cells.Count(like) / cells.Length;
+
+        double ebb = Share(c => map.Ground[c] > 0), flood = Share(c => map.Ground[c] > Tide.FloodLevel);
+        Say(plan.Wet || ebb is >= 58 and <= 77 && flood is >= 24 and <= 41, $"dry at Ebb {ebb:F0}%, at Flood {flood:F0}%{(plan.Wet ? " (on purpose)" : "")}; ships always sail on {Share(c => map.NeverCloses(Mover.Ship, c)):F0}%");
+        string[] kinds = [.. GroundKind.All.Select((k, n) => (k.Name, Part: Share(c => map.Kind[c] == n))).Where(k => k.Part >= 1).OrderByDescending(k => k.Part).Select(k => $"{k.Name.ToLowerInvariant()} {k.Part:F0}%")];
+        Say(kinds.Length >= 4, "ground: " + string.Join(", ", kinds));
+
+        var places = new Places(map, 1);
+        Catalogue types = Catalogue.Standard;
+        UnitType command = types[types.Find("harbour-command")], yard = types[types.Find("naval-yard")], extractor = types[types.Find("brine-extractor")];
+        for (int side = 0; side < 2; side++)
+        {
+            string who = side == 0 ? "first side" : "second side";
+            int home = map.Home(side, Mover.Land), enemy = map.Home(1 - side, Mover.Land), harbour = map.Harbour(side);
+            int seconds = places.TimeTo(side, false, enemy) / 16 / Tide.TicksPerSecond;
+            Say(seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to the enemy's base at Ebb");
+            int level = cells.Count(c => World.DistanceTo(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
+            Say(level >= 15_000 && map.SiteFor(command, home, false, 0) == Site.Fine, $"{who}: {level} m² of level ground that never floods within 130 m, the command stands on {map.FootingOf(command, home)}");
+            long wall = Math.Max(Math.Abs(harbour % Map.Width - home % Map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / Map.Width - home / Map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
+            Say(map.SiteFor(yard, harbour, false, 0) == Site.Fine && wall <= 90 && map.Region(Mover.Ship, harbour) == map.Region(Mover.Ship, map.Home(side, Mover.Ship)), $"{who}: a yard in the harbour is {map.SiteFor(yard, harbour, false, 0)}, {wall} m from the command");
+            Say(map.CanPark(Mover.Land, map.Front(side)) && map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0) == Site.Fine, $"{who}: a turret at the front is {map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0)}");
+            foreach ((string name, int tick) in _phases)
+            {
+                var ways = Ways(map, enemy, home, tick);
+                Say(ways.Count >= 2, $"{who}, {name}: {ways.Count} ways into the base, {string.Join(" and ", ways.Select(w => $"{w.Metres} m{(w.Hidden > 50 ? $" ({w.Hidden}% out of sight)" : "")}"))}");
+                int targets = Targets(map, side, tick);
+                Say(targets >= 2, $"{who}, {name}: ships reach {targets} places worth it");
+            }
+        }
+
+        foreach (Vent vent in map.Vents) if (map.SiteFor(extractor, vent.Cell, map.FootingOf(extractor, vent.Cell) is Footing.Deep or Footing.Floods, 0) is var site && site != Site.Fine) Say(false, $"no extractor can stand on {vent.Name}: {site}");
+        Say(true, "vents: " + string.Join(", ", map.Vents.Take(map.Vents.Length / 2).Select(v => $"{v.Name} ({map.FootingOf(extractor, v.Cell)})")));
+        for (int f = 0; f < map.Salvage.Length; f++) if (!map.CanPark(Mover.Land, map.Salvage[f]) || map.IsClosed(Mover.Land, map.Salvage[f], 0)) Say(false, $"salvage {f} cannot be collected at Ebb");
+        // The race for vents, with many seeds.
+        int fewest = int.MaxValue, worst = 0;
+        var where = new HashSet<int>();
+        for (ulong seed = 1; seed <= 60; seed++)
+        {
+            Vent[] vents = new Places(map, seed).Vents();
+            fewest = Math.Min(fewest, vents.Length);
+            foreach (Vent v in vents) where.Add(v.Cell);
+            for (int v = 0; v < vents.Length; v++) worst = Math.Max(worst, places.Difference(vents[v].Cell, vents[vents.Length - 1 - v].Cell));
+        }
+        Say(fewest >= 3 && worst <= 6 && where.Count > 40, $"race for vents: at least {fewest} of them at {where.Count} different places, ways differ by {worst}% at most");
+        double alike = Alike(map);
+        Say(alike < 0.8, $"looks {100 * alike:F0}% like itself turned half around (ground kinds and heights)");
+        return wrong;
+    }
+
+    /// <summary>Ways for land units into a base that no single defence covers: after each one the 60 m around the place where it comes in are closed.</summary>
+    private static List<(int Metres, int Hidden)> Ways(Map map, int from, int home, int tick)
+    {
+        var land = new Vision(new Sightlines(map));
+        land.Look(0, Map.CentreX(home), Map.CentreY(home), map.Ground[home] + 6000, 150_000);
+        land.Combine(0);
+        const long near = 74_000, guard = 60_000;
+        var closed = new List<int>();
+        var ways = new List<(int, int)>();
+        while (ways.Count < 5)
+        {
+            // Hovercraft: they go wherever the ground lets anybody go, at every tide. At Ebb tanks go there too.
+            var before = new int[Map.Cells];
+            Array.Fill(before, -1);
+            var queue = new PriorityQueue<(int Cell, int From), (int, int)>();
+            var far = new int[Map.Cells];
+            queue.Enqueue((from, from), (0, from));
+            while (before[home] < 0 && queue.TryDequeue(out var next, out var so))
+            {
+                if (before[next.Cell] >= 0) continue;
+                before[next.Cell] = next.From;
+                far[next.Cell] = so.Item1;
+                int steps = map.StepsFrom(Mover.Hover, next.Cell);
+                for (int n = 0; n < 8; n++)
+                {
+                    int way = n < 4 ? n : n + 1, to = next.Cell + (way / 3 - 1) * Map.Width + way % 3 - 1;
+                    if ((steps >> n & 1) == 0 || before[to] >= 0 || closed.Exists(c => World.DistanceTo(c, to) < guard * guard && World.DistanceTo(to, home) > 40_000L * 40_000)) continue;
+                    queue.Enqueue((to, next.Cell), (so.Item1 + (way % 2 == 0 ? 28 : 20), to));
+                }
+            }
+            if (before[home] < 0) break;
+            int gate = -1, seen = 0, all = 0;
+            for (int cell = home; cell != from; cell = before[cell])
+            {
+                long distance = World.DistanceTo(cell, home);
+                if (gate < 0 && distance > near * near) gate = cell;
+                if (distance < 60_000L * 60_000 || distance > 150_000L * 150_000) continue;
+                all++;
+                if (land.Sees(Map.CentreX(cell), Map.CentreY(cell))) seen++;
+            }
+            if (far[home] / 10 > 1400) break; // nobody goes that far round
+            ways.Add((far[home] / 10, all == 0 ? 0 : 100 - 100 * seen / all));
+            closed.Add(gate);
+        }
+        return ways;
+    }
+
+    /// <summary>What a side's ships can hit without leaving the water at a phase: vents, salvage and the enemy's base.</summary>
+    private static int Targets(Map map, int side, int tick)
+    {
+        const long range = 70_000;
+        var reached = new bool[Map.Cells];
+        var queue = new Queue<int>();
+        int start = map.Home(side, Mover.Ship);
+        reached[start] = true;
+        queue.Enqueue(start);
+        while (queue.TryDequeue(out int cell))
+            for (int n = 0; n < 8; n++)
+            {
+                int way = n < 4 ? n : n + 1, to = cell + (way / 3 - 1) * Map.Width + way % 3 - 1;
+                if ((map.StepsFrom(Mover.Ship, cell) >> n & 1) == 0 || reached[to] || map.IsClosed(Mover.Ship, to, tick)) continue;
+                reached[to] = true;
+                queue.Enqueue(to);
+            }
+        int[] targets = [.. map.Vents.Where((_, v) => side == 0 ? v >= map.Vents.Length / 2 : v < map.Vents.Length / 2).Select(v => v.Cell), .. map.Salvage, map.Home(1 - side, Mover.Land), map.Front(1 - side)];
+        int[] water = [.. Enumerable.Range(0, Map.Cells).Where(c => reached[c] && c % 3 == 0)];
+        return targets.Count(t => water.Any(c => World.DistanceTo(c, t) < range * range));
+    }
+
+    /// <summary>How much of the land is the same when turned, from 0 to 1. A map of circles has 1.</summary>
+    private static double Alike(Map map)
+    {
+        int same = 0, all = 0;
+        for (int cell = 0; cell < Map.Cells; cell++)
+        {
+            if (!map.Has(cell)) continue;
+            int other = map.Mirror(cell);
+            all++;
+            if (map.Kind[cell] == map.Kind[other] && Math.Abs(map.Ground[cell] - map.Ground[other]) < 500) same++;
+        }
+        return (double)same / all;
+    }
+}

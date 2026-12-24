@@ -45,8 +45,9 @@ public sealed class PathFinder(Map map)
     /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
     public bool WaitsInTheOpen { get; private set; }
 
-    public bool Find(int team, Mover mover, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
+    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
     {
+        Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, _ => Mover.Land };
         path.Clear();
         _wades = wades;
         Opened = 0;
@@ -88,7 +89,7 @@ public sealed class PathFinder(Map map)
                 int next = cell + Offset[way], length = Length[way];
                 bool always = map.NeverCloses(mover, next);
                 if (always && _done[next] == _search) continue;
-                int arrive = _time[state] + length * Sub / SpeedOn(map, mover, speed, next, tick + now, _wades);
+                int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
                 if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
                 int at = tick + arrive / Sub;
                 bool closed = map.IsClosed(mover, next, at);
@@ -150,13 +151,14 @@ public sealed class PathFinder(Map map)
         Push(arrive + Guess(cell, goal, speed), state);
     }
 
-    /// <summary>Speed in mm per tick on a cell, from the terrain table in the object reference.</summary>
+    /// <summary>Speed in mm per tick on a cell: by the kind of ground (data/game/ground.csv), and in water by its depth.</summary>
     /// <param name="wades">Shallow water does not slow it down.</param>
-    public static int SpeedOn(Map map, Mover mover, int speed, int cell, int tick, bool wades = false)
+    public static int SpeedOn(Map map, Tread tread, int speed, int cell, int tick, bool wades = false)
     {
-        if (mover != Mover.Land) return speed;
+        if (tread == Tread.Keel) return speed;
         int depth = Tide.Level(tick) - map.Ground[cell];
-        return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * 9 / 10 : depth <= Map.WadeDepth ? speed * 7 / 10 : speed / 4;
+        if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
+        return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }
 
     private static int Guess(int cell, int goal, int speed)

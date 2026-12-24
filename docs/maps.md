@@ -52,6 +52,8 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
+**State:** Wadden Sea is in the game. Its two sides are the same land turned half around with every shore drawn anew; 100 matches between two Hard computers ended 52 to 48.
+
 **Order:** Wadden Sea first (it is nearest to today's game and proves the natural look), then White Sea and Strait of Malacca (they prove snow, ice and jungle), then Nile Delta. The rest follow.
 
 ## Ways to play
@@ -62,7 +64,7 @@ Each is inspired by a real coast, one from every country in the game. They are f
 
 ## Rules for every map
 
-Measured by a checker in all four phases, before anyone plays it:
+Measured by a checker in all four phases, before anyone plays it (`dotnet run -c Release --project src/SpeedTest -- check`):
 
 - Natural shapes: no circles, no straight coast without a reason, no visible mirror. It may be fair by turning it half around, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
 - 25% to 40% dry at Flood and 60% to 75% dry at Ebb. Sea maps and land maps may leave this range on purpose, and say so on the map card.
@@ -77,7 +79,7 @@ Measured by a checker in all four phases, before anyone plays it:
 
 ## How we build it
 
-1. **Maps as files.** Heights, environments, start places, vents, salvage and objects come from a file, not from code. The tool that makes them starts from natural forms (coastlines, rivers that flow downhill, dunes that follow the wind) and lets a person or an agent shape the rest.
-2. **Environments as rules.** A table gives each kind of ground its speeds for each way of moving, sight and hiding. The path planner, the computer player and the route lines all read it.
-3. **Environments as looks.** Ground materials, plants, light and sound for each, with soft borders. The asset pack has flats, seabed, sandbar, shore, ramp, plateau, cliff and water, and 22 kinds of scenery. Snow, ice, jungle, salt, mud and town need new materials and plants.
+1. **Maps as files** (done). Heights, kinds of ground, start places, vents, salvage and objects come from files. `tools/maps` draws them: a person or an agent draws the plan with a few lines, and the tool makes bays, channels, creeks that drain like real ones, dunes and fields out of it. How to use it is in [the rules](rules.md#what-a-new-map-must-know-about-places-sight-and-the-chart).
+2. **Environments as rules** (speeds are done: `data/game/ground.csv`). A table gives each kind of ground its speeds for each way of moving, sight and hiding. The path planner, the computer player and the route lines all read it.
+3. **Environments as looks.** Ground materials, plants, light and sound for each, with soft borders. The map file says which colour every metre of ground has, and sixteen materials add what the eye sees from near. All sixteen are packed, also snow, ice, jungle, salt and paving; [where they come from](sources.md).
 4. **The computer understands them.** It chooses units and ways that fit the land, and is tested on every map.
