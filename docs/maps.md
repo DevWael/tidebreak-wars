@@ -73,6 +73,7 @@ Measured by a checker in all four phases, before anyone plays it (`dotnet run -c
 - Each environment is worth entering: it holds a vent, salvage, a useful building or a shorter way.
 - Ships can reach at least two worthwhile targets in every phase.
 - From base to base a tank needs 45 to 70 seconds at Ebb on the small maps.
+- One or two vents of each side are safe, the others are fought over. Equal computers finish a match with bases in 15 to 25 minutes on average, and at most 1 in 20 is still open after 45 (`check matches=40` plays them).
 - 300 units find their way as fast as today, and no more get stuck.
 
 **On the map card** the player sees four small pictures, one for each phase, the environments with their one-line rules, the size and the kind of match it suits. On a hidden map the card tells what kinds of land there are, but not where.

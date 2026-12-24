@@ -620,6 +620,14 @@ public sealed class Builder
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))
         {
+            // While most of the others still fight, they help them instead of going on alone.
+            int[] fighting = [.. away.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == part.Key && !free.Contains(i))];
+            if (fighting.Length > 2 * part.Count())
+            {
+                int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
+                if (late.Length > 0) Give(OrderKind.AttackMove, _world.CellOf(fighting.MinBy(f => _world.DistanceBetween(late[0], f))), late, cautious: true);
+                continue;
+            }
             int goal = Target(_world.CellOf(part.First()), part.Key, Strength(part) >= Strong / 2);
             if (goal >= 0) Give(OrderKind.AttackMove, goal, part, cautious: true); else foreach (int i in part) _role[i] = Post.Army;
         }
@@ -676,7 +684,7 @@ public sealed class Builder
         foreach ((int enemy, int at) in Enemies())
         {
             // A turret is only in the way. What counts stands behind it.
-            if (!_world.TypeOf(enemy).IsBuilding || _world.TypeOf(enemy).Damage > 0 || Far(from, at) >= nearest || ships && Far(at, NearestWater(at)) > 60_000L * 60_000) continue;
+            if (!_world.TypeOf(enemy).IsBuilding || _world.TypeOf(enemy).Damage > 0 || Far(from, at) >= nearest || !CanReach(at, ships)) continue;
             nearest = Far(from, at);
             best = ships ? NearestWater(at) : at;
         }
@@ -684,11 +692,26 @@ public sealed class Builder
         for (int v = 0; v < _world.Map.Vents.Length; v++)
         {
             int cell = _world.Map.Vents[v].Cell;
-            if (ships || _match.Owner[v] != 1 - _side || !View.Knows(cell) || Far(from, cell) >= nearest) continue;
+            if (ships || _match.Owner[v] != 1 - _side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
             nearest = Far(from, cell);
             best = cell;
         }
         return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : _world.Map.Home(1 - _side, Mover.Land);
+    }
+
+    /// <summary>Whether ships, or tanks, can come near enough to a place to shoot at it. Tanks do not get onto an island.</summary>
+    private bool CanReach(int cell, bool ships)
+    {
+        if (ships) return Far(cell, NearestWater(cell)) <= 60_000L * 60_000;
+        int region = _world.Map.Region(Mover.Land, _world.Map.Front(_side));
+        for (int n = 0; n < 500; n++)
+        {
+            (int x, int y) = Around(n);
+            x = cell % Map.Width + 2 * x;
+            y = cell / Map.Width + 2 * y;
+            if ((uint)x < Map.Width && (uint)y < Map.Height && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
+        }
+        return false;
     }
 
     /// <summary>The nearest place to a cell that ships reach at Flood.</summary>
