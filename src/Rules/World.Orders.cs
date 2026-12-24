@@ -7,7 +7,17 @@ public sealed partial class World
     {
         int[] units = [.. command.Units.Where(i => i >= 0 && i < Count && Alive[i] && Team[i] == command.Team)];
         if (units.Length == 0) return;
-        if (command.Kind == OrderKind.SetStance) { foreach (int i in units) Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3); return; }
+        if (command.Kind == OrderKind.SetStance) 
+        {
+            foreach (int i in units)
+            {
+                Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3);
+                if (Stances[i] is not (Stance.HoldGround or Stance.HoldFire)) continue;
+                _guard[i] = -1; // hold this place, not the one it guarded before
+                if (_step[i] >= 0) StopStep(i);
+            }
+            return;
+        }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability) { foreach (int i in units) UseAbility(i); return; }
         if (command.Queue)
@@ -62,6 +72,7 @@ public sealed partial class World
     private void Attack(int i, int target)
     {
         if (target < 0 || target >= Count || !Alive[target] || target == i) return;
+        Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
         if (!InRange(i, target)) Follow(i);
@@ -73,7 +84,9 @@ public sealed partial class World
         Halt(i);
         Order[i] = OrderKind.ForceFire;
         _fireAt[i] = cell;
-        int place = Near(i, cell, RangeOf(i)) ? -1 : FiringPlace(i, cell);
+        if (Near(i, cell, RangeOf(i))) return;
+        if (_ownLock[i]) Unlock(i);
+        int place = FiringPlace(i, cell);
         if (place < 0) return;
         _goal[i] = place;
         Request(i);
@@ -169,6 +182,7 @@ public sealed partial class World
         _path[i].Clear();
         _next[i] = 0;
         _goal[i] = _step[i] = _march[i] = -1;
+        _pace[i] = 0;
     }
 
     private void GoToSafety(int i, OrderKind order)
@@ -176,6 +190,7 @@ public sealed partial class World
         Release(i);
         Order[i] = order;
         _step[i] = _march[i] = _guard[i] = -1;
+        _pace[i] = 0;
         _goal[i] = PathFinder.Safety;
         Request(i);
     }
@@ -183,7 +198,8 @@ public sealed partial class World
     /// <summary>Heads for a place from which the attack target is in range.</summary>
     private void Follow(int i)
     {
-        if (Locked[i]) return; // a locked tank waits for the target to come
+        if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
+        Unlock(i);
         int place = FiringPlace(i, CellOf(_target[i]));
         if (place < 0) { Halt(i); return; }
         _goal[i] = place;
@@ -281,6 +297,7 @@ public sealed partial class World
         if (_goal[i] == PathFinder.Safety)
         {
             if (found && path.Count > 0) Reserve(i, kind, path[^1].Cell, 60 * Tide.TicksPerSecond);
+            else if (found) Arrive(i); // it stands there already
             return;
         }
         if (_step[i] >= 0)
@@ -294,11 +311,13 @@ public sealed partial class World
         {
             // Too long to wait out here: park on safe ground first and cross when the tide allows.
             _later[i] = _goal[i];
+            _laterOrder[i] = Order[i];
             _goal[i] = PathFinder.Safety;
             Find(PathFinder.Safety);
             return;
         }
         if (!found) Halt(i);
+        else if (path.Count == 0) Arrive(i);
 
         bool Find(int goal)
         {

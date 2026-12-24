@@ -61,7 +61,7 @@ public struct Group
 /// </summary>
 public sealed class Forecast(Match match, Roads roads)
 {
-    public const int Most = 12;                 // groups for each side
+    public const int Most = 24;                 // groups for each side
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
@@ -70,6 +70,8 @@ public sealed class Forecast(Match match, Roads roads)
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
     public readonly int[] Punch = [100, 100];
+    /// <summary>Ticks that each side keeps in hand when it leaves the flats, because a crowd needs time to get up a ramp.</summary>
+    public readonly int[] InHand = new int[2];
     public readonly int[] Points = new int[2];  // earned during the forecast, in ticks
     public readonly int[] Worth = new int[2];   // what is left of each army at the end, in brine-fire
     public int OwnerAtEnd(int vent) => _owner[vent];
@@ -110,7 +112,7 @@ public sealed class Forecast(Match match, Roads roads)
                 speed /= 4;
                 duty = new Duty(Goal.Home);
             }
-            else if (_map.EverOpen(me.Kind, cell) && match.World.IsTrap(me.Team, me.Kind, cell, tick)) duty = new Duty(Goal.Home);
+            else if (_map.EverOpen(me.Kind, cell) && match.World.IsTrap(me.Team, me.Kind, cell, tick + InHand[me.Team])) duty = new Duty(Goal.Home);
         }
         if (_left[g] > 0 && duty.Goal != Goal.Home) { _left[g] -= Beat; return; }
         if (duty.Goal != Goal.Home && _busy[g]) return;
@@ -134,7 +136,7 @@ public sealed class Forecast(Match match, Roads roads)
 
     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
     public bool MayArrive(int team, Mover kind, int vent, int arrive) =>
-        kind == Mover.Hover || !_map.IsClosed(kind, Match.VentCell[vent], arrive) && !match.World.IsTrap(team, kind, Match.VentCell[vent], arrive);
+        kind == Mover.Hover || !_map.IsClosed(kind, Match.VentCell[vent], arrive) && !match.World.IsTrap(team, kind, Match.VentCell[vent], arrive + InHand[team]);
 
     private static void Towards(ref Group me, int x, int y, int speed, long length)
     {

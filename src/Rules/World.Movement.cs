@@ -12,16 +12,25 @@ public sealed partial class World
         if (!IsMoving(i) || fighting)
         {
             if (!fighting) Reserve(i, kind, cell, 60);
-            if (!fighting && _later[i] >= 0 && Map.IsSafe(Team[i], kind, cell))
+            if (!fighting && _later[i] >= 0)
             {
-                _goal[i] = _later[i];
-                _later[i] = -1;
+                if (!Map.IsSafe(Team[i], kind, cell)) { GoToSafety(i, OrderKind.Retreat); return; }
+                // Now the order that had to wait for the tide goes on.
+                int goal = _later[i];
+                _later[i] = _guard[i] = -1;
+                Order[i] = _laterOrder[i];
+                _march[i] = Order[i] == OrderKind.AttackMove ? goal : -1;
+                _goal[i] = goal;
                 Request(i);
                 return;
             }
-            // Leave in time for the distance to safe ground. Hold Ground means what it says.
-            if (Stances[i] == Stance.HoldGround || Locked[i]) return;
-            if (IsTrap(Team[i], kind, cell, Tick) || !fighting && !Map.CanPark(kind, cell)) GoToSafety(i, OrderKind.Retreat);
+            // Leave in time for the distance to safe ground. Hold Ground means what it says, and so does a lock that the player ordered.
+            if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
+            // Nobody stays on a ramp for good, but a unit that is in the middle of a fight has something better to do.
+            bool inTheWay = !fighting && !Locked[i] && Order[i] != OrderKind.AttackMove && _guard[i] < 0 && !Map.CanPark(kind, cell);
+            if (!IsTrap(Team[i], kind, cell, Tick) && !inTheWay) return;
+            Unlock(i);
+            GoToSafety(i, OrderKind.Retreat);
             return;
         }
         long dx = X[i] - _checkX[i], dy = Y[i] - _checkY[i];
@@ -72,11 +81,19 @@ public sealed partial class World
     private void Arrive(int i)
     {
         if (_step[i] >= 0) { StopStep(i); _idle[i] = 0; return; } // a step of its own ends no order
+        if (_later[i] >= 0 && _goal[i] == PathFinder.Safety)
+        {
+            // It only waits here. The order goes on when the tide allows.
+            StopStep(i);
+            _idle[i] = 0;
+            Order[i] = _laterOrder[i];
+            return;
+        }
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;
         _goal[i] = _march[i] = -1;
-        _idle[i] = 0;
+        _idle[i] = _pace[i] = 0;
         OrdersDone++;
         if (Order[i] == OrderKind.None) NextWaypoint(i);
     }
@@ -110,7 +127,7 @@ public sealed partial class World
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i])
             {
                 int target = path[_next[i]].Cell;
-                if (_next[i] == path.Count - 1 && Near(i, target, 1500)) Arrive(i);
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
@@ -119,7 +136,7 @@ public sealed partial class World
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Tank && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
                     int speed = PathFinder.SpeedOn(Map, kind, MoverData.Speed[(int)kind], cell, Tick) * _slow[i] / 1000;
-                    if (_pace[i] > 0) speed = Math.Min(speed, _pace[i]);
+                    if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     Drive(i, target, speed, out moveX, out moveY);

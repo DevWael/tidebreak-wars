@@ -218,4 +218,101 @@ public class MindTests
         Run(30);
         Assert.True(_world.Nerve[watcher] >= before - 4);
     }
+
+    /// <summary>A tank that locked itself down to shell a skiff 70 m away.</summary>
+    private (int Tank, int Enemy) OwnLock(int cell, OrderKind order = OrderKind.None, int goal = -1)
+    {
+        int tank = Add(Mover.Tank, 0, cell), enemy = Add(Mover.Hover, 1, cell + 34, 100, Stance.HoldFire);
+        _world.Give(new Command(0, OrderKind.SetAuto, 1, -1, [tank]));
+        if (order != OrderKind.None) _world.Give(new Command(0, order, goal, -1, [tank]));
+        for (int t = 0; t < 400 && !_world.Locked[tank]; t++) { _world.X[enemy] = _world.X[tank] + 70_000; _world.Health[enemy] = 42_000; _world.Step(); }
+        Assert.True(_world.Locked[tank]);
+        return (tank, enemy);
+    }
+
+    [Fact]
+    public void A_tank_that_locked_itself_still_obeys_an_attack_order()
+    {
+        (int tank, int enemy) = OwnLock(Home - 20);
+        _world.X[enemy] = _world.X[tank] + 88_000;
+        _world.Give(new Command(0, OrderKind.Attack, -1, enemy, [tank]));
+        Run(25);
+        Assert.False(_world.Alive[enemy]);
+    }
+
+    [Fact]
+    public void An_attack_move_goes_on_when_the_only_enemy_left_stays_out_of_reach()
+    {
+        (int tank, int enemy) = OwnLock(Home - 30, OrderKind.AttackMove, Home);
+        Run(40, () => _world.X[enemy] = _world.X[tank] + 86_000);
+        Assert.True(MetresFrom(tank, Home) < 8, $"{MetresFrom(tank, Home)} m from its goal");
+    }
+
+    [Fact]
+    public void A_stronger_guard_and_a_nearly_dead_attacker_do_not_stare_at_each_other_for_ever()
+    {
+        Add(Mover.Tank, 0, Home + 22);
+        Add(Mover.Tank, 0, Home + 22);
+        int attacker = Add(Mover.Tank, 1, Home - 28, 12);
+        _world.Give(new Command(1, OrderKind.AttackMove, Home + 22, -1, [attacker]));
+        Run(90);
+        Assert.False(_world.Alive[attacker]);
+    }
+
+    [Fact]
+    public void A_guard_does_not_leave_its_post_for_a_raider_it_cannot_reach()
+    {
+        int tank = Add(Mover.Tank, 0, Home), raider = Add(Mover.Hover, 1, Home + 40, 100, Stance.HoldFire), away = 0;
+        Run(40, () => { _world.X[raider] = Math.Max(_world.X[raider], _world.X[tank] + 88_000); if (MetresFrom(tank, Home) > 16) away++; });
+        Assert.True(away < 5 * Tide.TicksPerSecond, $"away for {away / Tide.TicksPerSecond} s");
+    }
+
+    [Fact]
+    public void Retreat_on_safe_ground_ends_at_once_and_waypoints_go_on()
+    {
+        int tank = Add(Mover.Tank, 0, Home);
+        _world.Give(new Command(0, OrderKind.Retreat, -1, -1, [tank]));
+        _world.Give(new Command(0, OrderKind.Move, Home + 14, -1, [tank], Queue: true));
+        Run(15);
+        Assert.Equal(OrderKind.None, _world.Order[tank]);
+        Assert.True(MetresFrom(tank, Home + 14) < 6);
+    }
+
+    [Fact]
+    public void An_order_that_must_wait_for_the_tide_is_carried_out_afterwards()
+    {
+        for (int t = 0; t < 2000; t++) _world.Step();
+        int[] tanks = [.. Enumerable.Range(0, 4).Select(n => Add(Mover.Tank, 0, (94 + n * 3) * Map.Width + 60))];
+        int goal = 99 * Map.Width + 150;
+        _world.Give(new Command(0, OrderKind.Move, goal, -1, tanks));
+        int arrived = 0;
+        for (int t = 0; t < 7000 && arrived < 4; t++) { _world.Step(); arrived = tanks.Count(i => _world.Alive[i] && MetresFrom(i, goal) < 25); }
+        Assert.True(arrived >= 3, $"{arrived} of 4 arrived");
+    }
+
+    [Fact]
+    public void Hold_ground_holds_the_place_where_the_unit_stands_now()
+    {
+        int tank = Add(Mover.Tank, 0, Home), raider = Add(Mover.Hover, 1, Home + 33, 100, Stance.HoldGround);
+        for (int t = 0; t < 300 && MetresFrom(tank, Home) < 6; t++) _world.Step();
+        _world.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldGround, -1, [tank]));
+        Run(1);
+        int cell = _world.CellOf(tank);
+        _world.Health[raider] = 1;
+        Run(15);
+        Assert.True(MetresFrom(tank, cell) < 3);
+    }
+
+    [Fact]
+    public void An_attack_order_makes_a_moving_unit_forget_where_it_was_going()
+    {
+        int tank = Add(Mover.Tank, 0, Home), enemy = Add(Mover.Hover, 1, Home + 24, 100, Stance.HoldFire);
+        _world.Give(new Command(0, OrderKind.Move, Home - 35, -1, [tank]));
+        Run(1);
+        _world.Give(new Command(0, OrderKind.Attack, -1, enemy, [tank]));
+        Run(1);
+        int from = _world.X[tank];
+        Run(6, () => { _world.X[enemy] = _world.X[tank] + 62_000; _world.Health[enemy] = 42_000; });
+        Assert.True(_world.X[tank] > from + 10_000);
+    }
 }

@@ -41,12 +41,12 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 
 **Four levels.** The units are equally clever at every level; the commander is not.
 
-| Level | How it leads | Units in each wave |
-| --- | --- | --- |
-| Easy | Looks every 6 seconds, sees 40 seconds ahead, forgets the tide and never repairs | 3 |
-| Medium | Looks every 3 seconds, knows the tide, sends hurt units home | 4, like you |
-| Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you |
-| Admiral | Like Hard, with more orders and more plans | 5 |
+| Level | How it leads | Units in each wave | Largest army |
+| --- | --- | --- | --- |
+| Easy | Looks every 6 seconds, sees 40 seconds ahead, sends at most 10 units out, forgets the tide and never repairs | 3 | 30 |
+| Medium | Looks every 2 seconds, knows the tide, sends hurt units home | 4, like you | 36, like you |
+| Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you | 36, like you |
+| Admiral | Like Hard, with more orders and more plans | 5 | 42 |
 
 **Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Three keys are ours: **B** sends units to safe ground, holding **V** shows what floods and dries, and **Shift + F** lets units use their ability by themselves.
 
@@ -65,6 +65,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
 dotnet run -c Release --project src/SpeedTest -- ladder 40              # does each level beat the one below?
+dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
@@ -138,7 +139,7 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 
 A player's order always wins. Shift + F lets selected tanks use Lock Down by themselves.
 
-**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
+**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
 ## Document tools
 

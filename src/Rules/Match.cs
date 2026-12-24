@@ -10,6 +10,7 @@ public sealed class Match
     public const int CaptureTime = 6 * Tide.TicksPerSecond;
     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
     public const int ArmyLimit = 36;
+    public const int LimitStep = 6;                 // the army limit moves with the size of the waves
     public static readonly string[] VentName = ["West Vent", "Middle Vent", "East Vent"];
     public static readonly int[] VentCell = [96 * Map.Width + 42, 99 * Map.Width + 111, Map.Cells - 1 - (96 * Map.Width + 42)];
 
@@ -56,7 +57,7 @@ public sealed class Match
         SetSupply(team, level);
     }
 
-    /// <summary>Easy gets a tank less in each wave and Admiral a unit more. A replay needs this too, as it has no bots.</summary>
+    /// <summary>Easy gets a tank less in each wave and may have 30 units, Admiral a unit more and 42. A replay needs this too, as it has no bots.</summary>
     public void SetSupply(int team, BotLevel level) => _extra[team] = Skill.Of(level).Extra;
 
     public void Give(Command command)
@@ -121,7 +122,7 @@ public sealed class Match
     {
         for (byte team = 0; team < 2; team++)
         {
-            int room = ArmyLimit + _extra[team] * 6 - ArmySize(team);
+            int room = ArmyLimit + _extra[team] * LimitStep - ArmySize(team);
             for (int n = Math.Max(0, -_extra[team]); n < Wave.Length + Math.Max(0, _extra[team]); n++)
             {
                 // The extra unit is a different one each time.

@@ -338,6 +338,7 @@ W = G - C \times L + Z
 
 - **The sea**: Places that are closed, or from which it could not get back in time, are never chosen. So a chase stops at the edge of the rising water.
 - **What comes out of it**: Ships stay where only they can fire. Hurt units step back behind healthy ones. Light units avoid a tank alone and attack it together. Several units spread their fire instead of wasting it on one dying enemy.
+- **No endless staring**: An attack-move that has had no target and taken no hit for 8 s goes on, whatever it costs. A unit on guard ignores targets it could never reach from its post.
 - **Nerve**: Every unit has a nerve from 0 to 1000, about 500 at rest and a little different for each. A friend lost within 40 m costs 90 and an enemy destroyed adds 60; hits cost a little too. It recovers in about 10 s for each 90 points. Nerve only changes caution: a shaken unit still obeys every order.
 - **Ties**: Equal scores go to the first one found, in an order that favours neither side.
 - **Calls for help**: An enemy that shoots at an ally within 30 m counts as near, even when it is out of the unit's own reach.
@@ -472,17 +473,18 @@ The levels change how well the computer leads, not how clever its units are. Eas
 | AI income | 75% | 100% | 100% (no bonus) | 125% |
 | AI build speed | 80% | 100% | 100% | 100% |
 | AI orders per minute | 30 | 70 | 140 | 200 |
-| Reaction to a threat | 6 s | 3 s | 1 s | 1 s |
+| Reaction to a threat | 6 s | 2 s | 1 s | 1 s |
 | Looks ahead | 40 s | 60 s | 90 s | 100 s |
-| Plans compared at each look | 10 | 30 | 60 | 80 |
-| Misjudges a plan by up to | 30 points | 10 points | Nothing | Nothing |
+| Plans compared at each look | 10 | 40 | 60 | 80 |
+| Units away from home at once | 10 | All | All | All |
+| Misjudges a plan by up to | 30 points | 5 points | Nothing | Nothing |
 | Learns during the match | Nothing | Nothing | How hard you hit, and where you go at each tide | Same as Hard |
 | First attack | After 8:00 | After 5:00 | After 3:00 (Rusher: 2:00) | After 3:00 (Rusher: 2:00) |
 | Largest attack wave | 16 supply | 40 supply | 70 supply, plus harassment | 90 supply, plus harassment |
 | Vents it expands to | 2 | 4 | Every vent it can hold | Every vent it can hold |
 | Unit abilities | Never | Surge Boost | All, timed | All, timed |
 | Target choice | By its units | By its units | By its units; hunts haulers | By its units; hunts haulers |
-| Repairs | Never | Below 25% health, when it can spare them | Below 40% health, when it can spare them | Same as Hard |
+| Repairs | Never | Below 35% health, when it can spare them | Below 40% health, when it can spare them | Same as Hard |
 | Tide play | Forgets it; loses tanks to the sea | Arrives when the ground opens and leaves in time | Plans for the next tide | Plans for the next tide |
 | Counter-building | None | Adds anti-air after it sees aircraft | Scouts every 60 s and counters your army mix | Same as Hard |
 | Doctrine cards | One, used at random | Two, used sensibly | Three, held for the best moment | Three, held for the best moment |
@@ -494,7 +496,7 @@ The levels change how well the computer leads, not how clever its units are. Eas
 
 **How the computer commands.** It has no script. Each time it looks, it sorts all units into groups and plays many plans forward in a rough copy of the match: groups drive, meet, shoot, take vents, run from the sea and repair. It orders the plan that leaves it with the most points and the most army. Hard and Admiral also look for the enemy's best answer before they change a plan. The plans are cheap guesses, so the computer can be surprised, and it sees nothing that a player cannot see.
 
-It corrects itself during the match. When a fight costs more than expected it treats your army as more dangerous, and when it costs less it grows bolder. It remembers which vents you hold at each stage of the tide and expects you there next time. A personality that falls behind is swapped for another.
+It corrects itself during the match. When a fight costs more than expected it treats your army as more dangerous, and when it costs less it grows bolder. It judges by all its fights together, because one says little. It remembers which vents you hold at each stage of the tide and expects you there next time. A personality that falls behind is swapped for another.
 
 | AI personality | How it plays |
 | --- | --- |
@@ -504,7 +506,7 @@ It corrects itself during the match. When a fight costs more than expected it tr
 
 Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It is the only level where the AI gets bonus income, and the menu says so.
 
-**In the present test match** there is no income: Easy gets one tank less in each wave of four units, and Admiral one unit more. Rows about bases, cards and superweapons start to count when those exist.
+**In the present test match** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 
 ## Factions and countries
 
