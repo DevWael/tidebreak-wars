@@ -135,7 +135,7 @@ public partial class Main : Node
         Close();
         EndBattle();
         _matches++;
-        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown ? MapRule.MapKnown : MapRule.Hidden, demo, open);
+        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle.AddChild(layer);
@@ -308,9 +308,9 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} fingerprint {battle.Match.World.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
-            if (order.Team == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
+            if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }
 
     // ---- Building blocks ----

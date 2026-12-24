@@ -15,7 +15,7 @@ public class HiddenTests(ITestOutputHelper output)
         var world = new World(1, 10, WorldSettings.Match);
         world.Stances[world.Add(blue, 0, blueCell)] = stance;
         world.Stances[world.Add(red, 1, redCell)] = stance;
-        world.OpenEyes(MapRule.Hidden);
+        world.OpenEyes();
         return world;
     }
 
@@ -76,11 +76,9 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(7, 5200)]
     public void Moving_an_enemy_nobody_sees_changes_nothing_for_the_other_side(int seed, int when)
     {
-        Match both = new((ulong)seed);
-        both.AddBot(0, BotLevel.Hard);
-        both.AddBot(1, BotLevel.Hard);
+        var both = new Match(MatchSetup.Duel((ulong)seed, BotLevel.Hard, BotLevel.Hard));
         for (int t = 0; t < when + 200; t++) both.Step();
-        var red = both.Log.Where(l => l.Command.Team == 1).ToList();
+        var red = both.Log.Where(l => l.Command.Player == 1).ToList();
 
         Match one = OnlyBlueThinks(seed), two = OnlyBlueThinks(seed);
         int next = 0, compared = 0, moved = -1;
@@ -97,7 +95,7 @@ public class HiddenTests(ITestOutputHelper output)
             compared++;
             Assert.Equal(one.World.Views[0].Fingerprint(), two.World.Views[0].Fingerprint());
             for (int i = 0; i < one.World.Count; i++)
-                if (one.World.Team[i] == 0) Assert.Equal(State(one.World, i), State(two.World, i));
+                if (one.World.Team[i] == 0) Assert.True(State(one.World, i) == State(two.World, i), $"tick {t}: unit {i} {one.World.Kind[i]} order {one.World.Order[i]} is {State(one.World, i)} but {State(two.World, i)}; waiting {one.World.Waiting} and {two.World.Waiting}, searched {one.World.CellsSearched} and {two.World.CellsSearched}");
             Assert.Equal(Blue(one), Blue(two));
         }
         output.WriteLine($"unit {moved} was somewhere else for {compared} ticks");
@@ -106,14 +104,9 @@ public class HiddenTests(ITestOutputHelper output)
 
     private static (int, int, int, int, int) State(World world, int i) => (world.X[i], world.Y[i], world.Health[i], world.Aim[i], world.Destination(i));
 
-    private static Match OnlyBlueThinks(int seed)
-    {
-        var match = new Match((ulong)seed);
-        match.AddBot(0, BotLevel.Hard);
-        return match;
-    }
+    private static Match OnlyBlueThinks(int seed) => new(MatchSetup.Duel((ulong)seed, BotLevel.Hard));
 
-    private static List<string> Blue(Match match) => [.. match.Log.Where(l => l.Command.Team == 0).Select(l => $"{l.Tick} {l.Command.Kind} {l.Command.Cell} {l.Command.Target} {string.Join(',', l.Command.Units)}")];
+    private static List<string> Blue(Match match) => [.. match.Log.Where(l => l.Command.Player == 0).Select(l => $"{l.Tick} {l.Command.Kind} {l.Command.Cell} {l.Command.Target} {string.Join(',', l.Command.Units)}")];
 
     private static int MoveSomebodyHidden(World world, int seed)
     {
@@ -142,21 +135,20 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(BotLevel.Admiral)]
     public void The_computer_finds_the_vents_before_it_sends_an_army_there(BotLevel level)
     {
-        var match = new Match(11);
-        match.AddBot(1, level);
+        var match = new Match(MatchSetup.Duel(11, null, level));
         TeamView view = match.World.Views[1];
         int read = 0, found = -1;
         for (int t = 0; t < 2400; t++)
         {
-            bool[] knew = [.. Match.VentCell.Select(view.Knows)];
+            bool[] knew = [.. match.World.Map.Vents.Select(vent => view.Knows(vent.Cell))];
             match.Step();
             for (; read < match.Log.Count; read++)
             {
                 Command order = match.Log[read].Command;
                 if (order.Kind != OrderKind.AttackMove) continue;
-                for (int v = 0; v < 3; v++) if (!knew[v]) Assert.True(World.DistanceTo(order.Cell, Match.VentCell[v]) > 20_000L * 20_000, $"it sent units to {Match.VentName[v]} before it had found it");
+                for (int v = 0; v < 3; v++) if (!knew[v]) Assert.True(World.DistanceTo(order.Cell, match.World.Map.Vents[v].Cell) > 20_000L * 20_000, $"it sent units to {match.World.Map.Vents[v].Name} before it had found it");
             }
-            if (found < 0 && Match.VentCell.All(view.Knows)) found = t;
+            if (found < 0 && match.World.Map.Vents.All(vent => view.Knows(vent.Cell))) found = t;
         }
         output.WriteLine($"{level}: all vents found after {found / 20} s, {view.Vision.KnownPercent}% of the map known after 2 minutes");
         Assert.InRange(found, 1, 2399);
@@ -166,7 +158,7 @@ public class HiddenTests(ITestOutputHelper output)
     [Fact]
     public void The_way_on_the_screen_says_nothing_about_ground_nobody_has_explored()
     {
-        var match = new Match(1);
+        var match = new Match(MatchSetup.Duel(1));
         TeamView view = match.World.Views[0];
         var forecast = new RouteForecast(match.World);
         UnitType tank = Today.Unit(Mover.Tank), ship = Today.Unit(Mover.Ship);
@@ -187,10 +179,8 @@ public class HiddenTests(ITestOutputHelper output)
     [Fact]
     public void A_match_with_a_known_map_can_be_played_too()
     {
-        var match = new Match(3, rule: MapRule.MapKnown);
-        match.AddBot(0, BotLevel.Hard);
-        match.AddBot(1, BotLevel.Easy);
-        Assert.All(Match.VentCell, cell => Assert.True(match.World.Views[0].Knows(cell)));
+        var match = new Match(MatchSetup.Duel(3, BotLevel.Hard, BotLevel.Easy) with { MapKnown = true });
+        Assert.All(match.World.Map.Vents, vent => Assert.True(match.World.Views[0].Knows(vent.Cell)));
         for (int t = 0; t < 1200; t++) match.Step();
         Assert.True(match.Points[0] > 0);
     }

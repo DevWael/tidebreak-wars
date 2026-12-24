@@ -82,7 +82,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         DrawTextureRect(_map, box, false);
         if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / new Vector2(Map.Width * 2, Map.Height * 2);
-        for (int v = 0; v < 3; v++)
+        for (int v = 0; v < now.Owner.Length; v++)
         {
             if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);

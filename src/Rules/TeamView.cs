@@ -1,9 +1,5 @@
 namespace TidebreakWars.Rules;
 
-/// <summary>How much of the battlefield the players know.</summary>
-/// <remarks>Hidden: nothing but what their units have seen. MapKnown: the ground from the start, the enemy only in sight.</remarks>
-public enum MapRule : byte { Hidden, MapKnown }
-
 /// <summary>
 /// What one side knows of a match: the ground it has seen, the enemies it sees now and where it last saw the others.
 /// Everything that decides or shows something for a side asks this, never the world itself.
@@ -28,19 +24,20 @@ public sealed class TeamView
     /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
     public readonly int[] Fallen;
     private readonly World _world;
-    private readonly int[] _seenAt, _lastX, _lastY, _lastHealth;
+    private readonly int[] _generation, _seenAt, _lastX, _lastY, _lastHealth;
     private readonly bool[] _met, _gone, _fell;
     private readonly List<(int Source, int Until)> _lights = [];
 
     /// <param name="land">Shared by both sides, so that smoke blocks everybody.</param>
-    public TeamView(World world, byte team, Sightlines land, MapRule rule = MapRule.Hidden)
+    /// <param name="mapKnown">The ground is known from the start. The enemy still shows only in sight.</param>
+    public TeamView(World world, byte team, Sightlines land, bool mapKnown = false)
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
         Fallen = new int[world.Types.Count];
-        (_seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
+        (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
-        if (rule == MapRule.MapKnown) Vision.KnowAll();
+        if (mapKnown) Vision.KnowAll();
         int home = Map.Home(team, Mover.Tank);
         Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
@@ -104,6 +101,14 @@ public sealed class TeamView
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
 
+    /// <summary>A new unit has the slot of an old one.</summary>
+    private void Forget(int slot)
+    {
+        _generation[slot] = _world.Generation[slot];
+        (_seenAt[slot], _met[slot], _gone[slot], _fell[slot]) = (int.MinValue / 2, false, false, false);
+        Vision.Close(slot);
+    }
+
     /// <summary>A fingerprint of everything this side knows, and of nothing else.</summary>
     public ulong Fingerprint()
     {
@@ -128,6 +133,7 @@ public sealed class TeamView
         int tick = world.Tick;
         for (int i = 0; i < world.Count; i++)
         {
+            if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
             if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.TypeOf(i).Sight);
             else Vision.Close(i);

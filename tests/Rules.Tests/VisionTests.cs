@@ -183,8 +183,8 @@ public class VisionTests(ITestOutputHelper output)
     [Fact]
     public void A_known_map_still_hides_the_enemy()
     {
-        var match = new Match(1);
-        var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), MapRule.MapKnown);
+        var match = new Match(MatchSetup.Duel(1));
+        var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), mapKnown: true);
         Assert.Equal(100, view.Vision.KnownPercent);
         Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 1 && view.CanSee(i));
     }
@@ -192,13 +192,13 @@ public class VisionTests(ITestOutputHelper output)
     [Fact]
     public void A_match_starts_with_only_the_own_shore_known()
     {
-        var match = new Match(1);
+        var match = new Match(MatchSetup.Duel(1));
         foreach (byte team in new byte[] { 0, 1 })
         {
             var view = new TeamView(match.World, team, new Sightlines(match.World.Map));
-            output.WriteLine($"side {team} knows {view.Vision.KnownPercent}% at the start; vents known: {string.Join(' ', Match.VentCell.Select(view.Knows))}");
+            output.WriteLine($"side {team} knows {view.Vision.KnownPercent}% at the start; vents known: {string.Join(' ', match.World.Map.Vents.Select(v => view.Knows(v.Cell)))}");
             Assert.InRange(view.Vision.KnownPercent, 15, 40);
-            Assert.False(view.Knows(Match.VentCell[1]));
+            Assert.False(view.Knows(Today.Vent(1)));
             Assert.False(view.Knows(Map.Home(1 - team, Mover.Tank)));
             Assert.False(view.Knows(Map.Home(1 - team, Mover.Ship)));
             Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] != team && view.CanSee(i));

@@ -5,7 +5,7 @@ namespace TidebreakWars.Rules.Tests;
 
 public class RouteForecastTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Land), Vent = Match.VentCell[1];
+    private static readonly int Home = Map.Home(0, Mover.Land), Vent = Today.Vent(1);
 
     private static (World, RouteForecast) New()
     {

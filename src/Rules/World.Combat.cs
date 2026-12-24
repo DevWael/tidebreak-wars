@@ -132,6 +132,8 @@ public sealed partial class World
         Aim[i] = -1;
         Release(i);
         Halt(i);
+        _plan[i].Clear();
+        _free.Enqueue((i, Tick + SlotFree));
         Note(how, i, -1);
     }
 

@@ -29,24 +29,17 @@ public class ReplayTests
         for (int t = 0; t < 5000; t++) first.Step();
 
         // The replay has no bots. It only gets the orders the bots gave.
-        var replay = new Match(5);
+        var replay = new Match(first.Setup, replay: true);
         int next = 0;
         for (int t = 0; t < 5000; t++)
         {
             while (next < first.Log.Count && first.Log[next].Tick == t) replay.Give(first.Log[next++].Command);
             replay.Step();
         }
-        Assert.Equal(first.World.Fingerprint(), replay.World.Fingerprint());
-        Assert.Equal(first.Points, replay.Points);
+        Assert.Equal(first.Fingerprint(), replay.Fingerprint());
     }
 
-    internal static Match Bots(ulong seed)
-    {
-        var match = new Match(seed);
-        match.AddBot(0, BotLevel.Medium);
-        match.AddBot(1, BotLevel.Medium);
-        return match;
-    }
+    internal static Match Bots(ulong seed) => new(MatchSetup.Duel(seed, BotLevel.Medium, BotLevel.Medium));
 }
 
 public class WholeMatchTests
@@ -86,7 +79,7 @@ public class CombatTests
     public void A_tank_that_is_held_on_the_flats_drowns()
     {
         World world = Empty();
-        int middle = Match.VentCell[1];
+        int middle = Today.Vent(1);
         int tank = world.Add(Mover.Tank, 0, middle);
         // Keep ordering it back to the middle, as a careless player might.
         for (int t = 0; t < Tide.FallingAt && world.Alive[tank]; t++)
@@ -102,7 +95,7 @@ public class CombatTests
     public void An_idle_tank_leaves_the_flats_by_itself()
     {
         World world = Empty();
-        int tank = world.Add(Mover.Tank, 0, Match.VentCell[1]);
+        int tank = world.Add(Mover.Tank, 0, Today.Vent(1));
         for (int t = 0; t < Tide.FallingAt; t++) world.Step();
         Assert.True(world.Alive[tank]);
         Assert.True(world.Map.IsSafe(0, Mover.Tank, world.CellOf(tank)));
@@ -113,7 +106,7 @@ public class CombatTests
     {
         World world = Empty();
         int enemy = world.Add(Mover.Tank, 1, Map.Home(1, Mover.Tank));
-        world.Give(new Command(0, OrderKind.Move, Match.VentCell[1], -1, [enemy, 99, -4]));
+        world.Give(new Command(0, OrderKind.Move, Today.Vent(1), -1, [enemy, 99, -4]));
         for (int t = 0; t < 40; t++) world.Step();
         Assert.False(world.IsMoving(enemy));
     }

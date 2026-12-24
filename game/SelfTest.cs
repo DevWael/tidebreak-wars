@@ -102,7 +102,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(8);
         Vector3 vent = battle.VentPlace(1);
         await Click(At(vent), MouseButton.Right);
-        Check("right-click moves", Last() == OrderKind.Move && Close(battle.LastOrder!.Cell, Match.VentCell[1]));
+        Check("right-click moves", Last() == OrderKind.Move && Close(battle.LastOrder!.Cell, battle.Match.World.Map.Vents[1].Cell));
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 5, 100);
         Check("the tanks set off", battle.Selected.Count(i => battle.Now.Moving[i]) > 5);
         await Tap(Key.S);

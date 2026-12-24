@@ -6,26 +6,23 @@ public sealed partial class Bot
     private const int Stale = 60 * Tide.TicksPerSecond; // after this long a unit it lost sight of can be anywhere
     private const int Half = Forecast.Most;
 
-    private TeamView _view = null!;
-    private int[] _x = [], _y = [], _health = [];       // where and how each unit is, as far as it knows
-    private bool[] _knows = [], _sees = [], _scouts = [];
-    private int[] _wayOf = [], _sentAt = [];            // for each scout: the cell it goes to, and since when
+    private readonly TeamView _view;
+    private readonly int[] _x, _y, _health;             // where and how each unit is, as far as it knows
+    private readonly bool[] _knows, _sees, _scouts;
+    private readonly int[] _wayOf, _sentAt;             // for each scout: the cell it goes to, and since when
     private int _nextTrip;
 
-    private bool KnowsVent(int vent) => vent > 2 || _view.Knows(Match.VentCell[vent]);
+    private bool KnowsVent(int vent) => vent >= _vents.Length || _view.Knows(_vents[vent].Cell);
 
     /// <summary>Nobody can send units to a vent that he has not found.</summary>
     private Duty ToVent(int vent, int delay = 0) => KnowsVent(vent) ? new Duty(Goal.Vent, vent, delay) : default;
 
+    /// <summary>The slot of a unit, also of one that was lost where it could not see that. -1 when a new unit has the slot.</summary>
+    private int KnownSlot(int id) => _world.Generation[id & 0xFFFF] == id >> 16 ? id & 0xFFFF : -1;
+
     /// <summary>Brings its picture of all units and vents up to date.</summary>
     private void Remember()
     {
-        if (_x.Length == 0)
-        {
-            int size = _world.X.Length;
-            _view = _world.Views[_team];
-            (_x, _y, _health, _knows, _sees, _scouts, _wayOf, _sentAt) = (new int[size], new int[size], new int[size], new bool[size], new bool[size], new bool[size], new int[size], new int[size]);
-        }
         for (int i = 0; i < _world.Count; i++)
         {
             _sees[i] = _view.CanSee(i);
@@ -36,11 +33,11 @@ public sealed partial class Bot
             if (_world.Tick - tick > Stale) continue;
             (_x[i], _y[i], _health[i], _knows[i]) = (x, y, health, true);
         }
-        for (int v = 0; v < 3; v++)
+        for (int v = 0; v < _vents.Length; v++)
         {
             // Everybody hears who took a vent. How far somebody is with taking one, only those who see it know.
             int owner = _forecast.KnownOwner[v] = _match.Owner[v];
-            _forecast.KnownCapture[v] = _view.Sees(Match.VentCell[v]) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
+            _forecast.KnownCapture[v] = _view.Sees(_vents[v].Cell) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
         }
     }
 
@@ -52,10 +49,10 @@ public sealed partial class Bot
     {
         int count = 0, missing = 0;
         Span<int> of = stackalloc int[_world.Types.Count];
-        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(type) - _view.Fallen[type];
+        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(1 - _team, type) - _view.Fallen[type];
         for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] != _team) { count++; of[_world.Type[i]]--; }
         foreach (ref int n in of) { n = Math.Max(0, n); missing += n; }
-        int room = Math.Max(0, Match.ArmyLimit - count);
+        int room = Math.Max(0, Match.ArmyLimit * _match.Setup.Players.Count(p => p.Side != _team) - count);
         for (int type = 0; type < of.Length; type++)
         {
             UnitType unit = _world.Types[type];
@@ -74,7 +71,7 @@ public sealed partial class Bot
     /// <summary>Sends its fastest units to where it knows least. Until all vents are found they never rest.</summary>
     private void Explore()
     {
-        bool searching = !KnowsVent(0) || !KnowsVent(1) || !KnowsVent(2);
+        bool searching = !Enumerable.Range(0, _vents.Length).All(KnowsVent);
         int out_ = 0;
         for (int i = 0; i < _world.Count; i++)
         {
@@ -93,12 +90,12 @@ public sealed partial class Bot
             else if (!Go(i, next)) return;
         }
         if (_world.Tick < _nextTrip && !searching) return;
-        for (int wanted = _skill.Scouts; out_ < wanted; out_++)
+        for (int wanted = searching && Level > BotLevel.Easy ? 2 : _skill.Scouts; out_ < wanted; out_++)
         {
             int best = -1;
             for (int n = 0; n < _world.Count; n++)
             {
-                if (!_world.Alive[n] || _world.Team[n] != _team || _scouts[n] || _world.Aim[n] >= 0 || _world.Health[n] < _world.TypeOf(n).Health * 80) continue;
+                if (!_world.Alive[n] || _world.Player[n] != _player || _scouts[n] || _world.Aim[n] >= 0 || _world.Health[n] < _world.TypeOf(n).Health * 80) continue;
                 if (best < 0 || _world.TypeOf(n).Speed > _world.TypeOf(best).Speed) best = n;
             }
             if (best < 0) return;
