@@ -7,9 +7,9 @@ namespace TidebreakWars.Rules.Tests;
 public class BuildingTests
 {
     private const string Rows =
-        "plant,Fusion Plant,concord,fixed,heavy,none,plant,700,1600,0,0,60,energy,0,0,0,0,0,0,0,0,0,1,,7000,12,9,50\n" +
-        "turret,Sentinel Turret,concord,fixed,heavy,none,turret,800,1600,0,0,95,energy,180,2000,70,90,60,100,150,120,0,1,,4000,6,6,-10\n" +
-        "hall,Harbour Command,concord,fixed,heavy,none,hall,3500,5000,0,0,150,energy,0,0,0,0,0,0,0,0,0,1,,13000,26,26,20\n";
+        "plant,Fusion Plant,concord,fixed,heavy,none,plant,700,1600,0,0,60,energy,0,0,0,0,0,0,0,0,0,1,,7000,12,9,50,structures,15000,0,hall,,25,0,0\n" +
+        "turret,Sentinel Turret,concord,fixed,heavy,none,turret,800,1600,0,0,95,energy,180,2000,70,90,60,100,150,120,0,1,,4000,6,6,-10,defences,15000,0,hall,,25,0,0\n" +
+        "hall,Harbour Command,concord,fixed,heavy,none,hall,3500,5000,0,0,150,energy,0,0,0,0,0,0,0,0,0,1,,13000,26,26,20,structures,60000,0,,,90,0,0\n";
     private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv") + Rows, Catalogue.BuiltIn("damage.csv"));
     private static readonly int Tank = Types.Find("halberd"), Plant = Types.Find("plant"), Turret = Types.Find("turret"), Hall = Types.Find("hall");
     private static readonly int Home = Map.Home(0, Mover.Land);
@@ -48,7 +48,7 @@ public class BuildingTests
     [InlineData("energy", 125)]
     public void Damage_to_a_building_counts_its_armour_and_that_it_is_a_building(string damage, int percent)
     {
-        string row = $"gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,{damage},10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0\n";
+        string row = $"gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,{damage},10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0,none,0,0,,,0,0,0\n";
         var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"));
         Assert.Equal(percent, types.Against(types.Find("gun"), types.Find("plant")));
     }
@@ -158,7 +158,7 @@ public class BuildingTests
     [Fact]
     public void A_weak_gun_does_not_ignore_a_building()
     {
-        string row = "gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0\n";
+        string row = "gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0,none,0,0,,,0,0,0\n";
         var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"));
         var world = new World(1, 10, WorldSettings.Match, types);
         world.Add(types.Find("gun"), 0, Home);

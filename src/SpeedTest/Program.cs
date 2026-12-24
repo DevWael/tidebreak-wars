@@ -2,7 +2,7 @@ using System.Diagnostics;
 using TidebreakWars.Rules;
 
 // Runs matches without graphics.
-//   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays]   speed, and whether replays agree
+//   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches]                   each level against two simple ways to play
@@ -13,11 +13,11 @@ var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Enviro
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20));
 if (mode == "ladder") return Ladder(Number(1, 20));
-return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10));
+return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 
 BotLevel Level(int index) => args.Length > index ? Enum.Parse<BotLevel>(args[index], true) : BotLevel.Medium;
 
-int Crowds(int units, int minutes, int replays)
+int Crowds(int units, int minutes, int replays, int buildings)
 {
     int ticks = minutes * 60 * Tide.TicksPerSecond;
     var results = new (Crowd Crowd, double[] Times, int Searches, int LongestQueue)[replays];
@@ -28,7 +28,7 @@ int Crowds(int units, int minutes, int replays)
     World world = first.Crowd.World;
     ulong print = world.Fingerprint();
     double[] sorted = [.. first.Times.Order()];
-    Console.WriteLine($"{world.Count} units, {minutes} minute match, {replays} replays");
+    Console.WriteLine($"{units} units, {first.Crowd.Buildings} buildings, {minutes} minute match, {replays} replays");
     Console.WriteLine($"  time per tick      average {sorted.Average():F2} ms, 99% under {sorted[(int)(ticks * 0.99)]:F2} ms, worst {sorted[^1]:F2} ms (limit 50 ms)");
     Console.WriteLine($"  path searches      {first.Searches} ({(double)first.Searches / ticks:F1} a tick), longest queue {first.LongestQueue}");
     Console.WriteLine($"  caught by water    {100.0 * world.CaughtByWater / world.UnitTicks:F3}% of unit time");
@@ -41,7 +41,7 @@ int Crowds(int units, int minutes, int replays)
 
     (Crowd, double[], int, int) Play()
     {
-        var crowd = new Crowd(units, 1961);
+        var crowd = new Crowd(units, 1961, buildings);
         var times = new double[ticks];
         int searches = 0, longest = 0;
         for (int t = 0; t < ticks; t++)

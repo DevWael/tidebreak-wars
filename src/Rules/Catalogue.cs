@@ -11,6 +11,9 @@ public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 /// <summary>The one special thing a unit can do (F). Lock Down: more range, no movement. Surge Boost: a few fast seconds.</summary>
 public enum Ability : byte { None, LockDown, SurgeBoost }
 
+/// <summary>The parts of the build menu. None: it cannot be built.</summary>
+public enum Tab : byte { None, Structures, Defences, Infantry, Vehicles, Aircraft, Ships }
+
 /// <summary>All numbers of one type of unit: one row of data/game/units.csv. A building is a unit that never moves.</summary>
 public sealed class UnitType
 {
@@ -38,6 +41,20 @@ public sealed class UnitType
     // Only for buildings.
     public readonly int Wide, Deep;         // the ground it covers, in cells of the map
     public readonly int Power;              // what it makes, or below 0 what it uses
+    public readonly int Income;             // for an extractor: brine-fire in a minute
+    public readonly int BuildRange;         // new buildings may stand this near to it, in mm from wall to wall
+    public readonly bool OnWater;           // it floats, and stands only where the water is always deep
+    // How it is made.
+    public readonly Tab Tab;                // where the build menu shows it
+    public readonly int BuildTicks;         // with enough power
+    public readonly int Supply;             // what it counts for in the army
+    /// <summary>The buildings that make it: any one of them will do. The buildings that its side must have: all of them. Numbers in the catalogue.</summary>
+    public int[] MadeBy { get; internal set; } = [];
+    public int[] Needs { get; internal set; } = [];
+    /// <summary>What this building makes, in the order of the table.</summary>
+    public int[] Makes { get; internal set; } = [];
+    /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
+    public bool IsCore => Makes.Length > 0;
     public bool IsBuilding => Mover == Mover.Fixed;
 
     internal UnitType(int index, Row row)
@@ -53,6 +70,8 @@ public sealed class UnitType
         Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
+        (Income, BuildRange, OnWater) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Number("on_water") > 0);
+        (Tab, BuildTicks, Supply) = (row.Choice<Tab>("tab"), row.Parts("build_ms", 1000 / Tide.TicksPerSecond), row.Number("supply"));
         if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }
 }
@@ -71,6 +90,14 @@ public sealed class Catalogue
     {
         _types = [.. Row.Read(units).Select((row, n) => new UnitType(n, row))];
         if (_types.DistinctBy(t => t.Id).Count() < _types.Length) throw new FormatException("Two units have the same id");
+        Row[] made = [.. Row.Read(units)];
+        foreach (UnitType type in _types)
+        {
+            int[] Named(string column) => [.. made[type.Index].Text(column).Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Find)];
+            (type.MadeBy, type.Needs) = (Named("made_by"), Named("needs"));
+            if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
+        }
+        foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
         _against = [.. from a in _types from b in _types select a.Damage == 0 || a.Prefers[(int)b.Armour] == 0 ? 0
