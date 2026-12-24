@@ -88,6 +88,8 @@ public partial class Battle
         if (Selected.Count > 0 && !Selected.Any(i => Now.Type[i] == Subgroup)) Subgroup = Selected.Select(i => Now.Type[i]).Min();
     }
 
+    public void Lead(int type) { if (Selected.Any(i => Now.Type[i] == type)) Subgroup = type; }
+    public void SelectOnly(Func<int, bool> wanted) { Selected.RemoveWhere(i => !wanted(i)); FixSubgroup(); }
     public void Deselect(int unit) { Selected.Remove(unit); FixSubgroup(); }
     public void SelectOnly(int unit) => Choose(i => i == unit);
     public void SelectAll(Mover? kind) => Choose(i => kind == null || Now.Kind[i] == kind);

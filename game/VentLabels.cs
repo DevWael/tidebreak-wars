@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The name and state of each vent, above it.</summary>
+/// <summary>A small plate above each vent: its name, who holds it, and who is taking it.</summary>
 public sealed partial class VentLabels(Hud hud) : HudPart(hud)
 {
     protected override void Paint(Snapshot now)
@@ -12,18 +12,31 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
         for (int v = 0; v < now.Owner.Length; v++)
         {
             if (!now.Found[v]) continue;
-            Vector3 place = Battle.VentPlace(v) + Vector3.Up * 25;
+            Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * 22;
             if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place);
-            Color colour = now.Owner[v] < 0 ? Ink : TeamColour[now.Owner[v]];
-            Text(this, at, Battle.Match.World.Map.Vents[v].Name, 20, colour, HorizontalAlignment.Center);
-            string state = now.Contested[v] ? "Contested" : now.Owner[v] == Battle.Player ? "Yours" : now.Owner[v] < 0 ? "Free" : "Enemy";
-            Text(this, at + new Vector2(0, 20), state, 16, now.Contested[v] ? Gold : Quiet, HorizontalAlignment.Center);
-            // The bar fills towards the side that is taking the vent.
+            Vector2 at = Battle.Camera.UnprojectPosition(place), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 6);
+            if (!new Rect2(-200, -100, Size + new Vector2(400, 200)).HasPoint(at)) continue;
+            int owner = now.Owner[v];
+            Color colour = owner < 0 ? Ink : TeamColour[owner];
             float capture = now.Capture[v];
-            if (now.Owner[v] == 0 && capture <= -1 || now.Owner[v] == 1 && capture >= 1 || capture == 0) continue;
-            DrawRect(new Rect2(at.X - 50, at.Y + 28, 100, 7), new Color(0, 0, 0, 0.6f));
-            DrawRect(capture < 0 ? new Rect2(at.X + capture * 50, at.Y + 28, -capture * 50, 7) : new Rect2(at.X, at.Y + 28, capture * 50, 7), TeamColour[capture < 0 ? 0 : 1]);
+            bool changes = capture != 0 && !(owner == 0 && capture <= -1) && !(owner == 1 && capture >= 1);
+            string name = Battle.Match.World.Map.Vents[v].Name.ToUpper();
+            string state = now.Contested[v] ? "Contested" : changes ? capture < 0 == (Battle.Player == 0) ? "You are taking it" : "The enemy is taking it" : owner == Battle.Player ? "Yours" : owner < 0 ? "Free" : "Enemy";
+            float wide = Math.Max(Wide(name, 18, Title), Wide(state, 15)) + 46;
+            var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, changes || now.Contested[v] ? 52 : 44);
+            DrawLine(new Vector2(at.X, box.End.Y), ground, new Color(colour, 0.6f), 2, true);
+            Color edge = now.Contested[v] && Clock % 0.5 < 0.25 ? Gold : colour;
+            Part(this, box, new Color(Dark, 0.80f), new Color(edge, owner < 0 && !now.Contested[v] ? 0.35f : 0.85f), 1.4f);
+            Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
+            Plain(this, box.Position + new Vector2(35, 19), name, 18, Ink, font: Title);
+            Plain(this, box.Position + new Vector2(35, 36), state, 15, now.Contested[v] ? Gold : Quiet);
+            if (!changes && !now.Contested[v]) continue;
+            // The bar fills towards the side that is taking the vent.
+            var bar = new Rect2(box.Position.X + 6, box.End.Y - 9, wide - 12, 5);
+            DrawRect(bar, new Color(1, 1, 1, 0.14f));
+            float middle = bar.GetCenter().X, half = bar.Size.X / 2;
+            DrawRect(capture < 0 ? new Rect2(middle + capture * half, bar.Position.Y, -capture * half, 5) : new Rect2(middle, bar.Position.Y, capture * half, 5), TeamColour[capture < 0 ? 0 : 1]);
+            DrawRect(new Rect2(middle - 0.75f, bar.Position.Y - 1, 1.5f, 7), new Color(1, 1, 1, 0.6f));
         }
     }
 }

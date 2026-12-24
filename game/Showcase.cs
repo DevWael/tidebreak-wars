@@ -57,6 +57,14 @@ public partial class Showcase(Main main, string folder) : Node
             await Mouse(200, 300);
         });
         await Scene("close", 1150, new Vector2(224, 200), 58, async () => { _battle.SelectAll(null); await Mouse(1100, 700); });
+        await Scene("one", 1150, new Vector2(224, 170), 130, async () =>
+        {
+            int tank = Enumerable.Range(0, _battle.Now.Count).First(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && _battle.Now.Kind[i] == Mover.Hover);
+            _battle.SelectOnly(tank);
+            await Frames(2);
+            await Mouse(main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().X, main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().Y);
+            await Frames(2);
+        });
         await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
     }
 

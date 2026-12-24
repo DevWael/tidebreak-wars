@@ -77,7 +77,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`, and the old sea chart by `tools/make_chart.py`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`, and the old sea chart by `tools/make_chart.py`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
