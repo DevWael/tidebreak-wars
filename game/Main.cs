@@ -27,7 +27,10 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
-        if (pictures != null) AddChild(new Pictures(this, pictures));
+        string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
+        Graphics.Adapts = arguments.Length == 0;
+        if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
+        else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
         else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
         else ShowStart();

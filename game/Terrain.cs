@@ -3,62 +3,165 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The ground, the water and the light of the test map.</summary>
+/// <summary>The light, the ground, the sea and the scenery.</summary>
 public partial class Terrain : Node3D
 {
     private readonly ShaderMaterial _ground = new() { Shader = GD.Load<Shader>("res://ground.gdshader") };
     private readonly ShaderMaterial _water = new() { Shader = GD.Load<Shader>("res://water.gdshader") };
-    private MeshInstance3D _surface = null!;
+    private readonly DirectionalLight3D _sun;
+    private readonly Godot.Environment _air;
+    private readonly MeshInstance3D _surface;
+    public Landscape Land { get; }
+    public Trails Trails { get; }
 
     public Terrain(Map map)
     {
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-52, 38, 0), ShadowEnabled = true, LightEnergy = 0.8f, DirectionalShadowMaxDistance = 600 });
+        Land = Landscape.Of(map);
+        Trails = new Trails(Land);
+        AddChild(_sun = new DirectionalLight3D
+        {
+            RotationDegrees = new Vector3(-48, 42, 0), LightColor = new Color("fff0d8"), LightEnergy = 1.75f, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true, DirectionalShadowFadeStart = 0.95f, ShadowNormalBias = 1.5f,
+        });
         AddChild(new WorldEnvironment
         {
-            Environment = new Godot.Environment
+            Environment = _air = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("9fb9c6"),
-                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("c8d8e2"), AmbientLightEnergy = 0.45f,
+                BackgroundMode = Godot.Environment.BGMode.Sky,
+                Sky = new Sky
+                {
+                    RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality,
+                    SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color("2f6bb0"), SkyHorizonColor = new Color("b9d3e2"), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color("b9d3e2"), SkyEnergyMultiplier = 1.1f },
+                },
+                AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1, AmbientLightEnergy = 0.85f,
+                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 0.95f, TonemapWhite = 6,
+                AdjustmentEnabled = true, AdjustmentSaturation = 1.12f, AdjustmentContrast = 1.04f,
+                GlowIntensity = 0.5f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f,
+                SsaoRadius = 2.2f, SsaoIntensity = 2.2f, SsaoPower = 1.4f,
             },
         });
-        Build(map);
+        AddGround();
+        SetTextures();        // The sea reaches further than the ground, to beyond what the camera can see.
+        AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(3000, 3000), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(new Scenery(Land));
     }
 
-    public static Color ColourOf(float height) =>
-        height > 4 ? new Color("7f9a5b") : height > 1.4f ? new Color("c9b483") : height > 0 ? new Color("d8c799") : new Color("7d7a62");
+    public override void _EnterTree()
+    {
+        Graphics.Changed += SetQuality;
+        SetQuality();
+    }
 
-    public void Show(float level, float preview, float warning)
+    public override void _ExitTree() => Graphics.Changed -= SetQuality;
+
+    private void SetQuality()
+    {
+        _air.GlowEnabled = Graphics.Level != Quality.Low;
+        _air.SsaoEnabled = Graphics.Level == Quality.High;
+    }
+
+    /// <summary>Colours for the minimap.</summary>
+    public static Color ColourOf(float height) =>
+        height > 4 ? new Color("6f8f45") : height > 1.4f ? new Color("d3bd8a") : height > 0 ? new Color("b09a70") : new Color("7d7a62");
+
+    /// <param name="tick">Decides how far the sand has dried.</param>
+    /// <param name="zoom">How far away the camera is; the shadows are kept sharp for that distance.</param>
+    public void Show(float level, float tick, float preview, float warning, float zoom)
     {
         _surface.Position = new Vector3(Map.Width, level, Map.Height);
-        _ground.SetShaderParameter("level", level);
-        _ground.SetShaderParameter("preview", preview);
+        float cycle = tick % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
+        float damp = cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
+        foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
+        {
+            part.SetShaderParameter("level", level);
+            part.SetShaderParameter("preview", preview);
+        }
+        _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         _ground.SetShaderParameter("warning", warning);
-        _water.SetShaderParameter("level", level);
-        _water.SetShaderParameter("preview", preview);
+        _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
+        _sun.DirectionalShadowSplit1 = 0.55f;
     }
 
-    private void Build(Map map)
+    private void SetTextures()
     {
-        var heights = Image.CreateEmpty(Map.Width, Map.Height, false, Image.Format.Rf);
-        var tool = new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
-        for (int cell = 0; cell < Map.Cells; cell++)
+        const int wide = Landscape.Wide, high = Landscape.High;
+        byte[] shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan()).ToArray();
+        var shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgbah, shape));
+        var layers = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, Land.Layers));
+        var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
+        foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
-            int x = cell % Map.Width, y = cell / Map.Width;
-            float height = map.Ground[cell] / 1000f;
-            tool.AddVertex(new Vector3(x * 2 + 1, height, y * 2 + 1));
-            heights.SetPixel(x, y, new Color(height, 0, 0));
+            part.SetShaderParameter("shape_map", shapes);
+            part.SetShaderParameter("trails", Trails.Texture);
+            part.SetShaderParameter("foam_map", foam);
+            part.SetShaderParameter("world", new Vector4(-Landscape.Beyond - 0.5f, -Landscape.Beyond - 0.5f, wide, high));
+            part.SetShaderParameter("map_size", new Vector2(Landscape.MapWide, Landscape.MapHigh));
         }
-        for (int y = 0; y < Map.Height - 1; y++)
-            for (int x = 0; x < Map.Width - 1; x++)
+        _ground.SetShaderParameter("layer_map", layers);
+        _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
+        _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+    }
+
+    // One point for each metre on the map, fewer outside. Pieces, so that the graphics card can skip what is not in view.
+    private void AddGround()
+    {
+        float[] across = Lines(Landscape.MapWide), along = Lines(Landscape.MapHigh);
+        const int piece = 64;
+        for (int top = 0; top < along.Length - 1; top += piece)
+            for (int left = 0; left < across.Length - 1; left += piece)
             {
-                int cell = y * Map.Width + x;
-                foreach (int corner in (ReadOnlySpan<int>)[cell, cell + 1, cell + Map.Width, cell + 1, cell + Map.Width + 1, cell + Map.Width]) tool.AddIndex(corner);
+                float[] wide = across[left..Math.Min(left + piece + 1, across.Length)], high = along[top..Math.Min(top + piece + 1, along.Length)];
+                AddPiece(wide, high, GeometryInstance3D.ShadowCastingSetting.Off);
+                // A coarser ground, a little lower, is enough to throw the shadows of the cliffs.
+                AddPiece(EveryThird(wide), EveryThird(high), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
             }
-        tool.GenerateNormals();
-        tool.SetMaterial(_ground);
-        AddChild(new MeshInstance3D { Mesh = tool.Commit() });
-        _water.SetShaderParameter("ground", ImageTexture.CreateFromImage(heights));
-        AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Map.Width * 2, Map.Height * 2), Material = _water } });
+    }
+
+    private static float[] Lines(int size)
+    {
+        var outside = new List<float>();
+        for (float at = 1, step = 1; at < Landscape.Beyond - 1; at += step)
+        {
+            outside.Add(at);
+            if (at > 24) step = Math.Min(step * 1.06f, 5);
+        }
+        return [.. outside.Select(at => -at).Reverse(), .. Enumerable.Range(0, size + 1).Select(at => (float)at), .. outside.Select(at => size + at)];
+    }
+
+    private static float[] EveryThird(float[] lines) => [.. lines.Where((_, n) => n % 3 == 0 || n == lines.Length - 1)];
+
+    private void AddPiece(float[] across, float[] along, GeometryInstance3D.ShadowCastingSetting shadow)
+    {
+        int wide = across.Length, high = along.Length;
+        Vector3[] points = new Vector3[wide * high], normals = new Vector3[wide * high];
+        var tangents = new float[wide * high * 4];
+        for (int row = 0; row < high; row++)
+            for (int column = 0; column < wide; column++)
+            {
+                int at = row * wide + column;
+                points[at] = new Vector3(across[column], Land.HeightAt(across[column], along[row]), along[row]);
+                Vector3 normal = normals[at] = Land.NormalAt(across[column], along[row]), tangent = new Vector3(normal.Y, -normal.X, 0).Normalized();
+                (tangents[at * 4], tangents[at * 4 + 1], tangents[at * 4 + 3]) = (tangent.X, tangent.Y, 1);
+            }
+        var corners = new int[(wide - 1) * (high - 1) * 6];
+        int next = 0;
+        for (int row = 0; row < high - 1; row++)
+            for (int column = 0; column < wide - 1; column++)
+            {
+                int at = row * wide + column;
+                foreach (int corner in (ReadOnlySpan<int>)[at, at + 1, at + wide, at + 1, at + wide + 1, at + wide]) corners[next++] = corner;
+            }
+        var data = new Godot.Collections.Array();
+        data.Resize((int)Mesh.ArrayType.Max);
+        data[(int)Mesh.ArrayType.Vertex] = points;
+        data[(int)Mesh.ArrayType.Normal] = normals;
+        data[(int)Mesh.ArrayType.Tangent] = tangents;
+        data[(int)Mesh.ArrayType.TexUV] = points.Select(p => new Vector2(p.X, p.Z)).ToArray();
+        data[(int)Mesh.ArrayType.Index] = corners;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        mesh.SurfaceSetMaterial(0, _ground);
+        AddChild(new MeshInstance3D { Mesh = mesh, CastShadow = shadow, Position = Vector3.Down * (shadow == GeometryInstance3D.ShadowCastingSetting.Off ? 0 : 0.25f) });
     }
 }

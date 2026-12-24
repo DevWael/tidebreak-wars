@@ -150,7 +150,7 @@ public partial class SpeedTest : Node3D
             int group = (int)_world.Kind[i] * 2 + _world.Team[i];
             _groups[group].Multimesh.SetInstanceTransform(next[group]++, new Transform3D(new Basis(Vector3.Up, _heading[i]), _from[i].Lerp(_to[i], blend)));
         }
-        _terrain.Show(Tide.Level(_world.Tick) / 1000f, 0, 0);
+        _terrain.Show(Tide.Level(_world.Tick) / 1000f, _world.Tick, 0, 0, 200);
     }
 
     private void ShowStatus()
