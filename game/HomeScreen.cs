@@ -79,7 +79,7 @@ public sealed partial class TideStrip : Control
 
     public override void _Draw()
     {
-        // One tide takes 24 seconds here instead of five minutes, and every phase is equally wide.
+        // One tide takes 24 seconds here instead of eight minutes, and every phase is equally wide.
         float now = (float)(_clock / 24 % 1) * 4, part = Size.X / 4, low = Size.Y - 8, high = Size.Y - 34;
         float Height(float x) => Mathf.Lerp(low, high, x < 1 ? 0 : x < 2 ? Mathf.SmoothStep(0, 1, x - 1) : x < 3 ? 1 : 1 - Mathf.SmoothStep(0, 1, x - 3));
         DrawRect(new Rect2(0, high - 6, Size.X, Size.Y - high + 6), new Color(0, 0, 0, 0.35f));

@@ -36,15 +36,16 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
     // Level: how high the sea stands in the picture, in m. Way: 1 when it comes in, -1 when it goes out.
     private static readonly (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases =
     [
-        (TidePhase.Ebb, 0, 0, "tank", "90 seconds of low water. The seabed is dry: send your tanks across and take the vents."),
-        (TidePhase.Rising, 1.4f, 1, "rise", "In 60 seconds the sea is back. Get your tanks off the sand. Those that stay will drown."),
-        (TidePhase.Flood, 3, 0, "ship", "90 seconds of high water. Ships sail where the tanks drove, and look over the cliffs."),
-        (TidePhase.Falling, 1.4f, -1, "fall", "In 60 seconds the sea is gone. Bring your ships into deep water, or they run aground."),
+        (TidePhase.Ebb, 0, 0, "tank", $"{Seconds(0, Tide.RisingAt)} seconds of low water. The seabed is dry: send your tanks across and take the vents."),
+        (TidePhase.Rising, 1.4f, 1, "rise", $"In {Seconds(Tide.RisingAt, Tide.FloodAt)} seconds the sea is back. Get your tanks off the sand. Those that stay will drown."),
+        (TidePhase.Flood, 3, 0, "ship", $"{Seconds(Tide.FloodAt, Tide.FallingAt)} seconds of high water. Ships sail where the tanks drove, and look over the cliffs."),
+        (TidePhase.Falling, 1.4f, -1, "fall", $"In {Seconds(Tide.FallingAt, Tide.Cycle)} seconds the sea is gone. Bring your ships into deep water, or they run aground."),
     ];
+    private static int Seconds(int from, int to) => (to - from) / Tide.TicksPerSecond;
 
     private void AddWar()
     {
-        Head("Every five minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
+        Head($"Every {Seconds(0, Tide.Cycle) / 60} minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
         foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases)

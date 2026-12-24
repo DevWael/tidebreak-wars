@@ -142,7 +142,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             case Footing.Dry: Say("Stays dry at every tide", Dry); break;
             case Footing.Floods when Battle.PlaceOnLegs: Say($"Sea legs: works at Flood too, {cost:N0} more, less sturdy", Sea); Say($"{key}: without legs", Ink); break;
-            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every 5:00", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
+            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every {Minutes(Tide.Cycle)}", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
             case Footing.Deep when type.OnWater: Say("Deep at every tide", Deep); break;
             case Footing.Deep: Say($"Floats on sea legs, {cost:N0} more", Sea); break;
         }

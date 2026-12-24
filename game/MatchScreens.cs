@@ -306,7 +306,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
             var box = new Rect2(0, 0, Size.X, Size.Y - foot);
             float end = course.Moments[^1].Tick, most = Math.Max(1, course.Moments.Max(m => Math.Max(m.Own, m.Enemy))) * 1.12f;
             DrawRect(box, new Color(0, 0, 0, 0.30f));
-            // The tide, one wave for every five minutes. High water has its name.
+            // The tide, one wave for every cycle. High water has its name.
             var sea = new List<Vector2>();
             for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * Tide.Level((int)(end * n / 160)) / Tide.FloodLevel));
             DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
