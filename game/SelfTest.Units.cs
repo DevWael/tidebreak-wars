@@ -8,7 +8,8 @@ public partial class SelfTest
 {
     private async Task CheckUnits()
     {
-        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Easy");
+        await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
