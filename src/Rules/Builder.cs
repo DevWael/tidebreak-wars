@@ -17,15 +17,17 @@ public sealed class Builder
     /// <remarks>Strength is counted in units of 550 brine-fire: a Halberd is 2, three squads of riflemen are 1.</remarks>
     /// <param name="Idle">Ticks a factory stands still after each unit.</param>
     /// <param name="Thrifty">Whether it collects salvage, repairs its buildings and builds a fleet.</param>
-    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty);
+    /// <param name="Quick">How much it cares for the speed of units, in percent. Good players know that whoever is quick is where he is needed, and that hovercraft and drones fight at every tide.</param>
+    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty, int Quick);
 
     private const int Second = Tide.TicksPerSecond, Runners = 2;
+    private const int Walk = 325;                   // mm a tick: the speed of a tank, by which others are judged
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false),
-        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true),
-        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 4, 9, 70, 120, 0, true),
-        _ => new(2 * Second, 4 * Second, 6, 5, 9, 90, 120, 0, true),
+        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false, 0),
+        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
+        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
+        _ => new(2 * Second, 1 * Second, 6, 5, 9, 90, 120, 0, true, 130),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -316,7 +318,7 @@ public sealed class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
             {
-                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 1500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Min(2, flying / 2500) : 0, _ => 0 };
+                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
                 if (count < want) best = Better(best, type, 600);
                 continue;
             }
@@ -324,6 +326,7 @@ public sealed class Builder
             int score = Worth(unit);
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
+            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
