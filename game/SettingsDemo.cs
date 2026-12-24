@@ -117,7 +117,7 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else Over();
-            DrawRect(new Rect2(Vector2.Zero, Size), new Color("8c7440"), false, 2);
+            DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
         }
 
         private void Ground() => DrawRect(new Rect2(Vector2.Zero, Size), new Color("07151e"));

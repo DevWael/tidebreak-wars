@@ -252,6 +252,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         Open(Tab.Controls);
     }
 
+    /// <summary>Opens the page of what cannot be changed.</summary>
+    public void OpenFixed()
+    {
+        _part = Keys.Parts.Length + 1;
+        Open(Tab.Controls);
+    }
+
     private void AddControls()
     {
         // The groups stand below each other at the side: a second row of tabs below the first would be hard to read.

@@ -173,17 +173,17 @@ public sealed partial class ResultScreen(Battle battle) : Control
         bool harder = won && battle.Level < BotLevel.Admiral;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Next("Main menu", "", () => Home?.Invoke(), 230, "back");
+        Next("Main menu", "To the first screen", () => Home?.Invoke(), 230, "back");
         Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
         Next("Play again", $"Same countries, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next($"Play on {battle.Level + 1}", "Same countries, a better opponent", () => Harder?.Invoke(), 350, "attack", true);
-        Next("Send feedback", "", () => Notes?.Invoke(), 250, "person");
+        Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
 
+        // The name stands in the upper part of the button, what it does in the lower.
         void Next(string name, string about, Action press, float width, string icon, bool main = false)
         {
             const int high = 68;
-            Button key = Menu.Key(row, name, press, width, high, main ? Menu.Kind.Main : Menu.Kind.Plain, about == "" ? 22 : 25, icon);
-            if (about == "") return;
+            Button key = Menu.Key(row, name, press, width, high, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon);
             foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) key.GetThemeStylebox(state).ContentMarginBottom = 28;
             Label words = Menu.Words(key, about, 18, main ? new Color("3d2903") : new Color("d3e2ea"), main ? Look.Strong : null);
             words.HorizontalAlignment = HorizontalAlignment.Center;

@@ -17,7 +17,7 @@ home) # The sea comes in: a tank on the last wet sand, and the warship that take
     save home ;;
 victory)
     shoot "lamplighter,0,200,264,1,100,5;lamplighter,0,208,234,1,100,30;lamplighter,0,155,234,1,100,12;lamplighter,0,159,274,1,100,3" \
-        "2,200,250,42,victory,1.3,3.5,44" 1920x1080 --tide=185 --level=3 --sun=15,-17,ffd08a,3.8,23557f,f3c68a
+        "2,200,250,42,victory,1.3,10.8,44" 1920x1080 --tide=185 --level=3 --aim=0.7 --sun=15,-17,ffd08a,3.8,23557f,f3c68a
     save victory ;;
 defeat)
     shoot "lamplighter,0,232,244,1,12,70;bulwark,0,252,232,1,8,160;halberd,0,246,250,1,6,30" \
@@ -38,15 +38,16 @@ tides) # The same place four times.
     shoot "lamplighter,0,247,238,1,100,50" "2,246,240,34,tide-flood,1.1,16,40" 880x420 --tide=185 --level=3 $day
     shoot "lamplighter,0,247,238,1,100,50" "1,246,240,34,tide-falling,1.1,16,40" 880x420 --tide=285 --level=0.45 $day
     save tide-ebb tide-rising tide-flood tide-falling ;;
-units) # What only one country has.
-    for unit in egypt,crossing-rig,17 usa,ghost,46,20 france,gun-truck,17 germany,panther,15 saudi-arabia,desert-shield,16.5 malaysia,sea-tigers,14 russia,furnace,17 china,carrier-hunter,17 libya,desert-raider,12 iran,drone-truck,15; do
+units) # What only one country has. UNITS="COUNTRY,UNIT,DISTANCE[,HEIGHT]" takes only these.
+    for unit in ${UNITS:-egypt,crossing-rig,17 usa,ghost,36,24 france,gun-truck,17 germany,panther,17.5 saudi-arabia,desert-shield,16.5 malaysia,sea-tigers,14 russia,furnace,17 china,carrier-hunter,17 libya,desert-raider,12 iran,drone-truck,15}; do
         IFS=, read -r country name far aim <<X
 $unit
 X
         other=germany; case $country in germany|france|usa|saudi-arabia|malaysia) other=russia ;; esac
         where="$name,0,250,241,1,100,66;$name,0,240,226,1,100,50"
-        [ $name = ghost ] && where="$name,0,250,205,1,100,60" # it flies on while the picture is taken
-        shoot "$where" "0.5,250,240,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
+        at=249.1,241.8
+        [ $name = ghost ] && where="$name,0,250,205,1,100,60" at=257,226 # it flies on while the picture is taken
+        shoot "$where" "0.5,$at,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
         save own-$country
     done ;;
 settings) # One moment with every value of a setting.
