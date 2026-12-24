@@ -29,9 +29,13 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         Vector2 at = box.Position + new Vector2(18, 0);
         bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney);
         Icon(this, "vent", at + new Vector2(12, 34), 32, Gold);
-        Plain(this, at + new Vector2(32, 37), $"{Mathf.RoundToInt(_shown):N0}", 29, poor && Clock % 0.8 < 0.4 ? Bad : Gold, font: Title);
-        Plain(this, at + new Vector2(32, 56), $"+{own.Income:N0} / min", 15, own.Income > 0 ? Good : Quiet, font: Strong);
-        Button(new Rect2(box.Position, 148, High), _ => { }, new Tip("Brine-fire", poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
+        if (own.Unlimited) Plain(this, at + new Vector2(32, 42), "Unlimited", 24, Gold, font: Title);
+        else
+        {
+            Plain(this, at + new Vector2(32, 37), $"{Mathf.RoundToInt(_shown):N0}", 29, poor && Clock % 0.8 < 0.4 ? Bad : Gold, font: Title);
+            Plain(this, at + new Vector2(32, 56), $"+{own.Income:N0} / min", 15, own.Income > 0 ? Good : Quiet, font: Strong);
+        }
+        Button(new Rect2(box.Position, 148, High), _ => { }, new Tip("Brine-fire", own.Unlimited ? "Nobody runs out of it in this match, the computer included." : poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
         DrawRect(new Rect2(box.Position.X + 148, box.Position.Y + 14, 1, High - 28), new Color(Line, 0.6f));
 
         at.X = box.Position.X + 162;
