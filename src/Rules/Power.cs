@@ -104,6 +104,8 @@ public sealed class Strike
     public List<Hit> Plan { get; } = [];
     /// <summary>What has been hit so far, for the drawing.</summary>
     public List<Hit> Landed { get; } = [];
+    /// <summary>What was shot down a moment before it would have hit, with the tick of that.</summary>
+    public List<Hit> Stopped { get; } = [];
     /// <summary>The hunters of a swarm that are left.</summary>
     public List<Hunter> Hunters { get; } = [];
     /// <summary>The tick of the first hit, and the tick after the last.</summary>

@@ -87,7 +87,7 @@ public partial class Battle
     /// <summary>Where a shot flew that is gone now: the nearest of its kind in the last picture. The rules know no heights.</summary>
     private Vector3 InTheAir(int gun, Vector3 place)
     {
-        Vector3 best = place + Vector3.Up * 6;
+        Vector3 best = place;
         float nearest = 144;
         foreach (ShotView shot in _before.Shots)
         {
@@ -114,6 +114,15 @@ public partial class Battle
                 Launch(gun, from, to, Now.Team[happened.Unit]);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
+            case EventKind.Intercepted:
+                // A tank shoots a missile down close to its turret, a guard with a laser far away from itself.
+                bool guards = Match.World.Types[Now.Type[happened.Unit]].Guards > 0;
+                Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
+                if (guards) stopped = InTheAir(happened.Other, stopped);
+                if (guards) _effects.Beam(FireOf(happened.Unit, stopped), stopped, new Color("8fd8ff"));
+                _effects.Burst(guards ? stopped : stopped + new Vector3(GD.Randf() * 6 - 3, 0, GD.Randf() * 6 - 3));
+                _sounds.PlayAt(guards ? "laser" : "flak", stopped, 60);
+                break;
             case EventKind.Impact:
                 Weapon landed = Match.World.Types.Weapons[happened.Unit];
                 float bed = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
@@ -135,13 +144,6 @@ public partial class Battle
                 if (known) break;
                 _sounds.Play("alert");
                 _sounds.Voices.Announce("attacked");
-                break;
-            case EventKind.Stopped:
-                // A laser has burnt a missile in the air. How high it was, only the drawing side knows.
-                Vector3 burst = InTheAir(happened.Other, place);
-                _effects.Beam(FireOf(happened.Unit, burst), burst, new Color("8fd8ff"));
-                _effects.Stopped(burst);
-                _sounds.PlayAt("laser", burst, 60);
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);

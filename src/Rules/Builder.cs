@@ -65,9 +65,9 @@ public sealed class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         Catalogue types = _world.Types;
         _level = level;
-        _plan = [.. _order.Select(types.Find)];
+        _plan = [.. _order.Select(id => match.OwnType(player, types.Find(id)))];
         (_command, _plant, _extractor, _hangar, _yard) = (types.Find("harbour-command"), types.Find("fusion-plant"), types.Find("brine-extractor"), types.Find("war-hangar"), types.Find("naval-yard"));
-        (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), types.Find("skiff-lancer"), types.Find("halberd"), types.Find("lamplighter"));
+        (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), match.OwnType(player, types.Find("skiff-lancer")), match.OwnType(player, types.Find("halberd")), types.Find("lamplighter"));
         _flak = types.Find("skyguard");
         int slots = _world.X.Length;
         _looked = new int[LookWide * LookHigh];
@@ -316,9 +316,9 @@ public sealed class Builder
             if (_match.Missing(_player, type) >= 0) continue;
             int count = _mine.Count(i => _world.Type[i] == type);
             // Things that do not fight, or only protect others: a few are enough.
-            if (unit.Damage == 0 || unit.Guards > 0)
+            if (unit.Damage == 0 || unit.OnlyProtects)
             {
-                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
                 if (count < want) best = Better(best, type, 600);
                 continue;
             }
@@ -643,7 +643,7 @@ public sealed class Builder
             return;
         }
         if (Tide.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Role is Role.Raider or Role.Drone && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
         Give(OrderKind.AttackMove, first, ready);

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxtqrlk6nwijx"
-path.bptc="res://.godot/imported/mosque_detail.webp-0b21bda8f1a9b9bccda094e314873ac1.bptc.ctex"
-path.astc="res://.godot/imported/mosque_detail.webp-0b21bda8f1a9b9bccda094e314873ac1.astc.ctex"
+uid="uid://cb1ida4iukjxn"
+path.bptc="res://.godot/imported/water-tower_colour.webp-de77cd39a406a33baad39e301fee6018.bptc.ctex"
+path.astc="res://.godot/imported/water-tower_colour.webp-de77cd39a406a33baad39e301fee6018.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/scenery/mosque_detail.webp"
-dest_files=["res://.godot/imported/mosque_detail.webp-0b21bda8f1a9b9bccda094e314873ac1.bptc.ctex", "res://.godot/imported/mosque_detail.webp-0b21bda8f1a9b9bccda094e314873ac1.astc.ctex"]
+source_file="res://assets/scenery/water-tower_colour.webp"
+dest_files=["res://.godot/imported/water-tower_colour.webp-de77cd39a406a33baad39e301fee6018.bptc.ctex", "res://.godot/imported/water-tower_colour.webp-de77cd39a406a33baad39e301fee6018.astc.ctex"]
 
 [params]
 

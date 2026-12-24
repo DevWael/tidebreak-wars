@@ -9,5 +9,13 @@ air-missiles,Air missiles,ap,95,1,0,900,75,0,90,0,missile,160000,0,0,0,0,0,0,150
 guided-bombs,Guided bombs,he,340,1,0,900,48,0,85,0,bomb,40000,7000,3000,90,110,120,120,0,0
 skyguard-missiles,Skyguard missiles,ap,50,4,300,3000,95,0,90,0,missile,160000,0,0,0,0,0,0,150,100
 sea-missiles,Sea missiles,ap,60,2,200,2500,80,0,85,0,missile,160000,0,0,0,0,0,0,150,100
+panther-cannon,130 mm cannon,ap,185,1,0,2600,58,0,90,0,shell,480000,0,0,50,100,150,120,0,0
+raider-missiles,Guided missiles,ap,130,1,0,3800,58,0,85,0,missile,120000,0,0,20,120,150,120,0,0
+guided-shells,155 mm guided shells,he,150,3,400,8500,100,26,65,100,rocket,95000,6000,4500,130,110,90,100,0,0
+shield-missiles,Shield missiles,ap,62,4,300,3000,95,0,90,30,missile,170000,0,0,0,0,0,0,150,100
+tiger-guns,Boarding guns and charges,he,82,1,0,1200,46,0,82,0,shell,300000,0,0,120,110,80,150,0,0
+furnace-rockets,Furnace rockets,fire,75,8,150,8000,50,12,70,100,rocket,65000,8000,7000,150,110,80,60,0,0
+hypersonic-missile,Hypersonic missile,ap,620,1,0,12000,135,35,95,100,missile,420000,0,0,0,60,90,160,0,0
+attack-drones,Attack drones,he,108,4,350,7000,88,14,88,40,drone,30000,0,0,70,120,130,100,0,0
 top-attack,Top-attack missile,ap,130,1,0,4000,45,0,90,0,missile,90000,0,0,30,130,170,100,0,0
 defence-laser,Defence laser,energy,22,1,0,250,50,0,96,0,beam,0,0,0,0,0,0,0,150,15

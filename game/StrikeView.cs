@@ -30,6 +30,9 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     /// <summary>What a building at work turns to, and whether it has just fired, by slot.</summary>
     public Dictionary<int, (Vector3 Target, bool Fired)> Turned { get; } = [];
 
+    /// <summary>Places where something was shot down since the last picture.</summary>
+    public List<Vector3> Bangs { get; } = [];
+
     /// <param name="tick">The tick of the picture, with its part.</param>
     /// <param name="focus">What the camera looks at.</param>
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
@@ -37,6 +40,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
         Flash = Shake = Hush = 0;
         Open.Clear();
         Turned.Clear();
+        Bangs.Clear();
         foreach (StrikeState strike in now.Strikes)
         {
             if (_all.Find(s => s.Last.Number == strike.Number) is { } known) { known.Last = strike; continue; }
@@ -57,6 +61,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             Hush = Math.Max(Hush, seen.Look.Hush);
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
             if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
+            foreach (Vector3 place in seen.Look.Bangs) Bangs.Add(place);
+            seen.Look.Bangs.Clear();
             if (!over || left) continue;
             seen.Look.QueueFree();
             seen.Target.QueueFree();

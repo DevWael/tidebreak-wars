@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwfs3rl2lp0vk"
-path.bptc="res://.godot/imported/mosque_colour.webp-a97003b2d807a57d2af1693c6878c64c.bptc.ctex"
-path.astc="res://.godot/imported/mosque_colour.webp-a97003b2d807a57d2af1693c6878c64c.astc.ctex"
+uid="uid://bddddqnhq48a3"
+path.bptc="res://.godot/imported/desert-raider.webp-f660e3ab8a23943f9e1a63ab8de15734.bptc.ctex"
+path.astc="res://.godot/imported/desert-raider.webp-f660e3ab8a23943f9e1a63ab8de15734.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/scenery/mosque_colour.webp"
-dest_files=["res://.godot/imported/mosque_colour.webp-a97003b2d807a57d2af1693c6878c64c.bptc.ctex", "res://.godot/imported/mosque_colour.webp-a97003b2d807a57d2af1693c6878c64c.astc.ctex"]
+source_file="res://assets/portraits/desert-raider.webp"
+dest_files=["res://.godot/imported/desert-raider.webp-f660e3ab8a23943f9e1a63ab8de15734.bptc.ctex", "res://.godot/imported/desert-raider.webp-f660e3ab8a23943f9e1a63ab8de15734.astc.ctex"]
 
 [params]
 

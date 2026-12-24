@@ -74,6 +74,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_buildings);
+        AddChild(_pontoons);
         AddChild(_missiles);
         AddChild(_flags);
         AddChild(_effects);

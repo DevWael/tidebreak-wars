@@ -195,7 +195,55 @@ def nightjar():
     return make, p
 
 
-MODELS = {"nightjar": nightjar}
+def ghost():
+    """The bomber of the United States: a dark kite with a sawtooth edge, and two drones that fly beside it. 17 m across, 24 m with them."""
+    half, away = 8.6, 10.3
+    front = lambda x: 5.6 - x * 0.98
+    back = lambda x: np.interp(x, [0, 2.3, 4.4, 6.4, half], [-4.9, -2.5, -4.1, -2.75, -3.05])
+
+    def make(level):
+        count, across = [(23, 17), (15, 11), (9, 7)][level]
+        shape = Shape(13)
+        xs = np.unique(np.concatenate([half * np.linspace(0, 1, count) ** 1.1, [2.3, 4.4, 6.4]]))
+        t = (1 - np.cos(np.linspace(0, np.pi, across))) / 2
+        fat = 2.5 * (0.5 * np.sqrt(t) - 0.3 * t - 0.2 * t ** 3)
+        for side in (1, -1):
+            top, low = [], []
+            for x in xs:
+                f, b = front(min(x, half - 0.12)), back(x)
+                z = f + (b - f) * t
+                thick = 0.08 + 0.46 * (1 - x / half) ** 1.4
+                bump = 1.15 * np.exp(-(x / 0.95) ** 2) * np.exp(-((z - 1.1) / 3.1) ** 2) + 0.42 * np.exp(-((x - 2.3) / 0.7) ** 2) * np.exp(-((z + 0.2) / 2.2) ** 2)
+                top.append(np.stack([np.full(across, side * x), fat * thick + bump * np.minimum(1, 4 * fat), z], -1))
+                low.append(np.stack([np.full(across, side * x), -fat * thick * 0.5 - 0.3 * np.exp(-(x / 1.6) ** 2) * fat, z], -1))
+            shape.sheet(np.array(top), flip=side < 0)
+            shape.sheet(np.array(low), flip=side > 0)
+        # A wingman on each side, a little behind.
+        for tip in (away + 1.75, away - 1.75):
+            shape.wing([(away, 0.05, -1.5, -6.0, 0.55), ((away * 2 + tip) / 3, 0.03, -3.4, -6.0, 0.24), (tip, 0, -5.0, -6.1, 0.05)], across)
+        for side in (1, -1):
+            shape.body([(-1.3, side * away, 0.02, 0.05, 0.04, 0), (-2.5, side * away, 0.06, 0.30, 0.22, 0.3), (-4.4, side * away, 0.10, 0.36, 0.30, 0.3), (-6.1, side * away, 0.06, 0.24, 0.18, 0.3)], 12 if level < 2 else 7)
+            for lean in (0.34, -0.34):
+                shape.fin((side * away + lean, 0.15), (side * away + lean * 2.4, 0.95), -4.9, -6.0, -5.6, -6.3, 0.07)
+        return shape.mesh()
+
+    p = Paint(13, (84, 91, 100), seed=5)
+    edge = [(x, front(x)) for x in np.linspace(0, half, 20)]
+    p.area(edge + [(x, front(x) - 0.40) for x in np.linspace(half, 0, 20)], (58, 64, 72), rough=170)
+    p.area([(x, back(x)) for x in np.linspace(0, half, 40)] + [(x, back(x) + 0.36) for x in np.linspace(half, 0, 40)], (58, 64, 72))
+    p.area([(6.5, front(6.5) - 0.42), (7.8, front(7.8) - 0.42), (7.8, back(7.8) + 0.40), (6.5, back(6.5) + 0.40)], BLUE)
+    p.area([(0, 3.55), (0.66, 3.05), (0.84, 2.35), (0.42, 2.2), (0, 2.5)], (16, 24, 32), rough=40, metal=120)
+    p.area([(1.75, 2.0), (2.85, 1.15), (2.8, 0.7), (1.75, 1.5)], (18, 20, 24), height=60)
+    p.area([(1.95, -1.75), (2.65, -1.85), (2.6, -2.3), (1.95, -2.2)], (120, 150, 210), glow=70)
+    p.area([(away - 0.16, -1.9), (away + 0.16, -1.9), (away + 0.2, -2.5), (away - 0.2, -2.5)], (16, 24, 32), rough=40)
+    p.area([(away + 0.75, -4.0), (away + 1.3, -4.6), (away + 1.3, -5.85), (away + 0.75, -5.85)], BLUE)
+    p.area([(away - 0.75, -4.0), (away - 1.3, -4.6), (away - 1.3, -5.85), (away - 0.75, -5.85)], BLUE)
+    for line in ([(0, 2.1), (0, -4.6)], [(1.25, 4.1), (1.25, -3.3)], [(3.3, 2.1), (3.3, -3.0)], [(4.4, 1.0), (4.4, -3.8)], [(6.4, -0.9), (6.4, -2.5)], [(0, -1.2), (3.3, -1.0), (6.4, -1.7)], [(0.3, 0.9), (1.1, 0.6), (1.1, -1.0), (0.3, -1.0)]):
+        p.line(line)
+    return make, p
+
+
+MODELS = {"nightjar": nightjar, "ghost": ghost}
 
 
 def main():

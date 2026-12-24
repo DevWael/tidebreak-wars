@@ -35,7 +35,7 @@ public partial class Battle
     {
         if (Now.Kind[i] == Mover.Air) return Lean(i, heading, delta);
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
-        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f; // a stranded ship lies still
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {
@@ -132,6 +132,7 @@ public partial class Battle
     private SalvageModels? _salvage;
     private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
     private readonly BuildingModels _buildings = new();
+    private readonly Pontoons _pontoons = new();
     private readonly Flags _flags = new();
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
@@ -226,6 +227,15 @@ public partial class Battle
         DrawWrecks(level, delta);
         _units.End();
         _buildings.End();
+        _pontoons.Begin();
+        for (int i = 0; i < Now.Count; i++)
+        {
+            UnitType rig = Match.World.Types[Now.Type[i]];
+            if (!Now.Alive[i] || rig.Carries == 0) continue;
+            bool deep = _terrain.Land.HeightAt(Now.Place[i].X, Now.Place[i].Z) < level - 0.35f;
+            _pontoons.Draw(i, Now.Id[i], Now.Place[i], Now.Heading[i], rig.Carries / 1000f, Now.Floats[i] && deep, level, Paint.Of(Now.Team[i], Now.Player[i]), delta, p => _terrain.Land.HeightAt(p.X, p.Z));
+        }
+        _pontoons.End();
         _flags.End();
 
         double age = _time - _markTime;

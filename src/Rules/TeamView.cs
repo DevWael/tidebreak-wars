@@ -63,7 +63,7 @@ public sealed class TeamView
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp => true,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
-        EventKind.ShotAtStrike => Witnessed(happened.Unit),
+        EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
         EventKind.Capturing or EventKind.Captured => _world.Team[happened.Unit] == Team || Witnessed(happened.Unit),
@@ -141,7 +141,7 @@ public sealed class TeamView
     {
         int x = _world.X[unit], y = _world.Y[unit];
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
-        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
+        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
@@ -155,7 +155,9 @@ public sealed class TeamView
     /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
     /// place that knows who is hard to see.
     /// </summary>
-    public int FoundWithin(int unit) => _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
+    public int FoundWithin(int unit) =>
+        _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
+        _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)

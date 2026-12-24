@@ -112,15 +112,6 @@ public partial class Effects : Node3D
         Sparks(to, 3, 6, new Color(1.2f, 1.1f, 0.8f));
     }
 
-    /// <summary>A missile that never arrives: it breaks up in the air.</summary>
-    public void Stopped(Vector3 place)
-    {
-        Add(Kind.Light, place, Vector3.Zero, 4.5f, 0, 0.2f, Warm);
-        for (int n = 0; n < 3; n++) Add(Kind.Fire, place + Around(0.3f), Around(3), Any(0.5f, 0.9f), 1.5f, Any(0.2f, 0.4f), Colors.White);
-        Sparks(place, 7, 9, Ember);
-        for (int n = 0; n < 3; n++) Add(Kind.Smoke, place + Around(0.4f), Around(1.6f), 0.5f, 1.4f, Any(0.8f, 1.5f), Soot with { A = 0.5f });
-    }
-
     /// <summary>Nothing in a jammed drone does what it should. Call it every frame.</summary>
     public void Jammed(Vector3 place, float delta)
     {

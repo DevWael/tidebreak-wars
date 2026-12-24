@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8a6jkgbbog0a"
-path="res://.godot/imported/mosque.glb-20d32fe8314fc59815d83a7d4fff74b9.scn"
+uid="uid://cac7fhcp2i4qn"
+path="res://.godot/imported/crossing-rig.glb-ae7028aea0f6076c317ecf013d4a1178.scn"
 
 [deps]
 
-source_file="res://assets/scenery/mosque.glb"
-dest_files=["res://.godot/imported/mosque.glb-20d32fe8314fc59815d83a7d4fff74b9.scn"]
+source_file="res://assets/units/crossing-rig.glb"
+dest_files=["res://.godot/imported/crossing-rig.glb-ae7028aea0f6076c317ecf013d4a1178.scn"]
 
 [params]
 

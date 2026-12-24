@@ -68,7 +68,8 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 
 Measured by a checker in all four phases, before anyone plays it (`dotnet run -c Release --project src/SpeedTest -- check`):
 
-- Natural shapes: no circles, no straight coast without a reason, no visible mirror. It may be fair by turning it half around or by exchanging left and right, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
+- Natural shapes: no circles, no straight coast without a reason, no visible mirror: draw each half for itself and measure that the ways are equally long. It may be fair by turning it half around or by exchanging left and right, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
+- No mosque, church or other religious building on a map: nobody fights over one here. Landmarks are clock towers, water towers, lighthouses, castles.
 - 25% to 40% dry at Flood and 60% to 75% dry at Ebb. Sea maps and land maps may leave this range on purpose, and say so on the map card.
 - Each base has high ground for the big buildings, deep water beside it, and two ramps at least 34 m wide.
 - At least two ways into every base in every phase, one of them out of sight. No single defence covers both.

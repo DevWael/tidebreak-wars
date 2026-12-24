@@ -1,14 +1,12 @@
 namespace TidebreakWars.Rules;
 
-// The war of machines without a crew: lasers that shoot things out of the air, and jamming that makes drones fall.
+// Jamming makes drones fall and spoils the aim of missiles. Lasers that shoot them down are in World.Shots.cs.
 public sealed partial class World
 {
-    private const int GuardEvery = 8;               // ticks a laser needs for one missile
     private const int JammedPace = 40;              // percent of its speed that a jammed drone still has
     private const int JammedLoss = 7;               // percent of its health that it loses in a second
     private const int JammedAim = 50;               // percent of the hit chance that is left to a missile
 
-    private readonly int[] _guardReady;             // the tick from which a laser can stop the next one
     private readonly List<int>[] _jammers = [[], []]; // of each side, found anew in every tick
 
     private void FindJammers()
@@ -58,32 +56,6 @@ public sealed partial class World
             if (Health[i] > 0) continue;
             LostInBattle[Team[i]]++;
             Destroy(i, EventKind.Destroyed);
-        }
-    }
-
-    /// <summary>Lasers stop what flies slowly enough, the shot that lands first before the others. One laser stops one at a time, so many at once come through.</summary>
-    private void StopShots()
-    {
-        if (Shots.Count == 0) return;
-        for (int n = 0; n < Count; n++)
-        {
-            int i = Tick % 2 == 0 ? n : Count - 1 - n;
-            if (!Alive[i] || TypeOf(i).Guards == 0 || Tick < _guardReady[i] || Offline[i] || NoPower[i] || Tick < _blindUntil[i] || IsCaught(i)) continue;
-            long reach = TypeOf(i).Guards;
-            int best = -1;
-            for (int s = 0; s < Shots.Count; s++)
-            {
-                Shot shot = Shots[s];
-                if (shot.Team == Team[i] || shot.Start > Tick || !Types.Weapons[shot.Gun].CanBeStopped || best >= 0 && shot.Land >= Shots[best].Land) continue;
-                (int x, int y) = shot.At(Tick);
-                long dx = x - X[i], dy = y - Y[i];
-                if (dx * dx + dy * dy < reach * reach) best = s;
-            }
-            if (best < 0) continue;
-            (int atX, int atY) = Shots[best].At(Tick);
-            if (KeepEvents) Events.Add(new Event(EventKind.Stopped, i, Shots[best].Gun, atX, atY));
-            Shots.RemoveAt(best);
-            _guardReady[i] = Tick + (IsActive(i) ? GuardEvery * TypeOf(i).Ability.Reload / 100 : GuardEvery);
         }
     }
 }

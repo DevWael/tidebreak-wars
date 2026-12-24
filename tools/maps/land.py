@@ -181,9 +181,9 @@ def blur(field, reach):
     return nd.gaussian_filter(field, reach / GRID, mode="nearest")
 
 
-def pads(w, height, places, reach=24.0):
-    """Level ground at places (and at the same places for the other side), so that something can be built there."""
-    for px, pz in [*places, *w.turn(places)]:
+def pads(w, height, places, reach=24.0, both=True):
+    """Level ground at places (with both also at the same places for the other side), so that something can be built there."""
+    for px, pz in [*places, *(w.turn(places) if both else [])]:
         row, column = int((pz + BEYOND) / GRID), int((px + BEYOND) / GRID)
         far = np.hypot(w.x - px, w.z - pz) + 3 * noise(w.x, w.z, 14, 991)
         near = far < reach
@@ -191,12 +191,12 @@ def pads(w, height, places, reach=24.0):
     return height.astype(np.float32)
 
 
-def shared(w, field, clear, home, level, reach=260):
+def shared(w, field, clear, home, level, reach=260, other=None):
     """
     Shifts a field of noise a little on each side, so that around both bases the same area lies above a level. Use it for
     woods and groves: who has more of them around his base wins less often.
     """
-    far = [np.hypot(w.x - p[0], w.z - p[1]) for p in (home, w.turn([home])[0])]
+    far = [np.hypot(w.x - p[0], w.z - p[1]) for p in (home, other or w.turn([home])[0])]
     here = [np.sort(field[clear & (f < reach) & (w.outside < 0) & (f == np.minimum(*far))])[::-1] for f in far]
     most = [int((v > level).sum()) for v in here]
     want = min(sum(most) // 2, len(here[0]) - 1, len(here[1]) - 1)

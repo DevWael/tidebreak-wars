@@ -219,6 +219,12 @@ class Paint:
         return Paint.steel(s, (0.10, 0.105, 0.115))
 
     @staticmethod
+    def rubber(s):
+        tread = np.abs((s.b / 0.16) % 1 - 0.5) * 2
+        dust = smooth(0.45, 0.75, noise(s.P, 0.4, 25)) * 0.10
+        return np.array([0.055, 0.053, 0.050]) * (0.7 + 0.5 * tread)[..., None] + dust[..., None] * np.array([1, 0.85, 0.62]), 0.95, 0.0, 0, 0.02 * tread
+
+    @staticmethod
     def black(s):
         return np.full(s.P.shape, 0.03), 0.9, 0.0, 0, 0
 
@@ -462,7 +468,7 @@ def main():
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in module.MODELS.items():
             if not wanted or name in wanted:
-                build(make(), OUT / folder / name, folder == "buildings", *larger)
+                build(make(), OUT / folder / name, folder != "powers", *larger)
     write_import_settings()
 
 

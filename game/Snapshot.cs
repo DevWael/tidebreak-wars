@@ -18,9 +18,9 @@ public sealed record PowerState(int Player, int Team, int[] Types, int Left, int
 /// <param name="Source">Where it stands, or nothing when it is gone.</param>
 /// <param name="Health">What is left of a bomber on its way.</param>
 /// <param name="At">Where something that moves is now: a beam, a wave or a storm.</param>
-/// <param name="Coming">The hits of the next seconds, for what can be seen falling. Landed has all so far.</param>
+/// <param name="Coming">The hits of the next seconds, for what can be seen falling. Landed has all so far, Stopped what was shot down just before it hit.</param>
 /// <param name="Washed">How high the sea has been since it hit, in m.</param>
-public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hunter[] Hunters, int Health);
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hit[] Stopped, Hunter[] Hunters, int Health);
 
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
@@ -31,7 +31,7 @@ public sealed class Snapshot
     public const int Capacity = 500;
     public readonly Vector3[] Place = new Vector3[Capacity];
     public readonly float[] Heading = new float[Capacity];
-    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Moving = new bool[Capacity];
+    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
     public readonly float[] Health = new float[Capacity];
     public readonly int[] Type = new int[Capacity]; // its number in the catalogue
     public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
@@ -114,11 +114,14 @@ public sealed class Snapshot
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
+            // On the floats of a rig it goes up and down with the sea.
+            if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i);
+            if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Jammed[i] = world.IsJammed(i);
@@ -182,7 +185,7 @@ public sealed class Snapshot
             int from = world.SlotOf(strike.Source);
             Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from, new Vector3(strike.From.X / 1000f, 0, strike.From.Y / 1000f),
                 from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
-                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Hunters], strike.Health));
+                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Stopped], [.. strike.Hunters], strike.Health));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
