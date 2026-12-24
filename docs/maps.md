@@ -57,7 +57,13 @@ Each is inspired by a real coast, one from every country in the game. They are f
 
 **State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta and the Bay of the Mount are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
 
-On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 100 matches between two Hard computers ended 52 to 48.
+On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
+
+**Open for the maps thread** (measured December 25, 2026, with bases, on main after #76):
+
+- **White Sea: the north-western side is better on Hard.** It won 469 of 800 matches, 313 went to the other side. Half of them were played on the map turned half around, and the lead moved with the land, so it is the land and not the code. Both sides earn the same in the first three minutes; what comes later is not looked at yet. On Medium 200 matches show no clear lead (103 to 96).
+- **Nile Delta:** the first side won 212 of 400 (Medium and Hard, 181 went to the other). That can be chance.
+- **Bay of the Mount: the Soviet Union wins 59%** (474 of 800, Medium and Hard). It is not the quicksand, not the walled town and not the vent in the middle: without each of them it wins 224, 252 and 218 of the same 400 matches on Medium, with all of them 233. As on Wadden Sea, NATO loses the fights between minutes 8 and 14, and the Soviet side has more hovercraft by then. The prices stay as they are, because the other maps are close to even.
 
 **Order:** Wadden Sea first (it is nearest to today's game and proves the natural look), then White Sea and Strait of Malacca (they prove snow, ice and jungle), then Nile Delta. The rest follow.
 
