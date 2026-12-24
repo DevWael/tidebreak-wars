@@ -31,6 +31,9 @@ Speeds are starting points for tests. "Heavy" means tanks and rocket trucks.
 | **Mountains and cliffs** | Few passes, slow climbs | High ground sees far, and shells reach further from it | Coves open and close at its foot | Artillery, aircraft, defending passes |
 | **Coast town and harbour** | Streets are fast but narrow. Soldiers hold the houses: on the roofs they see far and suffer half the damage | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
 | **Reefs and islands** | Rough: tanks at two thirds. Limestone towers that nobody climbs | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
+| **Quicksand** | Dark rings in the sand: slow, and who stands still for three seconds sinks. Hovercraft do not mind | Open | Deep water takes its danger away | Hovercraft, driving on, luring tanks into it |
+| **Walled town on a rock** | One gate. Soldiers hold the wall: they see far and suffer less than half the damage | Walls hide what is behind them | An island at Flood: only hovercraft and aircraft come and go | Taking it at Ebb, holding it through the Flood |
+| **Fields with hedges** | Hedges stop wheels and hovercraft and slow tanks | They hide soldiers | Dry, some fields are water meadows | Infantry, ambushes |
 | **Open sea and deep channels** | — | Submarines hide in deep water | Deep at every phase | Fleets and naval bases |
 
 **Weather** can come later, always announced like the tide: snowfall, sandstorm, monsoon rain, morning fog.
@@ -45,14 +48,14 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Nile Delta** | Egypt | River arms, farmland, desert edge, town, lagoon | The battle for the last bridge before the river rises |
 | **Strait of Malacca** | Malaysia | Mangrove, jungle, limestone islands, reefs, open strait | Boats come out of the trees at Flood |
 | **White Sea** | Russia's Arctic coast | Snow, sea ice, pine forest, fjord harbour | The ice breaks under the tanks |
-| **Bay of the Mount** | The bay of Mont-Saint-Michel in France, one of the greatest tides in Europe | Wide flats with quicksand, salt meadows, river mouths, a fortress town on a rock | The rock becomes an island, and nobody gets in or out |
+| **Bay of the Mount** | The bay of Mont-Saint-Michel in France, one of the greatest tides in Europe | Wide sands with quicksand, salt meadows, a river, fields with hedges, a walled town with a castle on a rock | The rock becomes an island, and nobody gets in or out |
 | **Gulf Coast** | Saudi Arabia | Dunes, salt flat, oil harbour, coral reef | A race over the salt before it turns to mud |
 | **The Narrows** | The Strait of Hormuz in Iran | Bare mountains, coves, islands, deep strait | Whoever holds the cape decides who sails through |
 | **Gulf of Sidra** | Libya | Dunes, stony plateau, dry river bed, old port | Water comes down the dry river while raiders use it as a road |
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
-**State:** Wadden Sea, White Sea, the Strait of Malacca and the Nile Delta are in the game. ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
+**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta and the Bay of the Mount are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 100 matches between two Hard computers ended 52 to 48.
 

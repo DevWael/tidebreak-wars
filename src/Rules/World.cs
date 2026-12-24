@@ -119,6 +119,7 @@ public sealed partial class World
     public readonly int[] AirSince;
     private readonly int[] _field;          // the id of the airfield it belongs to, or -1
     private readonly byte[] _pad;           // its place there
+    private readonly int[] _stood;          // ticks that a unit has stood still on quicksand
     private readonly int[] _beat;           // when it thinks and looks around: every unit has a rhythm of its own
     private readonly int[] _dodged;         // the tick from which infantry can jump out of the way of a tank again
     private readonly bool[] _queued, _cautious, _moved;
@@ -160,7 +161,7 @@ public sealed partial class World
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
-        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
         Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();

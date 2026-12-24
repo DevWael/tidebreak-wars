@@ -40,7 +40,7 @@ public sealed partial class Map
         foreach (int under in Under(building, cell))
         {
             covered++;
-            if (_ice[under]) return Footing.Uneven;
+            if (_ice[under] || _quick[under]) return Footing.Uneven;
             if (NeverCloses(Mover.Ship, under)) deep++;
             else if (!IsLevel(under)) return Footing.Uneven;
             else if (!NeverCloses(Mover.Land, under)) floods++;

@@ -21,7 +21,7 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (thing.Name != "felucca") Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing)) Put(thing); // boats float: see BridgeView
         Build();
     }
 
@@ -90,7 +90,7 @@ public partial class Scenery : Node3D
                 // The coarse shapes are for objects that are small on the screen. Pebbles never need more.
                 if (group.Key.Small) { AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, 0, 0, false, true); continue; }
                 float middle = Trees.Contains(name) ? 100 : size * 11, far = Trees.Contains(name) ? 200 : size * 24;
-                if (name == "reeds") (middle, far) = (75, 170); // small, but there are many of them side by side
+                if (name is "reeds" or "sheep" or "hedge") (middle, far) = (75, 170); // small, but there are many of them side by side
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 2 : 1], paint, 0, middle, true, plant);
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 3 : 2], paint, middle, far, true, plant);
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, far, 0, true, plant);

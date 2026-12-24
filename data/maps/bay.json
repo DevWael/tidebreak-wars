@@ -1,0 +1,32 @@
+{
+  "title": "Bay of the Mount",
+  "about": "Normandy. The greatest tide of all: at Ebb a plain of sand with a walled town on a rock in the middle, at Flood a sea with an island in it.",
+  "practice": false,
+  "mirror": false,
+  "facing": true,
+  "starts": [
+    {"land": [109000, 322000], "sea": [86000, 120000], "harbour": [106000, 211000], "front": [146000, 322000], "landReach": 42, "seaReach": 24},
+    {"land": [537000, 306000], "sea": [560000, 108000], "harbour": [536000, 194000], "front": [500000, 280000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["West Hill Vent", "East Hill Vent"], "places": [[[45000, 349000], [601000, 333000]]]},
+    {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[101000, 59000], [541000, 49000]], [[47000, 83000], [585000, 63000]]]},
+    {"names": ["West Polder Vent", "East Polder Vent"], "places": [[[105000, 501000], [545000, 489000]]]},
+    {"names": ["West Skerry Vent", "East Skerry Vent"], "places": [[[231000, 113000], [409000, 109000]]]},
+    {"names": ["Mount Vent"], "places": [[[323000, 267000]]]}
+  ],
+  "salvage": [
+    [[[259000, 337000], [391000, 303000]], [[209000, 181000], [447000, 171000]]],
+    [[[231000, 157000], [409000, 137000]], [[233000, 345000], [421000, 363000]]]
+  ],
+  "bridges": [
+    {"name": "Couesnon Bridge", "from": [306000, 474000], "to": [350000, 474000], "wide": 16000, "deck": 4320}
+  ],
+  "lands": [
+    ["Sands", "The widest and fastest way at Ebb. The Flood covers all of it."],
+    ["Quicksand", "Dark rings in the sand. Who stands still there sinks, so drive on."],
+    ["Town on the rock", "One gate, and walls that soldiers hold. At Flood an island: only hovercraft and aircraft come and go."],
+    ["Salt meadows and dyke road", "Soft but never deep. The road with its two bridges is the only way for tanks at Flood."],
+    ["Fields with hedges", "Hedges stop wheels, slow tanks and hide soldiers."]
+  ]
+}
