@@ -44,7 +44,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         DrawMultilineString(Letters, box.Position + new Vector2(22, 53), hint.Text, HorizontalAlignment.Left, WideCard - 40, 17, 3, Ink);
         var end = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
-        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Controls."));
+        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Gameplay."));
         if (Clock < _byeUntil || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
