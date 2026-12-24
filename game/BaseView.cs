@@ -30,6 +30,8 @@ public sealed class BaseView(Match match)
     public int[] Missing { get; } = new int[match.World.Types.Count];
     public int[] Maker { get; } = new int[match.World.Types.Count];
     public int[] Ticks { get; } = new int[match.World.Types.Count];
+    /// <summary>What each type costs this player.</summary>
+    public int[] Price { get; } = [.. match.World.Types.All.Select(t => match.PriceOf(Battle.Player, t.Index))];
     // For each own building, by slot.
     public int[] Rally { get; } = new int[Snapshot.Capacity];
     public bool[] Repairing { get; } = new bool[Snapshot.Capacity];
@@ -39,7 +41,10 @@ public sealed class BaseView(Match match)
     private int _asked = -AskEvery, _buildings;
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
-    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0).Select(t => t.Index)];
+    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && !match.IsForbidden(t.Index)).Select(t => t.Index)];
+
+    /// <summary>What a type of building makes in this match.</summary>
+    public int[] Makes(UnitType type) => [.. match.Offers(type.Index)];
 
     public void Read()
     {
@@ -72,6 +77,7 @@ public sealed class BaseView(Match match)
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
     public string Why(int type) => Lack[type] switch
     {
+        Rules.Lack.Forbidden => "Not in this match",
         Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy[0]].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
         Rules.Lack.QueueFull => "The queue is full",

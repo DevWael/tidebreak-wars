@@ -90,13 +90,13 @@ public partial class Battle
         UnitType type = Match.World.Types[Placing];
         PlaceCell = CellAt(at);
         // An extractor belongs on a vent, so it jumps to the nearest one that the player has found.
-        if (type.Income > 0)
+        if (type.OnVent)
             for (int v = 0; v < Now.Found.Length; v++)
                 if (Now.Found[v] && VentPlace(v) is var vent && new Vector2(vent.X - at.X, vent.Z - at.Z).Length() < 22) PlaceCell = Match.World.Map.Vents[v].Cell;
         if (!_step.IsCompleted || PlaceCell == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4) return;
         PlaceGround = Match.GroundUnder(Placing, PlaceCell);
         bool wants = Match.WantsLegs(Placing, PlaceCell);
-        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Placing);
+        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Player, Placing);
         PlaceState = Now.Knows(PlaceCell) ? Match.CheckPlace(Player, Placing, PlaceCell, PlaceOnLegs) : Site.Unseen;
         (_checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, PlaceOnLegs, Now.Tick);
     }

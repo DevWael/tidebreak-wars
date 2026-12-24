@@ -114,7 +114,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (no != "") Say(no, Bad);
         // What the ground is only matters when legs or the tide could still make it a good place.
         if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
-        int cost = Battle.Match.LegsCost(type.Index);
+        int cost = Battle.Match.LegsCost(Battle.Player, type.Index);
         string key = Keys.Name(Act.Ability);
         switch (Battle.PlaceGround)
         {
