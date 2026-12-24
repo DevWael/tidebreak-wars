@@ -21,6 +21,8 @@ Three documents describe the game. This one says what the game is and why. The [
 
 ## Vision
 
+> **Changed on December 24, 2026:** the sides are real countries in two unions, NATO and the Soviet Union. See [Two unions, ten countries](countries.md), which wins wherever this page still speaks of Concord, Ironward and Meridian.
+
 Tidebreak Wars is a fast, colourful real-time strategy game where the sea is a second battlefield and the shoreline moves every few minutes. It takes the spirit of Red Alert 3 (pulp alternate history, land–sea–air combat, a secondary ability on every unit, co-op campaign) and builds an original world, factions and signature mechanic on top.
 
 **Pillars**
@@ -45,7 +47,7 @@ Tidebreak Wars is a fast, colourful real-time strategy game where the sea is a s
 
 - **Not a surprise machine.** The tide never changes at random. Every flood is visible minutes ahead.
 - **Not a reflex test.** A good plan at the right phase beats faster clicking.
-- **Not Red Alert 3 with new paint.** No names, units, characters, music or story elements from it.
+- **Not Red Alert 3 with new paint.** No characters, unit names, music or story elements from it.
 - **Not pay to win.** No unit, country or card is ever sold for an advantage.
 
 ## World and tone
@@ -214,6 +216,8 @@ Players pick three **doctrine cards** from a faction pool of nine before the mat
 Superweapons take seven minutes to charge, are visible to all players from the moment they are built, and cannot one-shot a command structure.
 
 ## Map design rules
+
+> The plan for natural maps, environments and the first ten battlefields is in [maps.md](maps.md). It wins where it differs from this list.
 
 The map decides whether the tide is fun, so every map has to pass these rules before anyone plays it.
 
