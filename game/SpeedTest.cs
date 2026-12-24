@@ -351,7 +351,7 @@ public partial class SpeedTest : Node3D
             new("no shadows", Set(Setting.Shadows, 0), Preset), new("shadows as in version 0.13", () => { _terrain.Sun.LightAngularDistance = 0.4f; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium); }, () => { _terrain.Sun.LightAngularDistance = 0; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow); }), new("small shadows", Set(Setting.Shadows, 1), Preset),
             smooth, new("edge smoothing 2x", Set(Setting.Smoothing, 2), Preset), new("edge smoothing fast", Set(Setting.Smoothing, 1), Preset),
             shade, new("contact shading, no smoothing", () => { Video.Set(Setting.Shade, 1, false); Video.Set(Setting.Smoothing, 0, false); }, Preset),
-            new("no glow", Set(Setting.Glow, 0), Preset), new("ground sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
+            new("no glow", Set(Setting.Glow, 0), Preset), new("texture sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
             new("no units", () => Units(false), () => Units(true)), new("no plants and rocks", () => Plants(false), () => Plants(true)), new("no smoke and fire", () => effects.Visible = false, () => effects.Visible = true),
             new("no fog of war", () => Fog(false), () => Fog(true)), new("no panels", () => _panels!.Visible = false, () => _panels!.Visible = true),
             new("without this stopwatch", () => Watch(false), () => Watch(true)),

@@ -957,6 +957,14 @@ public partial class SelfTest(Main main) : Node
         old.Save("user://graphics-old.cfg");
         Video.Load("user://graphics-old.cfg");
         Check("the settings of an old version still mean High", Graphics.Level == Quality.High && !Video.Has(Setting.Shade), $"{Graphics.Level}");
+        // Version 0.13.1 had to lower more than is needed now, and somebody had added contact shading to Medium.
+        old.SetValue("video", "Version", 2);
+        old.SetValue("lowered", "Preset", true);
+        old.SetValue("lowered", "Lines", 300f);
+        foreach (Setting setting in Enum.GetValues<Setting>()) old.SetValue("video", setting.ToString(), setting == Setting.Shade ? 1 : Video.Of(setting).Levels?[1] ?? Video.Of(setting).Usual);
+        old.Save("user://graphics-old.cfg");
+        Video.Load("user://graphics-old.cfg");
+        Check("what an older version had lowered is forgotten, and an own mix stays", Video.DrawnLines > 301 && Video.Has(Setting.Shade) && Video.Get(Setting.Smoothing) == 3, $"{Video.DrawnLines} lines");
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
         Video.SetPreset((int)Quality.High);

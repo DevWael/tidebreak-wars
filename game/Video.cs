@@ -46,7 +46,7 @@ public static class Video
         [Setting.Water] = new("Water", "Full adds rolling waves, whitecaps and light on the seabed. Both show the depth the same way.", ["Simple", "Full"], 1, [0, 1, 1, 1]),
         [Setting.Shade] = new("Contact shading", "Darkens corners and the ground under units and rocks. You only see it from near, and it is slow: everything is drawn twice.", ["Off", "On", "Fine"], 0, [0, 0, 0, 2]),
         [Setting.Glow] = new("Glow", "Light around fire, lamps and vents.", ["Off", "On"], 1, [0, 1, 1, 1]),
-        [Setting.Filtering] = new("Ground sharpness", "Keeps the ground sharp where you see it at an angle.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3]),
+        [Setting.Filtering] = new("Texture sharpness", "Keeps units, buildings and trees sharp where you see them at an angle.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3]),
         [Setting.UnitDetail] = new("Unit detail", "How early units switch to simpler models when they are far away.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3]),
         [Setting.Scenery] = new("Scenery", "How many plants, pebbles and small rocks there are. They never block units.", ["Few", "Some", "All"], 2, [0, 1, 2, 2]),
         [Setting.Effects] = new("Effects", "How much smoke, fire and spray there is.", ["Low", "Medium", "High"], 2, [0, 1, 2, 2]),
@@ -187,7 +187,12 @@ public static class Video
         _lowered = null;
         _most = NoLimit;
         int version = saved.GetValue("video", "Version", found ? 1 : FileVersion).AsInt32();
-        if (version < 3 && Chosen[(int)Setting.Shade] == 1) Chosen[(int)Setting.Shade] = 0;
+        if (version < 3 && Chosen[(int)Setting.Shade] == 1)
+        {
+            // It was a part of High. Whoever added it to something else keeps it.
+            Chosen[(int)Setting.Shade] = 0;
+            if (!Matches((int)Quality.High)) Chosen[(int)Setting.Shade] = 1;
+        }
         if (version < 2)
         {
             // The resolution meant something else, and what the game had lowered was measured with that.
@@ -196,11 +201,11 @@ public static class Video
             Changed?.Invoke();
             return;
         }
+        found &= version == FileVersion; // the game is faster now, so what it had to lower before says nothing any more
         // A computer that was too slow last time starts where it ended, instead of stuttering again.
         float most = found ? saved.GetValue("lowered", "Lines", NoLimit).AsSingle() : NoLimit;
         _most = float.IsFinite(most) ? Math.Max(most, 200) : NoLimit;
         if (found && saved.GetValue("lowered", "Preset", false).AsBool()) Read(saved, true, "lowered", _lowered = new int[Chosen.Length]);
-        if (version < 3 && _lowered?[(int)Setting.Shade] == 1) _lowered[(int)Setting.Shade] = 0;
         Changed?.Invoke();
     }
 
