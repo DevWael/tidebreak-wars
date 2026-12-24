@@ -340,7 +340,7 @@ public partial class SpeedTest : Node3D
             soil = new("ground without its materials", () => Ground(Changed("#define WITHOUT_MATERIALS")), () => Ground(_ground)),
             bare = new("ground in one colour", () => Ground(plain), () => Ground(_ground)),
             water = new("no water", () => sea.Visible = false, () => sea.Visible = true),
-            shade = new("no contact shading", Set(Setting.Shade, 0), Preset),
+            shade = new("with contact shading, as in 0.13", Set(Setting.Shade, 1), Preset),
             smooth = new("no edge smoothing", Set(Setting.Smoothing, 0), Preset);
         List<Switch> list = full ?
         [
@@ -350,7 +350,7 @@ public partial class SpeedTest : Node3D
             water, new("water in one colour", () => _terrain.SeaPaint.Shader = plainSea, () => _terrain.SeaPaint.Shader = _sea), new("simple water", Set(Setting.Water, 0), Preset),
             new("no shadows", Set(Setting.Shadows, 0), Preset), new("shadows as in version 0.13", () => { _terrain.Sun.LightAngularDistance = 0.4f; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium); }, () => { _terrain.Sun.LightAngularDistance = 0; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow); }), new("small shadows", Set(Setting.Shadows, 1), Preset),
             smooth, new("edge smoothing 2x", Set(Setting.Smoothing, 2), Preset), new("edge smoothing fast", Set(Setting.Smoothing, 1), Preset),
-            shade, new("no contact shading, no smoothing", () => { Video.Set(Setting.Shade, 0, false); Video.Set(Setting.Smoothing, 0, false); }, Preset),
+            shade, new("contact shading, no smoothing", () => { Video.Set(Setting.Shade, 1, false); Video.Set(Setting.Smoothing, 0, false); }, Preset),
             new("no glow", Set(Setting.Glow, 0), Preset), new("ground sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
             new("no units", () => Units(false), () => Units(true)), new("no plants and rocks", () => Plants(false), () => Plants(true)), new("no smoke and fire", () => effects.Visible = false, () => effects.Visible = true),
             new("no fog of war", () => Fog(false), () => Fog(true)), new("no panels", () => _panels!.Visible = false, () => _panels!.Visible = true),

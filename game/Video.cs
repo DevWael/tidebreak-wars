@@ -26,7 +26,7 @@ public static class Video
     /// <summary>How many lines the 3D picture has, if the screen is 16 wide and 9 high. Other screens get as many points in another shape.</summary>
     public static readonly int[] Lines = [540, 720, 900, 1080, 1260, 1440, 1800, 2160];
     public const int FewestLines = 540;
-    private const int FileVersion = 2; // 1 kept the resolution as a part of the window
+    private const int FileVersion = 3; // 1 kept the resolution as a part of the window; before 3 High had contact shading
 
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
@@ -44,7 +44,7 @@ public static class Video
         [Setting.Smoothing] = new("Edge smoothing", "Removes the steps along edges. Fast is almost free; 4x and 8x are cleaner and slower. On many Macs 8x is the same as 4x.", ["Off", "Fast", "2x", "4x", "8x"], 3, [1, 3, 3, 4]),
         [Setting.Shadows] = new("Shadows", "Sharper and softer shadows. Off is much faster, but the battle looks flat.", ["Off", "Low", "Medium", "High", "Ultra"], 3, [1, 2, 3, 4]),
         [Setting.Water] = new("Water", "Full adds rolling waves, whitecaps and light on the seabed. Both show the depth the same way.", ["Simple", "Full"], 1, [0, 1, 1, 1]),
-        [Setting.Shade] = new("Contact shading", "Darkens corners and the ground under units and rocks.", ["Off", "On", "Fine"], 1, [0, 0, 1, 2]),
+        [Setting.Shade] = new("Contact shading", "Darkens corners and the ground under units and rocks. You only see it from near, and it is slow: everything is drawn twice.", ["Off", "On", "Fine"], 0, [0, 0, 0, 2]),
         [Setting.Glow] = new("Glow", "Light around fire, lamps and vents.", ["Off", "On"], 1, [0, 1, 1, 1]),
         [Setting.Filtering] = new("Ground sharpness", "Keeps the ground sharp where you see it at an angle.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3]),
         [Setting.UnitDetail] = new("Unit detail", "How early units switch to simpler models when they are far away.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3]),
@@ -186,7 +186,9 @@ public static class Video
         Read(saved, found, "video", Chosen);
         _lowered = null;
         _most = NoLimit;
-        if (found && saved.GetValue("video", "Version", 1).AsInt32() < FileVersion)
+        int version = saved.GetValue("video", "Version", found ? 1 : FileVersion).AsInt32();
+        if (version < 3 && Chosen[(int)Setting.Shade] == 1) Chosen[(int)Setting.Shade] = 0;
+        if (version < 2)
         {
             // The resolution meant something else, and what the game had lowered was measured with that.
             int level = Preset;
@@ -198,6 +200,7 @@ public static class Video
         float most = found ? saved.GetValue("lowered", "Lines", NoLimit).AsSingle() : NoLimit;
         _most = float.IsFinite(most) ? Math.Max(most, 200) : NoLimit;
         if (found && saved.GetValue("lowered", "Preset", false).AsBool()) Read(saved, true, "lowered", _lowered = new int[Chosen.Length]);
+        if (version < 3 && _lowered?[(int)Setting.Shade] == 1) _lowered[(int)Setting.Shade] = 0;
         Changed?.Invoke();
     }
 

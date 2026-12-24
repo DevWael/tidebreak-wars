@@ -159,8 +159,8 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 | Preset | Smooth edges | 3D picture | Extras |
 | --- | --- | --- | --- |
-| Ultra | 8x | as many points as 3840 x 2160 | as High, with finer shadows, shade and unit models |
-| High (default) | 4x | as many as 2560 x 1440 | soft shadows, shade in corners, glow, the finest unit models |
+| Ultra | 8x | as many points as 3840 x 2160 | as High, with shade in corners and finer shadows and unit models |
+| High (default) | 4x | as many as 2560 x 1440 | soft shadows, glow, the finest unit models |
 | Medium | 4x | as many as 2240 x 1260 | glow, full water, fewer plants and less smoke |
 | Low | a cheap filter | as many as 1920 x 1080 | none, smaller shadows, simple water |
 

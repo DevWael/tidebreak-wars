@@ -951,6 +951,13 @@ public partial class SelfTest(Main main) : Node
         Video.Set(Setting.Scenery, 2);
         for (int n = 0; n < 50 && Video.LowerTo((int)Quality.Low, Video.FewestLines) != Video.Lowering.Nothing; n++) { }
         Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
+        // A file of version 0.13: High, when it still had contact shading and the resolution was a part of the window.
+        var old = new ConfigFile();
+        foreach (Setting setting in Enum.GetValues<Setting>()) old.SetValue("video", setting.ToString(), setting == Setting.Shade ? 1 : Video.Of(setting).Levels?[2] ?? Video.Of(setting).Usual);
+        old.Save("user://graphics-old.cfg");
+        Video.Load("user://graphics-old.cfg");
+        Check("the settings of an old version still mean High", Graphics.Level == Quality.High && !Video.Has(Setting.Shade), $"{Graphics.Level}");
+        Video.Load("user://graphics-test.cfg");
         CheckResolution();
         Video.SetPreset((int)Quality.High);
         Video.Set(Setting.ShowRate, 0);
