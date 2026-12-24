@@ -87,6 +87,8 @@ public sealed class UnitType
     public readonly int Dives;
     /// <summary>It hears submarines under water from this far, in mm.</summary>
     public readonly int Sonar;
+    /// <summary>It breaks into enemy buildings from this far and stops them for a while, in mm. 0: it cannot.</summary>
+    public readonly int Hacks;
     /// <summary>Each shot is one of its drones, which does not come back. So a group of four has four shots.</summary>
     public readonly bool OneWay;
     /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
@@ -156,6 +158,7 @@ public sealed class UnitType
                 case "stealth": Stealth = amount * 1000; break;
                 case "dives": Dives = amount * 1000; break;
                 case "sonar": Sonar = amount * 1000; break;
+                case "hacks": Hacks = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
                 case "oneway": OneWay = true; break;
                 case "jams": Jams = amount * 1000; break;

@@ -160,7 +160,7 @@ public sealed partial class World
         foreach (int i in _guardians)
         {
             long dx = X[i] - x, dy = Y[i] - y, reach = TypeOf(i).Guards;
-            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || Offline[i] || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
+            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || IsStopped(i) || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
             if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, shot.Gun, x, y));
             return true;
         }

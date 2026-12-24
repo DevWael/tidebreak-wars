@@ -191,6 +191,16 @@ public partial class Battle
                 _sounds.Play("alert");
                 _sounds.Voices.Announce("capturing");
                 break;
+            case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit], 700); break;
+            case EventKind.Hacked:
+                _sounds.PlayAt("rail", Now.Place[happened.Unit], 300);
+                if (Now.Player[happened.Unit] != Player) break;
+                // The way there leads to the hacker, not to the building.
+                bool traced = happened.Other >= 0 && Now.Alive[happened.Other];
+                Alerts.Add(AlertKind.Hacked, traced ? Now.Place[happened.Other] : Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
+                _sounds.Play("alert");
+                break;
+            case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit], 500); break;
             case EventKind.Captured:
                 bool mine = happened.Other == Player;
                 Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);

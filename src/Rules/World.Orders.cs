@@ -99,7 +99,7 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target)) return;
+        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target) && !IsPrey(i, target)) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -276,7 +276,7 @@ public sealed partial class World
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
-    private int ReachAt(int i, int target) => HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
 
     /// <param name="ever">Also places that the sea has closed now.</param>
     /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>
