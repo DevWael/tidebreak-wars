@@ -13,6 +13,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
+        if (Battle.Base != null) return; // there the base counts, not points
         var box = new Rect2(16, 12, WideBox, High);
         Box(this, box);
         Area(box);

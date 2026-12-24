@@ -139,7 +139,7 @@ public partial class Main : Node
         Open("LOADING", "The tide is coming in");
         for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
-        StartMatch(level);
+        StartMatch(level, bases: Settings.WithBases);
         Battle battle = _battle!;
         _loading = true;
         Open("LOADING", "The tide is coming in", solid: true);
@@ -161,9 +161,9 @@ public partial class Main : Node
     {
         EndBattle();
         _music.Set(Music.Mood.Menu);
-        Task.Run(() => Landscape.Of(new Map())); // so that the first match starts sooner
-        VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
-        Words(box, "The map is hidden. Send units out to find the enemy and three vents on the seabed. A vent you hold earns a point a second, 1,000 points win.\n" +
+        Task.Run(() => Landscape.Of(new Map(Settings.WithBases ? Map.Harbour : Map.Name))); // so that the first match starts sooner
+        VBoxContainer box = Open("TIDEBREAK WARS", Settings.WithBases ? "Build a base, use the tide, destroy the enemy" : "Tide test: is the moving sea fun?");
+        Words(box, Settings.WithBases ? BasesText : "The map is hidden. Send units out to find the enemy and three vents on the seabed. A vent you hold earns a point a second, 1,000 points win.\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
             "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
             "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes about 10 minutes.", 20);
@@ -179,6 +179,7 @@ public partial class Main : Node
             about.CustomMinimumSize = new Vector2(270, 0);
         }
         HBoxContainer row = Row(box);
+        AddKey(row, ModeText, () => { Settings.SetWithBases(!Settings.WithBases); ShowStart(); });
         Button map = AddKey(row, MapText, () => Settings.SetMapKnown(!Settings.MapKnown));
         map.Pressed += () => map.Text = MapText;
         AddKey(row, "Settings", () => ShowSettings(ShowStart));
@@ -187,6 +188,13 @@ public partial class Main : Node
         AddKey(row, "Quit", () => GetTree().Quit());
     }
 
+    private const string BasesText =
+        "Your Harbour Command makes buildings. Power first (Fusion Plant), then brine extractors on vents you hold: they pay for everything. War Hangar and Naval Yard make units.\n" +
+        "Destroy every enemy building that makes something, and you win. A ready building waits until you find a place for it.\n" +
+        "On the flats a building stops at Flood, unless it stands on sea legs. Tanks left there drown. At Flood ships pass where tanks drove before.\n" +
+        "The map is hidden, and the computer sees only what its units see. Wrecks hold brine-fire for whoever gets there first.";
+
+    private static string ModeText => Settings.WithBases ? "Match: with bases" : "Match: vents only";
     private static string MapText => Settings.MapKnown ? "Map: known" : "Map: hidden";
 
     private void ShowCredits()
@@ -249,8 +257,8 @@ public partial class Main : Node
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
         string facts =
-            $"{(won ? "Won" : "Lost")} {now.Score[0]} to {now.Score[1]} against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
-            $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. The lead changed {now.LeadChanges} times.\n" +
+            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
+            $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
             $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.";
@@ -297,7 +305,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

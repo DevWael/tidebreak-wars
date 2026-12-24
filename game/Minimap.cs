@@ -114,6 +114,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i]) continue;
             Vector2 at = box.Position + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
+            if (now.Kind[i] == Mover.Fixed)
+            {
+                UnitType building = Battle.Match.World.Types[now.Type[i]];
+                var foot = new Rect2(at - new Vector2(building.Wide, building.Deep) * scale, new Vector2(building.Wide, building.Deep) * scale * 2);
+                DrawRect(foot.Grow(1.5f), new Color(0, 0, 0, 0.7f));
+                DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
+                continue;
+            }
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;
             DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
             DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);

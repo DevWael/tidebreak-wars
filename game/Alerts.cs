@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { TideRisk, Attacked, Lost, Drowned, VentThreat, VentLost, Score, VentTaken, VentFound, Arrived }
+public enum AlertKind { TideRisk, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, Score, NoPower, NoMoney, Stopped, VentTaken, VentFound, Ready, Power, Runs, Built, Arrived }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -19,11 +19,12 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public int Vent { get; set; } = -1;
     public string Text { get; set; } = "";
     public int Count => Types.Values.Sum();
-    public bool Good => Kind is AlertKind.VentTaken or AlertKind.VentFound or AlertKind.Arrived;
-    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned => Look.Sea, AlertKind.VentThreat or AlertKind.Score => Look.Gold, AlertKind.VentTaken or AlertKind.Arrived => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
+    public bool Good => Kind >= AlertKind.VentTaken;
+    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped => Look.Sea, AlertKind.VentThreat or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
     public string Icon => Kind switch
     {
-        AlertKind.TideRisk or AlertKind.Drowned => "wave", AlertKind.Attacked => "attack", AlertKind.Lost => "lost", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
+        AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.Runs => "wave", AlertKind.Attacked or AlertKind.BaseAttacked => "attack", AlertKind.Lost or AlertKind.BuildingLost => "lost",
+        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Ready or AlertKind.Built => "base", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
     };
 }
 
@@ -50,7 +51,7 @@ public sealed class Alerts(Battle battle)
 
     public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1)
     {
-        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && Clock - a.Last < MergeTime && (kind == AlertKind.Arrived || Flat(a.Place - place).Length() < MergeReach));
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && Clock - a.Last < MergeTime && (kind is AlertKind.Arrived or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
         if (alert == null)
         {
             _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent });
@@ -144,6 +145,15 @@ public sealed class Alerts(Battle battle)
         AlertKind.VentFound => $"You found the {Vent(alert.Vent)}" + (battle.Now.Owner[alert.Vent] == 1 - Battle.Player ? ", the enemy holds it" : ""),
         AlertKind.VentTaken => $"You hold the {Vent(alert.Vent)}",
         AlertKind.Arrived => $"{Names(alert)} arrived",
+        AlertKind.BaseAttacked => $"{Names(alert)} under attack",
+        AlertKind.BuildingLost => $"{Names(alert)} destroyed",
+        AlertKind.Ready => $"{Names(alert)} ready. Click to find a place",
+        AlertKind.Built => $"{Names(alert)} finished",
+        AlertKind.Stopped => $"The sea stopped {Names(alert)}",
+        AlertKind.Runs => $"{Names(alert)} {(alert.Count == 1 ? "works" : "work")} again",
+        AlertKind.NoPower => "Too little power: half speed, turrets are silent",
+        AlertKind.Power => "Enough power again",
+        AlertKind.NoMoney => "Not enough brine-fire to go on building",
         _ => alert.Text,
     };
 

@@ -1,0 +1,77 @@
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>A job of the player as the screen shows it.</summary>
+/// <param name="Maker">The slot of the building that makes it.</param>
+/// <param name="Share">How much of it is done, from 0 to 1.</param>
+public readonly record struct JobView(int Type, int Maker, JobState State, float Share, int TicksLeft);
+
+/// <summary>
+/// What the player owns besides units: money, power, the queue, and what can be built now and why not. Filled between two
+/// ticks, because the rules may only be asked while they stand still.
+/// </summary>
+public sealed class BaseView(Match match)
+{
+    private const int AskEvery = 5; // ticks between two rounds of questions about every type
+
+    private readonly Catalogue _types = match.World.Types;
+    public int Money { get; private set; }
+    public int Income { get; private set; }
+    public int PowerMade { get; private set; }
+    public int PowerUsed { get; private set; }
+    public bool LowPower => PowerUsed > PowerMade;
+    public int Supply { get; private set; }
+    public int SupplyLimit { get; private set; }
+    public IReadOnlyList<JobView> Jobs => _jobs;
+    private readonly List<JobView> _jobs = [];
+    // For each type: why it cannot be ordered, what is missing, who would make it (a slot) and how long it would take.
+    public Lack[] Lack { get; } = new Lack[match.World.Types.Count];
+    public int[] Missing { get; } = new int[match.World.Types.Count];
+    public int[] Maker { get; } = new int[match.World.Types.Count];
+    public int[] Ticks { get; } = new int[match.World.Types.Count];
+    // For each own building, by slot.
+    public int[] Rally { get; } = new int[Snapshot.Capacity];
+    public bool[] Repairing { get; } = new bool[Snapshot.Capacity];
+    public bool[] Offline { get; } = new bool[Snapshot.Capacity];
+    public bool[] NoPower { get; } = new bool[Snapshot.Capacity];
+    public bool[] Legs { get; } = new bool[Snapshot.Capacity];
+    private int _asked = -AskEvery;
+
+    /// <summary>What the menu offers on each page, in the order of the table.</summary>
+    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0).Select(t => t.Index)];
+
+    public void Read()
+    {
+        PlayerState player = match.Players[Battle.Player];
+        (Money, Income, PowerMade, PowerUsed, Supply, SupplyLimit) = (player.Money, player.Income, player.PowerMade, player.PowerUsed, player.Supply, player.SupplyLimit);
+        World world = match.World;
+        _jobs.Clear();
+        foreach (Job job in player.Queue)
+            _jobs.Add(new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(job, Battle.Player)));
+        for (int i = 0; i < world.Count; i++)
+        {
+            if (!world.Alive[i] || world.Player[i] != Battle.Player || world.Kind[i] != Mover.Fixed) continue;
+            (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
+        }
+        if (world.Tick - _asked < AskEvery && world.Tick >= _asked) return;
+        _asked = world.Tick;
+        for (int type = 0; type < _types.Count; type++)
+        {
+            if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
+            Lack[type] = match.WhyNot(Battle.Player, type);
+            Missing[type] = match.Missing(Battle.Player, type);
+            Maker[type] = match.MakerFor(Battle.Player, type) is >= 0 and var id ? world.SlotOf(id) : -1;
+            Ticks[type] = match.TicksFor(Battle.Player, type);
+        }
+    }
+
+    /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
+    public string Why(int type) => Lack[type] switch
+    {
+        Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy[0]].Name}",
+        Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
+        Rules.Lack.QueueFull => "The queue is full",
+        _ => "",
+    };
+}

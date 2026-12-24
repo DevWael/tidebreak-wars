@@ -35,6 +35,7 @@ public partial class Battle
             case InputEventMagnifyGesture pinch: Zoom(1 / pinch.Factor, pinch.Position); break;
             case InputEventPanGesture swipe: Pan(swipe.Delta * 9); break;
             case InputEventMouseMotion motion: Drag(motion); break;
+            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }: if (EndMode()) GetViewport().SetInputAsHandled(); break;
             case InputEventKey { Pressed: true, Echo: false } key: Press(key); break;
             case InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } when _pendingStays: Pending = null; _pendingStays = false; break;
         }
@@ -55,6 +56,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
+        if (ClickBase(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -142,6 +144,7 @@ public partial class Battle
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
             case Act.Scatter: Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
+            case Act.Ability when Placing >= 0: ToggleLegs(); break;
             case Act.Ability: UseAbility(later); break;
             case Act.AwaitTide: AwaitTide(); break;
             case Act.Guard: SetStance(Stance.Guard); break;
@@ -152,7 +155,7 @@ public partial class Battle
             case Act.Freeze: Freeze(); break;
             case Act.Slower: ChangeSpeed(-1); break;
             case Act.Faster: ChangeSpeed(1); break;
-            case Act.Base: LookAt(new Vector2(150, 135)); break;
+            case Act.Base: LookAt(new Vector2(HomePlace.X, HomePlace.Z)); break;
             case Act.LastEvent: LookBack(); break;
             case Act.TurnLeft: _yaw -= 0.26f; break;
             case Act.TurnRight: _yaw += 0.26f; break;
@@ -163,7 +166,15 @@ public partial class Battle
             case Act.HideScreen: HudHidden = !HudHidden; break;
             case Act.Picture: SavePicture(); break;
             case >= Act.View1 and <= Act.View4: if (_bookmarks[act - Act.View1] is { } saved) LookAt(new Vector2(saved.X, saved.Z)); break;
-            case >= Act.Structures: Say("That key is for base building, which comes in the next stage"); break;
+            case Act.Structures: OpenPage(Tab.Structures); break;
+            case Act.Support: OpenPage(Tab.Defences); break;
+            case Act.Infantry: OpenPage(Tab.Infantry); break;
+            case Act.Vehicles: OpenPage(Tab.Vehicles); break;
+            case Act.Aircraft: OpenPage(Tab.Aircraft); break;
+            case Act.Ships: OpenPage(Tab.Ships); break;
+            case Act.Sell: TakeTool(Tool.Sell); break;
+            case Act.Repair: TakeTool(Tool.Repair); break;
+            case Act.NextHauler: Say("Haulers come in a later stage"); break;
         }
     }
 

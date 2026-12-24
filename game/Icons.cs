@@ -38,6 +38,14 @@ public static class Icons
         ["shield"] = $"<path {Line} d='M12 2.5l8 3v6c0 5-3.3 8.3-8 10-4.7-1.7-8-5-8-10v-6z'/>",
         ["chase"] = $"<path {Line} d='M4 20L20 4M20 4h-7M20 4v7M4 13v7h7'/>",
         ["silent"] = $"<circle {Line} cx='12' cy='12' r='7'/><path {Line} d='M3.5 20.5l17-17'/>",
+        ["base"] = $"<path {Line} d='M3 21V11l6 3.5V11l6 3.5V4h5v17zM7 18h2M12 18h2'/>",
+        ["person"] = "<path fill='#fff' d='M12 2.5a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zM5 21.5v-5c0-3.5 3-5.3 7-5.3s7 1.8 7 5.3v5z'/>",
+        ["plane"] = "<path fill='#fff' d='M12 1.5l1.7 7.5 8.8 5v2.2l-8.6-2.4-.6 5 2.7 2v1.5L12 21.3l-4 1v-1.5l2.7-2-.6-5-8.6 2.4V14l8.8-5z'/>",
+        ["repair"] = $"<path {Line} d='M20.5 6.5a5 5 0 0 1-6.7 6L7 19.3a2 2 0 0 1-2.8-2.8L11 9.7a5 5 0 0 1 6-6.7l-3 3 .6 2.9 2.9.6z'/>",
+        ["sell"] = $"<circle {Line} cx='12' cy='12' r='9.5'/><path {Line} d='M12 5.5v13M15.3 8.7c-.8-1-1.9-1.3-3.3-1.3-1.9 0-3.2.9-3.2 2.3 0 3.2 6.6 1.5 6.6 4.7 0 1.5-1.4 2.3-3.3 2.3-1.6 0-2.8-.5-3.6-1.6'/>",
+        ["lock"] = $"<path {Line} d='M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11'/>",
+        ["flag"] = $"<path {Line} d='M6 22V3'/><path fill='#fff' d='M7 3.5h12l-3.5 4 3.5 4H7z'/>",
+        ["legs"] = $"<path {Line} d='M3 9h18M6 9v7M12 9v7M18 9v7M2 19c2-2 4-2 6 0s4 2 6 0 4-2 8 0'/>",
         ["hold"] = "<path fill='#fff' d='M12 2l10 10-10 10L2 12z'/>",
     };
 
@@ -63,7 +71,7 @@ public static class Icons
     }
 
     /// <summary>The picture of a type of unit.</summary>
-    public static string Of(UnitType type) => type.Mover switch { Mover.Land => "tank", Mover.Hover => "hover", _ => "ship" };
+    public static string Of(UnitType type) => type.Mover switch { Mover.Fixed => type.Damage > 0 ? "shield" : "base", Mover.Land => "tank", Mover.Hover => "hover", _ => "ship" };
 
     public static string Of(OrderKind kind) => kind switch
     {
