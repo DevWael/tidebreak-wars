@@ -108,7 +108,7 @@ public partial class Battle
         bool again = code == _lastKey && _time - _lastKeyTime < 0.4;
         _lastKey = code;
         _lastKeyTime = _time;
-        if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, again); return; }
+        if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
         int bookmark = Array.IndexOf([Key.J, Key.K, Key.L, Key.Semicolon], code);
         if (bookmark >= 0 && !key.ShiftPressed)
         {
@@ -139,7 +139,7 @@ public partial class Battle
             case Key.Period: ChangeSpeed(1); break;
             case Key.Z when ctrl: TogglePlanning(); break;
             case Key.H: LookAt(new Vector2(150, 135)); break;
-            case Key.Space: _focus = new Vector3(LastAlert.X, 0, LastAlert.Z); break;
+            case Key.Space: LookBack(); break;
             case Key.Kp4 or Key.Bracketleft: _yaw -= 0.26f; break;
             case Key.Kp6 or Key.Bracketright: _yaw += 0.26f; break;
             case Key.Kp8 or Key.Equal: Zoom(0.8f); break;

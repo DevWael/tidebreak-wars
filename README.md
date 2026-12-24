@@ -56,6 +56,8 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | Key | What it does |
 | --- | --- |
 | **Shift** + any order | The order waits behind the others. The real way of the whole queue is drawn, with the time of arrival at each step. It turns red where the sea gets there first |
+| **Space** again | Steps back through the last events, not only the newest |
+| **Shift** + number, **Ctrl + Shift** + number | Adds the group to the selection, adds the selected units to the group |
 | **B** | Units go back to safe ground |
 | Hold **V** | Shows what floods and what dries |
 | **P** | The match stands still while you look around and give orders |
