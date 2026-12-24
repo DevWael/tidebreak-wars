@@ -11,7 +11,7 @@
   "vents": [
     {"names": ["West Hill Vent", "East Hill Vent"], "places": [[[47000, 355000], [595000, 337000]]]},
     {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[99000, 61000], [541000, 51000]], [[45000, 83000], [583000, 61000]]]},
-    {"names": ["West Polder Vent", "East Polder Vent"], "places": [[[121000, 533000], [527000, 523000]]]},
+    {"names": ["West Polder Vent", "East Polder Vent"], "places": [[[113000, 501000], [527000, 491000]]]},
     {"names": ["West Skerry Vent", "East Skerry Vent"], "places": [[[233000, 109000], [405000, 107000]]]},
     {"names": ["Mount Vent"], "places": [[[323000, 267000]]]}
   ],
