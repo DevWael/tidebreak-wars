@@ -95,7 +95,7 @@ public partial class Battle
             OpenTab = Match.World.Types[SubgroupType.Makes[^1]].Tab;
         if (Selected.Count == 0) return;
         _sounds.Play("select");
-        _sounds.Voices.Answer(SubgroupType.Mover, "select");
+        _sounds.Voices.Answer(SubgroupType, "select");
     }
 
     private void FixSubgroup()

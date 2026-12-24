@@ -58,7 +58,7 @@ public sealed class PathFinder(Map map)
     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
     public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false)
     {
-        Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, _ => Mover.Land };
+        Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
         _wades = wades;
         Opened = 0;
         _hopeless = goal != Safety && map.Region(mover, start) != map.Region(mover, goal);
@@ -180,6 +180,7 @@ public sealed class PathFinder(Map map)
         if (map.IsFrozen(cell, tick)) return speed * map.SpeedAt(tread, cell) / 100;
         int depth = Tide.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
+        if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
         return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }
 

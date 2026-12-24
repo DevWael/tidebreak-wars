@@ -60,6 +60,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await Press("Vents only");
@@ -541,7 +542,7 @@ public partial class SelfTest(Main main) : Node
         for (int step = 0; step < 60 && Settings.Has(Habit.Hints); step++)
         {
             string said = guide.Said.Split(':')[0];
-            if (way.Count == 0 || way[^1] != said) way.Add(said);
+            if (way.Count == 0 || way[^1] != said) { way.Add(said); GD.Print($"     {Time.GetTicksMsec() / 1000.0:F0} s, tick {battle.Now.Tick}, hint: {said}"); }
             if (battle.Placing >= 0)
             {
                 // The guide says green ground, or a vent that the player holds.

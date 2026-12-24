@@ -1,0 +1,79 @@
+# What the game and docs/armies.md say about each unit and building, in the words of a player. One block for each id.
+[halberd]
+job: Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
+beware: Missile teams, ships out of its reach, and the sea.
+ebb: Its time. It crosses the flats and can lock down there for more reach.
+flood: Drowns on the flats. It guards high ground.
+[skiff-lancer]
+job: Fast raider. Takes vents, finds salvage, hunts light vehicles and lone tanks in a pack.
+beware: Turrets, tanks at long range, rifles in numbers.
+ebb: Crosses the flats faster than anybody.
+flood: Goes on over the water where tanks have to leave.
+[lamplighter]
+job: Frigate. Rules the coast and the harbour with a long gun.
+beware: Missile teams on the shore, other ships, and falling water.
+ebb: Kept to deep water. On the sand it still fires but cannot move.
+flood: Its time. It sails over the flats and shells the lowland.
+[harbour-command]
+job: The heart of the base. Makes buildings and earns a little.
+beware: Engineers when it is nearly lost.
+[fusion-plant]
+job: Makes 50 power. Without enough power everything works at half speed and turrets are silent.
+beware: Anybody who gets near it: it is weak.
+[brine-extractor]
+job: Stands on a vent and earns 720 brine-fire a minute.
+beware: Raiders and engineers.
+[war-hangar]
+job: Makes vehicles and repairs those that stand near it.
+beware: Engineers when it is half destroyed.
+[naval-yard]
+job: Makes ships and hovercraft and repairs them. Needs water that is deep at every tide.
+beware: Tanks on the shore at Ebb.
+[radar-uplink]
+job: Sees far and opens the next stage: tanks and ships.
+beware: Losing it stops what needs it.
+[sentinel-turret]
+job: Guards against tanks, ships and vehicles.
+beware: Too little power, and squads of infantry.
+[barracks]
+job: Makes infantry and heals squads that stand near it.
+beware: Tanks at its door.
+[riflemen]
+job: Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
+beware: Tanks that drive over them, and shells.
+ebb: Walks over the flats and digs in there.
+flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
+[missile-team]
+job: Beats tanks and ships from a little further than they can shoot.
+beware: Rifles, and tanks that get too close.
+ebb: Waits where tanks have to pass.
+flood: From the shore it hits ships that come over the flats.
+[engineers]
+job: Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
+beware: Everybody. It has no weapon.
+ebb: Can walk to extractors on the flats and take them.
+flood: Swims, and can take what stands in the water on legs.
+[airfield]
+job: Makes jets. Three of them have a place here, where they land, load and are repaired.
+beware: Jets on the ground burn with it.
+[skyguard]
+job: Shoots down jets and drones. Four missiles at a time.
+beware: It cannot hit anything on the ground.
+[gull]
+job: Small scout drone. Sees far, over every cliff, and tells who hides.
+beware: Rifles, anti-air and fighters. It has no weapon.
+ebb: Finds vents and salvage on the dry flats.
+flood: Follows ships where nobody else can.
+[kestrel]
+job: Fighter. Clears the sky of drones and bombers, and rises by itself when something comes near its field.
+beware: Skyguard batteries and ships. It cannot hit anything on the ground.
+ebb: The tide does not matter to it. It covers tanks on the flats.
+flood: Keeps bombers away from the fleet.
+[nightjar]
+job: Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home to load.
+beware: Fighters and anti-air. Alone it does not come back.
+ebb: Hits tanks that queue at a ramp.
+flood: Hits what cannot leave: buildings, and ships before the water goes.
+[missile-silo]
+job: Holds one nuclear missile. Everybody hears when it is finished and when it is launched.
+beware: Too little power stops its countdown. Destroy it before it is ready.

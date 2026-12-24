@@ -10,6 +10,7 @@ public partial class Battle
     private readonly List<(int Unit, UnitType Type, int Team, int Player, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
     private readonly UnitModels _units = new(Snapshot.Capacity);
     private readonly Effects _effects = new();
+    private readonly MissileModels _missiles = new();
     private MultiMeshInstance3D _ringDraw = null!;
     private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
     private int _rings;
@@ -21,7 +22,7 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] != Mover.Fixed) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -31,6 +32,8 @@ public partial class Battle
     /// <summary>How a unit stands: tanks and hovercraft follow the ground, ships and floating hovercraft rock on the waves.</summary>
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
+        if (Now.Kind[i] == Mover.Air) return Lean(i, heading, delta);
+        if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
         bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f; // a stranded ship lies still
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
@@ -45,6 +48,20 @@ public partial class Battle
         Basis turn = Upright(up, heading);
         float swell = (float)_clock * 1.1f + i * 1.7f;
         return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn;
+    }
+
+    private readonly float[] _roll = new float[Snapshot.Capacity];
+
+    /// <summary>Aircraft lean into their turns. Drones tip forward when they hurry and sway a little when they wait.</summary>
+    private Basis Lean(int i, float heading, float delta)
+    {
+        bool jet = Match.World.Types[Now.Type[i]].Jet;
+        float turned = i < _before.Count && _before.Alive[i] ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0;
+        float wanted = Now.Landed[i] ? 0 : jet ? Mathf.Clamp(turned * 9, -0.95f, 0.95f) : Mathf.Clamp(turned * 2, -0.3f, 0.3f);
+        _roll[i] = Mathf.Lerp(_roll[i], wanted, 1 - Mathf.Exp(-5 * delta));
+        _up[i] = Vector3.Up;
+        float sway = Now.Landed[i] ? 0 : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
+        return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, jet ? sway * 0.5f : Now.Moving[i] ? 0.22f + sway : sway) * new Basis(Vector3.Back, -_roll[i] + sway);
     }
 
     private static Basis Upright(Vector3 up, float heading)
@@ -79,6 +96,7 @@ public partial class Battle
         _wrecks.RemoveAll(w => _clock - w.Born > Stays(w.Type.Mover, w.Drowned));
         foreach ((int unit, UnitType type, int team, int player, Vector3 place, float heading, double born, bool drowned) in _wrecks)
         {
+            if (type.Mover == Mover.Air) { DrawFalling(unit, type, team, player, place, heading, (float)(_clock - born), level, delta); continue; }
             bool ship = type.Mover == Mover.Ship, wet = drowned || place.Y < level - 0.3f;
             float stays = Stays(type.Mover, drowned), age = (float)(_clock - born), gone = Mathf.SmoothStep(ship ? 0.5f : stays - 4, stays, age);
             float tilt = Mathf.SmoothStep(0, ship ? 6 : 1.5f, age);
@@ -90,6 +108,26 @@ public partial class Battle
             if (!drowned && gone < 0.6f) _effects.Burn((ship || !wet ? place : above) + Vector3.Up * (ship ? 4 : 1.8f), wet && !ship ? 0.35f : 1 - 0.6f * age / stays, delta);
         }
     }
+
+    /// <summary>A lost aircraft falls, burning, and goes up where it hits the ground.</summary>
+    private void DrawFalling(int unit, UnitType type, int team, int player, Vector3 place, float heading, float age, float level, float delta)
+    {
+        float ground = Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level), fall = 9 * age * age;
+        var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * (type.Jet ? 26 : 5) * age;
+        Vector3 here = place + way + Vector3.Down * fall;
+        ground = Math.Max(_terrain.Land.HeightAt(here.X, here.Z), level);
+        if (here.Y <= ground)
+        {
+            if (!_crashed.Add((unit, place))) return;
+            _effects.Explode(new Vector3(here.X, ground, here.Z), type.Jet ? 1.3f : 0.5f);
+            if (ground <= level) _effects.Splash(new Vector3(here.X, level, here.Z), 2); else _terrain.Trails.Stain(here, type.Jet ? 6 : 2.5f, false, 255);
+            _sounds.PlayAt("explode", here, 60);
+            return;
+        }
+        _units.Draw(unit, type, team, player, here, new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Min(0.9f, age * 0.6f)) * new Basis(Vector3.Back, age * 2.2f), heading, null, 0, 0.6f);
+        _effects.Burn(here, 0.9f, delta * 2.5f);
+    }
+    private readonly HashSet<(int, Vector3)> _crashed = [];
 
     private SalvageModels? _salvage;
     private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
@@ -139,7 +177,7 @@ public partial class Battle
         _salvage.Show(_fieldSeen, Now.Wrecks);
     }
 
-    private static float Stays(Mover kind, bool drowned) => drowned ? 14 : kind == Mover.Ship ? 9 : 13;
+    private static float Stays(Mover kind, bool drowned) => kind == Mover.Air ? 6 : drowned ? 14 : kind == Mover.Ship ? 9 : 13;
 
     private void Draw(float delta)
     {
@@ -161,13 +199,21 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
-            if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air)) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
-            _units.Draw(i, Match.World.Types[Now.Type[i]], Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
-            if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, Smoking[(int)kind]), 0.7f - Now.Health[i], delta);
+            UnitType type = Match.World.Types[Now.Type[i]];
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot ? FootAt : null);
+            if (kind == Mover.Foot)
+            {
+                if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
+                if (type.Ability.Effect == Effect.Mend && Now.Active[i]) _effects.Weld(place, type.Ability.Radius / 1000f, delta);
+            }
+            else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
+            if (kind == Mover.Air && !Now.Landed[i])
+                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
-            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], kind switch { Mover.Ship => 13.5f, Mover.Tank => 6.4f, _ => 4.8f });
+            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type));
         }
         DrawWrecks(level, delta);
         _units.End();
@@ -190,6 +236,7 @@ public partial class Battle
             _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
+        DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         _effects.Draw(delta);
 
@@ -208,8 +255,24 @@ public partial class Battle
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
     }
 
-    /// <summary>Where smoke comes out of a damaged unit: the engine of a tank and a hovercraft, the funnel of a ship.</summary>
-    private static readonly Vector3[] Smoking = [new(0, 2.2f, -3), new(0, 2.4f, -1.6f), new(0, 7, -3)];
+    /// <summary>The height at which a soldier stands, or swims.</summary>
+    private float FootAt(float x, float z) => Math.Max(_terrain.Land.HeightAt(x, z), WaterLevel - 1.9f);
+
+    /// <summary>Shots that take their time: missiles and rockets with their smoke. Quick ones are streaks: see Effects.Shot.</summary>
+    private void DrawShots(float tick, float delta)
+    {
+        _missiles.Begin();
+        foreach (ShotView shot in Now.Shots)
+        {
+            Weapon gun = Match.World.Types.Weapons[shot.Gun];
+            if (!MissileModels.Shows(gun.Flight) || tick < shot.Start) continue;
+            float all = Math.Max(1, shot.Land - shot.Start), part = Math.Clamp((tick - shot.Start) / all, 0, 1);
+            Vector3 here = MissileModels.On(gun, shot.From, shot.To, part), next = MissileModels.On(gun, shot.From, shot.To, part + 0.02f);
+            _missiles.Draw(gun, here, next - here, shot.Team);
+            _effects.Trail(gun.Flight, here, (next - here).Normalized(), delta);
+        }
+        _missiles.End();
+    }
 
     private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour)
     {

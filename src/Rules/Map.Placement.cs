@@ -60,6 +60,7 @@ public sealed partial class Map
         }
         if (building.OnVent && !onVent) return Site.NeedsVent;
         if (HasIce) foreach (int under in Under(building, cell)) if (_ice[under]) return Site.OnIce;
+        foreach (int under in Under(building, cell)) if (Hides(under)) return Site.Taken; // a wood
         switch (FootingOf(building, cell))
         {
             case Footing.Uneven: return Site.Uneven;

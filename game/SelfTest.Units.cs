@@ -1,0 +1,118 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=units: new kinds of units, each with what a player does with it.
+public partial class SelfTest
+{
+    private async Task CheckUnits()
+    {
+        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        await Frames(4);
+        World world = battle.Match.World;
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        PointerAdvice advice = main.Hud!.Part<PointerAdvice>();
+        Catalogue types = world.Types;
+        int home = world.Map.Home(0, Mover.Land);
+        int Type(string id) => types.Find(id);
+        int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
+        Vector2 At(int unit) => battle.Camera.UnprojectPosition(battle.PlaceOf(unit) + Vector3.Up * 1.5f);
+        // The rules run beside the drawing, so whatever is put on the map waits until they stand still.
+        async Task<int> Put(string id, int player, int cell, int health = 100)
+        {
+            int unit = -1;
+            battle.Paused = true;
+            await Frames(3);
+            unit = world.Add(Type(id), (byte)player, cell);
+            world.Health[unit] = world.TypeOf(unit).Health * health;
+            for (int i = 0; i < world.Count; i++) world.Stances[i] = Stance.HoldFire; // nobody else has a part in this
+            battle.Paused = false;
+            await Until(() => battle.Now.Count > unit && battle.Now.Alive[unit], 60);
+            return unit;
+        }
+
+        async Task Point(Vector2 place)
+        {
+            Vector2 at = Window(place);
+            Input.WarpMouse(at);
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+            await Frames(3);
+        }
+
+        // Everything that can be made has all it needs on the screen.
+        foreach (UnitType type in types.All)
+        {
+            var lacks = new List<string>();
+            if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model)) lacks.Add("model");
+            if (!ResourceLoader.Exists($"res://assets/portraits/{type.Model}.webp")) lacks.Add("picture");
+            if (type.Job == "" || type.Beware == "" && !type.IsBuilding) lacks.Add("words");
+            if (lacks.Count > 0) Check($"{type.Name} has a model, a picture and words", false, string.Join(", ", lacks));
+        }
+        Check("every unit has a model, a picture and words", true);
+
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f), 120, 0);
+        await Put("barracks", 0, home + 22 * Map.Width);
+        await Tap(Key.T);
+        await Frames(3);
+        int rifles = Type("riflemen");
+        Check("the page for infantry offers squads", battle.OpenTab == Tab.Infantry && menu.Pictures.ContainsKey(rifles) && menu.Pictures.ContainsKey(Type("engineers")), $"{battle.OpenTab} {menu.Pictures.Count}");
+        await Click(menu.Pictures[rifles].GetCenter(), MouseButton.Left);
+        for (int n = 0; n < 40 && Mine(rifles).Length == 0; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+        Check("a squad is trained", Mine(rifles).Length == 1);
+        if (Mine(rifles).Length == 0) return;
+        int squad = Mine(rifles)[0];
+        for (int n = 0; n < 20 && battle.Now.Moving[squad]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+
+        battle.SelectOnly(squad);
+        await Tap(Key.F);
+        await Until(() => battle.Now.Locked[squad], 60);
+        Check("F lets a squad dig in", battle.Now.Locked[squad]);
+        Shoot("squad");
+
+        // A crew takes a weak building of the enemy, and not a strong one.
+        int plant = await Put("fusion-plant", 1, home - 18 * Map.Width, 90), crew = await Put("engineers", 0, home - 9 * Map.Width);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f - 22), 90, 0);
+        await Frames(2);
+        battle.SelectOnly(crew);
+        await Point(battle.Camera.UnprojectPosition(battle.Now.Place[plant] + Vector3.Up * 2));
+        await Frames(4);
+        string strong = advice.Said;
+        world.Health[plant] = world.TypeOf(plant).Health * 30;
+        await Until(() => battle.Now.Health[plant] < 0.5f, 60);
+        await Frames(4);
+        string weak = advice.Said;
+        Check("the pointer says whether engineers can take a building", strong.Contains("too strong") && weak.Contains("take it"), $"{strong} / {weak}");
+        Shoot("capture");
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[plant] + Vector3.Up * 2), MouseButton.Right);
+        for (int n = 0; n < 30 && Mine(Type("fusion-plant")).Length == 0; n++) { await Frames(10); }
+        Check("engineers take it", Mine(Type("fusion-plant")).Length == 1 && !battle.Now.Alive[crew] && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Captured), $"{battle.Now.Order[crew]} {battle.Now.Alive[crew]}");
+
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 20, Map.CentreY(home) / 1000f + 10), 100, 0);
+        int tank = await Put("halberd", 0, home + 12, 40);
+        crew = await Put("engineers", 0, home + 12 + 12 * Map.Width);
+        battle.SelectOnly(crew);
+        await Click(At(tank), MouseButton.Right);
+        await Until(() => battle.Now.Health[tank] > 0.45f, 200);
+        Check("a right-click on a damaged tank lets engineers repair it", battle.Now.Health[tank] > 0.45f, $"{battle.Now.Health[tank]} {battle.LastOrder?.Kind}");
+
+        // Aircraft: a bomber goes out, drops what it has and comes home.
+        int field = await Put("airfield", 0, home - 26 * Map.Width - 8), bomber = await Put("nightjar", 0, home - 26 * Map.Width - 8), hangar = await Put("war-hangar", 1, home + 40);
+        await Until(() => battle.Now.Landed[bomber] || battle.Now.Alive[bomber], 30);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 40, Map.CentreY(home) / 1000f), 170, 0);
+        await Frames(2);
+        battle.SelectOnly(bomber);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[hangar] + Vector3.Up * 2), MouseButton.Right);
+        await Until(() => battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], 300);
+        Check("a bomber hits what it was sent to", battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], $"{battle.Now.Order[bomber]} {battle.Now.Ammo[bomber]}");
+        Shoot("bomber");
+        for (int n = 0; n < 60 && !battle.Now.Landed[bomber]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+        Check("and comes home to load", battle.Now.Landed[bomber]);
+        await Tap(Key.U);
+        await Frames(3);
+        Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")), $"{menu.Pictures.Count}");
+    }
+}

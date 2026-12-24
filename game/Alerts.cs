@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { Strike, EnemyPower, TideRisk, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, Score, NoPower, NoMoney, Stopped, VentTaken, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, Built, Arrived }
+public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, Score, NoPower, NoMoney, Stopped, VentTaken, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, Captured, Built, Arrived }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -25,7 +25,7 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     {
         AlertKind.Strike or AlertKind.EnemyPower or AlertKind.PowerReady or AlertKind.PowerBuilt => "nuclear",
         AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.Runs => "wave", AlertKind.Attacked or AlertKind.BaseAttacked => "attack", AlertKind.Lost or AlertKind.BuildingLost => "lost",
-        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Ready or AlertKind.Built => "base", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
+        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Ready or AlertKind.Built or AlertKind.Captured or AlertKind.Capturing => "base", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
     };
 }
 
@@ -142,6 +142,8 @@ public sealed class Alerts(Battle battle)
 
     private string Describe(Alert alert) => alert.Kind switch
     {
+        AlertKind.Capturing => $"Enemy engineers are taking {Names(alert)}",
+        AlertKind.Captured => $"Your engineers took {Names(alert)}",
         AlertKind.Attacked => $"{Names(alert)} under attack{Where(alert.Place)}",
         AlertKind.Lost => $"{Names(alert)} lost{Where(alert.Place)}",
         AlertKind.Drowned => $"The sea took {Names(alert)}{Where(alert.Place)}",
@@ -153,7 +155,7 @@ public sealed class Alerts(Battle battle)
         AlertKind.PowerBuilt => $"{Names(alert)} stands. The countdown runs",
         AlertKind.EnemyPower => $"The enemy has a {Names(alert)}",
         AlertKind.BaseAttacked => $"{Names(alert)} under attack",
-        AlertKind.BuildingLost => $"{Names(alert)} destroyed",
+        AlertKind.BuildingLost => $"{Names(alert)} lost",
         AlertKind.Ready => $"{Names(alert)} ready. Click to find a place",
         AlertKind.Built => $"{Names(alert)} finished",
         AlertKind.Stopped => $"The sea stopped {Names(alert)}",
@@ -171,7 +173,7 @@ public sealed class Alerts(Battle battle)
     {
         if (alert.Types.Count > 1) return $"{alert.Count} {(alert.Types.Keys.All(t => battle.Match.World.Types[t].IsBuilding) ? "buildings" : "units")}";
         string name = battle.Match.World.Types[alert.Types.Keys.First()].Name;
-        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {name}s";
+        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {(name.EndsWith("men") || name.EndsWith('s') ? name : name + "s")}";
     }
 
     private string Where(Vector3 place)

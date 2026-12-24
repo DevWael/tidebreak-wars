@@ -77,7 +77,9 @@ public class IceTests
     public void Hovercraft_stay_out_of_the_wood()
     {
         int wood = Cells.First(Ground.Hides);
-        Assert.True(!Ground.EverOpen(Mover.Hover, wood) && Ground.EverOpen(Mover.Land, wood));
+        Assert.True(Ground.IsBarred(Mover.Hover, wood) && !Ground.IsBarred(Mover.Land, wood) && !Ground.IsBarred(Mover.Foot, wood));
+        Assert.NotEqual(Ground.Region(Mover.Hover, wood), Ground.Region(Mover.Hover, Ground.Home(0, Mover.Land)));
+        Assert.Equal(Ground.Region(Mover.Foot, wood), Ground.Region(Mover.Foot, Ground.Home(0, Mover.Land)));
         Assert.True(PathFinder.SpeedOn(Ground, Tread.Tracks, 1000, wood, 0) <= 500);
     }
 }

@@ -72,7 +72,7 @@ public static class Icons
     }
 
     /// <summary>The picture of a type of unit.</summary>
-    public static string Of(UnitType type) => type.Mover switch { Mover.Fixed => type.Damage > 0 ? "shield" : "base", Mover.Land => "tank", Mover.Hover => "hover", _ => "ship" };
+    public static string Of(UnitType type) => type.Mover switch { Mover.Fixed => type.Damage > 0 ? "shield" : "base", Mover.Land => "tank", Mover.Hover => "hover", Mover.Foot => "person", Mover.Air => "plane", _ => "ship" };
 
     public static string Of(OrderKind kind) => kind switch
     {

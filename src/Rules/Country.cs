@@ -79,13 +79,19 @@ internal sealed class Edge
         int[] Each(Func<UnitType, int> value) => [.. types.All.Select(value)];
         Pace = Each(t => (IsLight(t) ? bonus.LightPace : 100) * (IsBoat(t) ? bonus.BoatPace : 100) / 100);
         Speed = Each(t => t.Speed * Pace[t.Index] / 100);
-        Range = Each(t => t.Range >= LongGun ? (int)((long)t.Range * bonus.Reach / 100) : t.Range);
+        _reach = bonus.Reach;
+        Range = Each(t => Reach(t.Range));
         Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
         Price = Each(t => t.Cost * bonus.Price / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
         Mends = Each(t => IsVehicle(t) ? bonus.FieldRepair : 0);
         Wades = bonus.Wading > 0;
     }
+
+    private readonly int _reach;
+
+    /// <summary>The range of a weapon for this player: only long guns gain by it.</summary>
+    public int Reach(int range) => range >= LongGun ? (int)((long)range * _reach / 100) : range;
 
     private static bool IsVehicle(UnitType type) => type.Mover is Mover.Land or Mover.Hover && type.Armour is Armour.Light or Armour.Heavy && !type.IsBuilding;
     private static bool IsLight(UnitType type) => IsVehicle(type) && type.Armour == Armour.Light;

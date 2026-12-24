@@ -14,7 +14,9 @@ public partial class Sounds : Node3D
     private static bool _busesReady;
 
     private static readonly (string Name, int Count)[] Families =
-        [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2), ("launch", 1)];
+        [("lance", 5), ("bolt", 5), ("naval", 5), ("hit", 6), ("splash", 5), ("explode", 5), ("far", 4), ("sink", 3), ("drown", 3), ("lock", 2), ("boost", 2),
+         ("rifle", 5), ("ping", 3), ("missile", 4), ("rocket", 3), ("blast", 4), ("fall", 3), ("weld", 2), ("capture", 1),
+         ("laser", 3), ("zap", 2), ("flak", 4), ("torpedo", 2), ("flame", 3), ("dive", 2), ("passby", 2), ("promote", 1), ("launch", 1)];
     private static readonly string[] Singles = ["select", "order", "attack", "deny", "click", "arrive", "taken", "lost", "alert", "siren", "surge", "alarm", "nuke"];
     public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships"];
 
@@ -23,6 +25,8 @@ public partial class Sounds : Node3D
     private static readonly Dictionary<string, float> Level = new()
     {
         ["explode"] = 3, ["sink"] = 3, ["drown"] = 2, ["naval"] = 1, ["lance"] = 1, ["bolt"] = -1, ["hit"] = -2, ["splash"] = -2, ["lock"] = 1, ["boost"] = 1, ["far"] = 0,
+        ["rifle"] = -3, ["ping"] = -7, ["missile"] = 0, ["rocket"] = 1, ["blast"] = 2, ["fall"] = -4, ["weld"] = -3, ["capture"] = -2,
+        ["laser"] = -3, ["zap"] = -1, ["flak"] = 0, ["torpedo"] = 0, ["flame"] = -2, ["dive"] = -3, ["passby"] = -5, ["promote"] = -4,
         ["launch"] = 5, ["alarm"] = -4, ["nuke"] = 7, ["siren"] = -3, ["surge"] = -4, ["alert"] = -5, ["taken"] = -5, ["lost"] = -5, ["arrive"] = -7, ["select"] = -2, ["order"] = -2, ["attack"] = -2, ["deny"] = -2, ["click"] = -2,
     };
 
@@ -148,8 +152,8 @@ public partial class Sounds : Node3D
         // Heard from far above, single shots melt into a distant rumble.
         if ((place - _ear.Position).Length() > FarAway)
         {
-            if (name is "hit" or "splash") return;
-            if (name is "lance" or "naval" or "explode") (name, gap) = ("far", 220);
+            if (name is "hit" or "splash" or "rifle" or "ping" or "fall" or "weld") return;
+            if (name is "lance" or "naval" or "explode" or "blast" or "missile" or "rocket") (name, gap) = ("far", 220);
         }
         ulong now = Time.GetTicksMsec();
         bool known = _last.TryGetValue(name, out (ulong Time, int Pick) last);
@@ -189,6 +193,7 @@ public partial class Sounds : Node3D
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || !now.Moving[i] || now.Kind[i] == Mover.Fixed) continue;
+            if ((int)now.Kind[i] > 2) continue; // boots make no noise up here
             engines[(int)now.Kind[i]] += Mathf.Clamp(1 - (now.Place[i] - focus).Length() / (zoom * 0.9f + 40), 0, 1);
         }
         TidePhase phase = Tide.Phase(now.Tick);

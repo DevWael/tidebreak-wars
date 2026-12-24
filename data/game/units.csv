@@ -1,12 +1,21 @@
-id,name,faction,mover,armour,ability,model,cost,health,speed_mm_s,turn,sight_m,damage_type,damage,reload_ms,range_m,hit_percent,prefer_infantry,prefer_light,prefer_heavy,prefer_hull,prefer_air,radius_mm,hull_mm,reach_mm,width_m,depth_m,power,tab,build_ms,supply,made_by,needs,build_range_m,income,stands_on
-halberd,Halberd,concord,land,heavy,lock-down,halberd,1100,1200,6500,55,85,energy,120,2500,55,88,60,100,150,120,0,2900,-2300 2300,5200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
-skiff-lancer,Skiff Lancer,concord,hover,light,surge-boost,skiff-lancer,700,420,13000,140,100,energy,64,1200,50,80,80,120,150,100,0,2100,-1300 1300,3400,0,0,0,vehicles,10000,1,war-hangar naval-yard,,0,0,none
-lamplighter,Lamplighter,concord,ship,hull,none,lamplighter,1300,1500,8000,40,105,ap,140,2000,70,85,80,100,120,150,0,4000,-8600 0 8600,12600,0,0,0,ships,19000,3,naval-yard,radar-uplink,0,0,none
-harbour-command,Harbour Command,concord,fixed,heavy,none,concord-hq,3500,5000,0,0,150,energy,0,0,0,0,0,0,0,0,0,13000,0,13000,26,26,20,structures,60000,0,harbour-command,war-hangar,90,150,ground
-fusion-plant,Fusion Plant,concord,fixed,heavy,none,concord-power,700,1600,0,0,60,energy,0,0,0,0,0,0,0,0,0,4500,0,6000,12,9,50,structures,15000,0,harbour-command,,25,0,ground
-brine-extractor,Brine Extractor,concord,fixed,heavy,none,concord-extractor,1200,1500,0,0,60,energy,0,0,0,0,0,0,0,0,0,5000,0,5000,10,10,-5,structures,20000,0,harbour-command,,30,720,vent
-war-hangar,War Hangar,concord,fixed,heavy,none,concord-hangar,1800,3000,0,0,60,energy,0,0,0,0,0,0,0,0,0,9500,0,12000,19,24,-15,structures,30000,0,harbour-command,fusion-plant,25,0,ground
-naval-yard,Naval Yard,concord,fixed,hull,none,concord-navalyard,1600,3200,0,0,60,energy,0,0,0,0,0,0,0,0,0,13000,0,15000,30,26,-15,structures,30000,0,harbour-command,fusion-plant,25,0,water
-radar-uplink,Radar Uplink,concord,fixed,heavy,none,concord-radar,1000,1800,0,0,120,energy,0,0,0,0,0,0,0,0,0,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,80,0,ground
-sentinel-turret,Sentinel Turret,concord,fixed,heavy,none,concord-sentinel,800,1600,0,0,80,energy,180,2000,70,90,60,100,150,120,0,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,25,0,ground
-missile-silo,Missile Silo,all,fixed,heavy,none,missile-silo,3500,3000,0,0,60,energy,0,0,0,0,0,0,0,0,0,7500,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
+id,name,army,role,mover,armour,ability,model,weapon,weapon2,traits,cost,health,speed_mm_s,turn,sight_m,radius_mm,hull_mm,reach_mm,width_m,depth_m,power,tab,build_ms,supply,made_by,needs,build_range_m,income,stands_on
+halberd,Halberd,nato,tank,land,heavy,lock-down,halberd,lance-cannon,,crushes,1100,1200,6500,55,85,2900,-2300 2300,5200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
+skiff-lancer,Skiff Lancer,nato,raider,hover,light,surge-boost,skiff-lancer,lance-guns,,,700,420,13000,140,100,2100,-1300 1300,3400,0,0,0,vehicles,10000,1,war-hangar naval-yard,,0,0,none
+lamplighter,Lamplighter,nato,warship,ship,hull,,lamplighter,deck-gun,sea-missiles,,1300,1500,8000,40,105,4000,-8600 0 8600,12600,0,0,0,ships,19000,3,naval-yard,radar-uplink,0,0,none
+harbour-command,Harbour Command,nato,command,fixed,heavy,,concord-hq,,,,3500,5000,0,0,150,13000,0,13000,26,26,20,structures,60000,0,harbour-command,war-hangar,90,150,ground
+fusion-plant,Fusion Plant,nato,power,fixed,heavy,,concord-power,,,,700,1600,0,0,60,4500,0,6000,12,9,50,structures,15000,0,harbour-command,,25,0,ground
+brine-extractor,Brine Extractor,nato,extractor,fixed,heavy,,concord-extractor,,,,1200,1500,0,0,60,5000,0,5000,10,10,-5,structures,20000,0,harbour-command,,30,720,vent
+war-hangar,War Hangar,nato,factory,fixed,heavy,,concord-hangar,,,,1800,3000,0,0,60,9500,0,12000,19,24,-15,structures,30000,0,harbour-command,fusion-plant,25,0,ground
+naval-yard,Naval Yard,nato,yard,fixed,hull,,concord-navalyard,,,,1600,3200,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,harbour-command,fusion-plant,25,0,water
+radar-uplink,Radar Uplink,nato,tech,fixed,heavy,,concord-radar,,,,1000,1800,0,0,120,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,80,0,ground
+sentinel-turret,Sentinel Turret,nato,turret,fixed,heavy,,concord-sentinel,twin-lance,,,800,1600,0,0,80,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,25,0,ground
+barracks,Barracks,nato,barracks,fixed,heavy,,concord-barracks,,,,500,1800,0,0,60,7000,0,9000,16,12,-5,structures,15000,0,harbour-command,fusion-plant,25,0,ground
+riflemen,Riflemen,nato,rifles,foot,infantry,dig-in,riflemen,rifle,,figures=3,200,375,4000,314,70,1500,0,1900,0,0,0,infantry,7000,1,barracks,,0,0,none
+missile-team,Missile Team,nato,rockets,foot,infantry,quick-load,missile-team,rocket-launcher,,figures=2,350,250,3600,314,70,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
+engineers,Engineers,nato,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,500,160,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
+gull,Gull Drone,nato,scout,air,air,sweep,gull,,,flies=8,250,120,20000,157,130,1500,0,1700,0,0,0,aircraft,6000,1,barracks,,0,0,none
+kestrel,Kestrel,nato,fighter,air,air,afterburner,kestrel,air-missiles,,flies=16 jet ammo=6 rearm=12,1200,600,40000,105,100,4000,0,5500,0,0,0,aircraft,20000,2,airfield,,0,0,none
+nightjar,Nightjar,nato,bomber,air,air,wide-drop,nightjar,guided-bombs,,flies=19 jet ammo=2 rearm=14,1500,620,36000,90,90,5000,0,7000,0,0,0,aircraft,24000,2,airfield,,0,0,none
+airfield,Airfield,nato,airfield,fixed,heavy,,concord-airfield,,,pads=3,1500,2400,0,0,90,14000,0,19000,40,24,-20,structures,30000,0,harbour-command,radar-uplink,25,0,ground
+skyguard,Skyguard Battery,nato,antiair,fixed,heavy,,concord-skyguard,skyguard-missiles,,,900,1400,0,0,110,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,barracks,25,0,ground
+missile-silo,Missile Silo,all,silo,fixed,heavy,,missile-silo,,,,3500,3000,0,0,60,7500,0,8000,16,16,-50,defences,60000,0,,radar-uplink,25,0,ground
