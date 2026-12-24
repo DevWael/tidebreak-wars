@@ -609,7 +609,7 @@ public class EconomyTests
     [Fact]
     public void Allies_share_salvage_and_a_bonus_counts_to_the_last_coin()
     {
-        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Income: 110)), new(0), new(1)], MapKnown: true, Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Income: 110)), new(0), new(1)], MapKnown: true, Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Types);
         for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && !match.World.TypeOf(i).IsCore) match.World.Remove(i);
         match.World.Add(Skiff, 0, match.World.Map.Salvage[0]);
         match.World.Add(Skiff, 1, match.World.Map.Salvage[0] + 3);
@@ -622,7 +622,7 @@ public class EconomyTests
     [Fact]
     public void A_player_who_is_out_leaves_everything_to_his_ally()
     {
-        var match = new Match(new MatchSetup(1, [new(0), new(0), new(1)], Map: Map.Harbour, Mode: MatchMode.Bases), types: Types);
+        var match = new Match(new MatchSetup(1, [new(0), new(0), new(1)], Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Types);
         int hall = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == 0 && match.World.TypeOf(i).IsCore);
         match.World.Remove(hall);
         match.Step();

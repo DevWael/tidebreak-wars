@@ -246,19 +246,22 @@ public sealed partial class Map
         }
     }
 
+    /// <summary>The part of the cycle in which the water is too deep to drive, or too low to sail. The sea rises once and falls once.</summary>
     private static (int, int) ClosedTime(Mover mover, int ground)
     {
-        bool Closed(int tick) => mover == Mover.Ship
-            ? Tide.Level(tick) - ground < ShipDraft
-            : Tide.Level(tick) - ground > WadeDepth;
-        int from = -1, to = -1;
-        for (int t = 0; t < Tide.Cycle; t++)
+        bool ship = mover == Mover.Ship;
+        // The highest water at which the ground is still open to land units, or closed to ships.
+        int edge = ground + (ship ? ShipDraft - 1 : WadeDepth);
+        if (edge >= Tide.FloodLevel) return (ship ? Always : Never, 0);
+        if (edge < 0) return (ship ? Never : Always, 0);
+        int over = First(Tide.RisingAt, Tide.FloodAt, t => Tide.Level(t) > edge), under = First(Tide.FallingAt, Tide.Cycle, t => Tide.Level(t) <= edge) % Tide.Cycle;
+        return ship ? (under, over) : (over, under);
+
+        static int First(int from, int to, Func<int, bool> reached)
         {
-            bool now = Closed(t), before = Closed((t + Tide.Cycle - 1) % Tide.Cycle);
-            if (now && !before) from = t;
-            if (!now && before) to = t;
+            while (from < to) { int middle = (from + to) / 2; if (reached(middle)) to = middle; else from = middle + 1; }
+            return from;
         }
-        return from >= 0 ? (from, to) : (Closed(0) ? Always : Never, 0);
     }
 
     private void FindRegions(Mover mover)
