@@ -13,7 +13,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         TidePhase phase = Tide.Phase(now.Tick);
         int left = Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
-        var box = new Rect2(Size.X / 2 - 300, 14, 600, 92);
+        var box = new Rect2(Size.X / 2 - 300, 16, 600, 92);
         Box(this, box);
         Area(box);
         bool urgent = left < 11 * Tide.TicksPerSecond && phase is TidePhase.Ebb or TidePhase.Flood && left < 11 * Tide.TicksPerSecond;

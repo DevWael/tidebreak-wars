@@ -64,8 +64,16 @@ public partial class SelfTest(Main main) : Node
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
         // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
         HideWorld(battle);
-        // --only=settings checks nothing but the settings screen, which is quicker while working on it.
+        // --only=settings and --only=news check one part of the screen, which is quicker while working on it.
         if (OS.GetCmdlineUserArgs().Contains("--only=settings")) { await Tap(Key.Escape); await CheckGraphicsSettings(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=news"))
+        {
+            battle.SelectAll(Mover.Land);
+            await Tap(Key.Key5, ctrl: true);
+            await CheckGroupsAndNews(battle);
+            await CheckTheSeaWarns(battle);
+            return;
+        }
 
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
         OrderKind? Last() => battle.LastOrder?.Kind;
@@ -146,6 +154,8 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
 
+        await CheckGroupsAndNews(battle);
+
         Vector3 before = battle.Focus;
         given = battle.OrdersGiven;
         Vector2 hold = Window(new Vector2(700, 400)), pull = Window(new Vector2(1000, 400));
@@ -188,6 +198,7 @@ public partial class SelfTest(Main main) : Node
         await Click(new Vector2(700, 450), MouseButton.WheelUp);
         Check("the wheel zooms", battle.WantedZoom < zoom);
 
+        await CheckTheSeaWarns(battle);
         await Tap(Key.Escape);
         int tick = battle.Now.Tick;
         await Frames(20);
@@ -317,6 +328,78 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.S);
         await Until(() => steps.Count == 0, 60);
         Check("S clears the list", steps.Count == 0 && battle.Now.Waypoints[unit].Length == 0);
+    }
+
+    private async Task CheckGroupsAndNews(Battle battle)
+    {
+        GroupBar groups = main.Hud!.Part<GroupBar>();
+        int tanks = battle.GroupMembers(5)!.Length;
+        await Tap(Key.Q);
+        for (int n = 0; n < 3 && battle.Subgroup != Mover.Ship; n++) await Tap(Key.Tab);
+        battle.SelectAll(Mover.Ship);
+        await Tap(Key.Key2, ctrl: true);
+        int ships = battle.Selected.Count;
+        await Frames(2);
+        Check("the groups have tabs in the order of the keyboard", groups.Tabs.Select(t => t.Number).SequenceEqual([2, 5]), string.Join(" ", groups.Tabs.Select(t => t.Number)));
+        Rect2 tab = groups.Tabs.First(t => t.Number == 5).Box;
+        await Click(tab.GetCenter(), MouseButton.Left);
+        bool one = battle.Selected.Count == tanks;
+        await Click(tab.GetCenter(), MouseButton.Left);
+        Vector3 middle = battle.Focus;
+        await Tap(Key.Key2, shift: true);
+        Check("a click on a tab selects the group, a second one goes there, and Shift with the number adds one", one && battle.Selected.Count == tanks + ships && middle.DistanceTo(battle.Focus) < 1 && battle.Selected.Any(i => battle.Now.Place[i].DistanceTo(battle.Focus) < 60),
+            $"{one} {battle.Selected.Count} {tanks} {ships}");
+        await Tap(Key.Key2, ctrl: true, shift: true);
+        Check("Ctrl, Shift and a number put more units into a group", battle.GroupMembers(2)!.Length == tanks + ships, $"{battle.GroupMembers(2)!.Length}");
+        battle.SelectAll(Mover.Ship);
+        await Tap(Key.Key2, ctrl: true);
+        await Tap(Key.Key5);
+
+        // Three events, the last one about two tanks.
+        AlertList news = main.Hud!.Part<AlertList>();
+        foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);
+        int[] hurt = battle.GroupMembers(5)![..2];
+        battle.Alerts.Add(AlertKind.VentLost, battle.VentPlace(0), vent: 0);
+        battle.Alerts.Add(AlertKind.Lost, new Vector3(300, 0, 100), type: 0);
+        foreach (int i in hurt) battle.Alerts.Add(AlertKind.Attacked, new Vector3(200, 0, 300), i, battle.Now.Type[i]);
+        await Frames(3);
+        Check("news of the same kind close by share a card", news.Cards.Count == 3 && news.Cards[0].Alert.Text.StartsWith("2 Halberds under attack"), string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Shoot("news");
+        var seen = new List<Vector3>();
+        for (int n = 0; n < 4; n++) { await Tap(Key.Space); seen.Add(battle.Focus); }
+        Check("Space steps back through the events and starts again", Near(seen[0], 200, 300) && Near(seen[1], 300, 100) && Near(seen[2], battle.VentPlace(0).X, battle.VentPlace(0).Z) && Near(seen[3], 200, 300), string.Join(" ", seen));
+        await Tap(Key.H);
+        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Left);
+        Check("a click on a card goes there and selects the units", Near(battle.Focus, 200, 300) && battle.Selected.SetEquals(hurt));
+        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Right);
+        await Frames(2);
+        Check("a right-click takes the card away and orders nothing", news.Cards.Count == 2 && battle.LastOrder?.Kind != OrderKind.Attack);
+        await Tap(Key.Key5);
+        battle.LookAt(new Vector2(200, 170));
+        await Frames(8);
+
+        bool Near(Vector3 a, float x, float z) => new Vector2(a.X - x, a.Z - z).Length() < 12;
+    }
+
+    /// <summary>Tanks that hold their ground on the flats are named before the sea takes them.</summary>
+    private async Task CheckTheSeaWarns(Battle battle)
+    {
+        await Tap(Key.Key5);
+        await Tap(Key.D, alt: true);
+        battle.Give(OrderKind.Move, Map.CellAt(180_000, 200_000), -1);
+        await Frames(6);
+        battle.SkipTo(Tide.RisingAt + 400); // the flats are too deep for tanks some 14 seconds later
+        await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk), 200);
+        Alert? risk = battle.Alerts.Newest.FirstOrDefault(a => a.Kind == AlertKind.TideRisk);
+        Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? string.Join("; ", (battle.GroupMembers(5) ?? []).Select(i => $"{battle.Now.Place[i]} {battle.Now.Stances[i]} moving {battle.Now.Moving[i]} closes in {battle.Match.World.Map.UntilClosed(Mover.Land, Map.CellAt((int)(battle.Now.Place[i].X * 1000), (int)(battle.Now.Place[i].Z * 1000)), battle.Now.Tick)}")) + $" at {battle.Now.Tick}");
+        await Frames(3);
+        Shoot("risk");
+        if (risk == null) return;
+        await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);
+        Check("a click on the warning selects exactly those tanks", battle.Selected.Count > 0 && battle.Selected.SetEquals(risk.Units), $"{battle.Selected.Count} of {risk.Count}");
+        await Tap(Key.B);
+        await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 0, 100);
+        Check("B sends them home", battle.LastOrder?.Kind == OrderKind.Retreat && battle.Selected.Any(i => battle.Now.Moving[i]));
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>

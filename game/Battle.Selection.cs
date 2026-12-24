@@ -10,17 +10,44 @@ public partial class Battle
     public Mover Subgroup { get; private set; }
     private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
 
-    private void Group(int number, bool create, bool jump)
+    /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
+    private void Group(int number, bool save, bool add, bool jump)
     {
-        if (create) { if (Selected.Count > 0) { _groups[number] = [.. Selected]; Say($"Group {number}: {Selected.Count} units"); } return; }
-        if (_groups[number] is not { } group) return;
-        group.RemoveWhere(i => !Now.Alive[i]);
-        if (group.Count == 0) return;
-        Choose(group.Contains);
+        if (!save) { PickGroup(number, add, jump); return; }
+        if (Selected.Count == 0) return;
+        if (add && _groups[number] is { } old) old.UnionWith(Selected); else _groups[number] = [.. Selected];
+        Say($"Group {number}: {_groups[number]!.Count} units");
+    }
+
+    public void PickGroup(int number, bool add, bool jump)
+    {
+        if (_groups[number] is not { Count: > 0 } group) return;
+        Choose(group.Contains, add);
         if (jump) _focus = Middle(group);
     }
 
-    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).ToArray();
+    /// <summary>A unit is gone. Its number may soon belong to another one.</summary>
+    private void Forget(int unit)
+    {
+        Selected.Remove(unit);
+        foreach (HashSet<int>? group in _groups) group?.Remove(unit);
+    }
+
+    /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
+    private void LookBack()
+    {
+        if (Alerts.StepBack(_time) is not { } alert) { Say("Nothing has happened yet"); return; }
+        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+    }
+
+    /// <summary>Shows the place of an event and selects the units it is about.</summary>
+    public void LookInto(Alert alert)
+    {
+        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+        if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
+    }
+
+    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).Order().ToArray();
 
     private Vector3 Middle(IEnumerable<int> units)
     {

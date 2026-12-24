@@ -50,6 +50,7 @@ public partial class Battle : Node3D
         Match.AddBot(1, level);
         if (demo) Match.AddBot(0, BotLevel.Medium);
         Routes = new Routes(this);
+        Alerts = new Alerts(this);
     }
 
     public override void _Ready()
@@ -72,7 +73,6 @@ public partial class Battle : Node3D
         Now.Read(Match);
         _before.Read(Match);
         _focus = new Vector3(150, 0, 135);
-        LastAlert = VentPlace(1);
         _phase = TidePhase.Ebb;
     }
 
@@ -100,6 +100,7 @@ public partial class Battle : Node3D
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
+        Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Input.IsKeyPressed(Key.V);
         Draw((float)played);
@@ -124,14 +125,23 @@ public partial class Battle : Node3D
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
         Book.Follow(Match.World, Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
+        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
         FixSubgroup();
         foreach (Event happened in Now.Events) React(happened);
         LeaveTrails();
         for (int team = 0; team < 2; team++)
-            if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon) _sounds.Voices.Announce(team == Player ? "winning" : "losing");
+            if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
+            {
+                _sounds.Voices.Announce(team == Player ? "winning" : "losing");
+                if (team != Player) Alerts.Add(AlertKind.Score, VentPlace(1)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+            }
+        for (int v = 0; v < Now.Owner.Length; v++)
+            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);
+        Alerts.Update(_clock);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         if (Enumerable.Range(_before.Count, Math.Max(0, Now.Count - _before.Count)).Any(i => Now.Team[i] == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
+        for (int i = _before.Count; i < Now.Count; i++) if (Now.Team[i] == Player) Alerts.Add(AlertKind.Arrived, Now.Place[i], i, Now.Type[i]);
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
         foreach (Command order in _orders) { Match.Give(order); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }
         _orders.Clear();
