@@ -21,6 +21,7 @@ public partial class Showcase(Main main, string folder) : Node
 
     private async Task Run()
     {
+        if (_only == null || _only.Contains("signs")) SaveSigns();
         await Scene("queue", 60, new Vector2(170, 150), 230, async () =>
         {
             Pick(Mover.Land);
@@ -39,6 +40,17 @@ public partial class Showcase(Main main, string folder) : Node
             await Mouse(1100, 700);
         });
         await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
+    }
+
+    /// <summary>All mouse pointers and all small pictures on one sheet. The pointer itself never shows in a picture of the screen.</summary>
+    private void SaveSigns()
+    {
+        const int side = 96;
+        Image[] pictures = [.. Enum.GetValues<Cursors.Shape>().Select(s => Icons.Drawn(Cursors.Drawing(s, false), 80)), Icons.Drawn(Cursors.Drawing(Cursors.Shape.Move, true), 80), .. Icons.Names.Select(n => Icons.Drawn(Icons.Shape(n), 64))];
+        Image sheet = Image.CreateEmpty(side * 10, side * (pictures.Length / 10 + 1), false, Image.Format.Rgba8);
+        sheet.Fill(new Color("7f9a86"));
+        for (int n = 0; n < pictures.Length; n++) sheet.BlendRect(pictures[n], new Rect2I(Vector2I.Zero, pictures[n].GetSize()), new Vector2I(n % 10 * side + 8, n / 10 * side + 8));
+        sheet.SavePng($"{folder}/signs.png");
     }
 
     private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act)

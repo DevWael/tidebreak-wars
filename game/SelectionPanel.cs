@@ -27,7 +27,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             Text(this, at, "Q: select the whole army, or drag a box around units", 21, Ink);
             Text(this, at + new Vector2(0, 32), "Right-click: move or attack     A then right-click: attack-move     D: reverse     G: force move     Ctrl-click: force attack", 15, Quiet);
-            Text(this, at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Alt-click: waypoints", 15, Quiet);
+            Text(this, at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Shift: queue orders     P: stand still", 15, Quiet);
             Text(this, at + new Vector2(0, 80), "Ctrl + number: make a group     H: base     Space: last event     B: back to safe ground     Hold V: tide preview     Esc: all keys", 15, Quiet);
             return;
         }
