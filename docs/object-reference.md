@@ -485,7 +485,7 @@ The levels change how well the computer leads, not how clever its units are. Eas
 | Unit abilities | Never | Surge Boost | All, timed | All, timed |
 | Target choice | By its units | By its units | By its units; hunts haulers | By its units; hunts haulers |
 | Repairs | Never | Below 35% health, when it can spare them | Below 40% health, when it can spare them | Same as Hard |
-| Tide play | Forgets it; loses tanks to the sea | Arrives when the ground opens and leaves in time | Plans for the next tide | Plans for the next tide |
+| Tide play | Forgets it; its units have to save themselves | Arrives when the ground opens and leaves in time | Plans for the next tide | Plans for the next tide |
 | Counter-building | None | Adds anti-air after it sees aircraft | Scouts every 60 s and counters your army mix | Same as Hard |
 | Doctrine cards | One, used at random | Two, used sensibly | Three, held for the best moment | Three, held for the best moment |
 | Superweapon | Never builds one | Builds one after 18:00; fires at production | Builds one when Tier 3 opens; fires at army clumps before a push | Same as Hard |
