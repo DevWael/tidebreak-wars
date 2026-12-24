@@ -20,11 +20,19 @@ uniform float washed;   // fallout: the sea has been up to here
 varying vec3 place;
 varying float ground;
 
+// A target area lies over the ground like a cloth that is pulled tight, so that its lines do not break on a ledge.
+float ground_near(vec2 at) {
+	float sum = 0.0;
+	for (int n = 0; n < 12; n++) { float a = float(n) * TAU / 6.0 + float(n / 6) * 0.5, r = n < 6 ? 5.0 : 11.0; sum += textureLod(shape_map, (at + vec2(cos(a), sin(a)) * r - world.xy) / world.zw, 0.0).r; }
+	return sum / 12.0;
+}
+
 float ground_at(vec2 at) { return textureLod(shape_map, (at - world.xy) / world.zw, 0.0).r; }
 
 // How high the area lies at a place.
 float lies_at(vec2 at, float ground_there) {
 	float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, at / FOG_SIZE, 0.0).r;
+	if (mode == 0) ground_there = ground_near(at);
 	return mix(1.0, max(ground_there, level), smoothstep(0.35, 0.65, known)) + 0.45;
 }
 
@@ -60,7 +68,7 @@ vec4 look() {
 		all *= 1.0 - 0.78 * smoothstep(-0.1, 0.1, ground - mix(top.x, top.y, size > 0.0 ? gone / size : 0.0)) * known;
 		// The heart, where nothing is spared, burns redder than the rest, and a dark seam holds the edge on pale sand.
 		vec3 paint = shape == 0 ? mix(colour, vec3(1.0, 0.10, 0.04), 0.85 * (1.0 - smoothstep(inner - 0.7, inner - 0.5, far))) : colour;
-		if (shape == 0) paint = mix(paint, vec3(1.0, 0.95, 0.90), max(ring(far, inner, 0.7), cross_lines));
+		if (shape == 0) paint = mix(mix(paint, vec3(1.0, 0.13, 0.05), ring(far, inner, 0.9)), vec3(1.0, 0.95, 0.90), cross_lines);
 		float seam = max(ring(far, outer, 2.0), shape == 0 ? 1.4 * ring(far, inner, 3.0) : 0.0) * strength * 0.45;
 		return vec4(paint * all, max(all * 0.75, seam));
 	}

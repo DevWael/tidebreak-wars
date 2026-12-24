@@ -87,7 +87,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Battle.Fog?.PaintMap();
         if (Math.Abs(level - _painted) < 0.01f) return;
         _painted = level;
-        Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f5a70"), deep = new("0b2538");
+        Color foam = new("b9ccc8"), wade = new("6d8f90"), sail = new("28434f"), deep = new("121f29"); // quiet, so that blue marks stand out on it
         for (int n = 0; n < _pixels.Length / 3; n++)
         {
             // The same colours say the same as on the battlefield: tanks can wade through the pale water, ships need the dark.
@@ -102,7 +102,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 
     private readonly List<(Vector2 At, int Team, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
 
-    private static readonly Color Mine = new("9ad4ff"); // lighter than the sea at every depth
+    private static readonly Color Mine = new("a8dcff"); // lighter than land and sea
 
     private void Hull(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + new Vector2(-reach * 1.5f, -reach * 0.55f), at + new Vector2(reach * 0.7f, -reach * 0.55f), at + new Vector2(reach * 1.6f, 0), at + new Vector2(reach * 0.7f, reach * 0.55f), at + new Vector2(-reach * 1.5f, reach * 0.55f)], colour);
 
@@ -144,6 +144,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (now.Kind[i] == Mover.Fixed)
             {
                 UnitType building = Battle.Match.World.Types[now.Type[i]];
+                if (building.OnVent) continue; // the disc of the vent says it
                 var foot = new Rect2(at - new Vector2(building.Wide, building.Deep) * scale, new Vector2(building.Wide, building.Deep) * scale * 2);
                 DrawRect(foot.Grow(1.5f), new Color(0, 0, 0, 0.7f));
                 // A building out of sight is only an outline: it was there when somebody looked last.

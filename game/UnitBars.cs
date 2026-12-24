@@ -67,12 +67,12 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : Math.Clamp(type.Health / Notch, 3, 14); // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed ? 9 : 7;
-            Color colour = now.Team[i] != Battle.Player ? TeamColour[1] : OfHealth(health);
+            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed || now.Team[i] != Battle.Player && health < 0.995f ? 9 : 7;
+            Color colour = now.Team[i] != Battle.Player ? Danger : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             DrawRect(bar.Grow(1.5f), new Color(0, 0.02f, 0.03f, 0.85f));
-            if (now.Team[i] != Battle.Player) DrawRect(bar, new Color("5a1f18")); // what an enemy has lost stays visible
+            if (now.Team[i] != Battle.Player) DrawRect(bar, new Color("47535a")); // what an enemy has lost stays visible
             DrawRect(bar with { Size = new Vector2(wide * health, high) }, colour);
             DrawRect(bar with { Size = new Vector2(wide * health, 1.5f) }, new Color(1, 1, 1, 0.35f));
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The colours, letters and panels that all parts of the battle screen share.</summary>
 public static class Look
 {
-    public static readonly Color Ink = new("eaf4f8"), Quiet = new("b3c7d1"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
+    public static readonly Color Ink = new("eaf4f8"), Quiet = new("c3d5de"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
     public static readonly Color Gold = new("f5b041"), Good = new("5cf07a"), Bad = new("ff7a66"), Danger = new("ff4538"), Sea = new("8fdcf5"), Dark = new("06121a");
     public static readonly Color[] TeamColour = [new("5aa9ee"), new("ef6b57")];
 

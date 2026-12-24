@@ -15,6 +15,9 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     private double _counted = -1;
     private int _danger;
 
+    /// <summary>How many of the player's units the sea would take or leave behind at the next turn of the tide.</summary>
+    public int Endangered => InDanger(Battle.Now);
+
     /// <summary>Own tanks on ground that the sea takes next, or own ships where it leaves.</summary>
     private int InDanger(Snapshot now)
     {
@@ -49,7 +52,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         // What it means for the player, in a few words.
         string means = phase switch { TidePhase.Ebb => "The flats are dry", TidePhase.Rising => "Get tanks to high ground", TidePhase.Flood => "Ships can cross the flats", _ => "Get ships to deep water" };
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
-        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats";
+        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats now";
         Plain(this, box.Position + new Vector2(34 + Wide(phase.ToString().ToUpper(), 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
         if (danger > 0) Look.Cap(this, box.Position + new Vector2(44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong), 21), Keys.Name(Act.Retreat)); // the key that saves them
         string next = phase switch { TidePhase.Ebb => "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };

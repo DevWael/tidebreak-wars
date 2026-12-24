@@ -40,12 +40,18 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         PaintAdvice(type);
     }
 
-    private Vector2? OnScreen(float x, float z)
+    /// <param name="calm">For a long line: the height of the ground around it, so that it does not jump at each ledge.</param>
+    private Vector2? OnScreen(float x, float z, bool calm = false)
     {
-        var place = new Vector3(x, Snapshot.GroundAt(Battle.Match.World.Map, (int)(x * 1000), (int)(z * 1000)), z);
+        float high = 0;
+        if (calm) for (int n = 0; n < 12; n++) high += Height(x + 9 * Mathf.Sin(n * Mathf.Tau / 12), z + 9 * Mathf.Cos(n * Mathf.Tau / 12)) / 12;
+        else high = Height(x, z);
+        var place = new Vector3(x, high, z);
         place.Y = Math.Max(place.Y, Battle.WaterLevel) + 0.3f;
         return Battle.Camera.IsPositionBehind(place) ? null : Battle.Camera.UnprojectPosition(place);
     }
+
+    private float Height(float x, float z) => Snapshot.GroundAt(Battle.Match.World.Map, (int)(x * 1000), (int)(z * 1000));
 
     /// <summary>Every cell under the building: green stays dry, amber floods, blue is always deep. Red says no.</summary>
     private void PaintCells(Snapshot now, UnitType type)
@@ -97,14 +103,14 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         foreach ((Vector2 middle, Vector2 half, float round) in homes)
         {
             var line = new List<Vector2>();
-            const int parts = 96;
+            const int parts = 160;
             for (int n = 0; n <= parts; n++)
             {
                 float turn = n % parts * Mathf.Tau / parts, sx = Mathf.Sin(turn), sz = Mathf.Cos(turn);
                 Vector2 place = middle + new Vector2(sx * round + (sx >= 0 ? half.X : -half.X), sz * round + (sz >= 0 ? half.Y : -half.Y));
                 // What lies within the reach of another building is no edge.
                 bool inside = homes.Any(h => h.At != middle && ((place - h.At).Abs() - h.Half).Max(Vector2.Zero).Length() < h.Round - 0.2f);
-                if (!inside && OnScreen(place.X, place.Y) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (top == null || at.Y < top.Value.Y)) top = at; }
+                if (!inside && OnScreen(place.X, place.Y, calm: true) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (top == null || at.Y < top.Value.Y)) top = at; }
                 else Finish(line);
             }
             Finish(line);

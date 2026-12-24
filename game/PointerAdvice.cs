@@ -135,8 +135,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return leg.Risk switch
         {
             Risk.SeaFirst when leg.Wait > 0 => ($"{(map.IsIce(end) ? mover == Mover.Ship ? "ice" : "broken ice" : mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
-            Risk.SeaFirst => ($"Too late: this order loses {Who(now, mover)}", Bad),
-            Risk.NoWayBack => ($"This order {(mover == Mover.Ship ? "strands" : "drowns")} {Who(now, mover)}", Bad),
+            Risk.SeaFirst => ($"{Who(now, mover)} would come too late here", Bad),
+            Risk.NoWayBack => ($"{Who(now, mover)} would {(mover == Mover.Ship ? "run aground" : "drown")} here", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };
     }

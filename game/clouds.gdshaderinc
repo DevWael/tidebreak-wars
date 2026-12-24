@@ -27,5 +27,5 @@ vec4 clouds(vec2 at) {
 // How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.
 float cloud_cover(float found, float high) { return smoothstep(0.0, 0.62, (1.0 - found / 0.95) * 1.45 - 0.55 * (1.0 - smoothstep(0.12, 0.62, high))); }
 
-// Ground beside the clouds lies in their shadow.
-vec3 under_clouds(vec3 colour, float found) { return colour * mix(0.45, 1.0, smoothstep(0.35, 0.92, found)); }
+// Ground beside the clouds lies in their mist.
+vec3 under_clouds(vec3 colour, float found) { return mix(colour * 0.45 + CLOUD_SHADE * 0.55, colour, smoothstep(0.40, 0.90, found)); }

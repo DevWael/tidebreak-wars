@@ -39,7 +39,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // The name of the open page, and what it is for.
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 176), Titles[open].Name, 19, Ink, font: Title);
-        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 175), Titles[open].About, 16, Quiet, HorizontalAlignment.Right);
+        // For what drives or sails the tide is the first question, so the line says when the way is open.
+        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, "Flats dry"), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, "Flats deep"), _ => (Titles[open].About, Quiet) };
+        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 175), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
         float wide = (box.Size.X - 24 - (Columns - 1) * Gap) / Columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         for (int n = 0; n < offers.Length && n < Columns * Rows; n++)
             PaintPicture(now, own, offers[n], new Rect2(x + n % Columns * (wide + Gap), y + n / Columns * (High + Gap), wide, High));
@@ -50,6 +52,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         PaintTool(new Rect2(x, box.Position.Y + 64, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a building. It costs a quarter of the price for a repair from nothing to whole.");
         PaintTool(new Rect2(x + half + Gap, box.Position.Y + 64, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. It pays half the price of what is left of it.");
     }
+
+    private static (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Tide.Phase(tick) == opens
+        ? ($"{what} for {Minutes(Tide.TicksUntil(closes, tick) + Tide.TicksPerSecond - 1)}", Good) : ($"{what} in {Minutes(Tide.TicksUntil(opens, tick) + Tide.TicksPerSecond - 1)}", Sea);
 
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
@@ -64,7 +69,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Part(this, key, open ? new Color("24506f") : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0.07f), open ? new Color("5aa9d6") : new Color(Line, some ? 0.45f : 0.15f), open ? 1.5f : 1);
             if (ready && Clock % 1 < 0.5) DrawRect(key.Grow(-1), new Color(Good, 0.35f));
             Icon(this, icon, key.GetCenter() - new Vector2(0, 7), 24, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 5), Keys.Name(act), 15, new Color(open ? Gold : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Strong);
+            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 5), Keys.Name(act), 16, new Color(open ? Gold : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Strong);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? "A building is ready. Press again to find a place for it." : "" : "Comes in a later stage.", act));
@@ -88,8 +93,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             Sweep(picture, job.Share);
             string text = StateOf(job);
+            if (text.Contains(':')) text = $"{Mathf.FloorToInt(job.Share * 100)}%"; // the time stands in the list above
             Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
-            int size = text.Contains(':') ? 25 : 18;
+            int size = text.Contains('%') ? 24 : 18;
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
             Part(this, plate, new Color(Dark, 0.80f));
             Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
@@ -117,15 +123,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (ready == 0)
         {
             string price = $"{own.Price[index]:N0}";
-            var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 15, Strong) + 10, 20);
+            var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
-            Plain(this, tag.Position + new Vector2(5, 15), price, 15, !can ? new Color("d6e4ea") : dear ? Bad : Gold, font: Strong);
-            // How much of the price is there already. The tooltip says when the rest will be.
-            if (dear)
+            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : dear ? Bad : Gold, font: Strong);
+            // When the money for it will be there.
+            if (dear && own.Income > 0 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
-                float left = tag.End.X + 5, room = box.End.X - 5 - left;
-                DrawRect(new Rect2(left, tag.Position.Y + 7, room, 7), new Color(Dark, 0.85f));
-                DrawRect(new Rect2(left + 1, tag.Position.Y + 8, (room - 2) * Mathf.Clamp(own.Money / (float)own.Price[index], 0, 1), 5), Gold);
+                string when = $"in {Minutes((int)(wait + 1) * Tide.TicksPerSecond)}";
+                var side = new Rect2(box.End.X - Wide(when, 16, Strong) - 11, tag.Position.Y, Wide(when, 16, Strong) + 8, 22);
+                Part(this, side, new Color(Dark, 0.85f));
+                Plain(this, side.Position + new Vector2(4, 17), when, 16, Ink, font: Strong);
             }
         }
         if (count > 1 || count == 1 && !type.IsBuilding)
@@ -139,10 +146,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             // It would be ready at the wrong time of the tide.
             var wet = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
             DrawRect(wet, new Color("0e3a52"));
-            string says = type.Mover == Mover.Ship ? "Flats are dry" : "Flats are wet";
-            float left = wet.GetCenter().X - (Wide(says, 15, Title) + 20) / 2;
-            Icon(this, sea, new Vector2(left + 8, wet.GetCenter().Y), 16, Sea);
-            Plain(this, new Vector2(left + 20, wet.End.Y - 5), says, 15, new Color("cdefff"), font: Title);
+            const string says = "No crossing"; // it can be ordered, and it is safe at home
+            float left = wet.GetCenter().X - (Wide(says, 15, Title) + 18) / 2;
+            Icon(this, sea, new Vector2(left + 7, wet.GetCenter().Y), 15, Sea);
+            Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, 15, new Color("cdefff"), font: Title);
         }
         DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : new Color(Line, can ? 0.6f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
         Button(box, press =>
@@ -163,14 +170,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         return text.TrimEnd() + "…";
     }
 
-    /// <summary>What is being made on the other pages, with how far it is. The open page shows its own work on the pictures.</summary>
+    /// <summary>Everything that is being made, whatever page is open: the one list to look at.</summary>
     private void PaintQueue(BaseView own, Rect2 box)
     {
         DrawRect(box, new Color(0, 0, 0, 0.35f));
         DrawRect(box, new Color(Line, 0.35f), false, 1);
         const int most = 6;
-        var lines = own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab != Battle.OpenTab).GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ThenByDescending(l => l.Job.Share).ToArray();
-        if (lines.Length == 0) { Plain(this, box.GetCenter() + new Vector2(0, 5), own.Jobs.Count > 0 ? "Nothing else in production" : "Nothing in production", 16, new Color(Quiet, 0.8f), HorizontalAlignment.Center); return; }
+        var lines = own.Jobs.GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ThenByDescending(l => l.Job.Share).ToArray();
+        if (lines.Length == 0) { Plain(this, box.GetCenter() + new Vector2(0, 5), "Nothing in production", 16, new Color(Quiet, 0.8f), HorizontalAlignment.Center); return; }
         if (lines.Length <= 3)
         {
             float room = (box.Size.X - 6 - 4 * (Math.Max(2, lines.Length) - 1)) / Math.Max(2, lines.Length);

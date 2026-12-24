@@ -88,5 +88,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
-	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
+	// The sky lights the walls too: without it every wall that faces the player is black.
+	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
 }

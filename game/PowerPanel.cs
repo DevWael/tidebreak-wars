@@ -59,7 +59,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (Nation.Find(Battle.Match.Setup.Players[power.Player].Country) is { } nation) SetupScreen.DrawFlag(this, nation.Flag, new Rect2(box.Position + new Vector2(9, 8), 40, 26));
         else Icon(this, "flag", box.Position + new Vector2(28, 21), 22, side);
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
-        Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, side, font: Strong);
+        Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
         string time = ready ? "READY" : power.Held ? "HELD" : Minutes(power.Left + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
         string about = own
@@ -143,7 +143,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (Battle.AimPlaces is not { } places) { Say("There is no sea near this place", Bad); return; }
         int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
         Say(theirs > 0 ? $"Hits {theirs} known enemy {(theirs == 1 ? "target" : "targets")}" : "No known enemy here", theirs > 0 ? Gold : Quiet);
-        if (own > 0) Say($"Also hits {own} of your own", Bad);
+        Say(own > 0 ? $"Also hits {own} of your own" : "None of yours", own > 0 ? Bad : Good);
         NameRings(power, place);
         if (power.Works == Works.Wave) Say(Tide.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : "At Flood it would reach higher ground", Sea);
         if (power.Fallout > 0 && now.Knows(place))

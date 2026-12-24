@@ -265,12 +265,12 @@ public partial class Battle
         void Choose(Vector3 place, Vector3 up, float radius, float heading, float slim)
         {
             float bump = 0;
-            for (int n = 0; n < 8; n++)
+            for (int n = 0; n < 12; n++)
             {
-                float x = radius * Mathf.Sin(n * Mathf.Tau / 8), z = radius * Mathf.Cos(n * Mathf.Tau / 8);
+                float x = radius * Mathf.Sin(n * Mathf.Tau / 12), z = radius * Mathf.Cos(n * Mathf.Tau / 12);
                 bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
-            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 1.2f)), up, radius, 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f), heading, slim);
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f), heading, slim);
         }
 
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);

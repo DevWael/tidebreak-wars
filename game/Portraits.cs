@@ -14,6 +14,7 @@ public partial class Portraits(string folder) : Node3D
     private static ShaderMaterial Painted(string code) => new() { Shader = new Shader { Code = code } };
 
     private const string Evening = """
+        uniform float cool = 0.0;
         vec3 evening(vec2 uv) {
             const float line = 0.33;
             float wave = sin(uv.x * 7.0 + 1.0) * 0.5 + sin(uv.x * 17.0) * 0.25;
@@ -24,6 +25,11 @@ public partial class Portraits(string folder) : Node3D
             sky += vec3(0.42, 0.22, 0.08) * exp(-dot((uv - vec2(0.78, line)) * vec2(1.6, 4.5), (uv - vec2(0.78, line)) * vec2(1.6, 4.5)) * 5.0);
             float down = (uv.y - line) / (1.0 - line);
             vec3 water = mix(vec3(0.25, 0.17, 0.115), vec3(0.030, 0.085, 0.105), smoothstep(0.0, 0.16, down));
+            // Pale stone needs a blue hour behind it: only the glow at the horizon stays warm.
+            vec3 dusk = mix(vec3(0.012, 0.040, 0.085), vec3(0.070, 0.210, 0.300), pow(clamp(uv.y / line, 0.0, 1.0), 1.6)) + vec3(0.05, 0.10, 0.12) * band * 0.35;
+            dusk += vec3(0.40, 0.20, 0.07) * exp(-dot((uv - vec2(0.80, line)) * vec2(2.2, 8.0), (uv - vec2(0.80, line)) * vec2(2.2, 8.0)) * 5.0);
+            sky = mix(sky, dusk, cool);
+            water = mix(water, mix(vec3(0.055, 0.150, 0.200), vec3(0.012, 0.045, 0.065), smoothstep(0.0, 0.20, down)), cool);
             return mix(sky, water, smoothstep(line - 0.006, line + 0.006, uv.y));
         }
         """;
@@ -48,6 +54,7 @@ public partial class Portraits(string folder) : Node3D
             float pool = smoothstep(0.44, 0.68, cloud(at * vec2(0.8, 1.9) + 4.0));
             float grain = cloud(at * 5.0);
             vec3 sand = mix(vec3(0.040, 0.024, 0.014), vec3(0.078, 0.047, 0.027), grain);
+            sand = mix(sand, sand * vec3(0.30, 0.55, 0.85), cool);
             vec3 flats = mix(sand, vec3(0.022, 0.030, 0.034), pool * 0.8);
             float rise = swell(at);
             vec3 water = mix(vec3(0.004, 0.022, 0.034), vec3(0.018, 0.075, 0.092), rise);
@@ -95,7 +102,8 @@ public partial class Portraits(string folder) : Node3D
             };
         picture.AddChild(new WorldEnvironment { Environment = air });
         // The evening behind it is painted: sky, a line of light over the sea, and haze into which the ground fades.
-        picture.AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Painted(Backdrop) }, ExtraCullMargin = 10000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        ShaderMaterial sky = Painted(Backdrop);
+        picture.AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = sky }, ExtraCullMargin = 10000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         ShaderMaterial ground = Painted(Ground);
         var floor = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = ground } };
         picture.AddChild(floor);
@@ -134,14 +142,17 @@ public partial class Portraits(string folder) : Node3D
             picture.Size = Size;
         }
         for (int n = 0; n < lights.Length; n++) lights[n].LightEnergy = full[n];
-        air.AmbientLightEnergy = 0.85f;
+        air.AmbientLightEnergy = 0.6f;
+        lights[2].LightEnergy = 3.2f;
+        sky.SetShaderParameter("cool", 1f);
+        ground.SetShaderParameter("cool", 1f);
         units.Visible = false;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
             // The larger the building, the farther the camera. Flat ones are seen from higher up. Its front looks a little to the left.
-            float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 2.0f, tall * 2.15f + size * 0.35f) + 5;
+            float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 1.75f, tall * 2.0f + size * 0.30f) + 4;
             camera.LookAtFromPosition(new Vector3(0, far * (type.Model is "missile-silo" or "concord-airfield" ? 0.52f : 0.30f), far), new Vector3(0, tall * 0.41f, 0));
             Clear(far, type.Mover, type.OnWater);
             for (int n = 0; n < 4; n++)
