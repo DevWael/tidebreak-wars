@@ -187,7 +187,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     foreach (string line in lines) Console.WriteLine(line);
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
     double Each(Func<Match, double> value) => played.Average(p => value(p.Match));
-    Console.WriteLine($"{count} matches with bases, {blue} against {red}");
+    Console.WriteLine($"{count} matches with bases on {map}, {blue} against {red}");
     if (args.Contains("change")) Console.WriteLine($"  {blue} wins against {red} {played.Where((p, n) => p.Match.Winner == n % 2).Count()} of {count}");
     Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
     Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
@@ -203,7 +203,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match(turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red), types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map }, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;

@@ -21,10 +21,10 @@ public sealed class Builder
     private const int Second = Tide.TicksPerSecond, Runners = 2;
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 6, 6, 10, 25 * Second, false),
+        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true),
-        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 9, 70, 120, 0, true),
-        _ => new(1 * Second, 4 * Second, 6, 6, 9, 90, 120, 0, true),
+        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 5, 9, 70, 120, 0, true),
+        _ => new(1 * Second, 4 * Second, 6, 7, 9, 90, 120, 0, true),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -35,9 +35,9 @@ public sealed class Builder
         "brine-extractor", "naval-yard", "fusion-plant", "brine-extractor", "brine-extractor", "fusion-plant", "brine-extractor", "brine-extractor",
     ];
     private const int Rich = 2500, MostHangars = 3;
-    private const int Turrets = 4;
+    private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Role : byte { Army, Runner, Attacker }
+    private enum Role : byte { Army, Runner, Attacker, Raider }
 
     private readonly Match _match;
     private readonly World _world;
@@ -48,7 +48,7 @@ public sealed class Builder
     private readonly Role[] _role;
     private readonly int[] _generation, _way, _sentAt, _busyAt; // _busyAt: until when a factory has enough to do
     private Random64 _dice;
-    private int _next, _restUntil, _army, _tried, _attacks;
+    private int _next, _restUntil, _army, _tried, _attacks, _strikes = -1; // _strikes: the tide in which it last attacked by land, or gave up waiting
     private readonly List<int> _mine = [], _buildings = [];
 
     public Builder(Match match, byte player, BotLevel level, ulong seed)
@@ -91,6 +91,7 @@ public sealed class Builder
         Mend();
         SendRunners();
         Defend();
+        if (_habits.Thrifty) Raid();
         Attack();
     }
 
@@ -207,8 +208,8 @@ public sealed class Builder
             if (_busyAt[factory] > _world.Tick || Me.Supply >= _habits.Most) continue;
             int skiffs = _mine.Count(i => _world.Type[i] == _skiff), tanks = _mine.Count(i => _world.Type[i] == _tank);
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (_world.Type[factory] == _yard && _mine.Count(i => _world.Type[i] == _ship) * 2 > tanks + 3) continue;
-            int type = _world.Type[factory] == _yard ? _ship : skiffs < 4 || skiffs * 3 < tanks ? _skiff : _tank;
+            if (_world.Type[factory] == _yard && _mine.Count(i => _world.Type[i] == _ship) * 3 > tanks - 6) continue;
+            int type = _world.Type[factory] == _yard ? _ship : skiffs < (_habits.Thrifty && tanks > 2 ? 7 : 4) || skiffs * 3 < tanks ? _skiff : _tank;
             if (_match.Missing(_player, type) >= 0) type = _skiff;
             if (type == _skiff && skiffs > 8) continue; // it waits for its uplink
             Give(OrderKind.Build, -1, [factory], type);
@@ -336,6 +337,48 @@ public sealed class Builder
 
     private bool MayGo(int unit, int cell) => _world.Kind[unit] == Mover.Hover || !_world.Map.IsClosed(_world.Kind[unit], cell, _world.Tick);
 
+    private const int RaidParty = 4;
+
+    /// <summary>
+    /// Hovercraft do not mind the sea, so while the tanks have to stay at home they strike extractors that nobody guards.
+    /// Without raids both sides would live for ever from vents far away from the fighting.
+    /// </summary>
+    private void Raid()
+    {
+        int[] raiders = [.. _mine.Where(i => _role[i] == Role.Raider)];
+        if (raiders.Length > 0)
+        {
+            int[] fit = [.. raiders.Where(i => _world.Health[i] > _world.TypeOf(i).Health * 40)];
+            int goal = fit.Length >= 2 ? Prey(_world.CellOf(fit[0])) : -1;
+            foreach (int i in raiders)
+            {
+                if (goal >= 0 && fit.Contains(i)) continue;
+                // It is over, or this one has had enough.
+                _role[i] = Role.Army;
+                _sentAt[i] = _world.Tick;
+                Give(OrderKind.Move, _world.Map.Front(_side), [i]);
+            }
+            int[] free = goal < 0 ? [] : [.. fit.Where(i => _world.Aim[i] < 0 && (_world.Order[i] == OrderKind.None || _way[i] != goal))];
+            foreach (int i in free) _way[i] = goal;
+            if (free.Length > 0) Give(OrderKind.AttackMove, goal, free);
+            return;
+        }
+        if (Tide.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
+        int[] ready = [.. _mine.Where(i => _role[i] == Role.Army && _world.Type[i] == _skiff && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
+        foreach (int i in ready) (_role[i], _way[i]) = (Role.Raider, first);
+        Give(OrderKind.AttackMove, first, ready);
+    }
+
+    /// <summary>The nearest vent with an enemy extractor that it knows of and that looks unguarded, or -1.</summary>
+    private int Prey(int from)
+    {
+        int best = -1;
+        foreach ((int enemy, int at) in Enemies())
+            if (_world.TypeOf(enemy).OnVent && !Guarded(at) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
+        return best;
+    }
+
     private void Attack()
     {
         int tick = _world.Tick;
@@ -346,7 +389,7 @@ public sealed class Builder
         int[] free = [.. away.Where(i => _role[i] == Role.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))
         {
-            int goal = Target(_world.CellOf(part.First()), part.Key);
+            int goal = Target(_world.CellOf(part.First()), part.Key, part.Sum(i => _world.TypeOf(i).Supply) >= Strong / 2);
             if (goal >= 0) Give(OrderKind.AttackMove, goal, part, cautious: true); else foreach (int i in part) _role[i] = Role.Army;
         }
         int[] hurt = [.. _mine.Where(i => _role[i] == Role.Army && _world.Order[i] == OrderKind.None && _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i) && tick - _sentAt[i] > 15 * Second)];
@@ -361,11 +404,18 @@ public sealed class Builder
         // Land units go when the sea has just left the flats, ships when it has just covered them.
         TidePhase phase = Tide.Phase(tick);
         bool land = phase == TidePhase.Ebb && Tide.TicksToNextPhase(tick) > 65 * Second, sea = phase == TidePhase.Flood && Tide.TicksToNextPhase(tick) > 60 * Second;
+        int tide = tick / Tide.Cycle;
+        if (phase == TidePhase.Rising && _strikes < tide)
+        {
+            // The Ebb is over and it did not dare. Waiting for ever wins nothing, so next time fewer will do.
+            _strikes = tide;
+            if (tide > 0) _army = Math.Max(_habits.Attack, _army * 85 / 100);
+        }
         if (!land && !sea) return;
         int[] ready = [.. _mine.Where(i => _role[i] == Role.Army && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land))];
         int size = ready.Sum(i => _world.TypeOf(i).Supply);
         if (size < (sea ? Math.Min(6, _army) : _army) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
-        int target = Target(Base, sea);
+        int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
         if (size > _habits.Largest)
         {
@@ -374,18 +424,24 @@ public sealed class Builder
         }
         foreach (int i in ready) _role[i] = Role.Attacker;
         Give(OrderKind.AttackMove, target, ready, cautious: true);
-        if (land) _army = Math.Min(Math.Min(32, _habits.Largest), _army * 5 / 4);
+        if (land) (_army, _strikes) = (Math.Min(Math.Min(26, _habits.Largest), _army * 4 / 3), tide);
         _attacks++;
     }
 
     /// <summary>The nearest enemy building it knows of. When it has found none for a long time it goes to look at the far corner of the map.</summary>
-    private int Target(int from, bool ships)
+    /// <param name="strong">A strong army goes for what decides the match: the buildings that make buildings and units.</param>
+    private int Target(int from, bool ships, bool strong)
     {
         int best = -1;
         long nearest = long.MaxValue;
+        if (strong && !ships)
+            foreach ((int enemy, int at) in Enemies())
+                if (_world.TypeOf(enemy) is { IsCore: true, OnWater: false } && Far(from, at) < nearest) (nearest, best) = (Far(from, at), at);
+        if (best >= 0) return best;
         foreach ((int enemy, int at) in Enemies())
         {
-            if (!_world.TypeOf(enemy).IsBuilding || Far(from, at) >= nearest || ships && Far(at, NearestWater(at)) > 60_000L * 60_000) continue;
+            // A turret is only in the way. What counts stands behind it.
+            if (!_world.TypeOf(enemy).IsBuilding || _world.TypeOf(enemy).Damage > 0 || Far(from, at) >= nearest || ships && Far(at, NearestWater(at)) > 60_000L * 60_000) continue;
             nearest = Far(from, at);
             best = ships ? NearestWater(at) : at;
         }
