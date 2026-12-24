@@ -20,7 +20,7 @@ public partial class Terrain : Node3D
         Trails = new Trails(Land);
         AddChild(_sun = new DirectionalLight3D
         {
-            RotationDegrees = new Vector3(-48, 42, 0), LightColor = new Color("fff0d8"), LightEnergy = 1.75f, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
+            RotationDegrees = new Vector3(-44, -92, 0), LightColor = new Color("ffe9c8"), LightEnergy = 2.0f, LightAngularDistance = 0.4f, ShadowEnabled = true, ShadowBlur = 1.2f,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true, DirectionalShadowFadeStart = 0.95f, ShadowNormalBias = 1.5f,
         });
         AddChild(new WorldEnvironment
@@ -31,17 +31,24 @@ public partial class Terrain : Node3D
                 Sky = new Sky
                 {
                     RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality,
-                    SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color("2f6bb0"), SkyHorizonColor = new Color("b9d3e2"), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color("b9d3e2"), SkyEnergyMultiplier = 1.1f },
+                    SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color("4f7396"), SkyHorizonColor = new Color("c4d2d6"), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color("c4d2d6"), SkyEnergyMultiplier = 1 },
                 },
-                AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1, AmbientLightEnergy = 0.85f,
+                AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
                 TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 0.95f, TonemapWhite = 6,
-                AdjustmentEnabled = true, AdjustmentSaturation = 1.12f, AdjustmentContrast = 1.04f,
+                AdjustmentEnabled = true, AdjustmentSaturation = 1.0f, AdjustmentContrast = 1.04f,
                 GlowIntensity = 0.5f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f,
                 SsaoRadius = 2.2f, SsaoIntensity = 2.2f, SsaoPower = 1.4f,
             },
         });
+        // The simple renderer has no light from the sky in the shadows, so there it gets one colour.
+        if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility")
+        {
+            (_air.AmbientLightSource, _air.AmbientLightColor, _air.AmbientLightEnergy) = (Godot.Environment.AmbientSource.Color, new Color("d2d8d2"), 1.5f);
+            _sun.LightEnergy = 1.6f;
+        }
         AddGround();
-        SetTextures();        // The sea reaches further than the ground, to beyond what the camera can see.
+        SetTextures();
+        // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(3000, 3000), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(new Scenery(Land));
     }
@@ -74,7 +81,7 @@ public partial class Terrain : Node3D
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("level", level);
-            part.SetShaderParameter("preview", preview);
+            part.SetShaderParameter("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
         }
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         _ground.SetShaderParameter("warning", warning);
@@ -100,6 +107,7 @@ public partial class Terrain : Node3D
         _ground.SetShaderParameter("layer_map", layers);
         _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
         _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }
 
