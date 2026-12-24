@@ -1,0 +1,28 @@
+{
+  "title": "Strait of Malacca",
+  "about": "The coast of Malaysia. A deep strait between mangrove and jungle, with limestone towers in the lagoons and reefs that close the way for ships at Ebb.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [136000, 330000], "sea": [152000, 214000], "harbour": [160000, 246000], "front": [182000, 340000], "landReach": 42, "seaReach": 24},
+    {"land": [504000, 246000], "sea": [488000, 362000], "harbour": [480000, 330000], "front": [458000, 236000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["West Hill Vent", "East Hill Vent"], "places": [[[71000, 345000], [571000, 233000]]]},
+    {"names": ["North Strait Vent", "South Strait Vent"], "places": [[[99000, 27000], [543000, 551000]], [[191000, 99000], [461000, 483000]]]},
+    {"names": ["Estate Vent", "Village Vent"], "places": [[[217000, 473000], [455000, 89000]]]},
+    {"names": ["West Reef Vent", "East Reef Vent"], "places": [[[273000, 265000], [371000, 315000]], [[321000, 401000], [323000, 181000]]]}
+  ],
+  "salvage": [
+    [[[287000, 253000], [357000, 323000]], [[251000, 331000], [391000, 245000]]],
+    [[[105000, 73000], [537000, 505000]], [[299000, 411000], [331000, 171000]]]
+  ],
+  "lands": [
+    ["Open strait", "Deep at every tide: the place for fleets."],
+    ["Reefs and lagoons", "Ships pass at Flood only. At Ebb tanks wade across."],
+    ["Mangrove", "No tanks. Hovercraft and soldiers slip through and are hard to see."],
+    ["Jungle", "Blocks the view. Tanks crawl, wheels and hovercraft need the paths."],
+    ["Limestone towers", "Nobody climbs them, and nobody sees past them."]
+  ]
+}
