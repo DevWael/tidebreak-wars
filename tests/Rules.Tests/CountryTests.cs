@@ -172,7 +172,7 @@ public class CountryTests
                     world.Health[skiff] = Types[Skiff].Health * 100;
                     world.Step();
                 }
-                hits += world.Events.Count(e => e.Kind == EventKind.Shot && e.Unit == tank);
+                hits += world.Events.Count(e => e.Kind == EventKind.Impact && e.Other == skiff);
             }
             return hits;
         }
