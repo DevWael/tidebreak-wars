@@ -1,0 +1,6 @@
+Damage type,Infantry,Light,Heavy,Hull,Air,vs structures,Used by
+Bullet,100%,60%,25%,25%,100%,25%,"Rifles, machine guns, autocannon and flak rounds."
+AP,25%,100%,100%,100%,100%,75%,"Armour-piercing: tank shells, torpedoes, harpoons, naval mines and anti-air missiles."
+HE,100%,75%,50%,75%,60%,150%,"High explosive: artillery, rockets, bombs and grenades."
+Fire,150%,75%,35%,40%,25%,125%,"Flamers, furnace bombs and burning ground. Ignores cover."
+Energy,75%,100%,125%,100%,75%,100%,"Concord lances and prisms, Meridian lightning. Strongest against heavy armour."

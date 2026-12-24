@@ -1,0 +1,98 @@
+"""Check that the reference, the data and the screens agree.
+
+  python3 tools/check.py      # exits with 1 if anything is wrong
+"""
+import csv
+import re
+import sys
+from pathlib import Path
+
+import pacing
+
+ROOT = Path(__file__).resolve().parent.parent
+SCREENS = ROOT / "design/screens"
+PHASES = [("ebb", 90), ("rising", 60), ("flood", 90), ("falling", 60)]
+problems = []
+
+
+def check(ok, message):
+    if not ok:
+        problems.append(message)
+
+
+def table(name):
+    with open(ROOT / f"data/{name}.csv", encoding="utf8") as f:
+        return list(csv.DictReader(f))
+
+
+def tide_at(clock):
+    minutes, seconds = map(int, clock.split(":"))
+    left = (minutes * 60 + seconds) % 300
+    for phase, length in PHASES:
+        if left < length:
+            return phase, length - left
+        left -= length
+
+
+def data_checks():
+    units, structures = table("units"), table("structures")
+    check(len(units) == 29, f"expected 29 units, found {len(units)}")
+    check(len(structures) == 35, f"expected 35 structures, found {len(structures)}")
+    names = {s["Structure"] for s in structures}
+    for u in units:
+        for place in re.split(r" or ", u["Built at"]):
+            check(place in names or place == "Automatic", f"{u['Unit']}: unknown building {place}")
+    for phase, (_, length) in zip(table("tide_phases"), PHASES):
+        check(phase["Length"] == f"{length} s", f"tide phase {phase['Phase']} length differs")
+    for row in table("unit_weapons") + table("structure_weapons"):
+        owner = row.get("Unit") or row.get("Structure")
+        check(owner in names | {u["Unit"] for u in units}, f"weapon on unknown object {owner}")
+    return units, structures
+
+
+def wreck_checks(units):
+    text = (ROOT / "docs/object-reference.md").read_text(encoding="utf8")
+    cost = {u["Unit"]: pacing.number(u["Cost"]) for u in units}
+    for name, body in re.findall(r"^### (.+?) · .*?\n(.*?)(?=^##)", text, re.S | re.M):
+        found = re.search(r"On death[^\n]*?(\d+) BF(?: of)? salvage", body)
+        if found and name in cost:
+            want = round(cost[name] * 0.15)
+            check(int(found.group(1)) == want, f"{name}: wreck is {found.group(1)} BF, 15% is {want}")
+
+
+def screen_checks(units, structures):
+    cost = {}
+    for row in units + structures:
+        cost[row.get("Unit") or row.get("Structure")] = pacing.number(row["Cost"])
+    for page in SCREENS.glob("A0*.dc.html"):
+        for name, price in re.findall(r'"name": "([^"]+)"[^}]*?"cost": "([\d,]+)"', page.read_text(encoding="utf8")):
+            check(cost.get(name) == int(price.replace(",", "")), f"{page.name}: {name} costs {price}, data says {cost.get(name)}")
+    for page in SCREENS.glob("*.dc.html"):
+        for tag in re.findall(r'<dc-import name="C-Hud"[^>]*>', page.read_text(encoding="utf8")):
+            value = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+            phase, left = tide_at(value["clock"])
+            shown = sum(int(n) * k for n, k in zip(value["timer"].split(":"), (60, 1)))
+            check(value["phase"] == phase and abs(shown - left) <= 1,
+                  f"{page.name}: at {value['clock']} the tide is {phase} with {left} s left, screen shows {value['phase']} {value['timer']}")
+
+
+def pacing_checks():
+    start = pacing.starting_bf()
+    for faction in pacing.ORDERS:
+        fast, normal = pacing.timeline(faction, start, 0), pacing.timeline(faction, start, 0.5)
+        check(fast["tier2"] >= 180, f"{faction}: Tier 2 possible at {pacing.mmss(fast['tier2'])}, before 3:00")
+        check(normal["tier2"] <= 390, f"{faction}: Tier 2 with an army at {pacing.mmss(normal['tier2'])}, after 6:30")
+        check(fast["tier3"] >= 390, f"{faction}: Tier 3 possible at {pacing.mmss(fast['tier3'])}, before 6:30")
+        check(normal["tier3"] <= 810, f"{faction}: Tier 3 with an army at {pacing.mmss(normal['tier3'])}, after 13:30")
+        check(fast["first_strike"] >= 1140, f"{faction}: superweapon at {pacing.mmss(fast['first_strike'])}, before 19:00")
+
+
+if __name__ == "__main__":
+    units, structures = data_checks()
+    wreck_checks(units)
+    screen_checks(units, structures)
+    pacing_checks()
+    for p in problems:
+        print("PROBLEM", p)
+    print(f"{len(problems)} problems")
+    sys.exit(bool(problems))

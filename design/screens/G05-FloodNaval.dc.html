@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak Flood naval battle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/a7f000f8be402a97d841510726c4e5c6" alt="High tide: a Concord Prism Carrier launches a drone swarm while Lamplighter frigates and Skiff Lancers sail under the Ironward cliffs and Pike submarines surface to fire" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block">
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px">
+<dc-import name="C-Hud" bg="" phase="flood" timer="1:05" marker="58%" brine="7,980" income="+1,600 / min" power="150 / 180" power-pct="83%" supply="86 / 120" clock="12:55" tier-text="Tier 3 · 4 of 6 vents held" tab="vehicles" alert="Flood. The lowland is under water: ships can reach the north cliffs." alert-tone="blue" cameos="{{ cameos }}" queue="{{ queue }}" sw="{{ sw }}" view="{{ view }}" ping="{{ ping }}" hint-size="1920px,1080px"></dc-import>
+</div>
+<div style="position: absolute; left: 980px; top: 260px; width: 200px; display: flex; flex-direction: column; align-items: center">
+<div class="tb-r" style="width: 200px; box-sizing: border-box; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; background: rgba(6,14,20,0.86); border: 1px solid rgba(92,240,122,0.7); border-radius: 3px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.06em">RAMP UNDER WATER</span><span style="font-size: 13px; color: #C9DAE2">Skiffs can land at the foot</span></div>
+<div style="width: 2px; height: 40px; background: rgba(92,240,122,0.7)"></div>
+</div>
+<div class="tb-r" style="position: absolute; left: 1368px; top: 470px; width: 180px; box-sizing: border-box; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; background: rgba(6,14,20,0.86); border: 1px solid rgba(255,107,91,0.8); border-radius: 3px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.06em; color: #FF8A7A">PIKE × 3</span><span style="font-size: 13px; color: #C9DAE2">Surfaced · deck guns firing</span></div>
+<div style="position: absolute; left: 16px; top: 84px; width: 380px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">12:30</span><span>Flood began · fleet moving north</span></div>
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">12:44</span><span style="color: #FF8A7A">Submarine contacts, bearing east</span></div>
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">12:53</span><span style="color: #6FE38A">Flak tower destroyed</span></div>
+</div>
+<div class="tb-p tb-q" style="position: absolute; left: 352px; bottom: 16px; width: 896px; height: 172px; box-sizing: border-box; padding: 14px; display: flex; gap: 16px; background: rgba(6,14,20,0.88); border: 1px solid rgba(140,190,215,0.26); border-top: 3px solid #4FB4F0; border-radius: 4px">
+<img src="/_blob/3a5694fa5405defa73d13fdb446284bb" alt="Prism Carrier" style="width: 168px; height: 140px; object-fit: cover; border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; display: block">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px">FLEET · 8 SHIPS</span><span style="font-size: 13px; color: #9FB6C2">16 drones airborne</span></div>
+<div style="display: flex; gap: 8px">
+<div class="tb-r" style="height: 40px; box-sizing: border-box; padding: 0 10px 0 0; display: flex; align-items: center; gap: 8px; background: rgba(79,180,240,0.14); border: 1px solid rgba(79,180,240,0.6); border-radius: 3px; overflow: hidden"><img src="/_blob/3a5694fa5405defa73d13fdb446284bb" alt="" style="width: 48px; height: 38px; object-fit: cover; display: block"><span style="font-size: 14px; font-weight: 600">Carrier ×1</span></div>
+<div class="tb-r" style="height: 40px; box-sizing: border-box; padding: 0 10px 0 0; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; overflow: hidden"><img src="/_blob/a2b65d8fdffcf72a547a9b12fbb28bb8" alt="" style="width: 48px; height: 38px; object-fit: cover; display: block"><span style="font-size: 14px; font-weight: 600">Lamplighter ×2</span></div>
+<div class="tb-r" style="height: 40px; box-sizing: border-box; padding: 0 10px 0 0; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; overflow: hidden"><img src="/_blob/1eb312e4748588f45f3f4d6c8b20e6cb" alt="" style="width: 48px; height: 38px; object-fit: cover; display: block"><span style="font-size: 14px; font-weight: 600">Skiff ×5</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px"><div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9FB6C2">Group health</span><span style="font-weight: 600">74%</span></div><div style="height: 8px; background: rgba(255,255,255,0.12); border-radius: 4px"><div style="width: 74%; height: 8px; background: #5CF07A; border-radius: 4px"></div></div></div>
+</div>
+<div style="width: 316px; flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button class="tb-g" type="button" style="padding: 14px 14px 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; background: #F5B041; border: 0; border-radius: 4px; color: #1A1200; font-family: inherit; cursor: pointer"><span style="display: flex; justify-content: space-between; width: 100%"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em">CARRIER</span><span style="padding: 1px 6px; background: #1A1200; color: #F5B041; border-radius: 3px; font-size: 13px; font-weight: 700">F</span></span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">RECALL DRONES</span><span style="font-size: 13px; line-height: 1.15">Point-defence screen</span></button>
+<button class="tb-r" type="button" style="padding: 10px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; background: rgba(79,180,240,0.16); border: 1px solid rgba(79,180,240,0.7); border-radius: 4px; color: #EAF4F8; font-family: inherit; cursor: pointer"><span style="display: flex; justify-content: space-between; width: 100%"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #8FD6FF">FRIGATE</span><span style="padding: 1px 6px; background: rgba(255,255,255,0.12); border-radius: 3px; font-size: 13px; font-weight: 700">F</span></span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">FLARE</span><span style="font-size: 13px; font-weight: 600; color: #8FD6FF">Ready in 0:06</span></button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+cameos: [
+{ img: '/_blob/4ae904ecf619b7cf5edc338acbe8336b', label: 'Tanker', cost: '600', key: 'Q' },
+{ img: '/_blob/1eb312e4748588f45f3f4d6c8b20e6cb', label: 'Skiff', cost: '700', key: 'W', state: 'selected', badge: '×3' },
+{ img: '/_blob/65e0fc96d4cb9af518019021d57bf00d', label: 'Halberd', cost: '1,100', key: 'E' },
+{ img: '/_blob/a2b65d8fdffcf72a547a9b12fbb28bb8', label: 'Lamplighter', cost: '1,300', key: 'A' },
+{ img: '/_blob/34ec5ce4ab3c578211c89bbba3ccaeeb', label: 'Aegis', cost: '2,400', key: 'S' },
+{ img: '/_blob/3a5694fa5405defa73d13fdb446284bb', label: 'Carrier', cost: '2,800', key: 'D' }
+],
+queue: [{ label: 'Skiff Lancer · Naval Yard', time: '0:05', pct: '78%' }, { label: 'Skiff Lancer ×2', time: 'Queued', pct: '0%' }],
+sw: [{ label: 'HALO ARRAY', time: '6:18', pct: '10%', tone: 'blue' }], view: [78, 100], ping: [190, 120, '#FF6B5B']
+};
+}
+}
+</script>
+</body>
+</html>

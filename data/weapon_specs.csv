@@ -1,0 +1,33 @@
+Faction,Weapon,On,Type,Damage,Cycle,Firepower,Delivery,Range,Blast,Friendly and self
+concord,Service rifle,Warden,Bullet,14,"0.6 s; the squad total, shared by its soldiers",23.3/s,"Hitscan, instant",45 m,—,None: single target
+concord,Twin lance guns,Skiff Lancer,Energy,32 x 2,1.2 s; both guns together,53.3/s,"Lance bolt, 300 m/s",50 m,—,None: single target
+concord,Lance cannon,Halberd,Energy,120,2.5 s,48/s,"Lance bolt, 400 m/s",55 m (77 m locked down),"1 m: full within 0.3 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+concord,Gyre missiles (air mode),Kestrel,AP,90,"0.35 s; 8 a sortie, then rearms at an Airfield in 12 s",257.1/s,"Guided missile, 280 m/s, turns 120°/s",70 m,—,None: single target
+concord,Guided bombs (strike mode),Kestrel,HE,450,"1.5 s; 2 a sortie, then rearms",300/s,"Bomb (glides), 60 m/s from 35 m",15 m (drop),"6 m: full within 1.8 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+concord,Twin 76 mm deck gun,Lamplighter,AP,70 x 2,2 s; both barrels together,70/s,"Shell, 450 m/s",70 m,—,None: single target
+concord,Pulse point-defence,Aegis Walker,Energy,25,0.5 s,50/s,"Energy pulse, instant",45 m,—,None: single target
+concord,Prism drones (16),Prism Carrier,Energy,9,0.5 s; 16 drones of 60 HP; one is rebuilt every 3 s,18/s per drone; 288/s for 16,"Beam from each drone, instant","25 m from each drone, leash 120 m",—,None: single target
+concord,Twin lance,Sentinel Turret,Energy,90 x 2,2 s; both lances together,90/s,"Lance bolt, 400 m/s",70 m,—,None: single target
+concord,Skyguard missiles,Skyguard Battery,AP,70 x 8,"6 s; 8 cells over 2 s, then reloads",93.3/s,"Guided missile, 280 m/s, turns 150°/s",95 m,—,None: single target
+ironward,Bolt rifle,Conscript Line,Bullet,9,"0.9 s; the squad total, shared by its soldiers",10/s,"Hitscan, instant",40 m,—,None: single target
+ironward,Furnace flamer,Stoker,Fire,18,0.25 s; overheats after 6 s of fire and vents for 3 s,72/s,"Flame stream, 25 m/s",18 m,"4 m: full within 1.2 m, 25% at the edge",Allies in the blast take 25%; never the shooter. Burning ground hurts allies at 25%
+ironward,Heavy machine gun,Mule,Bullet,10,0.2 s,50/s,"Hitscan, instant",40 m,—,None: single target
+ironward,Twin 120 mm cannon,Bulwark,AP,100 x 2,3.2 s; barrels 0.2 s apart,62.5/s,"Shell, 500 m/s",50 m,"1 m: full within 0.3 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+ironward,12-tube rocket rack,Thunderhead,HE,80 x 12,"10 s; 12 rockets over 2 s, then reloads",96/s,"Rocket, 120 m/s, high arc",40–160 m,"5 m: full within 1.5 m, 25% at the edge; rockets scatter up to 6 m",Allies in the blast take 25%; never the shooter
+ironward,Torpedoes,Pike,AP,220,4 s,55/s,"Torpedo, 25 m/s, homes at 10°/s",65 m,—,None: single target
+ironward,Deck gun,Pike,AP,45,1.5 s,30/s,"Shell, 400 m/s",60 m,—,None: single target
+ironward,Twin 203 mm turrets (3),Anvil,HE,280 x 6,5 s; 3 turrets of 2 guns,336/s,"Heavy shell, 300 m/s, arcs over walls",10–85 m,"4 m: full within 1.2 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+ironward,Furnace bomb bay,Zeppelin Forge,HE,250 x 4,6 s; 4 bombs a release,166.7/s,"Bomb (free fall), falls for 2.8 s from 38 m",8 m below it,"8 m: full within 2.4 m, 25% at the edge",Allies in the blast take 25%; never the shooter. Burning ground hurts allies at 25%
+ironward,Corner machine guns (4),Command Bastion,Bullet,12 x 2,0.3 s; 2 rounds a burst,80/s,"Hitscan, instant",50 m,—,None: single target
+ironward,88 mm gun,Pillbox,AP,100,2.2 s,45.5/s,"Shell, 600 m/s",60 m,"1 m: full within 0.3 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+ironward,Twin flak guns,Flak Tower,Bullet,28 x 2,0.4 s; overheats after 8 s of fire and pauses for 3 s,140/s,"Flak shell, 600 m/s, proximity fuse",85 m,"3 m: full within 0.9 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+meridian,Spear gun,Reefhand,AP,30,"1.4 s; the squad total, shared by its soldiers",21.4/s,"Harpoon, 60 m/s",35 m,—,None: single target
+meridian,Nose gun,Skimmer,Bullet,6,0.15 s; 2 s bursts,40/s,"Hitscan, instant",40 m,—,None: single target
+meridian,Twin 57 mm guns,Mantis,AP,55 x 2,1.8 s; both barrels together,61.1/s,"Shell, 450 m/s",50 m,—,None: single target
+meridian,Static pulse,Lantern,Energy,40,1 s,40/s,"Lightning arc, instant",35 m,—,None: single target
+meridian,40 mm deck gun,Tidecaller,AP,35,1 s,35/s,"Shell, 400 m/s",55 m,—,None: single target
+meridian,Triple 305 mm turrets (3),Leviathan,HE,300 x 9,"6 s; 3 turrets of 3 guns, each turret firing together",450/s,"Heavy shell, 280 m/s, arcs over walls and ships",15–110 m,"4 m: full within 1.2 m, 25% at the edge",Allies in the blast take 25%; never the shooter
+meridian,Anti-air mounts (4),Leviathan,Bullet,10 x 2,0.3 s; 2 rounds a burst,66.7/s,"Hitscan, instant",60 m,—,None: single target
+meridian,Lightning arc,Stormglass,Energy,200,2.5 s,80/s,"Lightning arc, instant",60 m,"Chains to 2 more targets within 15 m, for 70% and 49%",Never chains to allies; never the shooter
+meridian,Harbour gun,Lighthouse Battery,AP,95,2 s,47.5/s,"Shell, 450 m/s",75 m,—,None: single target
+meridian,Coral missiles,Coral Battery,AP,60 x 6,"5 s; 6 tubes over 1.5 s, then reloads",72/s,"Guided missile, 240 m/s, turns 140°/s",90 m,—,None: single target

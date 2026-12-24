@@ -1,0 +1,33 @@
+Faction,Weapon,Hits,Aim,On the move or power,Can be shot down,Firing AI
+concord,Service rifle,Ground,Soldier turns 360°/s; 0.3 s to aim,No: infantry stop to fire,No,Each soldier fires at the squad's target; spare soldiers move to a second target when the first will die.
+concord,Twin lance guns,"Ground, ships","Fixed forward, 30° each side; the hull turns 140°/s","Yes, full hit chance",No,"Fires during circling passes; Heavy first, then Light, then ships."
+concord,Lance cannon,"Ground, ships",Turret 90°/s; fires within 3°,"Yes, full hit chance (stabilised)",No,Leads moving targets. Under Lock Down it engages out to 77 m with 10 points more hit chance.
+concord,Gyre missiles (air mode),Aircraft,Nose cone 30°; locks in 0.5 s,Fires on attack runs,"Aegis point-defence, Recall Drones","Fires until the target dies, then switches; breaks away when empty."
+concord,Guided bombs (strike mode),"Ground, ships","Released within 15 m of the target, along its path",Drops on attack runs,No,Drops both bombs on one pass unless the first kills the target.
+concord,Twin 76 mm deck gun,"Ground, ships",Turret 70°/s; fires within 3°,"Yes, full hit chance",Recall Drones,"Ships first, then Heavy; leads moving targets."
+concord,Pulse point-defence,"Aircraft, missiles and rockets","Dome, all round; no turning",Yes,—,"Missiles and rockets first, the one nearest to impact first, then aircraft."
+concord,Prism drones (16),"Ground, ships, aircraft",Each drone flies to within 25 m of its own target,Yes,No; the drones themselves can be shot down,"Drones split over up to 4 targets, Heavy first, and orbit the carrier during Recall Drones."
+concord,Twin lance,"Ground, ships",Turret 120°/s; fires within 3°,Static. Needs 10 power,No,"Heavy first, then ships, then Light. Blinded for 6 s by a Flare."
+concord,Skyguard missiles,Aircraft,Launcher 180°/s,Static. Needs 10 power,"Aegis point-defence, Recall Drones","Two missiles for each aircraft under 600 HP, the rest at the largest."
+ironward,Bolt rifle,Ground,Soldier turns 360°/s; 0.4 s to aim,No: infantry stop to fire,No,"Each soldier fires at the squad's target. Dug in, it fires 30% slower."
+ironward,Furnace flamer,Ground,Soldier turns 360°/s; sweeps 15° each side across groups,No: infantry stop to fire,No,Holds fire while an ally is within 4 m of the aim point. Vents when no target is left rather than mid-fight.
+ironward,Heavy machine gun,"Ground, aircraft",Turret 120°/s; fires within 10°,"Yes, 15 points less hit chance",No,"Infantry first, then aircraft, then Light vehicles."
+ironward,Twin 120 mm cannon,"Ground, ships",Turret 60°/s; fires within 3°,"Yes, 15 points less hit chance",Recall Drones,"Heavy first. If the first barrel kills, the second retargets."
+ironward,12-tube rocket rack,"Ground, ships, structures",Rack turns 40°/s and elevates 15 to 60°,Only when deployed (1.5 s),"Aegis point-defence, Recall Drones",Aims at the point with the most enemy value within 5 m. Holds fire if allies are within 10 m of it.
+ironward,Torpedoes,Ships,"Bow tubes, 20° each side; the hull turns 45°/s",Only while submerged,Recall Drones,"Fires at ships within 45 m of its ambush spot, then moves 30 m away submerged while it reloads."
+ironward,Deck gun,"Ground, ships",Deck mount 60°/s,Only while surfaced,Recall Drones,"Nearest target first, ashore or afloat."
+ironward,Twin 203 mm turrets (3),"Ground, ships, structures",Turrets 30°/s; the rear turret covers 220° behind,"Yes, 15 points less hit chance; double fire rate on Stabilisers",Recall Drones,"Each turret picks its own target: groups and structures first, then Heavy."
+ironward,Furnace bomb bay,"Ground, ships, structures",Bay under the hull; releases when a target is within 4 m of the drop point,Drops while flying,No,Bombs whatever passes under it: groups and structures first.
+ironward,Corner machine guns (4),Ground,"Four corner towers, 270° each",Static. No power needed,No,"Each tower picks its own target, infantry first."
+ironward,88 mm gun,"Ground, ships",Dome turns 45°/s,Static. No power needed,Recall Drones,"Heavy first, then Light, then ships. Garrisoned infantry pick their own targets."
+ironward,Twin flak guns,Aircraft,Turret 90°/s,Static. Needs 10 power,No,Leads aircraft. Every burst hurts all aircraft within 3 m.
+meridian,Spear gun,"Ground, ships",Soldier turns 360°/s; 0.3 s to aim,No: infantry stop to fire,No,Vehicles and ships first. Surfaces (1 s) before it fires.
+meridian,Nose gun,"Ground, ships","Fixed forward, 10° each side",Fires on strafing passes,No,"Strafes infantry and Light vehicles, then loops back for another pass."
+meridian,Twin 57 mm guns,"Ground, ships",Turret 90°/s; fires within 3°,"Yes, 15 points less hit chance",Recall Drones,Tank form: Heavy first. Boat form: ships first.
+meridian,Static pulse,Aircraft,All round,Yes,No,Pulses at the nearest aircraft within 35 m. The jamming field works whether or not it fires.
+meridian,40 mm deck gun,"Ground, ships",Turret 90°/s; fires within 3°,"Yes, 15 points less hit chance",Recall Drones,"Ships first, then targets ashore."
+meridian,Triple 305 mm turrets (3),"Ground, ships, structures",Turrets 25°/s; turret 3 covers the rear,"Yes, 15 points less hit chance",Recall Drones,"Turrets split their targets: structures and groups first. Full broadsides at targets over 2,000 HP."
+meridian,Anti-air mounts (4),Aircraft,"Four mounts, two a side, 180° each","Yes, full hit chance",No,Each side's pair picks its own aircraft.
+meridian,Lightning arc,"Ground, ships, aircraft","Orb, all round","Yes, except on the seabed of deep water",No,Picks the target with the most other enemies within 15 m. Never chains to allies.
+meridian,Harbour gun,"Ground, ships",Turret 60°/s; fires within 3°,Static (the barge can sail). Needs 10 power,Recall Drones,"Ships first, then Heavy, then Light."
+meridian,Coral missiles,Aircraft,Launcher 180°/s,Static. Needs 10 power,"Aegis point-defence, Recall Drones",Splits the salvo over two aircraft when both are under 300 HP.

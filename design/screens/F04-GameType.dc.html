@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak choose a game type</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/883dc480a3f18880d4fdfb5e89737644" alt="" style="position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; object-fit: cover; display: block; filter: blur(14px) brightness(0.35)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(140,190,215,0.22); background: rgba(5,11,16,0.7)">
+<div style="display: flex; align-items: center; gap: 24px">
+<a class="tb-d" href="F03-MainMenu.dc.html" aria-label="Back to main menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">MAIN MENU › PLAY</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">CHOOSE A GAME TYPE</h1></div>
+</div>
+<span style="font-size: 16px; color: #9FB6C2">[COMMANDER NAME] · Level 34</span>
+</header>
+<div style="position: absolute; left: 64px; top: 120px; width: 1792px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<a class="tb-si" href="F05-Campaign.dc.html" style="display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 2px solid #F5B041; border-radius: 6px; overflow: hidden; text-decoration: none; box-shadow: 0 0 28px rgba(245,176,65,0.25)">
+<img src="/_blob/a2482d5dbb0700dd8106559b6607850a" alt="" style="width: 100%; height: 292px; object-fit: cover; display: block">
+<div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 36px; letter-spacing: 0.03em">CAMPAIGN</span><span style="font-size: 15px; font-weight: 700; color: #F5B041">1–2 PLAYERS</span></div><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Three campaigns of eight missions. Always two commanders: a friend or an AI partner.</span><span style="font-size: 15px; color: #9FB6C2">Concord 4 / 8 · Ironward 0 / 8 · Meridian 0 / 8</span></div>
+</a>
+<a class="tb-fi" href="F07-SkirmishLobby.dc.html" style="display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; text-decoration: none">
+<img src="/_blob/583c438dda80cf0c356bdc7422d2e0f1" alt="" style="width: 100%; height: 292px; object-fit: cover; display: block">
+<div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 36px; letter-spacing: 0.03em">SKIRMISH</span><span style="font-size: 15px; font-weight: 700; color: #9FB6C2">1–6 PLAYERS</span></div><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Any map, any sides, AI opponents with four difficulties and three personalities.</span><span style="font-size: 15px; color: #9FB6C2">Offline or with friends</span></div>
+</a>
+<a class="tb-fi" href="F12-Multiplayer.dc.html" style="display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; text-decoration: none">
+<img src="/_blob/a7f000f8be402a97d841510726c4e5c6" alt="" style="width: 100%; height: 292px; object-fit: cover; display: block">
+<div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 36px; letter-spacing: 0.03em">RANKED</span><span style="font-size: 15px; font-weight: 700; color: #9FB6C2">1v1 · 2v2</span></div><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Standard tide cycle, a fixed map pool that rotates each season.</span><span style="font-size: 15px; color: #9FB6C2">Season 1 ends in 23 days</span></div>
+</a>
+<a class="tb-fi" href="F07-SkirmishLobby.dc.html" style="display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; text-decoration: none">
+<img src="/_blob/aff6d5d8a89a5a1d06bb4c156b62b391" alt="" style="width: 100%; height: 236px; object-fit: cover; display: block">
+<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.03em">TIDE WAR</span><span style="font-size: 15px; font-weight: 700; color: #3DD6A3">EVENT</span></div><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Each cycle is faster than the last until the map is permanently flooded.</span></div>
+</a>
+<button class="tb-fi" type="button" style="padding: 0; text-align: left; display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; color: #EAF4F8; font-family: inherit; cursor: pointer">
+<img src="/_blob/4b5236ebb43fa68c5cc63808b9c7aa5b" alt="" style="width: 100%; height: 236px; object-fit: cover; display: block">
+<span style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.03em">CO-OP CHALLENGES</span><span style="font-size: 15px; font-weight: 700; color: #9FB6C2">2 PLAYERS</span></span><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Hold a base through five floods. New challenge every week.</span></span>
+</button>
+<button class="tb-fi" type="button" style="padding: 0; text-align: left; display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; color: #EAF4F8; font-family: inherit; cursor: pointer">
+<img src="/_blob/1e78da84a02fef66a999834182c04d4e" alt="" style="width: 100%; height: 236px; object-fit: cover; display: block">
+<span style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.03em">MAP EDITOR</span><span style="font-size: 15px; font-weight: 700; color: #9FB6C2">CREATE</span></span><span style="font-size: 16px; line-height: 1.45; color: #C9DAE2">Paint height bands, place vents and Tide Stations, set the cycle.</span></span>
+</button>
+</div>
+<footer style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 64px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(140,190,215,0.22); background: rgba(5,11,16,0.7); font-size: 16px; color: #9FB6C2">
+<span>Select a mode to continue</span>
+<span style="display: flex; gap: 24px"><span><strong style="color: #EAF4F8">Enter</strong> Select</span><span><strong style="color: #EAF4F8">Esc</strong> Back</span></span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

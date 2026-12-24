@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak loading screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/bbf3f16995c4d73a82f19dc95ffc1e7a" alt="The Concord fleet sails toward the Ironward plateau with Kestrel jets overhead" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block">
+<div aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 560px; background: linear-gradient(0deg, rgba(4,9,13,0.95) 0%, rgba(4,9,13,0.86) 68%, rgba(4,9,13,0) 100%)"></div>
+<div style="position: absolute; left: 64px; top: 56px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; background: rgba(4,9,13,0.75); border-left: 4px solid #F5B041">
+<span style="font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: #F5B041">SKIRMISH · 2 VS 2</span>
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 52px; line-height: 1">SALTMARSH CROSSING</span>
+<span style="font-size: 16px; color: #C9DAE2">Tide cycle 5:00 · Starting at Ebb · 6,000 brine-fire</span>
+</div>
+<div style="position: absolute; left: 64px; top: 700px; width: 1792px; display: grid; grid-template-columns: 1fr 120px 1fr; gap: 24px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div class="tb-r" style="height: 76px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; gap: 16px; background: rgba(79,180,240,0.12); border: 1px solid rgba(79,180,240,0.55); border-radius: 4px"><span style="width: 6px; height: 52px; background: #4FB4F0; border-radius: 3px"></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 19px">[COMMANDER NAME]</span><span style="font-size: 15px; color: #C9DAE2">Concord · Valemont Free Port</span></span><span style="width: 160px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end"><span style="font-weight: 700; color: #5CF07A">READY</span><span style="width: 160px; height: 4px; background: #5CF07A; border-radius: 2px"></span></span></div>
+<div class="tb-r" style="height: 76px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; gap: 16px; background: rgba(79,180,240,0.08); border: 1px solid rgba(79,180,240,0.35); border-radius: 4px"><span style="width: 6px; height: 52px; background: #8FE3F5; border-radius: 3px"></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 19px">[FRIEND NAME]</span><span style="font-size: 15px; color: #C9DAE2">Concord · Aurelian Isles</span></span><span style="width: 160px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end"><span style="font-weight: 700; font-variant-numeric: tabular-nums">72%</span><span style="width: 160px; height: 4px; background: rgba(255,255,255,0.14); border-radius: 2px"><span style="display: block; width: 72%; height: 4px; background: #8FE3F5; border-radius: 2px"></span></span></span></div>
+</div>
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 800; font-size: 72px; text-align: center; color: #F5B041">VS</span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div class="tb-r" style="height: 76px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; gap: 16px; background: rgba(255,107,91,0.1); border: 1px solid rgba(255,107,91,0.5); border-radius: 4px"><span style="width: 6px; height: 52px; background: #FF6B5B; border-radius: 3px"></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 19px">AI · Hard · Tide-timer</span><span style="font-size: 15px; color: #C9DAE2">Ironward · Kessel Directorate</span></span><span style="font-weight: 700; color: #5CF07A">READY</span></div>
+<div class="tb-r" style="height: 76px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; gap: 16px; background: rgba(61,214,163,0.08); border: 1px solid rgba(61,214,163,0.45); border-radius: 4px"><span style="width: 6px; height: 52px; background: #3DD6A3; border-radius: 3px"></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 19px">AI · Medium · Rusher</span><span style="font-size: 15px; color: #C9DAE2">Meridian · Jade Strait League</span></span><span style="font-weight: 700; color: #5CF07A">READY</span></div>
+</div>
+</div>
+<div style="position: absolute; left: 64px; bottom: 56px; width: 1792px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 16px; align-items: flex-start"><span style="padding: 3px 10px; background: #F5B041; color: #1A1200; border-radius: 3px; font-size: 14px; font-weight: 800; letter-spacing: 0.1em">TIP</span><span style="font-size: 19px; line-height: 1.45">Hold Alt to see which tiles flood next. Ships that sit in the flats when the water drains are beached: they can still fire, but they cannot move.</span></div>
+<div style="display: flex; align-items: center; gap: 16px"><span style="flex-grow: 1; height: 6px; background: rgba(255,255,255,0.14); border-radius: 3px"><span style="display: block; width: 86%; height: 6px; background: #F5B041; border-radius: 3px"></span></span><a href="G01-MatchStart.dc.html" style="font-size: 16px; font-weight: 600; color: #C9DAE2">Loading terrain and tide tables · 86%</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

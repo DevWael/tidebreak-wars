@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Environment objects catalog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8FD6FF}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="width: 1920px; height: 1780px; box-sizing: border-box; padding: 56px 64px 64px; display: flex; flex-direction: column; gap: 32px; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 24px; border-bottom: 3px solid #F5B041">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 15px; font-weight: 700; letter-spacing: 0.16em; color: #F5B041">ASSET LIBRARY · NEUTRAL</div>
+<h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: 0.02em">ENVIRONMENT OBJECTS</h1>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 16px; color: #A9C0CC">
+<span><strong style="color: #EAF4F8">22 assets</strong> · vegetation, rocks, resources, landmarks, cover and battle debris</span>
+<span>Each ships as .glb and .fbx with four LODs in the game-ready pack</span>
+</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="22">
+<article class="tb-fi" style="display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(8,20,28,0.55), rgba(5,13,18,0.86)); border: 1px solid rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden">
+<img src="{{ item.img }}" alt="{{ item.name }}" style="width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; background: radial-gradient(ellipse 75% 70% at 50% 42%,#8E9A90,#3F4C46 58%,#1A211E 100%)">
+<div style="padding: 12px 24px 32px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.05">{{ item.name }}</h2>
+<span style="font-size: 14px; color: #A9C0CC">{{ item.role }}</span>
+<span style="font-size: 13px">{{ item.size }}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8FD6FF; overflow-wrap: anywhere">{{ item.file }}</span>
+</div>
+</article>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1780}}'>
+class Component extends DCLogic {
+renderVals() {
+return { items: [{"name": "Pine tree", "role": "Vegetation", "size": "4.96 × 7.85 × 4.77 m", "file": "environment/env-pine/", "img": "/_blob/badc4386b9e39b6c180b3a988f00b103"},{"name": "Scorched pine", "role": "Vegetation, burnt", "size": "3.39 × 7.22 × 3.12 m", "file": "environment/env-pine-scorched/", "img": "/_blob/b0fe1d44de650e611fed99771213ac55"},{"name": "Palm tree", "role": "Vegetation, islands", "size": "6.28 × 7.14 × 6.4 m", "file": "environment/env-palm/", "img": "/_blob/b25a0dc14b9d76802724444de8f9b936"},{"name": "Shrub", "role": "Vegetation", "size": "2.83 × 1.29 × 2.16 m", "file": "environment/env-shrub/", "img": "/_blob/236de1cd107e230a38b04ecb5e483026"},{"name": "Coral cluster", "role": "Seabed decoration", "size": "4.58 × 2.92 × 4.56 m", "file": "environment/env-coral/", "img": "/_blob/fe0f06ff23c3b70c2e5c6f7ce2ce26d2"},{"name": "Boulder", "role": "Blocker", "size": "5.29 × 3.64 × 4.13 m", "file": "environment/env-boulder/", "img": "/_blob/11277c558890e43dd4b84aeb89ac6632"},{"name": "Rock cluster", "role": "Blocker", "size": "4.29 × 3.5 × 5.89 m", "file": "environment/env-rocks/", "img": "/_blob/b3f4c69ad03ab7355322f7a4d9ad6961"},{"name": "Brine-fire vent", "role": "Resource node", "size": "7.08 × 5.19 × 7.3 m", "file": "environment/env-vent/", "img": "/_blob/42ddd8f5331e8ab9d41088c1d72f1ad5"},{"name": "Salvage field", "role": "Ebb-tide resource", "size": "8.26 × 2.58 × 7.35 m", "file": "environment/env-salvage/", "img": "/_blob/7e87bbe2b9a7518a9f52512450193618"},{"name": "Tide Station", "role": "Capturable tide control", "size": "6.19 × 12.5 × 6.19 m", "file": "environment/env-tide-station/", "img": "/_blob/ee9d59c8aefd1f99363b5f62576e9c74"},{"name": "Channel buoy", "role": "Navigation marker", "size": "2.26 × 3.8 × 2.26 m", "file": "environment/env-buoy/", "img": "/_blob/4be358713fedd84573d3df4a5937c62e"},{"name": "Lighthouse", "role": "Civilian landmark, garrisonable", "size": "12.62 × 21.6 × 9.92 m", "file": "environment/env-lighthouse/", "img": "/_blob/be2563d7cbac620c7c4d1933af265ba8"},{"name": "Fishing hut", "role": "Civilian building", "size": "6.06 × 7.8 × 7.19 m", "file": "environment/env-fishing-hut/", "img": "/_blob/5834d49621858a9b83a89dfaaf58745f"},{"name": "Wooden pier", "role": "Dock", "size": "4.3 × 5.69 × 23.9 m", "file": "environment/env-pier/", "img": "/_blob/2ad95118a8c38ab65646edd293c3647a"},{"name": "Pontoon bridge", "role": "Crossing section", "size": "7.2 × 3.12 × 10.24 m", "file": "environment/env-pontoon/", "img": "/_blob/d97c31dd78fd006d1633c52814dfc322"},{"name": "Shipwreck", "role": "Ebb-tide landmark", "size": "10.53 × 13.38 × 24.86 m", "file": "environment/env-shipwreck/", "img": "/_blob/d0357fbfd4fd9bf164be0613f82de921"},{"name": "Tank wreck", "role": "Battle debris", "size": "10.39 × 4.74 × 12.23 m", "file": "environment/env-tank-wreck/", "img": "/_blob/40e2f34bde9ae849c2f27776cb6f91cc"},{"name": "Shell crater", "role": "Battle debris", "size": "12.81 × 1.61 × 12.85 m", "file": "environment/env-crater/", "img": "/_blob/cd280dcd695b190ccd89797b8f9b5f4d"},{"name": "Sandbag wall", "role": "Cover", "size": "10.48 × 1.4 × 3.15 m", "file": "environment/env-sandbags/", "img": "/_blob/2b5359d6f33c042c9690583b01ec0c34"},{"name": "Wire fence", "role": "Cover", "size": "15.36 × 2.31 × 1.27 m", "file": "environment/env-fence/", "img": "/_blob/36bc446a93a56e6c2c62521d5c83e948"},{"name": "Fuel drums", "role": "Explosive prop", "size": "5.54 × 2.02 × 4.48 m", "file": "environment/env-drums/", "img": "/_blob/96968a56bcf8deeccce966ec297fb882"},{"name": "Supply crates", "role": "Pickup", "size": "4.56 × 2.49 × 2.67 m", "file": "environment/env-crates/", "img": "/_blob/6005a8487792c7b9b597141919cc614c"}] };
+}
+}
+</script>
+</body>
+</html>

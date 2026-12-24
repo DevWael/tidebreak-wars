@@ -1,0 +1,20 @@
+Setting,Easy,Medium,Hard
+Campaign name,Recruit,Officer,Commander
+AI income,75%,100%,100% (no bonus)
+AI build speed,80%,100%,100%
+AI orders per minute,30,70,140
+Reaction to a threat,6 s,3 s,1 s
+First attack,After 8:00,After 5:00,After 3:00 (Rusher: 2:00)
+Largest attack wave,16 supply,40 supply,"70 supply, plus harassment"
+Vents it expands to,2,4,Every vent it can hold
+Unit abilities,Rarely,When obvious,"Every time, timed"
+Target choice,Nearest enemy,Biggest threat,"Focus fire, finishes damaged units, hunts haulers"
+Retreat,Never,At 25% health,"At 40% health, repairs, protects veterans"
+Tide play,Ignores it; gets stranded,Avoids being stranded,Times every attack to its faction’s best phase
+Counter-building,None,Adds anti-air after it sees aircraft,Scouts every 60 s and counters your army mix
+Doctrine cards,"One, used at random","Two, used sensibly","Three, held for the best moment"
+Superweapon,Never builds one,Builds one after 18:00; fires at production,Builds one when Tier 3 opens; fires at army clumps before a push
+Campaign: enemy damage and health,75% and 80%,100%,115% and 115%
+Campaign: your income,125%,100%,100%
+Campaign: mission timers,+50%,As designed,-15%
+Campaign: enemy reinforcements,50%,100%,125%

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak mission briefing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/a7f000f8be402a97d841510726c4e5c6" alt="" style="position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; object-fit: cover; display: block; filter: blur(14px) brightness(0.22)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(140,190,215,0.22)">
+<div style="display: flex; align-items: center; gap: 24px">
+<a class="tb-d" href="F05-Campaign.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #F5B041">MISSION 4 · BRIEFING</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">THE FIRST FLOOD</h1></div>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-size: 16px; color: #9FB6C2"><span>Officer</span><span>Co-op · [PARTNER NAME] ready</span></div>
+</header>
+<div class="tb-fi" style="position: absolute; left: 64px; top: 128px; width: 800px; height: 800px; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px; overflow: hidden">
+<img src="/_blob/4e9c9d0091e7c93a82d6a52d8cc41732" alt="Tactical map of Saltmarsh Crossing" style="position: absolute; left: 0; top: 0; width: 800px; height: 800px; display: block; filter: saturate(0.75) brightness(0.85)">
+<svg role="img" aria-label="Plan: Concord base south-west, advance along the sandbar to the North Vent, then assault the Ironward plateau in the north-east at Flood" viewBox="0 0 800 800" width="800" height="800" style="position: absolute; left: 0; top: 0">
+<defs><marker id="brief-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#F5B041"/></marker><marker id="brief-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#FF6B5B"/></marker></defs>
+<g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+<path d="M100 0 V800 M200 0 V800 M300 0 V800 M400 0 V800 M500 0 V800 M600 0 V800 M700 0 V800 M0 100 H800 M0 200 H800 M0 300 H800 M0 400 H800 M0 500 H800 M0 600 H800 M0 700 H800"/>
+</g>
+<path d="M190 600 C260 520 330 480 410 430" fill="none" stroke="#F5B041" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#brief-arrow)"/>
+<path d="M610 470 C590 420 545 360 500 330" fill="none" stroke="#4FB4F0" stroke-width="5" stroke-dasharray="14 10" marker-end="url(#brief-arrow)"/>
+<path d="M470 270 C450 330 430 380 418 410" fill="none" stroke="#FF6B5B" stroke-width="4" stroke-dasharray="8 8" marker-end="url(#brief-arrow-red)"/>
+<circle cx="147" cy="659" r="44" fill="rgba(79,180,240,0.18)" stroke="#4FB4F0" stroke-width="3"/>
+<circle cx="495" cy="285" r="92" fill="rgba(255,107,91,0.14)" stroke="#FF6B5B" stroke-width="3"/>
+<circle cx="423" cy="434" r="20" fill="rgba(245,176,65,0.25)" stroke="#F5B041" stroke-width="3"/>
+<circle cx="194" cy="373" r="16" fill="rgba(92,255,224,0.2)" stroke="#5CFFE0" stroke-width="3"/>
+<g font-family="Barlow, sans-serif" font-weight="700" font-size="16">
+<rect x="96" y="712" width="104" height="28" rx="3" fill="#06121A"/><text x="148" y="731" text-anchor="middle" fill="#8FD6FF">YOUR BASE</text>
+<rect x="436" y="166" width="118" height="28" rx="3" fill="#06121A"/><text x="495" y="185" text-anchor="middle" fill="#FF8A7A">IRONWARD</text>
+<rect x="446" y="420" width="128" height="28" rx="3" fill="#06121A"/><text x="510" y="439" text-anchor="middle" fill="#F5B041">1 · NORTH VENT</text>
+<rect x="110" y="392" width="128" height="28" rx="3" fill="#06121A"/><text x="174" y="411" text-anchor="middle" fill="#5CFFE0">TIDE STATION</text>
+<rect x="232" y="530" width="132" height="28" rx="3" fill="#06121A"/><text x="298" y="549" text-anchor="middle" fill="#F5B041">SANDBAR ROUTE</text>
+<rect x="612" y="476" width="150" height="28" rx="3" fill="#06121A"/><text x="687" y="495" text-anchor="middle" fill="#8FD6FF">FLEET AT FLOOD</text>
+</g>
+</svg>
+<div style="position: absolute; left: 16px; top: 16px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; background: rgba(6,18,26,0.9); border-radius: 3px; font-size: 14px">
+<span style="font-weight: 700; letter-spacing: 0.1em; color: #9FB6C2">SALTMARSH CROSSING</span><span>2 players · 6 vents · 1 Tide Station</span>
+</div>
+</div>
+<section style="position: absolute; left: 904px; top: 128px; width: 952px; display: flex; flex-direction: column; gap: 16px">
+<div class="tb-f" style="display: flex; gap: 20px; padding: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 6px">
+<div style="width: 120px; height: 140px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; background: #12303F; border: 1px solid #23485A; border-radius: 4px; overflow: hidden">
+<div style="position: relative; width: 120px; height: 140px; overflow: hidden"><img src="/_blob/8dc990cdb05ba5081f5895b534219897" alt="Fleet Admiral on the command channel" style="width: 120px; height: 140px; object-fit: cover; display: block"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 120px; height: 140px; background: repeating-linear-gradient(180deg, rgba(143,220,245,0.10) 0 1px, rgba(0,0,0,0) 1px 4px), linear-gradient(180deg, rgba(20,90,130,0.05), rgba(10,40,60,0.45))"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">FLEET ADMIRAL [NAME] · CONCORD HIGH COMMAND</span>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #DCE7EC">"Commander, Ironward has dug in on the northern plateau and they are waiting for the water to drop. Let them come across the flats. Hold the sandbar, take the vent, and when the first flood rolls in, put our frigates right under their guns."</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div class="tb-f" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">OBJECTIVES</span>
+<div style="display: flex; gap: 10px; font-size: 16px"><span style="color: #F5B041; font-weight: 700">1</span><span>Hold the sandbar until the tide turns</span></div>
+<div style="display: flex; gap: 10px; font-size: 16px"><span style="color: #F5B041; font-weight: 700">2</span><span>Capture the North Vent before Flood</span></div>
+<div style="display: flex; gap: 10px; font-size: 16px"><span style="color: #F5B041; font-weight: 700">3</span><span>Destroy the Ironward Foundry</span></div>
+<div style="display: flex; gap: 10px; font-size: 16px; color: #9FB6C2"><span style="font-weight: 700">★</span><span>Bonus: lose no frigates</span></div>
+</div>
+<div class="tb-f" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">ENEMY INTEL</span>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/2b20513566e0aabb6c67c29b9840e709" alt="" style="width: 100%; height: 76px; object-fit: cover; border-radius: 3px; display: block"><span style="font-size: 15px; font-weight: 600">Bulwark</span><span style="font-size: 14px; color: #9FB6C2">Heavy tank, rams</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/5819da676cff213327eddf47ceb6ec5e" alt="" style="width: 100%; height: 76px; object-fit: cover; border-radius: 3px; display: block"><span style="font-size: 15px; font-weight: 600">Anvil</span><span style="font-size: 14px; color: #9FB6C2">Land battleship</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/8227b921e0dccfe08cdf2709b31b06e2" alt="" style="width: 100%; height: 76px; object-fit: cover; border-radius: 3px; display: block"><span style="font-size: 15px; font-weight: 600">Flak Tower</span><span style="font-size: 14px; color: #9FB6C2">Keep jets away</span></div>
+</div>
+</div>
+</div>
+<div class="tb-f" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">TIDE SCHEDULE · FIRST 10 MINUTES</span><span style="font-size: 15px; color: #8FDCF5">First Flood at 02:30</span></div>
+<div style="display: flex; gap: 2px; height: 30px">
+<div style="flex: 3; display: flex; align-items: center; padding-left: 8px; background: #6B5A3C; border-radius: 2px; font-size: 14px; font-weight: 700">EBB</div>
+<div style="flex: 2; display: flex; align-items: center; padding-left: 8px; background: #2F6F84; border-radius: 2px; font-size: 14px; font-weight: 700">RISING</div>
+<div style="flex: 3; display: flex; align-items: center; padding-left: 8px; background: #1F84D6; border-radius: 2px; font-size: 14px; font-weight: 700">FLOOD</div>
+<div style="flex: 2; display: flex; align-items: center; padding-left: 8px; background: #2F6F84; border-radius: 2px; font-size: 14px; font-weight: 700">FALLING</div>
+<div style="flex: 3; display: flex; align-items: center; padding-left: 8px; background: #6B5A3C; border-radius: 2px; font-size: 14px; font-weight: 700">EBB</div>
+<div style="flex: 2; display: flex; align-items: center; padding-left: 8px; background: #2F6F84; border-radius: 2px; font-size: 14px; font-weight: 700">RISING</div>
+<div style="flex: 3; display: flex; align-items: center; padding-left: 8px; background: #1F84D6; border-radius: 2px; font-size: 14px; font-weight: 700">FLOOD</div>
+<div style="flex: 2; display: flex; align-items: center; padding-left: 8px; background: #2F6F84; border-radius: 2px; font-size: 14px; font-weight: 700">FALLING</div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: #9FB6C2; font-variant-numeric: tabular-nums"><span>00:00</span><span>02:30</span><span>05:00</span><span>07:30</span><span>10:00</span></div>
+</div>
+<div class="tb-f" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 6px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">YOUR FORCES</span><span style="font-size: 15px; color: #9FB6C2">More arrives when you hold the North Vent</span></div><div style="display: flex; gap: 12px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/65e0fc96d4cb9af518019021d57bf00d" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Halberd × 6</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/1f0bf9e62ca3f6963e428606375fec91" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Warden × 12</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/1eb312e4748588f45f3f4d6c8b20e6cb" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Skiff Lancer × 4</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/a2b65d8fdffcf72a547a9b12fbb28bb8" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Lamplighter × 2</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/2b9ac1c40401d8a971cd53b0188d12e9" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kestrel × 2</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><img src="/_blob/34ec5ce4ab3c578211c89bbba3ccaeeb" alt="" style="width: 100%; height: 74px; object-fit: contain; display: block; background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(120,160,180,0.28), rgba(8,20,28,0.65) 78%); border: 1px solid rgba(140,190,215,0.25); border-radius: 3px"><span style="font-size: 15px; font-weight: 700; color: #EAF4F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Aegis Walker</span></span></div></div>
+<div style="display: flex; gap: 12px">
+<button class="tb-r" type="button" style="height: 60px; padding: 0 22px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Replay briefing</button>
+<a class="tb-g" href="F17-Loading.dc.html" style="flex-grow: 1; height: 60px; display: flex; align-items: center; justify-content: center; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.06em">DEPLOY</a>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

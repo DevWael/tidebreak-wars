@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak main menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/883dc480a3f18880d4fdfb5e89737644" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: linear-gradient(90deg, rgba(5,10,14,0.35) 0%, rgba(5,10,14,0.12) 48%, rgba(5,10,14,0.88) 100%)"></div>
+<nav aria-label="Main menu" style="position: absolute; left: 0; top: 0; width: 560px; height: 1080px; box-sizing: border-box; padding: 72px 64px 48px; display: flex; flex-direction: column; gap: 36px; background: rgba(5,11,16,0.9); border-right: 1px solid rgba(140,190,215,0.22)">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg aria-hidden="true" viewBox="0 0 160 160" width="56" height="56"><circle cx="80" cy="80" r="72" fill="none" stroke="#F5B041" stroke-width="8"/><path d="M22 92 Q41 74 60 92 T98 92 T138 92" fill="none" stroke="#8FDCF5" stroke-width="10" stroke-linecap="round"/><path d="M80 20 L96 70 L80 62 L64 70 Z" fill="#F5B041"/></svg>
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: 0.06em">TIDEBREAK</span>
+</div>
+<a class="tb-g" href="F06-Briefing.dc.html" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em">CONTINUE CAMPAIGN</span>
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px; line-height: 1">Concord · Mission 4: The First Flood</span>
+<span style="font-size: 15px; font-weight: 500">Officer difficulty · Co-op with [PARTNER NAME] · Last played yesterday</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="F04-GameType.dc.html" style="height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid #F5B041; background: rgba(245,176,65,0.1); text-decoration: none"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">PLAY</span><span style="font-size: 15px; color: #C9DAE2">Campaign, skirmish, Tide War</span></a>
+<a href="F12-Multiplayer.dc.html" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; justify-content: space-between; text-decoration: none"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">MULTIPLAYER</span><span style="font-size: 15px; color: #9FB6C2">Ranked, custom games</span></a>
+<a href="F05-Campaign.dc.html" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; justify-content: space-between; text-decoration: none"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">CAMPAIGN</span><span style="font-size: 15px; color: #9FB6C2">3 campaigns, 24 missions</span></a>
+<button type="button" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; justify-content: space-between; background: none; border: 0; color: #EAF4F8; font-family: inherit; cursor: pointer"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">MAP EDITOR</span><span style="font-size: 15px; color: #9FB6C2">Build and share maps</span></button>
+<button type="button" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; justify-content: space-between; background: none; border: 0; color: #EAF4F8; font-family: inherit; cursor: pointer"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">COMMANDER</span><span style="font-size: 15px; color: #9FB6C2">Profile, replays, medals</span></button>
+<a href="F13-Settings-Video.dc.html" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; justify-content: space-between; text-decoration: none"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">SETTINGS</span><span style="font-size: 15px; color: #9FB6C2">Video, audio, controls</span></a>
+<button type="button" style="height: 58px; padding: 0 16px 0 19px; display: flex; align-items: center; background: none; border: 0; color: #9FB6C2; font-family: inherit; cursor: pointer"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 0.06em">QUIT</span></button>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: space-between; font-size: 14px; color: #6F8794"><span>Build 1.2.0</span><span>Enter Select · Esc Back</span></div>
+</nav>
+<div class="tb-f" style="position: absolute; right: 48px; top: 48px; width: 380px; box-sizing: border-box; padding: 16px 18px; display: flex; align-items: center; gap: 14px; background: rgba(5,11,16,0.86); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px">
+<svg role="img" aria-label="Rank: Commodore" viewBox="0 0 48 48" width="52" height="52"><path d="M24 3 L43 12 V27 C43 37 34 43 24 46 C14 43 5 37 5 27 V12 Z" fill="#12303F" stroke="#F5B041" stroke-width="2.5"/><path d="M14 20 L24 14 L34 20" fill="none" stroke="#F5B041" stroke-width="3"/><path d="M14 28 L24 22 L34 28" fill="none" stroke="#F5B041" stroke-width="3"/><path d="M14 36 L24 30 L34 36" fill="none" stroke="#8FDCF5" stroke-width="3"/></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 700; font-size: 18px">[COMMANDER NAME]</span><span style="font-size: 14px; color: #F5B041; font-weight: 700">LEVEL 34</span></div>
+<span style="font-size: 14px; color: #9FB6C2">Commodore · Gold III</span>
+<div style="height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px"><div style="width: 58%; height: 4px; background: #F5B041; border-radius: 2px"></div></div>
+</div>
+</div>
+<div style="position: absolute; right: 48px; top: 168px; width: 380px; display: flex; flex-direction: column; gap: 20px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #C9DAE2">NEWS</span>
+<article class="tb-fi" style="display: flex; flex-direction: column; background: rgba(5,11,16,0.86); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px; overflow: hidden">
+<img src="/_blob/e7a5560ed0dbb4a025924f66bc85281c" alt="Top-down view of the Broken Reef map" style="width: 100%; height: 150px; object-fit: cover; display: block">
+<div style="padding: 14px 18px 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #3DD6A3">NEW MAP</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px">Broken Reef joins the ranked pool</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">Nine islands, five vents, no land route between bases until Ebb.</span></div>
+</article>
+<article class="tb-f" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: rgba(5,11,16,0.86); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #F5B041">SEASON 1 · HIGH WATER</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px">Tide War weekend</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">The tide speeds up every cycle until the map drowns. Double medals until Monday.</span></article>
+<article class="tb-f" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: rgba(5,11,16,0.86); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">PATCH 1.2</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px">Meridian relocation speed reduced</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">Anchored barges now take 6 s to lift anchor, up from 4 s.</span></article>
+</div>
+<div class="tb-f" style="position: absolute; right: 48px; bottom: 48px; width: 380px; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(5,11,16,0.86); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px">
+<div style="display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #C9DAE2">FRIENDS · 3 ONLINE</span><button type="button" style="background: none; border: 0; color: #8FD6FF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Invite</button></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5CF07A"></span><span style="flex-grow: 1">[FRIEND NAME]</span><span style="font-size: 14px; color: #9FB6C2">In lobby · Twin Harbours</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5B041"></span><span style="flex-grow: 1">[FRIEND NAME]</span><span style="font-size: 14px; color: #9FB6C2">In match · Ranked 1v1</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5CF07A"></span><span style="flex-grow: 1">[FRIEND NAME]</span><span style="font-size: 14px; color: #9FB6C2">Main menu</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

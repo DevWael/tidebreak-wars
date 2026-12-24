@@ -1,0 +1,21 @@
+Weapon,Source,Type,Damage,Radius,Delivery and timing,Friendly and self,AI
+Ram,Bulwark ability,AP,300 to the first Heavy target; crushes light vehicles and walls,Contact,4 s charge at +80% speed; cooldown 25 s,Steers around allies,Autocast off; see the Bulwark.
+Creeping Barrage,Thunderhead ability,HE,24 x 80,"5 m each, along a 40 m line",Over 8 s; cooldown 45 s,Allies 25%,The player draws the line; with autocast on it follows the longest line of defences in range.
+Drifting Mines,Tidecaller ability,AP,350 to the first enemy ship,Contact,"6 mines; arm in 3 s, last 3 minutes, drift with the tide; cooldown 40 s",Never trigger on allies,Autocast on; see the Tidecaller.
+Limpet charge,Pearl Diver (Coral Sultanate),AP,300,Contact,Planted on a ship or water structure; detonates after 5 s; restocks at a Dojo Barge,None,Plants on the largest ship within 10 m.
+Crush,Tracked and legged crushers,—,Kills a crushable unit outright,The crusher's footprint,On contact,Never crushes its own team,"On Aggressive, crushers path through enemy infantry."
+Burning ground,"Stoker flamer, Zeppelin bombs, Halo Array",Fire,"10, 20 and 20 per second",The burnt patch,"6, 8 and 8 s",Allies 25%,Units on Guard step out of it.
+Stoker tank burst,"Stoker death, 25% chance",Fire,60,4 m,Instant,Everyone 100%,—
+Rack cook-off,Thunderhead death,HE,120,6 m,Instant,Everyone 100%,—
+Orb burst,Stormglass death,Energy,300,12 m,Instant,Everyone 100%,—
+Airship crash,Zeppelin Forge death,HE,800,15 m,"Falls for 6 s, then explodes",Everyone 100%,A warning marker appears under it; units on Guard move out.
+Fusion Plant blast,Fusion Plant destroyed,HE,300,12 m,Instant,Everyone 100%,—
+Furnace burst,Furnace Plant destroyed,Fire,200,10 m,Instant,Everyone 100%,—
+Fuel drums,Neutral prop,HE,"250, plus burning ground for 6 s",8 m,When destroyed,Everyone 100%,Units never take cover next to them.
+Artillery Barrage,"Ironward doctrine, Tier 2",HE,20 x 200,"5 m each, in a 40 m circle",Over 10 s,Allies 25%,Player-aimed.
+Prism Lance,Concord mass destruction,Energy,"3 x 1,500","12 m each, in a 50 m area",5 s warning,Everyone 100%,Player-aimed. Units step out of the warning area.
+Iron Rain,Ironward mass destruction,HE,30 x 300,"6 m each, along a 150 m line",6 s warning,Everyone 100%,Player-aimed. Units step out of the warning area.
+Typhoon,Meridian mass destruction,Energy,80 per second,A 40 m storm that crosses 200 m in 20 s,6 s warning; grounds aircraft and pushes ships,Everyone 100%,Player-aimed. Units step out of its path.
+Halo Array,Concord superweapon,Energy,"600 per second in the core, 150 at the edge","A 9 m wide beam, steered at up to 8 m/s",5 s preview; burns for 10 s,Everyone 100%,A command structure keeps at least 30% health.
+Quake Hammer,Ironward superweapon,HE,"3,000 to structures; 1,200 to 300 to units",40 m,10 s warning while it tunnels,Everyone 100%,A command structure keeps at least 30% health.
+Maelstrom Engine,Meridian superweapon,Energy,400 per second in the 12 m eye; ships that stay 3 s sink,45 m whirlpool pulling at 4 m/s,5 s warning; lasts 15 s,Everyone 100%,Only on water or flooded tiles.

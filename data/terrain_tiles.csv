@@ -1,0 +1,9 @@
+Tile,Height band,At Ebb,At Flood,Moves as,Cover,Buildable,Notes
+Sand flats,Seabed flats,Dry sand,Shallow water,Dry sand at Ebb; water at Flood,None,Ebb only: lowland stilts or Meridian barges,The main Ebb battlefield.
+Wet sand shore,Flats to lowland,Wet sand,"Wading, then shallow",Wet sand,None,Stilts or barges,Where amphibious units land.
+Grass plateau,High ground,Dry,Dry,Grass,Light in trees,"Yes, always online",Scarce and safe; Meridian barges cannot reach it.
+Rock cliff,Lowland to high ground,Dry,Foot of the cliff floods,"Cliff face: only legged units, at half speed",Heavy for infantry at the edge,No,"Blocks all wheeled, tracked and hover units."
+Cliff ramp,Lowland to high ground,Dry,Lower end floods,Packed earth,None,No,The only vehicle route up a cliff.
+Seabed basin,Below the flats,Deep water,Deep water,Water at every phase,None,Naval structures only,The only place submarines can stay submerged at Ebb. Every map with water starts gives each side one.
+Sandbar,Seabed flats,Dry ridge,Shallow water,Dry sand at Ebb,None,No,A walkable bridge between islands at Ebb.
+Water surface,All water tiles,Waterline low,Waterline high,Water,None,Naval structures only,A 48 m plane placed at the current waterline.

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak multiplayer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/a7f000f8be402a97d841510726c4e5c6" alt="" style="position: absolute; left: -60px; top: -60px; width: 2040px; height: 1200px; object-fit: cover; display: block; filter: blur(18px) brightness(0.26)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(140,190,215,0.22); background: rgba(5,11,16,0.6)">
+<div style="display: flex; align-items: center; gap: 24px">
+<a class="tb-d" href="F03-MainMenu.dc.html" aria-label="Back to main menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">MAIN MENU › MULTIPLAYER</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">MULTIPLAYER</h1></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-size: 15px; color: #9FB6C2">Party</span>
+<span class="tb-r" style="height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5CF07A"></span>[COMMANDER NAME]</span>
+<span class="tb-r" style="height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5CF07A"></span>[FRIEND NAME]</span>
+<button type="button" aria-label="Invite to party" style="width: 44px; height: 44px; background: none; border: 1px dashed rgba(140,190,215,0.4); border-radius: 4px; color: #C9DAE2; font-size: 22px; cursor: pointer">+</button>
+</div>
+</header>
+<section class="tb-f" aria-label="Ranked" style="position: absolute; left: 64px; top: 124px; width: 560px; height: 892px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 20px; background: rgba(5,11,16,0.88); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px">
+<div style="display: flex; align-items: center; gap: 20px">
+<svg role="img" aria-label="Gold division emblem" viewBox="0 0 96 96" width="104" height="104"><path d="M48 4 L88 22 V52 C88 72 70 86 48 92 C26 86 8 72 8 52 V22 Z" fill="#2B2412" stroke="#F5B041" stroke-width="4"/><path d="M48 18 L56 38 L78 40 L61 54 L66 76 L48 64 L30 76 L35 54 L18 40 L40 38 Z" fill="#F5B041"/></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">RANKED 1v1 · SEASON 1</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: #F5B041">GOLD III</span><span style="font-size: 16px">Rating [RATING] · [W]–[L] this season</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #9FB6C2">Promotion to Gold II</span><span>3 of 5 wins</span></div><div style="display: flex; gap: 4px"><span style="flex: 1; height: 8px; background: #F5B041; border-radius: 2px"></span><span style="flex: 1; height: 8px; background: #F5B041; border-radius: 2px"></span><span style="flex: 1; height: 8px; background: #F5B041; border-radius: 2px"></span><span style="flex: 1; height: 8px; background: rgba(255,255,255,0.14); border-radius: 2px"></span><span style="flex: 1; height: 8px; background: rgba(255,255,255,0.14); border-radius: 2px"></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">QUEUE</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button class="tb-r" type="button" aria-pressed="true" style="height: 52px; background: rgba(245,176,65,0.18); border: 1px solid #F5B041; border-radius: 4px; color: #EAF4F8; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px; cursor: pointer">1 v 1</button>
+<button class="tb-r" type="button" style="height: 52px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #C9DAE2; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px; cursor: pointer">2 v 2 with party</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">FACTION</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<button class="tb-r" type="button" aria-pressed="true" style="height: 44px; background: rgba(79,180,240,0.2); border: 1px solid #4FB4F0; border-radius: 3px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Concord</button>
+<button class="tb-r" type="button" style="height: 44px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Ironward</button>
+<button class="tb-r" type="button" style="height: 44px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Meridian</button>
+<button class="tb-r" type="button" style="height: 44px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Random</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">MAP POOL · VETO ONE</span>
+<div style="height: 48px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border-radius: 3px"><img src="/_blob/4e9c9d0091e7c93a82d6a52d8cc41732" alt="" style="width: 32px; height: 32px; border-radius: 2px"><span style="flex-grow: 1">Saltmarsh Crossing</span><span style="font-size: 14px; color: #5CF07A; font-weight: 700">IN</span></div>
+<div style="height: 48px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border-radius: 3px"><img src="/_blob/e7a5560ed0dbb4a025924f66bc85281c" alt="" style="width: 32px; height: 32px; border-radius: 2px"><span style="flex-grow: 1">Broken Reef</span><span style="font-size: 14px; color: #5CF07A; font-weight: 700">IN</span></div>
+<div class="tb-r" style="height: 48px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 12px; background: rgba(255,90,74,0.08); border: 1px solid rgba(255,90,74,0.35); border-radius: 3px"><img src="/_blob/61c1a00bc8a8b2c6cbd46aeda4989c05" alt="" style="width: 32px; height: 32px; border-radius: 2px; filter: grayscale(1)"><span style="flex-grow: 1; color: #9FB6C2; text-decoration: line-through">Twin Harbours</span><span style="font-size: 14px; color: #FF8A7A; font-weight: 700">VETOED</span></div>
+</div>
+<div class="tb-r" style="margin-top: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(245,176,65,0.1); border: 1px solid rgba(245,176,65,0.5); border-radius: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 28px; color: #F5B041">SEARCHING</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums">0:23</span></div>
+<span style="font-size: 15px; color: #C9DAE2">Estimated wait under a minute · Region: [REGION]</span>
+<div style="display: flex; gap: 8px"><a class="tb-g" href="F17-Loading.dc.html" style="flex-grow: 1; height: 48px; display: flex; align-items: center; justify-content: center; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none; font-weight: 700">Match found · Accept</a><button class="tb-d" type="button" style="height: 48px; padding: 0 18px; background: none; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Cancel</button></div>
+</div>
+</section>
+<section class="tb-f" aria-label="Custom games" style="position: absolute; left: 664px; top: 124px; width: 1192px; height: 892px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: rgba(5,11,16,0.88); border: 1px solid rgba(140,190,215,0.26); border-radius: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 32px">CUSTOM GAMES</span>
+<div style="display: flex; gap: 8px">
+<span class="tb-r" style="height: 44px; width: 300px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #6F8794"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6F8794" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16 L21 21"/></svg>Search lobbies</span>
+<a class="tb-g" href="F07-SkirmishLobby.dc.html" style="height: 44px; padding: 0 18px; display: flex; align-items: center; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none; font-weight: 700">Create game</a>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; padding: 0 14px; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2"><span>LOBBY</span><span>HOST</span><span>MAP</span><span>MODE</span><span>PLAYERS</span><span>TIDE</span><span>PING</span></div>
+<div class="tb-r" style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(245,176,65,0.1); border: 1px solid rgba(245,176,65,0.5); border-radius: 3px; font-size: 16px"><span style="font-weight: 700">Casual 2v2, all welcome</span><span>[PLAYER NAME]</span><span>Twin Harbours</span><span>Skirmish</span><span>2 / 4</span><span>5:00</span><span style="color: #5CF07A">24</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px"><span style="font-weight: 700">Tide War, no superweapons</span><span>[PLAYER NAME]</span><span>Iron Delta</span><span>Tide War</span><span>3 / 4</span><span>Faster</span><span style="color: #5CF07A">41</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px"><span style="font-weight: 700">Meridian practice</span><span>[PLAYER NAME]</span><span>Broken Reef</span><span>Skirmish</span><span>1 / 2</span><span>5:00</span><span style="color: #5CF07A">57</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><svg role="img" aria-label="Password" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#F5B041" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11"/></svg>Clan scrim</span><span>[PLAYER NAME]</span><span>Saltmarsh Crossing</span><span>Skirmish</span><span>3 / 4</span><span>5:00</span><span style="color: #F5B041">88</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px"><span style="font-weight: 700">Co-op vs 3 Admiral AI</span><span>[PLAYER NAME]</span><span>Iron Delta</span><span>Co-op</span><span>2 / 3</span><span>4:00</span><span style="color: #5CF07A">33</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px"><span style="font-weight: 700">Newcomers only</span><span>[PLAYER NAME]</span><span>Saltmarsh Crossing</span><span>Skirmish</span><span>1 / 2</span><span>6:00</span><span style="color: #5CF07A">29</span></div>
+<div style="height: 56px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 200px 190px 110px 90px 90px 70px; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px; color: #9FB6C2"><span style="font-weight: 700">FFA, map editor creations</span><span>[PLAYER NAME]</span><span>[CUSTOM MAP]</span><span>Skirmish</span><span>6 / 6</span><span>5:00</span><span style="color: #FF8A7A">142</span></div>
+<div style="margin-top: auto; display: flex; justify-content: space-between; font-size: 15px; color: #9FB6C2"><span>7 lobbies · showing all regions</span><span>Double-click to join · Spectate with S</span></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

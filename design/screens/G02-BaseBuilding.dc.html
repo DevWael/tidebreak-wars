@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak base building</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/5183258c25aa95a6e30b0ccac80a45c9" alt="Placing a War Hangar: a translucent blue ghost over a green placement grid, with red cells where the ground is too steep, beside the Harbour Command" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block">
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px">
+<dc-import name="C-Hud" bg="" phase="ebb" timer="0:10" marker="27%" brine="3,680" income="+440 / min" power="25 / 20" power-pct="100%" low-power="{{ yes }}" supply="5 / 120" clock="01:20" tier-text="Tier 1 · 2 of 6 vents held" tab="structures" alert="Low power. Build a Fusion Plant before placing the War Hangar." alert-tone="amber" cameos="{{ cameos }}" queue="{{ queue }}" sw="{{ sw }}" view="{{ view }}" hint-size="1920px,1080px"></dc-import>
+</div>
+<div class="tb-r" style="position: absolute; left: 980px; top: 390px; width: 330px; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: rgba(6,14,20,0.9); border: 1px solid rgba(79,180,240,0.7); border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.5)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px">WAR HANGAR</span><span style="font-weight: 700; color: #F5B041">1,800</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<div style="display: flex; gap: 8px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 3px; background: rgba(92,240,122,0.8)"></span><span>Left-click to place</span></div>
+<div style="display: flex; gap: 8px; align-items: center"><span style="padding: 0 6px; border: 1px solid #3E6478; border-radius: 3px; font-size: 13px; font-weight: 700">R</span><span>Rotate 45°</span></div>
+<div style="display: flex; gap: 8px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 3px; background: rgba(255,90,74,0.8)"></span><span style="color: #FF8A7A">Red cells: slope too steep</span></div>
+</div>
+<span style="font-size: 13px; color: #9FB6C2">Right-click to cancel · Shift to place several</span>
+</div>
+<div class="tb-p tb-q" style="position: absolute; left: 16px; top: 84px; width: 360px; box-sizing: border-box; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; background: rgba(6,14,20,0.78); border: 1px solid rgba(140,190,215,0.22); border-radius: 4px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #F5B041">OPENING ORDERS</span>
+<div style="display: flex; gap: 10px; font-size: 15px; color: #9FB6C2"><span style="width: 16px; height: 16px; margin-top: 2px; border-radius: 3px; background: #2F6B45"></span><span style="text-decoration: line-through">Build a Brine Extractor on the east vent</span></div>
+<div style="display: flex; gap: 10px; font-size: 15px"><span style="width: 16px; height: 16px; margin-top: 2px; border: 2px solid #F5B041; border-radius: 3px"></span><span>Build a War Hangar</span></div>
+<div style="display: flex; gap: 10px; font-size: 15px"><span style="width: 16px; height: 16px; margin-top: 2px; border: 2px solid #9FB6C2; border-radius: 3px"></span><span>Scout the flats with a Gull</span></div>
+</div>
+<div class="tb-p tb-q" style="position: absolute; left: 470px; bottom: 16px; width: 760px; height: 150px; box-sizing: border-box; padding: 14px; display: flex; gap: 16px; background: rgba(6,14,20,0.88); border: 1px solid rgba(140,190,215,0.26); border-top: 3px solid #4FB4F0; border-radius: 4px">
+<img src="/_blob/745acb72370da5fee2e276a5b4c6a687" alt="War Hangar" style="width: 160px; height: 120px; object-fit: cover; border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; display: block">
+<div style="flex-grow: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; align-content: center; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><span style="color: #9FB6C2">Build time</span><span style="font-weight: 600">0:30</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #9FB6C2">Power</span><span style="font-weight: 600; color: #FF8A7A">−15</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #9FB6C2">Armour</span><span style="font-weight: 600">Heavy</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #9FB6C2">Requires</span><span style="font-weight: 600; color: #5CF07A">Garrison ✓</span></div>
+<div style="grid-column: span 2; color: #C9DAE2">Produces Tankers, Skiff Lancers, Halberds and, at Tier 3, Aegis Walkers.</div>
+</div>
+<div class="tb-r" style="width: 170px; flex-shrink: 0; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; background: rgba(245,176,65,0.12); border: 1px solid rgba(245,176,65,0.5); border-radius: 4px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #F5B041">PREFAB DROP</span>
+<span style="font-size: 14px; line-height: 1.4">Lands anywhere in radar range. Fragile while it settles.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+yes: true,
+cameos: [
+{ img: '/_blob/88f849c1b7d933e7cd36f7030ae80fbf', label: 'Fusion Plant', cost: '700', key: 'Q', state: 'ready', badge: 'BUILD' },
+{ img: '/_blob/c234dd699605a6d5493fdfbb4cb581d0', label: 'Garrison', cost: '500', key: 'W' },
+{ img: '/_blob/745acb72370da5fee2e276a5b4c6a687', label: 'War Hangar', cost: '1,800', key: 'E', state: 'selected', badge: 'PLACE' },
+{ img: '/_blob/2d005d7227e53d24be519cb9e02c2abd', label: 'Extractor', cost: '1,200', key: 'A' },
+{ img: '/_blob/efd599aa505aef3765929088179a7fbb', label: 'Naval Yard', cost: '1,600', key: 'S' },
+{ img: '/_blob/e8c45ec663db71cc172391be8d7ad339', label: 'Radar', cost: '1,000', key: 'D', state: 'locked', lock: 'LOCKED' }
+],
+queue: [{ label: 'Fusion Plant · assembling', time: '0:09', pct: '55%' }, { label: 'War Hangar · waiting for power', time: 'Hold', pct: '0%' }],
+sw: [], view: [0, 182]
+};
+}
+}
+</script>
+</body>
+</html>

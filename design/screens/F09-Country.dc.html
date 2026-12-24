@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak choose a country</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/6b669fc20fc762e945603b372a826371" alt="" style="position: absolute; left: -60px; top: -60px; width: 2040px; height: 1200px; object-fit: cover; display: block; filter: blur(18px) brightness(0.28)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(140,190,215,0.22); background: rgba(5,11,16,0.6)">
+<div style="display: flex; align-items: center; gap: 24px">
+<a class="tb-d" href="F08-Faction.dc.html" aria-label="Back to faction" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #8FD6FF">CONCORD OF FREE HARBOURS · STEP 2 OF 2</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">CHOOSE YOUR COUNTRY</h1></div>
+</div>
+<span style="font-size: 16px; color: #9FB6C2">Each country adds one bonus and one unique unit or doctrine card</span>
+</header>
+<div style="position: absolute; left: 64px; top: 116px; width: 1792px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+<button class="tb-si" type="button" aria-pressed="true" style="padding: 0; text-align: left; display: flex; flex-direction: column; background: rgba(5,11,16,0.9); border: 3px solid #4FB4F0; border-radius: 6px; overflow: hidden; color: #EAF4F8; font-family: inherit; cursor: pointer">
+<span style="padding: 22px 26px 14px; display: flex; gap: 20px; align-items: center">
+<svg role="img" aria-label="Valemont flag" viewBox="0 0 140 96" width="140" height="96" style="flex-shrink: 0; border-radius: 3px"><rect width="140" height="96" fill="#EDEFF0"/><rect y="60" width="140" height="36" fill="#1F84D6"/><path d="M0 60 Q35 46 70 60 T140 60 V68 Q105 54 70 68 T0 68 Z" fill="#0F5E9E"/><path d="M70 14 L80 44 H60 Z" fill="#F5B041"/><rect x="58" y="44" width="24" height="5" fill="#F5B041"/></svg>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">Valemont Free Port</span><span style="font-size: 16px; font-style: italic; color: #A9C0CC">"Every tide brings trade."</span></span>
+</span>
+<span style="padding: 0 26px 22px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">NATIONAL BONUS · MERCHANT FLEET</span>
+<span style="font-size: 16px; line-height: 1.5">Naval Yards build ships 15% faster. Tankers carry 10% more brine-fire on water routes.</span>
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">UNIQUE UNIT</span>
+<span style="display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; background: rgba(255,255,255,0.04); border-radius: 4px"><img src="/_blob/a2b65d8fdffcf72a547a9b12fbb28bb8" alt="" style="width: 100%; height: 196px; object-fit: contain; border-radius: 3px; display: block; background: radial-gradient(ellipse 70% 75% at 50% 45%, rgba(126,170,192,0.42), rgba(10,26,36,0.70) 80%)"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; font-size: 18px">Gilded Lamplighter</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">Replaces the Lamplighter. Its flare also reveals submerged units.</span></span></span>
+<span style="display: flex; gap: 8px"><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Naval</span><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Economy</span></span>
+</span>
+</button>
+<button class="tb-fi" type="button" style="padding: 0; text-align: left; display: flex; flex-direction: column; background: rgba(5,11,16,0.88); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; color: #EAF4F8; font-family: inherit; cursor: pointer">
+<span style="padding: 22px 26px 14px; display: flex; gap: 20px; align-items: center">
+<svg role="img" aria-label="Aurelian Isles flag" viewBox="0 0 140 96" width="140" height="96" style="flex-shrink: 0; border-radius: 3px"><rect width="140" height="96" fill="#1F84D6"/><path d="M0 96 L140 0 V24 L35 96 Z" fill="#EDEFF0"/><circle cx="40" cy="32" r="14" fill="#F5B041"/><path d="M84 60 L120 52 L88 66 Z" fill="#EDEFF0"/></svg>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">Aurelian Isles</span><span style="font-size: 16px; font-style: italic; color: #A9C0CC">"The sky is our harbour."</span></span>
+</span>
+<span style="padding: 0 26px 22px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">NATIONAL BONUS · SKY LANES</span>
+<span style="font-size: 16px; line-height: 1.5">Aircraft cost 10% less. Airfields rearm Kestrels twice as fast.</span>
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">UNIQUE DOCTRINE CARD</span>
+<span style="display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; background: rgba(255,255,255,0.04); border-radius: 4px"><img src="/_blob/2b9ac1c40401d8a971cd53b0188d12e9" alt="" style="width: 100%; height: 196px; object-fit: contain; border-radius: 3px; display: block; background: radial-gradient(ellipse 70% 75% at 50% 45%, rgba(126,170,192,0.42), rgba(10,26,36,0.70) 80%)"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; font-size: 18px">Wing Patrol</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">Calls two Kestrels to guard an area for 45 seconds.</span></span></span>
+<span style="display: flex; gap: 8px"><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Air</span><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Harass</span></span>
+</span>
+</button>
+<button class="tb-fi" type="button" style="padding: 0; text-align: left; display: flex; flex-direction: column; background: rgba(5,11,16,0.88); border: 1px solid rgba(140,190,215,0.3); border-radius: 6px; overflow: hidden; color: #EAF4F8; font-family: inherit; cursor: pointer">
+<span style="padding: 22px 26px 14px; display: flex; gap: 20px; align-items: center">
+<svg role="img" aria-label="Northmark flag" viewBox="0 0 140 96" width="140" height="96" style="flex-shrink: 0; border-radius: 3px"><rect width="140" height="96" fill="#23384A"/><rect x="0" y="40" width="140" height="16" fill="#EDEFF0"/><rect x="38" y="0" width="16" height="96" fill="#EDEFF0"/><path d="M98 18 L106 34 L124 34 L110 44 L116 62 L98 51 L80 62 L86 44 L72 34 L90 34 Z" fill="#8FD6FF"/></svg>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">Northmark Federation</span><span style="font-size: 16px; font-style: italic; color: #A9C0CC">"Steel holds when water won't."</span></span>
+</span>
+<span style="padding: 0 26px 22px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">NATIONAL BONUS · COLD STEEL</span>
+<span style="font-size: 16px; line-height: 1.5">Halberds take 10% less damage. Units in wading depth lose only half the usual speed.</span>
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">UNIQUE UNIT</span>
+<span style="display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; background: rgba(255,255,255,0.04); border-radius: 4px"><img src="/_blob/65e0fc96d4cb9af518019021d57bf00d" alt="" style="width: 100%; height: 196px; object-fit: contain; border-radius: 3px; display: block; background: radial-gradient(ellipse 70% 75% at 50% 45%, rgba(126,170,192,0.42), rgba(10,26,36,0.70) 80%)"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; font-size: 18px">Frostline Halberd</span><span style="font-size: 15px; line-height: 1.4; color: #A9C0CC">Replaces the Halberd. Its shells slow targets by 25% for 3 seconds.</span></span></span>
+<span style="display: flex; gap: 8px"><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Armour</span><span style="padding: 4px 10px; background: rgba(79,180,240,0.16); border-radius: 3px; font-size: 14px; font-weight: 700">Defence</span></span>
+</span>
+</button>
+</div>
+<section aria-label="Countries of the other factions" style="position: absolute; left: 64px; top: 846px; width: 1792px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+<div class="tb-f" style="padding: 14px 24px 16px; display: flex; flex-direction: column; gap: 6px; background: rgba(5,11,16,0.84); border: 1px solid rgba(255,107,91,0.35); border-radius: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #FF8A7A">IRONWARD UNION COUNTRIES</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 1.4">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Kessel Directorate</span><span style="color: #A9C0CC">Structures assemble 15% faster</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Grau Marches</span><span style="color: #A9C0CC">Defences have 20% more health</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Steppe Combine</span><span style="color: #A9C0CC">Haulers carry 25% more</span></div>
+</div>
+</div>
+<div class="tb-f" style="padding: 14px 24px 16px; display: flex; flex-direction: column; gap: 6px; background: rgba(5,11,16,0.84); border: 1px solid rgba(61,214,163,0.35); border-radius: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #3DD6A3">MERIDIAN COMPACT COUNTRIES</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 1.4">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Jade Strait League</span><span style="color: #A9C0CC">Ships repair while anchored</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Coral Sultanate</span><span style="color: #A9C0CC">Tidecallers cost 20% less, mines recharge faster</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 700; font-size: 16px">Monsoon Republic</span><span style="color: #A9C0CC">Stormglass unlocks at Tier 2</span></div>
+</div>
+</div>
+</section>
+<footer style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(140,190,215,0.22); background: rgba(5,11,16,0.6)">
+<span style="font-size: 16px; color: #9FB6C2">Concord · <strong style="color: #EAF4F8">Valemont Free Port</strong></span>
+<a class="tb-g" href="F07-SkirmishLobby.dc.html" style="height: 60px; padding: 0 40px; display: flex; align-items: center; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.06em">CONFIRM</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concord structures catalog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8FD6FF}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="width: 1920px; height: 1640px; box-sizing: border-box; padding: 56px 64px 64px; display: flex; flex-direction: column; gap: 32px; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 24px; border-bottom: 3px solid #4FB4F0">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 15px; font-weight: 700; letter-spacing: 0.16em; color: #4FB4F0">ASSET LIBRARY · CONCORD OF FREE HARBOURS</div>
+<h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: 0.02em">STRUCTURES</h1>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 16px; color: #A9C0CC">
+<span><strong style="color: #EAF4F8">13 assets</strong> · built as prefab drops, airlifted into radar range</span>
+<span>Each ships as .glb and .fbx with four LODs in the game-ready pack</span>
+</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="13">
+<article class="tb-ci" style="display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(8,20,28,0.55), rgba(5,13,18,0.86)); border: 1px solid rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden">
+<img src="{{ item.img }}" alt="{{ item.name }}" style="width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; background: radial-gradient(ellipse 75% 70% at 50% 42%,#6E93A8,#2C4A5C 58%,#132733 100%)">
+<div style="padding: 14px 24px 26px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05">{{ item.name }}</h2>
+<span style="flex-shrink: 0; font-size: 13px; font-weight: 700; color: #4FB4F0">{{ item.tier }}</span>
+</div>
+<span style="font-size: 15px; color: #A9C0CC">{{ item.role }}</span>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A9C0CC">Cost</span><span style="font-weight: 700; color: #F5B041">{{ item.cost }}</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A9C0CC">Size</span><span>{{ item.size }}</span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8FD6FF; overflow-wrap: anywhere">{{ item.file }}</span>
+</div>
+</article>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1640}}'>
+class Component extends DCLogic {
+renderVals() {
+return { items: [{"name": "Harbour Command", "role": "Command structure", "tier": "Tier 1", "cost": "Free", "size": "25.94 × 13.4 × 25.94 m", "file": "concord/structures/concord-hq/", "img": "/_blob/44817606582cda44feb1ff59742b4ec2"},{"name": "Fusion Plant", "role": "Power", "tier": "Tier 1", "cost": "700", "size": "11.92 × 8.88 × 8.92 m", "file": "concord/structures/concord-power/", "img": "/_blob/88f849c1b7d933e7cd36f7030ae80fbf"},{"name": "Garrison", "role": "Infantry production", "tier": "Tier 1", "cost": "500", "size": "15.92 × 7.82 × 12.01 m", "file": "concord/structures/concord-barracks/", "img": "/_blob/c234dd699605a6d5493fdfbb4cb581d0"},{"name": "War Hangar", "role": "Vehicle production", "tier": "Tier 1", "cost": "1,800", "size": "18.92 × 7.45 × 23.92 m", "file": "concord/structures/concord-hangar/", "img": "/_blob/745acb72370da5fee2e276a5b4c6a687"},{"name": "Brine Extractor", "role": "Resource extraction", "tier": "Tier 1", "cost": "1,200", "size": "9.65 × 10.85 × 9.19 m", "file": "concord/structures/concord-extractor/", "img": "/_blob/2d005d7227e53d24be519cb9e02c2abd"},{"name": "Naval Yard", "role": "Ship production", "tier": "Tier 1", "cost": "1,600", "size": "30.3 × 17.15 × 24 m", "file": "concord/structures/concord-navalyard/", "img": "/_blob/efd599aa505aef3765929088179a7fbb"},{"name": "Airfield", "role": "Aircraft production", "tier": "Tier 2", "cost": "1,500", "size": "40.42 × 13.2 × 23.2 m", "file": "concord/structures/concord-airfield/", "img": "/_blob/477c18a0ecd299a54f123f1cc2e35e32"},{"name": "Radar Uplink", "role": "Tier 2 tech, radar", "tier": "Tier 2", "cost": "1,000", "size": "7.92 × 13.1 × 7.92 m", "file": "concord/structures/concord-radar/", "img": "/_blob/e8c45ec663db71cc172391be8d7ad339"},{"name": "Research Spire", "role": "Tier 3 tech", "tier": "Tier 3", "cost": "2,500", "size": "13.8 × 21.1 × 13.8 m", "file": "concord/structures/concord-research/", "img": "/_blob/f85d8912f19980107a8d573ad9bbe351"},{"name": "Sentinel Turret", "role": "Anti-armour defence", "tier": "Tier 1", "cost": "800", "size": "5.73 × 5.55 × 7.97 m", "file": "concord/structures/concord-sentinel/", "img": "/_blob/aeec22ca235e872a2958038132a6e2dc"},{"name": "Skyguard Battery", "role": "Anti-air defence", "tier": "Tier 2", "cost": "900", "size": "5.73 × 5.5 × 5.73 m", "file": "concord/structures/concord-skyguard/", "img": "/_blob/9a2fd2f8ef0fa6c9a0ba22294de45dcc"},{"name": "Sea Wall Pylon", "role": "Tide control", "tier": "Tier 3", "cost": "2,000", "size": "5.5 × 11.1 × 5.5 m", "file": "concord/structures/concord-seawall/", "img": "/_blob/b92a8509dd2103a498f21d116bdadca4"},{"name": "Halo Array", "role": "Superweapon", "tier": "Tier 3", "cost": "5,000", "size": "26.95 × 23 × 26.95 m", "file": "concord/structures/concord-halo/", "img": "/_blob/57d9f9bcc5f0dc5e4a02d8628d17ae0b"}] };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+Faction,Unit,Weapon,Type,Damage,Reload,Range,Splash,Hit chance,Targets,Best DPS
+concord,Warden,Service rifle,Bullet,14,0.6 s,45 m,—,85%,ground,23 vs Infantry
+concord,Skiff Lancer,Twin lance guns,Energy,32 x 2,1.2 s,50 m,—,80%,"ground, ships",67 vs Heavy
+concord,Halberd,Lance cannon,Energy,120,2.5 s,55 m (77 m locked down),1 m,88%,"ground, ships",60 vs Heavy
+concord,Kestrel,Gyre missiles (air mode),AP,90,0.35 s,70 m,—,95%,air,257 vs Air
+concord,Kestrel,Guided bombs (strike mode),HE,450,1.5 s,15 m (drop),6 m,90%,"ground, ships",300 vs Infantry
+concord,Lamplighter,Twin 76 mm deck gun,AP,70 x 2,2 s,70 m,—,85%,"ground, ships",70 vs Heavy
+concord,Aegis Walker,Pulse point-defence,Energy,25,0.5 s,45 m,—,95%,"air, missiles",38 vs Air
+concord,Prism Carrier,Prism drones (16),Energy,9,0.5 s,"25 m from each drone, leash 120 m",—,95%,"ground, ships, air",22 vs Heavy
+ironward,Conscript Line,Bolt rifle,Bullet,9,0.9 s,40 m,—,75%,ground,10 vs Infantry
+ironward,Stoker,Furnace flamer,Fire,18,0.25 s,18 m,4 m,100%,ground,108 vs Infantry
+ironward,Mule,Heavy machine gun,Bullet,10,0.2 s,40 m,—,75%,"ground, air",50 vs Infantry
+ironward,Bulwark,Twin 120 mm cannon,AP,100 x 2,3.2 s,50 m,1 m,80%,"ground, ships",62 vs Heavy
+ironward,Thunderhead,12-tube rocket rack,HE,80 x 12,10 s,40–160 m,5 m,60%,"ground, ships, structures",96 vs Infantry
+ironward,Pike,Torpedoes,AP,220,4 s,65 m,—,90%,ships,55 vs Hull
+ironward,Pike,Deck gun,AP,45,1.5 s,60 m,—,80%,"ground, ships",30 vs Heavy
+ironward,Anvil,Twin 203 mm turrets (3),HE,280 x 6,5 s,85 m,4 m,75%,"ground, ships, structures",336 vs Infantry
+ironward,Zeppelin Forge,Furnace bomb bay,HE,250 x 4,6 s,8 m below it,8 m,70%,"ground, ships, structures",167 vs Infantry
+meridian,Reefhand,Spear gun,AP,30,1.4 s,35 m,—,80%,"ground, ships",21 vs Heavy
+meridian,Skimmer,Nose gun,Bullet,6,0.15 s,40 m,—,75%,"ground, ships",40 vs Infantry
+meridian,Mantis,Twin 57 mm guns,AP,55 x 2,1.8 s,50 m,—,85%,"ground, ships",61 vs Heavy
+meridian,Lantern,Static pulse,Energy,40,1 s,35 m,—,100%,air,30 vs Air
+meridian,Tidecaller,40 mm deck gun,AP,35,1 s,55 m,—,85%,"ground, ships",35 vs Heavy
+meridian,Leviathan,Triple 305 mm turrets (3),HE,300 x 9,6 s,110 m,4 m,75%,"ground, ships, structures",450 vs Infantry
+meridian,Leviathan,Anti-air mounts (4),Bullet,10 x 2,0.3 s,60 m,—,80%,air,67 vs Air
+meridian,Stormglass,Lightning arc,Energy,200,2.5 s,60 m,—,100%,"ground, ships, air",100 vs Heavy

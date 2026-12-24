@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak gameplay settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/a2482d5dbb0700dd8106559b6607850a" alt="" style="position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; object-fit: cover; display: block; filter: blur(14px) brightness(0.3)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(140,190,215,0.22)">
+<a class="tb-d" href="F03-MainMenu.dc.html" aria-label="Back to main menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">MAIN MENU › SETTINGS</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">SETTINGS</h1></div>
+</header>
+<div aria-hidden="true" class="tb-p tb-q" style="position: absolute; left: 44px; top: 116px; width: 336px; height: 384px; border-radius: 4px"></div>
+<div aria-hidden="true" class="tb-p tb-q" style="position: absolute; left: 392px; top: 116px; width: 724px; height: 846px; border-radius: 4px"></div>
+<div aria-hidden="true" class="tb-p tb-q" style="position: absolute; left: 1132px; top: 116px; width: 736px; height: 846px; border-radius: 4px"></div>
+<nav aria-label="Settings sections" style="position: absolute; left: 64px; top: 134px; width: 300px; display: flex; flex-direction: column; gap: 4px">
+<a href="F13-Settings-Video.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">VIDEO</a>
+<a href="F14-Settings-Audio.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">AUDIO</a>
+<a href="F15-Settings-Controls.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">CONTROLS</a>
+<a href="F16-Settings-Gameplay.dc.html" aria-current="page" style="height: 56px; padding: 0 18px; display: flex; align-items: center; border-left: 3px solid #F5B041; background: rgba(245,176,65,0.12); text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em">GAMEPLAY</a>
+<button type="button" style="height: 56px; padding: 0 21px; display: flex; align-items: center; background: none; border: 0; color: #C9DAE2; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; cursor: pointer">NETWORK</button>
+<button type="button" style="height: 56px; padding: 0 21px; display: flex; align-items: center; background: none; border: 0; color: #C9DAE2; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; cursor: pointer">ACCOUNT</button>
+</nav>
+<section aria-label="Gameplay settings" style="position: absolute; left: 404px; top: 134px; width: 700px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2; margin-bottom: 4px">TIDE</span>
+<sc-for list="{{ tide }}" as="t" hint-placeholder-count="4">
+<div style="height: 56px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,0.055); border-radius: 4px"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ t.label }}</span><span style="font-size: 14px; color: #9FB6C2">{{ t.note }}</span></span><span class="tb-r" style="flex-shrink: 0; min-width: 160px; height: 38px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px">{{ t.value }}<span style="color: #9FB6C2">▾</span></span></div>
+</sc-for>
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2; margin: 14px 0 4px">INTERFACE</span>
+<sc-for list="{{ ui }}" as="t" hint-placeholder-count="5">
+<div style="height: 56px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,0.055); border-radius: 4px"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ t.label }}</span><span style="font-size: 14px; color: #9FB6C2">{{ t.note }}</span></span><span class="tb-r" style="flex-shrink: 0; min-width: 160px; height: 38px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px">{{ t.value }}<span style="color: #9FB6C2">▾</span></span></div>
+</sc-for>
+</section>
+<section aria-label="Accessibility" style="position: absolute; left: 1144px; top: 134px; width: 712px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2; margin-bottom: 4px">ACCESSIBILITY</span>
+<sc-for list="{{ access }}" as="t" hint-placeholder-count="5">
+<div style="height: 56px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,0.055); border-radius: 4px"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ t.label }}</span><span style="font-size: 14px; color: #9FB6C2">{{ t.note }}</span></span><span class="tb-r" style="flex-shrink: 0; min-width: 160px; height: 38px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px">{{ t.value }}<span style="color: #9FB6C2">▾</span></span></div>
+</sc-for>
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2; margin: 14px 0 4px">TEAM COLOUR PREVIEW</span>
+<div style="padding: 16px 18px; display: flex; gap: 14px; background: rgba(255,255,255,0.055); border-radius: 4px">
+<span style="flex: 1; height: 56px; display: flex; align-items: center; justify-content: center; background: #2D7DD2; border-radius: 3px; font-weight: 700">You</span>
+<span style="flex: 1; height: 56px; display: flex; align-items: center; justify-content: center; background: #8FE3F5; color: #06121A; border-radius: 3px; font-weight: 700">Ally</span>
+<span style="flex: 1; height: 56px; display: flex; align-items: center; justify-content: center; background: #F28E2B; color: #06121A; border-radius: 3px; font-weight: 700">Enemy</span>
+<span style="flex: 1; height: 56px; display: flex; align-items: center; justify-content: center; background: #6F8794; border-radius: 3px; font-weight: 700">Neutral</span>
+</div>
+</section>
+<section aria-label="Tide preview example" style="position: absolute; left: 1144px; top: 618px; width: 712px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">WHAT THE TIDE PREVIEW SHOWS</span><div style="position: relative; width: 712px; height: 300px; overflow: hidden; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><img src="/_blob/84ef1d4a1ea8a272c0f218a5e5730a8d" alt="Dry flats at Ebb with the next flood area hatched" style="width: 712px; height: 401px; margin-top: -40px; object-fit: cover; display: block"><svg aria-hidden="true" viewBox="0 0 712 318" width="712" height="318" style="position: absolute; left: 0; top: 0"><defs><pattern id="hat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="12" fill="rgba(79,180,240,0.55)"/></pattern></defs><path d="M150 0 C168 60 128 104 96 128 C150 150 196 210 214 318 H424 C414 268 436 216 470 182 C420 150 352 110 330 0 Z" fill="url(#hat)" stroke="#8FDCF5" stroke-width="2.5" stroke-dasharray="9 6"/></svg><span style="position: absolute; left: 16px; bottom: 14px; padding: 7px 12px; background: rgba(4,12,18,0.86); border-radius: 3px; font-size: 15px">Hatched ground floods at the next Rising</span></div></section>
+<footer style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; border-top: 1px solid rgba(140,190,215,0.22)">
+<button class="tb-d" type="button" style="height: 56px; padding: 0 24px; background: none; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Reset to defaults</button>
+<button class="tb-g" type="button" style="height: 56px; padding: 0 40px; background: #F5B041; border: 0; border-radius: 4px; color: #1A1200; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.06em; cursor: pointer">APPLY</button>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+var r = function (label, note, value) { return { label: label, note: note, value: value }; };
+return {
+tide: [r('Tide warning', 'Siren and banner before the water moves', '10 s before'), r('Stranded units', 'Idle units leave before they are beached or flooded', 'Warn and move'), r('Tide preview on the map', 'Hatching for tiles that flood or dry next', 'Hold Alt'), r('Minimap tide overlay', 'Shows the next waterline', 'On')],
+ui: [r('Health bars', 'Which units show a bar', 'Selected and damaged'), r('Tooltips', 'Delay before a tooltip shows', 'Short'), r('Unit responses', 'How often units answer orders', 'Normal'), r('Edge scrolling', 'Move the camera at the screen edge', 'Fast'), r('Language', 'Text and voice', 'English')],
+access: [r('Colour-blind team colours', 'Blue and orange instead of blue and red', 'On'), r('Reduce flashes', 'Softer explosions and superweapon strikes', 'Off'), r('Camera shake', 'From explosions and impacts', 'Low'), r('Text size', 'Interface text', 'Large'), r('Game speed in skirmish', 'Slower gives more time to react', 'Normal')]
+};
+}
+}
+</script>
+</body>
+</html>

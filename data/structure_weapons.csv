@@ -1,0 +1,8 @@
+Faction,Structure,Weapon,Type,Damage,Reload,Range,Splash,Hit chance,Targets,Best DPS
+concord,Sentinel Turret,Twin lance,Energy,90 x 2,2 s,70 m,—,90%,"ground, ships",112 vs Heavy
+concord,Skyguard Battery,Skyguard missiles,AP,70 x 8,6 s,95 m,—,95%,air,93 vs Air
+ironward,Command Bastion,Corner machine guns (4),Bullet,12 x 2,0.3 s,50 m,—,75%,ground,80 vs Infantry
+ironward,Pillbox,88 mm gun,AP,100,2.2 s,60 m,1 m,80%,"ground, ships",46 vs Heavy
+ironward,Flak Tower,Twin flak guns,Bullet,28 x 2,0.4 s,85 m,3 m,90%,air,140 vs Air
+meridian,Lighthouse Battery,Harbour gun,AP,95,2 s,75 m,—,85%,"ground, ships",48 vs Heavy
+meridian,Coral Battery,Coral missiles,AP,60 x 6,5 s,90 m,—,95%,air,72 vs Air

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak map select</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/4e9c9d0091e7c93a82d6a52d8cc41732" alt="" style="position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; object-fit: cover; display: block; filter: blur(14px) brightness(0.17)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(140,190,215,0.22)">
+<div style="display: flex; align-items: center; gap: 24px">
+<a class="tb-d" href="F07-SkirmishLobby.dc.html" aria-label="Back to game setup" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">GAME SETUP › MAP</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">CHOOSE A MAP</h1></div>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="tb-r" type="button" aria-pressed="true" style="height: 40px; padding: 0 14px; background: rgba(245,176,65,0.18); border: 1px solid #F5B041; border-radius: 4px; color: #EAF4F8; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">All</button>
+<button class="tb-r" type="button" style="height: 40px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #C9DAE2; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">2 players</button>
+<button class="tb-r" type="button" style="height: 40px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #C9DAE2; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">4 players</button>
+<button class="tb-r" type="button" style="height: 40px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #C9DAE2; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ranked pool</button>
+<button class="tb-r" type="button" style="height: 40px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(140,190,215,0.3); border-radius: 4px; color: #C9DAE2; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Community</button>
+</div>
+</header>
+<div style="position: absolute; left: 64px; top: 124px; width: 620px; display: flex; flex-direction: column; gap: 12px">
+<button class="tb-s" type="button" aria-pressed="true" style="height: 176px; padding: 12px; display: flex; gap: 16px; text-align: left; background: rgba(245,176,65,0.12); border: 2px solid #F5B041; border-radius: 6px; color: #EAF4F8; font-family: inherit; cursor: pointer"><img src="/_blob/4e9c9d0091e7c93a82d6a52d8cc41732" alt="" style="width: 150px; height: 150px; border-radius: 3px; display: block"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px">Saltmarsh Crossing</span><span style="font-size: 15px; color: #C9DAE2">2–4 players · Medium · 6 vents</span><span style="font-size: 15px; line-height: 1.4; color: #9FB6C2">A sandbar links two plateaus. Floods once a cycle.</span><span style="display: flex; gap: 6px"><span style="padding: 2px 8px; background: rgba(79,180,240,0.2); border-radius: 3px; font-size: 14px; font-weight: 700">RANKED</span></span></span></button>
+<button class="tb-f" type="button" style="height: 176px; padding: 12px; display: flex; gap: 16px; text-align: left; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.25); border-radius: 6px; color: #EAF4F8; font-family: inherit; cursor: pointer"><img src="/_blob/e7a5560ed0dbb4a025924f66bc85281c" alt="" style="width: 150px; height: 150px; border-radius: 3px; display: block"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px">Broken Reef</span><span style="font-size: 15px; color: #C9DAE2">2 players · Small · 5 vents</span><span style="font-size: 15px; line-height: 1.4; color: #9FB6C2">Nine islands. No land route between bases until Ebb.</span><span style="display: flex; gap: 6px"><span style="padding: 2px 8px; background: rgba(79,180,240,0.2); border-radius: 3px; font-size: 14px; font-weight: 700">RANKED</span><span style="padding: 2px 8px; background: rgba(61,214,163,0.2); border-radius: 3px; font-size: 14px; font-weight: 700">NEW</span></span></span></button>
+<button class="tb-f" type="button" style="height: 176px; padding: 12px; display: flex; gap: 16px; text-align: left; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.25); border-radius: 6px; color: #EAF4F8; font-family: inherit; cursor: pointer"><img src="/_blob/1e78da84a02fef66a999834182c04d4e" alt="" style="width: 150px; height: 150px; border-radius: 3px; display: block"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px">Iron Delta</span><span style="font-size: 15px; color: #C9DAE2">2–4 players · Large · 6 vents</span><span style="font-size: 15px; line-height: 1.4; color: #9FB6C2">Wide river channels split dry land into four zones.</span></span></button>
+<button class="tb-f" type="button" style="height: 176px; padding: 12px; display: flex; gap: 16px; text-align: left; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.25); border-radius: 6px; color: #EAF4F8; font-family: inherit; cursor: pointer"><img src="/_blob/61c1a00bc8a8b2c6cbd46aeda4989c05" alt="" style="width: 150px; height: 150px; border-radius: 3px; display: block"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px">Twin Harbours</span><span style="font-size: 15px; color: #C9DAE2">2–4 players · Medium · 5 vents</span><span style="font-size: 15px; line-height: 1.4; color: #9FB6C2">Mirrored bays with a contested island in the middle.</span><span style="display: flex; gap: 6px"><span style="padding: 2px 8px; background: rgba(79,180,240,0.2); border-radius: 3px; font-size: 14px; font-weight: 700">RANKED</span></span></span></button>
+</div>
+<section class="tb-f" aria-label="Saltmarsh Crossing details" style="position: absolute; left: 724px; top: 124px; width: 1132px; height: 836px; box-sizing: border-box; padding: 24px; display: flex; gap: 28px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.25); border-radius: 6px">
+<div class="tb-fi" style="position: relative; width: 640px; height: 640px; flex-shrink: 0; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px; overflow: hidden">
+<img src="/_blob/4e9c9d0091e7c93a82d6a52d8cc41732" alt="Saltmarsh Crossing, full map" style="width: 640px; height: 640px; display: block">
+<div style="position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px">
+<button class="tb-r" type="button" style="height: 36px; padding: 0 12px; background: rgba(6,18,26,0.9); border: 1px solid #F5B041; border-radius: 3px; color: #EAF4F8; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Ebb</button>
+<button class="tb-r" type="button" style="height: 36px; padding: 0 12px; background: rgba(6,18,26,0.9); border: 1px solid rgba(140,190,215,0.35); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Flood</button>
+<button class="tb-r" type="button" style="height: 36px; padding: 0 12px; background: rgba(6,18,26,0.9); border: 1px solid rgba(140,190,215,0.35); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Vents</button>
+</div>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px">
+<span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 44px; line-height: 1">Saltmarsh Crossing</span>
+<span style="font-size: 16px; line-height: 1.5; color: #C9DAE2">Two plateaus face each other across a long sandbar. At Ebb the flats are open ground for armour. At Flood only the plateaus and one small islet stay dry.</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 16px">
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Players</span><span style="font-weight: 700">2–4</span></div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Size</span><span style="font-weight: 700">450 × 400 m</span></div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Brine-fire vents</span><span style="font-weight: 700">6</span></div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Tide Stations</span><span style="font-weight: 700">1, on the west islet</span></div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Dry at Flood</span><span style="font-weight: 700">31% of the map</span></div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 3px"><span style="color: #9FB6C2; font-size: 14px">Dry at Ebb</span><span style="font-weight: 700">68% of the map</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">BEST FOR</span>
+<span style="font-size: 16px; line-height: 1.5">Ironward armour pushes at Ebb; Concord and Meridian fleets reach the north cliffs at Flood.</span>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #9FB6C2"><span>Author: Tidebreak team</span><span>Faction win rates show after [N] ranked matches this season</span></div>
+<a class="tb-g" href="F07-SkirmishLobby.dc.html" style="height: 60px; display: flex; align-items: center; justify-content: center; background: #F5B041; color: #1A1200; border-radius: 4px; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.06em">USE THIS MAP</a>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

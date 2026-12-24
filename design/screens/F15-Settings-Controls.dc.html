@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak control settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07121A; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/84ef1d4a1ea8a272c0f218a5e5730a8d" alt="" style="position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; object-fit: cover; display: block; filter: blur(14px) brightness(0.3)">
+<header class="tb-bar" style="position: absolute; left: 0; top: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(140,190,215,0.22)">
+<a class="tb-d" href="F03-MainMenu.dc.html" aria-label="Back to main menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#EAF4F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">MAIN MENU › SETTINGS</span><h1 style="margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.04em">SETTINGS</h1></div>
+</header>
+<div aria-hidden="true" class="tb-p tb-q" style="position: absolute; left: 44px; top: 116px; width: 336px; height: 384px; border-radius: 4px"></div>
+<div aria-hidden="true" class="tb-p tb-q" style="position: absolute; left: 392px; top: 116px; width: 1476px; height: 846px; border-radius: 4px"></div>
+<nav aria-label="Settings sections" style="position: absolute; left: 64px; top: 134px; width: 300px; display: flex; flex-direction: column; gap: 4px">
+<a href="F13-Settings-Video.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">VIDEO</a>
+<a href="F14-Settings-Audio.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">AUDIO</a>
+<a href="F15-Settings-Controls.dc.html" aria-current="page" style="height: 56px; padding: 0 18px; display: flex; align-items: center; border-left: 3px solid #F5B041; background: rgba(245,176,65,0.12); text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em">CONTROLS</a>
+<a href="F16-Settings-Gameplay.dc.html" style="height: 56px; padding: 0 21px; display: flex; align-items: center; text-decoration: none; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; color: #C9DAE2">GAMEPLAY</a>
+<button type="button" style="height: 56px; padding: 0 21px; display: flex; align-items: center; background: none; border: 0; color: #C9DAE2; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; cursor: pointer">NETWORK</button>
+<button type="button" style="height: 56px; padding: 0 21px; display: flex; align-items: center; background: none; border: 0; color: #C9DAE2; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.04em; cursor: pointer">ACCOUNT</button>
+<div class="tb-r" style="margin-top: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(140,190,215,0.22); border-radius: 4px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2">LAYOUT</span>
+<button class="tb-r" type="button" aria-pressed="true" style="height: 44px; background: rgba(245,176,65,0.2); border: 1px solid #F5B041; border-radius: 3px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Classic</button>
+<button class="tb-r" type="button" style="height: 44px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 16px; cursor: pointer">Grid keys</button>
+<button class="tb-r" type="button" style="height: 44px; background: rgba(0,0,0,0.3); border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; color: #C9DAE2; font-family: inherit; font-size: 16px; cursor: pointer">Left-handed</button>
+</div>
+</nav>
+<section aria-label="Key bindings" style="position: absolute; left: 404px; top: 134px; width: 1452px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #9FB6C2; margin-bottom: 4px">{{ g.title }}</span>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="6">
+<div style="height: 42px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1fr 120px 120px; gap: 10px; align-items: center; background: rgba(255,255,255,0.03); border-radius: 3px; font-size: 16px">
+<span>{{ r.a }}</span>
+<span class="tb-r" style="height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); border: 1px solid rgba(140,190,215,0.35); border-radius: 3px; font-weight: 700">{{ r.k }}</span>
+<span style="height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border: 1px dashed rgba(140,190,215,0.25); border-radius: 3px; color: #9FB6C2">{{ r.k2 }}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</section>
+<footer style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 96px; box-sizing: border-box; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(140,190,215,0.22)">
+<span style="font-size: 16px; color: #9FB6C2">Click a key to rebind · Backspace clears the secondary key</span>
+<span style="display: flex; gap: 12px">
+<button class="tb-d" type="button" style="height: 56px; padding: 0 24px; background: none; border: 1px solid rgba(140,190,215,0.35); border-radius: 4px; color: #EAF4F8; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Reset to defaults</button>
+<button class="tb-g" type="button" style="height: 56px; padding: 0 40px; background: #F5B041; border: 0; border-radius: 4px; color: #1A1200; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.06em; cursor: pointer">APPLY</button>
+</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+var row = function (a, k, k2) { return { a: a, k: k, k2: k2 || '—' }; };
+return { groups: [
+{ title: 'CAMERA AND SELECTION', rows: [row('Pan camera', 'Arrows', 'Screen edge'), row('Rotate camera', '[ / ]', 'Mouse 3'), row('Jump to last alert', 'Space'), row('Select all army', 'Ctrl + A'), row('Select same type on screen', 'Double-click'), row('Make control group', 'Ctrl + 0–9'), row('Recall control group', '0–9')] },
+{ title: 'COMMANDS', rows: [row('Attack-move', 'A'), row('Guard', 'G'), row('Patrol', 'P'), row('Change stance', 'Q'), row('Retreat to safe ground', 'H'), row('Stop', 'S'), row('Scatter', 'X'), row('Secondary ability', 'F'), row('Waypoint mode', 'Shift + click'), row('Formation move', 'Right-drag')] },
+{ title: 'PRODUCTION', rows: [row('Structures tab', 'Shift + Z'), row('Infantry tab', 'Shift + X'), row('Vehicles and ships tab', 'Shift + C'), row('Aircraft tab', 'Shift + V'), row('Build slots 1–6, tab open', 'Q W E A S D'), row('Queue five', 'Shift + slot')] },
+{ title: 'TIDE AND DOCTRINE', rows: [row('Show tide preview', 'Hold Alt'), row('Jump to Tide Station', 'T'), row('Doctrine card 1', 'F1'), row('Doctrine card 2', 'F2'), row('Doctrine card 3', 'F3'), row('Fire superweapon', 'F5')] }
+] };
+}
+}
+</script>
+</body>
+</html>

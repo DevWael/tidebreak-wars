@@ -1,0 +1,473 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Battle.dc.html": {
+      "h": 1080,
+      "title": "G4 Battle in progress",
+      "w": 1920,
+      "x": 6000,
+      "y": 0,
+      "page": "ingame"
+    },
+    "A01-ConcordUnits.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1180,
+      "title": "Concord units",
+      "page": "assets"
+    },
+    "A03-IronwardUnits.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1920,
+      "h": 1180,
+      "title": "Ironward units",
+      "page": "assets"
+    },
+    "A05-MeridianUnits.dc.html": {
+      "x": 4000,
+      "y": 0,
+      "w": 1920,
+      "h": 1180,
+      "title": "Meridian units",
+      "page": "assets"
+    },
+    "A02-ConcordStructures.dc.html": {
+      "x": 0,
+      "y": 1580,
+      "w": 1920,
+      "h": 1640,
+      "title": "Concord structures",
+      "page": "assets"
+    },
+    "A04-IronwardStructures.dc.html": {
+      "x": 2000,
+      "y": 1580,
+      "w": 1920,
+      "h": 1640,
+      "title": "Ironward structures",
+      "page": "assets"
+    },
+    "A06-MeridianStructures.dc.html": {
+      "x": 4000,
+      "y": 1580,
+      "w": 1920,
+      "h": 1180,
+      "title": "Meridian structures",
+      "page": "assets"
+    },
+    "A07-Terrain.dc.html": {
+      "x": 0,
+      "y": 3620,
+      "w": 1920,
+      "h": 1120,
+      "title": "Terrain tiles",
+      "page": "assets"
+    },
+    "A08-Environment.dc.html": {
+      "x": 2000,
+      "y": 3620,
+      "w": 1920,
+      "h": 1780,
+      "title": "Environment objects",
+      "page": "assets"
+    },
+    "F01-Boot.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "01 Boot",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F02-Title.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "02 Title",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F03-MainMenu.dc.html": {
+      "x": 4000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "03 Main menu",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F04-GameType.dc.html": {
+      "x": 6000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "04 Game type",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F05-Campaign.dc.html": {
+      "x": 0,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "05 Campaign",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F06-Briefing.dc.html": {
+      "x": 2000,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "06 Mission briefing",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F07-SkirmishLobby.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "07 Game setup",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F08-Faction.dc.html": {
+      "x": 2000,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "08 Faction",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F09-Country.dc.html": {
+      "x": 4000,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "09 Country",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F10-Teams.dc.html": {
+      "x": 6000,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "10 Teams",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F11-MapSelect.dc.html": {
+      "x": 8000,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "11 Map select",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F12-Multiplayer.dc.html": {
+      "x": 10000,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "12 Multiplayer",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F13-Settings-Video.dc.html": {
+      "x": 0,
+      "y": 4500,
+      "w": 1920,
+      "h": 1080,
+      "title": "13 Settings · Video",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F14-Settings-Audio.dc.html": {
+      "x": 2000,
+      "y": 4500,
+      "w": 1920,
+      "h": 1080,
+      "title": "14 Settings · Audio",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F15-Settings-Controls.dc.html": {
+      "x": 4000,
+      "y": 4500,
+      "w": 1920,
+      "h": 1080,
+      "title": "15 Settings · Controls",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F16-Settings-Gameplay.dc.html": {
+      "x": 6000,
+      "y": 4500,
+      "w": 1920,
+      "h": 1080,
+      "title": "16 Settings · Gameplay",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "F17-Loading.dc.html": {
+      "x": 0,
+      "y": 6000,
+      "w": 1920,
+      "h": 1080,
+      "title": "17 Loading",
+      "page": "frontend",
+      "is_interactive": true
+    },
+    "G01-MatchStart.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "G1 Match start · Ebb",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G02-BaseBuilding.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "G2 Base building · low power",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G03-EbbAssault.dc.html": {
+      "x": 4000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "G3 Ebb assault · under attack",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G05-FloodNaval.dc.html": {
+      "x": 8000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "G5 Flood · naval push",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G06-Superweapon.dc.html": {
+      "x": 10000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "G6 Superweapon strike",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G07-Pause.dc.html": {
+      "x": 0,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "G7 Pause menu",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G08-Victory.dc.html": {
+      "x": 2000,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "G8 Victory",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G09-Defeat.dc.html": {
+      "x": 4000,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "G9 Defeat",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "G10-Score.dc.html": {
+      "x": 6000,
+      "y": 1500,
+      "w": 1920,
+      "h": 1080,
+      "title": "G10 Match results",
+      "page": "ingame",
+      "is_interactive": true
+    },
+    "C-Hud.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 1920,
+      "h": 1080,
+      "title": "HUD frame component",
+      "page": "ingame",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-26T22:54:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas",
+    "page": "frontend"
+  },
+  "notes": {
+    "assetsUnits": {
+      "x": 0,
+      "y": -300,
+      "text": "Units",
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "assets"
+    },
+    "assetsStructures": {
+      "x": 0,
+      "y": 1280,
+      "text": "Structures",
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "assets"
+    },
+    "assetsWorld": {
+      "x": 0,
+      "y": 3320,
+      "text": "Terrain and environment",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "assets"
+    },
+    "feBoot": {
+      "x": 0,
+      "y": -300,
+      "text": "Boot to main menu",
+      "kind": "title1",
+      "maxW": 7920,
+      "page": "frontend"
+    },
+    "feCampaign": {
+      "x": 0,
+      "y": 1200,
+      "text": "Campaign",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "frontend"
+    },
+    "feSetup": {
+      "x": 0,
+      "y": 2700,
+      "text": "Skirmish and multiplayer setup",
+      "kind": "title1",
+      "maxW": 11920,
+      "page": "frontend"
+    },
+    "feSettings": {
+      "x": 0,
+      "y": 4200,
+      "text": "Settings",
+      "kind": "title1",
+      "maxW": 7920,
+      "page": "frontend"
+    },
+    "feLoading": {
+      "x": 0,
+      "y": 5700,
+      "text": "Loading",
+      "kind": "title1",
+      "maxW": 1920,
+      "page": "frontend"
+    },
+    "igFlow": {
+      "x": 0,
+      "y": -300,
+      "text": "Match flow: Ebb opening to superweapon",
+      "kind": "title1",
+      "maxW": 11920,
+      "page": "ingame"
+    },
+    "igResults": {
+      "x": 0,
+      "y": 1200,
+      "text": "Pause and results",
+      "kind": "title1",
+      "maxW": 7920,
+      "page": "ingame"
+    },
+    "igShared": {
+      "x": 0,
+      "y": 2700,
+      "text": "Shared components: HUD frame imported by every in-game screen",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "ingame"
+    }
+  },
+  "order": [
+    "A01-ConcordUnits.dc.html",
+    "A03-IronwardUnits.dc.html",
+    "A05-MeridianUnits.dc.html",
+    "A02-ConcordStructures.dc.html",
+    "A04-IronwardStructures.dc.html",
+    "A06-MeridianStructures.dc.html",
+    "A07-Terrain.dc.html",
+    "A08-Environment.dc.html",
+    "F01-Boot.dc.html",
+    "F02-Title.dc.html",
+    "F03-MainMenu.dc.html",
+    "F04-GameType.dc.html",
+    "F05-Campaign.dc.html",
+    "F06-Briefing.dc.html",
+    "F07-SkirmishLobby.dc.html",
+    "F08-Faction.dc.html",
+    "F09-Country.dc.html",
+    "F10-Teams.dc.html",
+    "F11-MapSelect.dc.html",
+    "F12-Multiplayer.dc.html",
+    "F13-Settings-Video.dc.html",
+    "F14-Settings-Audio.dc.html",
+    "F15-Settings-Controls.dc.html",
+    "F16-Settings-Gameplay.dc.html",
+    "F17-Loading.dc.html",
+    "G01-MatchStart.dc.html",
+    "G02-BaseBuilding.dc.html",
+    "G03-EbbAssault.dc.html",
+    "Battle.dc.html",
+    "G05-FloodNaval.dc.html",
+    "G06-Superweapon.dc.html",
+    "G07-Pause.dc.html",
+    "G08-Victory.dc.html",
+    "G09-Defeat.dc.html",
+    "G10-Score.dc.html",
+    "C-Hud.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "frontend",
+      "name": "Front end"
+    },
+    {
+      "id": "ingame",
+      "name": "In game"
+    },
+    {
+      "id": "assets",
+      "name": "Asset library"
+    }
+  ],
+  "title": "Tidebreak — UI Screens"
+}

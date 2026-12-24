@@ -1,0 +1,23 @@
+Object,Type,Health,Blocks,Cover,At the tide,In play
+Brine-fire vent,Resource node,Indestructible,No,None,Works at every phase; sea vents need a barge or an offshore extractor.,"Capture by holding it with any unit for 20 s, uncontested: +40 BF per minute and it counts towards the two vents Tier 3 needs. Build an extractor on it for 6 BF/s more."
+Salvage field,"Resource, tide-exposed",Indestructible,No,None,Exposed only at Ebb; it floods at Rising and keeps what is left for the next Ebb.,"Holds about 2,000 BF. A Tanker or Hauler collects 25 BF per second. Meridian Tinkers can tow 100 BF per trip."
+Tide Station,Capturable building,"4,000 (repairs itself when neutral)",Yes,Heavy for infantry inside,On stilts: stays online at Flood.,"Capture with a Tinker, or hold it for 20 s. Once per tide cycle the holder can delay or hasten the next phase by 20 s. Garrisons 4."
+Lighthouse,Civilian landmark,"3,000",Yes,Heavy for infantry inside,On a rock base; never floods.,"Garrisons 6 infantry, who gain 50% more sight and range."
+Fishing hut,Civilian building,"1,000",Yes,Light for infantry inside,On stilts: stays dry at Flood.,Garrisons 3 infantry.
+Wooden pier,Dock and walkway,"1,500 per 12 m section",Ships only,None,Deck sits above the Flood waterline.,Walkable at every phase; ships dock alongside to repair at 0.5% per second if your structure is within 40 m. Fire deals 150% to it.
+Pontoon bridge,Bridge section,"1,200 per section",Ships,None,Floats: rises with the Flood and rests on the sand at Ebb.,"Lets ground units cross water at every phase, but closes the channel to ships until a section is destroyed. Destroyed sections sink and can be rebuilt by a Tinker or Foundry Crawler for 300 BF."
+Channel buoy,Navigation marker,150,No,None,Floats.,Marks deep channels. Reveals 40 m of water around it for its owner after capture by any ship.
+Shipwreck,"Landmark, tide-exposed",Indestructible,Yes on land; ships over 1.5 m draft at Flood,Heavy for infantry,"Dry and walkable around at Ebb, a hidden hazard at Flood.","At Ebb its hold is a 1,000 BF salvage field."
+Tank wreck,Battle debris,800,Yes,Heavy for infantry,Stays where it is; slows ships at Flood.,Collect for 180 BF salvage; clearing it frees the tile.
+Shell crater,Battle debris,Indestructible,No,Light for infantry (25% less damage),Fills with water at Flood.,Rough ground: wheeled units slow down.
+Sandbag wall,Cover,500,Infantry and light vehicles,Heavy for infantry (50% less Bullet and AP),Washed away if it is in the flats at Flood.,Crushed by tracked heavy units.
+Wire fence,Obstacle,100,Infantry,None,Survives the Flood.,Any vehicle crushes it.
+Fuel drums,Explosive prop,50,Infantry,None (dangerous),Float away at Flood.,Explodes when destroyed: 250 HE within 8 m and burning ground for 6 s.
+Supply crates,Pickup,Indestructible,No,None,Float and drift at Flood.,"With supply crates on: the first unit to touch it gets one of 500 BF, a veterancy rank, or a full repair."
+Pine tree,Vegetation,200,Infantry sight beyond 30 m,Light for infantry,High ground only.,Tracked and legged units knock it down. Fire burns it in 6 s.
+Scorched pine,"Vegetation, burnt",80,No,None,High ground only.,Decoration for burnt areas; any vehicle knocks it down.
+Palm tree,"Vegetation, islands",150,Infantry sight beyond 30 m,Light for infantry,Lowland; survives the Flood.,Tracked and legged units knock it down.
+Shrub,Vegetation,50,No,Hides still infantry from more than 30 m,Lowland and high ground.,Any vehicle flattens it.
+Boulder,Blocker,Indestructible,Everything on the ground,Heavy for infantry,A reef hazard at Flood.,Shapes chokepoints.
+Rock cluster,Blocker,Indestructible,Everything on the ground,Heavy for infantry,A reef hazard at Flood.,Shapes chokepoints; legged units step over it at half speed.
+Coral cluster,Seabed decoration,Indestructible,Ground units at Ebb,Light for divers,"Exposed at Ebb, submerged at Flood.",Reefhands hidden in coral stay invisible even while moving slowly.

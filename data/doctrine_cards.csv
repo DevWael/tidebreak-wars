@@ -1,0 +1,28 @@
+Faction,Card,Tier,Charge,Cooldown,Effect
+concord,Recon Sweep,1,4,60 s,"Reveals a 60 m circle for 10 s, including submerged units."
+concord,Precision Drop,1,6,90 s,The next prefab lands instantly and is not fragile while settling.
+concord,Field Repairs,1,6,90 s,Repair drones restore 25% health to units within 30 m over 10 s.
+concord,Air Cover,2,8,120 s,Two fighters patrol a 60 m area for 30 s and engage aircraft.
+concord,Shield Burst,2,10,120 s,Units within 25 m gain a 400 HP shield for 15 s.
+concord,Spotter Satellite,2,8,120 s,Marks a 40 m area for 20 s: enemies there take 15% more damage.
+concord,Sea Wall,3,12,300 s,Tide tool (needs the Sea Wall Pylon): raises a 160 m barrier that keeps one zone dry through the next Flood.
+concord,Prism Lance,3,24,240 s,"Mass destruction. Three orbital lances strike a 50 m area after a 5 s warning: 1,500 Energy each within 12 m."
+concord,Evacuation,3,10,180 s,Skylifts lift up to 6 selected units to any point in radar range over 12 s.
+ironward,Reserve Call,1,5,90 s,A free Conscript Line marches in from your nearest Conscript Hall.
+ironward,Rampart Line,1,6,90 s,Instantly raises a 30 m line of sandbags and tank traps.
+ironward,Overtime,1,6,120 s,Production +50% for 20 s.
+ironward,Steam Smoke,2,6,90 s,Covers a 50 m area in smoke for 20 s: no line of sight in or out.
+ironward,Artillery Barrage,2,10,150 s,Off-map guns fire 20 HE shells (200 each) into a 40 m circle over 10 s.
+ironward,Armour Plating,2,8,120 s,Vehicles within 30 m take 25% less damage for 20 s.
+ironward,Drain,3,12,300 s,Tide tool (needs the Pump Works): drains a 70 m lowland zone 30 s early.
+ironward,Iron Rain,3,24,240 s,"Mass destruction. Zeppelin bombers carpet-bomb a 150 m line after a 6 s warning: 30 bombs, 300 HE each in 6 m."
+ironward,Total Mobilisation,3,10,180 s,For 30 s every infantry unit moves 30% faster and fires 20% faster.
+meridian,Fog Bank,1,5,90 s,A 50 m fog zone for 25 s: your units inside are invisible while still.
+meridian,Riptide,1,6,90 s,Pushes or pulls every ship in a 40 m area up to 30 m.
+meridian,Weigh Anchor,1,6,120 s,All your structures sail at double speed for 20 s.
+meridian,Squall Line,2,8,120 s,Grounds aircraft in a 60 m area for 12 s.
+meridian,Current Shift,2,8,120 s,Your ships and swimmers move 30% faster for 30 s.
+meridian,Coral Wall,2,10,150 s,Raises a reef that blocks ground movement across a 40 m line of shallow water for 45 s.
+meridian,Spring Surge,3,12,300 s,Tide tool (needs Surge Turbines): floods one 70 m lowland zone for 30 s at any phase.
+meridian,Typhoon,3,24,240 s,"Mass destruction. A 40 m storm crosses 200 m in 20 s after a 6 s warning: 80 Energy per second to everything inside, aircraft grounded, ships pushed."
+meridian,Ghost Fleet,3,10,180 s,Six decoy ships appear on enemy radar and sail where you send them for 30 s.

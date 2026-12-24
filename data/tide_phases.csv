@@ -1,0 +1,5 @@
+Phase,Length,Seabed flats,Lowland,What changes
+Ebb,90 s,Dry land,Dry land,Salvage fields exposed. Ships left in the flats are beached: they fire but cannot move.
+Rising,60 s,"Wading, then shallow","Dry, wading in the last 15 s",Siren 10 s before. Ground units slow by 30% in wading depth.
+Flood,90 s,Shallow (deep in channels),Shallow water,Ships reach inland targets. Lowland structures without stilts go offline.
+Falling,60 s,"Shallow, then wading",Drains first,Stranded ships get a 10 s refloat warning before they beach.

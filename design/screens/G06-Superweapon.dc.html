@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebreak Halo Array strike</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EAF4F8}a:hover{color:#FFD27A}
+
+/* Tidebreak hardware skin */
+.tb-f{position:relative}.tb-f::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-s{position:relative}.tb-s::after{content:'';position:absolute;inset:-7px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-fi{position:relative}.tb-fi::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-si{position:relative}.tb-si::after{content:'';position:absolute;inset:0px;border:40px solid transparent;border-image:url(/_blob/f3b8e9569d5f93163b9fe5316a717af8) 150 / 40px stretch;pointer-events:none;z-index:3}
+.tb-c{position:relative}.tb-c::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-i{position:relative}.tb-i::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-m{position:relative}.tb-m::after{content:'';position:absolute;inset:-8px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ci{position:relative}.tb-ci::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-ii{position:relative}.tb-ii::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/b3373801c66922abec40cd6b9c7aa243) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-mi{position:relative}.tb-mi::after{content:'';position:absolute;inset:0px;border:46px solid transparent;border-image:url(/_blob/4f715aa532e2077636cfb73a0c91a03b) 150 / 46px stretch;pointer-events:none;z-index:3}
+.tb-q{position:relative}.tb-q::after{content:'';position:absolute;inset:-5px;border:26px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 26px stretch;pointer-events:none;z-index:3}
+.tb-qi{position:relative}.tb-qi::after{content:'';position:absolute;inset:0px;border:24px solid transparent;border-image:url(/_blob/de496492369f7f606df94ce07788de2d) 150 / 24px stretch;pointer-events:none;z-index:3}
+.tb-side{position:relative}.tb-side::after{content:'';position:absolute;inset:-34px -60px -34px -9px;border:44px solid transparent;border-image:url(/_blob/6c6a5a8543e2ebfe818e76b62e964543) 150 / 44px stretch;pointer-events:none;z-index:3}
+.tb-r{background-image:linear-gradient(180deg,rgba(190,222,240,0.10),rgba(190,222,240,0.02) 42%,rgba(0,0,0,0.26)) !important;box-shadow:inset 0 1px 0 rgba(205,230,242,0.26),inset 0 -2px 0 rgba(0,0,0,0.5),0 2px 5px rgba(0,0,0,0.35)}
+.tb-g{position:relative;isolation:isolate;background:none !important;border:0 !important;text-shadow:0 1px 0 rgba(255,236,190,0.6)}.tb-g::before{content:'';position:absolute;inset:-4px;z-index:-1;border:26px solid transparent;border-image:url(/_blob/789ad628f19d6cfb7ca4340321f0d27b) 56 fill / 26px stretch}
+.tb-d{position:relative;isolation:isolate;background:none !important;border-color:transparent !important}.tb-d::before{content:'';position:absolute;inset:-3px;z-index:-1;border:18px solid transparent;border-image:url(/_blob/83115992e34888fdd8b5b684dbbbfb60) 56 fill / 18px stretch}
+.tb-bar{background:linear-gradient(180deg,rgba(4,10,14,0.10),rgba(4,10,14,0.42)),url(/_blob/8aff4476e4ef23e7a02539063b41a890) center / 1920px 100% !important;box-shadow:0 6px 18px rgba(0,0,0,0.55)}
+.tb-bg{background:radial-gradient(1500px 900px at 50% 30%,rgba(10,26,36,0.62),rgba(3,8,12,0.94)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 512px 512px !important}
+.tb-p{background:linear-gradient(180deg,rgba(6,15,21,0.80),rgba(4,10,14,0.90)),url(/_blob/ac254b1c7f729a19aabf94dcc0a00308) 0 0 / 420px 420px !important}
+.tb-side{border-left-color:transparent !important}
+.tb-cam{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.75),0 2px 5px rgba(0,0,0,0.6),0 0 0 2px #1D2830,0 0 0 3px rgba(150,176,190,0.45)}
+</style>
+</helmet>
+<div class="tb-bg" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1A24; font-family: 'Barlow', system-ui, sans-serif; color: #EAF4F8">
+<img src="/_blob/aff6d5d8a89a5a1d06bb4c156b62b391" alt="The Halo Array's orbital beam strikes the Ironward Foundry, a shockwave ring and a line of fires spreading across the plateau as enemy tanks flee" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block">
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px">
+<dc-import name="C-Hud" bg="" phase="falling" timer="0:40" marker="87%" brine="3,120" income="+2,000 / min" power="170 / 200" power-pct="85%" supply="102 / 120" clock="19:20" tier-text="Tier 3 · 5 of 6 vents held" tab="vehicles" sw="{{ sw }}" view="{{ view }}" ping="{{ ping }}" hint-size="1920px,1080px"></dc-import>
+</div>
+<div style="position: absolute; left: 520px; top: 110px; width: 560px; box-sizing: border-box; padding: 14px 20px; display: flex; align-items: center; gap: 18px; background: rgba(6,14,20,0.9); border: 2px solid #8FD6FF; border-radius: 4px; box-shadow: 0 0 30px rgba(143,214,255,0.35)">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="20" fill="none" stroke="#8FD6FF" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="none" stroke="#8FD6FF" stroke-width="3"/><path d="M24 0 V12 M24 36 V48 M0 24 H12 M36 24 H48" stroke="#8FD6FF" stroke-width="3"/></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: 0.06em; color: #8FD6FF">HALO ARRAY FIRING</span><span style="font-size: 15px; color: #C9DAE2">Burning a line through the Ironward Foundry</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #9FB6C2">BURN</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums">0:06</span></div>
+</div>
+<div style="position: absolute; left: 1140px; top: 220px; width: 200px; display: flex; flex-direction: column; align-items: center">
+<div style="width: 2px; height: 28px; background: rgba(143,214,255,0.85)"></div>
+<div class="tb-r" style="width: 200px; box-sizing: border-box; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; background: rgba(6,14,20,0.86); border: 1px solid rgba(143,214,255,0.8); border-radius: 3px"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.06em">STRIKE ZONE</span><span style="font-size: 13px; color: #C9DAE2">Foundry 12% · Pillbox destroyed</span></div>
+</div>
+<div style="position: absolute; left: 16px; top: 84px; width: 400px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">19:13</span><span>Halo Array charged</span></div>
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">19:16</span><span>Target confirmed · Ironward Foundry</span></div>
+<div style="padding: 5px 10px; display: flex; gap: 10px; background: rgba(6,14,20,0.7); border-radius: 3px"><span style="color: #9FB6C2; font-variant-numeric: tabular-nums">19:19</span><span style="color: #6FE38A">2 Bulwarks destroyed · 4 retreating</span></div>
+</div>
+<div class="tb-p tb-q" style="position: absolute; left: 412px; bottom: 16px; width: 796px; height: 150px; box-sizing: border-box; padding: 14px; display: flex; gap: 16px; background: rgba(6,14,20,0.88); border: 1px solid rgba(140,190,215,0.26); border-top: 3px solid #8FD6FF; border-radius: 4px">
+<img src="/_blob/57d9f9bcc5f0dc5e4a02d8628d17ae0b" alt="Halo Array" style="width: 160px; height: 120px; object-fit: cover; border: 1px solid rgba(140,190,215,0.3); border-radius: 3px; display: block">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px">HALO ARRAY</span><span style="font-size: 13px; color: #8FD6FF; font-weight: 700">FIRING</span></div>
+<span style="font-size: 14px; line-height: 1.45; color: #C9DAE2">Orbital mirror. Drag to steer the burn line while it fires. Cannot destroy a command structure in one strike.</span>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9FB6C2">Recharges in</span><span style="font-weight: 700">7:00 after the burn</span></div>
+</div>
+<button type="button" style="width: 190px; flex-shrink: 0; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; background: rgba(143,214,255,0.16); border: 2px solid #8FD6FF; border-radius: 4px; color: #EAF4F8; font-family: inherit; cursor: pointer"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #8FD6FF">STEER · DRAG</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; line-height: 1">CUT BEAM</span><span style="font-size: 13px">End the burn early <span style="color: #9FB6C2">Esc</span></span></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { sw: [{ label: 'HALO ARRAY · FIRING', time: '0:06', pct: '100%', tone: 'blue' }, { label: 'ENEMY · QUAKE HAMMER', time: '0:58', pct: '84%', tone: 'red' }], view: [84, 82], ping: [196, 100, '#8FD6FF'] };
+}
+}
+</script>
+</body>
+</html>

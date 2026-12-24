@@ -1,0 +1,36 @@
+Faction,Structure,Tier,Cost,Build,Health,Armour,Power,Footprint,Requires,Role
+concord,Harbour Command,1,"Start; 3,500 BF more",60 s,"5,000",Heavy,+20,26 x 26 m,—,Command structure
+concord,Fusion Plant,1,700 BF,15 s,"1,600",Heavy,+50,12 x 9 m,Harbour Command,Power
+concord,Garrison,1,500 BF,15 s,"1,800",Heavy,-5,16 x 12 m,Harbour Command,Infantry production
+concord,War Hangar,1,"1,800 BF",30 s,"3,000",Heavy,-15,19 x 24 m,Garrison,Vehicle production
+concord,Brine Extractor,1,"1,200 BF",20 s,"1,500",Heavy,-5,10 x 10 m,Harbour Command; a vent you hold,Resource extraction
+concord,Naval Yard,1,"1,600 BF",30 s,"3,200",Hull,-15,"30 x 26 m, on water",Harbour Command,Ship production
+concord,Airfield,2,"1,500 BF",30 s,"2,400",Heavy,-20,40 x 14 m,Radar Uplink,Aircraft production
+concord,Radar Uplink,2,"1,000 BF",25 s,"1,800",Heavy,-20,8 x 8 m,War Hangar,"Tier 2 tech, radar"
+concord,Research Spire,3,"2,500 BF",45 s,"2,600",Heavy,-30,15 x 15 m,Radar Uplink; two vents held,Tier 3 tech
+concord,Sentinel Turret,1,800 BF,15 s,"1,600",Heavy,-10,6 x 6 m,Garrison,Anti-armour defence
+concord,Skyguard Battery,2,900 BF,15 s,"1,400",Heavy,-10,6 x 6 m,Radar Uplink,Anti-air defence
+concord,Sea Wall Pylon,3,"2,000 BF",40 s,"3,000",Heavy,-40,6 x 6 m,Research Spire; limit 1,Tide control
+concord,Halo Array,3,"5,000 BF",60 s,"4,500",Heavy,-60,28 x 28 m,Research Spire; limit 1,Superweapon
+ironward,Command Bastion,1,"Start; 3,000 BF more",80 s,"7,000",Heavy,+20,30 x 30 m,—,Command structure
+ironward,Furnace Plant,1,600 BF,20 s,"2,200",Heavy,+60,16 x 12 m,Command Bastion,Power
+ironward,Conscript Hall,1,400 BF,15 s,"2,400",Heavy,-5,20 x 11 m,Command Bastion,Infantry production
+ironward,Foundry,1,"1,600 BF",35 s,"4,000",Heavy,-15,28 x 22 m,Conscript Hall,Vehicle production
+ironward,Extractor Bunker,1,"1,300 BF",25 s,"3,200",Heavy,-5,12 x 12 m,Command Bastion; a vent you hold,"Resource extraction, garrison"
+ironward,Dry Dock,1,"1,500 BF",30 s,"3,500",Hull,-15,"30 x 26 m, on water",Command Bastion,Ship production
+ironward,Zeppelin Mast,2,"1,400 BF",30 s,"2,600",Heavy,-20,18 x 18 m,Tech Works,Aircraft production
+ironward,Tech Works,2,"1,800 BF",40 s,"3,200",Heavy,-25,18 x 14 m,Foundry,Tier 2 and 3 tech
+ironward,Pillbox,1,700 BF,18 s,"2,400",Heavy,0,9 x 7 m,Conscript Hall,Anti-armour defence
+ironward,Flak Tower,2,900 BF,20 s,"2,000",Heavy,-10,7 x 7 m,Tech Works,Anti-air defence
+ironward,Pump Works,3,"2,000 BF",40 s,"3,200",Heavy,-40,14 x 12 m,Tech Works with Tier 3 charter; limit 1,Tide control
+ironward,Quake Hammer,3,"5,000 BF",60 s,"6,000",Heavy,-60,28 x 28 m,Tech Works with Tier 3 charter; limit 1,Superweapon
+meridian,Harbour Palace,1,"Start; 3,000 BF more",60 s,"4,200",Hull,+20,"20 x 30 m, on water",—,Command structure
+meridian,Tidal Generator,1,650 BF,18 s,"1,600",Hull,30 / 50 / 70,"12 x 18 m, on water",Harbour Palace,Power
+meridian,Dojo Barge,1,450 BF,15 s,"1,600",Hull,-5,"14 x 20 m, on water",Harbour Palace,Infantry production
+meridian,Shipwright,1,"1,700 BF",30 s,"3,000",Hull,-15,"18 x 32 m, on water",Dojo Barge,Vehicle and ship production
+meridian,Extractor Barge,1,"1,100 BF",20 s,"1,400",Hull,-5,"10 x 14 m, on water",Harbour Palace; a vent you hold,Resource extraction
+meridian,Gyro Pad,2,"1,400 BF",28 s,"2,000",Hull,-20,"16 x 22 m, on water",Research Pagoda,Aircraft production
+meridian,Research Pagoda,2,"1,900 BF",40 s,"2,400",Hull,-25,"13 x 16 m, on water",Shipwright,Tier 2 and 3 tech
+meridian,Lighthouse Battery,1,800 BF,18 s,"1,800",Hull,-10,"9 x 11 m, on water",Dojo Barge,Defence tower
+meridian,Coral Battery,2,900 BF,18 s,"1,600",Hull,-10,"9 x 11 m, on water",Research Pagoda,Anti-air defence
+meridian,Maelstrom Engine,3,"5,000 BF",60 s,"4,000",Hull,-60,"26 x 30 m, on water",Research Pagoda with Tier 3 charter; limit 1,Superweapon
