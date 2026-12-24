@@ -5,7 +5,7 @@ The menus and the battle screen get points from strict judges. This page says wh
 ## The judges
 
 - Three for each area, new ones in every round. An area is the menus, or the battle screen.
-- They are Claude subagents. Each one starts empty and gets one folder: numbered pictures, a list of what each shows, and the brief with the rules below.
+- They are separate AI reviewers. Each one starts empty and gets one folder: numbered pictures, a list of what each shows, and the brief with the rules below.
 - They do not know who made the game, that it was changed, what others said, or which score is hoped for.
 - They compare with StarCraft II, Company of Heroes 3, Command & Conquer Remastered, Age of Empires IV and Anno 1800.
 
