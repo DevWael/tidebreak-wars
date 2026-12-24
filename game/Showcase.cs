@@ -22,6 +22,12 @@ public partial class Showcase(Main main, string folder) : Node
     private async Task Run()
     {
         if (_only == null || _only.Contains("signs")) SaveSigns();
+        if (_only == null || _only.Contains("menu"))
+        {
+            main.ShowStart();
+            await Frames(4);
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/menu.png");
+        }
         await Scene("queue", 60, new Vector2(170, 150), 230, async () =>
         {
             Pick(Mover.Land);

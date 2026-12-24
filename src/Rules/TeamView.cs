@@ -151,7 +151,7 @@ public sealed class TeamView
         {
             if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
-            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.TypeOf(i).Sight);
+            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.SightOf(i));
             else Vision.Close(i);
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);

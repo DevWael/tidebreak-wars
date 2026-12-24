@@ -125,7 +125,10 @@ public sealed partial class Match
     private int Jobs(int player, int maker) { int count = 0; foreach (Job job in Players[player].Queue) if (job.Maker == maker) count++; return count; }
 
     /// <summary>What a player pays for a type.</summary>
-    public int PriceOf(int player, int type) => World.Types[type].Cost * Players[player].Bonus.Price / 100;
+    public int PriceOf(int player, int type) => World.EdgeOf(player).Price[type];
+
+    /// <summary>What a building earns a player in a minute.</summary>
+    public int IncomeOf(int player, int type) => World.Types[type].Income * Players[player].Bonus.Income / 100 * (World.Types[type].OnVent ? Players[player].Bonus.Vents : 100) / 100;
 
     /// <summary>What sea legs under a building would cost a player.</summary>
     public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent / 100;

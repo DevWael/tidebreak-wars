@@ -27,7 +27,7 @@ public sealed partial class World
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0)];
-            int pace = command.CellEnd < 0 ? 0 : units.Min(i => TypeOf(i).Speed);
+            int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
             {
                 int[] all = [.. group];
@@ -70,7 +70,7 @@ public sealed partial class World
             default:
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
                 if (command.CellEnd < 0) break;
-                int slowest = units.Min(i => TypeOf(i).Speed);
+                int slowest = units.Min(SpeedOf);
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }
@@ -409,7 +409,7 @@ public sealed partial class World
 
         bool Find(int goal)
         {
-            bool result = _finder.Find(team, kind, TypeOf(i).Speed, start, goal, Tick, path);
+            bool result = _finder.Find(team, kind, SpeedOf(i), start, goal, Tick, path, Wades(i));
             CellsSearched += _finder.Opened;
             return result;
         }

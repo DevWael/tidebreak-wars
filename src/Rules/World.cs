@@ -100,6 +100,7 @@ public sealed partial class World
     private readonly int[] _until;          // the phase of the sea that the unit waits for
     private readonly int[] _firing;         // the tick of the first shot of a force attack, or 0
     private readonly bool[] _queued, _cautious, _moved;
+    private readonly Edge[] _edge;                  // what each player does better, for each type
     private readonly byte[] _sides;                 // the side of each player
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
     private readonly Queue<(int Slot, int From)> _free = new(); // slots of lost units, and the tick from which a new one may have them
@@ -112,14 +113,16 @@ public sealed partial class World
     private Random64 _random;
 
     /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
+    /// <param name="bonuses">What each player does better. Left out: nobody anything.</param>
     /// <param name="map">Left out: the test map, with the vents always in the same places.</param>
-    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null)
+    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null)
     {
         Map = map ?? new Map();
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _sides = sides ?? [0, 1];
         if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
+        _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
         _finder = new PathFinder(Map) { Margin = settings.Margin };
         _random = new Random64(seed);
         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
@@ -324,6 +327,14 @@ public sealed partial class World
     /// <summary>The side of a player.</summary>
     public int SideOf(int player) => _sides[player];
     public UnitType TypeOf(int i) => Types[Type[i]];
+    /// <summary>What a player does better, worked out for each type. The speed, range and sight of a unit are SpeedOf, RangeOf and SightOf.</summary>
+    internal Edge EdgeOf(int player) => _edge[player];
+    /// <summary>mm per tick on hard ground, with what its country adds.</summary>
+    public int SpeedOf(int i) => _edge[Player[i]].Speed[Type[i]];
+    /// <summary>The same for a type that a player has.</summary>
+    public int SpeedOf(int player, int type) => _edge[player].Speed[type];
+    public int SightOf(int i) => _edge[Player[i]].Sight[Type[i]];
+    public int SightOf(int player, int type) => _edge[player].Sight[type];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>
     private int KnownSlot(int i, int id)

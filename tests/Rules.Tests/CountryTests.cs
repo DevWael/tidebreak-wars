@@ -1,0 +1,143 @@
+using TidebreakWars.Rules;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>The ten countries, and that each bonus does what the start screen says.</summary>
+public class CountryTests
+{
+    private static readonly Catalogue Types = Catalogue.Standard;
+    private static readonly int Tank = Types.Find("halberd"), Skiff = Types.Find("skiff-lancer"), Ship = Types.Find("lamplighter"), Turret = Types.Find("sentinel-turret"), Plant = Types.Find("fusion-plant");
+
+    private static Match With(string? blue, string? red = null, MatchMode mode = MatchMode.Bases) =>
+        new((mode == MatchMode.Bases ? MatchSetup.Bases(1) : MatchSetup.Duel(1)).With(blue, red));
+
+    [Fact]
+    public void There_are_five_countries_in_each_union()
+    {
+        Assert.Equal(["usa", "france", "germany", "saudi-arabia", "malaysia"], Country.Of(Union.Nato).Select(c => c.Id));
+        Assert.Equal(["russia", "china", "egypt", "libya", "iran"], Country.Of(Union.Soviet).Select(c => c.Id));
+        Assert.Null(Country.Find("atlantis"));
+        Assert.Null(Country.Find(null));
+    }
+
+    [Fact]
+    public void Every_country_has_its_own_bonus()
+    {
+        Assert.DoesNotContain(Bonus.None, Country.All.Select(c => c.Bonus));
+        Assert.Equal(10, Country.All.Select(c => c.Bonus).Distinct().Count());
+    }
+
+    [Fact]
+    public void A_wrong_bonus_is_found_when_the_table_is_read()
+    {
+        Assert.Throws<FormatException>(() => Country.Read("id,union,bonus\nusa,nato,luck=110"));
+        Assert.Throws<FormatException>(() => Country.Read("id,union,bonus\nusa,nato,sight"));
+        Assert.Throws<FormatException>(() => Country.Read("id,union,bonus\nusa,moon,sight=110"));
+    }
+
+    [Fact]
+    public void Without_bases_a_country_changes_nothing()
+    {
+        Match plain = With(null, null, MatchMode.Vents), named = With("libya", "germany", MatchMode.Vents);
+        for (int t = 0; t < 600; t++) { plain.Step(); named.Step(); }
+        Assert.Equal(plain.Fingerprint(), named.Fingerprint());
+    }
+
+    [Fact]
+    public void Countries_differ_in_the_numbers_of_their_units()
+    {
+        World world = With("libya", "france").World;
+        Assert.Equal(Types[Skiff].Speed * 115 / 100, world.SpeedOf(0, Skiff));
+        Assert.Equal(Types[Tank].Speed, world.SpeedOf(0, Tank));
+        Assert.Equal((Types[Turret].Range * 110 / 100, Types[Ship].Range * 110 / 100, Types[Tank].Range), (world.RangeOf(1, Turret), world.RangeOf(1, Ship), world.RangeOf(1, Tank)));
+        Assert.Equal((Types[Turret].Range, Types[Skiff].Speed), (world.RangeOf(0, Turret), world.SpeedOf(1, Skiff)));
+
+        world = With("usa", "malaysia").World;
+        Assert.Equal((Types[Skiff].Sight * 115 / 100, Types[Plant].Sight), (world.EdgeOf(0).Sight[Skiff], world.EdgeOf(0).Sight[Plant]));
+        Assert.Equal((Types[Ship].Speed * 110 / 100, Types[Skiff].Speed * 110 / 100, Types[Tank].Speed), (world.SpeedOf(1, Ship), world.SpeedOf(1, Skiff), world.SpeedOf(1, Tank)));
+    }
+
+    [Fact]
+    public void Iran_pays_less_for_small_boats_only()
+    {
+        Match match = With("iran");
+        Assert.Equal((Types[Skiff].Cost * 85 / 100, Types[Ship].Cost, Types[Tank].Cost), (match.PriceOf(0, Skiff), match.PriceOf(0, Ship), match.PriceOf(0, Tank)));
+        Assert.Equal(Types[Skiff].Cost, match.PriceOf(1, Skiff));
+    }
+
+    [Theory]
+    [InlineData("russia", 110)]
+    [InlineData("china", 100)]
+    public void Russian_tanks_hit_harder(string country, int percent)
+    {
+        var world = new World(1, 10, WorldSettings.Match, bonuses: [Country.Find(country)!.Bonus, Bonus.None]);
+        int cell = Map.Home(0, Mover.Land), tank = world.Add(Tank, 0, cell), target = world.Add(Tank, 1, cell + 15);
+        world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [target]));
+        int before = world.Health[target];
+        while (world.Health[target] == before) { world.Step(); Assert.True(world.Tick < 400); }
+        Assert.Equal(Types.Blow(Tank, Tank) * percent / 100, before - world.Health[target]);
+        Assert.True(world.Alive[tank]);
+    }
+
+    [Theory]
+    [InlineData("germany", true)]
+    [InlineData("france", false)]
+    public void German_vehicles_repair_themselves_when_left_in_peace(string country, bool mends)
+    {
+        Match match = With(country);
+        // Far from the War Hangar, which does not stand yet anyway.
+        int tank = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Player[i] == 0 && match.World.Type[i] == Tank), half = match.World.Health[tank] /= 2;
+        for (int t = 0; t < 20 * Tide.TicksPerSecond; t++) match.Step();
+        Assert.Equal(mends, match.World.Health[tank] > half);
+    }
+
+    [Fact]
+    public void Chinese_factories_make_units_faster_but_not_buildings()
+    {
+        Match match = With("china");
+        World world = match.World;
+        int hangar = world.Add(Types.Find("war-hangar"), 0, Map.Home(0, Mover.Land) - 12 * Map.Width - 24);
+        world.Add(Plant, 0, Map.Home(0, Mover.Land) + 22 * Map.Width);
+        match.Step();
+        Assert.True(world.Alive[hangar] && !match.Players[0].LowPower);
+        Assert.Equal(Types[Skiff].BuildTicks * 100 / 110, match.TicksFor(0, Skiff));
+        Assert.Equal(Types[Plant].BuildTicks, match.TicksFor(0, Plant));
+    }
+
+    [Fact]
+    public void Egyptian_tanks_are_not_slowed_by_shallow_water()
+    {
+        var map = new Map();
+        int tick = Tide.RisingAt + 12 * Tide.TicksPerSecond, speed = Types[Tank].Speed;
+        int wet = Enumerable.Range(0, Map.Cells).First(c => Tide.Level(tick) - map.Ground[c] is > 0 and < Map.WadeDepth);
+        Assert.Equal((speed * 7 / 10, speed * 9 / 10), (PathFinder.SpeedOn(map, Mover.Land, speed, wet, tick), PathFinder.SpeedOn(map, Mover.Land, speed, wet, tick, wades: true)));
+        Assert.True(With("egypt").World.EdgeOf(0).Wades);
+        Assert.False(With("egypt").World.EdgeOf(1).Wades);
+    }
+
+    [Fact]
+    public void Saudi_vents_pay_more()
+    {
+        int Earned(string? country)
+        {
+            Match match = With(country);
+            Vent vent = match.World.Map.Vents[0];
+            match.Owner[0] = 0;
+            match.World.Add(Types.Find("brine-extractor"), 0, vent.Cell);
+            for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) match.Step();
+            return match.Players[0].Earned;
+        }
+        Assert.Equal(72, Earned("saudi-arabia") - Earned(null), 2.0);
+    }
+
+    [Fact]
+    public void The_same_countries_give_the_same_match_again()
+    {
+        Match Play() { Match m = new(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Hard).With("egypt", "germany")); for (int t = 0; t < 4000; t++) m.Step(); return m; }
+        Match one = Play(), other = Play(), again = new(one.Setup, replay: true);
+        foreach ((int tick, Command order) in one.Log) { while (again.World.Tick < tick) again.Step(); again.Give(order); }
+        while (again.World.Tick < 4000) again.Step();
+        Assert.Equal((one.Fingerprint(), one.Fingerprint()), (other.Fingerprint(), again.Fingerprint()));
+    }
+}

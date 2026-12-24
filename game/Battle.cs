@@ -42,15 +42,20 @@ public partial class Battle : Node3D
     /// <summary>What covers the ground the player does not know. Nothing when all is open.</summary>
     public Fog? Fog { get; }
 
-    /// <param name="demo">The computer plays both sides. Used for development pictures.</param>
+    /// <summary>The country of the player and of the enemy, or nothing in a development match.</summary>
+    public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
+    public Nation? EnemyNation => Nation.Find(Match.Setup.Players[1].Country);
+    /// <summary>The enemy in words: "France (Medium)".</summary>
+    public string EnemyName => EnemyNation is { } nation ? $"{nation.Name} ({Level})" : $"{Level}";
+
+    /// <param name="setup">Player 0 is the person at the screen. With a computer level there the computer plays both sides: for development pictures.</param>
     /// <param name="open">Nothing is hidden. Also for development pictures.</param>
-    /// <param name="bases">Each side has a base, builds its army and wins by destroying the other base.</param>
-    public Battle(BotLevel level, ulong seed, bool mapKnown = false, bool demo = false, bool open = false, bool bases = false)
+    public Battle(MatchSetup setup, bool open = false)
     {
-        Level = level;
-        Seed = seed;
-        _demo = demo;
-        Match = new Match((bases ? MatchSetup.Bases(seed, demo ? BotLevel.Medium : null, level) : MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level)) with { MapKnown = mapKnown });
+        Level = setup.Players.First(p => p.Side != setup.Players[Player].Side).Computer ?? BotLevel.Easy;
+        Seed = setup.Seed;
+        _demo = setup.Players[Player].Computer != null;
+        Match = new Match(setup);
         if (!open) Fog = new Fog();
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
