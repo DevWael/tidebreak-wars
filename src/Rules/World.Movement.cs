@@ -29,7 +29,9 @@ public sealed partial class World
             if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
-            if (!IsTrap(Team[i], Type[i], cell, Tick))
+            // The water is here already: it is late, but not too late to crawl out.
+            bool caught = Settings.Combat && kind == Mover.Land && Map.IsClosed(kind, cell, Tick); // in the crowd test nobody drowns
+            if (!caught && !IsTrap(Team[i], Type[i], cell, Tick))
             {
                 int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
                 if (aside >= 0) Step(i, aside);

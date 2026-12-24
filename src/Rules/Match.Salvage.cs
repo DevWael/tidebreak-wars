@@ -33,7 +33,7 @@ public sealed partial class Match
             if (Fields[f] == 0 || !IsDry(cell, tick) || Finder(Map.CentreX(cell), Map.CentreY(cell), SalvageRadius) is not (>= 0 and var player)) continue;
             int part = Math.Min(CollectPart, Fields[f]);
             Fields[f] -= part;
-            Players[player].Earn(part * Players[player].Bonus.Income / 100, tick);
+            Players[player].Owed += part * Players[player].Bonus.Income * (60 * Tide.TicksPerSecond);
         }
         for (int n = Wrecks.Count - 1; n >= 0; n--)
         {
@@ -47,7 +47,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The player who has most units at a place, or -1 when nobody is there, or both sides.</summary>
+    /// <summary>The player who has most units at a place, or -1 when nobody is there, or both sides. Allies with equally many take turns.</summary>
     private int Finder(int x, int y, long radius)
     {
         Array.Clear(_near);
@@ -63,7 +63,8 @@ public sealed partial class Match
         }
         if (side < 0) return -1;
         int best = 0;
-        for (int p = 1; p < _near.Length; p++) if (_near[p] > _near[best]) best = p;
+        int most = _near.Max(), turn = World.Tick / CollectEvery % _near.Count(n => n == most);
+        while (_near[best] < most || turn-- > 0) best++;
         return best;
     }
 

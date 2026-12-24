@@ -86,7 +86,7 @@ public sealed partial class Match
         RunBases();
         World.Step();
         HoldVents();
-        if (HasBases) { LeaveWrecks(); FindWinner(); }
+        if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -108,9 +108,11 @@ public sealed partial class Match
         {
             hash.Add(player.Money);
             hash.Add(player.Owed);
+            hash.Add(player.Out ? 1 : 0);
             foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Work); hash.Add((int)job.State); }
         }
         foreach (int field in Fields) hash.Add(field);
+        if (HasBases) for (int i = 0; i < World.Count; i++) hash.Add(_debt[i]);
         foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         hash.Add(Winner);
         hash.Add(LeadChanges);

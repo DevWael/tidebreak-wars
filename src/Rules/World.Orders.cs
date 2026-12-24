@@ -76,6 +76,17 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Somebody builds where a unit stands: it steps out, whatever it was told to do here. An order to go somewhere it keeps.</summary>
+    private void MakeRoom(int i)
+    {
+        if (IsMoving(i) || _queued[i]) return;
+        Unlock(i);
+        if (Order[i] is OrderKind.ForceFire or OrderKind.Attack) Halt(i);
+        _guard[i] = -1;
+        int place = FreePlace(i, Team[i], Kind[i], CellOf(i), Map.Region(Kind[i], CellOf(i)));
+        if (place >= 0) Step(i, place);
+    }
+
     private void StartAfresh(int i, bool cautious)
     {
         Release(i);

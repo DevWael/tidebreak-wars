@@ -59,6 +59,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await Click(FindButton(main, "Match: with bases")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the match can be played without bases", FindButton(main, "Match: vents only") != null && !Settings.WithBases);
@@ -504,6 +505,69 @@ public partial class SelfTest(Main main) : Node
         Check("B sends them home", battle.LastOrder?.Kind == OrderKind.Retreat && battle.Selected.Any(i => battle.Now.Moving[i]));
     }
 
+    /// <summary>Plays like somebody who knows nothing: clicks only what the hints point at, until the first tank drives out.</summary>
+    private async Task FollowTheGuide()
+    {
+        Settings.Set(Habit.Hints, true);
+        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        Guide guide = main.Hud!.Part<Guide>();
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        var way = new List<string>();
+        await Frames(30);
+        for (int step = 0; step < 60 && Settings.Has(Habit.Hints); step++)
+        {
+            string said = guide.Said.Split(':')[0];
+            if (way.Count == 0 || way[^1] != said) way.Add(said);
+            if (battle.Placing >= 0)
+            {
+                // The guide says green ground, or a vent that the player holds.
+                UnitType type = battle.Match.World.Types[battle.Placing];
+                int spot = type.OnVent ? battle.Match.World.Map.Vents[Enumerable.Range(0, battle.Now.Owner.Length).First(v => battle.Now.Owner[v] == Battle.Player && battle.Now.Found[v])].Cell : await Green(type.Index);
+                Vector3 at = battle.GroundOf(spot);
+                battle.LookAt(new Vector2(at.X, at.Z));
+                await Frames(3);
+                await Click(battle.Camera.UnprojectPosition(at), MouseButton.Left);
+            }
+            else if (guide.Picture >= 0)
+            {
+                Tab page = battle.Match.World.Types[guide.Picture].Tab;
+                await Click((page == battle.OpenTab ? menu.Pictures[guide.Picture] : menu.PageBox(page)).GetCenter(), MouseButton.Left);
+            }
+            else if (guide.Place is { } vent)
+            {
+                await Tap(Key.Q);
+                battle.LookAt(new Vector2(vent.X, vent.Z));
+                await Frames(3);
+                await Click(battle.Camera.UnprojectPosition(vent + new Vector3(8, 0, 0)), MouseButton.Right);
+                battle.SkipTo(battle.Now.Tick + 400);
+            }
+            else battle.SkipTo(battle.Now.Tick + 100);
+            await Frames(30);
+        }
+        Shoot("guided");
+        Check("following the hints leads to money and to the first tank", way.Any(w => w.Contains("vent")) && !Settings.Has(Habit.Hints) && way[^1] != "" && battle.Now.Winner < 0, $"at {battle.Now.Tick / Tide.TicksPerSecond} s: {string.Join(" > ", way)}");
+        GD.Print($"     the way took {battle.Now.Tick / Tide.TicksPerSecond} s of the match: {string.Join(" > ", way)}");
+
+        async Task<int> Green(int type)
+        {
+            battle.Freeze();
+            await Frames(3);
+            int found = -1, home = Map.CellAt((int)(battle.HomePlace.X * 1000), (int)(battle.HomePlace.Z * 1000));
+            for (int ring = 10; ring < 60 && found < 0; ring++)
+                for (int turn = 0; turn < 32 && found < 0; turn++)
+                {
+                    int cell = home + (int)(ring * Math.Sin(turn * Math.PI / 16)) + (int)(ring * Math.Cos(turn * Math.PI / 16)) * Map.Width;
+                    if (((int[])[0, 1, -1, Map.Width, -Map.Width]).All(near => battle.Match.CheckPlace(Battle.Player, type, cell + near, false) == Site.Fine) && battle.Match.GroundUnder(type, cell) == Footing.Dry) found = cell;
+                }
+            battle.Freeze();
+            await Frames(2);
+            return found;
+        }
+    }
+
     /// <summary>Builds a small base with the mouse, from the first power plant to the first unit.</summary>
     private async Task CheckBases()
     {
@@ -526,8 +590,14 @@ public partial class SelfTest(Main main) : Node
         // Power: order it, wait, find a place.
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
         Check("what is not possible yet says why", own.Jobs.Count == 0 && own.Why(hangar) == "Needs Fusion Plant", own.Why(hangar));
+        Guide guide = main.Hud!.Part<Guide>();
+        await Until(() => guide.Said != "", 60);
+        string first = guide.Said;
+        Shoot("hint");
         int money = own.Money;
         await Order(plant);
+        await Until(() => guide.Said.Contains("is ready"), 60);
+        Check("a new player is led to the first power plant", first.StartsWith("Order a Fusion Plant") && guide.Said.StartsWith("The Fusion Plant is ready"), $"{first} / {guide.Said}");
         Check("a building is made, paid bit by bit, and then waits for a place", own.Jobs.Count == 1 && own.Jobs[0].State == JobState.Ready && own.Money < money - 500 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), $"{own.Jobs.Count} {own.Money}");
         await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
         bool placing = battle.Placing == plant;
@@ -548,6 +618,13 @@ public partial class SelfTest(Main main) : Node
         await Click(At(plantAt), MouseButton.Left);
         await Until(() => Mine(plant).Length == 1 && own.PowerMade > made, 60);
         Check("a click puts the building down", Mine(plant).Length == 1 && battle.Placing < 0 && own.PowerMade == made + battle.Match.World.Types[plant].Power, $"{Mine(plant).Length} {own.PowerMade}");
+
+        // The next hint follows from what is missing. The cross ends them for good.
+        await Until(() => !guide.Said.Contains("Fusion Plant"), 60);
+        string next = guide.Said;
+        await Click(new Vector2(16 + 430 - 24, guide.Bottom - 114 + 22), MouseButton.Left);
+        await Frames(3);
+        Check("then comes the next hint, and the cross ends them", (next.Contains("vent") || next.Contains("Brine Extractor") || next.Contains("War Hangar")) && guide.Said == "" && !Settings.Has(Habit.Hints), $"{next} / {guide.Said}");
 
         // A factory and its first units.
         await Order(hangar);

@@ -5,11 +5,12 @@ public sealed partial class Match
 {
     private const int MendEvery = 10;           // ticks between two repairs
     private const int MendRange = 28_000;       // mm around the walls of a factory where units are repaired for nothing
-    private const int MendCost = 25;            // percent of the price, for a repair from nothing to whole
+    private const int MendCost = 50;            // percent of the price, for a repair from nothing to whole
     private const int MendUnits = 200, MendBuildings = 200; // share of the full health in a second, in 1/10000
 
     private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
 
+    private readonly int[] _debt = new int[500]; // for each building: what its repair has not charged yet, in parts of a brine-fire
     private readonly List<(int Maker, bool Defence)> _busy = [];
     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
     public int[] Extractors { get; private set; } = [];
@@ -105,14 +106,16 @@ public sealed partial class Match
     public int Progress(Job job) => job.Ready ? 1000 : (int)(job.Work * 1000L / Math.Max(1, WorkIn(job.Type)));
 
     /// <summary>Ticks until a job of the queue is done, with those before it and the power of now. Money is not counted: nobody knows what will come.</summary>
-    public int TicksLeft(Job job, int player)
+    /// <param name="index">The place of the job in the queue of the player.</param>
+    public int TicksLeft(int player, int index)
     {
         int work = 0;
-        foreach (Job other in Players[player].Queue)
+        Job job = Players[player].Queue[index];
+        for (int n = 0; n <= index; n++)
         {
+            Job other = Players[player].Queue[n];
             if (other.Maker != job.Maker || IsDefence(other.Type) != IsDefence(job.Type)) continue;
             if (!other.Ready) work += WorkIn(other.Type) - other.Work;
-            if (other == job) break;
         }
         return (work + Pace(player) - 1) / Pace(player);
     }
@@ -152,6 +155,7 @@ public sealed partial class Match
             int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = PriceOf(p, job.Type);
             JobState state = JobState.Working;
             if (World.Offline[maker]) state = JobState.Waiting;
+            else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
             else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
             else
             {
@@ -170,6 +174,7 @@ public sealed partial class Match
                 player.Queue[n] = job with { State = JobState.Ready };
                 Tell(EventKind.Ready, p, job.Type);
             }
+            else if (World.Types[job.Type].Mover == Mover.Land && World.Map.IsClosed(Mover.Land, World.CellOf(maker), World.Tick)) player.Queue[n] = job with { State = JobState.WaitsForEbb };
             else if (Deliver(job.Type, maker)) player.Queue.RemoveAt(n--);
             else player.Queue[n] = job with { State = JobState.ArmyFull };
         }
@@ -197,8 +202,11 @@ public sealed partial class Match
             if (!World.Alive[i] || !World.Repairing[i] || World.Offline[i]) continue;
             PlayerState player = Players[World.Player[i]];
             int share = MendBuildings * MendEvery / Tide.TicksPerSecond * player.Bonus.Repair / 100;
-            int cost = Math.Max(1, (int)((long)Worth(i) * MendCost * share / 1_000_000));
+            // What is less than one brine-fire waits for the next time.
+            long due = _debt[i] + (long)Worth(i) * MendCost * share;
+            int cost = (int)(due / 1_000_000);
             if (player.Money < cost) continue;
+            _debt[i] = (int)(due % 1_000_000);
             Spend(player, cost);
             World.Mend(i, share);
             if (World.Health[i] == World.TypeOf(i).Health * 100) World.Repairing[i] = false;
@@ -228,6 +236,29 @@ public sealed partial class Match
     }
 
     // ---- The end ----
+
+    /// <summary>A player with allies who has lost everything that makes something hands over what is left, so that no vent stays blocked.</summary>
+    private void HandOver()
+    {
+        for (byte p = 0; p < Players.Length; p++)
+        {
+            if (Players[p].Out || HasCore(p)) continue;
+            int ally = -1;
+            for (int a = 0; a < Players.Length && ally < 0; a++) if (Setup.Players[a].Side == Setup.Players[p].Side && !Players[a].Out && HasCore(a)) ally = a;
+            if (ally < 0) continue; // then the side has lost
+            Players[p].Out = true;
+            while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
+            Players[ally].Money += Players[p].Money;
+            Players[p].Money = 0;
+            for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == p) World.Player[i] = (byte)ally;
+        }
+    }
+
+    private bool HasCore(int player)
+    {
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.TypeOf(i).IsCore) return true;
+        return false;
+    }
 
     /// <summary>A player is out when nothing is left that makes buildings or units, and a side when all its players are.</summary>
     private void FindWinner()

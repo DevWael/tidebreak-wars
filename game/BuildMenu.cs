@@ -17,6 +17,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
     public IReadOnlyDictionary<Act, Rect2> Buttons => _keys;
+    public Rect2 PageBox(Tab tab) => _keys.GetValueOrDefault(Pages.First(p => p.Tab == tab).Act);
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
 
@@ -86,7 +87,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && ready == 0)
         {
             Sweep(picture, job.Share);
-            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
             Color colour = job.State is JobState.NoMoney or JobState.ArmyFull ? Gold : Ink;
             Text(this, picture.GetCenter() + new Vector2(0, 8), text, job.State == JobState.Working || text.Contains(':') ? 24 : 17, colour, HorizontalAlignment.Center, Title);
         }
