@@ -77,6 +77,10 @@ public sealed class Snapshot
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
+            int cell = world.CellOf(i);
+            if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
+            // Who breaks through the ice goes down slowly, as long as he lives.
+            else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Fixed => ReadBuilding(match, i, ground, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
@@ -169,5 +173,5 @@ public sealed class Snapshot
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>
-        new(Map.CentreX(cell) / 1000f, GroundAt(map, Map.CentreX(cell), Map.CentreY(cell)), Map.CentreY(cell) / 1000f);
+        new(Map.CentreX(cell) / 1000f, map.IsIce(cell) ? Map.IceTop / 1000f : GroundAt(map, Map.CentreX(cell), Map.CentreY(cell)), Map.CentreY(cell) / 1000f);
 }

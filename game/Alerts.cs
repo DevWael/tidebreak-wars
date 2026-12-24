@@ -126,9 +126,10 @@ public sealed class Alerts(Battle battle)
             alert.Last = Clock;
             int first = units.MinBy(Left), left = Left(first);
             alert.Place = now.Place[first];
+            bool ship = mover == Mover.Ship, ice = map.IsIce(Map.CellAt((int)(alert.Place.X * 1000), (int)(alert.Place.Z * 1000)));
             alert.Text = left > 0
-                ? $"{Names(alert)} will {(mover == Mover.Ship ? "run aground" : "drown")} in {Look.Minutes(left)}"
-                : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(mover == Mover.Ship ? "aground" : "drowning")}";
+                ? $"{Names(alert)} will {(ship ? ice ? "freeze in" : "run aground" : ice ? "break through the ice" : "drown")} in {Look.Minutes(left)}"
+                : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? "held by the ice" : "aground" : ice ? "sinking" : "drowning")}";
         }
 
         int Left(int i)

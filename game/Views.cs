@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: saves chosen views of a match between two bots, without panels.
 /// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
-/// frame took and how much was drawn. --bases plays a match with bases. --warm=N first plays N frames of each view without the 3D picture, so that
+/// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" on another map. --warm=N first plays N frames of each view without the 3D picture, so that
 /// wakes, smoke and fights are there to see. Graphics.ReadOptions has more options.
 /// </summary>
 public partial class Views(Main main, string folder, string wanted) : Node

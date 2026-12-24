@@ -381,7 +381,7 @@ class Fair:
             if near[n] > reach:
                 break
             far = np.hypot(c - (wide - 1 - c[n]), r - (high - 1 - r[n])) * 2
-            there = np.nonzero(far < reach)[0]
+            there = np.nonzero((far < reach) & (np.hypot(c - c[n], r - r[n]) * 2 > 34))[0]   # not the same place for both
             if not len(there):
                 continue
             wrong = np.zeros(len(there))

@@ -128,12 +128,12 @@ public partial class Main : Node
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
 
-    public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
+    public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false, string? map = null)
     {
         Close();
         EndBattle();
         _matches++;
-        _battle = new Battle(level, demo ? 3 : SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open, bases);
+        _battle = new Battle(level, demo ? 3 : SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown && !demo, demo, open, bases, map ?? OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..]);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle.AddChild(layer);

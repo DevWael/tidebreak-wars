@@ -44,13 +44,14 @@ public partial class Battle : Node3D
 
     /// <param name="demo">The computer plays both sides. Used for development pictures.</param>
     /// <param name="open">Nothing is hidden. Also for development pictures.</param>
+    /// <param name="map">The title of the map: see MapFile.All.</param>
     /// <param name="bases">Each side has a base, builds its army and wins by destroying the other base.</param>
-    public Battle(BotLevel level, ulong seed, bool mapKnown = false, bool demo = false, bool open = false, bool bases = false)
+    public Battle(BotLevel level, ulong seed, bool mapKnown = false, bool demo = false, bool open = false, bool bases = false, string? map = null)
     {
         Level = level;
         Seed = seed;
         _demo = demo;
-        Match = new Match((bases ? MatchSetup.Bases(seed, demo ? BotLevel.Medium : null, level) : MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level)) with { MapKnown = mapKnown });
+        Match = new Match((bases ? MatchSetup.Bases(seed, demo ? BotLevel.Medium : null, level) : MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level)) with { MapKnown = mapKnown, Map = map ?? Map.WaddenSea });
         if (!open) Fog = new Fog();
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;

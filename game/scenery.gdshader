@@ -7,6 +7,7 @@ uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; /
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform float sway;        // how far a tree top moves in the wind, in m
 uniform vec3 tint = vec3(1.0);
+global uniform float snow_cover;
 uniform float glow = 2.2;
 varying float shade;
 varying flat float sight;
@@ -28,7 +29,10 @@ void vertex() {
 
 void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
-	ALBEDO = remembered(colour.rgb * tint * shade, sight);
+	vec3 skin = colour.rgb * tint * shade;
+	// Snow lies on whatever looks up.
+	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
+	ALBEDO = remembered(skin, sight);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
