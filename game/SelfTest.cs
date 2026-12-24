@@ -121,15 +121,17 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround), 60);
         Check("Alt-D holds ground", battle.Selected.All(i => battle.Now.Stances[i] == Stance.HoldGround));
         await Tap(Key.S, alt: true);
-        await Tap(Key.F, shift: true);
+        await Tap(Key.F, ctrl: true);
         await Until(() => battle.Selected.All(i => battle.Now.Auto[i]), 60);
-        Check("Shift-F lets tanks lock down by themselves", battle.Selected.All(i => battle.Now.Auto[i] && !battle.Now.Locked[i]));
-        await Tap(Key.F, shift: true);
+        Check("Ctrl-F lets tanks lock down by themselves", battle.Selected.All(i => battle.Now.Auto[i] && !battle.Now.Locked[i]));
+        await Tap(Key.F, ctrl: true);
         await Tap(Key.F);
         await Until(() => battle.Selected.All(i => battle.Now.Locked[i]), 60);
         Check("F locks the tanks down", battle.Selected.All(i => battle.Now.Locked[i]));
 
-        await Click(At(vent), MouseButton.Right, alt: true);
+        await CheckQueue(battle, vent, At);
+
+        await Click(At(vent), MouseButton.Right);
         await Click(At(vent + new Vector3(30, 0, 0)), MouseButton.Right, alt: true);
         await Until(() => battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0), 60);
         Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0));
@@ -243,6 +245,78 @@ public partial class SelfTest(Main main) : Node
 
         string[] errors = _errors.Seen;
         Check("no errors were printed", errors.Length == 0, string.Join("\n     ", errors.Distinct().Take(8)));
+    }
+
+    /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
+    private async Task CheckQueue(Battle battle, Vector3 vent, Func<Vector3, Vector2> at)
+    {
+        int unit = battle.Selected.Min(), size = battle.Selected.Count;
+        IReadOnlyList<Step> steps = battle.Book.Of(unit);
+        OrderKind[] Kinds() => [.. steps.Select(s => s.Order.Kind)];
+        Hold(Key.Shift, true);
+        await Tap(Key.S); // with Shift this key does nothing
+        Hold(Key.Shift, false);
+        await Click(at(vent), MouseButton.Right);
+        Check("a plain order starts a new list", steps.Count == 1);
+        Hold(Key.Shift, true);
+        await Click(at(vent + new Vector3(30, 0, 0)), MouseButton.Right, shift: true);
+        Hold(Key.A, true, shift: true);
+        Hold(Key.A, false, shift: true);
+        await Click(at(vent + new Vector3(30, 0, -20)), MouseButton.Left, shift: true);
+        bool stays = battle.Pending == OrderKind.AttackMove;
+        await Click(at(vent + new Vector3(0, 0, -20)), MouseButton.Left, shift: true);
+        Hold(Key.Shift, false);
+        await Frames(2);
+        Check("with Shift held the next click is the same kind of order, and letting go ends it", stays && battle.Pending == null && battle.Selected.Count == size, $"{stays} {battle.Pending} {battle.Selected.Count}");
+        await Click(at(vent + new Vector3(10, 0, 10)), MouseButton.Left, ctrl: true, shift: true);
+        await Tap(Key.X, shift: true);
+        await Tap(Key.B, shift: true);
+        OrderKind[] wanted = [OrderKind.Move, OrderKind.Move, OrderKind.AttackMove, OrderKind.AttackMove, OrderKind.ForceFire, OrderKind.Scatter, OrderKind.Retreat];
+        Check("Shift queues every kind of order", Kinds().SequenceEqual(wanted), string.Join(" ", Kinds()));
+        await Until(() => battle.Now.Waypoints[unit].Length == wanted.Length - 1, 60);
+        Check("the rules hold the same queue", battle.Now.Waypoints[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Waypoints[unit].Length} {steps.Count}");
+        int answers = battle.Routes.Answers;
+        await Until(() => battle.Routes.Answers > answers + 1 && battle.Routes.Groups.Any(r => r.Steps.Length == wanted.Length), 200);
+        Hold(Key.Shift, true);
+        await Frames(3);
+        GroupRoute? route = battle.Routes.Groups.FirstOrDefault();
+        Check("the way of the queue is worked out and drawn", route is { Legs.Count: 7 } && route.Legs[0].Points.Count > 10 && route.Legs[1].Arrive > route.Legs[0].Arrive && main.Hud!.Part<OrderLines>().StepsShown >= 5,
+            $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
+        Shoot("queue");
+        // Shift and a click on a unit is about the selection, never an order.
+        int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
+        if (own >= 0)
+        {
+            await Click(at(battle.PlaceOf(own) + Vector3.Up * 1.5f), MouseButton.Left, shift: true);
+            Check("Shift-click on a unit still changes the selection", battle.OrdersGiven == given && battle.Selected.Count != size, $"{battle.OrdersGiven - given} orders, {battle.Selected.Count} units");
+        }
+        Hold(Key.Shift, false);
+        await Tap(Key.Key5);
+
+        // Standing still: orders wait, and start when the match goes on.
+        await Tap(Key.P);
+        int tick = battle.Now.Tick;
+        await Click(at(vent), MouseButton.Right);
+        await Frames(10);
+        bool waits = battle.Frozen && battle.Now.Tick - tick <= 1 && steps.Count == 1 && steps[0].SentAt == int.MaxValue;
+        await Click(main.Hud!.Part<MatchControls>().FreezeBox.GetCenter(), MouseButton.Left);
+        await Until(() => steps.Count == 1 && steps[0].SentAt < battle.Now.Tick, 60);
+        Check("P stops the match, orders wait for it, and the button on the screen starts it again", waits && !battle.Frozen && steps[0].SentAt < battle.Now.Tick, $"{waits} {battle.Frozen}");
+        await Tap(Key.Period);
+        bool faster = battle.Speed == 1.5;
+        await Tap(Key.Comma);
+        await Tap(Key.Comma);
+        Check("the comma and the full stop change the speed", faster && battle.Speed == 0.75, $"{battle.Speed}");
+        await Tap(Key.Period);
+
+        // The vents flood: soon after the start of the match nobody is too late, and the mouse says when they would arrive.
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(at(vent)), GlobalPosition = Window(at(vent)) });
+        Input.WarpMouse(Window(at(vent)));
+        await Until(() => main.Hud!.Part<PointerAdvice>().Said.Contains("floods"), 60);
+        Check("the mouse tells when the sea comes", main.Hud!.Part<PointerAdvice>().Said.Contains("floods") && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
+        await Tap(Key.S);
+        await Until(() => steps.Count == 0, 60);
+        Check("S clears the list", steps.Count == 0 && battle.Now.Waypoints[unit].Length == 0);
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>

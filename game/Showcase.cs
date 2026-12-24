@@ -1,0 +1,72 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: plays short scenes with real orders and saves a picture of each, panels included.
+/// --showcase=FOLDER, with --only=NAME,NAME for some of them and --bare without the landscape, which is much quicker.
+/// </summary>
+public partial class Showcase(Main main, string folder) : Node
+{
+    private Battle _battle = null!;
+    private readonly string[]? _only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(',');
+
+    public override async void _Ready()
+    {
+        try { await Run(); }
+        catch (Exception problem) { GD.PrintErr(problem); }
+        GetTree().Quit();
+    }
+
+    private async Task Run()
+    {
+        await Scene("queue", 60, new Vector2(170, 150), 230, async () =>
+        {
+            Pick(Mover.Land);
+            Order(OrderKind.Move, 150, 215);
+            Order(OrderKind.AttackMove, 224, 200, true);
+            Order(OrderKind.ForceFire, 300, 210, true);
+            Order(OrderKind.Retreat, -1, -1, true);
+            Hold(Key.Shift, true);
+            await Mouse(1250, 620);
+        });
+        await Scene("late", 2650, new Vector2(170, 170), 230, async () =>
+        {
+            _battle.SelectAll(null);
+            Order(OrderKind.AttackMove, 224, 200);
+            Hold(Key.Shift, true);
+            await Mouse(1100, 700);
+        });
+        await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
+    }
+
+    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act)
+    {
+        if (_only != null && !_only.Contains(name)) return;
+        _battle = main.StartMatch(BotLevel.Easy);
+        if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
+        _battle.SkipTo(tick);
+        _battle.LookFrom(place, zoom, 0);
+        await Frames(3);
+        await act();
+        ulong until = Time.GetTicksMsec() + 400; // the ways are worked out beside the drawing
+        do await Frames(3); while (Time.GetTicksMsec() < until);
+        GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+        Hold(Key.Shift, false);
+        await Frames(1);
+    }
+
+    private void Pick(Mover kind) => _battle.SelectAll(kind);
+    private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(x * 1000), (int)(z * 1000)), -1, queue);
+    private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static void Hold(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+
+    private async Task Mouse(float x, float y)
+    {
+        Vector2 at = GetViewport().GetScreenTransform() * new Vector2(x, y);
+        Input.WarpMouse(at);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+        await Frames(2);
+    }
+}

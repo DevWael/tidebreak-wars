@@ -60,7 +60,7 @@ public partial class Battle
     }
 
     /// <summary>The spot on the ground, or on the water above it, under a point of the screen.</summary>
-    private Vector3? GroundUnder(Vector2 screen)
+    public Vector3? GroundUnder(Vector2 screen)
     {
         Vector3 from = Camera.ProjectRayOrigin(screen), way = Camera.ProjectRayNormal(screen);
         if (way.Y >= -0.01f) return null;
