@@ -24,7 +24,7 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 | Part | What is in it |
 | --- | --- |
-| depth and normals | The first round over everything that is not transparent. With contact shading it works out the bumps of the ground as well, so the ground is drawn twice |
+| depth and normals | The first round over everything that is not transparent. With contact shading (Ultra) it works out the bumps of the ground as well, so the ground is drawn twice. Without it an Apple card has nothing to do here |
 | shadows, contact shading, ground and units | The main round |
 | sky | |
 | water and effects | |
@@ -32,13 +32,14 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 What two things save together is not the sum of both. "Everything again" at the end shows how much the numbers drift, for example because the computer gets warm.
 
-For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works. Without a graphics card use a window of 160 x 90.
+For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works; with `--short` only a small part, up to the end. Without a graphics card use a window of 160 x 90.
 
 ## What Godot does with our settings
 
 Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):
 
 - **Contact shading** makes the first round work out the bumps and roughness of every point, so the ground shader runs twice. With edge smoothing both are kept four times for each point and then put together.
+  From the normal height it cannot be seen: with and without it the pictures differ by 0.02 of 255, from near by 0.14, because it fades out between 50 and 300 m. So since version 0.13.2 only Ultra has it.
 - **Without contact shading** there is no first round on Apple cards at all: they sort out by themselves what is hidden.
 - **The time of the graphics card** is measured with Metal, and a `CompositorEffect` can note the time between the rounds.
 - **Shadows.** With `LightAngularDistance` above 0 Godot looks for what stands between a point and the sun, and then for how soft the edge is, in both shadow maps: 24 to 48 looks for each point at High, and again for the water over the ground. The edge that this made 10 m under an object was 7 cm wide. Without it there are 4 looks, and the pictures differ by 0.2 of 255 on average.
@@ -46,3 +47,27 @@ Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):
 ## What is in a point of the ground
 
 Counted in the map files, on the playable part: a place has 1.2 materials on average on Wadden Sea and the White Sea, 1.3 on Bay of the Mount, 1.4 on Malacca and 2.1 in the Nile Delta. More than three are on less than 1% of the ground, except in the Nile Delta (9%).
+
+What was done about it after version 0.13.1:
+
+- The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
+- The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
+- The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.Form`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
+- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They keep every fourth leaf, twice as large. The fullest view there went from 1,150,000 to 564,000 triangles.
+
+## The budget
+
+`godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`.
+
+| What | Limit | Now | If it fails |
+| --- | --- | --- | --- |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 28 | |
+| Units and buildings | 9 | 4 | |
+| Any other shader | 12 | | |
+| Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
+| Triangles of the ground of a map | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
+| The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
+| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
+
+These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.

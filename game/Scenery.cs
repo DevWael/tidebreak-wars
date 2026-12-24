@@ -84,18 +84,94 @@ public partial class Scenery : Node3D
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
             float size = levels[0].GetAabb().GetLongestAxisSize();
             bool plant = Trees.Contains(name);
+            Mesh smallest = Smallest(name, levels);
             foreach (var group in _placed.Where(p => p.Key.Name == name))
             {
                 if (plant || group.Key.Small) Shuffled(group.Value);
                 // The coarse shapes are for objects that are small on the screen. Pebbles never need more.
-                if (group.Key.Small) { AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, 0, 0, false, true); continue; }
-                float middle = Trees.Contains(name) ? 100 : size * 11, far = Trees.Contains(name) ? 200 : size * 24;
-                if (name is "reeds" or "sheep" or "hedge") (middle, far) = (75, 170); // small, but there are many of them side by side
+                if (group.Key.Small) { AddGroup(group.Value, smallest, paint, 0, 0, false, true); continue; }
+                (float middle, float far) = Ranges(name, size);
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 2 : 1], paint, 0, middle, true, plant);
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 3 : 2], paint, middle, far, true, plant);
                 AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, far, 0, true, plant);
             }
         }
+    }
+
+    /// <summary>The model for the small ones. Such a plant is a few points wide on the screen, but there are thousands of them.</summary>
+    private static Mesh Smallest(string name, Mesh[] levels) => name == "shrub" ? WithFewerLeaves((ArrayMesh)levels[4]) : levels[Trees.Contains(name) ? 4 : 3];
+
+    /// <summary>Every fourth leaf, twice as large, covers as much as all of them.</summary>
+    private static ArrayMesh WithFewerLeaves(ArrayMesh mesh)
+    {
+        Godot.Collections.Array data = mesh.SurfaceGetArrays(0);
+        Vector3[] points = data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        int[] corners = data[(int)Mesh.ArrayType.Index].AsInt32Array();
+        // Triangles that share a place belong to one leaf.
+        var places = new Dictionary<Vector3I, int>();
+        int[] place = [.. points.Select(p => { var at = (Vector3I)(p * 5000).Round(); return places.TryGetValue(at, out int n) ? n : places[at] = places.Count; })];
+        int[] leaf = [.. Enumerable.Range(0, places.Count)];
+        int Of(int n) { while (leaf[n] != n) n = leaf[n] = leaf[leaf[n]]; return n; }
+        for (int n = 0; n < corners.Length; n += 3) { leaf[Of(place[corners[n]])] = Of(place[corners[n + 1]]); leaf[Of(place[corners[n + 1]])] = Of(place[corners[n + 2]]); }
+        int[] kept = [.. Enumerable.Range(0, places.Count).Where(n => Of(n) == n).Where((_, n) => n % 4 == 0)];
+        foreach (int one in kept)
+        {
+            int[] own = [.. Enumerable.Range(0, points.Length).Where(n => Of(place[n]) == one)];
+            Vector3 middle = own.Aggregate(Vector3.Zero, (sum, n) => sum + points[n]) / own.Length;
+            foreach (int n in own) points[n] = middle + (points[n] - middle) * 2;
+        }
+        data[(int)Mesh.ArrayType.Vertex] = points;
+        data[(int)Mesh.ArrayType.Index] = corners.Chunk(3).Where(c => kept.Contains(Of(place[c[0]]))).SelectMany(c => c).ToArray();
+        var few = new ArrayMesh();
+        few.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        return few;
+    }
+
+    /// <summary>From which distance on a model is drawn coarser, and coarsest.</summary>
+    private static (float Middle, float Far) Ranges(string name, float size) =>
+        name is "reeds" or "sheep" or "hedge" ? (75, 170) // small, but there are many of them side by side
+        : Trees.Contains(name) ? (100, 200) : (size * 11, size * 24);
+
+    /// <summary>For the budget: the triangles in the fullest view from the normal height, with all plants.</summary>
+    public static int Fullest(Landscape land, out Vector2 where)
+    {
+        // For each kind: the triangles of its three levels and where they change.
+        var kinds = new Dictionary<string, (int[] Triangles, int Small, float Middle, float Far)>();
+        foreach (string name in land.Things.Select(t => t.Name).Distinct())
+        {
+            if (name == "stone") { kinds[name] = ([20, 20, 20], 20, 0, 0); continue; }
+            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb");
+            int first = Trees.Contains(name) ? 2 : 1;
+            (float middle, float far) = Ranges(name, levels[0].GetAabb().GetLongestAxisSize());
+            kinds[name] = ([.. levels[first..(first + 3)].Select(l => ((ArrayMesh)l).SurfaceGetArrayIndexLen(0) / 3)], ((ArrayMesh)Smallest(name, levels)).SurfaceGetArrayIndexLen(0) / 3, middle, far);
+        }
+        // They are drawn in groups: see Put and AddGroup.
+        var groups = land.Things.GroupBy(t => (t.Name, Small: t.Size < 0.45f, X: Mathf.FloorToInt(t.X / Piece), Z: Mathf.FloorToInt(t.Z / Piece)))
+            .Select(g => (g.Key.Name, g.Key.Small, Things: g.ToArray(), Middle: new Vector2(g.Average(t => t.X), g.Average(t => t.Z)))).ToArray();
+        const float back = 252 * 0.585f, up = 252 * 0.811f; // where the camera of a battle stands at the normal height
+        int most = 0;
+        where = Vector2.Zero;
+        for (int z = 0; z <= Landscape.MapHigh; z += 48)
+            for (int x = 0; x <= Landscape.MapWide; x += 48)
+            {
+                int all = 0;
+                foreach ((string name, bool small, Landscape.Thing[] things, Vector2 middle) in groups)
+                {
+                    if (!things.Any(t => Sees(t.X - x, z + back - t.Z))) continue;
+                    (int[] triangles, int least, float near, float far) = kinds[name];
+                    float away = new Vector3(middle.X - x, up, z + back - middle.Y).Length();
+                    all += things.Length * (small ? least : triangles[away > far ? 2 : away > near ? 1 : 0]);
+                }
+                if (all > most) (most, where) = (all, new Vector2(x, z));
+            }
+
+        // As the camera sees it: how far, and how high in the picture.
+        static bool Sees(float dx, float dz)
+        {
+            float deep = up * 0.811f + dz * 0.585f, high = dz * 0.811f - up * 0.585f;
+            return deep > 1 && Math.Abs(high) < deep * 0.38f && Math.Abs(dx) < deep * 0.66f;
+        }
+        return most;
     }
 
     // There are thousands of small stones, so they get a shape of 20 sides instead of a model.
