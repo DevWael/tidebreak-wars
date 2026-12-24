@@ -18,7 +18,7 @@ The map is hidden at first. You uncover it with your units:
 
 ![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.13. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.13.1. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
