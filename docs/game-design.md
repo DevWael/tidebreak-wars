@@ -216,6 +216,8 @@ Superweapons take seven minutes to charge, are visible to all players from the m
 
 ## Map design rules
 
+> The plan for natural maps, environments and the first ten battlefields is in [maps.md](maps.md). It wins where it differs from this list.
+
 The map decides whether the tide is fun, so every map has to pass these rules before anyone plays it.
 
 - **Land and water both matter.** Between 25% and 40% of the map stays dry at Flood, and between 60% and 75% is dry at Ebb.
