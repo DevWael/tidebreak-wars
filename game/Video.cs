@@ -196,7 +196,7 @@ public static class Video
         }
         // A computer that was too slow last time starts where it ended, instead of stuttering again.
         float most = found ? saved.GetValue("lowered", "Lines", NoLimit).AsSingle() : NoLimit;
-        _most = float.IsFinite(most) ? Math.Max(most, FewestLines) : NoLimit;
+        _most = float.IsFinite(most) ? Math.Max(most, 200) : NoLimit;
         if (found && saved.GetValue("lowered", "Preset", false).AsBool()) Read(saved, true, "lowered", _lowered = new int[Chosen.Length]);
         Changed?.Invoke();
     }
