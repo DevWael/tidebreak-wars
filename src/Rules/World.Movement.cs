@@ -1,0 +1,245 @@
+namespace TidebreakWars.Rules;
+
+// How units travel, keep apart and react to the tide.
+public sealed partial class World
+{
+    /// <summary>Every two seconds a unit checks that its route still works, that it is moving and that it is safe.</summary>
+    private void Think(int i)
+    {
+        int cell = CellOf(i);
+        Mover kind = Kind[i];
+        bool fighting = IsMoving(i) && StopsToFight(i);
+        if (!IsMoving(i) || fighting)
+        {
+            if (!fighting) Reserve(i, kind, cell, 60);
+            if (!fighting && _later[i] >= 0 && Map.IsSafe(Team[i], kind, cell))
+            {
+                _goal[i] = _later[i];
+                _later[i] = -1;
+                Request(i);
+                return;
+            }
+            // Leave in time for the distance to safe ground.
+            if (IsTrap(Team[i], kind, cell, Tick) || !fighting && !Map.CanPark(kind, cell)) GoToSafety(i, OrderKind.Retreat);
+            return;
+        }
+        long dx = X[i] - _checkX[i], dy = Y[i] - _checkY[i];
+        bool still = dx * dx + dy * dy < 1000L * 1000;
+        _checkX[i] = X[i];
+        _checkY[i] = Y[i];
+        if (still && !WaitingForTide(i))
+        {
+            _idle[i]++;
+            if (_idle[i] >= 2) Request(i);
+            // Close enough and blocked by friends: call it done.
+            if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&
+                (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+            return;
+        }
+        _idle[i] = 0;
+        if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
+    }
+
+    private bool WaitingForTide(int i) => IsMoving(i) &&
+        (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
+
+    private bool RouteStillWorks(int i)
+    {
+        // Look up to 200 cells ahead with the time the unit will really need.
+        List<PathFinder.Stop> path = _path[i];
+        int speed = MoverData.Speed[(int)Kind[i]], last = Math.Min(path.Count, _next[i] + 200);
+        long time = (long)Tick << 4;
+        int previous = CellOf(i);
+        for (int n = _next[i]; n < last; n++)
+        {
+            int cell = path[n].Cell, at = (int)(time >> 4);
+            time += 2400L * 16 / PathFinder.SpeedOn(Map, Kind[i], speed, cell, at);
+            time = Math.Max(time, (long)path[n].NotBefore << 4);
+            at = (int)(time >> 4);
+            if (Map.IsClosed(Kind[i], cell, at))
+            {
+                int wait = Map.UntilOpen(Kind[i], cell, at);
+                if (Map.IsClosed(Kind[i], previous, at) || Map.UntilClosed(Kind[i], previous, at) < wait) return false;
+                time += (long)wait << 4;
+            }
+            else if (_goal[i] != PathFinder.Safety && Map.UntilClosed(Kind[i], cell, at) < Settings.Margin / 2) return false; // too little time left
+            previous = cell;
+        }
+        return true;
+    }
+
+    private void Arrive(int i)
+    {
+        if (Order[i] != OrderKind.Attack) Order[i] = OrderKind.None;
+        _path[i].Clear();
+        _next[i] = 0;
+        _goal[i] = -1;
+        _idle[i] = 0;
+        OrdersDone++;
+    }
+
+    private void FillBuckets()
+    {
+        Array.Fill(_bucketHead, -1);
+        for (int i = Count - 1; i >= 0; i--)
+        {
+            if (!Alive[i]) continue;
+            int bucket = Y[i] / BucketSize * BucketsX + X[i] / BucketSize;
+            _bucketNext[i] = _bucketHead[bucket];
+            _bucketHead[bucket] = i;
+        }
+    }
+
+    private void Move()
+    {
+        // First every unit works out how its neighbours push it, using the positions from the start of the tick.
+        for (int i = 0; i < Count; i++) if (Alive[i]) Push(i);
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i]) continue;
+            UnitTicks++;
+            Mover kind = Kind[i];
+            int cell = CellOf(i), moveX = 0, moveY = 0, oldX = X[i], oldY = Y[i];
+            if (Map.IsClosed(kind, cell, Tick)) CaughtByKind[(int)kind]++;
+            List<PathFinder.Stop> path = _path[i];
+            SkipPassedCells(i, path);
+            if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
+            else if (IsMoving(i))
+            {
+                int target = path[_next[i]].Cell;
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500)) Arrive(i);
+                else if (path[_next[i]].NotBefore > Tick)
+                {
+                    // Pushed off the waiting place: go back to it.
+                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, MoverData.Speed[(int)kind] / 2, out moveX, out moveY);
+                }
+                else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Tank && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
+                {
+                    int speed = PathFinder.SpeedOn(Map, kind, MoverData.Speed[(int)kind], cell, Tick) * _slow[i] / 1000;
+                    Drive(i, target, speed, out moveX, out moveY);
+                    if (_idle[i] > 0) Stuck++;
+                }
+            }
+            else if (Aim[i] >= 0) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
+            moveX += _pushX[i];
+            moveY += _pushY[i];
+            if (kind == Mover.Ship && Map.IsClosed(kind, cell, Tick)) moveX = moveY = 0; // beached
+            if (moveX != 0 || moveY != 0)
+                if (!TryMove(i, cell, moveX, moveY) && !TryMove(i, cell, moveX, 0)) TryMove(i, cell, 0, moveY);
+            _moved[i] = Math.Abs(X[i] - oldX) + Math.Abs(Y[i] - oldY) > 100;
+        }
+    }
+
+    private void Drive(int i, int cell, int speed, out int moveX, out int moveY)
+    {
+        int dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i];
+        int distance = Math.Max(1, Numbers.Sqrt((long)dx * dx + (long)dy * dy));
+        FaceTowards(i, dx, dy);
+        // Slow down while the hull turns towards the way to go.
+        int ahead = (int)(((long)FaceX[i] * dx + (long)FaceY[i] * dy) / distance);
+        int step = Math.Min(distance, speed * Math.Clamp(ahead + 250, 200, 1000) / 1000);
+        moveX = (int)((long)dx * step / distance);
+        moveY = (int)((long)dy * step / distance);
+    }
+
+    private void FaceTowards(int i, int dx, int dy)
+    {
+        int distance = Numbers.Sqrt((long)dx * dx + (long)dy * dy);
+        if (distance == 0) return;
+        int wayX = (int)(dx * 1000L / distance), wayY = (int)(dy * 1000L / distance), turn = MoverData.Turn[(int)Kind[i]];
+        long side = (long)FaceX[i] * wayY - (long)FaceY[i] * wayX, front = (long)FaceX[i] * wayX + (long)FaceY[i] * wayY;
+        if (front > 0 && Math.Abs(side) <= turn * 1000L) { FaceX[i] = wayX; FaceY[i] = wayY; return; }
+        int direction = side >= 0 ? 1 : -1;
+        int x = FaceX[i] - direction * FaceY[i] * turn / 1000, y = FaceY[i] + direction * FaceX[i] * turn / 1000;
+        int length = Math.Max(1, Numbers.Sqrt((long)x * x + (long)y * y));
+        FaceX[i] = x * 1000 / length;
+        FaceY[i] = y * 1000 / length;
+    }
+
+    /// <summary>Moves on along the route when a later cell is already nearer, for example after being pushed aside.</summary>
+    private void SkipPassedCells(int i, List<PathFinder.Stop> path)
+    {
+        if (_next[i] >= path.Count - 1) return;
+        if (path[_next[i]].NotBefore > Tick) return;
+        long best = Distance(i, path[_next[i]].Cell);
+        int from = _next[i];
+        if (best < 1500L * 1500) _next[i] = from + 1;
+        for (int n = from + 1; n <= Math.Min(from + 5, path.Count - 1); n++)
+        {
+            if (path[n].NotBefore > Tick) break; // never skip a wait
+            long distance = Distance(i, path[n].Cell);
+            if (distance > best) continue;
+            best = distance;
+            _next[i] = n;
+        }
+    }
+
+    /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
+    private void Push(int i)
+    {
+        int kind = (int)Kind[i], x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
+        long pushX = 0, pushY = 0;
+        bool moving = IsMoving(i) && !StopsToFight(i);
+        _slow[i] = 1000;
+        for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
+            for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
+                for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
+                {
+                    if (other == i) continue;
+                    int otherKind = (int)Kind[other];
+                    long dx = x - X[other], dy = y - Y[other], reach = MoverData.Reach[kind] + MoverData.Reach[otherKind] + 2000;
+                    long square = dx * dx + dy * dy;
+                    if (square >= reach * reach) continue;
+                    bool otherMoving = IsMoving(other) && !StopsToFight(other);
+                    if (moving && otherMoving && square > 0)
+                    {
+                        // Queue behind a unit that goes the same way, instead of driving into it.
+                        long ahead = -(FaceX[i] * dx + FaceY[i] * dy) / Numbers.Sqrt(square);
+                        long sameWay = (long)FaceX[i] * FaceX[other] + (long)FaceY[i] * FaceY[other];
+                        if (ahead > 850 && sameWay > 300_000) _slow[i] = Math.Min(_slow[i], 350);
+                    }
+                    int radii = MoverData.Radius[kind] + MoverData.Radius[otherKind];
+                    foreach (int mine in MoverData.Hull[kind])
+                        foreach (int theirs in MoverData.Hull[otherKind])
+                        {
+                            long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
+                            long gap = ox * ox + oy * oy;
+                            if (gap >= (long)radii * radii) continue;
+                            if (gap == 0) { ox = i < other ? -1 : 1; oy = 0; gap = 1; }
+                            int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
+                            Overlap += overlap;
+                            // Parked units step aside for moving ones.
+                            int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            pushX += ox * share / distance;
+                            pushY += oy * share / distance;
+                            // Step to the right of a unit coming the other way, so two columns can pass.
+                            if (!moving || !otherMoving) continue;
+                            pushX -= oy * share / distance / 2;
+                            pushY += ox * share / distance / 2;
+                        }
+                }
+        int limit = MoverData.Speed[kind] * 3 / 2;
+        _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
+        _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
+    }
+
+    /// <summary>Tanks on their way to safety may drive through water; it is that or drown.</summary>
+    private bool MayWade(int i) => Kind[i] == Mover.Tank && _goal[i] == PathFinder.Safety && IsMoving(i);
+
+    private bool TryMove(int i, int from, int dx, int dy)
+    {
+        if (dx == 0 && dy == 0) return false;
+        int x = Math.Clamp(X[i] + dx, 0, Map.Width * Map.CellSize - 1), y = Math.Clamp(Y[i] + dy, 0, Map.Height * Map.CellSize - 1);
+        int to = Map.CellAt(x, y);
+        if (to != from)
+        {
+            Mover kind = Kind[i];
+            if (!Map.CanStep(kind, from, to)) return false;
+            // A unit never steps from safe ground onto a closed cell.
+            if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
+        }
+        X[i] = x;
+        Y[i] = y;
+        return true;
+    }
+}

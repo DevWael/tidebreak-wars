@@ -5,8 +5,21 @@ public enum Mover { Tank, Hover, Ship }
 /// <summary>Numbers for each mover, from the object reference: Halberd, Skiff Lancer and Lamplighter.</summary>
 public static class MoverData
 {
-    public static readonly int[] Speed = [325, 650, 400];     // mm per tick
-    public static readonly int[] Radius = [2700, 2300, 5000]; // mm
+    public static readonly string[] Name = ["Halberd", "Skiff Lancer", "Lamplighter"];
+    public static readonly int[] Speed = [325, 650, 400];       // mm per tick
+    public static readonly int[] Turn = [55, 140, 40];          // how quickly the hull turns, in 1/1000 per tick
+    public static readonly int[] Health = [1200, 420, 1500];
+    public static readonly int[] Range = [55_000, 50_000, 70_000]; // mm
+    public static readonly int[] Damage = [120, 64, 140];       // one shot or volley
+    public static readonly int[] Reload = [50, 24, 40];         // ticks
+    public static readonly int[] HitChance = [88, 80, 85];      // percent, against a moving target
+    // Percent of damage against a Halberd, a Skiff Lancer and a Lamplighter. Energy is strong against heavy armour.
+    public static readonly int[][] Against = [[125, 100, 100], [125, 100, 100], [100, 100, 100]];
+
+    // A hull is a row of circles, so a ship is long and narrow instead of round.
+    public static readonly int[] Radius = [2900, 2100, 4000];   // mm
+    public static readonly int[][] Hull = [[-2300, 2300], [-1300, 1300], [-8600, 0, 8600]];
+    public static readonly int[] Reach = [5200, 3400, 12_600];  // from the middle to the bow
 }
 
 /// <summary>
@@ -25,7 +38,7 @@ public sealed class Map
     private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells]];
     private readonly int[][] _closedTo = [new int[Cells], new int[Cells], new int[Cells]];
     private readonly int[][] _region = [new int[Cells], new int[Cells], new int[Cells]];
-    private readonly int[][] _retreat = [new int[Cells], new int[Cells], new int[Cells]];
+    private readonly int[][] _retreat = new int[6][]; // for each team and mover
 
     public Map()
     {
@@ -34,7 +47,8 @@ public sealed class Map
                 Ground[y * Width + x] = Shape(x, y);
         for (int m = 0; m < 3; m++) FindClosedTimes((Mover)m);
         for (int m = 0; m < 3; m++) FindRegions((Mover)m);
-        for (int m = 0; m < 3; m++) FindRetreatTimes((Mover)m);
+        for (int team = 0; team < 2; team++)
+            for (int m = 0; m < 3; m++) FindRetreatTimes(team, (Mover)m);
     }
 
     public static int CellAt(int x, int y) =>
@@ -77,11 +91,27 @@ public sealed class Map
             Math.Abs(Ground[cell + 1] - Ground[cell - 1]) < 450 && Math.Abs(Ground[cell + Width] - Ground[cell - Width]) < 450;
     }
 
-    /// <summary>A place to sit out the whole tide cycle.</summary>
-    public bool IsSafe(Mover mover, int cell) => NeverCloses(mover, cell) && CanPark(mover, cell);
+    /// <summary>A place to sit out the whole tide cycle. The enemy's base does not count.</summary>
+    public bool IsSafe(int team, Mover mover, int cell) =>
+        NeverCloses(mover, cell) && CanPark(mover, cell) && !InBase(1 - team, cell, 14);
+
+    /// <summary>The middle of a team's plateau, or of its basin for ships.</summary>
+    public static int Home(int team, Mover mover)
+    {
+        int cell = mover == Mover.Ship ? 44 * Width + 172 : 45 * Width + 50;
+        return team == 0 ? cell : Cells - 1 - cell;
+    }
+
+    /// <summary>Whether a cell lies on a team's plateau or in its basin, with some extra cells around them.</summary>
+    public static bool InBase(int team, int cell, int extra = 0)
+    {
+        if (team == 1) cell = Cells - 1 - cell;
+        int x = cell % Width, y = cell / Width;
+        return Distance(x, y, 50, 45) <= 40 + extra || Distance(x, y, 172, 44) <= 40 + extra;
+    }
 
     /// <summary>Ticks a unit needs from here to the nearest safe place, on open ground.</summary>
-    public int RetreatTime(Mover mover, int cell) => _retreat[(int)mover][cell];
+    public int RetreatTime(int team, Mover mover, int cell) => _retreat[team * 3 + (int)mover][cell];
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
@@ -172,14 +202,14 @@ public sealed class Map
         }
     }
 
-    private void FindRetreatTimes(Mover mover)
+    private void FindRetreatTimes(int team, Mover mover)
     {
-        int[] time = _retreat[(int)mover];
+        int[] time = _retreat[team * 3 + (int)mover] = new int[Cells];
         int speed = MoverData.Speed[(int)mover] * (mover == Mover.Tank ? 9 : 10) / 10;
         var queue = new PriorityQueue<int, (int, int)>();
         for (int cell = 0; cell < Cells; cell++)
         {
-            time[cell] = IsSafe(mover, cell) ? 0 : int.MaxValue;
+            time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
             if (time[cell] == 0) queue.Enqueue(cell, (0, cell));
         }
         while (queue.TryDequeue(out int cell, out var cost))

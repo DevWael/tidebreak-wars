@@ -4,7 +4,7 @@ A real-time strategy game where the sea floods and drains the map every five min
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
-**Status:** design, plus a technical speed test. There is no playable game yet.
+**Status:** stage 2, the tide toy. One small match against the computer is playable, with simple shapes and placeholder sounds.
 
 ## Start here
 
@@ -20,33 +20,41 @@ If they disagree, the object reference wins on numbers and the game design wins 
 ## The plan in short
 
 1. **Speed test (passed):** 300 grey boxes finding paths while the sea moves. An Apple M1 Pro drew 600 at 103 frames a second.
-2. **Tide toy:** one map, one tank, one hovercraft, one ship. Is the tide fun?
+2. **Tide toy (being tested):** one map, one tank, one hovercraft, one ship. Is the tide fun?
 3. **First playable:** two factions, Tier 1 and 2, against the computer.
 
 Each stage has a gate to pass before the next one starts. See the [build plan](docs/game-design.md#build-plan).
 
 **Engine:** Godot 4 with C#. The game rules live in their own C# library with no Godot code, so the project can move to Unity if the speed test fails.
 
-## Speed test
+## Play it
+
+Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way.
+
+Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
+
+## Code
 
 | Folder | What it is |
 | --- | --- |
-| `src/Rules` | The game rules: tide, map, path planner and movement. Whole numbers only, no Godot |
-| `src/SpeedTest` | Runs matches without graphics and compares replays |
-| `game` | The Godot 4.8 project that draws the match and measures the frame rate |
+| `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points, `Bot` the computer player |
+| `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
+| `game` | The Godot project: drawing, sound, mouse and keys, menus |
 | `tests` | Automatic tests for the rules |
-
-You need the .NET 10 SDK, and Godot 4.8 (.NET version) for the `game` folder.
 
 ```sh
 dotnet test tests/Rules.Tests
-dotnet run -c Release --project src/SpeedTest              # 300 units, 20 minutes, 10 replays
-dotnet run -c Release --project src/SpeedTest -- 600 5 2   # units, minutes, replays
+dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
+dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
+godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
+godot --path game -- --speedtest                                        # frame rate with 300 and 600 units
 ```
 
-If you change the rules, the match result changes too. Run `dotnet run -c Release --project src/SpeedTest -- 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+A match is fully described by its seed and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
 
-**Known limits:** ships use a round shape for collisions, so long hulls overlap. Units spend about 4.5% of their time stuck in traffic, mostly on ramps.
+If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+
+**Known limits:** no fog of war, no unit abilities and no base building yet. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
 
 ## Document tools
 
