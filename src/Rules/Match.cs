@@ -10,8 +10,13 @@ public sealed class Match
     public const int CaptureTime = 6 * Tide.TicksPerSecond;
     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
     public const int ArmyLimit = 36;
+    public const int LimitStep = 6;                 // the army limit moves with the size of the waves
     public static readonly string[] VentName = ["West Vent", "Middle Vent", "East Vent"];
-    public static readonly int[] VentCell = [96 * Map.Width + 42, 100 * Map.Width + 112, Map.Cells - 1 - (96 * Map.Width + 42)];
+    public static readonly int[] VentCell = [96 * Map.Width + 42, 99 * Map.Width + 111, Map.Cells - 1 - (96 * Map.Width + 42)];
+
+    /// <summary>The middle of a vent in mm. The middle vent lies exactly between the bases, on the corner of four cells.</summary>
+    public static int VentX(int vent) => vent == 1 ? Map.Width * Map.CellSize / 2 : Map.CentreX(VentCell[vent]);
+    public static int VentY(int vent) => vent == 1 ? Map.Height * Map.CellSize / 2 : Map.CentreY(VentCell[vent]);
 
     // Every reinforcement wave has the same units for both sides.
     private static readonly Mover[] Wave = [Mover.Tank, Mover.Tank, Mover.Hover, Mover.Ship];
@@ -28,13 +33,17 @@ public sealed class Match
     public readonly List<(int Tick, Command Command)> Log = [];
     public int Winner { get; private set; } = -1;
     public int LeadChanges { get; private set; }
+    public IReadOnlyList<Bot> Bots => _bots;
+    internal Roads Roads { get; private set; } = null!;
     private readonly List<Bot> _bots = [];
     private int _leader = -1;
-    private readonly bool[] _shortWaves = new bool[2]; // an Easy computer gets one tank less in each wave
+    private readonly int[] _extra = new int[2];     // units more or fewer in each wave
+    private readonly ulong _seed;
 
     public Match(ulong seed, int pointsToWin = 1000)
     {
         PointsToWin = pointsToWin;
+        _seed = seed;
         World = new World(seed, 500, WorldSettings.Match);
         for (int kind = 0; kind < 3; kind++)
             for (int n = 0; n < Start[kind]; n++)
@@ -43,9 +52,13 @@ public sealed class Match
 
     public void AddBot(byte team, BotLevel level)
     {
-        _bots.Add(new Bot(this, team, level));
-        _shortWaves[team] = level == BotLevel.Easy;
+        Roads ??= new Roads(World.Map);
+        _bots.Add(new Bot(this, team, level, _seed));
+        SetSupply(team, level);
     }
+
+    /// <summary>Easy gets a tank less in each wave and may have 30 units, Admiral a unit more and 42. A replay needs this too, as it has no bots.</summary>
+    public void SetSupply(int team, BotLevel level) => _extra[team] = Skill.Of(level).Extra;
 
     public void Give(Command command)
     {
@@ -56,7 +69,8 @@ public sealed class Match
     public void Step()
     {
         if (Winner >= 0) return;
-        foreach (Bot bot in _bots) bot.Think();
+        // They look at the same moment and take turns in giving orders first, so no side has the edge.
+        for (int n = 0; n < _bots.Count; n++) _bots[(n + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
         World.Step();
         HoldVents();
         if (World.Tick % ReinforceEvery == 0) Reinforce();
@@ -79,7 +93,7 @@ public sealed class Match
             for (int i = 0; i < World.Count; i++)
             {
                 if (!World.Alive[i]) continue;
-                long dx = Map.CentreX(VentCell[v]) - World.X[i], dy = Map.CentreY(VentCell[v]) - World.Y[i];
+                long dx = VentX(v) - World.X[i], dy = VentY(v) - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
                 if (World.Team[i] == 0) blue++; else red++;
             }
@@ -92,7 +106,7 @@ public sealed class Match
                 {
                     Owner[v] = owner;
                     VentsTaken[owner]++;
-                    if (World.KeepEvents) World.Events.Add(new Event(EventKind.VentTaken, v, owner, Map.CentreX(VentCell[v]), Map.CentreY(VentCell[v])));
+                    if (World.KeepEvents) World.Events.Add(new Event(EventKind.VentTaken, v, owner, VentX(v), VentY(v)));
                 }
             }
             if (Owner[v] >= 0) Points[Owner[v]]++;
@@ -108,9 +122,13 @@ public sealed class Match
     {
         for (byte team = 0; team < 2; team++)
         {
-            int room = ArmyLimit - ArmySize(team);
-            foreach (Mover kind in _shortWaves[team] ? Wave.Skip(1) : Wave)
+            int room = ArmyLimit + _extra[team] * LimitStep - ArmySize(team);
+            for (int n = Math.Max(0, -_extra[team]); n < Wave.Length + Math.Max(0, _extra[team]); n++)
+            {
+                // The extra unit is a different one each time.
+                Mover kind = n < Wave.Length ? Wave[n] : (Mover)(World.Tick / ReinforceEvery % 3);
                 if (room-- > 0) World.Add(kind, team, Map.Home(team, kind));
+            }
         }
     }
 }

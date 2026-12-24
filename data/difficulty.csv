@@ -1,20 +1,25 @@
-Setting,Easy,Medium,Hard
-Campaign name,Recruit,Officer,Commander
-AI income,75%,100%,100% (no bonus)
-AI build speed,80%,100%,100%
-AI orders per minute,30,70,140
-Reaction to a threat,6 s,3 s,1 s
-First attack,After 8:00,After 5:00,After 3:00 (Rusher: 2:00)
-Largest attack wave,16 supply,40 supply,"70 supply, plus harassment"
-Vents it expands to,2,4,Every vent it can hold
-Unit abilities,Rarely,When obvious,"Every time, timed"
-Target choice,Nearest enemy,Biggest threat,"Focus fire, finishes damaged units, hunts haulers"
-Retreat,Never,At 25% health,"At 40% health, repairs, protects veterans"
-Tide play,Ignores it; gets stranded,Avoids being stranded,Times every attack to its faction’s best phase
-Counter-building,None,Adds anti-air after it sees aircraft,Scouts every 60 s and counters your army mix
-Doctrine cards,"One, used at random","Two, used sensibly","Three, held for the best moment"
-Superweapon,Never builds one,Builds one after 18:00; fires at production,Builds one when Tier 3 opens; fires at army clumps before a push
-Campaign: enemy damage and health,75% and 80%,100%,115% and 115%
-Campaign: your income,125%,100%,100%
-Campaign: mission timers,+50%,As designed,-15%
-Campaign: enemy reinforcements,50%,100%,125%
+Setting,Easy,Medium,Hard,Admiral
+Campaign name,Recruit,Officer,Commander,Admiral
+AI income,75%,100%,100% (no bonus),125%
+AI build speed,80%,100%,100%,100%
+AI orders per minute,30,70,140,200
+Reaction to a threat,6 s,2 s,1 s,1 s
+Looks ahead,40 s,60 s,90 s,100 s
+Plans compared at each look,10,40,60,80
+Units away from home at once,10,All,All,All
+Misjudges a plan by up to,30 points,5 points,Nothing,Nothing
+Learns during the match,Nothing,Nothing,"How hard you hit, and where you go at each tide",Same as Hard
+First attack,After 8:00,After 5:00,After 3:00 (Rusher: 2:00),After 3:00 (Rusher: 2:00)
+Largest attack wave,16 supply,40 supply,"70 supply, plus harassment","90 supply, plus harassment"
+Vents it expands to,2,4,Every vent it can hold,Every vent it can hold
+Unit abilities,Never,Surge Boost,"All, timed","All, timed"
+Target choice,By its units,By its units,By its units; hunts haulers,By its units; hunts haulers
+Repairs,Never,"Below 35% health, when it can spare them","Below 40% health, when it can spare them",Same as Hard
+Tide play,Forgets it; its units have to save themselves,Arrives when the ground opens and leaves in time,Plans for the next tide,Plans for the next tide
+Counter-building,None,Adds anti-air after it sees aircraft,Scouts every 60 s and counters your army mix,Same as Hard
+Doctrine cards,"One, used at random","Two, used sensibly","Three, held for the best moment","Three, held for the best moment"
+Superweapon,Never builds one,Builds one after 18:00; fires at production,Builds one when Tier 3 opens; fires at army clumps before a push,Same as Hard
+Campaign: enemy damage and health,75% and 80%,100%,115% and 115%,115% and 115%
+Campaign: your income,125%,100%,100%,100%
+Campaign: mission timers,+50%,As designed,-15%,-15%
+Campaign: enemy reinforcements,50%,100%,125%,150%
