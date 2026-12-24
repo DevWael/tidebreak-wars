@@ -17,7 +17,6 @@ public sealed partial class Match
 
     private void StartBases()
     {
-        int command = World.Types.Find("harbour-command"), turret = World.Types.Find("sentinel-turret"), skiff = World.Types.Find("skiff-lancer"), tank = World.Types.Find("halberd");
         int players = Setup.Players.Length;
         for (int n = 0; n < players; n++)
         {
@@ -26,10 +25,11 @@ public sealed partial class Match
             // Allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
             int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
-            World.Add(command, player, At(0));
-            World.Add(turret, player, (side == 0 ? step : -step) + World.Map.Front(side)); // between the two ramps
-            World.Add(OwnType(player, tank), player, At(14));
-            for (int skiffs = 0; skiffs < 2; skiffs++) World.Add(OwnType(player, skiff), player, At(14));
+            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], side);
+            World.Add(Own(player, Role.Command), player, At(0) + Shift(Role.Command));
+            World.Add(Own(player, Role.Turret), player, (side == 0 ? step : -step) + World.Map.Front(side) + Shift(Role.Turret)); // between the two ramps
+            World.Add(Own(player, Role.Tank), player, At(14));
+            for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
         }
         CountPower();
     }

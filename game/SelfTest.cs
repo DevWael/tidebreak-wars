@@ -715,6 +715,8 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckBases()
     {
         await Press("Easy");
+        MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
+        MatchChoice.SetEnemy("germany");
         await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());

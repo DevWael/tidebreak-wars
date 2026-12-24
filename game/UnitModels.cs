@@ -55,6 +55,15 @@ public partial class UnitModels : Node3D
         new("shrike", 3, 3.0f * 1.55f, 2) { Joints = [new(-0.92f, 0.3f, -0.8f), new(0.92f, 0.3f, -0.8f), new(-0.92f, 0.3f, 0.8f), new(0.92f, 0.3f, 0.8f)], Scale = 1.55f, Muzzle = new(0.33f, -0.13f, 0.7f), Spin = 34, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.6f },
         new("hush", 3, 7.4f, 3) { Joints = [new(-2.35f, 0.9f, 0.1f), new(2.35f, 0.9f, 0.1f)], Axle = new(0, 1.7f, -0.55f), Spin = 14, Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.9f, -2.4f), Circle = 5.4f },
         new("lightkeeper", 3, 7.6f, 3.9f) { Ring = new(0, 3.02f, -1.75f), Axle = new(0, 3.42f, 1.35f), Muzzle = new(0, 0, 1.0f), FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.2f, 0.6f), Circle = 5.4f },
+        // The Soviet Union. Its red paint takes the colour of the side.
+        Soldier("conscripts", new(0.05f, 1.03f, 1.05f)) with { House = 1 }, Soldier("grenadiers", new(-0.24f, 1.6f, 0.95f), 0.16f) with { House = 1 },
+        new("mule", 3, 8.3f, 4.3f) { House = 1, Ring = new(0.6f, 3, -0.2f), Muzzle = new(0, 0.2f, 2.15f), Recoil = 0.15f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, -2.6f), Circle = 5 },
+        new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
+        new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 1.2f, 2.6f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
+        new("pike", 3, 22.8f, 8) { House = 1, Ring = new(0, 3.9f, 6), Axle = new(0, 2, -10.9f), SpinForward = true, Muzzle = new(0, 0.6f, 3.2f), Recoil = 0.3f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -2), Circle = 12.5f },
+        new("zeppelin", 3, 22, 7) { House = 1, Scale = 0.66f, Muzzle = new(0, -6.4f, -0.6f), Turns = false, FinerAbove = [700, 260, 90], CoarseShadow = 120, Smoke = new(0, -3, -9), Circle = 11 },
+        new("static", 3, 7.6f, 5.6f) { House = 1, Axle = new(0, 3, -1.72f), Spin = 1.1f, Turns = false, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, 0.4f), Circle = 5.4f },
+        new("hornets", 3, 2.4f * 1.5f, 1.5f) { House = 1, Scale = 1.5f, Axle = new(0, 0.24f, -1.05f), SpinForward = true, Spin = 38, Turns = false, Muzzle = new(0, 0.2f, 1), FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5 },
         new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
         // Special units of the countries.
         new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
@@ -180,6 +189,13 @@ public partial class UnitModels : Node3D
             // Everybody has his own step and looks a little elsewhere.
             float own = 0.25f * Mathf.Sin(unit * 2.3f + n * 4.1f), stride = speed > 0 ? (_spin[unit] + n * 2.4f) % Mathf.Tau : -1;
             Vector3 stands = PlaceInSquad(unit, n, type.Figures, place, heading, ground);
+            if (!model.Walks)
+            {
+                // Drones in a swarm keep more air between them, and each one bobs a little by itself.
+                stands = place + (stands - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
+                Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(0, 0, _spin[unit] + n, burnt));
+                continue;
+            }
             var body = new Basis(Vector3.Up, heading + own * (speed > 0 ? 0.3f : 1));
             Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(_turret[unit] - own * (aim != null ? 1 : 0), Mathf.PosMod(kick * (1 + n), 1.01f), stride, burnt));
         }
