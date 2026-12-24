@@ -60,14 +60,20 @@ public sealed class RouteForecast(World world)
 
     /// <summary>Takes out of a leg what its player cannot know: the way over ground he has not explored, and what the sea does there.</summary>
     /// <param name="knows">Whether the player has seen a cell of the map.</param>
-    public static RouteLeg Veil(RouteLeg leg, Func<int, bool> knows)
+    /// <param name="blind">An earlier leg was blind already, so nobody can say when this one starts.</param>
+    public static RouteLeg Veil(RouteLeg leg, Func<int, bool> knows, bool blind = false)
     {
+        if (blind)
+        {
+            RouteLeg veiled = Veil(leg, knows);
+            return veiled with { Blind = true, Wait = 0, WaitAt = -1, Points = [.. veiled.Points.Select(p => p with { Risk = Risk.None })] };
+        }
         if (!leg.Found) return leg.Goal < 0 || knows(leg.Goal) ? leg : leg with { Found = true, Blind = true, Points = [new RoutePoint(leg.Goal, leg.Arrive, Risk.None)] };
         int known = 0;
         while (known < leg.Points.Count && knows(leg.Points[known].Cell)) known++;
         if (known == leg.Points.Count) return leg;
         RoutePoint end = new(leg.Goal >= 0 ? leg.Goal : leg.Points[^1].Cell, leg.Arrive, Risk.None);
-        return leg with { Blind = true, Points = [.. leg.Points.Take(known).Select(p => p with { Risk = p.Risk == Risk.NoWayBack ? Risk.None : p.Risk }), end], Wait = leg.WaitAt < known ? leg.Wait : 0, WaitAt = leg.WaitAt < known ? leg.WaitAt : -1 };
+        return leg with { Blind = true, Points = [.. leg.Points.Take(known).Select(p => p with { Risk = p.Risk == Risk.NoWayBack ? Risk.None : p.Risk }), end], Wait = 0, WaitAt = -1 };
     }
 
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)

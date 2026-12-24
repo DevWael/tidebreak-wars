@@ -232,7 +232,7 @@ public sealed partial class World
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
-                    if (other == i) continue;
+                    if (other == i || Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;

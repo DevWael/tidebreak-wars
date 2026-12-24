@@ -319,7 +319,7 @@ public sealed partial class World
     private void Shake(int lost)
     {
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && i != lost && DistanceBetween(i, lost) < 40_000L * 40_000)
+            if (Alive[i] && i != lost && DistanceBetween(i, lost) < 40_000L * 40_000 && (Views.Count == 0 || Views[Team[i]].Witnessed(lost)))
                 Nerve[i] = Math.Clamp(Nerve[i] + (Team[i] == Team[lost] ? -90 : 60), 100, 900);
     }
 }

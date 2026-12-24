@@ -90,6 +90,7 @@ public sealed partial class Bot
             bool done = _view.Sees(_wayOf[i]) || _world.Order[i] == OrderKind.None && _world.Tick - _sentAt[i] > Tide.TicksPerSecond;
             if (!done && Danger(_wayOf[i]) == 0) continue;
             int next = WhereToLook(i, searching ? 1 : 40);
+            if (!done && next == _wayOf[i]) continue; // still the best place, in spite of the danger
             if (next < 0)
             {
                 Dismiss(i);

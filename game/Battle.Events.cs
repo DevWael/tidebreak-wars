@@ -15,7 +15,7 @@ public partial class Battle
     public double SinceHit(int unit) => _clock - _hitAt[unit];
     private int NearlyWon => Match.PointsToWin * 85 / 100;
     /// <summary>Where the last thing happened.</summary>
-    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? VentPlace(1);
+    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? new Vector3(150, 0, 135);
 
     private void WatchTide()
     {
@@ -40,6 +40,7 @@ public partial class Battle
     /// <summary>A vent that comes out of the chart is worth a word.</summary>
     private void Discover()
     {
+        if (Now.Winner >= 0) return; // now everything is open
         for (int v = 0; v < Now.Found.Length; v++)
         {
             if (!Now.Found[v] || _before.Found[v]) continue;
@@ -55,7 +56,8 @@ public partial class Battle
         {
             case EventKind.Shot or EventKind.Miss:
                 Mover kind = Now.Kind[happened.Unit];
-                Vector3 to = Now.Place[happened.Other] + Vector3.Up * 1.8f;
+                int other = happened.Other;
+                Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
                 if (happened.Kind == EventKind.Miss) to += new Vector3((happened.Unit * 7 + Now.Tick) % 7 - 3, -1.5f, (happened.Other * 5 + Now.Tick) % 7 - 3);
                 Color colour = Now.Team[happened.Unit] == 0 ? new Color("8fd8ff") : new Color("ffb27a");
                 Vector3 from = _units.Fire(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Place[happened.Unit], Now.Heading[happened.Unit], to, Now.Tick % 2 == 0);
@@ -79,7 +81,7 @@ public partial class Battle
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = _units.Fire(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Place[happened.Unit], Now.Heading[happened.Unit], ground, Now.Tick % 2 == 0);
                 _effects.Shot(Now.Kind[happened.Unit], muzzle, ground, new Color("8fd8ff"));
-                _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel);
+                if (Now.Knows(ground)) _effects.Hit(ground, bottom >= WaterLevel, bottom < WaterLevel); // the chart does not tell sand from water
                 _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle);
                 _sounds.PlayAt("splash", ground, 70);
                 break;

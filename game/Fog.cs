@@ -36,15 +36,18 @@ public sealed partial class Fog : Node
         PaintMap();
     }
 
+    private static Fog? _shown; // a new match can start before the old one has left
+
     public override void _EnterTree()
     {
+        _shown = this;
         RenderingServer.GlobalShaderParameterSet("fog_map", _texture);
         RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
         RenderingServer.GlobalShaderParameterSet("chart_map", GD.Load<Texture2D>(Drawing));
         RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
     }
 
-    public override void _ExitTree() => RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
+    public override void _ExitTree() { if (_shown == this) RenderingServer.GlobalShaderParameterSet("fog_on", 0f); }
 
     /// <summary>Takes over what the player knows now.</summary>
     public void Read(Snapshot now)

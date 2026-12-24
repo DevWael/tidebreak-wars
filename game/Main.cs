@@ -308,7 +308,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

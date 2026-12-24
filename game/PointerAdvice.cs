@@ -72,7 +72,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     {
         RouteLeg leg = route.Leg;
         Mover mover = route.Type.Mover;
-        if (leg.Blind) return ("not explored yet", Quiet);
+        if (leg.Blind) return (now.Knows(leg.Goal) ? "the way there is not explored" : "not explored yet", Quiet);
         if (!leg.Found) return ("no way there", Quiet);
         Map map = Battle.Match.World.Map;
         string arrives = $"there in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}";

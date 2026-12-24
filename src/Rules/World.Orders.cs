@@ -46,8 +46,7 @@ public sealed partial class World
                 foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
                 break;
             case OrderKind.Attack:
-                int target = SlotOf(command.Target);
-                foreach (int i in units) Attack(i, target);
+                foreach (int i in units) Attack(i, KnownSlot(i, command.Target));
                 break;
             case OrderKind.ForceFire:
                 foreach (int i in units) FireAtPlace(i, command.Cell);

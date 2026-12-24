@@ -91,7 +91,7 @@ public sealed class TeamView
     /// <summary>An enemy fired at this side: the place he fired from shows for three seconds, even up on a cliff.</summary>
     public void ShotBy(int enemy)
     {
-        if (!CanSee(enemy)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
+        if (!CanSee(enemy) || _lights.Exists(l => l.Source == enemy && l.Until > _world.Tick)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
     }
 
     /// <summary>Height of a unit's eyes in mm. Ships and hovercraft rise with the sea; a tank stands on the ground.</summary>
@@ -102,7 +102,7 @@ public sealed class TeamView
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
-    private void Forget(int slot)
+    internal void Forget(int slot)
     {
         _generation[slot] = _world.Generation[slot];
         (_seenAt[slot], _met[slot], _gone[slot], _fell[slot]) = (int.MinValue / 2, false, false, false);

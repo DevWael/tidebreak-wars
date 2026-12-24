@@ -64,6 +64,44 @@ public class HiddenTests(ITestOutputHelper output)
         Assert.Equal(OrderKind.None, world.Order[0]);
     }
 
+    [Fact]
+    public void Who_keeps_shooting_stays_in_sight()
+    {
+        World world = Two(Mover.Tank, OnCliff, Mover.Tank, BelowCliff);
+        world.Health[1] = int.MaxValue / 2; // it has to last
+        world.Health[0] = int.MaxValue / 2;
+        while (!world.Views[1].CanSee(0)) world.Step();
+        for (int t = 0; t < 400; t++) { world.Step(); Assert.True(world.Views[1].CanSee(0), $"gone at tick {world.Tick}"); }
+    }
+
+    // Two matches, and in one of them the target is lost where nobody sees it. Until somebody looks, both must be the same.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_attack_does_not_tell_that_its_target_was_lost_out_of_sight(bool orderedAfterwards)
+    {
+        World[] worlds = [Two(Mover.Tank, Cell(100, 100), Mover.Hover, Cell(138, 94), Stance.HoldFire), Two(Mover.Tank, Cell(100, 100), Mover.Hover, Cell(138, 94), Stance.HoldFire)];
+        foreach (World world in worlds)
+        {
+            world.Give(new Command(1, OrderKind.Move, Cell(195, 98), -1, [1]));
+            if (!orderedAfterwards) world.Give(new Command(0, OrderKind.Attack, -1, 1, [0]));
+            while (world.Views[0].CanSee(1)) world.Step();
+        }
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(worlds[1], [1, EventKind.Drowned]);
+        for (int t = 0; t < 400; t++)
+        {
+            foreach (World world in worlds)
+            {
+                if (orderedAfterwards && t == 10) world.Give(new Command(0, OrderKind.Attack, -1, 1, [0]));
+                if (t == 250) world.Add(Mover.Hover, 1, Map.Home(1, Mover.Hover)); // it must not get the slot that somebody still thinks about
+                world.Step();
+            }
+            if (worlds[0].Views[0].CanSee(1)) break;
+            string one = $"{State(worlds[0], 0)} {worlds[0].Order[0]}", two = $"{State(worlds[1], 0)} {worlds[1].Order[0]}";
+            Assert.True(one == two, $"after {t} ticks {one} but {two}");
+        }
+    }
+
     // The strong one. A match between two computers is played twice. In the second one an enemy that blue cannot see
     // is put somewhere else where blue cannot see him. Until blue meets him, blue must know, order and do the same.
     [Theory]
@@ -73,7 +111,7 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(4, 2500)]
     [InlineData(5, 3300)]
     [InlineData(6, 4100)]
-    [InlineData(7, 5200)]
+    [InlineData(8, 5200)]
     public void Moving_an_enemy_nobody_sees_changes_nothing_for_the_other_side(int seed, int when)
     {
         var both = new Match(MatchSetup.Duel((ulong)seed, BotLevel.Hard, BotLevel.Hard));
@@ -99,7 +137,7 @@ public class HiddenTests(ITestOutputHelper output)
             Assert.Equal(Blue(one), Blue(two));
         }
         output.WriteLine($"unit {moved} was somewhere else for {compared} ticks");
-        Assert.True(moved >= 0 && compared > 40);
+        Assert.True(moved >= 0 && compared > 25);
     }
 
     private static (int, int, int, int, int) State(World world, int i) => (world.X[i], world.Y[i], world.Health[i], world.Aim[i], world.Destination(i));

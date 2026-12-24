@@ -173,10 +173,21 @@ public sealed partial class World
     private bool TakeSlot(out int i)
     {
         i = Count;
-        if (_free.TryPeek(out var free) && free.From <= Tick)
+        // A side that still remembers the lost unit goes on believing in it, so its slot has to wait. Otherwise an attack
+        // that suddenly ends would tell that he is gone.
+        int free = -1;
+        for (int tries = _free.Count; tries > 0 && free < 0 && _free.Peek().From <= Tick; tries--)
         {
-            i = _free.Dequeue().Slot;
+            var next = _free.Dequeue();
+            bool wanted = Views.Any(v => v.Remembers(next.Slot));
+            for (int other = 0; other < Count && !wanted; other++) wanted = Alive[other] && _target[other] == next.Slot;
+            if (wanted) _free.Enqueue(next); else free = next.Slot;
+        }
+        if (free >= 0)
+        {
+            i = free;
             Generation[i]++;
+            foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
             for (int other = 0; other < Count; other++)
             {

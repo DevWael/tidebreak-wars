@@ -21,7 +21,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             int held = now.Owner.Count(o => o == team);
             Text(this, new Vector2(36, y), name[team], 22, TeamColour[team]);
             Text(this, new Vector2(404, y), $"{now.Score[team]}", 24, Ink, HorizontalAlignment.Right);
-            Text(this, new Vector2(118, y), $"{held} {(held == 1 ? "vent" : "vents")} · {now.Army[team]} {(team == Battle.Player || now.Open ? "units" : "in sight")}", 18, Quiet);
+            Text(this, new Vector2(118, y), $"{held} {(held == 1 ? "vent" : "vents")} · {now.Army[team]} {(team == Battle.Player || now.Open || now.Winner >= 0 ? "units" : "in sight")}", 18, Quiet);
             DrawRect(new Rect2(36, y + 9, 368, 8), new Color(1, 1, 1, 0.12f));
             DrawRect(new Rect2(36, y + 9, 368 * Math.Min(1, now.Score[team] / (float)Battle.Match.PointsToWin), 8), TeamColour[team]);
         }
