@@ -1,5 +1,5 @@
 """Builds the music of Tidebreak Wars from Kevin MacLeod's catalogue (CC BY 4.0). music.py [names ...]
-Each track: decode, cut at the given places, trim dead silence, fade, gain to -18 LUFS (no squeezing), OGG Vorbis quality 6. Also writes music_sources.tsv."""
+Each track: decode, cut at the given places, trim dead silence, fade, gain to -18 LUFS, evened out slowly, OGG Vorbis quality 6. Also writes music_sources.tsv."""
 import json, os, subprocess, sys, numpy as np, soundfile as sf, pyloudnorm, scipy.ndimage as nd
 HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE); SRC, OUT = BASE + '/dl/music/', BASE + '/out/'; R = 44100
 # name: (title, [(from, to) seconds pieces joined on the beat], fade-out seconds or 0 for the piece's own ending, why)

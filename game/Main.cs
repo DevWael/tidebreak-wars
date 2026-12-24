@@ -23,11 +23,14 @@ public partial class Main : Node
     private int _matches;
     private readonly Music _music = new();
     private static AudioStreamPlayer? _click;
+    private readonly AudioStreamPlayer _sample = new();
+    private double _sampleLeft;
 
     public override void _Ready()
     {
         AddChild(_music);
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 });
+        AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
@@ -42,6 +45,7 @@ public partial class Main : Node
 
     public override void _Process(double delta)
     {
+        if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
     }
 
@@ -88,6 +92,7 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Sound settings", () => ShowSettings(ShowStart));
         AddKey(row, "Sound credits", ShowCredits);
         AddKey(row, "Quit", () => GetTree().Quit());
     }
@@ -106,16 +111,58 @@ public partial class Main : Node
         Words(box, Keys, 18);
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
+        AddKey(row, "Sound settings", () => ShowSettings(ShowPause));
         AddKey(row, "Give up", ShowStart);
-        HBoxContainer volume = Row(box);
-        for (int channel = 0; channel < Sounds.Channels.Length; channel++)
+    }
+
+    private void ShowSettings(Action back)
+    {
+        VBoxContainer box = Open("SOUND SETTINGS", "Changes work at once and are remembered");
+        for (int i = 0; i < Settings.Volumes.Length; i++)
         {
-            int which = channel;
-            Words(volume, Sounds.Channels[channel], 18);
-            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Sounds.Volume(channel), CustomMinimumSize = new Vector2(150, 36), FocusMode = Control.FocusModeEnum.None };
-            slider.ValueChanged += value => Sounds.SetVolume(which, (float)value);
-            volume.AddChild(slider);
+            int which = i;
+            HBoxContainer row = Row(box);
+            Words(row, Settings.Volumes[i].Name, 22).CustomMinimumSize = new Vector2(300, 0);
+            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Settings.Volume(i), CustomMinimumSize = new Vector2(420, 40), FocusMode = Control.FocusModeEnum.None };
+            row.AddChild(slider);
+            Label share = Words(row, Share(which), 22, new Color("f5b041"));
+            slider.ValueChanged += value =>
+            {
+                Settings.SetVolume(which, (float)value);
+                share.Text = Share(which);
+                Sample(Settings.Volumes[which].Bus);
+            };
         }
+        for (int i = 0; i < Settings.Switches.Length; i++)
+        {
+            int which = i;
+            var tick = new CheckButton { Text = Settings.Switches[i].Name, ButtonPressed = Settings.IsOn(i), FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(600, 40) };
+            tick.AddThemeFontSizeOverride("font_size", 22);
+            tick.Toggled += on => { Settings.Switch(which, on); _click?.Play(); };
+            box.AddChild(tick);
+        }
+        HBoxContainer keys = Row(box);
+        AddKey(keys, "Back", back, true);
+        AddKey(keys, "Reset", () => { Settings.Reset(); ShowSettings(back); });
+    }
+
+    private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";
+
+    // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
+    private void Sample(string bus)
+    {
+        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", _ => null };
+        if (name == null || _sample.Playing && _sample.Bus == bus) return;
+        _sample.Stream = Sounds.Load(name);
+        _sample.Bus = bus == "Master" ? "Effects" : bus;
+        _sample.Play();
+        _sampleLeft = 2;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
+        else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
 
     private void Resume()

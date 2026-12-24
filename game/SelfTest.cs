@@ -24,6 +24,20 @@ public partial class SelfTest(Main main) : Node
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
+        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        float music = Settings.Volume(1);
+        HSlider slider = Find<HSlider>(main).ElementAt(1);
+        Rect2 bar = slider.GetGlobalRect();
+        await Click(new Vector2(bar.Position.X + bar.Size.X * 0.3f, bar.GetCenter().Y), MouseButton.Left);
+        int bus = AudioServer.GetBusIndex("Music");
+        Check("the music slider changes the music", Math.Abs(Settings.Volume(1) - 0.3f) < 0.06f && Math.Abs(Mathf.DbToLinear(AudioServer.GetBusVolumeDb(bus)) - Settings.Volume(1)) < 0.01f, $"{Settings.Volume(1)}");
+        var kept = new ConfigFile();
+        kept.Load("user://settings.cfg");
+        Check("the choice is saved", Math.Abs(kept.GetValue("volume", "Music").AsSingle() - Settings.Volume(1)) < 0.001f);
+        Settings.SetVolume(1, 0);
+        Check("zero is silent", AudioServer.IsBusMute(bus));
+        Settings.SetVolume(1, music);
+        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(10);
@@ -147,6 +161,9 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         int tick = battle.Now.Tick;
         await Frames(20);
+        await Click(FindButton(main, "Sound settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("sound settings open during a match", Find<HSlider>(main).Count() == Settings.Volumes.Length && battle.Paused);
+        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("Esc pauses", battle.Paused && main.HasScreen && battle.Now.Tick - tick <= 1);
         await Tap(Key.Escape);
         await Frames(20);
@@ -226,6 +243,9 @@ public partial class SelfTest(Main main) : Node
         foreach (MouseButton button in buttons) { Button(to, button, false); await Frames(1); }
         await Frames(1);
     }
+
+    private static IEnumerable<T> Find<T>(Node node) where T : Node =>
+        node.GetChildren().Where(c => !c.IsQueuedForDeletion()).SelectMany(c => (c is T found ? [found] : (IEnumerable<T>)[]).Concat(Find<T>(c)));
 
     private static Button? FindButton(Node node, string text)
     {

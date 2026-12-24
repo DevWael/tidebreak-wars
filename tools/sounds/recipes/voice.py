@@ -1,0 +1,232 @@
+"""Builds all speech of Tidebreak Wars: three vehicle crews on the radio and the announcer Harbour Control.
+
+  voice.py pick <tank|hover|ship|control|file name ...>   makes several takes of each line, transcribes them after processing, keeps the best in voice_takes.json
+  voice.py build [names ...]                              rebuilds the .wav files in ../out from voice_takes.json, plus voice_lines.tsv and voice_sources.tsv
+  voice.py check [names ...]                              transcribes and measures the finished files
+
+Speech: Kokoro-82M (Apache 2.0), run locally. Timbre and delivery come from different blends of its voices, so no crew sounds like a stock voice.
+Radio: real walkie-talkie clicks and squelch, a real armoured-vehicle and car cabin response (deconvolved from sweep recordings), real cabin noise."""
+import glob, json, os, re, sys, functools, warnings
+os.environ['HF_HUB_OFFLINE'] = '1'; warnings.filterwarnings('ignore')
+import numpy as np, scipy.signal as sig, soundfile as sf, pyloudnorm, librosa, numba
+
+HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE)
+OUT, DL, TAKES = BASE + '/out/', BASE + '/dl/', HERE + '/voice_takes.json'
+KOKORO = '/home/ahmad/.local/opt/audio/kokoro/'
+R = 44100
+
+# ---------------------------------------------------------------- the lines
+LINES = {
+ 'tank': {
+  'select': ["Halberd here. Boots dry.", "Engine's warm. Coffee isn't.", "Sixty tons, listening.", "Point me at something.", "Go ahead, Harbour."],
+  'move': ["Rolling. Mind your toes.", "Tracks turning.", "Slow and heavy. Watch us.", "On our way. Eventually.", "Moving the whole house."],
+  'attack': ["Main gun, fire!", "Knock on their door!", "Flatten it!", "Put a hole in it!", "Nothing personal. Fire!"],
+  'ability': ["Brakes on. Barrel up.", "Locked down. Reaching far.", "Planted like a lighthouse."],
+  'retreat': ["Backing up. Not happy.", "Reverse! Find the reverse!", "Pulling back, guns forward."]},
+ 'hover': {
+  'select': ["Skiff's up! Where to?", "Did somebody say fast?", "Hovering, and bored!", "You called? I'm here!", "Fans hot, hair perfect!"],
+  'move': ["Already halfway there!", "Wet or dry, don't care!", "Blink and I'm gone!", "Try and keep up!", "Full fans, no brakes!"],
+  'attack': ["Lances are hot!", "You're toast, big guy!", "Hit them and run!", "Poking the big ones!", "Ooh, that one's mine!"],
+  'ability': ["Boost! Hold your lunch!", "Everything to the fans!", "Too fast? No such thing!"],
+  'retreat': ["Nope! Nope! Leaving!", "Not running! Just relocating!", "Save me a parking spot!"]},
+ 'ship': {
+  'select': ["Lamplighter. Go ahead.", "Kettle's on. Guns, too.", "Listening on all frequencies.", "The sea is patient. Barely.", "Bridge here. Do tell."],
+  'move': ["Easing her round.", "New heading. Nice weather.", "As the tide allows.", "Slow bell, steady hands.", "We'll be there by teatime."],
+  'attack': ["Open fire, if you please.", "Spoil their whole day.", "One broadside. Politely.", "Guns, introduce yourselves.", "Sink it and log it."],
+  'ability': ["Flare away. Mind your eyes.", "Lighting the lamp.", "Signal sent. Rather bright."],
+  'retreat': ["Full astern, with dignity.", "Making for deep water.", "We were leaving anyway."]},
+ 'control': {
+  'flood_soon': "The sea returns in ten seconds! Tanks, to high ground!", 'ebb_soon': "The sea leaves in ten seconds! Ships, to deep water!",
+  'flood': "High water. The fleet can sail anywhere.", 'ebb': "Low water. The seabed is open to tanks.",
+  'vent_taken': ["Vent secured.", "That vent is ours.", "New vent on the line. Good work."],
+  'vent_lost': ["We have lost a vent!", "The enemy has taken our vent!", "Vent gone dark. Take it back!"],
+  'attacked': ["Our forces are under fire!", "Trouble off your screen, Commander!", "Your crews are taking hits!"],
+  'arrived': ["New crews, ready for orders.", "New vehicles have landed."],
+  'tank_drowned': ["The sea has taken a tank!", "Tank underwater. That was avoidable."],
+  'unit_lost': ["We have lost one of ours.", "One crew down, Commander."],
+  'winning': "We are nearly there, Commander. Hold those vents!", 'losing': "The enemy is close to winning! Take their vents, now!",
+  'victory': "Victory! The tide is ours!", 'defeat': "Defeat. The sea keeps the rest.",
+  'welcome': "Harbour Control, on the air. Mind the tide, Commander."}}
+
+def lines():
+    for who, acts in LINES.items():
+        for act, said in acts.items():
+            if who == 'control' and isinstance(said, str): yield f'a_{act}', who, act, said
+            else:
+                for i, words in enumerate(said): yield (f'a_{act}{i}' if who == 'control' else f'v_{who}_{act}{i}'), who, act, words
+
+# ---------------------------------------------------------------- the characters
+# timbre = who it sounds like, manner = how it is spoken, push = how far the manner is exaggerated, shift = pitch and size of the speaker in semitones
+WHO = {
+ 'tank':    dict(lang='en-us', timbre={'bm_lewis': .6, 'am_onyx': .3, 'am_fenrir': .1}, manner={'bm_lewis': .9, 'am_fenrir': .1}, push=1.35, shift=-.8, speed=1.06, lively=8, pitch=85),
+ 'hover':   dict(lang='en-us', timbre={'af_bella': .7, 'am_puck': .3}, manner={'am_santa': .8, 'af_bella': .2}, push=1.05, shift=-.7, speed=1.1, lively=10, pitch=240, rows=(None, 20)),
+ 'ship':    dict(lang='en-gb', timbre={'bm_fable': .65, 'bm_george': .35}, manner={'bm_george': .7, 'bm_daniel': .3}, push=.9, shift=-.7, speed=1.02, lively=7, pitch=138),
+ 'control': dict(lang='en-gb', timbre={'bf_emma': .6, 'bf_isabella': .4}, manner={'bf_emma': .7, 'bf_isabella': .3}, push=1.1, shift=-.4, speed=1.06, lively=9, pitch=195)}
+# Orders to shoot are quicker and higher; the emergency lines of the announcer too.
+MOOD = {'attack': (1.05, .6), 'retreat': (1.04, .3), 'ability': (1, .1), 'flood_soon': (1.08, .5), 'ebb_soon': (1.08, .5), 'attacked': (1.06, .5), 'losing': (1.06, .4), 'victory': (.98, .5), 'defeat': (.95, -.5)}
+
+@functools.lru_cache(None)
+def kokoro():
+    from kokoro_onnx import Kokoro
+    return Kokoro(KOKORO + 'kokoro-v1.0.onnx', KOKORO + 'voices-v1.0.bin')
+
+def say(who, act, words, speed, row):
+    """row picks which row of the style table is used (None = the one for this text length); rows made for longer texts speak differently."""
+    k, w = kokoro(), WHO[who]; style = k.get_voice_style
+    every = np.mean([style(v) for v in k.get_voices() if v[0] in 'ab'], 0)
+    a = sum(style(v) * p for v, p in w['timbre'].items()); b = sum(style(v) * p for v, p in w['manner'].items())
+    s = np.concatenate([a[..., :128], every[..., 128:] + w['push'] * (b[..., 128:] - every[..., 128:])], -1).astype(np.float32)
+    if row is not None: s = np.repeat(s[row:row + 1], len(s), 0)
+    quick, up = MOOD.get(act, (1, 0)); ratio = 2 ** ((w['shift'] + up) / 12)
+    x, r = k.create(words, voice=s, speed=w['speed'] * quick * speed / ratio, lang=w['lang'], sentence_pause=.16 if who != 'control' else .24, clause_pause=.06)
+    return librosa.resample(x.astype(np.float64), orig_sr=r * ratio, target_sr=R, res_type='soxr_vhq')
+
+# ---------------------------------------------------------------- tools
+db = lambda v: 10 ** (v / 20)
+def filt(x, kind, hz, order=2): return sig.sosfilt(sig.butter(order, hz, kind, fs=R, output='sos'), x)
+def bell(x, hz, gain, q=1.):
+    a = 10 ** (gain / 40); w = 2 * np.pi * hz / R; al = np.sin(w) / (2 * q); c = -2 * np.cos(w)
+    return sig.lfilter([1 + al * a, c, 1 - al * a], [1 + al / a, c, 1 - al / a], x)
+@numba.njit(cache=True)
+def follow(level, up, down):
+    y = np.empty_like(level); s = level[0]
+    for i in range(len(level)): s += (level[i] - s) * (up if level[i] > s else down); y[i] = s
+    return y
+def squeeze(x, above, ratio, attack=.003, release=.08):
+    level = 20 * np.log10(np.maximum(np.abs(x), 1e-5)); env = follow(level, 1 - np.exp(-1 / attack / R), 1 - np.exp(-1 / release / R))
+    return x * db(-np.maximum(env - above, 0) * (1 - 1 / ratio))
+def drive(x, amount, lean=.12):
+    y = sig.resample_poly(x, 4, 1); y = np.tanh(amount * y + lean) - np.tanh(lean); return sig.resample_poly(y / amount, 1, 4)[:len(x)]
+def limit(x, top):
+    """Looks 2 ms ahead on 4x oversampled peaks, so the ceiling holds between samples too."""
+    n = int(.002 * R); peak = np.abs(sig.resample_poly(x, 4, 1)).reshape(-1, 4).max(1)[:len(x)]
+    need = np.minimum(1, top / np.maximum(peak, 1e-9))
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    return x * uniform_filter1d(minimum_filter1d(need, 2 * n + 1), n)
+def loud(x):
+    x = np.concatenate([x, np.zeros(max(0, int(.45 * R) - len(x)))]); return pyloudnorm.Meter(R).integrated_loudness(x)
+def trim(x, floor=-36):
+    e = np.sqrt(sig.fftconvolve(x ** 2, np.ones(220) / 220, 'same').clip(0)); on = np.flatnonzero(e > e.max() * db(floor))
+    a, b = max(0, on[0] - int(.006 * R)), min(len(x), on[-1] + int(.03 * R)); x = x[a:b].copy()
+    n = int(.004 * R); x[:n] *= np.linspace(0, 1, n); n = int(.025 * R); x[-n:] *= np.linspace(1, 0, n) ** 2
+    return x
+
+USED = {}
+@functools.lru_cache(None)
+def rec(number, start, length):
+    f = glob.glob(f'{DL}{number}_*.flac')[0]; i = sf.info(f)
+    x, r = sf.read(f, start=int(start * i.samplerate), frames=int(length * i.samplerate), always_2d=True)
+    return librosa.resample(x.mean(1), orig_sr=r, target_sr=R, res_type='soxr_hq')
+@functools.lru_cache(None)
+def cabin(number):
+    """Turns a recorded sweep into the response of the cabin. The sweep speeds were measured from the recordings."""
+    k, b = {6966: (.81972, -.883), 6967: (.81478, -.4642)}[number]
+    x = rec(number, 5.5, 7.7); t = np.arange(len(x)) / R + 5.5; f = np.exp(k * t + b); n = 2 * len(x)
+    X = np.fft.rfft(x * sig.windows.tukey(len(x), .02), n); S = np.fft.rfft(np.sin(2 * np.pi * f / k) * ((f > 60) & (f < 18000)), n); hz = np.fft.rfftfreq(n, 1 / R)
+    h = np.roll(np.fft.irfft(X * np.conj(S) / (np.abs(S) ** 2 + 1e-3 * np.abs(S).max() ** 2) * ((hz > 150) & (hz < 15000)), n), R // 2)
+    p = np.abs(h[:R]).argmax(); h = h[p - 60:p + int(.16 * R)]; h[:50] *= np.linspace(0, 1, 50); h *= np.concatenate([np.ones(400), np.exp(-np.arange(len(h) - 400) / (.05 * R))])
+    return h / np.sqrt((h ** 2).sum())
+def cut(number, start, length, fade_in=.0008, fade_out=.012):
+    """A click or a burst of squelch, levelled to its own peak."""
+    x = rec(number, start, length).copy(); x -= x.mean(); a, b = int(fade_in * R), int(fade_out * R)
+    x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b) ** 1.5
+    return x / np.abs(x).max()
+
+RADIO = {  # three keys (press) and three squelch ends (release) for each crew, from real sets
+ 'tank':  dict(key=[(1130, 8.356, .055), (1130, .055, .04), (7413, .518, .05)], end=[(1130, 4.068, .105), (1130, 4.268, .10), (1130, 4.395, .11)], key_db=-9, end_db=-11,
+               low=230, high=4300, amount=2.6, room=6966, wet=-15, noise=(3787, 45., 60), noise_db=-34, tone=[(380, 2.5, .8), (1900, 2.5, .9)]),
+ 'hover': dict(key=[(1128, 11.285, .03), (1128, .135, .03), (4361, 0, .04)], end=[(1128, 1.632, .125), (1128, 9.80, .15), (1128, 14.84, .13)], key_db=-13, end_db=-12,
+               low=320, high=5200, amount=2.0, room=6967, wet=-19, noise=(4247, 4., 20), noise_db=-36, tone=[(300, -2, .7), (3000, 3., .8)]),
+ 'ship':  dict(key=[(668, .055, .06), (7413, .02, .06), (7413, .85, .06)], end=[(496, 4., .16), (496, 12., .14), (497, 9., .16)], key_db=-13, end_db=-16,
+               low=250, high=4600, amount=1.7, room=6966, wet=-21, noise=(3887, 60., 40), noise_db=-35, tone=[(700, 2., .8), (2400, 2.5, .9)])}
+
+def radio(who, x, number, act):
+    c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
+    x = filt(filt(x, 'high', c['low'], 4), 'low', c['high'], 4)
+    x = squeeze(x / np.abs(x).max(), -18, 3.5, .002, .07); x /= np.abs(x).max()
+    for hz, gain, q in c['tone']: x = bell(x, hz, gain, q)
+    strained = act in ('attack', 'retreat')  # a raised voice has more edge, and pushes the set harder
+    if strained: x = bell(x, 2500, 2.5, .7)
+    x = drive(x / np.abs(x).max(), c['amount'] * (1.25 if strained else 1)); x = filt(x, 'low', c['high'] * 1.05, 3)
+    room = sig.fftconvolve(x, cabin(c['room']))[:len(x) + int(.05 * R)]; dry = np.pad(x, (0, len(room) - len(x)))
+    x = filt(dry + room * db(c['wet']), 'high', c['low'] * .8, 2); x /= np.abs(x).max()
+    key = filt(cut(*c['key'][number % 3]), 'high', 200) * db(c['key_db']); end = filt(cut(*c['end'][(number + number // 3) % 3], .003, .05 if who == 'ship' else .012), 'high', 250)
+    end = filt(end, 'low', 3000 if who == 'ship' else 5500, 2); end *= db(c['end_db']) / np.abs(end).max()
+    at = int(.03 * R); stop = at + len(x) + int((.045 if who == 'ship' else .01) * R); y = np.zeros(stop + len(end) + 32)
+    y[:len(key)] += key; y[at:at + len(x)] += x
+    # Cabin noise rides behind the voice while the key is down, ducked like a real set with automatic gain.
+    d, s, l = c['noise']; bed = rec(d, s, l); i = (number * 7919 * 13) % (len(bed) - len(y) - 1); bed = filt(filt(bed[i:i + stop].copy(), 'high', 280, 2), 'low', c['high'], 2)
+    bed *= db(c['noise_db']) / np.sqrt((bed ** 2).mean()) * np.sqrt((x ** 2).mean()) / db(-14); n = int(.02 * R); bed[:n] *= np.linspace(0, 1, n); y[:stop] += bed
+    y[stop:stop + len(end)] += end; return y
+
+def control(who, x, number, act):
+    x = trim(x, -42); x /= np.abs(x).max(); x = filt(x, 'high', 85, 2)
+    x = bell(bell(bell(x, 190, 1.5, .8), 420, -1.5, 1.), 3600, 2., .8)
+    hiss = filt(x, 'high', 5500, 2); x = x - hiss + squeeze(hiss, -34, 4, .001, .04)  # softens sharp s sounds
+    x = squeeze(x / np.abs(x).max(), -20, 2.8, .004, .1); x = drive(x / np.abs(x).max(), 1.15, .05)
+    h = rec(2640, 0, .35).copy(); h[:int(.006 * R)] *= .3; h = filt(filt(h, 'high', 300, 2), 'low', 6500, 2); h /= np.sqrt((h ** 2).sum())
+    y = np.pad(x, (0, int(.22 * R))); y += sig.fftconvolve(x, h)[:len(y)] * db(-17)
+    bed = rec(1294, 20., 30); i = (number * 104729) % (len(bed) - len(y)); bed = filt(bed[i:i + len(y)], 'high', 150, 2); y += bed / np.sqrt((bed ** 2).mean()) * db(-62)
+    n = int(.18 * R); y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2; return y
+
+def finish(who, x, number, act=''):
+    y = (control if who == 'control' else radio)(who, x, number, act); y = filt(y, 'high', 60, 2)
+    for _ in range(4): y = limit(y * db(-16 - loud(y)), db(-1.7))
+    n = 20; y[:n] *= np.linspace(0, 1, n); n = 300; y[-n:] *= np.linspace(1, 0, n); return y
+def write(name, y):
+    rng = np.random.default_rng(sum(map(ord, name))); q = np.round(y * 32767 + rng.random(len(y)) - rng.random(len(y)))
+    sf.write(OUT + name + '.wav', q.clip(-32767, 32767).astype(np.int16), R, subtype='PCM_16')
+
+# ---------------------------------------------------------------- judging
+@functools.lru_cache(None)
+def whisper():
+    from faster_whisper import WhisperModel
+    return WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=1)
+SAME = {'flair': 'flare', 'breaks': 'brakes', 'board': 'bored', 'harbor': 'harbour', '60': 'sixty', '10': 'ten', "i'm": 'im', 'whereto': 'where to', 'halbert': 'halberd', 'teatime': 'tea time', '1': 'one', 'okay': 'ok', 'colour': 'color', 'sea bed': 'seabed', 'skiffs': 'skiff is', "skiff's": 'skiff is', "where to": 'where to'}
+def plain(t):
+    t = re.sub(r"[^a-z0-9' ]", ' ', t.lower().replace('-', ' ')); t = ' '.join(SAME.get(w, w) for w in t.split()); return t.replace("'", '').replace('sea bed', 'seabed').replace(' ', '')
+def hear(y):
+    seg, _ = whisper().transcribe(librosa.resample(y, orig_sr=R, target_sr=16000).astype(np.float32), beam_size=5, language='en', condition_on_previous_text=False)
+    seg = list(seg); return ' '.join(s.text.strip() for s in seg), float(np.mean([s.avg_logprob for s in seg])) if seg else -9
+def melody(x):
+    """Middle pitch in Hz and how much the pitch moves, in semitones (a flat reading is under 2, lively speech 3 to 6)."""
+    y = librosa.resample(x, orig_sr=R, target_sr=16000); f, _, p = librosa.pyin(y, fmin=55, fmax=500, sr=16000, frame_length=1536); f = f[(p > .03) & ~np.isnan(f)]
+    if len(f) < 5: return 0, 0
+    s = 12 * np.log2(f / np.median(f)); return float(np.median(f)), float(np.percentile(s, 92) - np.percentile(s, 8))
+
+def takes(): return json.load(open(TAKES)) if os.path.exists(TAKES) else {}
+def chosen(names):
+    for i, (n, who, act, words) in enumerate(lines()):
+        if not names or n in names or who in names: yield i, n, who, act, words
+
+if __name__ == '__main__':
+    job, names = sys.argv[1], sys.argv[2:]
+    if job == 'pick':
+        for i, n, who, act, words in chosen(names):
+            t = takes()
+            if t.get(n, {}).get('words') == words and '--again' not in names: continue
+            tried = []; w = WHO[who]
+            for row in w.get('rows', (None, 45, 110, 200)):
+                for speed in (.95, 1.06) if 'rows' not in w else (.92, .98, 1.04, 1.1):
+                    x = say(who, act, words, speed, row); hz, move = melody(trim(x)); tried.append((-abs(move - w['lively']) * .6 - (abs(12 * np.log2(hz / w['pitch'])) if hz else 3) - abs(len(trim(x)) / R - .3 - .3 * len(words.split())) * .5, speed, row, x, hz, move))
+            tried.sort(key=lambda q: -q[0]); best = None
+            for score, speed, row, x, hz, move in tried[:5]:
+                got, sure = hear(finish(who, x, i, act)); right = plain(got) == plain(words); s = score * .35 + sure * 6 + (100 if right else 0)
+                if best is None or s > best[0]: best = (s, dict(words=words, speed=speed, row=row, heard=got, right=right, sure=round(sure, 2), hz=round(hz), move=round(move, 1)))
+                if right and sure > -.45: break
+            t = takes(); t[n] = best[1]; json.dump(t, open(TAKES, 'w'), indent=1); print(n, best[1], flush=True)
+    elif job == 'build':
+        t = takes()
+        for i, n, who, act, words in chosen(names): write(n, finish(who, say(who, act, words, t[n]['speed'], t[n]['row']), i, act))
+        with open(HERE + '/voice_lines.tsv', 'w') as f:
+            f.write('file\tspeaker\twords\n'); [f.write(f"{n}.wav\t{dict(tank='Halberd', hover='Skiff', ship='Lamplighter', control='Harbour Control')[who]}\t{words}\n") for n, who, _, words in lines()]
+        index = [l.rstrip('\n').split('\t') for l in open(BASE + '/index/orig.tsv')]
+        with open(HERE + '/voice_sources.tsv', 'w') as f:
+            f.write('sound\tsource year\tsource path\tlicence\n')
+            for i, n, who, _, _ in chosen([]):
+                f.write(f'{n}\t2025\tKokoro-82M v1.0 text to speech (hexgrad), run locally\tApache 2.0\n'); c = RADIO.get(who)
+                for d in dict.fromkeys([2640, 1294] if c is None else [c['key'][i % 3][0], c['end'][(i + i // 3) % 3][0], c['room'], c['noise'][0]]): f.write(f'{n}\t{index[d][0]}\t{index[d][1]}\tSonniss GDC bundle, royalty free\n')
+    elif job == 'check':
+        for i, n, who, act, words in chosen(names):
+            y, r = sf.read(OUT + n + '.wav'); got, sure = hear(y); ok = plain(got) == plain(words)
+            print(f"{'ok ' if ok else 'BAD'} {n:20} {len(y) / r:4.2f}s L{loud(y):6.1f} pk{20 * np.log10(np.abs(y).max()):5.1f} sure{sure:5.2f} | {words} | {got}", flush=True)

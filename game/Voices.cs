@@ -44,6 +44,7 @@ public partial class Voices : Node
     /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
     public void Answer(Mover crew, string action)
     {
+        if (!Settings.CrewsAnswer) return;
         string name = $"v_{Crews[(int)crew]}_{action}";
         if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
         _crewSaid = name;
@@ -55,6 +56,7 @@ public partial class Voices : Node
 
     public void Announce(string name)
     {
+        if (!Settings.AnnouncerSpeaks) return;
         double rest = News[name].Pause;
         if (_lastNews.TryGetValue(name, out double last) && _clock - last < rest || _waiting.Any(w => w.Name == name)) return;
         if (Urgent.Contains(name)) { _waiting.Clear(); _waiting.Add((name, _clock)); _control.Stop(); return; }
