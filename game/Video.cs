@@ -23,7 +23,10 @@ public static class Video
     public static readonly string[] Presets = ["Low", "Medium", "High", "Ultra"];
     private static readonly int[] Limits = [0, 30, 60, 90, 120, 144];
     private static readonly Vector2I[] Sizes = [new(1280, 720), new(1600, 900), new(1920, 1080), new(2560, 1440), new(3200, 1800)];
-    private const float SmallestScale = 0.5f;
+    /// <summary>How many lines the 3D picture has, if the screen is 16 wide and 9 high. Other screens get as many points in another shape.</summary>
+    public static readonly int[] Lines = [540, 720, 900, 1080, 1260, 1440, 1800, 2160];
+    public const int FewestLines = 540;
+    private const int FileVersion = 2; // 1 kept the resolution as a part of the window
 
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
@@ -35,9 +38,9 @@ public static class Video
         [Setting.InterfaceSize] = new("Text and panels", "The size of everything drawn over the battle.", ["80%", "90%", "100%", "110%", "120%"], 2),
         [Setting.Brightness] = new("Brightness", "The brightness of the battle, not of the panels.", ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
         [Setting.ShowRate] = new("Show frame rate", "Shows the frames a second in a corner while you play.", ["Off", "On"], 0),
-        [Setting.Resolution] = new("Resolution scale", "The biggest help for a slow computer: draws the battle with fewer points and enlarges it. Panels stay sharp.",
-            ["50%", "60%", "70%", "80%", "90%", "100%"], 5, [2, 4, 5, 5]),
-        [Setting.Upscaling] = new("Enlarging", "How a smaller picture is enlarged. Sharp costs almost nothing. It does nothing at 100%.", ["Soft", "Sharp"], 1, [1, 1, 1, 1]),
+        [Setting.Resolution] = new("3D resolution", "The biggest help for a slow computer: draws the battle with fewer points and enlarges it to fill the screen. Panels stay sharp. It is never finer than the window.",
+            [.. Lines.Select(l => $"{l}p")], 5, [3, 4, 5, 7]),
+        [Setting.Upscaling] = new("Enlarging", "How a smaller picture is enlarged. Sharp costs almost nothing.", ["Soft", "Sharp"], 1, [1, 1, 1, 1]),
         [Setting.Smoothing] = new("Edge smoothing", "Removes the steps along edges. Fast is almost free; 4x and 8x are cleaner and slower. On many Macs 8x is the same as 4x.", ["Off", "Fast", "2x", "4x", "8x"], 3, [1, 3, 3, 4]),
         [Setting.Shadows] = new("Shadows", "Sharper and softer shadows. Off is much faster, but the battle looks flat.", ["Off", "Low", "Medium", "High", "Ultra"], 3, [1, 2, 3, 4]),
         [Setting.Water] = new("Water", "Full adds rolling waves, whitecaps and light on the seabed. Both show the depth the same way.", ["Simple", "Full"], 1, [0, 1, 1, 1]),
@@ -47,37 +50,47 @@ public static class Video
         [Setting.UnitDetail] = new("Unit detail", "How early units switch to simpler models when they are far away.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3]),
         [Setting.Scenery] = new("Scenery", "How many plants, pebbles and small rocks there are. They never block units.", ["Few", "Some", "All"], 2, [0, 1, 2, 2]),
         [Setting.Effects] = new("Effects", "How much smoke, fire and spray there is.", ["Low", "Medium", "High"], 2, [0, 1, 2, 2]),
-        [Setting.KeepSmooth] = new("Keep the game smooth", "If the computer cannot keep up, the game lowers the resolution scale by itself, and then the preset.", ["Off", "On"], 1),
+        [Setting.KeepSmooth] = new("Keep the game smooth", "If the computer cannot keep up, the game lowers the 3D resolution and the preset by itself.", ["Off", "On"], 1),
     };
 
     private static readonly int[] Chosen = [.. Enum.GetValues<Setting>().Select(s => Infos[s].Usual)];
     private static string _file = "user://graphics.cfg";
     // What the game lowered by itself. It is kept apart, so that the player's own choice is never lost.
     private static int[]? _lowered;
-    /// <summary>How far the game itself lowered the resolution: 1 is not at all.</summary>
-    public static float Ease { get; private set; } = 1;
+    // How many lines the 3D picture has at most since the game lowered it. A number of lines means the same in every window.
+    private const float NoLimit = 100_000;
+    private static float _most = NoLimit;
     public static event Action? Changed;
     /// <summary>The player changed a graphics setting, or nothing for a whole preset. True: the game had lowered them before.</summary>
     public static event Action<Setting?, bool>? Chose;
-    private static bool IsLowered => _lowered != null || Ease < 1;
+    private static bool IsLowered => _lowered != null || _most < NoLimit;
 
     public static SettingInfo Of(Setting setting) => Infos[setting];
     /// <summary>The value in use now.</summary>
     public static int Get(Setting setting) => (_lowered ?? Chosen)[(int)setting];
     public static bool Has(Setting setting) => Get(setting) > 0;
 
-    /// <summary>0 to 3 for a preset, or -1 when the player mixed their own.</summary>
+    /// <summary>0 to 3 for a preset, or -1 when the player mixed their own. A preset stays the same preset with another 3D resolution.</summary>
     public static int Preset
     {
         get
         {
             for (int level = 0; level < Presets.Length; level++)
-                if (Infos.All(i => i.Value.Levels == null || i.Value.Levels[level] == Get(i.Key))) return level;
+                if (Matches(level)) return level;
             return -1;
         }
     }
 
-    public static float ResolutionScale => SmallestScale + 0.1f * Get(Setting.Resolution);
+    private static bool Matches(int level) => Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] == Get(i.Key));
+
+    /// <summary>The most lines that make sense in the window. Graphics keeps it up to date.</summary>
+    public static float Room { get; set; } = Lines[^1];
+    /// <summary>How many lines the 3D picture would have without the game lowering it.</summary>
+    private static float Wanted => Math.Min(Lines[Get(Setting.Resolution)], Room);
+    /// <summary>How many lines the 3D picture has now.</summary>
+    public static float DrawnLines => Math.Min(Wanted, _most);
+    /// <summary>The same for a preset as it comes.</summary>
+    public static float LinesOf(int level) => Math.Min(Lines[Infos[Setting.Resolution].Levels![level]], Room);
     public static float InterfaceScale => 0.8f + 0.1f * Get(Setting.InterfaceSize);
     public static float BrightnessScale => 0.8f + 0.1f * Get(Setting.Brightness);
     public static int FrameLimit => Limits[Get(Setting.FrameLimit)];
@@ -126,36 +139,42 @@ public static class Video
     {
         if (_lowered != null) _lowered.CopyTo(Chosen, 0);
         _lowered = null;
-        Ease = 1;
+        _most = NoLimit;
     }
 
-    /// <summary>The computer is too slow: draw a smaller picture. The player's own choice stays in the file.</summary>
-    public static void LowerResolution(float ease)
+    /// <summary>The lowest preset that has everything the player set at least as high. For a preset, that preset.</summary>
+    public static int Nearest
     {
-        Ease = ease;
-        Save();
-        Changed?.Invoke();
+        get
+        {
+            for (int level = 0; level < Presets.Length; level++)
+                if (Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] >= Get(i.Key))) return level;
+            return Presets.Length - 1;
+        }
     }
+
+    public enum Lowering { Nothing, Lines, Settings }
 
     /// <summary>
-    /// The computer is still too slow: go to the next lower preset. No value ever goes up, so an own mix that is
-    /// already light only loses what is left to lose. False when nothing is left.
+    /// The computer is too slow: use a lower preset, or stay at this one, and draw this many lines. No value ever goes up, so
+    /// an own mix that is already light only loses what is left to lose. The player's own choice stays in the file.
     /// </summary>
-    public static bool LowerPreset()
+    /// <returns>What is lower now.</returns>
+    public static Lowering LowerTo(int level, float lines)
     {
-        float before = ResolutionScale * Ease;
-        int[] now = [.. _lowered ?? Chosen];
-        for (int level = (Preset >= 0 ? Preset : Presets.Length) - 1; level >= 0; level--)
+        var done = Lowering.Nothing;
+        if (lines < DrawnLines - 1) (_most, done) = (lines, Lowering.Lines);
+        else _most = DrawnLines; // a lower preset must not bring more lines than now
+        if (level < Nearest)
         {
-            int[] next = [.. now];
-            foreach ((Setting setting, SettingInfo info) in Infos) if (info.Levels != null) next[(int)setting] = Math.Min(next[(int)setting], info.Levels[level]);
-            // A lower resolution alone is the other method's work.
-            if (Infos.Keys.All(s => s == Setting.Resolution || next[(int)s] == now[(int)s])) continue;
-            _lowered = next;
-            LowerResolution(Math.Min(1, before / ResolutionScale)); // as many points as before, not more
-            return true;
+            _lowered = [.. _lowered ?? Chosen];
+            foreach ((Setting setting, SettingInfo info) in Infos) if (info.Levels != null && setting != Setting.Resolution) _lowered[(int)setting] = Math.Min(_lowered[(int)setting], info.Levels[level]);
+            done = Lowering.Settings;
         }
-        return false;
+        if (done == Lowering.Nothing) return done;
+        Save();
+        Changed?.Invoke();
+        return done;
     }
 
     /// <summary>What the player chose in an earlier game. Unknown or broken values fall back to the usual ones.</summary>
@@ -166,9 +185,18 @@ public static class Video
         bool found = saved.Load(_file) == Error.Ok;
         Read(saved, found, "video", Chosen);
         _lowered = null;
+        _most = NoLimit;
+        if (found && saved.GetValue("video", "Version", 1).AsInt32() < FileVersion)
+        {
+            // The resolution meant something else, and what the game had lowered was measured with that.
+            int level = Preset;
+            Chosen[(int)Setting.Resolution] = level >= 0 ? Infos[Setting.Resolution].Levels![level] : Chosen[(int)Setting.Resolution] >= 4 ? 5 : 3;
+            Changed?.Invoke();
+            return;
+        }
         // A computer that was too slow last time starts where it ended, instead of stuttering again.
-        float ease = found ? saved.GetValue("lowered", "Ease", 1f).AsSingle() : 1;
-        Ease = float.IsFinite(ease) ? Math.Clamp(ease, 0.5f, 1) : 1;
+        float most = found ? saved.GetValue("lowered", "Lines", NoLimit).AsSingle() : NoLimit;
+        _most = float.IsFinite(most) ? Math.Max(most, 200) : NoLimit;
         if (found && saved.GetValue("lowered", "Preset", false).AsBool()) Read(saved, true, "lowered", _lowered = new int[Chosen.Length]);
         Changed?.Invoke();
     }
@@ -186,7 +214,8 @@ public static class Video
     {
         using var settings = new ConfigFile();
         foreach (Setting setting in Infos.Keys) settings.SetValue("video", setting.ToString(), Chosen[(int)setting]);
-        settings.SetValue("lowered", "Ease", Ease);
+        settings.SetValue("video", "Version", FileVersion);
+        settings.SetValue("lowered", "Lines", _most);
         settings.SetValue("lowered", "Preset", _lowered != null);
         if (_lowered != null) foreach (Setting setting in Infos.Keys) settings.SetValue("lowered", setting.ToString(), _lowered[(int)setting]);
         settings.Save(_file);
