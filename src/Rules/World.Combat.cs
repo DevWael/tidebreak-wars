@@ -49,12 +49,14 @@ public sealed partial class World
 
     private int HitChance(int i, int enemy)
     {
-        if (!_moved[enemy] || Types.GunFor(Type[i], Type[enemy]) is not { } gun) return 100;
-        return Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) * 100 / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
+        if (Types.GunFor(Type[i], Type[enemy]) is not { } gun) return 100;
+        int left = gun.Follows && SpoilsAim(enemy) ? JammedAim : 100;
+        if (!_moved[enemy]) return left;
+        return left * Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]);
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i);
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);

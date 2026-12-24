@@ -1,0 +1,61 @@
+namespace TidebreakWars.Rules;
+
+// Jamming makes drones fall and spoils the aim of missiles. Lasers that shoot them down are in World.Shots.cs.
+public sealed partial class World
+{
+    private const int JammedPace = 40;              // percent of its speed that a jammed drone still has
+    private const int JammedLoss = 7;               // percent of its health that it loses in a second
+    private const int JammedAim = 50;               // percent of the hit chance that is left to a missile
+
+    private readonly List<int>[] _jammers = [[], []]; // of each side, found anew in every tick
+
+    private void FindJammers()
+    {
+        _jammers[0].Clear();
+        _jammers[1].Clear();
+        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i]) _jammers[Team[i]].Add(i);
+    }
+
+    /// <summary>How far a jammer works now.</summary>
+    public int JamsWithin(int i) => IsActive(i) ? TypeOf(i).Jams * TypeOf(i).Ability.Range / 100 : TypeOf(i).Jams;
+
+    /// <summary>Whether a jammer would reach enemy drones with full power that it does not reach now.</summary>
+    private bool WouldCatch(int i)
+    {
+        long far = (long)TypeOf(i).Jams * TypeOf(i).Ability.Range / 100, near = TypeOf(i).Jams;
+        for (int other = 0; other < Count; other++)
+            if (Alive[other] && Team[other] != Team[i] && TypeOf(other).IsDrone && Shows(i, other) && DistanceBetween(i, other) is var square && square < far * far && square >= near * near) return true;
+        return false;
+    }
+
+    private bool IsCovered(int side, int x, int y)
+    {
+        foreach (int jammer in _jammers[side])
+        {
+            long dx = X[jammer] - x, dy = Y[jammer] - y, reach = JamsWithin(jammer);
+            if (dx * dx + dy * dy < reach * reach) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Whether an enemy jammer is so near to a drone that it does not obey any more.</summary>
+    public bool IsJammed(int i) => TypeOf(i).IsDrone && _jammers[1 - Team[i]].Count > 0 && IsCovered(1 - Team[i], X[i], Y[i]);
+
+    /// <summary>Whether missiles at a unit lose their way, because a friend of it jams them.</summary>
+    private bool SpoilsAim(int target) => _jammers[Team[target]].Count > 0 && IsCovered(Team[target], X[target], Y[target]);
+
+    /// <summary>A jammed drone sinks. It is lost when it does not come out in time.</summary>
+    private void SinkDrones()
+    {
+        if (Tick % WorkEvery != 0 || _jammers[0].Count + _jammers[1].Count == 0) return;
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i] || !IsJammed(i)) continue;
+            Health[i] -= TypeOf(i).Health * JammedLoss * WorkEvery / Tide.TicksPerSecond;
+            _lastHit[i] = Tick;
+            if (Health[i] > 0) continue;
+            LostInBattle[Team[i]]++;
+            Destroy(i, EventKind.Destroyed);
+        }
+    }
+}

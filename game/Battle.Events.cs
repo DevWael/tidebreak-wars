@@ -80,8 +80,23 @@ public partial class Battle
     private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
     {
         _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
-        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", _ => "naval" } };
-        _sounds.PlayAt(sound, from, gun.Flight == Flight.Instant ? 90 : 40);
+        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", _ => "naval" } };
+        _sounds.PlayAt(sound, from, gun.Flight switch { Flight.Instant => 90, Flight.Beam => 260, _ => 40 });
+    }
+
+    /// <summary>Where a shot flew that is gone now: the nearest of its kind in the last picture. The rules know no heights.</summary>
+    private Vector3 InTheAir(int gun, Vector3 place)
+    {
+        Vector3 best = place;
+        float nearest = 144;
+        foreach (ShotView shot in _before.Shots)
+        {
+            if (shot.Gun != gun) continue;
+            Vector3 at = MissileModels.On(Match.World.Types.Weapons[gun], shot.From, shot.To, Math.Clamp((Now.Tick - 1 - shot.Start) / (float)Math.Max(1, shot.Land - shot.Start), 0, 1));
+            float far = (at.X - place.X) * (at.X - place.X) + (at.Z - place.Z) * (at.Z - place.Z);
+            if (far < nearest) (nearest, best) = (far, at);
+        }
+        return best;
     }
 
     private void React(Event happened)
@@ -103,7 +118,8 @@ public partial class Battle
                 // A tank shoots a missile down close to its turret, a guard with a laser far away from itself.
                 bool guards = Match.World.Types[Now.Type[happened.Unit]].Guards > 0;
                 Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
-                if (guards) _effects.Ray(Now.Place[happened.Unit] + Vector3.Up * 3.4f, stopped);
+                if (guards) stopped = InTheAir(happened.Other, stopped);
+                if (guards) _effects.Beam(FireOf(happened.Unit, stopped), stopped, new Color("8fd8ff"));
                 _effects.Burst(guards ? stopped : stopped + new Vector3(GD.Randf() * 6 - 3, 0, GD.Randf() * 6 - 3));
                 _sounds.PlayAt(guards ? "laser" : "flak", stopped, 60);
                 break;
@@ -113,7 +129,7 @@ public partial class Battle
                 bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0;
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
                 _effects.Impact(landed, spot2, struck, wet);
-                _sounds.PlayAt(landed.Blast > 3000 ? "blast" : landed.Flight == Flight.Instant ? "ping" : struck ? "hit" : "splash", spot2, landed.Flight == Flight.Instant ? 110 : 70);
+                if (landed.Flight != Flight.Beam) _sounds.PlayAt(landed.Blast > 3000 ? "blast" : landed.Flight == Flight.Instant ? "ping" : struck ? "hit" : "splash", spot2, landed.Flight == Flight.Instant ? 110 : 70);
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
                 if (!struck) break;
                 if (Now.Team[happened.Other] != Player) break;

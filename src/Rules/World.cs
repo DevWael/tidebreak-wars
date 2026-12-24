@@ -28,6 +28,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// For weapons of mass destruction, which everybody hears. PowerBuilt, PowerReady, Launched, CalledOff: Unit is the player,
 /// Other the type of its building. Struck: Unit is the number of the strike, and a strike can hit many times.
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
+/// 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
@@ -317,7 +318,7 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        if (Settings.Combat) CountPending();
+        if (Settings.Combat) { FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -332,7 +333,7 @@ public sealed partial class World
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }
+        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SinkDrones(); }
         FindPaths();
         Move();
         if (Settings.Combat) Crush();

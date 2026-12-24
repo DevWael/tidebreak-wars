@@ -51,7 +51,7 @@ public sealed partial class World
         }
         for (int n = 0; n < gun.Volley; n++)
         {
-            bool hits = enemy < 0 || !_moved[enemy] && gun.Scatter == 0 || _random.Next(100) < (gun.Scatter > 0 ? gun.HitChance : HitChance(i, enemy));
+            bool hits = enemy < 0 || !_moved[enemy] && gun.Scatter == 0 && !(gun.Follows && SpoilsAim(enemy)) || _random.Next(100) < (gun.Scatter > 0 ? gun.HitChance : HitChance(i, enemy));
             int toX = x, toY = y;
             if (!hits)
             {
@@ -143,7 +143,7 @@ public sealed partial class World
         foreach (int i in _guardians)
         {
             long dx = X[i] - x, dy = Y[i] - y, reach = TypeOf(i).Guards;
-            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || IsCaught(i) || !Intercepts(i)) continue;
+            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || Offline[i] || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
             if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, shot.Gun, x, y));
             return true;
         }
@@ -153,7 +153,7 @@ public sealed partial class World
     private bool Intercepts(int i)
     {
         if (!IsShielded(i)) return false;
-        _shieldFrom[i] = Tick + TypeOf(i).Shield;
+        _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
         return true;
     }
 
