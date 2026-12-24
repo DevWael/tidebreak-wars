@@ -53,6 +53,7 @@ public sealed partial class World
     public readonly OrderKind[] Order;
     public readonly Stance[] Stances;
     public readonly bool[] Locked;          // a tank in Lock Down: no movement, more range
+    public readonly int[] Rally;            // for a building: the cell where the units it makes go, or -1
     public readonly int[] AbilityReady;     // the tick from which the ability can be used again
     public int Count { get; private set; }
     public int Tick { get; private set; }
@@ -101,7 +102,7 @@ public sealed partial class World
         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
         Health = Each<int>(); Aim = Each<int>(); Order = Each<OrderKind>();
-        Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>();
+        Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>(); Rally = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
         _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>();
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
@@ -150,7 +151,7 @@ public sealed partial class World
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
         Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
-        _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
+        _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, cell, 60 * Tide.TicksPerSecond);
         Note(EventKind.Arrived, i, player);
