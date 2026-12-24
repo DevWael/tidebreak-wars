@@ -83,8 +83,8 @@ public sealed class Power
 /// <summary>A place that will be hit, and when.</summary>
 public readonly record struct Hit(int Tick, int X, int Y);
 
-/// <summary>One hunter of a swarm. Target is the id of what it dives at, or -1 while it looks.</summary>
-public record struct Hunter(int X, int Y, int Target, int Health, int Turn);
+/// <summary>One hunter of a swarm. Number is its own for its whole flight. Target is the id of what it dives at, or -1 while it looks.</summary>
+public record struct Hunter(int X, int Y, int Target, int Health, int Turn, int Number);
 
 /// <summary>A weapon of mass destruction at work, from the order to the last trace of it.</summary>
 public sealed class Strike
@@ -102,6 +102,8 @@ public sealed class Strike
     public required (int X, int Y)[] Places { get; init; }
     /// <summary>What is still to be hit, the next first.</summary>
     public List<Hit> Plan { get; } = [];
+    /// <summary>What has been hit so far, for the drawing.</summary>
+    public List<Hit> Landed { get; } = [];
     /// <summary>The hunters of a swarm that are left.</summary>
     public List<Hunter> Hunters { get; } = [];
     /// <summary>The tick of the first hit, and the tick after the last.</summary>

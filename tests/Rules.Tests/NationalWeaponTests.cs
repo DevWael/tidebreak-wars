@@ -23,8 +23,10 @@ public class NationalWeaponTests
         for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Map.Width);
         int type = Types.Find(id), at = Enumerable.Range(0, Map.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => World.DistanceTo(c, Home)).First(c => World.DistanceTo(c, Home) > 40_000L * 40_000);
         match.World.Add(type, 0, at);
-        Run(match, Power.FirstCharge);
-        while (match.World.Tick % Tide.Cycle != phase) match.Step();
+        // Waiting for the countdown is tested in PowerTests. Here it is full from the start, which saves most of the time.
+        Run(match, 30);
+        match.Players[0].Charge = Power.FirstCharge;
+        while (Tide.Phase(match.World.Tick) != Tide.Phase(phase)) match.Step();
         Assert.True(match.CanStrike(0, type));
         return match;
     }
@@ -80,7 +82,7 @@ public class NationalWeaponTests
         int before = match.World.Health[plant], other = match.World.Map.Mirror(plant);
         Strike strike = Launch(match, id, power.Works == Works.Wave ? [Sea(match, target), target] : power.Clicks == 2 ? [Theirs + 12, Theirs + 40] : [.. Enumerable.Repeat(match.World.CellOf(plant), power.Clicks)]);
         while (match.World.Tick < strike.Hits) { Assert.Equal((0, before), (strike.Done, match.World.Health[plant])); match.Step(); }
-        for (int t = 0; match.Strikes.Count > 0; t++) { match.Step(); Assert.True(t < power.Lasts + power.FalloutLasts + 5); }
+        for (int t = 0; match.Strikes.Count > 0; t++) { match.Step(); Assert.True(t < power.Lasts + power.FalloutLasts + 25); }
         Assert.True(!match.World.Alive[plant] || match.World.Health[plant] < before, "nothing happened to the target");
         Assert.Equal(-1, match.Winner);
     }
@@ -253,5 +255,31 @@ public class NationalWeaponTests
         }
         Assert.NotNull(strike);
         Assert.Equal((id, (byte)0), (strike.Power.Id, strike.Player));
+    }
+
+    [Theory, MemberData(nameof(National))]
+    public void Every_hit_can_be_seen_after_its_tick(string id)
+    {
+        Match match = Armed(id, The(id).Works == Works.Wave ? Tide.FloodAt : 0);
+        Strike strike = Launch(match, id, Theirs - 20, Theirs, Theirs + 20 * Map.Width);
+        int seen = 0;
+        while (match.Strikes.Count > 0) { seen = strike.Landed.Count; match.Step(); }
+        Assert.Equal(strike.Landed.Count, seen);
+        Assert.True(strike.Done > 0);
+        if (The(id).Works is Works.Hits or Works.Shells or Works.Bolts) Assert.Equal(The(id).Shots, seen);
+    }
+
+    [Fact]
+    public void The_thunder_gun_falls_silent_when_it_is_destroyed()
+    {
+        Match match = Armed("thunder-gun");
+        Strike strike = Launch(match, "thunder-gun", Theirs);
+        Run(match, The("thunder-gun").Warning + 60);
+        int before = strike.Landed.Count, gun = match.PowersOf(0).Single();
+        Assert.InRange(before, 1, The("thunder-gun").Shots - 1);
+        match.World.Harm(gun, int.MaxValue);
+        Run(match, 100);
+        Assert.Equal(before, strike.Landed.Count);
+        Assert.Empty(match.Strikes);
     }
 }

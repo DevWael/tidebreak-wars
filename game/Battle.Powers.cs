@@ -35,6 +35,7 @@ public partial class Battle
     /// <summary>The key, or a click on the countdown: aim a strike, the next kind when he has several, or stop aiming.</summary>
     public void AimStrike(int type = -1)
     {
+        if (OwnSteered != null) { _letGo = !_letGo; _sounds.Play("select"); return; }
         if (_demo || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); return; }
         if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
@@ -79,9 +80,25 @@ public partial class Battle
         return [.. cells];
     }
 
+    private bool _letGo;    // he has taken his hand off the beam
+    private int _steered;
+
+    /// <summary>A beam or shells of the player are at work, or on their way, and follow his mouse.</summary>
+    public bool Steering => OwnSteered != null && !_letGo;
+    private StrikeState? OwnSteered => Now.Strikes.FirstOrDefault(s => s.Player == Player && s.Power.Aim == Aim.Steered && Now.Tick < s.Start + s.Power.Warning + s.Power.Lasts);
+
+    /// <summary>A few times in a second the place under the mouse goes to the rules as an order.</summary>
+    private void Steer()
+    {
+        if (OwnSteered == null) { _letGo = false; return; }
+        if (_letGo || _demo || Paused || PointerOnScreen || Pointer is not { } place || CellAt(place) is var cell && (cell == _steered || Now.Tick % 3 != 0)) return;
+        _orders.Add(new Command(Player, OrderKind.Steer, _steered = CellAt(place), -1, []));
+    }
+
     /// <summary>The target area under the mouse, before the order.</summary>
     private void FindTarget()
     {
+        Steer();
         if (Aiming >= 0 && PowerOf(Player) is not { Left: 0, Held: false }) StopAiming();
         AimPlace = Aiming < 0 || PointerOnScreen ? null : Pointer;
         AimPlaces = AimPlace is { } at && Power.Of(Match.World.Types[Aiming]) is { } power ? Match.AimAt(power, Guess(power, CellAt(at))) : null;
@@ -95,6 +112,7 @@ public partial class Battle
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
+        if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
         _flash.Color = _flash.Color with { A = Strikes.Flash * most };
         _flash.Visible = Strikes.Flash > 0.004f;
         _sounds.Hush(Strikes.Hush);
@@ -140,7 +158,7 @@ public partial class Battle
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
                 _sounds.Play("alarm");
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
-                if (PowerSource(happened.Other, happened.Unit) is { } source) _sounds.PlayAt(Power.Of(Match.World.Types[happened.Other])!.Works == Works.Wave ? "gates" : "launch", source);
+                if (PowerSource(happened.Other, happened.Unit) is { } source && LaunchSound(Power.Of(Match.World.Types[happened.Other])!) is { } sound) _sounds.PlayAt(sound, source);
                 break;
             case EventKind.CalledOff:
                 Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your strike was stopped" : "The enemy's strike was stopped";
@@ -159,12 +177,27 @@ public partial class Battle
         switch (power.Works)
         {
             case Works.Wave: _sounds.Play("wave"); break;
+            case Works.Hits when power.Aim == Aim.Line: _sounds.PlayAt("hammer", place); break;
+            case Works.Hits when power.Spread > 0: _sounds.PlayAt("blast", place, 90); break;
+            case Works.Shells: _sounds.PlayAt("hammer", place); break;
+            case Works.Bolts: _sounds.PlayAt("thunder", place, 120); break;
+            case Works.Swarm: _sounds.PlayAt("explode", place, 90); break;
+            case Works.Beam or Works.Storm: break; // they have a sound of their own that moves with them
             default:
                 _sounds.Play("nuke");
                 _sounds.Excite(-1); // the music falls silent
                 break;
         }
     }
+
+    /// <summary>What everybody near the building hears when it launches.</summary>
+    private static string? LaunchSound(Power power) => power.Works switch
+    {
+        Works.Wave => "gates",
+        Works.Hits when power.Aim == Aim.Line || power.Health > 0 => null,
+        Works.Hits => "launch",
+        _ => null,
+    };
 
     private Vector3? PowerSource(int type, int player)
     {

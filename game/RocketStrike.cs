@@ -1,0 +1,73 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The Dragon Rain: a battery empties all its tubes into the sky, and the rockets come down one after the other over a wide area.</summary>
+public sealed partial class RocketStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
+{
+    private const float First = 0.8f, Between = 0.13f, Falls = 1.5f, Speed = 190; // seconds, m in a second
+    private MultiMesh? _rockets;
+    private int _landed;
+
+    public override bool Draw(StrikeState strike, bool over, in Moment at)
+    {
+        Flash = Shake = Hush = 0;
+        float age = at.Now - Seconds(strike.Start);
+        Opens = !over && age < 11;
+        if (_rockets == null)
+        {
+            var paint = new StandardMaterial3D { AlbedoColor = new Color("b9bcae"), Roughness = 0.5f, Metallic = 0.3f };
+            _rockets = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.10f, BottomRadius = 0.42f, Height = 6, RadialSegments = 7, Rings = 0, Material = paint }, InstanceCount = strike.Power.Shots * 2, VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _rockets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-300, -50, -300), new Vector3(1400, 700, 1400)) });
+        }
+        int shown = 0;
+        Vector3 middle = strike.Places[0];
+        if (strike.Source is { } home)
+        {
+            Vector3 aim = ((middle - home) with { Y = 0 }).Normalized();
+            for (int n = 0; n < strike.Power.Shots; n++)
+            {
+                float up = age - First - n * Between;
+                if (up is < 0 or > 4) continue;
+                // Out of the tubes of the four launchers in turn, each a little to its own side.
+                var tube = new Vector3((n % 4 - 1.5f) * 3.4f, 5.5f, (n / 4 % 3 - 1) * 1.6f);
+                Vector3 way = (aim * 0.42f + Vector3.Up + new Vector3(Mathf.Sin(n * 2.4f), 0, Mathf.Cos(n * 1.7f)) * 0.07f).Normalized();
+                Vector3 place = home + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Team)) * tube + way * (22 * up + 34 * up * up);
+                Put(place, way);
+                Effects.Trace(place, way, 22 + 68 * up, 1.2f, at.Delta);
+                if (up < 0.15f) { Effects.Glow(home + Vector3.Up * 6, 9, new Color(1.3f, 0.7f, 0.3f), 0.08f); Shake = 0.35f * Nearness(home, at.Focus, 140); }
+            }
+            // They fall in the direction in which they flew.
+            foreach (Hit hit in strike.Coming)
+            {
+                float left = Seconds(hit.Tick) - at.Now;
+                if (left is < 0 or > Falls) continue;
+                Vector3 way = (aim * 0.5f + Vector3.Down).Normalized(), place = Ground(hit, at.Level) - way * left * Speed;
+                Put(place, way);
+                Effects.Trace(place, way, Speed, 1.7f, at.Delta);
+            }
+        }
+        _rockets.VisibleInstanceCount = shown;
+        for (; _landed < strike.Landed.Length; _landed++)
+        {
+            Hit hit = strike.Landed[_landed];
+            if (at.Now - Seconds(hit.Tick) > 0.6f) continue;
+            Vector3 place = Ground(hit, at.Level);
+            bool wet = place.Y <= at.Level + 0.01f;
+            if (wet) Effects.Splash(place, 3); else { Effects.Explode(place, 1.7f); Terrain.Trails.Stain(place, 4.5f, false, 225); }
+        }
+        if (strike.Landed.Length > 0)
+        {
+            Hit last = strike.Landed[^1];
+            float since = at.Now - Seconds(last.Tick), near = Nearness(Ground(last, at.Level), at.Focus, 220);
+            Shake = Math.Max(Shake, 0.9f * near * Mathf.Exp(-since / 0.25f));
+            Flash = 0.06f * near * Mathf.Exp(-since / 0.08f);
+        }
+        return !over;
+
+        void Put(Vector3 place, Vector3 way) => _rockets!.SetInstanceTransform(shown++, new Transform3D(new Basis(new Quaternion(Vector3.Up, way)), place));
+    }
+
+    private Vector3 Ground(Hit hit, float level) => new(hit.X / 1000f, Math.Max(Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), level), hit.Y / 1000f);
+}

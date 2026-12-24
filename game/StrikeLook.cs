@@ -22,6 +22,27 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
     public float Hush { get; protected set; }
     /// <summary>The building it came from is at work: its doors are open.</summary>
     public bool Opens { get; protected set; }
+    /// <summary>What the building turns to, if a part of it can turn.</summary>
+    public Vector3? Target { get; protected set; }
+
+    private AudioStreamPlayer3D? _voice;
+
+    /// <summary>A sound that goes on as long as the weapon works, and moves with it. Call it in every picture.</summary>
+    /// <param name="loud">0 for silence, 1 for all of it.</param>
+    protected void Hum(string sound, Vector3 place, float loud, float level, in Moment at)
+    {
+        if (_voice == null)
+        {
+            var stream = GD.Load<AudioStream>($"res://sounds/{sound}.ogg");
+            if (stream is AudioStreamOggVorbis ogg) ogg.Loop = true;
+            AddChild(_voice = new AudioStreamPlayer3D { Stream = stream, Bus = "Effects", UnitSize = 80, MaxDistance = 700, AttenuationFilterCutoffHz = 7000, AttenuationFilterDb = -18, MaxDb = 3 });
+        }
+        _voice.Position = place;
+        _voice.VolumeDb = level + Mathf.LinearToDb(Math.Clamp(loud, 0.001f, 1));
+        _voice.StreamPaused = at.Delta <= 0;
+        if (loud > 0.01f && !_voice.Playing && at.Delta > 0) _voice.Play();
+        else if (loud <= 0.01f && _voice.Playing) _voice.Stop();
+    }
 
     /// <param name="strike">The last that is known of it. The rules may have finished with it already.</param>
     /// <param name="over">The rules have.</param>
@@ -35,6 +56,14 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
 
     public static StrikeLook For(Power power, Terrain terrain, Effects effects) => power.Works switch
     {
+        Works.Hits when power.Aim == Aim.Line => new RodStrike(terrain, effects),
+        Works.Hits when power.Health > 0 => new BomberStrike(terrain, effects),
+        Works.Hits when power.Spread > 0 => new RocketStrike(terrain, effects),
+        Works.Shells => new GunStrike(terrain, effects),
+        Works.Beam => new SunStrike(terrain, effects),
+        Works.Bolts => new LightningStrike(terrain, effects),
+        Works.Storm => new SandStrike(terrain, effects),
+        Works.Swarm => new SwarmStrike(terrain, effects),
         Works.Wave => new WaveStrike(terrain, effects),
         _ => new MissileStrike(terrain, effects),
     };

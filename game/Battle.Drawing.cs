@@ -144,6 +144,11 @@ public partial class Battle
         place.Y = BuildingModels.HeightOf(ground, level, Now.Legs[i], Now.Floats[i]) + (Now.Floats[i] ? 0.05f * Mathf.Sin((float)_clock * 0.9f + i) : 0);
         int target = Now.Aim[i];
         float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
+        if (Strikes.Turned.TryGetValue(i, out (Vector3 Target, bool Fired) turned))
+        {
+            aim = Mathf.Atan2(turned.Target.X - place.X, turned.Target.Z - place.Z);
+            if (turned.Fired) _buildings.Kick(i, aim.Value);
+        }
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age);
         if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
         if (Now.Health[i] < 0.5f && Now.Alive[i])

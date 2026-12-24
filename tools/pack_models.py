@@ -34,9 +34,10 @@ MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024, None), ("missile-tea
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
 BUILDINGS = [("concord-hq", 2048), ("concord-power", 1024), ("concord-extractor", 1024), ("concord-hangar", 1024),
              ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024),
-             ("concord-barracks", 1024), ("concord-airfield", 1024), ("concord-skyguard", 1024)]
+             ("concord-barracks", 1024), ("concord-airfield", 1024), ("concord-skyguard", 1024),
+             ("concord-halo", 1024)]
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
-FIRST = {"concord-airfield": 1}  # these have more small parts than anybody can see
+FIRST = {"concord-airfield": 1, "concord-halo": 1}  # these have more small parts than anybody can see
 ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}
 PART = LEGS | ROTORS | {"turret": 1, "gun": 1, "barrel": 2, "fan": 3, "radar": 3, "dish": 3, "door": 1, "gantry": 1}
 # Object, first level of detail to keep, texture size.
