@@ -150,7 +150,7 @@ public class CountryTests
     public void Egypt_pays_less_for_sea_legs()
     {
         Match match = With("egypt");
-        Assert.Equal((Types[Plant].Cost * 25 * Of("egypt").Legs / 10_000, Types[Plant].Cost / 4), (match.LegsCost(0, Plant), match.LegsCost(1, Plant)));
+        Assert.Equal((match.PriceOf(0, Plant) * 25 * Of("egypt").Legs / 10_000, Types[Plant].Cost / 4), (match.LegsCost(0, Plant), match.LegsCost(1, Plant)));
         Assert.True(match.LegsCost(0, Plant) < match.LegsCost(1, Plant));
     }
 
@@ -177,5 +177,25 @@ public class CountryTests
             return hits;
         }
         Assert.True(Hits(new Bonus(LightPace: 160)) < Hits(Bonus.None));
+    }
+
+    /// <summary>What a bonus makes of the price of a type, for a table with that bonus alone.</summary>
+    private static int Price(string bonus, string id)
+    {
+        Country only = Country.Read("id,union,bonus\ntest,nato," + bonus + "\n")[0];
+        var match = new Match(Today.Bases(1) with { Players = [new PlayerSetup(0, null, only.Bonus), new PlayerSetup(1)] });
+        Assert.Equal(Types[Types.Find(id)].Cost, match.PriceOf(1, Types.Find(id)));
+        return match.PriceOf(0, Types.Find(id));
+    }
+
+    [Fact]
+    public void Cheap_units_and_cheap_buildings_are_two_different_gifts()
+    {
+        Assert.Equal((Types[Tank].Cost * 90 / 100, Types[Plant].Cost), (Price("units=90", "halberd"), Price("units=90", "fusion-plant")));
+        Assert.Equal((Types[Tank].Cost, Types[Plant].Cost * 90 / 100), (Price("buildings=90", "halberd"), Price("buildings=90", "fusion-plant")));
+        Assert.Equal((Types[Tank].Cost, Types[Types.Find("nightjar")].Cost * 90 / 100), (Price("aircraft=90", "halberd"), Price("aircraft=90", "nightjar")));
+        // Turrets and weapons of mass destruction cost everybody the same.
+        Assert.Equal(Types[Types.Find("sentinel-turret")].Cost, Price("buildings=90", "sentinel-turret"));
+        Assert.Equal(Types[Types.Find("high-dam")].Cost, Price("buildings=90", "high-dam"));
     }
 }

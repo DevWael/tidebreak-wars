@@ -13,7 +13,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
-//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
+//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
@@ -314,6 +314,9 @@ int Countries(int count, BotLevel level)
     string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     string[]? only = Option("only")?.Split(',');
     IReadOnlyList<Country> all = Option("bonuses") is { } file ? Country.Read(File.ReadAllText(file)) : Country.All;
+    // Other tables than those of the game, so that numbers can be tried without building anything.
+    Catalogue? types = Option("units") == null && Option("guns") == null ? null
+        : new Catalogue(Option("units") is { } units ? File.ReadAllText(units) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), Option("guns") is { } guns ? File.ReadAllText(guns) : null);
     MassWeapons weapons = Enum.Parse<MassWeapons>(Option("weapons") ?? "None", true);
     Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
     var won = new double[tested.Length, count];
@@ -321,6 +324,9 @@ int Countries(int count, BotLevel level)
     // What each side had, for "why": extractors after 5 and 10 minutes, brine-fire earned by then, and units lost by then.
     var facts = new double[tested.Length, count, 2, 6];
     var strikes = new double[tested.Length, count, 2];
+    // For "why": how much of its army is its special unit after 6, 10 and 14 minutes, in percent of the price of all that can fight.
+    var special = new double[tested.Length, count, 3];
+    int[] looks = [6 * 1200, 10 * 1200, 14 * 1200];
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
         (int c, int m) = (n % tested.Length, n / tested.Length);
@@ -328,11 +334,17 @@ int Countries(int count, BotLevel level)
         Country[] others = [.. all.Where(o => o.Union == me.Union && o.Id != me.Id)];
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
-        PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons });
+        PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons }, types: types);
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
+            if (Array.IndexOf(looks, match.World.Tick) is >= 0 and var look)
+            {
+                World world = match.World;
+                int[] army = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == side && !world.TypeOf(i).IsBuilding)];
+                special[c, m, look] = 100.0 * army.Where(i => world.TypeOf(i).Army == me.Id).Sum(i => world.TypeOf(i).Cost) / Math.Max(1, army.Sum(i => world.TypeOf(i).Cost));
+            }
             int at = match.World.Tick == 5 * 1200 ? 0 : match.World.Tick == 10 * 1200 ? 1 : -1;
             if (at >= 0)
                 for (int who = 0; who < 2; who++)
@@ -346,7 +358,7 @@ int Countries(int count, BotLevel level)
         (strikes[c, m, 0], strikes[c, m, 1]) = (match.Players[side].Strikes, match.Players[1 - side].Strikes);
         (won[c, m], minutes[c, m]) = (match.Winner < 0 ? 0.5 : match.Winner == side ? 1 : 0, match.World.Tick / 60.0 / Tide.TicksPerSecond);
     });
-    Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "a player without a country" : "the others of its union")}");
+    Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "its own union without a country" : "the others of its union")}");
     for (int c = 0; c < tested.Length; c++)
     {
         double share = Enumerable.Range(0, count).Average(m => won[c, m]), length = Enumerable.Range(0, count).Average(m => minutes[c, m]);
@@ -354,6 +366,7 @@ int Countries(int count, BotLevel level)
         double struck = Enumerable.Range(0, count).Average(m => strikes[c, m, 0]), hit = Enumerable.Range(0, count).Average(m => strikes[c, m, 1]);
         if (struck + hit > 0) Console.WriteLine($"      strikes for each match: {struck:F1} of its own, {hit:F1} of the other");
         if (!args.Contains("why")) continue;
+        Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
     }
