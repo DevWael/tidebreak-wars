@@ -34,6 +34,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Halberd** | 1,100 | 16 s | 1,200 heavy | 6.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Skiff Lancer** | 700 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
+| **Lightkeeper** | 850 | 13 s | 520 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
 
 - **Halberd.** Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -45,6 +46,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Surge Boost: 60% faster for 4 seconds.
   - Beware: Turrets, tanks at long range, rifles in numbers.
   - Ebb: Crosses the flats faster than anybody. Flood: Goes on over the water where tanks have to leave.
+- **Lightkeeper.** Laser truck. Burns drones, and shoots missiles and rockets out of the air before they hit your units.
+  - Defence laser: 22 energy every 0.25 s, 50 m. Damage a second: 66 to aircraft.
+  - F, Overcharge: The laser works twice as fast for 6 seconds.
+  - Beware: Tanks and guns: it cannot shoot at the ground. Many missiles at once come through, and jets fly too high.
+  - Ebb: Drives with the tanks across the flats and keeps missiles off them. Flood: Has to leave the flats like every truck. On high ground it guards the base.
 
 ### Aircraft
 
@@ -53,6 +59,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Gull Drone** | 250 | 6 s | 120 air | 20 m/s | 130 m | Barracks | — |
 | **Kestrel** | 1,200 | 20 s | 600 air | 40 m/s | 100 m | Airfield | — |
 | **Nightjar** | 1,500 | 24 s | 620 air | 36 m/s | 90 m | Airfield | — |
+| **Shrike** | 650 | 11 s | 160 air | 17 m/s | 90 m | Airfield | — |
+| **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
 
 - **Gull Drone.** Small scout drone. Sees far, over every cliff, and tells who hides.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
@@ -68,6 +76,15 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
   - Beware: Fighters and anti-air. Alone it does not come back.
   - Ebb: Hits tanks that queue at a ramp. Flood: Hits what cannot leave: buildings, and ships before the water goes.
+- **Shrike.** Attack drone. Its missiles dive on the weak roof of tanks, vehicles and ships, and most of them cannot shoot back.
+  - Top-attack missile: 130 ap every 4 s, 45 m. Damage a second: 8 to infantry, 32 to light vehicles, 32 to tanks, 32 to ships.
+  - F, Jink: Takes half the damage and flies faster for 5 seconds.
+  - Beware: Riflemen, laser trucks, fighters, and jammers above all.
+  - Ebb: Hunts tanks on the flats, where nothing hides them. Flood: The sea does not stop it, so it raids while the tanks stay at home.
+- **Hush.** Jammer. Enemy drones near it fail and fall, and every second missile at your units misses.
+  - F, Full Power: Jams half as far again for 8 seconds.
+  - Beware: Everybody with a radar sees where it is. Fighters, Skyguards and rifles bring it down.
+  - Ebb: Flies above the attack on the flats. Flood: Covers ships near the shore against missile teams.
 
 ### Ships
 

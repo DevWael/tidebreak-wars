@@ -69,7 +69,8 @@ public sealed partial class World
         if (bursts) ConsiderBurst(i);
         if (!free) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
-        if (contact && order == OrderKind.AttackMove && !Locked[i] && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        // Who only protects others does not have to shoot, so it may wait.
+        if (contact && order == OrderKind.AttackMove && !Locked[i] && TypeOf(i).Guards == 0 && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
         if (!contact) { CarryOn(i); return; }
         if (Locked[i] && !_ownLock[i]) return;      // the player wants it here
         if (_crusher >= 0 && Dodge(i, _crusher) || _step[i] >= 0 && _dodged[i] - Tick > 3 * Tide.TicksPerSecond) return;
@@ -95,7 +96,8 @@ public sealed partial class World
                     if (square > 100_000L * 100_000) continue;
                     if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000 && Kind[other] != Mover.Fixed) comrades++; continue; }
                     if (!Shows(i, other)) continue;
-                    int range = ReachOf(other, i);
+                    bool jams = TypeOf(other).Jams > 0 && TypeOf(i).IsDrone;
+                    int range = jams ? JamsWithin(other) : ReachOf(other, i);
                     if (Kind[i] == Mover.Foot && TypeOf(other).Crushes && _moved[other] && square < 22_000L * 22_000 && ComesAt(other, i)) _crusher = other;
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
@@ -110,6 +112,7 @@ public sealed partial class World
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
                     int blow = Blow(other, i), shots = blow == 0 ? 0 : Math.Max(1, (Health[i] + blow - 1) / blow);
                     _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * ReloadOf(other, Types.GunFor(Type[other], Type[i])!));
+                    if (jams) _threat[n] = mine * 1000L * JammedLoss / 100 * 4; // it would fall, and could do nothing there
                 }
         // How soon an enemy would destroy this unit is known. How likely it is to pick this one depends on how many it
         // can choose from. Friends close by think alike, so a unit counts on most of them to come along.
@@ -192,13 +195,33 @@ public sealed partial class World
         {
             if (_step[i] >= 0) StopStep(i);
             // Nothing in range and nothing better near it: an attack-move goes on.
-            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) CarryOn(i);
+            // Who protects others goes no further than he is safe.
+            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (TypeOf(i).Guards > 0 && WouldSuffer(i)) Wait(i); else CarryOn(i); }
             return;
         }
         if (place == _step[i]) return;
-        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
+        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && TypeOf(i).Guards == 0 && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
         if (Order[i] == OrderKind.None && _guard[i] < 0) _guard[i] = here;
         Step(i, place);
+    }
+
+    /// <summary>Whether a unit would come into the reach of an enemy within the next few metres of its way.</summary>
+    private bool WouldSuffer(int i)
+    {
+        (long x, long y) = (X[i], Y[i]);
+        if (_march[i] >= 0)
+        {
+            long dx = Map.CentreX(_march[i]) - x, dy = Map.CentreY(_march[i]) - y, far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), ahead = Math.Min(far, 12_000);
+            (x, y) = (x + dx * ahead / far, y + dy * ahead / far);
+        }
+        return Judge(x, y).Loss > 0;
+    }
+
+    /// <summary>Stands still, and goes on with its order later.</summary>
+    private void Wait(int i)
+    {
+        _path[i].Clear();
+        _next[i] = 0;
     }
 
     /// <summary>How far a unit without orders goes from its post.</summary>
@@ -212,7 +235,7 @@ public sealed partial class World
         long dx = Map.CentreX(goal) - x, dy = Map.CentreY(goal) - y;
         int distance = Numbers.Sqrt(dx * dx + dy * dy);
         // An attack that hangs back grows more impatient.
-        int zeal = Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
+        int zeal = Order[i] == OrderKind.AttackMove && TypeOf(i).Guards > 0 ? 100 : Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
         return -(long)distance * zeal / 1_000_000;
     }
 
@@ -319,6 +342,7 @@ public sealed partial class World
         Ability ability = TypeOf(i).Ability;
         if (Tick < AbilityReady[i]) return;
         if (ability.Effect == Effect.Mend) { if (WorthMending(i, ability.Radius) > 250) UseAbility(i); return; }
+        if (TypeOf(i).Jams > 0) { if (WouldCatch(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
         if (ability.Speed > 100)
         {

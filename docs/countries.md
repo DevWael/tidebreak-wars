@@ -11,6 +11,7 @@ The numbers here are starting points for bot matches and playtests.
 | Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
+| Attack drones, lasers and jamming | Done for NATO: Shrike, Lightkeeper and Hush. The Soviet ones come with the Soviet army |
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Heavy air defence near the target can shoot it down, but never surely |
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |

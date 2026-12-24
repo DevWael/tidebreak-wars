@@ -17,15 +17,17 @@ public sealed class Builder
     /// <remarks>Strength is counted in units of 550 brine-fire: a Halberd is 2, three squads of riflemen are 1.</remarks>
     /// <param name="Idle">Ticks a factory stands still after each unit.</param>
     /// <param name="Thrifty">Whether it collects salvage, repairs its buildings and builds a fleet.</param>
-    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty);
+    /// <param name="Quick">How much it cares for the speed of units, in percent. Good players know that whoever is quick is where he is needed, and that hovercraft and drones fight at every tide.</param>
+    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty, int Quick);
 
     private const int Second = Tide.TicksPerSecond, Runners = 2;
+    private const int Walk = 325;                   // mm a tick: the speed of a tank, by which others are judged
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false),
-        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true),
-        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 4, 9, 70, 120, 0, true),
-        _ => new(2 * Second, 4 * Second, 6, 5, 9, 90, 120, 0, true),
+        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false, 0),
+        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
+        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
+        _ => new(2 * Second, 1 * Second, 6, 5, 9, 90, 120, 0, true, 130),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -116,6 +118,7 @@ public sealed class Builder
         SendCrews();
         SendScouts();
         SendBombers();
+        SendSupport();
         Mend();
         SendRunners();
         Defend();
@@ -305,15 +308,17 @@ public sealed class Builder
     {
         (int Type, int Score) best = (-1, 0);
         int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.Type[e.Unit] == _flak).Sum(e => _world.TypeOf(e.Unit).Cost);
+        // What a jammer would spoil: drones, and whoever fires missiles.
+        int flying = _world.Types.All.Where(t => t.IsDrone || t.Guns.Any(g => g.CanBeStopped)).Sum(t => _expects[t.Index]);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0) continue;
             int count = _mine.Count(i => _world.Type[i] == type);
-            // Things that do not fight: a few are enough.
-            if (unit.Damage == 0)
+            // Things that do not fight, or only protect others: a few are enough.
+            if (unit.Damage == 0 || unit.OnlyProtects)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
                 if (count < want) best = Better(best, type, 600);
                 continue;
             }
@@ -321,6 +326,7 @@ public sealed class Builder
             int score = Worth(unit);
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
+            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
@@ -477,6 +483,18 @@ public sealed class Builder
         if (best >= 0 && most > 150) _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(best), [.. ready.Select(_world.IdOf)]));
     }
 
+    /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
+    private void SendSupport()
+    {
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
+        if (helpers.Length == 0) return;
+        int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
+        int goal = out_.Length == 0 ? _world.Map.Front(_side) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+        int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
+        foreach (int i in far) _way[i] = goal;
+        if (far.Length > 0) Give(OrderKind.Move, goal, far);
+    }
+
     private void Mend()
     {
         if (!_habits.Thrifty) return;
@@ -625,7 +643,7 @@ public sealed class Builder
             return;
         }
         if (Tide.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.Type[i] == _skiff && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
         Give(OrderKind.AttackMove, first, ready);

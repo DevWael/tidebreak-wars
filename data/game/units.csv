@@ -39,3 +39,6 @@ furnace,Furnace,russia,artillery,land,heavy,,furnace,furnace-rockets,,crushes,14
 carrier-hunter,Carrier Hunter,china,missile,land,light,,carrier-hunter,hypersonic-missile,,,1500,520,7500,60,80,2500,-2300 2300,5000,0,0,0,vehicles,20000,2,war-hangar,radar-uplink,0,0,none
 crossing-rig,Crossing Rig,egypt,engineer,hover,light,field-workshop,crossing-rig,,,repairs carries=17,900,800,8000,60,80,2500,-2800 2800,5700,0,0,0,vehicles,16000,1,war-hangar naval-yard,,0,0,none
 drone-truck,Drone Truck,iran,drone,land,light,,drone-truck,attack-drones,,,950,420,10500,80,85,2100,-1500 1500,3700,0,0,0,vehicles,14000,2,war-hangar,radar-uplink,0,0,none
+shrike,Shrike,nato,drone,air,air,jink,shrike,top-attack,,flies=10,650,160,17000,130,90,1700,0,2000,0,0,0,aircraft,11000,1,airfield,,0,0,none
+lightkeeper,Lightkeeper,nato,flak,land,light,overcharge,lightkeeper,defence-laser,,guards=42 shield_ms=400,850,520,9000,90,90,2500,-1900 1900,4200,0,0,0,vehicles,13000,2,war-hangar,radar-uplink,0,0,none
+hush,Hush,nato,support,air,air,full-power,hush,,,flies=14 jams=48,900,320,16000,120,90,2600,0,3200,0,0,0,aircraft,15000,2,airfield,,0,0,none

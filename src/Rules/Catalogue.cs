@@ -75,12 +75,18 @@ public sealed class UnitType
     public readonly int Shield;
     /// <summary>It does that for everybody around it as well, in this circle, in mm. 0: only for itself.</summary>
     public readonly int Guards;
+    /// <summary>It only protects others: it cannot hurt anything on the ground, nor jets.</summary>
+    public bool OnlyProtects => Guards > 0 && Guns.All(g => g.Ceiling is > 0 and < 50);
     /// <summary>Tanks and trucks this near to it ride out the Flood, in mm, as long as it stands still.</summary>
     public readonly int Carries;
     /// <summary>What it repairs of itself in a second when nobody hits it, in 1/10000 of its health.</summary>
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
     public readonly int Stealth;
+    /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
+    public readonly int Jams;
+    /// <summary>Something without a crew that flies: what jamming brings down.</summary>
+    public bool IsDrone => Mover == Mover.Air && Role is Role.Scout or Role.Drone;
     /// <summary>It can only be made when there is a free place on an airfield.</summary>
     public bool NeedsPad => Ammo > 0 && Mover == Mover.Air;
     // A hull is a row of circles, so a ship is long and narrow instead of round.
@@ -137,15 +143,17 @@ public sealed class UnitType
                 case "rearm": RearmTicks = amount * Tide.TicksPerSecond; break;
                 case "pads": Pads = amount; break;
                 case "shield": Shield = amount * Tide.TicksPerSecond; break;
+                case "shield_ms": Shield = amount * Tide.TicksPerSecond / 1000; break; // for lasers that are quicker than a second
                 case "guards": Guards = amount * 1000; break;
                 case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
+                case "jams": Jams = amount * 1000; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
-        if (Guards > 0 && Shield == 0) throw row.Wrong("traits", "who guards others needs a time to recharge: shield=SECONDS");
+        if (Guards > 0 && Shield == 0) throw row.Wrong("traits", "who guards others needs a time to recharge: shield=SECONDS or shield_ms");
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
