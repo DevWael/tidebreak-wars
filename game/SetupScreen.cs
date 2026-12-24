@@ -327,7 +327,10 @@ public sealed partial class SetupScreen : ColorRect
             Look.Plain(this, new Vector2(x, 42), nation.Name, 32, Look.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(x + Look.Wide(nation.Name, 32, Look.Title) + 14, 42), nation.Specialty, 20, Look.Gold, font: Look.Strong);
             Look.Plain(this, new Vector2(x, 70), nation.About, 18, Steel);
-            Look.Plain(this, new Vector2(x, 106), _gifts ? nation.Gift : "Same units as everybody in this kind of match", 19, _gifts ? Look.Good : Steel, font: Look.Strong);
+            string gift = _gifts ? nation.Gift : "Same units as everybody in this kind of match";
+            int letters = 19;
+            while (letters > 13 && Look.Wide(gift, letters, Look.Strong) > Size.X - x) letters--;
+            Look.Plain(this, new Vector2(x, 106), gift, letters, _gifts ? Look.Good : Steel, font: Look.Strong);
             string[] parts = nation.Shines.Split(". ");
             Look.Plain(this, new Vector2(x, 138), parts[0].TrimEnd('.'), 17, Look.Sea);
             if (parts.Length > 1) Look.Plain(this, new Vector2(x, 162), parts[1].TrimEnd('.'), 17, new Color("ffb27a"));

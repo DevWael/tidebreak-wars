@@ -52,6 +52,10 @@ The start screen has everything for a match: your country and the computer's, th
 
 ![The start screen: ten flags for you, ten for the computer, and the rules of the match](design/shots/start.jpg)
 
+Every country has its own paint, and its flag flies over its base. Your marks are plain blue; those of the enemy are red with dark bars, and diamonds on the small map.
+
+![Sand-coloured tanks of Egypt against dark French ones](design/shots/countries.jpg)
+
 There are two kinds of match:
 
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
