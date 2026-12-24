@@ -640,6 +640,8 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Count > 0, 60);
         Check("the strike is on its way and everybody is warned", battle.Now.Strikes.Count == 1 && battle.Aiming < 0 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Strike) && battle.PowerOf(Battle.Player)!.Left > Power.NextCharge - 200);
         await Frames(10);
+        Messages news = main.Hud!.Part<Messages>();
+        Check("messages stand below the countdowns", news.Top > panel.Own!.Value.End.Y + 50 && news.Top >= panel.Bottom, $"{news.Top} {panel.Bottom} {panel.Own!.Value.End.Y}");
         Shoot("strike");
         int command = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Id == "harbour-command");
         battle.SkipTo(battle.Now.Tick + 16 * Tide.TicksPerSecond);

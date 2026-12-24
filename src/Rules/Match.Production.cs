@@ -28,8 +28,8 @@ public sealed partial class Match
             int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
             World.Add(command, player, At(0));
             World.Add(turret, player, (side == 0 ? step : -step) + World.Map.Front(side)); // between the two ramps
-            World.Add(tank, player, At(14));
-            for (int skiffs = 0; skiffs < 2; skiffs++) World.Add(skiff, player, At(14));
+            World.Add(OwnType(player, tank), player, At(14));
+            for (int skiffs = 0; skiffs < 2; skiffs++) World.Add(OwnType(player, skiff), player, At(14));
         }
         CountPower();
     }

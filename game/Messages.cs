@@ -21,9 +21,14 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         base._Process(delta);
     }
 
+    /// <summary>Where the first message begins on the screen, or nothing when there is none. For the self-test.</summary>
+    public float? Top { get; private set; }
+
     protected override void Paint(Snapshot now)
     {
-        float y = 146 + Hud.Part<PowerPanel>().Bottom;
+        // Below the tide clock and all countdowns, never over them.
+        float y = Hud.Part<PowerPanel>().Bottom + 34;
+        Top = null;
         foreach ((string text, Color colour, double until) in _messages) Say(text, 23, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
         if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
         if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
@@ -33,6 +38,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         {
             float wide = Wide(text, size, Strong) + 36;
             var box = new Rect2(Size.X / 2 - wide / 2, y - size - 3, wide, size + 14);
+            Top ??= box.Position.Y;
             Part(this, box, new Color(Dark, 0.62f * strength));
             DrawRect(new Rect2(box.Position.X, box.Position.Y, 3, box.Size.Y), new Color(colour, strength));
             Plain(this, new Vector2(Size.X / 2, y), text, size, new Color(colour, strength), HorizontalAlignment.Center, Strong);

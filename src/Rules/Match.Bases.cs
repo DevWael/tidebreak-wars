@@ -123,8 +123,11 @@ public sealed partial class Match
 
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
-    /// <summary>Whether a player can ever make a type in this match: it is allowed, and it is not the special thing of another country.</summary>
-    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country);
+    /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
+    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
+
+    /// <summary>What a player has for a type of the union: the special unit of his country, or the type itself.</summary>
+    public int OwnType(int player, int type) => World.Types.InsteadOf(type, Setup.Players[player].Country);
 
     /// <summary>What a type of building makes for a player in this match, in the order to show.</summary>
     public IEnumerable<int> Offers(int player, int maker) => World.Types[maker].Makes.Where(type => IsFor(player, type));

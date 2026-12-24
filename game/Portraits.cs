@@ -12,7 +12,7 @@ public partial class Portraits(string folder) : Node3D
     private static readonly Vector2I Size = new(504, 420);
 
     // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
-    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (14.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f) };
+    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (14.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["desert-raider"] = (15, 1.6f, 0.62f), ["ghost"] = (39, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["desert-shield"] = (20, 2, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f) };
 
     // High ones need more room above. In m.
     private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 34, ["dragon-battery"] = 15, ["ghibli-mast"] = 27, ["drone-hive"] = 19 };
