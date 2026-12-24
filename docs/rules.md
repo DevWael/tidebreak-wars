@@ -94,6 +94,8 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **Countries.** `PlayerSetup.Country` is the id of a row in `data/game/countries.csv`, and `Bonus` (Country.cs) lists what a country can do better. The world works it out once for each player and type, so always ask `world.SpeedOf`, `RangeOf` and `SightOf`, never `UnitType.Speed`, `Range` and `Sight`, and `Blow(i, enemy)` for damage. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
+**Weapons of mass destruction.** `match.PowersOf(player)`, `Countdown`, `IsHeld` and `CanStrike` say what a player has; `match.Strikes` what is in the air. Order `Strike` with the type of the building and a cell; a line and a way take `CellEnd` as well, several places take cells in `Units`. Order `Steer` moves what is steered. `Match.FromDanger(strike, x, y)` is the distance to the red area. All of this is public: everybody may read it, also about the enemy.
+
 A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute.

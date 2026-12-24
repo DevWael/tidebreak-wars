@@ -11,8 +11,9 @@ The numbers here are starting points for bot matches and playtests.
 | Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
-| Nuclear missile | The rules and the looks are there but switched off (no building makes the silo yet) |
-| National weapons, special units, voices | To come, in this order |
+| Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Air defence cannot stop the missile yet |
+| National weapons | The rules of all ten are done, tested and measured, and the computer can use them. They wait for their buildings and their looks, one after the other |
+| Special units, voices | To come, in this order |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
@@ -116,6 +117,10 @@ There are two kinds:
 - **The sea washes it away.** When a Flood covers the place, the fallout is gone at once. On high ground it stays the full time. So a strike just before Rising is short, and one at the start of Ebb closes the flats for most of it.
 - **What helps against it:** leave when the siren sounds, spread the base out, shoot the missile down on its way (the Desert Shield launcher and heavy air defence can, but not always), or destroy or black out the silo before it is ready.
 - It must not make the national weapons pointless: the missile is the strongest against buildings that stand close together, and weaker against armies that can move.
+
+**How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
+
+**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 95% and 112% of their average, the Desert Sun at 83% (a person steers it better than the computer), and the nuclear missile at about 125%, which is fine, because everybody has it.
 
 Rules for both kinds:
 
