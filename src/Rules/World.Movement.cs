@@ -24,11 +24,17 @@ public sealed partial class World
                 Request(i);
                 return;
             }
+            if (!fighting && Order[i] == OrderKind.Retreat && !_queued[i]) { GoToSafety(i, OrderKind.Retreat); return; } // it was aground
             // Leave in time for the distance to safe ground. Hold Ground means what it says, and so does a lock that the player ordered.
             if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
-            // Nobody stays on a ramp for good, but a unit that is in the middle of a fight has something better to do.
-            bool inTheWay = !fighting && !Locked[i] && Order[i] != OrderKind.AttackMove && _guard[i] < 0 && !Map.CanPark(kind, cell);
-            if (!IsTrap(Team[i], kind, cell, Tick) && !inTheWay) return;
+            // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
+            bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
+            if (!IsTrap(Team[i], kind, cell, Tick))
+            {
+                int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
+                if (aside >= 0) Step(i, aside);
+                return;
+            }
             Unlock(i);
             GoToSafety(i, OrderKind.Retreat);
             return;
@@ -188,15 +194,30 @@ public sealed partial class World
         if (path[_next[i]].NotBefore > Tick) return;
         long best = Distance(i, path[_next[i]].Cell);
         int from = _next[i];
-        if (best < 1500L * 1500) _next[i] = from + 1;
+        if (best < 300L * 300 || best < 1500L * 1500 && NoCliff(i, path[from + 1].Cell)) _next[i] = from + 1;
         for (int n = from + 1; n <= Math.Min(from + 5, path.Count - 1); n++)
         {
             if (path[n].NotBefore > Tick) break; // never skip a wait
             long distance = Distance(i, path[n].Cell);
-            if (distance > best) continue;
+            if (distance > best || !NoCliff(i, path[n].Cell)) continue;
             best = distance;
             _next[i] = n;
         }
+    }
+
+    /// <summary>Whether the straight line to a cell has no step that is too high.</summary>
+    private bool NoCliff(int i, int goal)
+    {
+        if (Kind[i] == Mover.Ship) return true;
+        long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i];
+        int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / 250) + 1, last = CellOf(i);
+        for (int n = 1; n <= steps; n++)
+        {
+            int cell = Map.CellAt((int)(X[i] + dx * n / steps), (int)(Y[i] + dy * n / steps));
+            if (cell != last && !Map.CanStep(Kind[i], last, cell)) return false;
+            last = cell;
+        }
+        return true;
     }
 
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>

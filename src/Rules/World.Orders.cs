@@ -100,6 +100,8 @@ public sealed partial class World
             // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i)) return;
             Halt(i);
+            _plan[i].Clear(); // staying here is the order now
+            _later[i] = -1;
             if (Locked[i]) Unlock(i); else LockDown(i);
             _ownLock[i] = false;
         }
@@ -133,6 +135,8 @@ public sealed partial class World
         _plan[i].RemoveAt(0);
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, target); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
+        if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
+        if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
         return true;
     }
@@ -294,6 +298,14 @@ public sealed partial class World
         List<PathFinder.Stop> path = _path[i];
         bool found = Find(_goal[i]);
         _next[i] = 0;
+        if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
+        {
+            // Aground: the order waits for the water.
+            _later[i] = _goal[i];
+            _laterOrder[i] = Order[i];
+            _goal[i] = -1;
+            return;
+        }
         if (_goal[i] == PathFinder.Safety)
         {
             if (found && path.Count > 0) Reserve(i, kind, path[^1].Cell, 60 * Tide.TicksPerSecond);
