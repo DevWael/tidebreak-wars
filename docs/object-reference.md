@@ -472,7 +472,7 @@ The levels change how well the computer leads, not how clever its units are. Eas
 | AI income | 75% | 100% | 100% (no bonus) | 125% |
 | AI build speed | 80% | 100% | 100% | 100% |
 | AI orders per minute | 30 | 70 | 140 | 200 |
-| Reaction to a threat | 6 s | 3 s | 1 s | @RE@ |
+| Reaction to a threat | 6 s | 3 s | 1 s | 1 s |
 | Looks ahead | 40 s | 60 s | 90 s | 100 s |
 | Plans compared at each look | 10 | 30 | 60 | 80 |
 | Misjudges a plan by up to | 30 points | 10 points | Nothing | Nothing |

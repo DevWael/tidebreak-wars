@@ -1,25 +1,72 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 
-uniform sampler2D ground : filter_linear, repeat_disable;
+// The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
+uniform sampler2D shape_map : filter_linear, repeat_disable;  // height, patches, shade, slope of the ground
+uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
+uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray waves : filter_linear_mipmap_anisotropic, repeat_enable; // 16 frames: normal, normal, whitecaps
+uniform vec4 world;
+uniform vec2 map_size;
 uniform float level;
 uniform float preview;
+uniform vec3 to_sun;
+uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
 varying vec3 place;
 
-void vertex() { place = VERTEX; }
+void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
-// Shallow water shows the sand, deep water is dark: a player reads the depth from the colour.
+vec3 wave(vec2 uv, float speed) {
+	float frame = TIME * speed;
+	return mix(texture(waves, vec3(uv, mod(floor(frame), 16.0))), texture(waves, vec3(uv, mod(floor(frame) + 1.0, 16.0))), fract(frame)).rgb;
+}
+
 void fragment() {
-	float height = texture(ground, UV).r;
-	float depth = level - height;
+	vec4 shape = texture(shape_map, (place.xz - world.xy) / world.zw);
+	float depth = level - shape.r;
 	if (depth < 0.0) discard;
-	vec3 wade = vec3(0.45, 0.72, 0.70), sail = vec3(0.06, 0.36, 0.46), deep = vec3(0.01, 0.10, 0.20);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.4, depth)), deep, smoothstep(2.6, 4.5, depth));
-	colour = mix(vec3(0.95), colour, smoothstep(0.0, 0.12 + 0.05 * sin(TIME * 1.7 + place.x * 0.2), depth));
+	vec2 uv = place.xz;
+	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
+
+	vec3 big = wave(uv / 46.0, 2.0), small = full ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
+	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm);
+	NORMAL_MAP = vec3(0.5 + lean, 1.0);
+
+	vec3 wade = vec3(0.06, 0.34, 0.33), sail = vec3(0.008, 0.095, 0.115), deep = vec3(0.003, 0.026, 0.060);
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * shape.g));
+	colour *= 1.0 + 0.3 * shape.g * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm;
+	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
+	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
+
+	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
+	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4))).r;
+	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r : bubbles;
+	float shore = depth / max(shape.a, 0.02); // distance to the beach in m
+	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * shape.g + 0.05 * (uv.x - uv.y));
+	float near = smoothstep(1.0 + 1.6 * breath + 2.4 * lace, 0.0, shore);
+	float foam = smoothstep(1.0 - near, 1.45 - near, 0.25 + 0.6 * bubbles + 0.25 * lace) * smoothstep(0.0, 0.2, near);
+	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * shape.g);
+	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.a);
+	foam += 0.35 * smoothstep(0.55, 1.0, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth);
+	vec2 on_map = place.xz / map_size;
+	float inside = step(0.0, min(min(on_map.x, on_map.y), min(1.0 - on_map.x, 1.0 - on_map.y)));
+	float wake = texture(trails, on_map).g * inside;
+	foam += smoothstep(0.12, 0.75, wake * (0.45 + 1.1 * max(bubbles, lace)));
+	foam = clamp(foam, 0.0, 1.0);
+
 	// Water that turns back into land at Ebb.
-	float stripe = step(0.6, fract((place.x + place.z) / 7.0));
-	colour = mix(colour, vec3(0.93, 0.78, 0.45), stripe * preview * step(-1.2, height) * 0.7);
-	ALBEDO = colour;
-	ALPHA = mix(0.45, 0.94, smoothstep(0.0, 3.0, depth));
-	ROUGHNESS = 0.15;
+	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * preview * step(-1.2, shape.r) * inside;
+	colour = mix(colour, vec3(0.80, 0.55, 0.18), stripe * 0.7);
+	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
+	float dim = mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
+
+	// The sun sparkles on waves that lean the right way. Made here, because a real reflection turns calm water white.
+	vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + to_sun);
+	float spark = smoothstep(0.965, 0.995, dot(normalize(vec3(lean.x, 0.8, lean.y)), half_way)) * smoothstep(0.25, 0.75, bubbles) * (0.35 + 0.65 * lace);
+
+	ALBEDO = mix(colour, vec3(0.80, 0.84, 0.83), foam) * dim;
+	ALPHA = clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0);
+	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim;
+	ROUGHNESS = mix(0.12, 0.8, foam);
+	SPECULAR = mix(0.4, 0.2, foam);
 }
