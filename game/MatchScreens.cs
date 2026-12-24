@@ -25,20 +25,21 @@ public sealed partial class PauseScreen(Battle battle) : Control
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, "Paused", 50);
         Menu.Words(words, "The tide is waiting for you", 19, Menu.Gold);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry("Resume", "Esc", () => Resume?.Invoke(), Menu.Kind.Main, "play");
         Entry("Settings", "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry("How to play", "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry("All keys", "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 6) });
-        Menu.Words(left, "These two end the match. Its progress is lost.", 18, new Color("e8b5aa"));
-        Entry("Restart match", "same sides, same shore", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
-        Entry("Leave the match", "to the main menu", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Menu.Gap(left);
+        Menu.Words(left, "These two end the match. Its progress is lost.", 19, new Color("f0c3b9"));
+        Entry("Restart match", "Same sides, same shore", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        Entry("Leave the match", "To the main menu", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
-        VBoxContainer right = Menu.Panel(both, 12, 540, sides: 30, above: 26);
-        Menu.Heading(right, battle.Match.Setup.Map, 38);
-        Menu.Words(right, battle.Base != null ? "Match with bases" : "Match for the vents", 19, Menu.Gold);
+        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
+        HBoxContainer title = Menu.Row(right, 16);
+        Menu.Heading(title, battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(title, battle.Base != null ? "Match with bases" : "Match for the vents", 20, Menu.Gold);
         if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
             HBoxContainer sides = Menu.Row(right, 14);
@@ -48,32 +49,31 @@ public sealed partial class PauseScreen(Battle battle) : Control
         }
         Menu.Line(right);
         Fact("clock", "Time", $"{Look.Minutes(now.Tick)}");
-        TidePhase phase = Tide.Phase(now.Tick);
-        Fact("wave", "Sea", $"{phase}, {(phase switch { TidePhase.Ebb => "it returns", TidePhase.Rising => "Flood", TidePhase.Flood => "it leaves", _ => "Ebb" })} in {Look.Minutes(Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}");
         HBoxContainer vents = Fact("vent", "Vents", $"{now.Owner.Count(o => o == Battle.Player)} yours, {now.Owner.Count(o => o == 1)} the enemy's, {now.Owner.Count(o => o is not (Battle.Player or 1))} free");
         foreach (int owner in now.Owner.OrderBy(o => o == Battle.Player ? 0 : o == 1 ? 2 : 1))
             vents.AddChild(new ColorRect { Color = owner is Battle.Player or 1 ? Look.TeamColour[owner == Battle.Player ? 0 : 1] : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply} of {mine.SupplyLimit} places taken");
-        else Fact("flag", "Points", $"you {now.Score[0]:N0}, the enemy {now.Score[1]:N0}. {battle.Match.PointsToWin:N0} win");
-        Fact("person", "Enemy", $"the computer, {battle.Level}");
-        Menu.Line(right);
-        Menu.Heading(right, "Your goal", 22, Menu.Gold);
-        Menu.Words(right, battle.Base != null ? "Destroy every enemy building that makes something." : $"Hold vents. The first side to {battle.Match.PointsToWin:N0} points wins.", 20, wrap: 480);
-        Menu.Heading(right, "What the sea says", 22, Menu.Gold);
-        Menu.Words(right, phase switch
+        else Fact("flag", "Points", $"You {now.Score[0]:N0}, the enemy {now.Score[1]:N0}. {battle.Match.PointsToWin:N0} win");
+        Fact("person", "Enemy", $"The computer, {battle.Level}");
+        Fact("attack", "Your goal", battle.Base != null ? "Destroy every enemy building that makes something" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
+        // The sea now, as it looks in this phase, and what to do about it.
+        TidePhase phase = Tide.Phase(now.Tick);
+        TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
+        sea.SizeFlagsVertical = SizeFlags.ExpandFill;
+        sea.AddChild(new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
         {
             TidePhase.Ebb => "The seabed is dry. Now your tanks can cross it.",
             TidePhase.Rising => "The water comes in. Get your tanks off the sand.",
             TidePhase.Flood => "Open sea. Now your ships can reach the shore.",
             _ => "The water goes out. Bring your ships into deep water.",
-        }, 20, wrap: 480);
+        }));
 
         void Entry(string name, string about, Action press, Menu.Kind kind, string icon)
         {
             Button key = Menu.Key(left, name, press, 420, Menu.Tight ? 50 : 56, kind, 25, icon);
             key.Alignment = HorizontalAlignment.Left;
             if (about == "") return;
-            Label label = Menu.Words(key, about, 16, kind == Menu.Kind.Main ? new Color("4a3205") : new Color("e8b5aa"), Look.Strong);
+            Label label = Menu.Words(key, about, 18, kind == Menu.Kind.Main ? new Color("4a3205") : new Color("f0c3b9"), Look.Strong);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             label.OffsetRight = -18;
@@ -84,15 +84,38 @@ public sealed partial class PauseScreen(Battle battle) : Control
             HBoxContainer line = Menu.Row(right, 12);
             Menu.Sign(line, icon, 22, Menu.Sea);
             Label label = Menu.Tag(line, name);
-            label.CustomMinimumSize = new Vector2(84, 0);
+            label.CustomMinimumSize = new Vector2(92, 0);
             Menu.Words(line, text, 20);
             return line;
         }
     }
 
+    /// <summary>The words over the picture of the sea.</summary>
+    private sealed partial class SeaNow(string phase, string next, string advice) : Control
+    {
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
+
+        public override void _Draw()
+        {
+            DrawRect(new Rect2(0, 0, Size.X, 40), new Color(Menu.Dark, 0.72f));
+            DrawRect(new Rect2(0, Size.Y - 40, Size.X, 40), new Color(Menu.Dark, 0.82f));
+            Look.Plain(this, new Vector2(16, 28), phase.ToUpper(), 26, Menu.Sea, font: Look.Title);
+            Look.Plain(this, new Vector2(Size.X - 16, 27), next, 20, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
+            Look.Plain(this, new Vector2(16, Size.Y - 13), advice, 20, Menu.Ink, font: Look.Strong);
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color(Look.Brass, 0.8f), false, 2);
+        }
+    }
+
+    /// <summary>A flag in a frame that has the same size for every country.</summary>
+    internal sealed partial class FlagFrame(Nation nation) : Control
+    {
+        public override void _Ready() => (MouseFilter, TextureFilter, SizeFlagsVertical) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, SizeFlags.ShrinkCenter);
+        public override void _Draw() => SetupScreen.DrawFlag(this, nation.Flag, new Rect2(Vector2.Zero, Size));
+    }
+
     internal static void Side(HBoxContainer into, Nation nation, Color colour)
     {
-        Menu.Picture(into, nation.Flag, 60, 40);
+        into.AddChild(new FlagFrame(nation) { CustomMinimumSize = new Vector2(68, 44) });
         Menu.Heading(into, nation.Name, 24, colour);
     }
 }
@@ -100,69 +123,86 @@ public sealed partial class PauseScreen(Battle battle) : Control
 /// <summary>Who won, both sides next to each other, and one thing to do better.</summary>
 public sealed partial class ResultScreen(Battle battle) : Control
 {
-    public event Action? Again, Home, Change, Notes;
+    public event Action? Again, Harder, Home, Change, Notes;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Snapshot now = battle.Now;
         bool won = now.Winner == Battle.Player, tight = Menu.Tight;
-        // High water for the winner, a dry shore with wrecks for the loser.
-        Control root = Menu.Ground(won ? "flood" : "ebb", false, won ? 0.30f : 0.50f);
+        // The fleet at high water for the winner, a burning shore for the loser.
+        Control root = Menu.Ground(won ? "victory" : "defeat", false, won ? 0.10f : 0.16f);
         AddChild(root);
         var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
-        all.AddChild(new Banner(won, battle.Nation, battle.EnemyNation, Reason(won, now)) { CustomMinimumSize = new Vector2(1100, tight ? 268 : 312) });
+        const int wide = 1440;
+        all.AddChild(new Banner(won, battle.Nation, battle.EnemyNation, Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
 
-        VBoxContainer panel = Menu.Panel(all, tight ? 6 : 9, 1100, sides: 40, above: tight ? 16 : 24);
-        HBoxContainer head = Menu.Row(panel, 18);
+        VBoxContainer panel = Menu.Panel(all, tight ? 8 : 14, wide, sides: 36, above: tight ? 16 : 26);
+        HBoxContainer both = Menu.Row(panel, 36);
+        VBoxContainer table = Menu.Column(both, tight ? 4 : 10, true);
+        both.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
+        VBoxContainer course = Menu.Column(both, 8);
+        HBoxContainer head = Menu.Row(table, 18);
         if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
-            HBoxContainer mine = Menu.Row(head, 14), theirs = Menu.Row(head, 14);
-            mine.SizeFlagsHorizontal = theirs.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            PauseScreen.Side(mine, own, Look.TeamColour[0]);
-            Label where = Menu.Words(head, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Level}", 18, new Color("c9dae2"));
-            where.HorizontalAlignment = HorizontalAlignment.Center;
-            head.MoveChild(where, 1);
-            theirs.Alignment = BoxContainer.AlignmentMode.End;
-            Menu.Heading(theirs, enemy.Name, 24, Look.TeamColour[1]);
-            Menu.Picture(theirs, enemy.Flag, 60, 40);
+            PauseScreen.Side(head, own, Look.TeamColour[0]);
+            Menu.Gap(head);
+            Menu.Heading(head, enemy.Name, 24, Look.TeamColour[1]);
+            head.AddChild(new PauseScreen.FlagFrame(enemy) { CustomMinimumSize = new Vector2(68, 44) });
         }
-        Menu.Line(panel);
-        if (battle.Base == null) Line("Points", now.Score[0], now.Score[1], true, "one each second for every vent");
+        if (battle.Base == null) Line("Points", now.Score[0], now.Score[1], true);
+        else Line("Brine-fire earned", battle.Match.Players[0].Earned, battle.Match.Players[1].Earned, true);
         Line("Vents taken", now.VentsTaken[0], now.VentsTaken[1], true);
-        if (battle.Base != null) Line("Brine-fire earned", battle.Match.Players[0].Earned, battle.Match.Players[1].Earned, true);
+        Line("Most vents at once", battle.Course.MostVents(0), battle.Course.MostVents(1), true);
         Line("Lost in battle", now.LostInBattle[0], now.LostInBattle[1], false);
         Line("Lost to the sea", now.LostToWater[0], now.LostToWater[1], false);
+
+        HBoxContainer over = Menu.Row(course, 12);
+        Menu.Tag(over, battle.Base == null ? "Points over time" : "Brine-fire over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Level}", 18, new Color("d3e2ea"));
+        course.AddChild(new Chart(battle.Course) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         Menu.Line(panel);
         HBoxContainer tip = Menu.Row(panel, 14);
         Menu.Heading(tip, "Next time", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        Menu.Words(tip, Tip(won, now), 19, wrap: 880);
+        Menu.Words(tip, Tip(won, now), 20, wrap: 1200);
 
+        // After a win the next level is the better match, after a defeat the same one again.
+        bool harder = won && battle.Level < BotLevel.Admiral;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Menu.Key(row, "Main menu", () => Home?.Invoke(), 260, 62, size: 25, icon: "back");
-        Menu.Key(row, "Play again", () => Again?.Invoke(), 340, 62, Menu.Kind.Main, 30, "again");
-        Menu.Key(row, "Change set-up", () => Change?.Invoke(), 260, 62, size: 25, icon: "gear");
-        HBoxContainer low = Menu.Row(all);
-        low.Alignment = BoxContainer.AlignmentMode.Center;
-        Menu.Link(low, "Send feedback", () => Notes?.Invoke());
+        Next("Main menu", "", () => Home?.Invoke(), 230, "back");
+        Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
+        Next("Play again", $"Same countries, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
+        if (harder) Next($"Play on {battle.Level + 1}", "Same countries, a better opponent", () => Harder?.Invoke(), 350, "attack", true);
+        Next("Send feedback", "", () => Notes?.Invoke(), 250, "person");
+
+        void Next(string name, string about, Action press, float width, string icon, bool main = false)
+        {
+            const int high = 68;
+            Button key = Menu.Key(row, name, press, width, high, main ? Menu.Kind.Main : Menu.Kind.Plain, about == "" ? 22 : 25, icon);
+            if (about == "") return;
+            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) key.GetThemeStylebox(state).ContentMarginBottom = 28;
+            Label words = Menu.Words(key, about, 18, main ? new Color("3d2903") : new Color("d3e2ea"), main ? Look.Strong : null);
+            words.HorizontalAlignment = HorizontalAlignment.Center;
+            words.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+            (words.OffsetTop, words.OffsetBottom) = (-32, -7);
+        }
 
         // The better side is bright, and its bar is longer.
-        void Line(string name, int mine, int theirs, bool more, string about = "")
+        void Line(string name, int mine, int theirs, bool more)
         {
-            HBoxContainer line = Menu.Row(panel, 16);
+            HBoxContainer line = Menu.Row(table, 12);
             bool first = more ? mine > theirs : mine < theirs, second = more ? theirs > mine : theirs < mine;
             Number(line, mine, first, HorizontalAlignment.Left);
             float most = Math.Max(1, Math.Max(mine, theirs));
-            line.AddChild(new Share(mine / most, Look.TeamColour[0], true) { CustomMinimumSize = new Vector2(230, 30) });
+            line.AddChild(new Share(mine / most, Look.TeamColour[0], true) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
             HBoxContainer middle = Menu.Row(line, 8);
             (middle.SizeFlagsHorizontal, middle.Alignment) = (SizeFlags.ExpandFill, BoxContainer.AlignmentMode.Center);
             Menu.Tag(middle, name, Menu.Ink, 21);
-            if (about != "") Menu.Words(middle, about, 16, new Color("bccfd8"));
-            line.AddChild(new Share(theirs / most, Look.TeamColour[1], false) { CustomMinimumSize = new Vector2(230, 30) });
+            line.AddChild(new Share(theirs / most, Look.TeamColour[1], false) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
             Number(line, theirs, second, HorizontalAlignment.Right);
         }
 
@@ -170,7 +210,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
         {
             Label label = Menu.Words(into, $"{value:N0}", 30, better ? Menu.Ink : Menu.Quiet, Look.Title);
             label.HorizontalAlignment = side;
-            label.CustomMinimumSize = new Vector2(112, 0);
+            label.CustomMinimumSize = new Vector2(84, 0);
         }
     }
 
@@ -191,7 +231,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
         if (battle.Base != null && battle.Match.Players[0].Earned < battle.Match.Players[1].Earned) return "The enemy earned more brine-fire. Put an extractor on one more vent before you build the second factory.";
         if (now.VentsTaken[0] < now.VentsTaken[1]) return "The enemy took more vents. Send two fast units to the nearest free vents as soon as the match starts.";
         if (now.LostInBattle[0] > now.LostInBattle[1]) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";
-        if (won && battle.Level < BotLevel.Admiral) return $"A clear win. Try {battle.Level + 1}.";
+        if (won && battle.Level < BotLevel.Admiral) return $"A clear win. On {battle.Level + 1} the computer gives you a better fight.";
         return won ? "Try another country. Each one likes another part of the tide." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
     }
 
@@ -253,6 +293,48 @@ public sealed partial class ResultScreen(Battle battle) : Control
         }
     }
 
+    /// <summary>Points or brine-fire of both sides from the start to the end, and behind them the sea: it shows at which tide somebody got ahead.</summary>
+    private sealed partial class Chart(Course course) : Control
+    {
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+
+        public override void _Draw()
+        {
+            if (course.Moments.Count < 2) return;
+            const float foot = 24;
+            var box = new Rect2(0, 0, Size.X, Size.Y - foot);
+            float end = course.Moments[^1].Tick, most = Math.Max(1, course.Moments.Max(m => Math.Max(m.Own, m.Enemy))) * 1.12f;
+            DrawRect(box, new Color(0, 0, 0, 0.30f));
+            // The tide, one wave for every five minutes. High water has its name.
+            var sea = new List<Vector2>();
+            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * Tide.Level((int)(end * n / 160)) / Tide.FloodLevel));
+            DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
+            DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
+            for (int from = Tide.FloodAt; from < end; from += Tide.Cycle)
+            {
+                float middle = (from + Math.Min(end, from + Tide.FallingAt - Tide.FloodAt)) / 2 / end * box.Size.X;
+                if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), "FLOOD", 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
+            }
+            // Minutes along the foot.
+            int step = end > 12 * 60 * Tide.TicksPerSecond ? 5 : 2;
+            for (int minute = step; minute * 60 * Tide.TicksPerSecond < end * 0.97f; minute += step)
+            {
+                float x = minute * 60 * Tide.TicksPerSecond / end * box.Size.X;
+                DrawRect(new Rect2(x, 0, 1, box.Size.Y), new Color(1, 1, 1, 0.09f));
+                Look.Plain(this, new Vector2(x, Size.Y - 5), $"{minute} min", 17, new Color("d3e2ea"), HorizontalAlignment.Center);
+            }
+            for (int side = 1; side >= 0; side--)
+            {
+                Vector2[] line = [.. course.Moments.Select(m => new Vector2(m.Tick / end * (box.Size.X - 8), box.End.Y - 3 - (box.Size.Y - 6) * (side == 0 ? m.Own : m.Enemy) / most))];
+                DrawPolyline(line, new Color(Menu.Dark, 0.8f), 7, true);
+                DrawPolyline(line, Look.TeamColour[side], 3.5f, true);
+                DrawCircle(line[^1], 6, Menu.Dark, true, -1, true);
+                DrawCircle(line[^1], 4.5f, Look.TeamColour[side], true, -1, true);
+            }
+            DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.3f), false, 1);
+        }
+    }
+
     private sealed partial class Share(float share, Color colour, bool fromRight) : Control
     {
         public override void _Draw()
@@ -310,58 +392,78 @@ public sealed partial class CreditsScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "What the game is made of, and whose work it is", dark: 0.42f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "What the game is made of, and whose work it is", dark: 0.34f);
         AddChild(root);
         // The words of the file stay as they are: the licences ask for them. Only the list of tracks is taken apart.
         string[] texts = Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Trim().Split("\n\n");
         HBoxContainer both = Menu.Row(body, 18);
+        both.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        VBoxContainer left = Menu.Panel(both, Menu.Tight ? 14 : 20, 0, true, 34, 28);
-        Head(left, "note", "Music");
-        foreach (string line in texts[0].Trim().Split('\n'))
+        // The game itself, in the middle of its panel like a title page.
+        VBoxContainer left = Menu.Panel(both, 6, Menu.Tight ? 520 : 600, sides: 34, above: 28);
+        Menu.Gap(left);
+        left.AddChild(new Emblem { CustomMinimumSize = new Vector2(190, 190), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
+        Middle(Menu.Heading(left, "Tidebreak", 78));
+        Middle(Menu.Heading(left, "W A R S", 38, Menu.Gold));
+        Middle(Menu.Words(left, $"Version {Main.Version}", 20, new Color("d3e2ea")));
+        Middle(Menu.Words(left, "github.com/DevWael/tidebreak-wars", 20, new Color("d3e2ea")));
+        Menu.Gap(left);
+        Menu.Line(left);
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
+        Middle(Menu.Tag(left, "Made with", Menu.Gold, 20));
+        Middle(Menu.Heading(left, "Godot Engine", 30));
+        Middle(Menu.Words(left, "godotengine.org", 18, new Color("d3e2ea")));
+
+        VBoxContainer right = Menu.Panel(both, 4, 0, true, 44, 30);
+        string[] music = texts[0].Trim().Split('\n');
+        Part("note", "Music", "Kevin MacLeod");
+        foreach (string line in music)
         {
-            if (!line.StartsWith('"')) { Text(left, line); continue; }
-            var tracks = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
-            tracks.AddThemeConstantOverride("h_separation", 10);
-            tracks.AddThemeConstantOverride("v_separation", 10);
-            left.AddChild(tracks);
-            foreach (string track in line.Split("\", \"").Select(t => t.Trim('"')))
-            {
-                PanelContainer field = Menu.Field(tracks, 14, 7);
-                field.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                HBoxContainer row = Menu.Row(field, 12);
-                Menu.Sign(row, "note", 20, Menu.Gold);
-                Menu.Words(row, track, 20, Menu.Ink, Look.Strong);
-            }
+            if (!line.StartsWith('"')) { Text(line); continue; }
+            var tracks = new GridContainer { Columns = 3, MouseFilter = MouseFilterEnum.Ignore };
+            tracks.AddThemeConstantOverride("h_separation", 20);
+            tracks.AddThemeConstantOverride("v_separation", Menu.Tight ? 2 : 8);
+            Inset(12).AddChild(tracks);
+            foreach (string track in line.Split("\", \"").Select(t => t.Trim('"'))) Menu.Words(tracks, track, 22, Menu.Ink, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-
-        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 13 : 19, 0, true, 34, 28);
-        HBoxContainer game = Menu.Row(right, 18);
-        game.AddChild(new Emblem { CustomMinimumSize = new Vector2(72, 72) });
-        VBoxContainer name = Menu.Column(game, 0);
-        Menu.Heading(name, "Tidebreak Wars", 34);
-        Menu.Words(name, $"Version {Main.Version}, github.com/DevWael/tidebreak-wars", 18, Menu.Gold);
-        (string Icon, string Name)[] parts = [("attack", "Sound effects"), ("person", "Voices")];
+        (string Icon, string Part, string Name)[] parts = [("attack", "Sound effects", "Sonniss"), ("person", "Voices", "Kokoro-82M")];
         for (int n = 1; n < texts.Length; n++)
         {
-            Menu.Line(right);
-            Head(right, n <= parts.Length ? parts[n - 1].Icon : "flag", n <= parts.Length ? parts[n - 1].Name : "Also");
-            Text(right, texts[n].Trim());
+            Between();
+            Part(n <= parts.Length ? parts[n - 1].Icon : "flag", n <= parts.Length ? parts[n - 1].Part : "Also", n <= parts.Length ? parts[n - 1].Name : "");
+            Text(texts[n].Trim());
         }
-        Menu.Line(right);
-        Head(right, "book", "Engine, letters and flags");
-        Text(right, "Made with Godot Engine (godotengine.org).\nLetters: Barlow, by The Barlow Project Authors (SIL Open Font License 1.1).\nFlags: drawings in the public domain, from Wikimedia Commons.");
-        Menu.Gap(body);
+        Between();
+        Part("book", "Typeface", "Barlow");
+        Text("By The Barlow Project Authors (SIL Open Font License 1.1).");
+        Between();
+        Part("flag", "Flags", "Wikimedia Commons");
+        Text("Drawings in the public domain.");
         HBoxContainer foot = Menu.Row(body);
         Menu.Key(foot, "Back", () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
 
-        static void Head(VBoxContainer into, string icon, string name)
+        static void Middle(Label label) => label.HorizontalAlignment = HorizontalAlignment.Center;
+
+        // The parts share the height of the panel evenly.
+        void Between() { Menu.Gap(right); Menu.Line(right); Menu.Gap(right); }
+
+        void Part(string icon, string part, string name)
         {
-            HBoxContainer row = Menu.Row(into, 14);
-            Menu.Sign(row, icon, 32, Menu.Sea);
+            HBoxContainer row = Menu.Row(right, 16);
+            Menu.Sign(row, icon, 30, Menu.Sea);
+            Label tag = Menu.Tag(row, part, Menu.Gold, 21);
+            tag.CustomMinimumSize = new Vector2(150, 0);
             Menu.Heading(row, name, 30);
         }
 
-        static void Text(VBoxContainer into, string text) => Menu.Words(into, text, 18, new Color("d3e2ea"), wrap: 500).AddThemeConstantOverride("line_spacing", 6);
+        MarginContainer Inset(int above)
+        {
+            var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+            foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 212), ("top", above), ("bottom", above)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+            right.AddChild(edges);
+            return edges;
+        }
+
+        void Text(string text) => Menu.Words(Inset(0), text, 18, new Color("d3e2ea"), wrap: 400).AddThemeConstantOverride("line_spacing", 5);
     }
 }

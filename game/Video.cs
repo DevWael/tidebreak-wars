@@ -32,11 +32,11 @@ public static class Video
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
         [Setting.Mode] = new("Display mode", "Full screen is usually the fastest. A window lets you see other programs.", ["Full screen", "Large window", "Window"], 0),
-        [Setting.WindowSize] = new("Window size", "Only when the display mode is Window. A smaller window is faster.", [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
+        [Setting.WindowSize] = new("Window size", "Only when the display mode is Window. A smaller window is faster", [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
         [Setting.Monitor] = new("Screen", "Which screen shows the game.", ["1", "2", "3", "4"], 0),
-        [Setting.VSync] = new("V-Sync", "Stops the picture from tearing. Without it the game may run faster than the screen and use more power.", ["Off", "On"], 1),
+        [Setting.VSync] = new("V-Sync", "Keeps the picture from tearing. Without it the game may run faster than the screen and use more power.", ["Off", "On"], 1),
         [Setting.FrameLimit] = new("Frame limit", "The most frames a second. A limit keeps the computer cool and quiet.", ["None", .. Limits.Skip(1).Select(l => $"{l}")], 0),
-        [Setting.InterfaceSize] = new("Size of text and panels", "The size of everything that is drawn over the battle, and of the menus. It changes when you let the slider go.", ["80%", "90%", "100%", "110%", "120%"], 2),
+        [Setting.InterfaceSize] = new("Size of text and panels", "In the menus and over the battle. It changes when you let the slider go.", ["80%", "90%", "100%", "110%", "120%"], 2),
         [Setting.Brightness] = new("Brightness", "How bright the battle is. The panels stay as they are.", ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
         [Setting.ShowRate] = new("Show frame rate", "Shows the frames a second in a corner while you play.", ["Off", "On"], 0),
         [Setting.Resolution] = new("3D resolution", "How many lines of points the battle has. Fewer lines are the biggest help for a slow computer. The panels stay sharp. It is never finer than the window.",

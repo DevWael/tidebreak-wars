@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 /// <summary>What all menus are made of: steel frames and buttons like those of the battle screen, headings, switches, key caps and the picture behind it all.</summary>
 public static partial class Menu
 {
-    public static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Sea = new("8fdcf5"), Dark = new("050d14");
+    public static readonly Color Ink = new("eaf4f8"), Quiet = new("bdd0da"), Gold = new("f5b041"), Sea = new("8fdcf5"), Dark = new("050d14");
 
     // ---- Buttons and frames ----
 
@@ -102,6 +102,46 @@ public static partial class Menu
         return keys;
     }
 
+    /// <summary>A choice that explains itself: its name, and below it what it means. So nobody has to choose something to learn what it does.</summary>
+    public static Button Option(Container into, string name, string about, bool chosen, ButtonGroup group, Action press, float high = 66)
+    {
+        Button key = Key(into, name, press, 0, high, size: 21, option: true);
+        (key.SizeFlagsHorizontal, key.Alignment, key.ButtonGroup) = (Control.SizeFlags.ExpandFill, HorizontalAlignment.Left, group);
+        // The name stands in the upper part, so that there is room for the words below.
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) key.GetThemeStylebox(state).ContentMarginBottom = high - 38;
+        Label words = Words(key, about, 18, new Color("d3e2ea"));
+        words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        words.VerticalAlignment = VerticalAlignment.Top;
+        words.AddThemeConstantOverride("line_spacing", 0);
+        words.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        (words.OffsetLeft, words.OffsetRight, words.OffsetTop) = (16, -12, 33);
+        key.SetPressedNoSignal(chosen);
+        return key;
+    }
+
+    /// <summary>A panel over the whole screen, for a choice that is not made every time. What is behind it gets dark, and a click there closes it.</summary>
+    public static (Control Root, VBoxContainer Body) Window(Control over, string title, string line, float wide, Action close)
+    {
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
+        root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        over.AddChild(root);
+        var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.78f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(shade);
+        root.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) close(); };
+        var centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(centre);
+        VBoxContainer body = Panel(centre, Tight ? 10 : 14, wide, sides: 32, above: Tight ? 20 : 26);
+        HBoxContainer head = Row(body, 18);
+        VBoxContainer words = Column(head, 2, true);
+        Heading(words, title, 34);
+        Words(words, line, 19, new Color("d3e2ea"));
+        Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Line(body);
+        return (root, body);
+    }
+
     /// <summary>A small quiet button without a frame, for what few people need.</summary>
     public static Button Link(Container into, string text, Action press, int size = 18)
     {
@@ -143,7 +183,7 @@ public static partial class Menu
         HBoxContainer row = Row(into, 14);
         row.CustomMinimumSize = new Vector2(0, 26);
         Tag(row, name, colour ?? Ink, 20);
-        Label words = Words(row, about, 17, new Color("bccfd8"));
+        Label words = Words(row, about, 18, new Color("d3e2ea"));
         (words.SizeFlagsHorizontal, words.ClipText, words.TextOverrunBehavior) = (Control.SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
         return words;
     }
@@ -255,7 +295,7 @@ public static partial class Menu
         // A dark band carries the name of the screen, whatever is behind it.
         var band = new Band { MouseFilter = Control.MouseFilterEnum.Ignore };
         band.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
-        band.OffsetBottom = (Tight ? 12 : 20) + (Tight ? 73 : 82);
+        band.OffsetBottom = (Tight ? 12 : 20) + (Tight ? 80 : 92);
         root.AddChild(band);
         root.AddChild(edges);
         VBoxContainer all = Column(edges, Tight ? 10 : 16);
@@ -264,7 +304,9 @@ public static partial class Menu
         VBoxContainer words = Column(head, 0);
         words.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Heading(words, title, Tight ? 38 : 44);
-        if (line != "") Words(words, line, 18, Gold);
+        if (line != "") Words(words, line, 19, Gold);
+        head.CustomMinimumSize = new Vector2(0, Tight ? 80 : 90);
+        words.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
         return (root, all);
     }
 

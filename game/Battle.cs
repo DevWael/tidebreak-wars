@@ -135,11 +135,14 @@ public partial class Battle : Node3D
         Draw((float)played);
     }
 
+    /// <summary>How the match went so far, for the chart at its end.</summary>
+    public Course Course { get; } = new();
+
     /// <summary>Development only: plays ahead without drawing.</summary>
     public void SkipTo(int tick)
     {
         _step.Wait();
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); }
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);
@@ -155,6 +158,7 @@ public partial class Battle : Node3D
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Now.Read(Match, _before);
+        Course.Note(Match);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
         Base?.Read();
         Book.Follow(Now);

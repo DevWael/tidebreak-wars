@@ -3,17 +3,19 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// All settings in one panel at the left, and beside it what the one under the mouse does and costs: graphics, video, sound
-/// and controls. Every page fits without scrolling, also with large text. Every change works at once: during a match the battle stays visible, and the frame rate tells what a setting costs.
+/// All settings in one panel at the left, and beside it what the one under the mouse does, as a picture that changes with its
+/// value: graphics, video, sound and controls. Every page fits without scrolling, also with large text. Every change works at once.
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
     public enum Tab { Graphics, Video, Sound, Controls }
 
-    private const int Wide = 730, NameWide = 340;
-    /// <summary>Short pages have more room for each line.</summary>
+    private static int Wide => Menu.Tight ? 800 : 900;
+    /// <summary>All controls stand in one column of this width, in its middle.</summary>
+    private const int ControlWide = 300, KeyWide = 146;
+    /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current == Tab.Graphics || Current == Tab.Controls && _part > 0;
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 42, (false, true) => 38, _ => 50 };
+    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 58, (false, true) => 38, _ => 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -30,13 +32,15 @@ public partial class SettingsScreen(bool overBattle) : Control
     private readonly VBoxContainer _page = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Dictionary<(Act Act, int Which), Button> _keys = [];
     private (Act Act, int Which)? _asks; // the button that waits for a key
-    private Label _rate = null!, _title = null!, _note = null!;
+    private Label _rate = null!, _title = null!, _note = null!, _advice = null!;
+    private Button _help = null!;
+    private HBoxContainer _speed = null!;
     private Label? _own;
     private Button[] _sizeKeys = [];
     private HBoxContainer _foot = null!;
-    private Preview? _preview;
+    private Demo _demo = null!;
     private Facts _facts = null!;
-    private static int _part; // of the controls: 0 for the view and the hints, then the groups of keys
+    private static int _part; // of the controls: 0 for the view and the hints, then the groups of keys, and last what is fixed
     private double _time;
     private int _frames;
 
@@ -50,20 +54,24 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, tab.ToString(), () => Open(tab), 180, 42, size: 20, option: true));
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
-        VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: Menu.Tight ? 14 : 20);
+        VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: Menu.Tight ? 12 : 20);
         _page.AddThemeConstantOverride("separation", Menu.Tight ? 3 : 6);
         panel.AddChild(_page);
-        // During a match the battle itself shows what a setting does, so there the panel is small and has no picture.
-        VBoxContainer about = Menu.Panel(both, Menu.Tight ? 8 : 12, 440, !overBattle, 26, Menu.Tight ? 16 : 24);
-        if (overBattle) about.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        else about.AddChild(_preview = new Preview { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
+        VBoxContainer about = Menu.Panel(both, Menu.Tight ? 8 : 12, 440, true, 26, Menu.Tight ? 16 : 24);
+        about.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
         _title = Menu.Heading(about, "", 30, Menu.Gold);
-        _title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _note = Menu.Words(about, "", 20, wrap: 380);
         _note.AddThemeConstantOverride("line_spacing", 5);
-        _note.CustomMinimumSize = new Vector2(380, overBattle ? 0 : 92);
-        about.AddChild(_facts = new Facts { CustomMinimumSize = new Vector2(0, 118) });
-        _rate = Menu.Words(about, "", 18, new Color("c9dae2"));
+        _note.CustomMinimumSize = new Vector2(380, 60);
+        about.AddChild(_facts = new Facts { CustomMinimumSize = new Vector2(0, 104) });
+        // How fast it runs now, what that means, and a button that helps.
+        _speed = Menu.Row(about, 14);
+        _speed.CustomMinimumSize = new Vector2(0, 46);
+        _rate = Menu.Heading(_speed, "", 26);
+        _advice = Menu.Words(_speed, "", 19, new Color("e2edf3"));
+        (_advice.SizeFlagsHorizontal, _advice.ClipText) = (SizeFlags.ExpandFill, true);
+        _help = Menu.Key(_speed, "Use Medium", Lower, 0, 44, size: 20, icon: "faster");
+        _help.Visible = false;
         _foot = Menu.Row(body);
         Video.Changed += Refresh;
         Graphics.Holds = true;
@@ -86,13 +94,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         _sliders.Clear();
         _sizeKeys = [];
         for (int n = 0; n < _tabs.Count; n++) _tabs[n].SetPressedNoSignal(n == (int)tab);
-        _rate.Visible = tab == Tab.Graphics;
+        _speed.Visible = tab == Tab.Graphics;
         AddFoot(tab);
         switch (tab)
         {
             case Tab.Graphics: AddGraphics(); ExplainPreset(); break;
             case Tab.Video: AddVideo(); Explain(Setting.Mode); break;
-            case Tab.Sound: AddSound(); Explain("Sound", "You hear each part while you move its slider.", "sound"); break;
+            case Tab.Sound: AddSound(); Explain("Sound", "You hear each part while you move its slider. The small gold mark is where it stood at first.", "sound"); break;
             case Tab.Controls: AddControls(); break;
         }
         Refresh();
@@ -106,7 +114,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot);
         Menu.Key(_foot, "Speed test", () => Measure?.Invoke(false), 0, 56, size: 22, icon: "clock");
-        Menu.Key(_foot, "Find the best for me", () => Measure?.Invoke(true), 0, 56, size: 22, icon: "check");
+        Menu.Key(_foot, "Find the best for me", () => Measure?.Invoke(true), 0, 56, size: 22, icon: "gear");
     }
 
     private void Reset()
@@ -118,18 +126,18 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void Head(string name)
     {
-        Label head = Menu.Heading(_page, name, 21, Menu.Gold);
-        (head.CustomMinimumSize, head.VerticalAlignment) = (new Vector2(0, (Menu.Tight ? 25 : 34) + (Long ? 0 : 10)), VerticalAlignment.Bottom);
+        Label head = Menu.Heading(Rows, name, 22, Menu.Gold);
+        (head.CustomMinimumSize, head.VerticalAlignment) = (new Vector2(0, (Menu.Tight ? 27 : 36) + (Long || Menu.Tight ? 0 : 8)), VerticalAlignment.Bottom);
     }
 
     private void AddGraphics()
     {
         HBoxContainer row = Menu.Row(_page, 6);
-        Menu.Tag(row, "Quality", Menu.Ink, 21).CustomMinimumSize = new Vector2(84, 0);
+        Menu.Tag(row, "Quality", Menu.Ink, 21).CustomMinimumSize = new Vector2(100, 0);
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            _presets.Add(Menu.Key(row, Video.Presets[level], () => { Video.SetPreset(which); Refresh(); ExplainPreset(); }, 112, 40, size: 19, option: true));
+            _presets.Add(Menu.Key(row, Video.Presets[level], () => { Video.SetPreset(which); Refresh(); ExplainPreset(); }, 124, 40, size: 19, option: true));
         }
         _own = Menu.Words(row, "", 18, Menu.Sea, Look.Strong);
         Head("Sharpness");
@@ -155,9 +163,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     private static readonly string[] VolumeNotes =
-        ["Everything together.", "In the menus and in the battle. It follows the fight: calm while you build, louder when both sides shoot.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "The sea, the wind and running engines."];
+        ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots."];
     private static readonly string[] SwitchNotes =
-        ["The crew says a few words when you select a unit or give it an order.", "A voice tells you what happens, also when you look somewhere else.", "No sound from the game while you use another program."];
+        ["A few words when you select them or give an order.", "A voice tells you what happens on the whole shore.", "No sound from the game while you use another program."];
 
     private void AddSound()
     {
@@ -166,29 +174,55 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             int which = i;
             HBoxContainer row = Row(Settings.Volumes[i].Name, VolumeNotes[i], "sound" + i);
-            Slider(row, 0, 1, 0.05, Settings.Volume(i), value => { Settings.SetVolume(which, (float)value); Sample?.Invoke(Settings.Volumes[which].Bus); return Share(which); }, Share(which));
+            Slider(row, 0, 1, 0.05, Settings.Volume(i), value => { Settings.SetVolume(which, (float)value); Sample?.Invoke(Settings.Volumes[which].Bus); return Share(which); }, Share(which), Settings.Volumes[i].First);
         }
         Head("Who speaks, and when");
         for (int i = 0; i < Settings.Switches.Length; i++)
         {
             int which = i;
-            Menu.Switch(Row(Settings.Switches[i].Name, SwitchNotes[i], i == 2 ? "sound" : "sound3"), Settings.IsOn(i), on => Settings.Switch(which, on));
+            AddSwitch(Row(Settings.Switches[i].Name, SwitchNotes[i], i == 2 ? "sound" : "sound3"), Settings.IsOn(i), on => Settings.Switch(which, on));
         }
     }
 
-    /// <param name="moved">Takes the new value and says how it is written.</param>
-    private static HSlider Slider(HBoxContainer row, double from, double to, double step, double now, Func<double, string> moved, string written = "")
+    /// <summary>The place of the control in a line. It has the same width everywhere, so that all of them stand below each other.</summary>
+    private static HBoxContainer Place(HBoxContainer row)
     {
-        var slider = new HSlider { MinValue = from, MaxValue = to, Step = step, Value = now, CustomMinimumSize = new Vector2(214, RowHigh), FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass };
+        HBoxContainer place = Menu.Row(row, 6);
+        (place.CustomMinimumSize, place.Alignment) = (new Vector2(ControlWide, 0), BoxContainer.AlignmentMode.Center);
+        return place;
+    }
+
+    private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn) => Menu.Switch(Place(row), on, turn);
+
+    /// <param name="moved">Takes the new value and says how it is written.</param>
+    /// <param name="first">The value it has when nobody touched it. It gets a mark.</param>
+    private static HSlider Slider(HBoxContainer row, double from, double to, double step, double now, Func<double, string> moved, string written, double first)
+    {
+        HBoxContainer place = Place(row);
+        var slider = new HSlider { MinValue = from, MaxValue = to, Step = step, Value = now, CustomMinimumSize = new Vector2(226, 34), FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass };
         slider.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        row.AddChild(slider);
-        Label share = Menu.Words(row, "", 20, Menu.Ink, Look.Strong);
+        place.AddChild(slider);
+        slider.AddChild(new First((float)((first - from) / (to - from))));
+        Label share = Menu.Words(place, "", 20, Menu.Ink, Look.Strong);
         share.CustomMinimumSize = new Vector2(62, 0);
         share.HorizontalAlignment = HorizontalAlignment.Right;
         slider.ValueChanged += value => share.Text = moved(value);
         slider.SetMeta("share", share);
         if (written != "") share.Text = written;
         return slider;
+    }
+
+    /// <summary>A small mark over a slider at the value it has at first.</summary>
+    private sealed partial class First(float share) : Control
+    {
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
+
+        public override void _Draw()
+        {
+            const float knob = 26;
+            float x = knob / 2 + (Size.X - knob) * share;
+            foreach ((float from, float to) in (ReadOnlySpan<(float, float)>)[(0, 6), (Size.Y - 6, Size.Y)]) DrawRect(new Rect2(x - 1.5f, from, 3, to - from), Menu.Gold);
+        }
     }
 
     private static string AboutPreset(int preset) => preset switch
@@ -204,6 +238,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Explain(Video.Preset < 0 ? "Your own mix" : $"Quality: {Video.Presets[Video.Preset]}", AboutPreset(Video.Preset), "all");
         _facts.Show(-1, Video.Of(Setting.Resolution), Video.Get(Setting.Resolution), true);
+        _demo.Show("all", Setting.Resolution);
     }
 
     // ---- Controls and keys ----
@@ -219,8 +254,43 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddControls()
     {
-        Menu.Choice(_page, ["General", .. Keys.Parts.Select(p => p.Name)], _part, n => { _part = n; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, high: 38, size: 18);
-        if (_part == 0) AddHabits(); else AddKeys(_part - 1);
+        // The groups stand below each other at the side: a second row of tabs below the first would be hard to read.
+        HBoxContainer both = Menu.Row(_page, Menu.Tight ? 16 : 22);
+        both.SizeFlagsVertical = SizeFlags.ExpandFill;
+        VBoxContainer list = Menu.Column(both, 6);
+        list.CustomMinimumSize = new Vector2(Menu.Tight ? 132 : 150, 0);
+        list.AddChild(new Control { CustomMinimumSize = new Vector2(0, Menu.Tight ? 2 : 6) });
+        var group = new ButtonGroup();
+        string[] names = ["General", .. Keys.Parts.Select(p => p.Name), "Fixed"];
+        for (int n = 0; n < names.Length; n++)
+        {
+            int part = n;
+            if (n is 1 or 7) Menu.Line(list);
+            Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, 0, Menu.Tight ? 42 : 46, size: 19, option: true);
+            (key.ButtonGroup, key.Alignment) = (group, HorizontalAlignment.Left);
+            key.SetPressedNoSignal(n == _part);
+        }
+        _rows = Menu.Column(both, Menu.Tight ? 3 : 6, true);
+        if (_part == 0) AddHabits(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else AddFixed();
+    }
+
+    private VBoxContainer? _rows; // where the lines of the controls go
+    private VBoxContainer Rows => Current == Tab.Controls && _rows != null ? _rows : _page;
+
+    /// <summary>What the mouse and the numbers do. It cannot be changed, and says so.</summary>
+    private void AddFixed()
+    {
+        Head("Mouse");
+        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[("Click, drag", "Select units"), ("Right-click", "Move, or attack"), ("Wheel", "Zoom"), ("Hold the wheel", "Turn the view"), ("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Both buttons", "Drag a line: a formation")]) Line(keys, text);
+        Head("Groups");
+        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[("Ctrl + 1 to 0", "Make a group of what is selected"), ("1 to 0", "Select the group"), ("Twice", "Go to the group")]) Line(keys, text);
+        Explain("Mouse and groups", "These are the same for everybody and cannot be changed. All the keys on the other pages can.", "fixed");
+
+        void Line(string keys, string text)
+        {
+            HBoxContainer row = Row(text, "", "fixed");
+            Menu.Cap(Place(row), keys, 17, false);
+        }
     }
 
     private void AddHabits()
@@ -229,17 +299,17 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int i = 0; i < Settings.Habits.Length; i++)
         {
             int which = i;
-            HBoxContainer row = Row(Settings.Habits[i].Name, Settings.Habits[i].Note, "keys");
-            Menu.Switch(row, Settings.Has((Habit)which), on => Settings.Set((Habit)which, on)).Name = $"{(Habit)which}Switch";
+            HBoxContainer row = Row(Settings.Habits[i].Name, Settings.Habits[i].Note, ((Habit)i).ToString());
+            AddSwitch(row, Settings.Has((Habit)which), on => Settings.Set((Habit)which, on)).Name = $"{(Habit)which}Switch";
         }
         Head("Speed");
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
             int which = i;
-            HBoxContainer row = Row(Settings.Paces[i].Name, "From half to double.", "keys");
-            Slider(row, 0.5, 2, 0.25, Settings.Pace(which), value => { Settings.SetPace(which, (float)value); return $"{Settings.Pace(which) * 100:F0}%"; }, $"{Settings.Pace(which) * 100:F0}%");
+            HBoxContainer row = Row(Settings.Paces[i].Name, "From half as fast to twice as fast.", "pace" + i);
+            Slider(row, 0.5, 2, 0.25, Settings.Pace(which), value => { Settings.SetPace(which, (float)value); return $"{Settings.Pace(which) * 100:F0}%"; }, $"{Settings.Pace(which) * 100:F0}%", 1);
         }
-        Explain("Controls", "What the view does by itself, and which hints you get. The other pages have the keys.", "keys");
+        Explain("Controls", "What the view does by itself, and which hints you get. Point at a line to see it. The other pages have the keys.", nameof(Habit.EdgeScroll));
     }
 
     private void AddKeys(int part)
@@ -250,29 +320,29 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int n = (int)first; n < end; n++)
         {
             var act = (Act)n;
-            HBoxContainer row = Row(Keys.Of(act).Name, Keys.Of(act).Note == "" ? KeyHelp : Keys.Of(act).Note + ".", "keys");
+            HBoxContainer row = Row(Keys.Of(act).Name, Keys.Of(act).Note == "" ? KeyHelp : Keys.Of(act).Note + ".", "key" + act);
             for (int which = 0; which < 2; which++)
             {
                 (Act, int) place = (act, which);
-                Button key = _keys[place] = Menu.Key(row, "", () => Ask(place), 146, RowHigh - 2, size: 18, option: true);
+                Button key = _keys[place] = Menu.Key(row, "", () => Ask(place), KeyWide, RowHigh - 2, size: 18, option: true);
                 key.Name = $"{act}{which}";
-                key.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { _asks = null; Keys.Set(act, place.Item2, default); ShowKeys(); Explain(Keys.Of(act).Name, Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? "It has no key now." : "It has one key less.", "keys"); } };
+                key.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { _asks = null; Keys.Set(act, place.Item2, default); ShowKeys(); Explain(Keys.Of(act).Name, Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? "It has no key now." : "It has one key less.", "key" + act); } };
             }
         }
         ShowKeys();
-        Explain("Keys", KeyHelp, "keys");
+        Explain("Keys", KeyHelp, "keys" + part);
     }
 
     /// <summary>The name of a group, and what the two columns of keys are.</summary>
     private void AddKeyHead(string name)
     {
-        HBoxContainer head = Menu.Row(_page, 8);
+        HBoxContainer head = Menu.Row(Rows, 8);
         head.CustomMinimumSize = new Vector2(0, Menu.Tight ? 26 : 38);
         Menu.Heading(head, name, 22, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         foreach (string column in (ReadOnlySpan<string>)["Key", "Second key"])
         {
             Label label = Menu.Tag(head, column);
-            label.CustomMinimumSize = new Vector2(146, 0);
+            label.CustomMinimumSize = new Vector2(KeyWide, 0);
             label.HorizontalAlignment = HorizontalAlignment.Center;
         }
         head.AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
@@ -280,13 +350,26 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private HBoxContainer Row(string name, string note, string picture)
     {
-        PanelContainer back = Menu.Field(_page, 14, Menu.Tight ? 0 : 2);
+        HBoxContainer row = Line(name, note, out PanelContainer back);
+        back.MouseEntered += () => { if (_asks == null && note != "") Explain(name, note, picture); };
+        return row;
+    }
+
+    /// <summary>One line of a page: the name, on a short page with what it does below it, and room for the control at the right.</summary>
+    private HBoxContainer Line(string name, string note, out PanelContainer back)
+    {
+        back = Menu.Field(Rows, 16, Menu.Tight ? 0 : 2);
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
         row.CustomMinimumSize = new Vector2(0, RowHigh);
-        Label label = Menu.Words(row, name, 20);
-        (label.CustomMinimumSize, label.ClipText) = (new Vector2(NameWide, 0), true);
-        back.MouseEntered += () => { if (_asks == null) Explain(name, note, picture); };
+        if (!Long) back.SizeFlagsVertical = SizeFlags.ExpandFill; // a short page shares its height
+        VBoxContainer words = Menu.Column(row, -2, true);
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Words(words, name, 20, font: Long ? null : Look.Strong).ClipText = true;
+        if (Long || note == "") return row;
+        // The first sentence is enough here. The rest stands beside the picture.
+        Label about = Menu.Words(words, note.Split(". ")[0].TrimEnd('.'), 18, new Color("c9dae2"));
+        (about.ClipText, about.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
         return row;
     }
 
@@ -296,7 +379,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         ShowKeys();
         _keys[place].Text = "Press a key";
         _keys[place].SetPressedNoSignal(true);
-        Explain(Keys.Of(place.Act).Name, "Press the new key. Esc leaves it as it is.", "keys");
+        Explain(Keys.Of(place.Act).Name, "Press the new key. Esc leaves it as it is.", "key" + place.Act);
     }
 
     private void ShowKeys()
@@ -321,12 +404,12 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (!key.Pressed) return;
         Combo combo = Combo.Of(key);
         string name = Keys.Of(place.Act).Name;
-        if (combo.Code == Godot.Key.Escape) { _asks = null; ShowKeys(); Explain("Keys", KeyHelp, "keys"); return; }
-        if (!Keys.CanUse(combo.Code)) { if (combo.Code is >= Godot.Key.Key0 and <= Godot.Key.Key9) Explain(name, "The numbers are for groups. Press another key, or Esc.", "keys"); return; }
+        if (combo.Code == Godot.Key.Escape) { _asks = null; ShowKeys(); Explain("Keys", KeyHelp, "key" + place.Act); return; }
+        if (!Keys.CanUse(combo.Code)) { if (combo.Code is >= Godot.Key.Key0 and <= Godot.Key.Key9) Explain(name, "The numbers are for groups. Press another key, or Esc.", "key" + place.Act); return; }
         _asks = null;
         Act? robbed = Keys.Set(place.Act, place.Which, combo);
         ShowKeys();
-        Explain(name, robbed is { } other ? $"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\"{(Keys.Get(other, 0) == default && Keys.Get(other, 1) == default ? ", which has no key now." : ", which still has its other key.")}" : $"The key is {combo} now.", "keys");
+        Explain(name, robbed is { } other ? $"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\"{(Keys.Get(other, 0) == default && Keys.Get(other, 1) == default ? ", which has no key now." : ", which still has its other key.")}" : $"The key is {combo} now.", "key" + place.Act);
     }
 
     private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";
@@ -342,21 +425,34 @@ public partial class SettingsScreen(bool overBattle) : Control
         _time += delta;
         _frames++;
         if (_time < 0.5) return;
-        _rate.Text = $"Now: {_frames / _time:F0} frames a second";
+        double rate = _frames / _time;
         _time = _frames = 0;
+        // Below 30 a battle is hard to play, from 50 on it feels smooth.
+        bool slow = rate < 30, fair = rate < 50;
+        _rate.Text = $"{rate:F0} FRAMES A SECOND";
+        _rate.AddThemeColorOverride("font_color", slow ? Look.Bad : fair ? Menu.Gold : Look.Good);
+        int lower = Math.Max(Video.Preset < 0 ? Video.Nearest : Video.Preset, 0) - 1;
+        _advice.Text = slow ? "Too few for a smooth battle" : fair ? "Playable, but not smooth" : "Smooth";
+        _help.Visible = fair && (lower >= 0 || Video.Get(Setting.Resolution) > 0);
+        _help.Text = lower >= 0 ? $"USE {Video.Presets[lower].ToUpper()}" : "FEWER LINES";
+    }
+
+    /// <summary>The advice under the picture: one quality lower, or fewer lines when there is no lower one.</summary>
+    private void Lower()
+    {
+        int lower = Math.Max(Video.Preset < 0 ? Video.Nearest : Video.Preset, 0) - 1;
+        if (lower >= 0) { Video.SetPreset(lower); ExplainPreset(); }
+        else { Video.Set(Setting.Resolution, Video.Get(Setting.Resolution) - 1); Explain(Setting.Resolution); }
+        Refresh();
     }
 
     private void AddSetting(Setting setting)
     {
         SettingInfo info = Video.Of(setting);
-        PanelContainer back = Menu.Field(_page, 14, Menu.Tight ? 0 : 2);
-        HBoxContainer row = Menu.Row(back, 8);
-        row.MouseFilter = MouseFilterEnum.Pass;
-        row.CustomMinimumSize = new Vector2(0, RowHigh);
-        Menu.Words(row, info.Name, 20).CustomMinimumSize = new Vector2(NameWide, 0);
+        HBoxContainer row = Line(info.Name, info.Note, out PanelContainer back);
         if (info.Values is ["Off", "On"]) // one switch instead of two arrows
         {
-            CheckButton turn = _switches[setting] = Menu.Switch(row, Video.Has(setting), on => { Video.Set(setting, on ? 1 : 0); Explain(setting); });
+            CheckButton turn = _switches[setting] = AddSwitch(row, Video.Has(setting), on => { Video.Set(setting, on ? 1 : 0); Explain(setting); });
             turn.Name = $"{setting}More";
         }
         else if (info.Values[0].EndsWith('%'))
@@ -367,22 +463,23 @@ public partial class SettingsScreen(bool overBattle) : Control
             {
                 // The panels must not change their size under the mouse, so this waits until the slider is let go.
                 if (!held || setting != Setting.InterfaceSize) Video.Set(setting, (int)value);
-                _preview?.QueueRedraw();
+                _demo.QueueRedraw();
                 return info.Values[(int)value];
-            });
+            }, "", info.Usual);
             slider.Name = $"{setting}Slider";
             slider.DragStarted += () => held = true;
             slider.DragEnded += _ => { held = false; if (Video.Get(setting) != (int)slider.Value) Video.Set(setting, (int)slider.Value); };
         }
         else
         {
-            Button less = Menu.Key(row, "", () => Step(setting, -1), 44, Math.Min(RowHigh, 42) - 2, icon: "left");
+            HBoxContainer place = Place(row);
+            Button less = Menu.Key(place, "", () => Step(setting, -1), 44, Math.Min(RowHigh, 42) - 2, icon: "left");
             less.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             less.Name = $"{setting}Less";
-            Label value = _values[setting] = Menu.Words(row, "", 20, font: Look.Strong);
+            Label value = _values[setting] = Menu.Words(place, "", 20, font: Look.Strong);
             value.HorizontalAlignment = HorizontalAlignment.Center;
             value.CustomMinimumSize = new Vector2(176, 0);
-            Button more = Menu.Key(row, "", () => Step(setting, 1), 44, Math.Min(RowHigh, 42) - 2, icon: "right");
+            Button more = Menu.Key(place, "", () => Step(setting, 1), 44, Math.Min(RowHigh, 42) - 2, icon: "right");
             more.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             more.Name = $"{setting}More";
             if (setting == Setting.WindowSize) _sizeKeys = [less, more];
@@ -404,7 +501,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         (_title.Text, _note.Text) = (title.ToUpper(), note);
         _facts.Show(-1, null, -1);
-        _preview?.Show(picture, null);
+        _demo.Show(picture, null);
     }
 
     private void Explain(Setting setting)
@@ -412,7 +509,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         SettingInfo info = Video.Of(setting);
         (_title.Text, _note.Text) = (info.Name.ToUpper(), info.Note);
         _facts.Show(info.Cost, info, Video.Get(setting));
-        _preview?.Show(setting.ToString(), setting);
+        _demo.Show(setting.ToString(), setting);
     }
 
     /// <summary>What a setting can cost, and which value each quality has.</summary>
@@ -428,92 +525,20 @@ public partial class SettingsScreen(bool overBattle) : Control
         public override void _Draw()
         {
             if (_info is not { Levels: { } levels } info) return;
-            if (_cost < 0) Look.Plain(this, new Vector2(0, 24), "3D RESOLUTION OF EACH QUALITY", 19, Menu.Ink, font: Look.Title);
+            if (_cost < 0) Look.Plain(this, new Vector2(0, 24), "LINES OF EACH QUALITY", 19, Menu.Ink, font: Look.Title);
             else Look.Plain(this, new Vector2(0, 22), "SPEED", 19, Menu.Ink, font: Look.Title);
             Color colour = _cost switch { 0 => Look.Good, 1 => Look.Good, 2 => Menu.Gold, _ => Look.Bad };
             for (int n = 0; n < 3 && _cost >= 0; n++) DrawRect(new Rect2(62 + n * 30, 9, 26, 13), n < Math.Max(_cost, 0) ? colour : new Color(1, 1, 1, 0.13f));
             if (_cost >= 0) Look.Plain(this, new Vector2(164, 22), $"At its highest it {Costs[_cost]}.", 18, new Color("d3e2ea"));
-            float wide = (Size.X - 18) / 4;
+            // A small table: nothing here can be clicked, so nothing has a frame.
+            float wide = Size.X / 4;
+            DrawRect(new Rect2(0, 66, Size.X, 1), new Color(0.55f, 0.75f, 0.84f, 0.3f));
             for (int n = 0; n < 4; n++)
             {
-                var box = new Rect2(n * (wide + 6), 44, wide, 66);
                 bool on = levels[n] == _now;
-                Look.Part(this, box, on ? new Color("1f5f86") : new Color(0.55f, 0.78f, 0.90f, 0.07f), on ? Menu.Sea : new Color(0.55f, 0.75f, 0.84f, 0.24f), on ? 2 : 1);
-                Look.Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 25), Video.Presets[n].ToUpper(), 18, new Color("c3d5de"), HorizontalAlignment.Center, Look.Title);
-                Look.Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 52), info.Values[levels[n]], 19, Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+                Look.Plain(this, new Vector2(n * wide, 58), Video.Presets[n].ToUpper(), 18, on ? Menu.Sea : new Color("c3d5de"), font: Look.Title);
+                Look.Plain(this, new Vector2(n * wide, 91), info.Values[levels[n]], 20, on ? Menu.Sea : Menu.Ink, font: Look.Strong);
             }
-        }
-    }
-
-    /// <summary>A part of a picture of the game in which the setting can be seen. For lines, upscaling and brightness it shows the value itself.</summary>
-    private sealed partial class Preview : Control
-    {
-        private readonly TextureRect _picture = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
-        private readonly ShaderMaterial _look = new() { Shader = _shader ??= new Shader { Code = Code } };
-        private static Shader? _shader;
-        private Setting? _setting;
-        private Vector3 _at; // the middle of the part in points of the picture, and how high the part is
-
-        private const string Code = """
-            shader_type canvas_item;
-            uniform vec4 part;
-            uniform float lines = 0.0;
-            uniform float soft = 0.0;
-            uniform float light = 1.0;
-            void fragment() {
-                vec2 at = part.xy + UV * part.zw;
-                vec3 c;
-                if (lines > 0.0) {
-                    // As if the battle had only so many lines of points.
-                    vec2 grid = vec2(lines * 16.0 / 9.0, lines), cell = at * grid - 0.5, low = floor(cell), way = cell - low;
-                    way = mix(smoothstep(0.32, 0.68, way), way, soft);
-                    vec3 a = texture(TEXTURE, (low + vec2(0.5)) / grid).rgb, b = texture(TEXTURE, (low + vec2(1.5, 0.5)) / grid).rgb;
-                    vec3 d = texture(TEXTURE, (low + vec2(0.5, 1.5)) / grid).rgb, e = texture(TEXTURE, (low + vec2(1.5)) / grid).rgb;
-                    c = mix(mix(a, b, way.x), mix(d, e, way.x), way.y);
-                } else c = texture(TEXTURE, at).rgb;
-                COLOR = vec4(c * light, 1.0);
-            }
-            """;
-
-        private static readonly Dictionary<string, (string Picture, float X, float Y, float High)> Places = new()
-        {
-            ["all"] = ("flood", 960, 400, 640), ["keys"] = ("ebb", 560, 520, 600), ["sound"] = ("ebb", 1050, 270, 540), ["sound0"] = ("ebb", 1050, 270, 540), ["sound1"] = ("ebb", 960, 420, 640), ["sound2"] = ("flood", 720, 400, 250), ["sound3"] = ("flood", 1255, 120, 170), ["sound4"] = ("flood", 1270, 500, 420),
-            [nameof(Setting.Resolution)] = ("flood", 1020, 490, 200), [nameof(Setting.Upscaling)] = ("flood", 1020, 490, 200), [nameof(Setting.Smoothing)] = ("flood", 660, 560, 220),
-            [nameof(Setting.Shadows)] = ("flood", 1120, 200, 280), [nameof(Setting.Water)] = ("flood", 1250, 560, 420), [nameof(Setting.Shade)] = ("flood", 1440, 210, 220), [nameof(Setting.Glow)] = ("flood", 850, 80, 160),
-            [nameof(Setting.Filtering)] = ("flood", 1310, 90, 170), [nameof(Setting.UnitDetail)] = ("flood", 1040, 520, 260), [nameof(Setting.Scenery)] = ("flood", 1080, 210, 320), [nameof(Setting.Effects)] = ("flood", 720, 410, 240),
-        };
-
-        public override void _Ready()
-        {
-            (MouseFilter, ClipContents) = (MouseFilterEnum.Ignore, true);
-            _picture.Material = _look;
-            _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            AddChild(_picture);
-            var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
-            edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            AddChild(edge);
-        }
-
-        public void Show(string what, Setting? setting)
-        {
-            (string picture, float x, float y, float high) = Places.GetValueOrDefault(what, Places["all"]);
-            (_setting, _at) = (setting, new Vector3(x, y, high));
-            _picture.Texture = GD.Load<Texture2D>($"res://assets/menu/{picture}.webp");
-            QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
-            if (_picture.Texture == null || Size.Y <= 0) return;
-            Vector2 whole = _picture.Texture.GetSize();
-            var part = new Vector2(_at.Z * Size.X / Size.Y, _at.Z);
-            part *= Math.Min(1, Math.Min(whole.X / part.X, whole.Y / part.Y) * 0.999f);
-            Vector2 from = (new Vector2(_at.X, _at.Y) - part / 2).Clamp(Vector2.Zero, whole - part);
-            _look.SetShaderParameter("part", new Vector4(from.X / whole.X, from.Y / whole.Y, part.X / whole.X, part.Y / whole.Y));
-            bool lines = _setting is Setting.Resolution or Setting.Upscaling;
-            _look.SetShaderParameter("lines", _setting == Setting.Upscaling ? 540 : lines ? Video.Lines[Video.Get(Setting.Resolution)] : 0);
-            _look.SetShaderParameter("soft", Video.Has(Setting.Upscaling) ? 0 : 1);
-            _look.SetShaderParameter("light", _setting == Setting.Brightness ? 0.8f + 0.1f * Video.Get(Setting.Brightness) : 1);
         }
     }
 
@@ -526,12 +551,12 @@ public partial class SettingsScreen(bool overBattle) : Control
             slider.SetValueNoSignal(Video.Get(setting));
             ((Label)slider.GetMeta("share")).Text = Video.Of(setting).Values[Video.Get(setting)];
         }
-        _preview?.QueueRedraw();
+        _demo.QueueRedraw();
         // The size of a window means nothing on a full screen.
         if (_values.TryGetValue(Setting.WindowSize, out Label? size))
         {
             bool window = Video.Get(Setting.Mode) == 2;
-            size.Modulate = new Color(1, 1, 1, window ? 1 : 0.35f);
+            size.Modulate = new Color(1, 1, 1, window ? 1 : 0.45f);
             foreach (Button key in _sizeKeys) key.Disabled = !window;
         }
         int preset = Video.Preset;

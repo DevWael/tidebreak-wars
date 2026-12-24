@@ -7,14 +7,14 @@ namespace TidebreakWars.Game;
 public sealed partial class HomeScreen : Control
 {
     public event Action? Play, Again, Help, Options, Credits, Quit;
-    private const int Wide = 470;
+    private const int Wide = 490;
 
     public override void _Ready()
     {
         MatchChoice.Load();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (Theme, TextureFilter) = (Menu.Theme, TextureFilterEnum.LinearWithMipmaps);
-        AddChild(new Backdrop("flood", 0.06f, 620));
+        AddChild(new Backdrop("home", 0, 560));
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -43,7 +43,7 @@ public sealed partial class HomeScreen : Control
         Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
         Entry(left, "QUIT", "", () => Quit?.Invoke());
         Menu.Gap(left);
-        Menu.Words(left, $"Version {Main.Version}", 15, new Color(Menu.Quiet, 0.8f));
+        Menu.Words(left, $"Version {Main.Version}", 18, new Color("c3d5de"));
 
         VBoxContainer right = Menu.Column(both, 12, true);
         Menu.Gap(right);
@@ -59,7 +59,7 @@ public sealed partial class HomeScreen : Control
         Button key = Menu.Key(into, name, press, Wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
         if (about == "") return;
-        Label words = Menu.Words(key, about, 16, kind == Menu.Kind.Main ? new Color("4a3205") : Menu.Quiet, kind == Menu.Kind.Main ? Look.Strong : null);
+        Label words = Menu.Words(key, about, 18, kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? Look.Strong : null);
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -18;
@@ -96,8 +96,8 @@ public sealed partial class TideStrip : Control
             if (n > 0) DrawRect(new Rect2(x, 0, 1, Size.Y), new Color(0.55f, 0.75f, 0.84f, 0.25f));
             Look.Icon(this, Parts[n].Icon, new Vector2(x + 30, 24), 30, on ? Menu.Gold : Menu.Quiet);
             Look.Plain(this, new Vector2(x + 54, 32), Parts[n].Phase.ToString().ToUpper(), 25, on ? Menu.Gold : Menu.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(x + 14, 58), Parts[n].First, 17, on ? Menu.Ink : Menu.Quiet);
-            Look.Plain(this, new Vector2(x + 14, 78), Parts[n].Second, 17, on ? Menu.Ink : Menu.Quiet);
+            Look.Plain(this, new Vector2(x + 14, 58), Parts[n].First, 18, on ? Menu.Ink : new Color("c9dae2"));
+            Look.Plain(this, new Vector2(x + 14, 78), Parts[n].Second, 18, on ? Menu.Ink : new Color("c9dae2"));
         }
         var at = new Vector2(now * part, Height(now));
         DrawCircle(at, 9, Menu.Dark, true, -1, true);

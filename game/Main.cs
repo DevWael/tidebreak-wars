@@ -335,6 +335,7 @@ public partial class Main : Node
         {
             var result = new ResultScreen(battle);
             result.Again += LoadMatch;
+            result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
             result.Home += ShowHome;
             result.Change += ShowStart;
             result.Notes += () =>

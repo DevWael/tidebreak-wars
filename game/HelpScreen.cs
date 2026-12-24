@@ -33,25 +33,24 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
 
     // ---- The war ----
 
-    // From and To: how the sea moves in the picture, in m.
-    private static readonly (TidePhase Phase, float From, float To, string Icon, string Sign, string Text)[] Phases =
+    // Level: how high the sea stands in the picture, in m. Way: 1 when it comes in, -1 when it goes out.
+    private static readonly (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases =
     [
-        (TidePhase.Ebb, 0, 0, "tank", "Low water", "90 seconds. The seabed is dry. Send your tanks across and take the vents."),
-        (TidePhase.Rising, 0.3f, 2.7f, "rise", "The water comes in", "60 seconds. Get your tanks off the sand. Those that stay will drown."),
-        (TidePhase.Flood, 3, 3, "ship", "High water", "90 seconds. Open sea. Ships sail where the tanks drove, and look over the cliffs."),
-        (TidePhase.Falling, 2.4f, 0.1f, "fall", "The water goes out", "60 seconds. Bring your ships into deep water. Those that stay run aground."),
+        (TidePhase.Ebb, 0, 0, "tank", "90 seconds of low water. The seabed is dry: send your tanks across and take the vents."),
+        (TidePhase.Rising, 1.4f, 1, "rise", "In 60 seconds the sea is back. Get your tanks off the sand. Those that stay will drown."),
+        (TidePhase.Flood, 3, 0, "ship", "90 seconds of high water. Ships sail where the tanks drove, and look over the cliffs."),
+        (TidePhase.Falling, 1.4f, -1, "fall", "In 60 seconds the sea is gone. Bring your ships into deep water, or they run aground."),
     ];
 
     private void AddWar()
     {
-        Head("Every five minutes the sea comes and goes", "Low water is Ebb, high water is Flood. The clock at the top of the battle shows what comes next.");
+        Head("Every five minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
-        string map = MatchChoice.Maps.First(m => m.Title == Map.WaddenSea).Id;
-        foreach ((TidePhase phase, float from, float to, string icon, string sign, string text) in Phases)
+        foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases)
         {
             VBoxContainer card = Card(tides);
-            card.AddChild(new TidePicture(map, from, to, sign) { CustomMinimumSize = new Vector2(0, 110), SizeFlagsVertical = SizeFlags.ExpandFill });
+            card.AddChild(new TidePicture(phase, level, way) { CustomMinimumSize = new Vector2(0, 110), SizeFlagsVertical = SizeFlags.ExpandFill });
             Title(card, icon, phase.ToString());
             Text(card, text);
         }
@@ -120,129 +119,129 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
         return edges;
     }
 
-    /// <summary>A piece of shore on which the sea stands, comes in or goes out.</summary>
-    private sealed partial class TidePicture(string map, float from, float to, string sign) : Control
+    /// <summary>The same place in the game in each of the four phases, and a gauge beside it: how high the sea stands and which way it goes.</summary>
+    private sealed partial class TidePicture(TidePhase phase, float level, int way) : Control
     {
-        private readonly ImageTexture _picture = new();
         private double _clock;
-        private float _level = -1;
 
-        public override void _Ready() { (MouseFilter, ClipContents, TextureFilter) = (MouseFilterEnum.Ignore, true, TextureFilterEnum.Linear); Paint(from); }
+        public override void _Ready()
+        {
+            (MouseFilter, ClipContents, TextureFilter) = (MouseFilterEnum.Ignore, true, TextureFilterEnum.LinearWithMipmaps);
+            TextureRect picture = Menu.Unit(this, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"));
+            picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            picture.ShowBehindParent = true;
+        }
 
         public override void _Process(double delta)
         {
-            if (from == to) return;
+            if (way == 0) return;
             _clock += delta;
-            float way = Mathf.Clamp((float)(_clock % 6) / 5, 0, 1);
-            Paint(Mathf.Snapped(Mathf.Lerp(from, to, way), 0.1f));
             QueueRedraw();
-        }
-
-        private void Paint(float level)
-        {
-            if (level == _level) return;
-            _level = level;
-            _picture.SetImage(MapCard.Paint(map, level));
         }
 
         public override void _Draw()
         {
-            // The two creeks in the middle of the map, where the tide changes most.
-            Vector2 size = _picture.GetSize();
-            float wide = size.X * 0.62f, high = wide * Size.Y / Size.X;
-            DrawTextureRectRegion(_picture, new Rect2(Vector2.Zero, Size), new Rect2((size.X - wide) / 2, (size.Y - high) * 0.52f, wide, high));
-            float words = Look.Wide(sign.ToUpper(), 18, Look.Title) + 22;
-            DrawRect(new Rect2(0, 0, words, 28), new Color(Menu.Dark, 0.82f));
-            Look.Plain(this, new Vector2(11, 21), sign.ToUpper(), 18, from < to ? Menu.Sea : from > to ? Menu.Gold : Menu.Ink, font: Look.Title);
-            // A gauge: how high the sea stands, and which way it goes.
-            var gauge = new Rect2(Size.X - 34, 12, 20, Size.Y - 24);
-            DrawRect(gauge.Grow(3), new Color(Menu.Dark, 0.85f));
-            float full = gauge.Size.Y * (0.08f + 0.88f * _level / 3);
+            var gauge = new Rect2(Size.X - 32, 12, 18, Size.Y - 24);
+            DrawRect(gauge.Grow(3), new Color(Menu.Dark, 0.88f));
+            float full = gauge.Size.Y * (0.06f + 0.90f * level / 3);
             DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, full), new Color("2f9fe0"));
             DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, 3), Menu.Sea);
-            if (from == to) return;
-            float up = from < to ? -1 : 1, step = (float)(_clock * 1.4 % 1);
-            Color colour = from < to ? Menu.Sea : Menu.Gold;
+            if (way == 0) return;
+            float up = -way, step = (float)(_clock * 1.4 % 1);
+            Color colour = way > 0 ? Menu.Sea : Menu.Gold;
             for (int n = 0; n < 3; n++)
             {
-                var tip = new Vector2(Size.X - 72, Size.Y / 2 + up * (26 * (n - 1 + step) + 6));
+                var tip = new Vector2(Size.X - 64, Size.Y / 2 + up * (20 * (n - 1 + step) + 4));
                 float light = 1 - Math.Abs(n - 1 + step - 0.5f) / 1.6f;
-                DrawPolyline([tip + new Vector2(-22, -16 * up), tip, tip + new Vector2(22, -16 * up)], new Color(Menu.Dark, light), 12, true);
-                DrawPolyline([tip + new Vector2(-20, -14.500f * up), tip, tip + new Vector2(20, -14.500f * up)], new Color(colour, light), 7, true);
+                DrawPolyline([tip + new Vector2(-17, -12.500f * up), tip, tip + new Vector2(17, -12.500f * up)], new Color(Menu.Dark, light), 11, true);
+                DrawPolyline([tip + new Vector2(-15, -11 * up), tip, tip + new Vector2(15, -11 * up)], new Color(colour, light), 6, true);
             }
         }
     }
 
     // ---- All keys ----
 
-    private static readonly (string Keys, string Text, bool First)[] MouseKeys =
-        [("Click, drag", "Select units", true), ("Right-click", "Move or attack", true), ("Wheel", "Zoom. Hold it to turn", true), ("Shift + click", "Add a unit, or drop it", false), ("Shift + order", "Do it after the others", false), ("Ctrl + click", "Fire at that place", false), ("Both buttons", "Pull a line: formation", false)];
-    private static readonly (string Keys, string Text, bool First)[] GroupKeys = [("Ctrl + 1 to 0", "Make a group", false), ("1 to 0", "Select it. Twice: go there", false)];
+    /// <summary>What is enough for the first match, in plain words.</summary>
+    private static readonly (string Keys, Act? Act, string Text)[] First =
+    [
+        ("Click, drag", null, "Select units"), ("", Act.Army, "Select the whole army"), ("", Act.AttackMove, "Attack-move: go there and fight"),
+        ("Right-click", null, "Move or attack"), ("", Act.Retreat, "Back to safe ground"), ("", Act.TidePreview, "Hold: see what floods next"),
+        ("Wheel", null, "Zoom. Hold it to turn"), ("", Act.Base, "Go to your base"), ("", Act.LastEvent, "Go to the last event"),
+        ("", Act.ScrollLeft, "Move the view"), ("", Act.Structures, "Build structures"), ("", Act.Vehicles, "Build vehicles"),
+    ];
+
+    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Both buttons", "Drag a line: formation")];
+    private static readonly (string Keys, string Text)[] GroupKeys = [("Ctrl + 1 to 0", "Make a group"), ("1 to 0", "Select it. Twice: go there")];
 
     /// <summary>What has several keys for one thing takes one line.</summary>
     private static readonly (string Name, Act[] Acts)[] Together =
-        [("Scroll", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster])];
+        [("Move the view", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster])];
 
     /// <summary>Shorter names, so that every one takes one line.</summary>
     private static readonly Dictionary<Act, string> Short = new()
     {
-        [Act.SameType] = "Same type. Twice: all", [Act.OwnAbility] = "Abilities by themselves", [Act.Planning] = "Plan, then start together", [Act.Freeze] = "Stand still, give orders",
-        [Act.TidePreview] = "Hold: what floods next", [Act.LastEvent] = "Jump to the last event", [Act.Power] = "Mass destruction", [Act.HealthBars] = "All health bars",
+        [Act.SameType] = "Same type. Twice: all", [Act.OwnAbility] = "Auto-use abilities", [Act.Planning] = "Plan orders, start together",
+        [Act.Power] = "Weapon of mass destruction", [Act.HealthBars] = "All health bars",
     };
-
-    /// <summary>What is enough for the first match.</summary>
-    private static readonly Act[] First = [Act.Army, Act.AttackMove, Act.Retreat, Act.TidePreview, Act.Base, Act.LastEvent, Act.Structures, Act.Vehicles, Act.ScrollLeft];
 
     private void AddKeys()
     {
-        HBoxContainer head = Menu.Row(_page, 10);
-        Menu.Cap(head, "Gold", 17);
-        Menu.Words(head, "is enough for your first match.", 18, Menu.Ink, Look.Strong);
-        Menu.Gap(head);
-        Menu.Words(head, Keys.AllStandard ? "Classic strategy keys. Every one can be changed in Settings, Controls." : "Your own keys. Change them in Settings, Controls.", 18, new Color("c9dae2"));
+        // What a beginner needs stands first and alone, in gold.
+        PanelContainer field = Menu.Field(_page, 18, Menu.Tight ? 8 : 14, new Color(Menu.Gold, 0.55f));
+        VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 8);
+        HBoxContainer head = Menu.Row(first, 14);
+        Menu.Heading(head, "Enough for your first match", 24, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(head, Keys.AllStandard ? "The mouse and the numbers are fixed. You can change all other keys in Settings, Controls." : "Your own keys. Change them in Settings, Controls. The mouse and the numbers are fixed.", 18, new Color("d3e2ea"));
+        HBoxContainer basics = Menu.Row(first, 24);
+        VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 6, true))];
+        for (int n = 0; n < First.Length; n++)
+        {
+            (string keys, Act? act, string text) = First[n];
+            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [keys] : one != Act.ScrollLeft ? [Keys.Name(one)] : Keys.Name(one) == "Left" ? ["Arrow keys"] : [Keys.Name(one), "..."], text, true);
+            if (act != null) line.Name = $"KeyOf{act}";
+        }
+
         HBoxContainer columns = Menu.Row(_page, Menu.Tight ? 16 : 26);
         columns.SizeFlagsVertical = SizeFlags.ExpandFill;
-        VBoxContainer[] column = [.. Enumerable.Range(0, 4).Select(_ => Menu.Column(columns, Menu.Tight ? 1 : 3, true))];
+        VBoxContainer[] column = [.. Enumerable.Range(0, 4).Select(_ => Menu.Column(columns, Menu.Tight ? 0 : 2, true))];
         foreach (VBoxContainer one in column) one.CustomMinimumSize = new Vector2(330, 0);
         Heading(column[0], "Mouse");
-        foreach ((string keys, string text, bool first) in MouseKeys) AddLine(column[0], [keys], text, first);
+        foreach ((string keys, string text) in MouseKeys) AddLine(column[0], [keys], text, false);
+        Heading(column[0], "Groups");
+        foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [keys], text, false);
+        Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
         int[] place = [1, 1, 0, 2, 2, 3];
-        for (int part = 0; part < Keys.Parts.Length; part++)
+        for (int part2 = 0; part2 < Keys.Parts.Length; part2++)
         {
-            (string name, Act from) = Keys.Parts[part];
-            int end = part + 1 < Keys.Parts.Length ? (int)Keys.Parts[part + 1].First : Enum.GetValues<Act>().Length;
-            VBoxContainer into = column[place[part]];
+            (string name, Act from) = Keys.Parts[part2];
+            int end = part2 + 1 < Keys.Parts.Length ? (int)Keys.Parts[part2 + 1].First : Enum.GetValues<Act>().Length;
+            VBoxContainer into = column[place[part2]];
             Heading(into, name);
             for (int act = (int)from; act < end; act++)
             {
                 (string Name, Act[] Acts) many = Together.FirstOrDefault(t => t.Acts.Contains((Act)act));
-                if (many.Acts != null && many.Acts[0] != (Act)act) continue;
-                string[] caps = [.. (many.Acts ?? [(Act)act]).Select(Keys.Name)];
-                if (caps is ["Left", "Right", "Up", "Down"]) caps = ["Arrow keys"];
-                AddLine(into, caps, many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), First.Contains((Act)act)).Name = $"KeyOf{(Act)act}";
+                if (many.Acts != null && many.Acts[0] != (Act)act || known.Contains((Act)act)) continue;
+                AddLine(into, [.. (many.Acts ?? [(Act)act]).Select(Keys.Name)], many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), false).Name = $"KeyOf{(Act)act}";
             }
         }
-        Heading(column[3], "Groups");
-        foreach ((string keys, string text, bool first) in GroupKeys) AddLine(column[3], [keys], text, first);
 
         static void Heading(VBoxContainer into, string name)
         {
-            Label label = Menu.Heading(into, name, 22, Menu.Gold);
-            (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 28 : 40), VerticalAlignment.Bottom);
+            Label label = Menu.Heading(into, name, 22, Menu.Sea);
+            (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 32 : 44), VerticalAlignment.Bottom);
         }
     }
 
+    // The caps stand at the right of their room, close to the words that belong to them.
     private static HBoxContainer AddLine(VBoxContainer into, string[] keys, string text, bool first)
     {
-        PanelContainer back = Menu.Field(into, 6, 0, first ? new Color(Menu.Gold, 0.5f) : null);
-        back.SizeFlagsVertical = SizeFlags.ExpandFill;
-        HBoxContainer line = Menu.Row(back, 10);
-        line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 29 : 34);
+        HBoxContainer line = Menu.Row(into, 12);
+        line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 30 : 35);
         HBoxContainer caps = Menu.Row(line, 4);
-        caps.CustomMinimumSize = new Vector2(148, 0);
+        (caps.CustomMinimumSize, caps.Alignment) = (new Vector2(first ? 116 : 134, 0), BoxContainer.AlignmentMode.End);
         foreach (string key in keys) Menu.Cap(caps, key.Replace("Keypad ", "Pad ") switch { "," => "Comma", "." => "Full stop", string other => other }, Menu.Tight ? 16 : 18, first);
-        Label words = Menu.Words(line, text, 18, first ? Menu.Ink : new Color("d3e2ea"), first ? Look.Strong : null);
-        (words.SizeFlagsHorizontal, words.ClipText) = (SizeFlags.ExpandFill, true);
+        Label words = Menu.Words(line, text, first ? 20 : 18, first ? Menu.Ink : new Color("e2edf3"), first ? Look.Strong : null);
+        (words.SizeFlagsHorizontal, words.ClipText, words.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
         return line;
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         "Hovercraft go over land and sea, but they are fragile.",
         "Put an extractor on every vent you hold. Each one pays for a tank every minute or two.",
         "Hold Shift to give several orders. The way turns red where the sea gets there first.",
-        "On the flats a building stops at Flood, unless it stands on sea legs.",
+        "On the flats a building stops at Flood, unless it stands on sea legs: long stilts.",
         "Wrecks hold brine-fire, also a ship that sank. Whoever stands beside one gets it.",
     ];
     private static int _tip = -1;
@@ -25,7 +25,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Control root = Menu.Ground("ebb", dark: 0.10f);
+        Control root = Menu.Ground("ebb", dark: 0.12f);
         AddChild(root);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -73,13 +73,12 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         bool bases = setup.Mode == MatchMode.Bases;
         if (bases && nation.Own is { } unit)
         {
-            TextureRect picture = Menu.Unit(inside, Look.Portrait(unit), 168, 126);
+            TextureRect picture = Menu.Unit(inside, GD.Load<Texture2D>($"res://assets/menu/own-{nation.Id}.webp"), 200, 136);
             var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
             edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.AddChild(edge);
         }
         Menu.Line(panel);
-        string[] parts = nation.Shines.Split(". ");
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
         {
@@ -88,8 +87,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             if (setup.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
         }
         else Line("tank", "Units", "The same free units for both sides");
-        Line("wave", "Likes", parts[0]["Likes ".Length..]);
-        if (parts.Length > 1) Line("warning", "Careful", parts[1].TrimEnd('.')["Careful ".Length..]);
+        Line("wave", "Strong at", nation.Strong);
+        Line("warning", "Weak at", nation.Weak);
 
         void Line(string icon, string name, string text)
         {

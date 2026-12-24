@@ -87,7 +87,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
-        await Press("Vents only");
+        await PressRule("Vents only");
         Check("the match can be played without bases", !MatchChoice.Bases);
         await Press("Easy");
         await Press("START");
@@ -116,7 +116,7 @@ public partial class SelfTest(Main main) : Node
             {
                 await Press("Leave the match");
                 await Press("PLAY");
-                await Press("With bases");
+                await PressRule("With bases");
                 await CheckBases();
             }
             else await Press("Leave the match");
@@ -128,8 +128,11 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckCountries()
     {
         SetupScreen setup = Find<SetupScreen>(main).Single();
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()));
+        await Click(Find<Button>(main).Single(b => b.Name == "Opponent").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
         await Click(setup.KeyOf("libya", false).GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
@@ -627,9 +630,9 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckPowers()
     {
         await Press("Easy");
-        await Press("None");
+        await PressRule("None");
         bool none = MatchChoice.Weapons == MassWeapons.None && new Match(MatchChoice.Setup(1)) is var without && without.IsForbidden(without.World.Types.Find("missile-silo"));
-        await Press(FindButton(main, "All") != null ? "All" : "Allowed");
+        await PressRule("All");
         Check("weapons of mass destruction can be forbidden before the match", none && MatchChoice.Weapons == MassWeapons.All);
         // Nobody plays the other side: the computer would hunt the silo.
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("egypt", "germany"));
@@ -887,6 +890,18 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
+    /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
+    private async Task PressRule(string rule)
+    {
+        await Press("Change rules");
+        await Frames(2);
+        Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
+        await Press(rule);
+        await Frames(3);
+        await Press("Done");
+        await Frames(3);
+    }
+
     private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>

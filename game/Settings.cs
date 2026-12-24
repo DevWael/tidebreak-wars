@@ -16,12 +16,12 @@ public static class Settings
     /// <summary>How the screen and the view behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
-        ("Scroll at the edge of the screen", "edge", "The view moves while the mouse is at the edge.", true),
-        ("Zoom towards the mouse", "zoom_to_mouse", "The wheel goes towards the place under the mouse, not the middle of the screen.", true),
-        ("Look from lower down when close", "low_view", "Close to the ground the view tips up, so that you see faces, waves and the horizon.", true),
+        ("Scroll at the edge of the screen", "edge", "The view moves when the mouse is there.", true),
+        ("Zoom towards the mouse", "zoom_to_mouse", "Without it, towards the middle.", true),
+        ("Lower the camera when you zoom in", "low_view", "So that you see the horizon.", true),
         ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
-        ("Hints in the match", "hints", "Shows the way from the first power plant to the first tank. After that it switches itself off.", true),
-        ("Bright flashes", "bright_flashes", "A nuclear blast makes the whole screen white for a moment. Without it the flash is faint.", true),
+        ("Hints in the match", "hints", "They show the way to your first tank. After that they stop by themselves.", true),
+        ("Bright flashes", "bright_flashes", "A nuclear blast fills the screen with white. Off makes it faint.", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
