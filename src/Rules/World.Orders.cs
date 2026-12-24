@@ -61,9 +61,9 @@ public sealed partial class World
                 }
                 break;
             default:
-                foreach (IGrouping<Mover, int> group in units.GroupBy(i => Kind[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
+                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
                 if (command.CellEnd < 0) break;
-                int slowest = units.Min(i => MoverData.Speed[(int)Kind[i]]);
+                int slowest = units.Min(i => TypeOf(i).Speed);
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }
@@ -71,7 +71,7 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target >= Count || !Alive[target] || target == i) return;
+        if (target < 0 || target >= Count || !Alive[target] || target == i || Blow(i, target) == 0) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -80,7 +80,7 @@ public sealed partial class World
 
     private void FireAtPlace(int i, int cell)
     {
-        if (cell < 0) return;
+        if (cell < 0 || TypeOf(i).Damage == 0) return;
         Halt(i);
         Order[i] = OrderKind.ForceFire;
         _fireAt[i] = cell;
@@ -95,7 +95,7 @@ public sealed partial class World
     private void UseAbility(int i)
     {
         if (Tick < AbilityReady[i]) return;
-        if (Kind[i] == Mover.Tank)
+        if (TypeOf(i).Ability == Ability.LockDown)
         {
             // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i)) return;
@@ -105,7 +105,7 @@ public sealed partial class World
             if (Locked[i]) Unlock(i); else LockDown(i);
             _ownLock[i] = false;
         }
-        else if (Kind[i] == Mover.Hover)
+        else if (TypeOf(i).Ability == Ability.SurgeBoost)
         {
             // Surge Boost: 60% faster for 4 seconds.
             _boostUntil[i] = Tick + 4 * Tide.TicksPerSecond;
@@ -146,7 +146,7 @@ public sealed partial class World
         int place = FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         Unlock(i);
-        Reserve(i, Kind[i], place, 60 * Tide.TicksPerSecond);
+        Reserve(i, place, 60 * Tide.TicksPerSecond);
         Order[i] = order;
         _goal[i] = place;
         _step[i] = -1;
@@ -158,13 +158,13 @@ public sealed partial class World
     private int Slot(int[] units, int n, int target)
     {
         int columns = Math.Max(1, Numbers.Sqrt(units.Length * 3 / 2)), rows = (units.Length + columns - 1) / columns;
-        int gap = MoverData.Reach[(int)Kind[units[n]]] * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1; // the two teams line up as mirror images
+        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1; // the two teams line up as mirror images
         int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
         int y = Math.Clamp(target / Map.Width + side * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
         return y * Map.Width + x;
     }
 
-    /// <summary>Sends units of one kind to a place, each to its own spot: a block, or a line between two places.</summary>
+    /// <summary>Sends units of one type to a place, each to its own spot: a block, or a line between two places.</summary>
     private void Send(int[] units, OrderKind order, int target, int end)
     {
         if (target < 0) return;
@@ -228,10 +228,10 @@ public sealed partial class World
         return best;
     }
 
-    private void Reserve(int i, Mover kind, int cell, int ticks)
+    private void Reserve(int i, int cell, int ticks)
     {
         _spot[i] = cell;
-        int reach = MoverData.Reach[(int)kind] * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
+        int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
             {
@@ -245,7 +245,7 @@ public sealed partial class World
     private void Release(int i)
     {
         if (_spot[i] < 0) return;
-        int reach = MoverData.Reach[(int)Kind[i]] * 7 / 5 / Map.CellSize, x = _spot[i] % Map.Width, y = _spot[i] / Map.Width;
+        int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = _spot[i] % Map.Width, y = _spot[i] / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
                 if (_reservedBy[ny * Map.Width + nx] == i) _finder.ReservedUntil[ny * Map.Width + nx] = 0;
@@ -308,7 +308,7 @@ public sealed partial class World
         }
         if (_goal[i] == PathFinder.Safety)
         {
-            if (found && path.Count > 0) Reserve(i, kind, path[^1].Cell, 60 * Tide.TicksPerSecond);
+            if (found && path.Count > 0) Reserve(i, path[^1].Cell, 60 * Tide.TicksPerSecond);
             else if (found) Arrive(i); // it stands there already
             return;
         }
@@ -318,7 +318,7 @@ public sealed partial class World
             if (!found || _finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
             return;
         }
-        if (found && _cautious[i] && IsTrap(team, kind, _goal[i], Tick + _finder.Duration)) { found = false; path.Clear(); }
+        if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + _finder.Duration)) { found = false; path.Clear(); }
         if (found && _finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {
             // Too long to wait out here: park on safe ground first and cross when the tide allows.
@@ -333,7 +333,7 @@ public sealed partial class World
 
         bool Find(int goal)
         {
-            bool result = _finder.Find(team, kind, MoverData.Speed[(int)kind], start, goal, Tick, path);
+            bool result = _finder.Find(team, kind, TypeOf(i).Speed, start, goal, Tick, path);
             CellsSearched += _finder.Opened;
             return result;
         }

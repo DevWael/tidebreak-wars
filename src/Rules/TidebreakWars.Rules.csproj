@@ -5,4 +5,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/game/*.csv" LogicalName="%(Filename)%(Extension)" /></ItemGroup>
 </Project>

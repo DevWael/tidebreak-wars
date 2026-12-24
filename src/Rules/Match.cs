@@ -19,8 +19,8 @@ public sealed class Match
     public static int VentY(int vent) => vent == 1 ? Map.Height * Map.CellSize / 2 : Map.CentreY(VentCell[vent]);
 
     // Every reinforcement wave has the same units for both sides.
-    private static readonly Mover[] Wave = [Mover.Tank, Mover.Tank, Mover.Hover, Mover.Ship];
-    private static readonly int[] Start = [10, 6, 5]; // tanks, hovercraft, ships
+    private static readonly string[] Units = ["halberd", "skiff-lancer", "lamplighter"];
+    private static readonly int[] Wave = [0, 0, 1, 2], Start = [10, 6, 5]; // Units in each wave, and how many of each at the start
 
     public readonly World World;
     public readonly int PointsToWin;
@@ -39,15 +39,17 @@ public sealed class Match
     private int _leader = -1;
     private readonly int[] _extra = new int[2];     // units more or fewer in each wave
     private readonly ulong _seed;
+    private readonly int[] _types;                 // Units, as numbers in the catalogue
 
     public Match(ulong seed, int pointsToWin = 1000)
     {
         PointsToWin = pointsToWin;
         _seed = seed;
         World = new World(seed, 500, WorldSettings.Match);
-        for (int kind = 0; kind < 3; kind++)
+        _types = [.. Units.Select(World.Types.Find)];
+        for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
-                for (byte team = 0; team < 2; team++) World.Add((Mover)kind, team, Map.Home(team, (Mover)kind));
+                for (byte team = 0; team < 2; team++) Add(kind, team);
     }
 
     public void AddBot(byte team, BotLevel level)
@@ -84,6 +86,8 @@ public sealed class Match
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == team) size++;
         return size;
     }
+
+    private void Add(int kind, byte team) => World.Add(_types[kind], team, Map.Home(team, World.Types[_types[kind]].Mover));
 
     private void HoldVents()
     {
@@ -126,8 +130,8 @@ public sealed class Match
             for (int n = Math.Max(0, -_extra[team]); n < Wave.Length + Math.Max(0, _extra[team]); n++)
             {
                 // The extra unit is a different one each time.
-                Mover kind = n < Wave.Length ? Wave[n] : (Mover)(World.Tick / ReinforceEvery % 3);
-                if (room-- > 0) World.Add(kind, team, Map.Home(team, kind));
+                int kind = n < Wave.Length ? Wave[n] : World.Tick / ReinforceEvery % Units.Length;
+                if (room-- > 0) Add(kind, team);
             }
         }
     }

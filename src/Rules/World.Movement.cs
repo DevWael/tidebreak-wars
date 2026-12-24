@@ -11,7 +11,7 @@ public sealed partial class World
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
         if (!IsMoving(i) || fighting)
         {
-            if (!fighting) Reserve(i, kind, cell, 60);
+            if (!fighting) Reserve(i, cell, 60);
             if (!fighting && _later[i] >= 0)
             {
                 if (!Map.IsSafe(Team[i], kind, cell)) { GoToSafety(i, OrderKind.Retreat); return; }
@@ -29,7 +29,7 @@ public sealed partial class World
             if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
-            if (!IsTrap(Team[i], kind, cell, Tick))
+            if (!IsTrap(Team[i], Type[i], cell, Tick))
             {
                 int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
                 if (aside >= 0) Step(i, aside);
@@ -63,7 +63,7 @@ public sealed partial class World
     {
         // Look up to 200 cells ahead with the time the unit will really need.
         List<PathFinder.Stop> path = _path[i];
-        int speed = MoverData.Speed[(int)Kind[i]], last = Math.Min(path.Count, _next[i] + 200);
+        int speed = TypeOf(i).Speed, last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
         for (int n = _next[i]; n < last; n++)
@@ -137,11 +137,11 @@ public sealed partial class World
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
-                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, MoverData.Speed[(int)kind] / 2, out moveX, out moveY);
+                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, TypeOf(i).Speed / 2, out moveX, out moveY);
                 }
-                else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Tank && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
+                else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
-                    int speed = PathFinder.SpeedOn(Map, kind, MoverData.Speed[(int)kind], cell, Tick) * _slow[i] / 1000;
+                    int speed = PathFinder.SpeedOn(Map, kind, TypeOf(i).Speed, cell, Tick) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
                     if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
@@ -177,7 +177,7 @@ public sealed partial class World
     {
         int distance = Numbers.Sqrt((long)dx * dx + (long)dy * dy);
         if (distance == 0) return;
-        int wayX = (int)(dx * 1000L / distance), wayY = (int)(dy * 1000L / distance), turn = MoverData.Turn[(int)Kind[i]];
+        int wayX = (int)(dx * 1000L / distance), wayY = (int)(dy * 1000L / distance), turn = TypeOf(i).Turn;
         long side = (long)FaceX[i] * wayY - (long)FaceY[i] * wayX, front = (long)FaceX[i] * wayX + (long)FaceY[i] * wayY;
         if (front > 0 && Math.Abs(side) <= turn * 1000L) { FaceX[i] = wayX; FaceY[i] = wayY; return; }
         int direction = side >= 0 ? 1 : -1;
@@ -223,7 +223,8 @@ public sealed partial class World
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
     private void Push(int i)
     {
-        int kind = (int)Kind[i], x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
+        UnitType me = TypeOf(i);
+        int x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
         long pushX = 0, pushY = 0;
         bool moving = IsMoving(i) && !StopsToFight(i);
         _slow[i] = 1000;
@@ -232,8 +233,8 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i) continue;
-                    int otherKind = (int)Kind[other];
-                    long dx = x - X[other], dy = y - Y[other], reach = MoverData.Reach[kind] + MoverData.Reach[otherKind] + 2000;
+                    UnitType you = TypeOf(other);
+                    long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;
                     if (square >= reach * reach) continue;
                     bool otherMoving = IsMoving(other) && !StopsToFight(other);
@@ -244,9 +245,9 @@ public sealed partial class World
                         long sameWay = (long)FaceX[i] * FaceX[other] + (long)FaceY[i] * FaceY[other];
                         if (ahead > 850 && sameWay > 300_000) _slow[i] = Math.Min(_slow[i], 350);
                     }
-                    int radii = MoverData.Radius[kind] + MoverData.Radius[otherKind];
-                    foreach (int mine in MoverData.Hull[kind])
-                        foreach (int theirs in MoverData.Hull[otherKind])
+                    int radii = me.Radius + you.Radius;
+                    foreach (int mine in me.Hull)
+                        foreach (int theirs in you.Hull)
                         {
                             long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
                             long gap = ox * ox + oy * oy;
@@ -264,13 +265,13 @@ public sealed partial class World
                             pushY += ox * share / distance / 2;
                         }
                 }
-        int limit = MoverData.Speed[kind] * 3 / 2;
+        int limit = me.Speed * 3 / 2;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }
 
     /// <summary>Tanks on their way to safety may drive through water; it is that or drown.</summary>
-    private bool MayWade(int i) => Kind[i] == Mover.Tank && _goal[i] == PathFinder.Safety && IsMoving(i);
+    private bool MayWade(int i) => Kind[i] == Mover.Land && _goal[i] == PathFinder.Safety && IsMoving(i);
 
     private bool TryMove(int i, int from, int dx, int dy)
     {

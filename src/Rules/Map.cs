@@ -1,31 +1,5 @@
 namespace TidebreakWars.Rules;
 
-public enum Mover { Tank, Hover, Ship }
-
-/// <summary>Numbers for each mover, from the object reference: Halberd, Skiff Lancer and Lamplighter.</summary>
-public static class MoverData
-{
-    public static readonly string[] Name = ["Halberd", "Skiff Lancer", "Lamplighter"];
-    public static readonly int[] Speed = [325, 650, 400];       // mm per tick
-    public static readonly int[] Turn = [55, 140, 40];          // how quickly the hull turns, in 1/1000 per tick
-    public static readonly int[] Health = [1200, 420, 1500];
-    public static readonly int[] Range = [55_000, 50_000, 70_000]; // mm
-    public static readonly int[] Damage = [120, 64, 140];       // one shot or volley
-    public static readonly int[] Reload = [50, 24, 40];         // ticks
-    public static readonly int[] HitChance = [88, 80, 85];      // percent, against a moving target
-    // Percent of damage against a Halberd, a Skiff Lancer and a Lamplighter. Energy is strong against heavy armour.
-    public static readonly int[][] Against = [[125, 100, 100], [125, 100, 100], [100, 100, 100]];
-
-    public static readonly int[] Worth = [1100, 700, 1300];     // brine-fire
-    // What each unit prefers to shoot at, in percent: first choice, second choice, the rest.
-    public static readonly int[][] Prefers = [[150, 100, 120], [150, 120, 100], [120, 100, 150]];
-
-    // A hull is a row of circles, so a ship is long and narrow instead of round.
-    public static readonly int[] Radius = [2900, 2100, 4000];   // mm
-    public static readonly int[][] Hull = [[-2300, 2300], [-1300, 1300], [-8600, 0, 8600]];
-    public static readonly int[] Reach = [5200, 3400, 12_600];  // from the middle to the bow
-}
-
 /// <summary>
 /// A test map in the style of Saltmarsh Crossing: two plateaus, flats and a sandbar
 /// between them, and a deep basin for each side. It is the same when turned 180 degrees.
@@ -36,6 +10,7 @@ public sealed class Map
     public const int Cells = Width * Height;
     public const int WadeDepth = 1200, ShipDraft = 1100, MaxStep = 1400; // mm
     private const int Never = -1, Always = -2;
+    private static readonly int[] Pace = [325, 650, 400]; // mm per tick: the speed that the retreat times below count with, for each mover
 
     public readonly int[] Ground = new int[Cells]; // height in mm
     // For each mover: the part of the tide cycle in which a cell is closed.
@@ -114,8 +89,12 @@ public sealed class Map
         return Distance(x, y, 50, 45) <= 40 + extra || Distance(x, y, 172, 44) <= 40 + extra;
     }
 
-    /// <summary>Ticks a unit needs from here to the nearest safe place, on open ground.</summary>
-    public int RetreatTime(int team, Mover mover, int cell) => _retreat[team * 3 + (int)mover][cell];
+    /// <summary>Ticks a unit with this speed needs from here to the nearest safe place, on open ground.</summary>
+    public int RetreatTime(int team, Mover mover, int speed, int cell)
+    {
+        int time = _retreat[team * 3 + (int)mover][cell];
+        return time == int.MaxValue ? time : (int)((long)time * Pace[(int)mover] / speed);
+    }
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
@@ -209,7 +188,7 @@ public sealed class Map
     private void FindRetreatTimes(int team, Mover mover)
     {
         int[] time = _retreat[team * 3 + (int)mover] = new int[Cells];
-        int speed = MoverData.Speed[(int)mover] * (mover == Mover.Tank ? 9 : 10) / 10;
+        int speed = Pace[(int)mover] * (mover == Mover.Land ? 9 : 10) / 10;
         var queue = new PriorityQueue<int, (int, int)>();
         for (int cell = 0; cell < Cells; cell++)
         {

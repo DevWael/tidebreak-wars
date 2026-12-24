@@ -40,16 +40,17 @@ public sealed partial class World
             if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
     }
 
-    private int Blow(int i, int enemy) => MoverData.Damage[(int)Kind[i]] * MoverData.Against[(int)Kind[i]][(int)Kind[enemy]];
+    private int Blow(int i, int enemy) => Types.Blow(Type[i], Type[enemy]);
 
-    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, MoverData.HitChance[(int)Kind[i]] + (Locked[i] ? 10 : 0)) : 100;
+    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) : 100;
 
     /// <summary>What a unit destroys each second when it fires at an enemy, in brine-fire. Finishing off is worth the most.</summary>
     private long Prize(int i, int enemy)
     {
+        if (Blow(i, enemy) == 0) return 0;
         int left = Math.Max(1, Health[enemy] - Math.Max(0, _pending[enemy] - (Aim[i] == enemy ? Blow(i, enemy) : 0)));
         int shots = (left + Blow(i, enemy) - 1) / Blow(i, enemy);
-        return (long)MoverData.Worth[(int)Kind[enemy]] * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * MoverData.Reload[(int)Kind[i]]);
+        return (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * TypeOf(i).Reload);
     }
 
     private void Mind(int i)
@@ -58,7 +59,7 @@ public sealed partial class World
         OrderKind order = Order[i];
         if (Stances[i] == Stance.HoldFire && (order == OrderKind.AttackMove || Locked[i])) CarryOn(i);
         bool free = order is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire;
-        if (!free && (Kind[i] != Mover.Hover || !Auto[i])) return; // it does exactly what it was told
+        if (!free && (TypeOf(i).Ability != Ability.SurgeBoost || !Auto[i])) return; // it does exactly what it was told
         LookAround(i);
         bool contact = _seenCount > 0;
         if (contact)
@@ -67,7 +68,7 @@ public sealed partial class World
             _lastSeen[i] = Tick;
         }
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
-        if (Kind[i] == Mover.Hover && Auto[i]) ConsiderBoost(i);
+        if (TypeOf(i).Ability == Ability.SurgeBoost && Auto[i]) ConsiderBoost(i);
         if (!free) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
@@ -80,7 +81,7 @@ public sealed partial class World
     private void LookAround(int i)
     {
         _seenCount = 0;
-        int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = (int)Kind[i];
+        int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = TypeOf(i).Cost;
         int post = Order[i] != OrderKind.None ? -1 : _guard[i] >= 0 ? _guard[i] : CellOf(i);
         long reach = RangeOf(i), notice = reach + (Stances[i] == Stance.Aggressive ? 60_000 : 20_000);
         long friends = Strength(i), foes = 0;
@@ -93,7 +94,7 @@ public sealed partial class World
                     long square = DistanceBetween(i, other);
                     if (square > 100_000L * 100_000) continue;
                     if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000) comrades++; continue; }
-                    int range = RangeOf(other), kind = (int)Kind[other];
+                    int range = RangeOf(other);
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
                     bool matters = square < notice * notice || square < (range + 8000L) * (range + 8000L) || helps && Stances[i] != Stance.HoldGround;
@@ -101,11 +102,11 @@ public sealed partial class World
                     if (!matters || _seenCount == NearLimit) continue;
                     int n = _seenCount++;
                     _seen[n] = other;
-                    _theirReach[n] = Kind[other] == Mover.Tank && IsCaught(other) ? 0 : range; // swamped tanks cannot fire
+                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) ? 0 : range; // swamped tanks cannot fire
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], reach + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
-                    int blow = Blow(other, i), shots = Math.Max(1, (Health[i] + blow - 1) / blow);
-                    _threat[n] = MoverData.Worth[mine] * (long)Tide.TicksPerSecond * 1000 / (shots * MoverData.Reload[kind]);
+                    int blow = Blow(other, i), shots = blow == 0 ? 0 : Math.Max(1, (Health[i] + blow - 1) / blow);
+                    _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * TypeOf(other).Reload);
                 }
         // How soon an enemy would destroy this unit is known. How likely it is to pick this one depends on how many it
         // can choose from. Friends close by think alike, so a unit counts on most of them to come along.
@@ -121,7 +122,7 @@ public sealed partial class World
     }
 
     /// <summary>What a unit counts for in a fight: its price times the health it has left.</summary>
-    private long Strength(int i) => (long)MoverData.Worth[(int)Kind[i]] * Health[i] / (MoverData.Health[(int)Kind[i]] * 100);
+    private long Strength(int i) => (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
 
     /// <summary>The gain and the loss each second at a place. A target just out of range still pulls a little.</summary>
     private (long Gain, long Loss, int Target) Judge(int i, long x, long y, long range)
@@ -143,7 +144,7 @@ public sealed partial class World
 
     private void ChoosePlace(int i)
     {
-        int kind = (int)Kind[i], here = CellOf(i), range = MoverData.Range[kind], speed = MoverData.Speed[kind];
+        int here = CellOf(i), range = TypeOf(i).Range, speed = TypeOf(i).Speed;
         (long gain, long loss, _) = Judge(i, X[i], Y[i], range);
         long now = gain - loss * _caution / 1000, stay = now + Pull(i, X[i], Y[i]), best = stay;
         bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire;
@@ -178,7 +179,7 @@ public sealed partial class World
                 place = cell;
             }
         }
-        if (Kind[i] == Mover.Tank && ConsiderLock(i, here, best, loss)) return;
+        if (TypeOf(i).Ability == Ability.LockDown && ConsiderLock(i, here, best, loss)) return;
         if (Locked[i] || Tick < _busyUntil[i]) return;
         if (place == here || best < stay + 6 + Math.Abs(stay) / 10)
         {
@@ -223,7 +224,7 @@ public sealed partial class World
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
     private bool CanStand(int i, int cell, int travel) =>
         Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[cell] <= Tick || _reservedBy[cell] == i) &&
-        !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrap(Team[i], Kind[i], cell, Tick + travel);
+        !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrap(Team[i], Type[i], cell, Tick + travel);
 
     /// <summary>Whether a unit can go to a place in a straight line, without a cliff or water in the way.</summary>
     private bool IsClearWay(int i, int x, int y)
@@ -242,7 +243,7 @@ public sealed partial class World
     private void Step(int i, int place)
     {
         Release(i);
-        Reserve(i, Kind[i], place, 10 * Tide.TicksPerSecond);
+        Reserve(i, place, 10 * Tide.TicksPerSecond);
         _step[i] = _goal[i] = place;
         Request(i);
     }
@@ -274,7 +275,7 @@ public sealed partial class World
         int post = _guard[i];
         if (post < 0 || IsMoving(i) || _queued[i] || Tick - _lastSeen[i] < (Stances[i] == Stance.Aggressive ? 5 : 3) * Tide.TicksPerSecond) return;
         if (Near(i, post, 4000)) { _guard[i] = -1; return; }
-        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / MoverData.Speed[(int)Kind[i]])) Step(i, post);
+        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / TypeOf(i).Speed)) Step(i, post);
         else if (Near(i, post, 12_000)) _guard[i] = -1; // somebody else stands there now
     }
 
@@ -285,9 +286,9 @@ public sealed partial class World
     private bool ConsiderLock(int i, int here, long best, long loss)
     {
         if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i)) return Locked[i];
-        (long gain, _, int target) = Judge(i, X[i], Y[i], MoverData.Range[0] * 7L / 5);
+        (long gain, _, int target) = Judge(i, X[i], Y[i], TypeOf(i).Range * 7L / 5);
         long value = gain - loss * _caution / 1000 + Pull(i, X[i], Y[i]);
-        bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Kind[i], here, Tick + 6 * Tide.TicksPerSecond);
+        bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Type[i], here, Tick + 6 * Tide.TicksPerSecond);
         if (Locked[i])
         {
             int patience = Order[i] == OrderKind.AttackMove ? 20 : 60;
@@ -297,7 +298,7 @@ public sealed partial class World
             return true;
         }
         if (!Auto[i] || leaving || target < 0 || Tick < _noLock[i] || value < best + 10 + Math.Abs(best) / 2) return false;
-        if (IsTrap(Team[i], Kind[i], here, Tick + 20 * Tide.TicksPerSecond)) return false;
+        if (IsTrap(Team[i], Type[i], here, Tick + 20 * Tide.TicksPerSecond)) return false;
         LockDown(i);
         _ownLock[i] = true;
         return true;

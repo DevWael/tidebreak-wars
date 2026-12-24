@@ -34,9 +34,11 @@ public sealed partial class World
 
     public readonly Map Map = new();
     public readonly WorldSettings Settings;
+    public readonly Catalogue Types;
     public readonly int[] X, Y;             // mm
     public readonly int[] FaceX, FaceY;     // direction of the hull, 1000 long
-    public readonly Mover[] Kind;
+    public readonly int[] Type;             // the number of the unit in the catalogue
+    public readonly Mover[] Kind;           // how it moves: always the mover of its type
     public readonly byte[] Team;
     public readonly bool[] Alive;
     public readonly int[] Health;           // 1/100 of a hit point
@@ -77,13 +79,14 @@ public sealed partial class World
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
     private Random64 _random;
 
-    public World(ulong seed, int capacity, WorldSettings settings)
+    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null)
     {
+        Types = types ?? Catalogue.Standard;
         Settings = settings;
         _finder = new PathFinder(Map) { Margin = settings.Margin };
         _random = new Random64(seed);
         X = new int[capacity]; Y = new int[capacity]; FaceX = new int[capacity]; FaceY = new int[capacity];
-        Kind = new Mover[capacity]; Team = new byte[capacity]; Alive = new bool[capacity];
+        Type = new int[capacity]; Kind = new Mover[capacity]; Team = new byte[capacity]; Alive = new bool[capacity];
         Health = new int[capacity]; Aim = new int[capacity]; Order = new OrderKind[capacity];
         Stances = new Stance[capacity]; Locked = new bool[capacity]; AbilityReady = new int[capacity];
         _guard = new int[capacity]; _busyUntil = new int[capacity]; _boostUntil = new int[capacity]; _pace = new int[capacity]; _fireAt = new int[capacity];
@@ -103,15 +106,18 @@ public sealed partial class World
     public int Random(int limit) => _random.Next(limit);
 
     /// <summary>Adds a unit at the free place nearest to a cell. Returns -1 when the match is full.</summary>
-    public int Add(Mover kind, byte team, int cell)
+    public int Add(int type, byte team, int cell)
     {
         if (Count == X.Length) return -1;
         int i = Count++;
+        UnitType unit = Types[type];
+        Mover kind = unit.Mover;
         cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
+        Type[i] = type;
         Kind[i] = kind;
         Team[i] = team;
         Alive[i] = true;
-        Health[i] = MoverData.Health[(int)kind] * 100;
+        Health[i] = unit.Health * 100;
         X[i] = _checkX[i] = Map.CentreX(cell);
         Y[i] = _checkY[i] = Map.CentreY(cell);
         FaceY[i] = team == 0 ? 1000 : -1000;
@@ -120,10 +126,10 @@ public sealed partial class World
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = Character(i);
-        Auto[i] = kind == Mover.Hover; // Surge Boost never holds a unit back. Lock Down does, so tanks wait for permission.
+        Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
         _lastHit[i] = -10_000;
-        Reserve(i, kind, cell, 60 * Tide.TicksPerSecond);
+        Reserve(i, cell, 60 * Tide.TicksPerSecond);
         return i;
     }
 
@@ -168,6 +174,7 @@ public sealed partial class World
         return hash;
     }
 
+    public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The places a unit still has to visit after the one it is going to now.</summary>
     public IEnumerable<int> Waypoints(int i) => _plan[i].Select(p => p.Kind == OrderKind.Attack ? CellOf(p.Target) : p.Cell);
@@ -180,10 +187,11 @@ public sealed partial class World
     public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick);
 
     /// <summary>True when a unit that is at a cell at this tick could no longer leave it before the water comes (or, for a ship, goes).</summary>
-    public bool IsTrap(int team, Mover kind, int cell, int tick)
+    public bool IsTrap(int team, int type, int cell, int tick)
     {
+        Mover kind = Types[type].Mover;
         if (Map.NeverCloses(kind, cell)) return false;
-        int retreat = Map.RetreatTime(team, kind, cell);
+        int retreat = Map.RetreatTime(team, kind, Types[type].Speed, cell);
         // Ships are slow to turn, so they start a little earlier.
         int extra = kind == Mover.Ship ? Settings.RetreatExtra + 8 * Tide.TicksPerSecond : Settings.RetreatExtra;
         return retreat == int.MaxValue || Map.UntilClosed(kind, cell, tick) < (long)retreat * Settings.RetreatPercent / 100 + extra;

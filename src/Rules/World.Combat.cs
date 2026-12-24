@@ -9,7 +9,7 @@ public sealed partial class World
     public readonly int[] LostInBattle = new int[2];
     public readonly int[] LostToWater = new int[2];
 
-    public int RangeOf(int i) => Locked[i] && Tick >= _busyUntil[i] ? MoverData.Range[(int)Kind[i]] * 7 / 5 : MoverData.Range[(int)Kind[i]];
+    public int RangeOf(int i) => Locked[i] && Tick >= _busyUntil[i] ? TypeOf(i).Range * 7 / 5 : TypeOf(i).Range;
 
     private bool InRange(int i, int enemy)
     {
@@ -32,7 +32,7 @@ public sealed partial class World
         if (Aim[i] >= 0 && (!Alive[Aim[i]] || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + i) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
         // Swamped tanks cannot fire. Beached ships can.
-        if (Aim[i] < 0 || _reload[i] > 0 || Kind[i] == Mover.Tank && IsCaught(i)) return;
+        if (Aim[i] < 0 || _reload[i] > 0 || Kind[i] == Mover.Land && IsCaught(i)) return;
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
         if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]]) Fire(i, Aim[i]);
@@ -44,17 +44,18 @@ public sealed partial class World
     /// </summary>
     private int ChooseTarget(int i)
     {
-        int kind = (int)Kind[i], best = -1, reachable = 0;
+        int best = -1, reachable = 0;
+        int[] prefers = TypeOf(i).Prefers;
         long bestScore = 0, range = RangeOf(i);
         for (int enemy = 0; enemy < Count; enemy++)
         {
             if (!Alive[enemy] || Team[enemy] == Team[i]) continue;
             long square = DistanceBetween(i, enemy);
-            if (square > range * range) continue;
+            if (square > range * range || Blow(i, enemy) == 0) continue;
             reachable++;
             long theirs = RangeOf(enemy);
             int threat = 100 + (square <= theirs * theirs ? 50 : 0) + (Aim[enemy] >= 0 && DistanceBetween(i, Aim[enemy]) < 30_000L * 30_000 ? 50 : 0);
-            long score = Prize(i, enemy) * MoverData.Prefers[kind][(int)Kind[enemy]] * threat * (enemy == Aim[i] ? 5 : 4);
+            long score = Prize(i, enemy) * prefers[(int)TypeOf(enemy).Armour] * threat * (enemy == Aim[i] ? 5 : 4);
             // Already lost to shots on their way.
             if (_landing[enemy] >= Health[enemy] || _pending[enemy] - (enemy == Aim[i] ? Blow(i, enemy) : 0) >= Health[enemy]) score = score * 3 / 10;
             score = score * 1000 / (1000 + 1000 * Numbers.Sqrt(square) / range);
@@ -66,8 +67,7 @@ public sealed partial class World
 
     private void Fire(int i, int enemy)
     {
-        int kind = (int)Kind[i];
-        _reload[i] = MoverData.Reload[kind];
+        _reload[i] = TypeOf(i).Reload;
         bool hit = !_moved[enemy] || _random.Next(100) < HitChance(i, enemy);
         Note(hit ? EventKind.Shot : EventKind.Miss, i, enemy);
         if (hit) { _hits.Add((i, enemy)); _landing[enemy] += Blow(i, enemy); }
@@ -84,11 +84,10 @@ public sealed partial class World
     private void Hit(int i, int enemy)
     {
         if (!Alive[enemy]) return;
-        int kind = (int)Kind[i];
         Health[enemy] -= Blow(i, enemy);
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;
-        Nerve[enemy] = Math.Max(100, Nerve[enemy] - MoverData.Damage[kind] * 60 / MoverData.Health[(int)Kind[enemy]]);
+        Nerve[enemy] = Math.Max(100, Nerve[enemy] - TypeOf(i).Damage * 60 / TypeOf(enemy).Health);
         if (Health[enemy] <= 0) { LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
     }
 
@@ -100,8 +99,8 @@ public sealed partial class World
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
-        if (_reload[i] > 0 || Kind[i] == Mover.Tank && IsCaught(i)) return;
-        _reload[i] = MoverData.Reload[(int)Kind[i]];
+        if (_reload[i] > 0 || Kind[i] == Mover.Land && IsCaught(i)) return;
+        _reload[i] = TypeOf(i).Reload;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, -1, Map.CentreX(cell), Map.CentreY(cell)));
         for (int other = 0; other < Count; other++) if (Alive[other] && other != i && Near(other, cell, 5000)) _hits.Add((i, other));
     }
@@ -121,8 +120,8 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i]) continue;
-            int full = MoverData.Health[(int)Kind[i]] * 100;
-            if (Kind[i] == Mover.Tank && IsCaught(i))
+            int full = TypeOf(i).Health * 100;
+            if (Kind[i] == Mover.Land && IsCaught(i))
             {
                 Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
