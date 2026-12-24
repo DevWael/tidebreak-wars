@@ -11,7 +11,12 @@ public partial class Battle
     public float WantedZoom => _wantedZoom;
     public float Yaw => _yaw;
     private Vector3 _focus;
-    private float _zoom = 205, _wantedZoom = 205;
+    public const float NormalZoom = 205, NormalTilt = 54.2f;
+    private float _zoom = NormalZoom, _wantedZoom = NormalZoom, _chosenZoom = NormalZoom, _chosenTurn;
+    // Pictures and measurements always look the same, whatever the player has chosen.
+    private float ChosenZoom => _follows ? Settings.Zoom : NormalZoom;
+    private float ChosenTurn => _follows ? Mathf.DegToRad(Settings.Turn) : 0;
+    private float ChosenTilt => _follows ? Settings.Tilt : NormalTilt;
     private float _yaw;
     private readonly Vector3?[] _bookmarks = new Vector3?[4];
 
@@ -24,12 +29,12 @@ public partial class Battle
         _zoomTo = mouse is { } at && !PointerOnScreen && Settings.Has(Habit.ZoomToMouse) ? GroundUnder(at) : null;
     }
 
-    private void ResetCamera() { _yaw = 0; _wantedZoom = 205; }
+    private void ResetCamera() { _yaw = ChosenTurn; _wantedZoom = ChosenZoom; _zoomTo = null; }
 
     private void Pan(Vector2 pixels)
     {
         float scale = _zoom / 900f;
-        _focus += new Vector3(pixels.X * scale, 0, pixels.Y * scale * 1.3f).Rotated(Vector3.Up, _yaw);
+        _focus += new Vector3(pixels.X * scale, 0, pixels.Y * scale * 1.3f * Mathf.Sin(Mathf.DegToRad(NormalTilt)) / Mathf.Sin(Mathf.DegToRad(ChosenTilt))).Rotated(Vector3.Up, _yaw);
     }
 
     /// <summary>Development only.</summary>
@@ -60,12 +65,14 @@ public partial class Battle
         // Rapid scroll: the view keeps moving while the right button is held, faster the further the mouse is pulled.
         if (ScrollFrom is { } anchor && !Paused) Pan((GetViewport().GetMousePosition() - anchor) * 3 * Settings.ScrollSpeed * delta);
         _focus += new Vector3(way.X, 0, way.Y).Rotated(Vector3.Up, _yaw) * _zoom * 1.1f * Settings.ScrollSpeed * delta;
+        if (ChosenZoom != _chosenZoom) (_chosenZoom, _wantedZoom, _zoomTo) = (ChosenZoom, ChosenZoom, null); // changed in the settings: show it at once
+        if (ChosenTurn != _chosenTurn) _yaw = _chosenTurn = ChosenTurn;
         float before = _zoom;
         _zoom = Mathf.Lerp(_zoom, _wantedZoom, 1 - Mathf.Exp(-12 * delta));
         if (_zoomTo is { } target && way == Vector2.Zero && ScrollFrom == null) _focus += (target with { Y = 0 } - _focus) * (1 - _zoom / before);
         _focus = new Vector3(Mathf.Clamp(_focus.X, 10, Map.Width * 2 - 10), 0, Mathf.Clamp(_focus.Z, 10, Map.Height * 2 - 10));
         // From above everything is judged best. Close to the ground the view tips up, at the same distance.
-        float low = Settings.Has(Habit.LowView) ? Mathf.SmoothStep(125, 55, _zoom) : 0, steep = Mathf.DegToRad(Mathf.Lerp(54.2f, 38, low)), far = _zoom * 1.232f;
+        float low = Settings.Has(Habit.LowView) ? Mathf.SmoothStep(125, 55, _zoom) : 0, steep = Mathf.DegToRad(Mathf.Lerp(ChosenTilt, 38, low)), far = _zoom * 1.232f;
         Camera.Position = _focus + new Vector3(0, far * Mathf.Sin(steep), far * Mathf.Cos(steep)).Rotated(Vector3.Up, _yaw);
         Camera.LookAt(_focus);
         Camera.Position += Shaking;

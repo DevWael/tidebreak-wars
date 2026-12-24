@@ -1,13 +1,13 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 
 /// <summary>An order from a player or a bot. A match is fully described by its set-up and its commands.</summary>
 /// <param name="Player">Who gives it. Only the units of this player obey.</param>
-/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves, for AwaitTide the phase of the sea.</param>
+/// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves, for AwaitTide the phase of the sea, for SetAtOnce how many jobs each building works on at the same time.</param>
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
@@ -28,11 +28,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// For weapons of mass destruction, which everybody hears. PowerBuilt, PowerReady, Launched, CalledOff: Unit is the player,
 /// Other the type of its building. Struck: Unit is the number of the strike, and a strike can hit many times.
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
+/// Hacking, Hacked: Unit is the building, Other the hacker who breaks in or has stopped it. HackOver: it works again.
+/// Promoted: Unit has reached the level Other.
 /// 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -162,7 +164,7 @@ public sealed partial class World
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
         _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
-        Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
+        _upUntil = Fights<int>(); _hackedUntil = Fights<int>(); _hackedBy = Fights<int>(); _passwords = Fights<int>(); Rank = Fights<int>(); _deeds = Fights<int>(); Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
@@ -212,6 +214,8 @@ public sealed partial class World
     public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
         _hasRigs |= Types[type].Carries > 0;
+        _hasDivers |= Types[type].Dives > 0;
+        _hasHackers |= Types[type].Hacks > 0;
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -231,6 +235,7 @@ public sealed partial class World
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
+        if (unit.Dives > 0) _upUntil[i] = Tick + DiveTicks;
         // Two equal units that meet head-on: whoever thinks first wins. So that is drawn anew for every unit and match. If it
         // followed from the slot, the side that is set up first would lose the first fight of nearly every match.
         _beat[i] = Settings.Combat ? (int)(((_seed + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(IdOf(i) + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 4000 : i;
@@ -332,13 +337,13 @@ public sealed partial class World
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
             if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
-            if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
+            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); }
+        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); }
         FindPaths();
         Move();
         if (Settings.Combat) Crush();
-        if (Settings.Combat) Weather();
+        if (Settings.Combat) { Weather(); Surface(); }
         Tick++;
         foreach (TeamView view in Views) view.Look();
     }

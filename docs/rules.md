@@ -25,6 +25,9 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
 | `pads=3` | An airfield with room for three |
 | `lasts=90` | It only works for so many seconds |
+| `dives=15` | A submarine. In 2.5 m of water and more nobody finds it from further than 15 m |
+| `sonar=40` | Hears submarines under water up to 40 m away |
+| `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
@@ -56,6 +59,14 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
 - Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
 
+## Veterans
+
+`World.Veterans.cs`. A crew rises at 2, 4 and 7 times its own price of what it has destroyed.
+
+- `world.Rank[i]` is the level, from 0 to 3. `DeedsOf(i)` is what it has destroyed: its share of the harm times the price of the victim, so it does not matter who fires the last shot. Buildings count half. Buildings and one-way drones learn nothing.
+- Damage rises to 106, 112 and 120%, the harm it takes falls to 95, 90 and 84%. The highest level also repairs 1% a second when it is left in peace. Both numbers are inside `Blow` and `Taken`, so units and the computer count with them already.
+- The steps are small on purpose: two new tanks still beat the best one. In 80 matches of the computer, who led after 14 minutes won 65 of 73 with these bonuses and 68 of 72 without them, so they do not decide a match.
+
 ## Drones, lasers and jamming
 
 `World.Drones.cs`. They answer each other, so that no army of one kind wins.
@@ -65,6 +76,29 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - **A jammer** (`jams`): `world.IsJammed(i)` says whether a drone obeys. It does not shoot, is slow, and loses 7% of its health a second. The place counts, not the sight, so nobody has to see anybody.
 - Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
 - `EventKind.Intercepted` tells the screen of a shot that never arrives.
+
+## Submarines
+
+`World.Submarines.cs`. The tide decides where they can hide.
+
+- `world.IsUnder(i)` says whether one is under water, `DepthOf(i)` why not. It needs `World.DiveDepth` (2.5 m) of water and three seconds. Less water lifts it up at once, whatever it is doing. Ask `world.IsDeep(cell, tick)` for any place and time.
+- **Who finds it:** everybody within `dives`, whoever has `sonar` within that, and an active `Effect.Sweep` within its radius (a scout drone looks everywhere, a ship only on and under the sea). It is all in `World.FindsWithin`, and `TeamView.FoundWithin` is still the one place that says who hides. Somebody of that side must also have the place in sight. Whoever is found can be shot at by everything that hits ships.
+- A torpedo that hits shows the submarine for 3 s, like every other shot. Silent Running (`Effect.Dive`) ends that at once and halves all distances for 10 s, but it is slow and unarmed then.
+- Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
+- Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
+- The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
+- `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
+
+## Hackers
+
+`World.Hackers.cs`. The order `Attack` on an enemy building means "break into it".
+
+- Breaking in takes 4 s within `hacks`; then the building stands still for 15 s (`IsHacked`, `HackerOf`, `HackLeft`): no weapon, power, income, work, sonar, radar or countdown. What an extractor earns meanwhile goes to the hacker's player. After that it has new passwords for 25 s (`PasswordsLeft`), so nobody can hold a building down for ever.
+- **What stops them:** every hit on the hacker ends the link or the breaking in, and so does walking. A friend who pushes him aside does not. In the water he cannot work, so he goes on to dry land. A jammer beside the building seals it (`IsSealed`).
+- While the link is up the other side sees where the hacker stands. Cover Tracks (`Effect.Hide`) stops that for 10 s.
+- On an attack-move they keep back like all who cannot shoot (`KeepsBack`) and take what is worth most within reach (`HackValue`). The reach is longer than that of every turret.
+- `Snapshot.Hacks` has what the player may know: links to his own buildings, of his own hackers, and what he sees.
+- The computer (`Builder.Hackers.cs`) sends one or two along with its army and to vents that nobody guards, and its nearest guards go for a hacker who has shown himself.
 
 ## Abilities
 
@@ -84,7 +118,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - The screen must know the fourth value of `Mover`. `Snapshot.Army` leaves buildings out.
 - The path planner goes round every building, also round one that the side has not seen yet. That is the one thing a route can give away.
 
-**The sea.** `Map.FootingOf` says what a building would stand on: dry, floods, deep or uneven. `world.Legs[i]`: it stands on sea legs. `world.Offline[i]`: the sea stops it now. `world.IsFlooded(i, tick)` says it for any tick, because the tide is a schedule. A building that does something must ask `Offline` first.
+**The sea.** `Map.FootingOf` says what a building would stand on: dry, floods, deep or uneven. `world.Legs[i]`: it stands on sea legs. `world.Offline[i]`: the sea stops it now. `world.IsFlooded(i, tick)` says it for any tick, because the tide is a schedule. A building that does something must ask `world.IsStopped(i)` first: the sea stands around it, or somebody has hacked it.
 
 **Where it may stand.** `Map.SiteFor` asks the ground, the sea and the neighbours, `match.CheckPlace` adds sight, distance, vents and money. Both answer with a reason (`Site`). `Map.Cuts` makes sure that nobody is shut in: it looks at the ring of cells around the new building and only searches further when the ring falls apart. An average check takes 0.04 ms.
 
@@ -108,9 +142,12 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Place` | | what | where | Puts a `Ready` job on the map; `Legs` adds sea legs. A `Refused` event when it cannot |
 | `Sell` | buildings | | | Pays half the price of the health that is left, and removes them |
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
+| `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
 **In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
+
+**Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
 
 **Countries.** `PlayerSetup.Country` is the id of a row in `data/game/countries.csv`, and `Bonus` (Country.cs) lists what a country can do better. The world works it out once for each player and type, so always ask `world.SpeedOf`, `RangeOf` and `SightOf`, never `UnitType.Speed`, `Range` and `Sight`, and `Blow(i, enemy)` for damage. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
@@ -202,7 +239,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 ## Match
 
-- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
+- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money or unlimited money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
 - **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
 - Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
@@ -213,5 +250,5 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Whole numbers, one seeded generator (`world.Random`), no clocks, and no loops over things without an order.
 - What a unit does must not depend on the number of its slot. Whatever it does only now and then goes by `_beat[i]`, never by `i`: with the slot, the side that was set up first lost the first fight of nearly every match.
 - **Neither side has an edge.** What is searched from a corner is searched from the own corner (`Map.Mirror`, `Builder.Turn`), a vent between four cells has one for each side (`Map.VentCell`), the middle of a building is `Map.MiddleX`, and who is served first is `_first`, which the seed draws. `FairTests` plays a match with the other player first and wants the same match the other way round: it names the tick and the unit where a side is favoured. `sides 100` of the match tool shows what each side has and when.
-- `crowd 300 5 1` prints the fingerprint that `Expected` in `game/SpeedTest.cs` must have. `bots` prints one for whole matches. Only one branch at a time changes them.
+- `crowd 300 8 1` prints the fingerprint that `Expected` in `game/SpeedTest.cs` must have. `bots` prints one for whole matches. Only one branch at a time changes them.
 - Before a merge: rule tests, self-test, crowd test, and `bots 100 Hard Hard` and `ladder 40` when the fights can change.

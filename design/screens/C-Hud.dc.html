@@ -50,10 +50,10 @@ a{color:#EAF4F8}a:hover{color:#FFD27A}
 <div class="tb-p tb-q" style="position: absolute; left: 540px; top: 16px; width: 520px; box-sizing: border-box; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 8px; background: rgba(6,14,20,0.84); border: 1px solid rgba(140,190,215,0.26); border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.35)">
 <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="display: flex; align-items: baseline; gap: 12px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #9FB6C2">TIDE</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 30px; line-height: 1; letter-spacing: 0.04em; color: {{ phaseColor }}">{{ phase }}</span></div><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #9FB6C2">{{ nextLabel }}</span><span style="font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 26px; line-height: 1">{{ timer }}</span></div></div>
 <div style="position: relative; display: flex; gap: 3px; height: 22px">
-<div style="flex: 3 1 0; display: flex; align-items: center; justify-content: center; background: {{ segEbb }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtEbb }}">EBB</div>
-<div style="flex: 2 1 0; display: flex; align-items: center; justify-content: center; background: {{ segRising }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtRising }}">RISING</div>
-<div style="flex: 3 1 0; display: flex; align-items: center; justify-content: center; background: {{ segFlood }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtFlood }}">FLOOD</div>
-<div style="flex: 2 1 0; display: flex; align-items: center; justify-content: center; background: {{ segFalling }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtFalling }}">FALLING</div>
+<div style="flex: 5 1 0; display: flex; align-items: center; justify-content: center; background: {{ segEbb }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtEbb }}">EBB</div>
+<div style="flex: 3 1 0; display: flex; align-items: center; justify-content: center; background: {{ segRising }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtRising }}">RISING</div>
+<div style="flex: 5 1 0; display: flex; align-items: center; justify-content: center; background: {{ segFlood }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtFlood }}">FLOOD</div>
+<div style="flex: 3 1 0; display: flex; align-items: center; justify-content: center; background: {{ segFalling }}; border-radius: 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: {{ txtFalling }}">FALLING</div>
 <div style="position: absolute; left: {{ marker }}; top: -5px; width: 3px; height: 32px; background: #F5B041; border-radius: 2px; box-shadow: 0 0 8px rgba(245,176,65,0.8)"></div>
 </div>
 </div>
@@ -126,7 +126,7 @@ var cameos = (p.cameos || [
 var swTone = { red: ['rgba(255,90,74,0.1)', 'rgba(255,90,74,0.45)', '#FF8A7A', '#FF5A4A'], blue: ['rgba(79,180,240,0.1)', 'rgba(79,180,240,0.45)', '#8FD6FF', '#4FB4F0'] };
 var sw = (p.sw || [{ label: 'ENEMY · QUAKE HAMMER', time: '4:05', pct: '42%', tone: 'red' }, { label: 'HALO ARRAY', time: '3:12', pct: '55%', tone: 'blue' }]).map(function (s) { var t = swTone[s.tone || 'blue']; return { label: s.label, time: s.time, pct: s.pct, bg: t[0], border: t[1], ink: t[2], bar: t[3] }; });
 var tm = String(p.timer || '0:42').split(':'); var secs = (+tm[0]) * 60 + (+tm[1]);
-if (phase === 'ebb' || phase === 'flood') { secs += 60; }
+if (phase === 'ebb' || phase === 'flood') { secs += 90; }
 var forecast = (phase === 'ebb' || phase === 'rising' ? 'Flood in ' : 'Ebb in ') + Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
 var view = p.view || [70, 112]; var ping = p.ping || null;
 var bg = p.bg !== undefined && p.bg !== null ? p.bg : '/_blob/583c438dda80cf0c356bdc7422d2e0f1';

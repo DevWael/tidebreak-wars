@@ -163,7 +163,7 @@ public sealed partial class SetupScreen : Control
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
         HBoxContainer row = Menu.Row(panel, 20);
         Menu.Heading(row, "Rules", 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
-        foreach (string icon in (ReadOnlySpan<string>)["base", "fog", "nuclear"])
+        foreach (string icon in (ReadOnlySpan<string>)["base", "vent", "fog", "nuclear"])
         {
             row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
             HBoxContainer rule = Menu.Row(row, 12);
@@ -181,6 +181,9 @@ public sealed partial class SetupScreen : Control
         Rule(body, "Kind of match", "",
             [("With bases", "Build a base and destroy the enemy's. 20 to 25 minutes", bases, () => MatchChoice.SetBases(true)),
              ("Vents only", "You get free units. Hold vents: 1,000 points win. 8 to 10 minutes", !bases, () => MatchChoice.SetBases(false))]);
+        Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
+            [("Earned", "Extractors on vents and salvage bring it in", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+             ("Unlimited money", "Nobody runs out, the computer included. Building still takes its time", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         Rule(body, "The land", "",
             [("Hidden", "Clouds cover what your units have not seen yet", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
              ("Known", "You see the whole shore from the start, but not the enemy", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
@@ -276,7 +279,7 @@ public sealed partial class SetupScreen : Control
 
     public override void _Process(double delta)
     {
-        // One tide takes 12 seconds here instead of five minutes.
+        // One tide takes 12 seconds here instead of eight minutes.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
         float sea = Mathf.Snapped(Tide.Level((int)_tideClock) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
@@ -303,8 +306,9 @@ public sealed partial class SetupScreen : Control
         _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"{real} of these have a vent" : "Vents";
         _marks.QueueRedraw();
         _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
-        _rules[1].Text = MatchChoice.MapKnown ? "The land is known" : "The land is hidden by clouds";
-        _rules[2].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        _rules[1].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Money is earned";
+        _rules[2].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
+        _rules[3].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
     }
 
     // ---- Building blocks ----

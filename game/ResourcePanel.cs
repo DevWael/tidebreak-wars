@@ -30,7 +30,8 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         int[] offers = own.Offers(Battle.OpenTab);
         bool empty = offers.Length > 0 && offers.All(t => own.Price[t] > own.Money);
 
-        Part(0, 150, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 31, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? "Work has stopped" : $"+{own.Income:N0} / min", poor ? Bad : own.Income > 0 ? Good : Quiet, -1,
+        if (own.Unlimited) Part(0, 150, "vent", Gold, "Unlimited", 25, Gold, "For both sides", Quiet, -1, new Tip("Brine-fire", "Nobody runs out of it in this match, the computer included."));
+        else Part(0, 150, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 31, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? "Work has stopped" : $"+{own.Income:N0} / min", poor ? Bad : own.Income > 0 ? Good : Quiet, -1,
             new Tip("Brine-fire", poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
         int spare = own.PowerMade - own.PowerUsed;
         Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : new Color("8fd6ff");

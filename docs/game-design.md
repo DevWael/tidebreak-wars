@@ -4,7 +4,7 @@ Dec 24, 2026
 
 ## At a glance
 
-Tidebreak Wars is a real-time strategy game where the sea floods and drains the map every five minutes, so the best time and place to attack keeps moving.
+Tidebreak Wars is a real-time strategy game where the sea floods and drains the map every eight minutes, so the best time and place to attack keeps moving.
 
 | Question | Answer |
 | --- | --- |
@@ -76,10 +76,10 @@ A match runs 15 to 25 minutes: claim vents, expand across land and water, tech u
 | Time | What a typical player is doing | Tide |
 | --- | --- | --- |
 | 0:00 to 1:30 | Power, first extractor and first factory; the first hovercraft scout, take vents and collect salvage | First Ebb |
-| 1:30 to 5:00 | Second extractor, Tier 2 from 2:30, first raids by hovercraft; the first ships if the harbour comes first | First Rising, Flood and Falling |
-| 5:00 to 9:00 | Tanks and ships appear in numbers, first real attack at the second Ebb; Tier 3 from 5:00 to 8:00 | Second cycle |
-| 9:00 to 15:00 | Main battles over the middle vents and first attacks on a base | Third cycle |
-| 15:00 to 20:00 | Large pushes timed to a phase; tide tools; the first superweapon strike ends stalemates | Fourth cycle |
+| 1:30 to 5:00 | Second extractor, Tier 2 from 2:30, first raids by hovercraft; the first ships if the harbour comes first | End of the first Ebb, first Rising and Flood |
+| 5:00 to 9:00 | Tanks and ships appear in numbers, first real attack at the second Ebb; Tier 3 from 5:00 to 8:00 | First Falling (6:30) and second Ebb (8:00) |
+| 9:00 to 15:00 | Main battles over the middle vents and first attacks on a base | Second Ebb, Rising and Flood |
+| 15:00 to 20:00 | Large pushes timed to a phase; tide tools; the first superweapon strike ends stalemates | Second Falling, third Ebb |
 
 The first lines come from bot matches with bases, those for Tier 3 and superweapons from a calculation (`tools/pacing.py`). None of them comes from people yet.
 
@@ -115,14 +115,14 @@ The first lines come from bot matches with bases, those for Tier 3 and superweap
 
 ## The Tide Clock
 
-Every map has three height bands (seabed flats, lowland, high ground), and a five-minute tide cycle moves the waterline between them. The clock sits at the top of the screen for all players, so the tide is never a surprise, only a deadline.
+Every map has three height bands (seabed flats, lowland, high ground), and an eight-minute tide cycle moves the waterline between them. The clock sits at the top of the screen for all players, so the tide is never a surprise, only a deadline.
 
 | Phase | Length | Waterline | What changes |
 | --- | --- | --- | --- |
-| Ebb | 90 s | Below the flats | Flats are walkable land. Salvage fields exposed. Ships in the flats are beached: they can fire but not move. |
-| Rising | 60 s | Climbing | Flats flood first. A siren and a shoreline glow warn ground units, which slow by 30% in wading depth. |
-| Flood | 90 s | Over the lowland | Lowland is shallow water. Ships reach inland targets. Unstilted lowland buildings go offline. |
-| Falling | 60 s | Dropping | Lowland drains first, then the flats. Stranded ships get a 10-second refloat warning. |
+| Ebb | 150 s | Below the flats | Flats are walkable land. Salvage fields exposed. Ships in the flats are beached: they can fire but not move. |
+| Rising | 90 s | Climbing | Flats flood first. A siren and a shoreline glow warn ground units, which slow by 30% in wading depth. |
+| Flood | 150 s | Over the lowland | Lowland is shallow water. Ships reach inland targets. Unstilted lowland buildings go offline. |
+| Falling | 90 s | Dropping | Lowland drains first, then the flats. Stranded ships get a 10-second refloat warning. |
 
 **Why it works**
 
@@ -145,7 +145,7 @@ Nobody should ever sit and wait for the water. If playtesters say “I was just 
 
 - Neutral **Tide Stations** on some maps let the holder delay or hasten the next phase by 20 seconds, once per cycle.
 - Each faction has one late-game tool that bends the tide locally (see Commander powers).
-- Map makers set cycle length, phase split and band heights per map. Ranked maps use the standard five-minute cycle.
+- Map makers set cycle length, phase split and band heights per map. Ranked maps use the standard eight-minute cycle.
 
 ## Factions
 
@@ -352,7 +352,7 @@ Every test answers one question. Testers get no help, and we watch where they lo
 | Is the tide fun or annoying? | Ask for the best and worst moment | The tide is in more best moments than worst |
 | Do players feel cheated by floods? | Units lost to water, by match number | Falls by half from the first match to the third |
 | Is anyone waiting? | Longest stretch without an order | Under 20 seconds |
-| Is five minutes the right cycle? | Same map at 4:00, 5:00 and 6:00 | Testers prefer one clearly |
+| Is eight minutes the right cycle? | Same map at 5:00, 8:00 and 10:00. The first player found 5:00 too fast | Testers prefer one clearly |
 | Is a faction too strong? | 200 bot matches for each pairing | 45% to 55% wins |
 | Do matches end? | Match length | Fewer than 1 in 20 run past 35 minutes |
 
@@ -376,7 +376,7 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 | --- | --- | --- |
 | PC first, no console version yet | Mouse and keyboard suit the genre, and one platform is enough work | The game sells and a publisher asks |
 | Godot 4 with separate C# rules | Free, text-based, easy to leave | It fails the stage 1 speed test |
-| Five-minute tide cycle | Gives three to five full cycles in a match | The cycle test shows a clear winner |
+| Eight-minute tide cycle | At five minutes the first player found that the sea was changing too fast. A match still sees two to three full cycles | The cycle test shows a clear winner |
 | An extractor earns 12 BF a second, not 6, and pays straight to its owner | Measured in tanks the old plan was four times slower than Red Alert 3, whose players already found it slow. Haulers come later for salvage, so the first bases need no traffic of trucks | Matches end before 15 minutes |
 | A match with bases starts with a turret, a tank and two hovercraft | In the first bot matches two hovercraft wrecked a base in the second minute | Nobody attacks in the first five minutes |
 | Sea legs are one option for all ground that floods, paid when the building is placed | One question for the player instead of three kinds of platform | Players never build without them |

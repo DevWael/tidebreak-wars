@@ -57,6 +57,8 @@ public partial class SelfTest
             if (lacks.Count > 0) Check($"{type.Name} has a model, a picture and words", false, string.Join(", ", lacks));
         }
         Check("every unit has a model, a picture and words", true);
+        // A special unit answers with the crew of its own country, everybody else with the crew of his kind.
+        Check("special units have crews of their own", types.All.Where(t => !t.IsBuilding).All(t => (Voices.SpeakerOf(t, "select") == $"v_{t.Army}_select") == (Country.Find(t.Army) != null)) && Voices.SpeakerOf(types[types.Find("halberd")], "select") == "v_tank_select");
 
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f), 120, 0);
         await Put("barracks", 0, home + 22 * Map.Width);
@@ -119,6 +121,31 @@ public partial class SelfTest
         await Frames(3);
         Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")) && menu.Pictures.ContainsKey(Type("shrike")) && menu.Pictures.ContainsKey(Type("hush")), $"{menu.Pictures.Count}");
 
+        // Veterans: the level shows on the unit and on its card.
+        int old = await Put("halberd", 0, home + 6 * Map.Width + 10);
+        battle.Paused = true;
+        await Frames(3);
+        world.Rank[old] = 2;
+        battle.Paused = false;
+        await Until(() => battle.Now.Rank[old] == 2, 60);
+        battle.SelectOnly(old);
+        await Frames(3);
+        Check("a veteran is known by its level", battle.Now.Rank[old] == 2 && battle.Selected.Contains(old));
+        Shoot("veteran");
+
+        // Hackers: the pointer says what they can do, and the screen shows what is hacked and for how long.
+        int spy = await Put("hacker", 0, home + 14 * Map.Width - 20), victim = await Put("radar-uplink", 1, home + 14 * Map.Width + 8);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f - 12, Map.CentreY(home) / 1000f + 28), 100, 0);
+        await Frames(2);
+        battle.SelectOnly(spy);
+        await Point(battle.Camera.UnprojectPosition(battle.Now.Place[victim] + Vector3.Up * 2));
+        await Frames(4);
+        Check("the pointer says what a hacker can do", advice.Said.Contains("hack it"), advice.Said);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[victim] + Vector3.Up * 2), MouseButton.Right);
+        await Until(() => battle.Now.Hacks.Any(h => h.Building == victim && h.Done), 300);
+        Check("a hacker stops a building, and the link is on the screen", battle.Now.Hacks.Any(h => h.Building == victim && h is { Done: true, Ours: true } && h.Hacker == spy) && battle.Now.Asleep[victim], $"{battle.Now.Hacks.Count} {battle.Now.Order[spy]}");
+        Shoot("hacker");
+
         // Machines without a crew: an attack drone does what a click says, until somebody jams it.
         int drone = await Put("shrike", 0, home + 10), prey = await Put("halberd", 1, home + 34);
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 40, Map.CentreY(home) / 1000f), 110, 0);
@@ -131,6 +158,20 @@ public partial class SelfTest
         await Until(() => battle.Now.Jammed[drone] || !battle.Now.Alive[drone], 60);
         Check("a jammer stops it", battle.Now.Jammed[drone] || !battle.Now.Alive[drone]);
         Shoot("jammed");
+
+        // Submarines: hidden in deep water, found by whoever listens, and the screen says both.
+        int harbour = world.Map.Harbour(0), boat = await Put("pike", 0, harbour);
+        battle.LookFrom(new Vector2(Map.CentreX(harbour) / 1000f, Map.CentreY(harbour) / 1000f), 110, 0);
+        await Until(() => battle.Now.Depths[boat] == Depth.Under, 120);
+        Check("a submarine dives in the harbour", battle.Now.Depths[boat] == Depth.Under && !battle.Now.Exposed[boat], $"{battle.Now.Depths[boat]}");
+        battle.SelectOnly(boat);
+        await Tap(Key.F);
+        await Until(() => battle.Now.Silent[boat], 60);
+        Check("F makes it go silent", battle.Now.Silent[boat]);
+        int hunter = await Put("lamplighter", 1, harbour + 8);
+        await Until(() => battle.Now.Exposed[boat] || !battle.Now.Alive[boat], 300);
+        Check("a frigate beside it finds it, and the player is told", battle.Now.Exposed[boat] || !battle.Now.Alive[boat], $"{battle.Now.Depths[boat]} {battle.Now.Alive[hunter]}");
+        Shoot("submarine");
 
         // The other union: everything it makes is there, and it looks and speaks like itself.
         int bastion = await Put("bastion", 0, home + 40 * Map.Width + 60), bulwark = await Put("bulwark", 0, home + 12), swarm = await Put("hornets", 0, home + 16);

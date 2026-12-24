@@ -1,6 +1,6 @@
 # Tidebreak Wars
 
-A real-time strategy game where the sea floods and drains the map every five minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
+A real-time strategy game where the sea floods and drains the map every eight minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
@@ -18,7 +18,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.13.1. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.13.2. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -72,6 +72,8 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
+**Unlimited money** is a box on the start screen for a match with bases. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
+
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
 **Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
@@ -80,7 +82,7 @@ There are two kinds of match:
 
 ![A base with the build menu, and a War Hangar making five Skiff Lancers](design/shots/base.jpg)
 
-The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Controls.
+The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Gameplay.
 
 **The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for five units, right-click to take one back. Rest the mouse on a picture for its price, time, strong and weak sides. What is missing for a locked one stands on its picture. A strip below the pictures shows everything that is being made, on all pages, with the time it still takes. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
@@ -88,7 +90,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 **News** come in at the left. Bad news are red and come first; a click goes there and selects the units.
 
-**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound and controls. Every change works at once, and a panel beside the list says what the setting does. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, and a pause when another window is in front. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
 
 **After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
@@ -112,7 +114,7 @@ The first match with a base shows hints from the first power plant to the first 
 | Hold **V** | Shows what floods and what dries |
 | **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
 | **P** | The match stands still while you look around and give orders |
-| **,** and **.** | Slower and faster |
+| **,** and **.** | Slower and faster: 0.5, 0.75, 1, 1.5, 2, 4, 8 and 16 times. A computer that cannot keep up plays as fast as it can |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |
 
 ## Code
@@ -135,9 +137,9 @@ dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # 
 dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
-dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
+dotnet run -c Release --project src/SpeedTest -- crowd 300 8 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
-tools/selftest.sh                                                       # the same in six parts side by side, on a computer without a screen
+tools/selftest.sh                                                       # the same in parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate of a battle on every map, and what costs the time
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 tools/screens.sh pictures                                               # a picture of every menu and of the battle screen, see docs/ui-review.md
@@ -161,7 +163,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`. To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
-`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 
 ### Graphics and speed
 

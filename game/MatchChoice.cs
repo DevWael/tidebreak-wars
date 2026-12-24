@@ -20,6 +20,8 @@ public static class MatchChoice
     public static bool MapKnown { get; private set; }
     public static BotLevel Level { get; private set; } = BotLevel.Easy;
     public static MassWeapons Weapons { get; private set; } = MassWeapons.All;
+    /// <summary>Nobody runs out of money, the computer included. Only a match with bases has money.</summary>
+    public static bool UnlimitedMoney { get; private set; }
 
     public static void SetCountry(string id) { Country = id; Save(); }
     public static void SetEnemy(string id) { Enemy = id; Save(); }
@@ -27,6 +29,7 @@ public static class MatchChoice
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     public static void SetLevel(BotLevel level) { Level = level; Save(); }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+    public static void SetUnlimitedMoney(bool unlimited) { UnlimitedMoney = unlimited; Save(); }
 
     /// <summary>The maps to choose from. Every one works for both kinds of match.</summary>
     public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
@@ -38,7 +41,7 @@ public static class MatchChoice
     public static MatchSetup Setup(ulong seed)
     {
         MatchSetup match = Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level);
-        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons };
+        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney };
     }
 
     private static string Someone(ulong seed)
@@ -59,6 +62,7 @@ public static class MatchChoice
         Enemy = Rules.Country.Find(enemy)?.Id ?? Any;
         Bases = file.GetValue("match", "bases", true).AsBool();
         MapKnown = file.GetValue("match", "map_known", false).AsBool();
+        UnlimitedMoney = file.GetValue("match", "unlimited_money", false).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
         if (Maps.Any(m => m.Title == map)) Map = map;
         Level = Read("level", Level);
@@ -70,7 +74,7 @@ public static class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney)])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

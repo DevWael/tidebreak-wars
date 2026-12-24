@@ -2,11 +2,11 @@ id,country,aim,works,leaves_ms,warning_ms,lasts_ms,shots,inner_m,outer_m,spread_
 missile-silo,,place,hits,3000,15000,0,1,24,64,0,0,0,6000,4200,12,46,60000,0
 orbital-hammer,usa,line,hits,0,12000,4500,10,5,16,0,110,0,2200,2150,15,0,0,0
 strike-submarine,france,places,hits,3000,14000,3000,3,12,34,0,0,0,3600,1700,15,0,0,0
-thunder-gun,germany,steered,shells,0,11000,20000,12,8,22,0,0,12000,2200,3600,20,0,0,0
+thunder-gun,germany,steered,shells,0,11000,20000,12,8,22,0,0,12000,2200,3350,20,0,0,0
 desert-sun,saudi-arabia,steered,beam,0,11000,16000,1,8,18,0,0,14000,1000,2800,25,0,0,0
 monsoon,malaysia,place,bolts,0,12000,20000,34,4,13,60,0,0,1000,550,20,0,0,0
 tsar-bomb,russia,place,hits,30000,30000,0,1,32,86,0,0,0,6000,2000,10,0,0,6000
 dragon-rain,china,place,hits,0,12000,12000,60,4,13,72,0,0,640,560,25,0,0,0
-high-dam,egypt,way,wave,0,12000,16000,1,0,55,0,240,15000,1500,1400,100,0,0,0
-ghibli,libya,way,storm,0,11000,26000,1,24,44,0,260,10000,150,165,40,0,0,0
+high-dam,egypt,way,wave,0,12000,16000,1,0,55,0,240,15000,1500,1800,100,0,0,0
+ghibli,libya,way,storm,0,11000,26000,1,24,44,0,260,10000,170,215,40,0,0,0
 thousand-wings,iran,place,swarm,0,12000,18000,44,3,6,64,0,26000,520,900,40,0,0,40

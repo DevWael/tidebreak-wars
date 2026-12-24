@@ -80,6 +80,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
         foreach (Power power in national) await CheckNational(power);
@@ -544,7 +546,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.D, alt: true);
         battle.Give(OrderKind.Move, Flats(battle), -1); // on the flats, far from the enemy
         await Frames(6);
-        battle.SkipTo(Tide.RisingAt + 400); // the flats are too deep for tanks some 14 seconds later
+        battle.SkipTo(Tide.RisingAt + 740); // the flats are too deep for tanks some 14 seconds later
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk), 200);
         Alert? risk = battle.Alerts.Newest.FirstOrDefault(a => a.Kind == AlertKind.TideRisk);
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
@@ -701,7 +703,7 @@ public partial class SelfTest(Main main) : Node
             world.Add(kind, 0, cell);
         }
         // At Ebb the plateaus are safe from a wave.
-        battle.SkipTo(Power.FirstCharge + 20 + (power.Works == Works.Wave ? Tide.FloodAt : 0));
+        battle.SkipTo(power.Works == Works.Wave ? Tide.Cycle + Tide.FloodAt + 20 : Power.FirstCharge + 20);
         await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
         await Tap(Key.O);
         // Two places near the enemy's base, a little beside it.
@@ -883,13 +885,153 @@ public partial class SelfTest(Main main) : Node
         }
     }
 
+    /// <summary>Unlimited money from the start screen, and a base that is built at the highest speed.</summary>
+    private async Task CheckFast()
+    {
+        await Press("Easy");
+        await PressRule("Vents only");
+        await Press("Change rules");
+        bool closed = FindButton(main, "Unlimited money")!.Disabled;
+        await Press("Done");
+        await PressRule("With bases");
+        await PressRule("Unlimited money");
+        var kept = new ConfigFile();
+        kept.Load("user://match.cfg");
+        Check("unlimited money can be chosen for a match with bases, and is remembered", closed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
+        await Frames(2);
+        Shoot("menu-unlimited");
+        await Press("START");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        await Frames(4);
+        HideWorld(battle);
+        BaseView own = battle.Base!;
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Period);
+        await Frames(3);
+        Shoot("fast");
+        Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
+
+        int plant = battle.Match.Own(Battle.Player, Role.Power), extractor = battle.Match.Own(Battle.Player, Role.Extractor); // each union has its own
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Count == 2, 60);
+        await Frames(3);
+        bool waits = own.Jobs.Count == 2 && own.Jobs[1].State == JobState.Waiting;
+        Settings.SetAtOnce(2); // as the page Gameplay does, in the middle of the match
+        await Frames(6);
+        Shoot("two-at-once");
+        Check("two buildings are made at the same time as soon as the player wants it", waits && own.Jobs.Count == 2 && own.Jobs.All(j => j.State == JobState.Working), string.Join(" ", own.Jobs.Select(j => j.State)));
+        Settings.SetAtOnce(1);
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Right);
+        await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
+        Check("a building is made and the money does not get less", own.Jobs.Any(j => j.State == JobState.Ready) && own is { Unlimited: true, Money: Match.Plenty }, $"{own.Money}");
+
+        // The rules never rest at this speed, and still they have to say where the building may stand.
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
+        Vector2 home = battle.Camera.UnprojectPosition(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)));
+        for (int n = 0; n < 32 && !(battle.Placing == plant && battle.PlaceState == Site.Fine && battle.PlaceCell >= 0); n++)
+        {
+            Vector2 place = home + Vector2.FromAngle(n * 2.4f) * (130 + 5 * n);
+            Input.WarpMouse(Window(place));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(place), GlobalPosition = Window(place) });
+            await Frames(3);
+        }
+        Check("a place for a building is found at the highest speed", battle.Placing == plant && battle.PlaceState == Site.Fine && battle.PlaceCell >= 0, $"{battle.PlaceState}");
+        await Tap(Key.Escape);
+
+        // Counted in frames and not in seconds, so that a busy computer does not fail it. At normal speed a frame never has more than one tick.
+        int tick = battle.Now.Tick;
+        await Frames(30);
+        Check("a frame plays several ticks at the highest speed", battle.Now.Tick - tick > 45, $"{battle.Now.Tick - tick} ticks in 30 frames");
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
+        Check("the key for slower goes all the way back", battle.Speed == 0.5, $"{battle.Speed}");
+    }
+
+    /// <summary>The page Gameplay of the settings, and a match that begins as it says.</summary>
+    private async Task CheckGameplay()
+    {
+        await Press("Easy");
+        await PressRule("Vents only");
+        await Press("Back"); // the settings are in the first menu
+        await OpenPage();
+        await Frames(2);
+        Shoot("settings-Gameplay");
+        bool first = Settings.GameSpeed == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities);
+        for (int n = 0; n < 3; n++) await Choose("GameSpeedMore");
+        await Choose("NewStanceLess");
+        await Choose("AtOnceMore");
+        await Choose("ZoomLess");
+        await Choose("TiltMore");
+        await Choose("TurnMore");
+        await Choose("AllAbilitiesSwitch");
+        await Choose("PauseAwaySwitch");
+        await Frames(2);
+        Shoot("settings-Gameplay-changed");
+        var kept = new ConfigFile();
+        kept.Load("user://settings.cfg");
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        await Press("Back");
+
+        await Press("PLAY");
+        await Press("START");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
+        Check("the match starts with the chosen distance, angle and rotation", battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4) && Math.Abs(Angle() - 62) < 0.5f && Math.Abs(battle.Camera.Position.DistanceTo(battle.Focus) - 150 * 1.232f) < 1, $"{battle.WantedZoom} {Angle()}");
+        await Tap(Key.Kp2);
+        await Tap(Key.Kp2);
+        await Tap(Key.Kp6);
+        bool farther = battle.WantedZoom > 155 && battle.Yaw > 0.8f;
+        await Tap(Key.Kp5);
+        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4));
+        await Until(() => Mine().Length > 0 && Mine().All(Greeted), 60);
+        int before = Mine().Length;
+        Check("the first units have the chosen stance and use every ability by themselves", before > 0 && Mine().All(Greeted) && Theirs().All(i => battle.Match.World.Stances[i] == Stance.Guard));
+        battle.SkipTo(Match.ReinforceEvery - 5);
+        await Until(() => Mine().Length > before && Mine().All(Greeted), 60);
+        Check("units that come later have them too", Mine().Length > before && Mine().All(Greeted), $"{before} {Mine().Length}");
+        Check("the orders for them are kept with the match", battle.Match.Log.Count(l => l.Command is { Player: Battle.Player, Kind: OrderKind.SetStance }) == 2);
+
+        main.Notification((int)NotificationApplicationFocusOut);
+        int tick = battle.Now.Tick;
+        await Frames(5);
+        bool stops = battle.Paused && FindButton(main, "Resume") != null && battle.Now.Tick == tick;
+        main.Notification((int)NotificationApplicationFocusIn);
+        await Frames(2);
+        Check("the match waits while another window is in front, and until the player goes on", stops && battle.Paused);
+        await OpenPage();
+        await Choose("ZoomMore");
+        await Choose("ZoomMore");
+        await Choose("TiltLess");
+        await Choose("TiltLess");
+        await Choose("TurnMore");
+        await Frames(4);
+        Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
+        Settings.SetPace(0, 1.5f);
+        await Press("Reset Gameplay");
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        await Press("Back");
+        await Press("Resume");
+        main.Notification((int)NotificationApplicationFocusOut);
+        await Frames(2);
+        Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
+        main.Notification((int)NotificationApplicationFocusIn);
+
+        float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));
+        int[] Mine() => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player)];
+        IEnumerable<int> Theirs() => Enumerable.Range(0, battle.Match.World.Count).Where(i => battle.Match.World.Player[i] != Battle.Player);
+        bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);
+        async Task OpenPage() { await Press("Settings"); await Press("Gameplay"); }
+        Task Choose(string name) => Click(Find<Button>(main).Single(b => b.Name == name).GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
+
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
     private void Shoot(string name)
     {
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
     }
 
-    /// <summary>All buttons of the menu are inside the picture.</summary>
     /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
     private async Task PressRule(string rule)
     {
@@ -902,6 +1044,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
     }
 
+    /// <summary>All buttons of the menu are inside the picture.</summary>
     private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>

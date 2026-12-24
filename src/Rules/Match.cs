@@ -47,7 +47,7 @@ public sealed partial class Match
     public Match(MatchSetup setup, bool replay = false, Catalogue? types = null)
     {
         Setup = setup;
-        Players = [.. setup.Players.Select(p => new PlayerState(setup.StartMoney, p.BonusIn(setup.Mode)))];
+        Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
         World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode), [.. Players.Select(p => p.Bonus)]);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
@@ -121,6 +121,7 @@ public sealed partial class Match
             hash.Add(player.Charge);
             hash.Add(player.Strikes);
             hash.Add(player.Out ? 1 : 0);
+            if (player.AtOnce != 1) hash.Add(player.AtOnce); // the usual number leaves the fingerprints of old matches as they were
             foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Work); hash.Add((int)job.State); }
         }
         foreach (int field in Fields) hash.Add(field);

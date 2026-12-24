@@ -105,7 +105,15 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private (string Text, Color Colour)? TakingAdvice(Snapshot now)
     {
         int unit = Battle.HoverUnit;
-        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || !Battle.SubgroupType.Repairs || Battle.Selected.Count == 0) return null;
+        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
+        if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
+        {
+            static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
+            return now.Hacks.FirstOrDefault(h => h.Building == unit && h.Done) is { Done: true } held ? ($"hacked for {Seconds(held.Ticks)} s more", Good) : now.Sealed[unit] ? ("a jammer keeps hackers out", Bad)
+                : now.Passwords[unit] > 0 ? ($"new passwords: again in {Seconds(now.Passwords[unit])} s", Gold)
+                : ($"hack it: {Seconds(World.BreakInTicks)} s to break in, then it stands still for {Seconds(World.HackTicks)} s" + (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? " and pays you" : ""), Good);
+        }
+        if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
@@ -129,6 +137,14 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         Map map = Battle.Match.World.Map;
         string arrives = $"there in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}";
         int end = leg.Points.Count > 0 ? leg.Points[^1].Cell : route.Cell;
+        // A submarine wants to know whether it can hide there.
+        if (route.Type.Dives > 0 && leg.Risk == Risk.None && now.Knows(end))
+        {
+            World world = Battle.Match.World;
+            if (!world.IsDeep(end, leg.Arrive)) return ($"{arrives}, too shallow to hide", Gold);
+            for (int later = 0; later < Tide.Cycle; later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
+            return ($"{arrives}, hides there at every tide", Good);
+        }
         if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
         string closes = map.IsIce(end) ? mover == Mover.Ship ? "freezes" : "the ice breaks" : mover == Mover.Ship ? "dries out" : "floods";
         string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";

@@ -198,8 +198,9 @@ public class MindTests
     [Fact]
     public void A_tank_never_locks_itself_down_when_the_flood_is_near()
     {
-        for (int t = 0; t < Tide.RisingAt + 100; t++) _world.Step();
-        int tank = Add(Mover.Tank, 0, 102 * Map.Width + 50);
+        const int flats = 102 * Map.Width + 50;
+        while (_world.Map.UntilClosed(Mover.Land, flats, _world.Tick) > 30 * Tide.TicksPerSecond) _world.Step();
+        int tank = Add(Mover.Tank, 0, flats);
         Add(Mover.Hover, 1, 134 * Map.Width + 50, 100, Stance.HoldGround);
         _world.Give(new Command(0, OrderKind.SetAuto, 1, -1, [tank]));
         Run(90, () => Assert.False(_world.Locked[tank] && !_world.Map.IsSafe(0, Mover.Tank, _world.CellOf(tank))));
@@ -371,12 +372,12 @@ public class MindTests
     [Fact]
     public void A_ship_that_is_aground_goes_when_the_water_returns()
     {
-        for (int t = 0; t < Tide.FallingAt + 900; t++) _world.Step();
+        for (int t = 0; t < (Tide.FallingAt + 3 * Tide.Cycle) / 4; t++) _world.Step();
         int ship = Add(Mover.Ship, 0, Today.Vent(0));
         _world.X[ship] = Map.CentreX(Today.Vent(1));
         _world.Y[ship] = Map.CentreY(Today.Vent(1));
         _world.Give(new Command(0, OrderKind.Move, Sea, -1, [ship]));
-        Run(230);
+        Run((Tide.Cycle + Tide.FloodAt - _world.Tick) / Tide.TicksPerSecond + 65);
         Assert.True(MetresFrom(ship, Sea) < 20, $"{MetresFrom(ship, Sea)} m from the basin");
     }
 }

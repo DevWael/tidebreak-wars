@@ -158,7 +158,7 @@ public class WeaponTests
     public void Idle_infantry_leaves_the_flats_before_the_flood()
     {
         int squad = Add(Rifles, 0, 96 * Map.Width + 60);
-        Run(150);
+        Run(Tide.FloodAt / Tide.TicksPerSecond);
         Assert.False(_world.IsSwimming(squad));
         Assert.True(_world.Map.NeverCloses(Mover.Land, _world.CellOf(squad)));
     }

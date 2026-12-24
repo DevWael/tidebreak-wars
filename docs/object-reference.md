@@ -231,14 +231,14 @@ Damage that comes from an ability, a destroyed object, a doctrine card or a supe
 
 ## Movement, terrain and the tide
 
-The tide runs a 5:00 cycle that every player can see, and it decides where each locomotion type can go. Armour pushes at Ebb, fleets at Flood, and amphibious units own the transitions.
+The tide runs a 8:00 cycle that every player can see, and it decides where each locomotion type can go. Armour pushes at Ebb, fleets at Flood, and amphibious units own the transitions.
 
 | Phase | Length | Seabed flats | Lowland | What changes |
 | --- | --- | --- | --- | --- |
-| Ebb | 90 s | Dry land | Dry land | Salvage fields exposed. Ships left in the flats are beached: they fire but cannot move. |
-| Rising | 60 s | Wading, then shallow | Dry, wading in the last 15 s | Siren 10 s before. Ground units slow by 30% in wading depth. |
-| Flood | 90 s | Shallow (deep in channels) | Shallow water | Ships reach inland targets. Lowland structures without stilts go offline. |
-| Falling | 60 s | Shallow, then wading | Drains first | Stranded ships get a 10 s refloat warning before they beach. |
+| Ebb | 150 s | Dry land | Dry land | Salvage fields exposed. Ships left in the flats are beached: they fire but cannot move. |
+| Rising | 90 s | Wading, then shallow | Dry, wading in the last 15 s | Siren 10 s before. Ground units slow by 30% in wading depth. |
+| Flood | 150 s | Shallow (deep in channels) | Shallow water | Ships reach inland targets. Lowland structures without stilts go offline. |
+| Falling | 90 s | Shallow, then wading | Drains first | Stranded ships get a 10 s refloat warning before they beach. |
 
 High ground never floods. Tide Stations let their holder move the next phase by 20 s, once per cycle. Ranked maps use this standard cycle; map makers can change it.
 
@@ -264,7 +264,7 @@ High ground never floods. Tide Stations let their holder move the next phase by 
 
 Locomotion types not in the table: **Naval** ships need water deeper than their draft; **Submarines** need over 3 m to dive; **Rotor**, **Jet** and **Airship** aircraft ignore terrain and the tide. Amphibious wheeled units (Tanker, Mule, Mantis) float at their water speed instead of being swamped.
 
-**Tide affinity** (each faction’s best phase): Concord +8% damage during Rising and Falling; Ironward +10% damage during Ebb; Meridian +10% damage during Flood. Concord gets less per second because its windows are longer (120 s against 90 s).
+**Tide affinity** (each faction’s best phase): Concord +8% damage during Rising and Falling; Ironward +10% damage during Ebb; Meridian +10% damage during Flood. Concord gets less per second because its windows are longer (180 s against 150 s).
 
 ## Unit AI and control
 
@@ -1254,7 +1254,7 @@ Combat value multiplies expected damage by health and divides by cost, so twice 
 | **Flak Tower** | Above | Ironward's only dedicated anti-air, with 3 m splash against groups. | Flak 28 → 25 damage per shell. |
 
 - **Left off the chart**: the Kestrel (its ammunition, 8 missiles or 2 bombs a sortie, limits it more than its reload), the Lantern (its value is the jamming field), the Aegis Walker (the shield bubble), the Tidecaller (the mines) and the Command Bastion. Unarmed units are not rated.
-- **Tide bonuses** average about 3% over a full 5:00 cycle for every faction: Concord +8% through the 120 s of Rising and Falling (3.2%), Ironward +10% through the 90 s of Ebb (3.0%), Meridian +10% through the 90 s of Flood (3.0%).
+- **Tide bonuses** average about 3% over a full 8:00 cycle for every faction: Concord +8% through the 180 s of Rising and Falling (3.0%), Ironward +10% through the 150 s of Ebb (3.1%), Meridian +10% through the 150 s of Flood (3.1%).
 - **Superweapons** all charge in 7:00, warn every player for 5 to 10 s and leave a command structure with at least 30% of its health. Each faction's mass-destruction doctrine card costs 24 charge and has a 240 s cooldown.
 - **Countries** are budgeted at 7 points each (see Factions and countries). Retune a country whose win rate drifts more than 3 percentage points from its faction's average.
 - **Retuning**: every number in this doc comes from `data/objects.json` in the asset pack, and `data/balance.csv` holds this sheet's inputs and scores. Change one number at a time, then run `tools/codex_render.py` to rewrite the data files and section text.

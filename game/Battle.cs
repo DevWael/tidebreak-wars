@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Godot;
 using TidebreakWars.Rules;
 
@@ -10,6 +11,7 @@ namespace TidebreakWars.Game;
 public partial class Battle : Node3D
 {
     private const double TickLength = 1.0 / Tide.TicksPerSecond;
+    private static readonly TimeSpan MostWork = TimeSpan.FromMilliseconds(14); // for the ticks of one frame
     public const int Player = 0;
 
     public readonly Match Match;
@@ -21,7 +23,7 @@ public partial class Battle : Node3D
     private bool _paused;
     /// <summary>The match stands still, but the player can look around and give orders. They start when it goes on.</summary>
     public bool Frozen { get; private set; }
-    public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2];
+    public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2, 4, 8, 16];
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     public double Speed => Speeds[SpeedStep];
@@ -31,7 +33,8 @@ public partial class Battle : Node3D
     public event Action<string, Color>? Announced;
 
     private readonly bool _demo;
-    private bool _started, _done;
+    private bool _started, _done, _follows, _greeted;
+    private int _atOnce = 1; // what the rules know of Settings.AtOnce
     private Snapshot _before = new(), _spare = new();
     private Task _step = Task.CompletedTask;
     // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
@@ -82,7 +85,7 @@ public partial class Battle : Node3D
         {
             Multimesh = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = Snapshot.Capacity + 100, VisibleInstanceCount = 0,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = Snapshot.Capacity + 700, VisibleInstanceCount = 0,
                 Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
             },
             CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -149,17 +152,35 @@ public partial class Battle : Node3D
         Fog.Settle();
     }
 
-    // The rules run beside the drawing, so a slow tick never holds up a frame.
+    // The rules run beside the drawing, so a slow tick never holds up a frame. Only when a frame has to show more than one
+    // tick, at the high speeds, the drawing waits for the rules, and no longer than MostWork: a computer that cannot keep up
+    // plays more slowly, but it still draws.
     private void AdvanceMatch(double delta)
     {
         _sinceTick += delta;
-        if (_sinceTick < TickLength || !_step.IsCompleted || _done) return;
+        long start = Stopwatch.GetTimestamp();
+        while (_sinceTick >= TickLength && !_done)
+        {
+            if (!_step.IsCompleted)
+            {
+                TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
+                if (delta < TickLength || rest <= TimeSpan.Zero || !_step.Wait(rest)) break;
+            }
+            NextTick();
+            if (Stopwatch.GetElapsedTime(start) > MostWork) break;
+        }
+        _sinceTick = Math.Min(_sinceTick, 2 * TickLength); // what is missed by more than this is not caught up
+    }
+
+    /// <summary>Shows what the last tick has brought and starts the next one.</summary>
+    private void NextTick()
+    {
         if (_step.IsFaulted) throw _step.Exception!;
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Now.Read(Match, _before);
         Course.Note(Match);
-        _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
+        _sinceTick -= TickLength;
         Base?.Read();
         Book.Follow(Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
@@ -184,6 +205,7 @@ public partial class Battle : Node3D
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
+        Greet();
         foreach (Command order in _orders)
         {
             _notes.Remove(order, out Step? step);
@@ -194,6 +216,27 @@ public partial class Battle : Node3D
         }
         _orders.Clear();
         _step = Task.Run(Match.Step);
+    }
+
+    /// <summary>A match that the player starts from the menu begins as he wants it: see the page Gameplay of the settings.</summary>
+    public void FollowSettings()
+    {
+        (_follows, SpeedStep) = (true, Array.IndexOf(Speeds, Settings.GameSpeed));
+        _zoom = _wantedZoom = _chosenZoom = Settings.Zoom;
+        _yaw = _chosenTurn = ChosenTurn;
+    }
+
+    /// <summary>Gives new units the stance and the freedom that the player has chosen. These are orders like all others, so the match can be played again.</summary>
+    private void Greet()
+    {
+        if (!_follows) return;
+        if (Base != null && Settings.AtOnce != _atOnce) Match.Give(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
+        int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
+        _greeted = true;
+        units = [.. units.Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Fixed)];
+        int[] able = Settings.Has(Habit.AllAbilities) ? [.. units.Where(i => Match.World.Types[Now.Type[i]].Ability != Ability.None && !Now.Auto[i])] : [];
+        if (Settings.NewStance != Stance.Guard && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetStance, (int)Settings.NewStance, -1, units)));
+        if (able.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetAuto, 1, -1, able)));
     }
 
     /// <summary>Stops the match so that the player can think and give orders, or lets it go on.</summary>

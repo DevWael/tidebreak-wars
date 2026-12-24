@@ -84,7 +84,7 @@ public sealed partial class World
         switch (Air[i])
         {
             case AirState.Landed:
-                if (Ammo[i] < type.Ammo && Tick - AirSince[i] >= RearmOf(i) && !Offline[field]) Ammo[i] = type.Ammo;
+                if (Ammo[i] < type.Ammo && Tick - AirSince[i] >= RearmOf(i) && !IsStopped(field)) Ammo[i] = type.Ammo;
                 if (Ammo[i] == type.Ammo && (busy || _work[i] > 0)) { Become(i, AirState.Flying); _guard[i] = -1; }
                 break;
             case AirState.Returning:
@@ -213,7 +213,7 @@ public sealed partial class World
         if (cell < 0 || Ammo[i] == 0 && Tick - AirSince[i] < 0) return;
         if (_reload[i] > 0 || !Near(i, cell, RangeOf(i)) || !CanFire(i, gun)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
-        if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, -1, Map.CentreX(cell), Map.CentreY(cell)));
+        if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
         if (Ammo[i] == 0) { Halt(i); NextWaypoint(i); } // one sortie for one order
     }

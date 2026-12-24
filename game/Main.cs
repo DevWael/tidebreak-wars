@@ -182,6 +182,7 @@ public partial class Main : Node
         Battle battle = _battle!;
         if (!await Step("Planting trees and houses", 0.8f)) { battle.Free(); return; }
         Enter();
+        battle.FollowSettings();
         battle.Paused = true;
         if (!await Step("Letting the water in", 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
@@ -189,6 +190,7 @@ public partial class Main : Node
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
+        if (_away && Settings.Has(Habit.PauseAway)) ShowPause();
 
         async Task<bool> Frame()
         {
@@ -239,7 +241,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "graphics", "video", "sound", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
@@ -254,7 +256,7 @@ public partial class Main : Node
             case "credits": ShowCredits(); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
-            case "graphics" or "video" or "sound" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
+            case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
             default: ShowHome(); break;
         }
     }
@@ -306,8 +308,12 @@ public partial class Main : Node
         _sampleLeft = 2;
     }
 
+    private bool _away; // another window is in front
+
     public override void _Notification(int what)
     {
+        if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
@@ -358,7 +364,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

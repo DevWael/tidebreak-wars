@@ -2,14 +2,15 @@ namespace TidebreakWars.Rules;
 
 public enum TidePhase { Ebb, Rising, Flood, Falling }
 
-/// <summary>The shared five-minute tide. Every value follows from the tick number alone.</summary>
+/// <summary>The shared eight-minute tide. Every value follows from the tick number alone.</summary>
+/// <remarks>It was five minutes until the owner played it: "the sea was changing so fast". Now each side has 150 seconds for a plan at Ebb and at Flood.</remarks>
 public static class Tide
 {
     public const int TicksPerSecond = 20;
-    public const int Cycle = 300 * TicksPerSecond;
-    public const int RisingAt = 90 * TicksPerSecond;
-    public const int FloodAt = 150 * TicksPerSecond;
-    public const int FallingAt = 240 * TicksPerSecond;
+    public const int Cycle = 480 * TicksPerSecond;
+    public const int RisingAt = 150 * TicksPerSecond;
+    public const int FloodAt = 240 * TicksPerSecond;
+    public const int FallingAt = 390 * TicksPerSecond;
     public const int FloodLevel = 3000; // mm above the Ebb waterline
 
     public static TidePhase Phase(int tick) => (tick % Cycle) switch

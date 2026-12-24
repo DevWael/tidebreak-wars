@@ -153,17 +153,19 @@ public sealed class TeamView
 
     /// <summary>
     /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
-    /// place that knows who is hard to see.
+    /// place that knows who is hard to see. Sonar and a sweep find it from further away: World.FindsWithin.
     /// </summary>
     public int FoundWithin(int unit) =>
+        _world.IsUnder(unit) ? _world.IsSilent(unit) ? _world.TypeOf(unit).Dives / 2 : _world.TypeOf(unit).Dives :
         _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
         _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)
     {
-        foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)near * near) return true;
+        if (!_world.IsSilent(unit)) foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
+        for (int i = 0; i < _world.Count; i++)
+            if (_world.Alive[i] && _world.Team[i] == Team && _world.FindsWithin(i, unit, near) is var reach && _world.DistanceBetween(i, unit) < (long)reach * reach) return true;
         return false;
     }
 
@@ -188,14 +190,14 @@ public sealed class TeamView
         {
             if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
-            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.SightOf(i));
+            if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.EyesOf(i));
             else Vision.Close(i);
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);
         Vision.Combine(tick);
         // Whoever jams shines on every radar.
         bool radar = false;
-        for (int i = 0; i < world.Count && !radar; i++) radar = world.Alive[i] && world.Team[i] == Team && world.TypeOf(i).Role == Role.Tech && !world.Offline[i];
+        for (int i = 0; i < world.Count && !radar; i++) radar = world.Alive[i] && world.Team[i] == Team && world.TypeOf(i).Role == Role.Tech && !world.IsStopped(i);
         for (int i = 0; i < world.Count; i++)
         {
             if (world.Team[i] == Team) continue;

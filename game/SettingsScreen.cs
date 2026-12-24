@@ -4,17 +4,17 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// All settings in one panel at the left, and beside it what the one under the mouse does, as a picture that changes with its
-/// value: graphics, video, sound and controls. Every page fits without scrolling, also with large text. Every change works at once.
+/// value: graphics, video, sound, gameplay and controls. Every page fits without scrolling, also with large text. Every change works at once.
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound, Controls }
+    public enum Tab { Graphics, Video, Sound, Gameplay, Controls }
 
     private static int Wide => Menu.Tight ? 800 : 900;
     /// <summary>All controls stand in one column of this width, in its middle.</summary>
     private const int ControlWide = 300, KeyWide = 146;
     /// <summary>Short pages have room to say below each name what it does.</summary>
-    private static bool Long => Current == Tab.Graphics || Current == Tab.Controls && _part > 0;
+    private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
     private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 58, (false, true) => 38, _ => 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
@@ -101,6 +101,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Graphics: AddGraphics(); ExplainPreset(); break;
             case Tab.Video: AddVideo(); Explain(Setting.Mode); break;
             case Tab.Sound: AddSound(); Explain("Sound", "You hear each part while you move its slider. The small gold mark is where it stood at first.", "sound"); break;
+            case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
         }
         Refresh();
@@ -120,6 +121,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Reset()
     {
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
+        else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
         else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
         else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ExplainPreset(); }
     }
@@ -241,6 +243,58 @@ public partial class SettingsScreen(bool overBattle) : Control
         _demo.Show("all", Setting.Resolution);
     }
 
+    // ---- How a match begins and behaves ----
+
+    private void AddGameplay()
+    {
+        Head("The match");
+        Choice("GameSpeed", "Speed at the start", $"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
+            [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
+        Choice("AtOnce", "Built at the same time", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
+            [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
+        Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
+            [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
+        AddHabits(Habit.AllAbilities, Habit.PauseAway);
+        Head("Camera at the start");
+        string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
+        Choice("Zoom", "Distance", back, [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
+        Choice("Tilt", "Angle", "How steeply the camera looks down. Close to the ground it still goes lower, if you want that: see Controls.",
+            [.. Settings.Tilts.Select(t => $"{t.Name}, {t.Value:0}°")], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
+        Choice("Turn", "Rotation", $"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}",
+            [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
+        Head("What you see");
+        AddHabits(Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
+        Explain("Gameplay", "How a new match begins, and how your units behave in it. Point at a line to see it.", "GameSpeed");
+    }
+
+    /// <summary>A setting with a few values. Past the last one it starts again.</summary>
+    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose)
+    {
+        Label value = null!;
+        value = Arrows(Row(name, note, id), id, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
+        Tell();
+        void Tell() => value.Text = values[now()];
+    }
+
+    /// <summary>The value of a setting between two arrows.</summary>
+    private static Label Arrows(HBoxContainer row, string id, Action<int> step, out Button[] keys)
+    {
+        HBoxContainer place = Place(row);
+        Button less = Arrow("Less", "left", -1);
+        Label value = Menu.Words(place, "", 20, font: Look.Strong);
+        value.HorizontalAlignment = HorizontalAlignment.Center;
+        value.CustomMinimumSize = new Vector2(176, 0);
+        keys = [less, Arrow("More", "right", 1)];
+        return value;
+
+        Button Arrow(string name, string icon, int way)
+        {
+            Button key = Menu.Key(place, "", () => step(way), 44, Math.Min(RowHigh, 42) - 2, icon: icon);
+            (key.SizeFlagsVertical, key.Name) = (SizeFlags.ShrinkCenter, id + name);
+            return key;
+        }
+    }
+
     // ---- Controls and keys ----
 
     private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
@@ -280,7 +334,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             key.SetPressedNoSignal(n == _part);
         }
         _rows = Menu.Column(both, Menu.Tight ? 3 : 6, true);
-        if (_part == 0) AddHabits(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else AddFixed();
+        if (_part == 0) AddView(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else AddFixed();
     }
 
     private VBoxContainer? _rows; // where the lines of the controls go
@@ -302,15 +356,16 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
     }
 
-    private void AddHabits()
+    private void AddHabits(params ReadOnlySpan<Habit> habits)
     {
-        Head("View and help");
-        for (int i = 0; i < Settings.Habits.Length; i++)
-        {
-            int which = i;
-            HBoxContainer row = Row(Settings.Habits[i].Name, Settings.Habits[i].Note, ((Habit)i).ToString());
-            AddSwitch(row, Settings.Has((Habit)which), on => Settings.Set((Habit)which, on)).Name = $"{(Habit)which}Switch";
-        }
+        foreach (Habit habit in habits)
+            AddSwitch(Row(Settings.Habits[(int)habit].Name, Settings.Habits[(int)habit].Note, habit.ToString()), Settings.Has(habit), on => Settings.Set(habit, on)).Name = $"{habit}Switch";
+    }
+
+    private void AddView()
+    {
+        Head("View");
+        AddHabits(Habit.EdgeScroll, Habit.ZoomToMouse, Habit.LowView);
         Head("Speed");
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
@@ -318,7 +373,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             HBoxContainer row = Row(Settings.Paces[i].Name, "From half as fast to twice as fast.", "pace" + i);
             Slider(row, 0.5, 2, 0.25, Settings.Pace(which), value => { Settings.SetPace(which, (float)value); return $"{Settings.Pace(which) * 100:F0}%"; }, $"{Settings.Pace(which) * 100:F0}%", 1);
         }
-        Explain("Controls", "What the view does by itself, and which hints you get. Point at a line to see it. The other pages have the keys.", nameof(Habit.EdgeScroll));
+        Explain("Controls", "What the view does by itself, and how fast it moves. Point at a line to see it. The other pages have the keys.", nameof(Habit.EdgeScroll));
     }
 
     private void AddKeys(int part)
@@ -481,17 +536,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
         else
         {
-            HBoxContainer place = Place(row);
-            Button less = Menu.Key(place, "", () => Step(setting, -1), 44, Math.Min(RowHigh, 42) - 2, icon: "left");
-            less.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            less.Name = $"{setting}Less";
-            Label value = _values[setting] = Menu.Words(place, "", 20, font: Look.Strong);
-            value.HorizontalAlignment = HorizontalAlignment.Center;
-            value.CustomMinimumSize = new Vector2(176, 0);
-            Button more = Menu.Key(place, "", () => Step(setting, 1), 44, Math.Min(RowHigh, 42) - 2, icon: "right");
-            more.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            more.Name = $"{setting}More";
-            if (setting == Setting.WindowSize) _sizeKeys = [less, more];
+            _values[setting] = Arrows(row, setting.ToString(), step => Step(setting, step), out Button[] keys);
+            if (setting == Setting.WindowSize) _sizeKeys = keys;
         }
         back.MouseEntered += () => Explain(setting);
     }

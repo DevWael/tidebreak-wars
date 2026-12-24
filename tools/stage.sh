@@ -1,6 +1,6 @@
 #!/bin/sh
 # Development only: puts chosen units on the map, lets them fight and saves pictures. See game/Stage.cs.
-#   tools/stage.sh FOLDER "TYPE,PLAYER,X,Z[,COUNT[,HEALTH%]];..." "SECONDS,X,Z,ZOOM,NAME[,TURN];..." [WIDTHxHEIGHT] [more options]
+#   tools/stage.sh FOLDER "TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL]]];..." "SECONDS,X,Z,ZOOM,NAME[,TURN];..." [WIDTHxHEIGHT] [more options]
 # It needs the same programs as tools/look.sh. METHOD=gl_compatibility is quicker and paler.
 [ $# -ge 3 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 folder=$1 units=$2 views=$3 size=${4:-960x540}

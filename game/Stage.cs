@@ -5,12 +5,12 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
-/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,FACE]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
+/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL[,FACE]]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
 /// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
-/// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
+/// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -27,8 +27,8 @@ public partial class Stage(Main main, string folder) : Node
     private async Task Run()
     {
         string[] countries = Option("countries", "").Split(',');
-        // The pictures of the menus must be the same each time.
-        Battle battle = countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3).With(countries[0], countries[1]), open: true)
+        // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
+        Battle battle = countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
             : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
@@ -40,7 +40,8 @@ public partial class Stage(Main main, string folder) : Node
                 int type = world.Types.Find(wanted[0]);
                 int unit = world.Add(type, (byte)wanted[1].ToInt(), Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
-                if (wanted.Length > 6 && Vector2.FromAngle(Mathf.DegToRad(wanted[6].ToFloat())) is var face) (world.FaceX[unit], world.FaceY[unit]) = ((int)(face.X * 1000), (int)(face.Y * 1000));
+                if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
+                if (wanted.Length > 7 && Vector2.FromAngle(Mathf.DegToRad(wanted[7].ToFloat())) is var face) (world.FaceX[unit], world.FaceY[unit]) = ((int)(face.X * 1000), (int)(face.Y * 1000));
                 units.Add(unit);
             }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))
@@ -63,6 +64,7 @@ public partial class Stage(Main main, string folder) : Node
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
             while (world.Tick < tick) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (view.Length <= 8) { GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[4]}.png"); continue; }

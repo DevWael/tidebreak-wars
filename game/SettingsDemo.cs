@@ -64,7 +64,7 @@ public sealed partial class Demo : Control
 
     private bool Is(Habit habit) => _what == habit.ToString();
     private bool OnScreen => _setting is Setting.Mode or Setting.WindowSize or Setting.Monitor;
-    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen;
+    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen || _what is "GameSpeed" or "AtOnce" or "Tilt" or "Turn" or nameof(Habit.PauseAway);
 
     // Which picture, which part of it, and how it is changed.
     private void Update()
@@ -89,6 +89,7 @@ public sealed partial class Demo : Control
             Vector2 now = new Vector2(1190, 640).Lerp(to, near);
             at = new Vector3(now.X, now.Y, 860 - 500 * near);
         }
+        else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f);
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
         if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
@@ -116,6 +117,11 @@ public sealed partial class Demo : Control
             if (demo._what.StartsWith("key") || demo._what == "fixed") Board();
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
+            else if (demo._what == "GameSpeed") Fast();
+            else if (demo._what == "AtOnce") Yard();
+            else if (demo._what == "Tilt") Lookout();
+            else if (demo._what == "Turn") Compass();
+            else if (demo.Is(Habit.PauseAway)) Away();
             else Over();
             DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
         }
@@ -155,6 +161,8 @@ public sealed partial class Demo : Control
                     default: Says(demo._what == "all" ? $"The battle at {value}" : setting is Setting.Smoothing or Setting.Filtering ? $"{Video.Of(setting).Name}: {value} (enlarged)" : $"{Video.Of(setting).Name}: {value}"); return;
                 }
             }
+            if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; }
+            if (demo._what == "NewStance") { Stances(); return; }
             if (demo._what == "pace0") { Says($"Scrolling at {Settings.ScrollSpeed * 100:F0}%"); return; }
             if (demo._what == "pace1") { Says($"Zooming at {Settings.ZoomSpeed * 100:F0}%"); return; }
             if (!Enum.TryParse(demo._what, out Habit habit)) return;
@@ -192,8 +200,119 @@ public sealed partial class Demo : Control
                     }
                     Says(on ? "On: a hint for each first step" : "Off: no hints");
                     break;
+                case Habit.AllAbilities:
+                    var plate = new Rect2(middle.X - 130, 34, 260, 66);
+                    Look.Part(this, plate, on ? Menu.Gold : new Color("0b1d28", 0.94f), Menu.Gold, 2);
+                    Look.Icon(this, "ability", plate.Position + new Vector2(34, 33), 30, on ? Menu.Dark : Menu.Gold);
+                    Look.Plain(this, plate.Position + new Vector2(62, 43), "LOCK DOWN", 28, on ? Menu.Dark : Menu.Ink, font: Look.Title);
+                    Says(on ? "On: units use it when they see fit" : "Off: units wait for your order");
+                    break;
                 case Habit.BrightFlashes: Says(on ? "On: a white screen" : "Off: a faint flash"); break;
             }
+        }
+
+        /// <summary>The clock of a match, as fast as it will run.</summary>
+        private void Fast()
+        {
+            Ground();
+            var middle = new Vector2(Size.X * 0.32f, (Size.Y - 44) / 2);
+            float r = Math.Min(Size.Y * 0.30f, 110), turn = (float)(demo._clock * Settings.GameSpeed * 0.25 % 1) * Mathf.Tau - Mathf.Pi / 2;
+            DrawCircle(middle, r + 9, Look.Brass, true, -1, true);
+            DrawCircle(middle, r, new Color("0e2b3b"), true, -1, true);
+            for (int n = 0; n < 12; n++) { Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 12); DrawLine(middle + way * r * 0.84f, middle + way * r * 0.95f, Menu.Ink, 3, true); }
+            DrawLine(middle, middle + Vector2.FromAngle(turn) * r * 0.76f, Menu.Gold, 6, true);
+            DrawCircle(middle, 9, Menu.Gold, true, -1, true);
+            float x = middle.X + r + 46;
+            Look.Plain(this, new Vector2(x, middle.Y + 18), $"{Settings.GameSpeed:0.##}x", 72, Menu.Gold, font: Look.Title);
+            Look.Plain(this, new Vector2(x, middle.Y + 52), $"A tide in {Rules.Tide.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes", 19, new Color("d3e2ea"));
+            Says(Settings.GameSpeed == 1 ? "Normal speed" : Settings.GameSpeed < 1 ? "Slower: more time to think" : "Faster");
+        }
+
+        /// <summary>What waits in a factory, and how many of them are worked on together.</summary>
+        private void Yard()
+        {
+            Ground();
+            const int all = 5;
+            float wide = Math.Min(84, (Size.X - 60) / all - 10), left = Size.X / 2 - (wide + 10) * all / 2 + 5, y = (Size.Y - 44) / 2 - wide / 2;
+            for (int n = 0; n < all; n++)
+            {
+                bool works = n < Settings.AtOnce;
+                var tile = new Rect2(left + n * (wide + 10), y, wide, wide);
+                Look.Part(this, tile, works ? new Color("1d4a68") : new Color("12252f"), works ? Menu.Sea : new Color("587382"), works ? 2 : 1);
+                Look.Icon(this, "tank", tile.GetCenter() - new Vector2(0, 6), wide * 0.5f, works ? Menu.Ink : new Color("7f97a4"));
+                DrawRect(new Rect2(tile.Position.X + 6, tile.End.Y - 13, wide - 12, 7), new Color(1, 1, 1, 0.12f));
+                if (works) DrawRect(new Rect2(tile.Position.X + 6, tile.End.Y - 13, (wide - 12) * (float)((demo._clock * 0.18 + n * 0.23) % 1), 7), Menu.Sea);
+            }
+            Says(Settings.AtOnce == 1 ? "One by one: the others wait" : Settings.AtOnce >= all ? "All at the same time" : $"{Settings.AtOnce} at the same time: the others wait");
+        }
+
+        /// <summary>From the side: how steeply the camera looks down on the shore.</summary>
+        private void Lookout()
+        {
+            Ground();
+            var ground = new Vector2(Size.X * 0.68f, Size.Y - 78);
+            float far = Math.Min(Size.Y - 130, Size.X * 0.62f), angle = Mathf.DegToRad(Settings.Tilt);
+            Vector2 way = new(-Mathf.Cos(angle), -Mathf.Sin(angle)), eye = ground + way * far;
+            DrawRect(new Rect2(0, ground.Y, Size.X, 3), new Color("4d8aa8"));
+            foreach ((float side, float share) in (ReadOnlySpan<(float, float)>)[(-0.22f, 0.8f), (0.22f, 0.8f)]) DrawLine(eye, eye - way.Rotated(side) * far * (1 / Math.Max(0.35f, Mathf.Abs(Mathf.Sin(angle + side))) * Mathf.Sin(angle)), new Color(Menu.Sea, 0.45f), 2, true);
+            DrawLine(eye, ground, Menu.Gold, 3, true);
+            DrawArc(ground, 62, Mathf.Pi, Mathf.Pi + angle, 24, Menu.Gold, 3, true);
+            Look.Plain(this, ground + new Vector2(-70, -10) + Vector2.FromAngle(Mathf.Pi + angle / 2) * 34, $"{Settings.Tilt:0}°", 24, Menu.Gold, HorizontalAlignment.Right, Look.Title);
+            Look.Icon(this, "tank", ground + new Vector2(0, -17), 38, Menu.Ink);
+            DrawCircle(eye, 24, new Color("1d4a68"), true, -1, true);
+            DrawArc(eye, 24, 0, Mathf.Tau, 32, Menu.Sea, 2.5f, true);
+            Look.Icon(this, "eye", eye, 30, Menu.Ink);
+            Says(Settings.Tilts.First(t => t.Value == Settings.Tilt).Name);
+        }
+
+        /// <summary>From above: which way the view is turned.</summary>
+        private void Compass()
+        {
+            Ground();
+            Vector2 middle = new(Size.X / 2, (Size.Y - 44) / 2);
+            float r = Math.Min(middle.Y - 26, 130), turn = Mathf.DegToRad(Settings.Turn);
+            DrawCircle(middle, r, new Color("0e2b3b"), true, -1, true);
+            DrawArc(middle, r, 0, Mathf.Tau, 64, Look.Brass, 4, true);
+            for (int n = 0; n < 8; n++) { Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 8); DrawLine(middle + way * r * 0.86f, middle + way * r * 0.96f, new Color("9fb6c2"), 3, true); }
+            // The part of the shore that the screen shows, and the way it looks.
+            Vector2 on = new Vector2(0, -1).Rotated(turn), across = on.Rotated(Mathf.Pi / 2);
+            Vector2[] view = [middle - on * r * 0.42f - across * r * 0.26f, middle + on * r * 0.55f - across * r * 0.55f, middle + on * r * 0.55f + across * r * 0.55f, middle - on * r * 0.42f + across * r * 0.26f];
+            DrawColoredPolygon(view, new Color(Menu.Sea, 0.25f));
+            DrawPolyline([.. view, view[0]], Menu.Sea, 2.5f, true);
+            Vector2 tip = middle + on * r * 0.44f;
+            DrawLine(middle - on * r * 0.3f, tip, Menu.Gold, 6, true);
+            DrawPolyline([tip - on.Rotated(0.6f) * 24, tip, tip - on.Rotated(-0.6f) * 24], Menu.Gold, 6, true);
+            Says(Settings.Turns.First(t => t.Value == Settings.Turn).Name);
+        }
+
+        /// <summary>Another window lies over the match.</summary>
+        private void Away()
+        {
+            bool on = Settings.Has(Habit.PauseAway);
+            DrawTextureRectRegion(GD.Load<Texture2D>("res://assets/menu/home.webp"), new Rect2(Vector2.Zero, Size), new Rect2(500, 300, 1200, 1200 * Size.Y / Size.X), on ? new Color(0.45f, 0.5f, 0.55f) : Colors.White);
+            if (on) Look.Plain(this, new Vector2(Size.X * 0.24f, Size.Y * 0.34f), "PAUSED", 40, Menu.Ink, HorizontalAlignment.Center, Look.Title);
+            var other = new Rect2(Size.X * 0.46f, Size.Y * 0.16f, Size.X * 0.46f, Size.Y * 0.58f);
+            DrawRect(other, new Color("e9eff2"));
+            DrawRect(other with { Size = new Vector2(other.Size.X, 24) }, new Color("b9c8d0"));
+            for (int n = 0; n < 3; n++) DrawCircle(new Vector2(other.End.X - 16 - n * 20, other.Position.Y + 12), 6, new Color(n == 0 ? "d96a55" : "8fa3ae"), true, -1, true);
+            for (int n = 0; n < 5 && 56 + n * 22 < other.Size.Y; n++) DrawRect(new Rect2(other.Position + new Vector2(18, 42 + n * 22), new Vector2((other.Size.X - 36) * (n % 3 == 2 ? 0.6f : 0.95f), 8)), new Color("b4c2ca"));
+            Says(on ? "On: the match waits for you" : "Off: the match goes on");
+        }
+
+        /// <summary>The stances of new units side by side, with the chosen one lit.</summary>
+        private void Stances()
+        {
+            string[] icons = ["s-guard", "s-chase", "s-hold"];
+            float each = Math.Min(120, (Size.X - 60) / 3), left = Size.X / 2 - each * 1.5f;
+            for (int n = 0; n < 3; n++)
+            {
+                bool on = Settings.Stances[n].Stance == Settings.NewStance;
+                var key = new Rect2(left + n * each + 5, 30, each - 10, 82);
+                Look.Part(this, key, on ? Menu.Gold : new Color("0b1d28", 0.94f), on ? Colors.White : Look.Brass, 2);
+                Look.Icon(this, icons[n], new Vector2(key.GetCenter().X, key.Position.Y + 30), 34, on ? Menu.Dark : Menu.Ink);
+                Look.Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 12), Settings.Stances[n].Name.ToUpper(), 17, on ? Menu.Dark : Menu.Ink, HorizontalAlignment.Center, Look.Title);
+            }
+            Says(Settings.NewStance switch { Rules.Stance.Guard => "They fight, then return", Rules.Stance.Aggressive => "They chase what they see", _ => "They never leave their place" });
         }
 
         /// <summary>A panel as it lies over a battle, in the size that is set.</summary>

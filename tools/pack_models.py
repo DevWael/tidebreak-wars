@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 UNITS = ["halberd", "skiff-lancer", "lamplighter"]
@@ -30,6 +30,7 @@ UNITS = ["halberd", "skiff-lancer", "lamplighter"]
 # Soldiers are small on the screen and there are many of them, so they start with a coarser level.
 MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024, None), ("missile-team", "concord/units/warden", 2, 1024, "launcher"),
               ("engineers", "meridian/units/tinker", 2, 1024, None),
+              ("hacker", "concord/units/warden", 2, 1024, "dish"), ("cracker", "ironward/units/conscript", 2, 1024, "dish"),
               ("gull", "concord/units/gull", 0, 1024, None), ("kestrel", "concord/units/kestrel", 0, 1024, None),
               ("conscripts", "ironward/units/conscript", 2, 1024, None), ("grenadiers", "ironward/units/conscript", 2, 1024, "launcher"),
               ("mule", "ironward/units/mule", 0, 1024, None), ("bulwark", "ironward/units/bulwark", 0, 2048, None),
@@ -204,7 +205,19 @@ def add_launcher(mesh, folder, name):
     return add_piece(mesh, box((-0.36, 1.66, 0.22), (0.12, 0.16, 0.26)), dark)
 
 
-ADD = {"launcher": add_launcher}
+def add_dish(mesh, folder, name):
+    """What a hacker carries: a computer on the back with a dish that looks forward over the shoulder, an aerial, and a screen in the hand."""
+    dark, pale = find_colour(folder, name, (40, 42, 46)), find_colour(folder, name, (225, 230, 235))
+    mesh = add_piece(mesh, box((0, 1.33, -0.34), (0.46, 0.56, 0.24)), dark)
+    mesh = add_piece(mesh, box((0, 1.33, -0.475), (0.34, 0.40, 0.03)), pale, paint=1)
+    mesh = add_piece(mesh, tube((-0.17, 1.55, -0.36), (-0.17, 2.02, -0.30), 0.026), dark)
+    mesh = add_piece(mesh, tube((-0.17, 2.02, -0.30), (-0.17, 2.10, -0.06), 0.05, taper=6.2), pale)
+    mesh = add_piece(mesh, tube((-0.17, 2.04, -0.20), (-0.17, 2.16, 0.10), 0.022), dark)
+    mesh = add_piece(mesh, tube((0.19, 1.55, -0.38), (0.19, 2.75, -0.44), 0.018), dark)
+    return add_piece(mesh, box((0.02, 1.22, 0.46), (0.42, 0.05, 0.30)), pale, paint=1)
+
+
+ADD = {"launcher": add_launcher, "dish": add_dish}
 
 
 def thin_out(mesh, keep, grow):
@@ -250,11 +263,36 @@ def save(path, pixels, quality=90):
     Image.fromarray(pixels).save(path, method=4, quality=quality, exact=True, alpha_quality=95)
 
 
-def pack_textures(folder, name, out, size):
+# Where red paint gives way to dark steel, so that red is the accent and not everything. For each triangle: its middle, the
+# way it faces, and its part (1 and 2 turn with the turret). The front, the turret and the edges of the roof stay red.
+STEEL = {
+    "bulwark": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) | (np.abs(at[:, 0]) < 1.5) & (at[:, 2] < 0.4)),
+    "mule": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) & (at[:, 1] < 2.0) | (way[:, 1] > 0.5) & (at[:, 2] < -0.4) & (np.abs(at[:, 0]) < 0.55)),
+}
+
+
+def bare_steel(colour, mesh, rule):
+    """Takes the red paint off some triangles of a model. Everything else on them, such as rust, bolts and numbers, stays."""
+    place, normal, uv, extra, faces = mesh
+    corners, size = faces.reshape(-1, 3), colour.shape[0]
+    chosen = rule(place[corners].mean(1), normal[corners].mean(1), extra[corners[:, 0], 0])
+    picture = Image.new("L", (size, size))
+    pen = ImageDraw.Draw(picture)
+    for triangle in corners[chosen]:
+        pen.polygon([tuple(p) for p in uv[triangle] % 1.0001 * size], fill=255, outline=255)
+    c = colour.astype(float)
+    red = np.clip((c[..., 0] - 1.7 * np.maximum(c[..., 1], c[..., 2])) / 12, 0, 1) * (np.asarray(picture) > 0)
+    grey = (c @ np.array([0.45, 0.45, 0.10]))[..., None] * np.array([0.72, 0.75, 0.80])
+    return (c + (grey - c) * red[..., None]).round().astype("u1")
+
+
+def pack_textures(folder, name, out, size, mesh=None):
     part = lambda kind: image(folder / "textures" / f"{name}_{kind}.jpg", size)
     colour, normal, orm = part("BaseColor"), part("Normal"), part("ORM")
     glow = part("Emissive") if (folder / "textures" / f"{name}_Emissive.jpg").exists() else np.zeros_like(colour)
     light = glow.max(2)
+    if name in STEEL:
+        colour = bare_steel(colour, mesh, STEEL[name])
     # Where something glows, show the colour of the glow.
     colour = np.where(light[..., None] > 40, glow, colour)
     save(out.with_name(out.name + "_colour.webp"), np.dstack([colour, light]))
@@ -269,7 +307,7 @@ def pack_object(folder, name, out, first, size, unit, add=None):
     if name in PLANTS:
         levels.append((4, thin_out(levels[-1][1], 0.38, 1.55)))
     write_glb(out.with_suffix(".glb"), levels, unit)
-    pack_textures(folder, name, out, size)
+    pack_textures(folder, name, out, size, levels[0][1])
     return f"{name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels)
 
 

@@ -16,7 +16,7 @@ The numbers here are starting points for bot matches and playtests.
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Heavy air defence near the target can shoot it down, but never surely |
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
-| Voices | Being made: a crew for the special unit of each country |
+| Voices | Done: the special unit of each country has a crew of its own, with 12 lines |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the match set-up. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
@@ -47,8 +47,8 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | **Saudi Arabia** | Air defence and wealth | Held vents pay 10% more | **Desert Shield launcher:** missiles and a laser shoot down aircraft, drones, rockets and part of a mass-destruction strike | **Desert Sun:** mirrors in orbit burn a moving beam that you steer |
 | **Malaysia** | Jungle and coast | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast stealth boat who board ships and blow up buildings on the shore | **Monsoon:** a storm of lightning over an area. Stronger over water |
 | **Russia** | Heavy firepower | Rocket and heavy tank shots do 10% more damage | **Furnace launcher:** short range, burns out everything in cover | **Tsar Bomb:** a giant aircraft carries one huge bomb. The slowest to arrive, and it can be shot down |
-| **China** | Mass production | Factories work 10% faster | **Carrier hunter:** a hypersonic missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
-| **Egypt** | Crossings and engineers | Land vehicles do not slow down in shallow water | **Crossing engineers:** a crew with bridge-laying robots. Their bridges stay through a Flood, and their water cannon cut a new ramp into a cliff | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
+| **China** | Mass production | Units cost less and are made faster | **Carrier hunter:** a hypersonic missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
+| **Egypt** | Crossings and engineers | Buildings cost less, and land vehicles do not slow down in shallow water | **Crossing engineers:** a crew with bridge-laying robots. Their bridges stay through a Flood, and their water cannon cut a new ramp into a cliff | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
 | **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
 | **Iran** | Swarms | Drones and small boats cost 15% less | **Drone truck:** launches cheap one-way drones that come in groups | **Thousand Wings:** a sky full of drones that hunt whatever they find in an area |
 
@@ -56,18 +56,41 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 | Country | Now | Later as well |
 | --- | --- | --- |
-| United States | Units see further | Aircraft rearm twice as fast |
+| United States | Aircraft cost less, and units see further | Aircraft rearm twice as fast |
 | France | Everything that reaches 70 m or more reaches further: ships and turrets | Artillery |
 | Germany | Vehicles repair themselves after 10 seconds without a hit | |
 | Saudi Arabia | Extractors pay more | |
 | Malaysia | Ships and hovercraft are faster | Infantry among trees is hidden |
 | Russia | Tanks and other heavy vehicles do more damage | Rockets |
-| China | Factories make units faster | |
-| Egypt | Shallow water does not slow tanks down, and sea legs cost half | |
+| China | Every unit costs a little less, and factories make them faster | |
+| Egypt | Buildings cost a little less, shallow water does not slow tanks down, and sea legs cost half | |
 | Libya | Light vehicles are faster | |
 | Iran | Hovercraft cost less | Drones |
 
 **What the first 2,000 matches taught.** Speed was a disadvantage: Malaysia and Libya won only 28% and 35%. A fast hovercraft came to the salvage first, stopped, and a unit that stands still is always hit, while the second one was still moving. So now whoever is faster than normal is also harder to hit while moving. And money decides more than guns: 10% more from the extractors won 68%, 10% more damage only 54%.
+
+**What it takes to keep them equal.** After every change to the units the countries drift apart, and the reason is seldom the bonus. On December 24, 2026 France, Russia and China never built their special units, because these were not worth their price, and Saudi Arabia won 75% with a launcher that the computer never bought: it did not know what the launcher was for. So look first at what is built, then at the numbers. Everything that is tuned stands in `countries.csv`, `units.csv` and `weapons.csv`, and the match tool reads other tables without a new build:
+
+    dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain why only=china bonuses=FILE units=FILE guns=FILE
+
+`plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
+
+**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after.
+
+| Country | No such weapons | National weapons only | All weapons |
+| --- | --- | --- | --- |
+| United States | 55% | 52% | 54% |
+| France | 60% | 58% | 60% |
+| Germany | 55% | 52% | 56% |
+| Saudi Arabia | 58% | 56% | 57% |
+| Malaysia | 54% | 53% | 57% |
+| Russia | 60% | 56% | 56% |
+| China | 59% | 56% | 56% |
+| Egypt | 56% | 51% | 50% |
+| Libya | 50% | 54% | 52% |
+| Iran | 48% | 61% | 58% |
+
+The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
@@ -80,7 +103,7 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **United States** | **Ghost Bomber,** instead of the Nightjar | Seen only from 38 m, or when it has just dropped its bombs. Two drones fly beside it | Anti-air right beside the target |
 | **France** | **Gun Truck** | Three guided shells over 100 m | Whoever gets close. It has to stand to fire and needs somebody who sees for it |
 | **Germany** | **Panther,** instead of the Halberd | The best tank in a duel. Shoots down the first missile or rocket that would hit it, the next one 9 seconds later | Two missile teams at once, and numbers |
-| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 3 seconds | Tanks and shells: it cannot hit the ground |
+| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 4 seconds | Tanks and shells: it cannot hit the ground |
 | **Malaysia** | **Sea Tigers,** instead of the Skiff Lancer | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
 | **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
@@ -163,7 +186,7 @@ The self-test aims and launches every one of them with the mouse (`--only=weapon
 
 **How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A beam and the shells of the Thunder Gun follow your mouse until they end; a right-click or Esc lets them go, and the key for the weapon takes them up again. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
 
-**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 94% and 110% of their average, the Desert Sun at 84% (a person steers it better than the computer; it has become a little stronger since), and the nuclear missile at about 125%, which is fine, because everybody has it.
+**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026, with the eight-minute tide and the Soviet army, all ten national weapons lay between 91% and 110% of their average (24 matches), and the nuclear missile at 119%, which is fine, because everybody has it.
 
 Rules for both kinds:
 
@@ -205,5 +228,5 @@ Real countries deserve care, also in a game with a wink.
 
 ## What is still open
 
-- Crew voices for ten countries. The computer voices we have speak English well; real languages need a test.
+- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test.
 - Bridges that Egypt's engineers lay, ramps that they cut into cliffs, and commandos that board ships: ideas for later.
