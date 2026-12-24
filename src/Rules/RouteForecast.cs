@@ -58,7 +58,8 @@ public sealed class RouteForecast(World world)
 
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)
     {
-        if (kind == OrderKind.Ability) return Stay(LockTicks);
+        if (kind == OrderKind.Ability) return Stay(type.Ability == Ability.LockDown ? LockTicks : 0);
+        if (kind == OrderKind.AwaitTide) return Stay(Tide.TicksUntil((TidePhase)cell, tick));
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;

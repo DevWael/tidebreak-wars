@@ -30,6 +30,14 @@ public static class Tide
         return FloodLevel - (t - FallingAt) * FloodLevel / (Cycle - FallingAt);
     }
 
+    /// <summary>Ticks until a phase begins; 0 while it lasts.</summary>
+    public static int TicksUntil(TidePhase phase, int tick)
+    {
+        if (Phase(tick) == phase) return 0;
+        int begins = phase switch { TidePhase.Ebb => 0, TidePhase.Rising => RisingAt, TidePhase.Flood => FloodAt, _ => FallingAt };
+        return (begins - tick % Cycle + Cycle) % Cycle;
+    }
+
     public static int TicksToNextPhase(int tick) => Phase(tick) switch
     {
         TidePhase.Ebb => RisingAt - tick % Cycle,

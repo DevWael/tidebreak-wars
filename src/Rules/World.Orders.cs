@@ -19,24 +19,25 @@ public sealed partial class World
             return;
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
-        if (command.Kind == OrderKind.Ability) { foreach (int i in units) UseAbility(i); return; }
+        if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
         if (command.Queue)
         {
-            // Units that have nothing to do start at once; the others remember it for later.
-            int[] busy = [.. units.Where(i => Order[i] != OrderKind.None || _plan[i].Count > 0)];
-            for (int n = 0; n < busy.Length; n++) _plan[busy[n]].Add((command.Kind, command.Cell < 0 ? -1 : Slot(busy, n, command.Cell), command.Target));
-            units = [.. units.Except(busy)];
-            if (units.Length == 0) return;
+            // Everybody remembers it for later, and units that have nothing to do start at once.
+            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0)];
+            int pace = command.CellEnd < 0 ? 0 : units.Min(i => TypeOf(i).Speed);
+            foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
+            {
+                int[] all = [.. group];
+                for (int n = 0; n < all.Length; n++)
+                {
+                    bool place = command.Cell >= 0 && command.Kind != OrderKind.AwaitTide;
+                    _plan[all[n]].Add((command.Kind, !place ? command.Cell : command.CellEnd < 0 ? Slot(all, n, command.Cell) : OnLine(all.Length, n, command.Cell, command.CellEnd), command.Target, pace));
+                }
+            }
+            foreach (int i in idle) { StartAfresh(i, command.Cautious); NextWaypoint(i); }
+            return;
         }
-        foreach (int i in units)
-        {
-            Release(i);
-            _plan[i].Clear();
-            _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
-            _idle[i] = 0;
-            _pace[i] = 0;
-            _cautious[i] = command.Cautious;
-        }
+        foreach (int i in units) { _plan[i].Clear(); StartAfresh(i, command.Cautious); }
         switch (command.Kind)
         {
             case OrderKind.None:
@@ -61,6 +62,9 @@ public sealed partial class World
                     Go(i, OrderKind.Move, Map.CellAt((int)(X[i] + dx * 12_000 / away), (int)(Y[i] + dy * 12_000 / away)));
                 }
                 break;
+            case OrderKind.AwaitTide:
+                foreach (int i in units) { Halt(i); Order[i] = OrderKind.AwaitTide; _until[i] = command.Cell; }
+                break;
             default:
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
                 if (command.CellEnd < 0) break;
@@ -68,6 +72,15 @@ public sealed partial class World
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }
+    }
+
+    private void StartAfresh(int i, bool cautious)
+    {
+        Release(i);
+        _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
+        _idle[i] = 0;
+        _pace[i] = 0;
+        _cautious[i] = cautious;
     }
 
     private void Attack(int i, int target)
@@ -85,6 +98,7 @@ public sealed partial class World
         Halt(i);
         Order[i] = OrderKind.ForceFire;
         _fireAt[i] = cell;
+        _firing[i] = 0;
         if (Near(i, cell, RangeOf(i))) return;
         if (_ownLock[i]) Unlock(i);
         int place = FiringPlace(i, cell);
@@ -101,9 +115,9 @@ public sealed partial class World
             // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i)) return;
             Halt(i);
-            _plan[i].Clear(); // staying here is the order now
             _later[i] = -1;
-            if (Locked[i]) Unlock(i); else LockDown(i);
+            // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
+            if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); LockDown(i); }
             _ownLock[i] = false;
         }
         else if (TypeOf(i).Ability == Ability.SurgeBoost)
@@ -132,14 +146,44 @@ public sealed partial class World
     private bool NextWaypoint(int i)
     {
         if (_plan[i].Count == 0) return false;
-        (OrderKind kind, int cell, int target) = _plan[i][0];
+        (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, SlotOf(target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
+        if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
         if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
+        if (Order[i] == OrderKind.None) return NextWaypoint(i); // it can never get there, or has no weapon
+        _pace[i] = pace;
         return true;
+    }
+
+    /// <summary>A step that takes no way: use the ability, or wait for the sea. Asked every tick until it is done.</summary>
+    private void TakeUp(int i)
+    {
+        if (Order[i] == OrderKind.AwaitTide)
+        {
+            if (Tide.Phase(Tick) != (TidePhase)_until[i]) return;
+        }
+        else if (TypeOf(i).Ability == Ability.LockDown && !Locked[i] && !IsCaught(i))
+        {
+            if (Tick < AbilityReady[i]) return; // it has just let go of the ground
+            LockDown(i);
+            _ownLock[i] = false;
+            Order[i] = OrderKind.None;
+            return; // what comes after it waits until the player lets the tank go
+        }
+        else if (TypeOf(i).Ability == Ability.SurgeBoost) UseAbility(i);
+        Order[i] = OrderKind.None;
+        NextWaypoint(i);
+    }
+
+    /// <summary>The place of one unit on a line between two places.</summary>
+    private static int OnLine(int count, int n, int start, int end)
+    {
+        int part = count == 1 ? 500 : n * 1000 / (count - 1);
+        return (start / Map.Width * (1000 - part) + end / Map.Width * part) / 1000 * Map.Width + (start % Map.Width * (1000 - part) + end % Map.Width * part) / 1000;
     }
 
     private void Go(int i, OrderKind order, int cell)
@@ -171,13 +215,7 @@ public sealed partial class World
         if (target < 0) return;
         for (int n = 0; n < units.Length; n++)
         {
-            int cell = Slot(units, n, target);
-            if (end >= 0)
-            {
-                int part = units.Length == 1 ? 500 : n * 1000 / (units.Length - 1);
-                cell = (target / Map.Width * (1000 - part) + end / Map.Width * part) / 1000 * Map.Width + (target % Map.Width * (1000 - part) + end % Map.Width * part) / 1000;
-            }
-            Go(units[n], order, cell);
+            Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
         }
     }
 
