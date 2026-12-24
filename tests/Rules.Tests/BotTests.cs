@@ -100,6 +100,33 @@ public class BotTests
         Assert.True(easy > 2 * medium && easy > 2 * hard, $"lost to the sea: Easy {easy}, Medium {medium}, Hard {hard}");
     }
 
+    [Theory]
+    [InlineData(BotLevel.Medium)]
+    [InlineData(BotLevel.Hard)]
+    public void Hurt_units_are_not_turned_round_on_their_way_home(BotLevel level)
+    {
+        int turned = 0, matches = 4;
+        Parallel.For(1, matches + 1, seed =>
+        {
+            Match match = Start((ulong)seed, level, BotLevel.Medium);
+            World world = match.World;
+            var goingHome = new HashSet<int>();
+            for (int t = 0, next = 0; t < 6 * 60 * Tide.TicksPerSecond && match.Winner < 0; t++)
+            {
+                match.Step();
+                for (; next < match.Log.Count; next++)
+                {
+                    Command order = match.Log[next].Command;
+                    if (order.Team != 0 || order.Kind == OrderKind.SetAuto) continue;
+                    foreach (int i in order.Units)
+                        if (order.Kind == OrderKind.Move) { if (world.Health[i] < MoverData.Health[(int)world.Kind[i]] * 35) goingHome.Add(i); }
+                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(i) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                }
+            }
+        });
+        Assert.True(turned <= 4 * matches, $"{turned} turned round in {matches} matches");
+    }
+
     [Fact]
     public void Commanders_differ_from_match_to_match()
     {

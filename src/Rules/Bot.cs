@@ -61,7 +61,7 @@ public sealed class Bot
     private readonly List<Duty> _plan = [], _try = [], _enemyHabit = [], _reply = [], _underWay = [];
     private int _mine;                          // the first groups are its own, the rest are the enemy's
     private readonly Duty[] _duty;              // the duty each unit was last given
-    private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _changeCost = new int[Forecast.Most];
+    private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _doubted, _changeCost = new int[Forecast.Most];
     private readonly int[,] _habit = new int[Slices, 4]; // the enemy's strength at each vent, and elsewhere
     private (int Tick, int Before, int After) _expected = (-1, 0, 0); // what its army should be worth after the fight it is in
 
@@ -80,7 +80,7 @@ public sealed class Bot
         _next = 20;
         _duty = new Duty[_world.X.Length];
         _oldX = new int[_duty.Length]; _oldY = new int[_duty.Length]; _oldTick = new int[_duty.Length];
-        _orderedAt = new int[_duty.Length];
+        _orderedAt = new int[_duty.Length]; _doubted = new int[_duty.Length];
         Array.Fill(_oldTick, -1);
         Array.Fill(_orderedAt, -1000);
     }
@@ -137,7 +137,7 @@ public sealed class Bot
             for (int g = first; g < _groups.Count; g++)
             {
                 int leader = _members[g][0];
-                if (_world.Kind[leader] != _world.Kind[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && _members[g].Count >= 6) continue;
+                if (_world.Kind[leader] != _world.Kind[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
                 long far = _world.DistanceBetween(i, leader);
                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
                 nearest = far;
@@ -291,7 +291,9 @@ public sealed class Bot
         {
             // A group that has just set off is given time to get somewhere.
             int since = (_world.Tick - _orderedAt[_members[g][0]]) / Tide.TicksPerSecond;
-            _changeCost[g] = _plan[g].Goal == Goal.Stand ? 0 : IsHurt(_members[g][0]) ? ChangeCost : ChangeCost + Commitment * Math.Max(0, 20 - since) / 20;
+            bool hurt = IsHurt(_members[g][0]), onItsWayHome = hurt && _plan[g].Goal == Goal.Home && !Map.InBase(_team, CellOf(g));
+            // Nor is a hurt unit turned round on its way home.
+            _changeCost[g] = _plan[g].Goal == Goal.Stand ? 0 : onItsWayHome ? ChangeCost + Commitment : hurt ? ChangeCost : ChangeCost + Commitment * Math.Max(0, 20 - since) / 20;
         }
         int best = Judge(_plan);
         for (int n = 0; n < _skill.Futures; n++)
@@ -459,7 +461,12 @@ public sealed class Bot
             {
                 bool drives = _world.Order[i] is OrderKind.Move or OrderKind.AttackMove;
                 if (!drives && _plan[g].Goal == Goal.Stand) _duty[i] = default;
-                if (drives && _duty[i].Goal != Goal.Stand && _duty[i] != Lasting(_plan[g]) && !Map.InBase(_team, _world.CellOf(i))) units.Add(i);
+                if (drives && _duty[i].Goal != Goal.Stand && _duty[i] != Lasting(_plan[g]) && !Map.InBase(_team, _world.CellOf(i)))
+                {
+                    // One look may be a whim. It stops them when it still thinks so at the next.
+                    if (_doubted[i] == _world.Tick - _skill.Reaction) units.Add(i);
+                    _doubted[i] = _world.Tick;
+                }
             }
         }
         if (units.Count == 0 || !Pay()) return;
