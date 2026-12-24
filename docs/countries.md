@@ -181,7 +181,7 @@ The self-test aims and launches every one of them with the mouse (`--only=weapon
 
 **How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A beam and the shells of the Thunder Gun follow your mouse until they end; a right-click or Esc lets them go, and the key for the weapon takes them up again. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
 
-**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 94% and 110% of their average, the Desert Sun at 84% (a person steers it better than the computer; it has become a little stronger since), and the nuclear missile at about 125%, which is fine, because everybody has it.
+**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026, with the eight-minute tide and the Soviet army, all ten national weapons lay between 91% and 110% of their average (24 matches), and the nuclear missile at 119%, which is fine, because everybody has it.
 
 Rules for both kinds:
 
