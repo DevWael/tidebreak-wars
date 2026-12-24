@@ -12,6 +12,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Riflemen** | 200 | 7 s | 375 infantry | 4 m/s | 70 m | Barracks | — |
 | **Missile Team** | 350 | 10 s | 250 infantry | 3.6 m/s | 70 m | Barracks | — |
 | **Engineers** | 500 | 10 s | 160 infantry | 3.6 m/s | 40 m | Barracks | — |
+| **Hacker** | 450 | 11 s | 140 infantry | 3.8 m/s | 80 m | Barracks | Radar Uplink |
 
 - **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
@@ -27,6 +28,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Field Workshop: Repairs everything near for 8 seconds.
   - Beware: Everybody. It has no weapon.
   - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
+- **Hacker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - Beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
+  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
 
 ### Vehicles
 
@@ -152,6 +157,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Conscripts** | 150 | 6 s | 300 infantry | 4 m/s | 65 m | Drill Hall | — |
 | **Grenadiers** | 300 | 9 s | 270 infantry | 3.8 m/s | 65 m | Drill Hall | — |
 | **Sappers** | 450 | 10 s | 180 infantry | 3.6 m/s | 40 m | Drill Hall | — |
+| **Codebreaker** | 400 | 11 s | 150 infantry | 3.8 m/s | 75 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
@@ -167,6 +173,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Field Workshop: Repairs everything near for 8 seconds.
   - Beware: Everybody. It has no weapon.
   - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
+- **Codebreaker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - Beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
+  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
 
 ### Vehicles
 

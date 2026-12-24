@@ -119,6 +119,19 @@ public partial class SelfTest
         await Frames(3);
         Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")) && menu.Pictures.ContainsKey(Type("shrike")) && menu.Pictures.ContainsKey(Type("hush")), $"{menu.Pictures.Count}");
 
+        // Hackers: the pointer says what they can do, and the screen shows what is hacked and for how long.
+        int spy = await Put("hacker", 0, home + 14 * Map.Width - 20), victim = await Put("radar-uplink", 1, home + 14 * Map.Width + 8);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f - 12, Map.CentreY(home) / 1000f + 28), 100, 0);
+        await Frames(2);
+        battle.SelectOnly(spy);
+        await Point(battle.Camera.UnprojectPosition(battle.Now.Place[victim] + Vector3.Up * 2));
+        await Frames(4);
+        Check("the pointer says what a hacker can do", advice.Said.Contains("hack it"), advice.Said);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[victim] + Vector3.Up * 2), MouseButton.Right);
+        await Until(() => battle.Now.Hacks.Any(h => h.Building == victim && h.Done), 300);
+        Check("a hacker stops a building, and the link is on the screen", battle.Now.Hacks.Any(h => h.Building == victim && h is { Done: true, Ours: true } && h.Hacker == spy) && battle.Now.Asleep[victim], $"{battle.Now.Hacks.Count} {battle.Now.Order[spy]}");
+        Shoot("hacker");
+
         // Machines without a crew: an attack drone does what a click says, until somebody jams it.
         int drone = await Put("shrike", 0, home + 10), prey = await Put("halberd", 1, home + 34);
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 40, Map.CentreY(home) / 1000f), 110, 0);
