@@ -72,6 +72,8 @@ public sealed class Forecast(Match match, Roads roads)
     public readonly int[] InHand = new int[2];
     public readonly int[] Points = new int[2];  // earned during the forecast, in ticks
     public readonly int[] Worth = new int[2];   // what is left of each army at the end, in brine-fire
+    /// <summary>Who holds each vent now and how far it is taken, as far as the commander knows.</summary>
+    public readonly int[] KnownOwner = new int[match.Owner.Length], KnownCapture = new int[match.Owner.Length];
     public int OwnerAtEnd(int vent) => _owner[vent];
 
     public static int WorthOf(in Group g) => (int)((long)g.Type.Cost * g.Health / g.Type.Health);
@@ -84,7 +86,7 @@ public sealed class Forecast(Match match, Roads roads)
         while (split < groups.Count && groups[split].Team == groups[0].Team) split++;
         int count = groups.Count, start = match.World.Tick;
         for (int g = 0; g < count; g++) { _now[g] = groups[g]; _left[g] = duties[g].Delay; _busy[g] = false; }
-        for (int v = 0; v < _owner.Length; v++) { _capture[v] = match.Capture[v]; _owner[v] = match.Owner[v]; }
+        for (int v = 0; v < _owner.Length; v++) { _capture[v] = KnownCapture[v]; _owner[v] = KnownOwner[v]; }
         Points[0] = Points[1] = 0;
         for (int t = 0; t < length; t += Beat)
         {

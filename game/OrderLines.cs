@@ -153,8 +153,9 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             DrawCircle(corner, 9, new Color(colour, strength), true, -1, true);
             Plain(this, corner + new Vector2(0, 5.5f), $"{number}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
-        if (leg == null || !details && leg.Risk == Risk.None && leg.Found) return;
-        Plate(this, at + new Vector2(30, 1), step.Order.Kind == OrderKind.AwaitTide ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
+        bool sea = step.Order.Kind == OrderKind.AwaitTide; // that time is known to everybody
+        if (leg == null || leg.Blind && !sea || !details && leg.Risk == Risk.None && leg.Found) return;
+        Plate(this, at + new Vector2(30, 1), sea ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
         if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, 16, new Color(Bad, strength));
     }
 

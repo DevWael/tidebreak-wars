@@ -184,7 +184,7 @@ public class VisionTests(ITestOutputHelper output)
     public void A_known_map_still_hides_the_enemy()
     {
         var match = new Match(MatchSetup.Duel(1));
-        var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), MapRule.MapKnown);
+        var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), mapKnown: true);
         Assert.Equal(100, view.Vision.KnownPercent);
         Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 1 && view.CanSee(i));
     }
@@ -222,5 +222,52 @@ public class VisionTests(ITestOutputHelper output)
         times.Sort();
         output.WriteLine($"sight of 300 units for both sides: average {times.Average():F3} ms, 99% under {times[1485]:F3} ms, worst {times[^1]:F2} ms a tick; {views.Sum(v => v.Vision.Looks) / 1500.0:F1} looks a tick");
         Assert.True(times[1350] < 2, $"90% of the ticks should be far below 2 ms, but it was {times[1350]:F2} ms"); // generous: test computers are busy
+    }
+}
+
+public class WhereaboutsTests
+{
+    private static readonly Map Ground = new();
+    private static readonly Whereabouts Where = new(Ground);
+    private static int Cell(int x, int y) => y * Map.Width + x;
+    private static bool In(ulong[] bits, int cell)
+    {
+        int sight = Sightlines.CellAt(Map.CentreX(cell), Map.CentreY(cell)), column = sight % Sightlines.Wide;
+        return (bits[sight / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
+    }
+
+    [Fact]
+    public void A_lost_enemy_can_be_as_far_as_he_can_drive_and_no_further()
+    {
+        UnitType tank = Today.Unit(Mover.Tank);
+        int start = Cell(112, 100), ten = 10 * Tide.TicksPerSecond;
+        ulong[] reach = Where.Of(tank, start, 0, ten, _ => true);
+        int metres = tank.Speed * 9 / 10 * ten / 1000;
+        Assert.True(In(reach, start) && In(reach, start - (metres - 8) / 2));
+        Assert.False(In(reach, start - (metres + 8) / 2));
+    }
+
+    [Fact]
+    public void The_sea_and_the_cliffs_hold_him_up()
+    {
+        UnitType tank = Today.Unit(Mover.Tank);
+        int below = Cell(98, 62), above = Cell(80, 52), minute = 60 * Tide.TicksPerSecond;
+        Assert.False(In(Where.Of(tank, below, 0, 10 * Tide.TicksPerSecond, _ => true), above)); // 40 m, but up a cliff
+        // During the Flood a tank on the beach cannot come down to the flats.
+        int beach = Cell(60, 98), flats = Cell(76, 100);
+        Assert.True(In(Where.Of(tank, beach, 0, minute, _ => true), flats));
+        Assert.False(In(Where.Of(tank, beach, Tide.FloodAt + 100, Tide.FloodAt + 100 + minute, _ => true), flats));
+        Assert.True(In(Where.Of(Today.Unit(Mover.Hover), beach, Tide.FloodAt + 100, Tide.FloodAt + 100 + minute, _ => true), flats));
+    }
+
+    [Fact]
+    public void Ground_nobody_has_explored_gives_no_hint()
+    {
+        // The same time in all directions, whatever is there.
+        UnitType tank = Today.Unit(Mover.Tank);
+        int start = Cell(98, 62);
+        ulong[] reach = Where.Of(tank, start, 0, 10 * Tide.TicksPerSecond, _ => false);
+        for (int d = 4; d < 28; d += 4) Assert.Equal(In(reach, start - d), In(reach, start + d));
+        Assert.True(In(reach, Cell(80, 52)));
     }
 }

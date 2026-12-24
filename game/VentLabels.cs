@@ -11,6 +11,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
     {
         for (int v = 0; v < now.Owner.Length; v++)
         {
+            if (!now.Found[v]) continue;
             Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * 22;
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 6);

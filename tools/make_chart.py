@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, gaussian_filter, label
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets" / "terrain" / "chart.webp"
 WEST, NORTH, WIDE, HIGH = -320, -320, 1088, 1040  # metres
@@ -108,6 +108,7 @@ class Pen:
 
     def __init__(self, wide, high, scale=1.0):
         self.half, self.scale = np.array([wide / 2, high / 2]), scale
+        self.deepest = math.inf  # small marks end above this line, so that water never cuts one in half
         self.sheet = Image.new("L", (round(wide * scale * S), round(high * scale * S)))
         self.draw = ImageDraw.Draw(self.sheet)
 
@@ -129,7 +130,7 @@ class Pen:
         if out:
             away = across(p) * out @ LIGHT
             soft = np.pad(away, 8, mode="edge")
-            hand = hand * (1 + 0.42 * np.convolve(soft, np.ones(17) / 17, "valid"))
+            hand = hand * (1 + 0.46 * np.convolve(soft, np.ones(17) / 17, "valid"))
         width = np.maximum(wide * ease(start, t) * ease(end, 1 - t) * hand, 1.0 if out else 0.6)
         for (x, y), r in zip(self.pixels(p), width * S / 2):
             self.draw.ellipse((x - r, y - r, x + r, y + r), fill=ink)
@@ -166,6 +167,17 @@ class Pen:
             u, v = np.clip([start + rng.uniform(-loose, loose), end + rng.uniform(-loose, loose)], 0, 1)
             self.line(between(a, b, share)[int(u * 89):int(v * 89) + 1], wide, 0.3, 0.3)
 
+    def shade(self, edge, long=5.0, gap=2.6, side=-1, lean=0.3):
+        """Engraver's shading: short curved strokes that run inwards from an edge and fade, longest in the middle.
+        With side -1 they stand on an edge that runs to the right."""
+        p = even(edge, 200)
+        inwards = across(p) * side
+        along = np.gradient(p, axis=0) / np.hypot(*np.gradient(p, axis=0).T)[:, None]
+        for i in np.linspace(5, 194, max(int(length(p) * self.scale / gap), 2)).astype(int):
+            size = long * (0.45 + 0.55 * math.sin(math.pi * i / 199)) * rng.uniform(0.93, 1.07)
+            u = np.linspace(0, 1, 8)[:, None]
+            self.line(p[i] + (inwards[i] * u + along[i] * lean * u**2) * size, 1.05, 1, 0.35)
+
     def hatch(self, points, turn=35, gap=2.3, wide=1.0):
         """Straight parallel lines that fill an outline."""
         middle, far = np.mean(points, axis=0), np.ptp(points, axis=0).max()
@@ -173,7 +185,7 @@ class Pen:
             for d in np.arange(-far, far, gap / self.scale):
                 self.line(moved([(-far, d), (far, d)], *middle, turn=turn), wide, 1, 1)
 
-    def tube(self, spine, radii, wide=1.5, side=1, gap=2.4, cover=0.5, bulge=0.45, shade=1.0):
+    def tube(self, spine, radii, wide=1.5, side=1, gap=2.7, cover=0.5, bulge=0.32, shade=1.0):
         """A round body along a spine, shaded by short curved lines from one side. Returns both edges."""
         p = even(spine, 200)
         r = np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, len(radii)), radii)[:, None]
@@ -185,7 +197,7 @@ class Pen:
         self.line(right, wide, 0.7, 0.7, out=-1)
         if gap:
             for i in np.linspace(4, 195, max(int(length(p) * self.scale / gap), 2)).astype(int):
-                if r[i] > 1.3:
+                if r[i] > 1.3 and p[i][1] < self.deepest:
                     u = np.linspace(1, 1 - 2 * cover, 12)[:, None]
                     self.line(p[i] + (normal[i] * u * side + along[i] * bulge * (1 - u**2)) * r[i], shade, 1, 0.3)
         return left, right
@@ -196,12 +208,14 @@ class Pen:
         normal = across(p) * side
         along = normal @ np.array([[0, -1], [1, 0]]) * side
         for i in range(0, len(p) - 6, 6):
+            if p[i + 3][1] > self.deepest:
+                continue
             tall = high * (0.55 + 0.45 * math.sin(math.pi * (i + 3) / len(p)))
             tip = p[i + 3] + (normal[i + 3] - along[i + 3] * lean) * tall
             self.fill(np.vstack([smooth([p[i], (p[i] + tip) / 2 + along[i] * 0.4, tip]), p[i + 6]]))
 
 
-def sea(pen, x0, x1, y, rows=3, gap=4.1, narrow=7):
+def sea(pen, x0, x1, y, rows=3, gap=4.7, narrow=7):
     """Broken lines of little waves at the foot of a sketch, narrower with every row."""
     for row in range(rows):
         x, stop = x0 + row * narrow * rng.uniform(0.7, 1.3), x1 - row * narrow * rng.uniform(0.7, 1.3)
@@ -209,17 +223,19 @@ def sea(pen, x0, x1, y, rows=3, gap=4.1, narrow=7):
             w, high = rng.uniform(6.5, 11.5), rng.uniform(0.8, 1.25)
             wave = [(0, 0.2), (0.24, high), (0.55, 0), (0.8, -high), (1.03, -0.5 * high)]
             pen.line(smooth([(x + u * w, y + row * gap + v) for u, v in wave]), 1.45, 0.25, 0.25)
-            x += w * rng.choice([1.02, 1.02, 1.15, 1.6])
+            x += w * rng.choice([1.14, 1.14, 1.25, 1.7])
 
 
 # ---- compass roses ------------------------------------------------------------------------------------------------
 
-def ray(pen, angle, far, near, spread, wide=1.1):
-    """One point of a compass star, split into a light and a dark half."""
-    at = lambda a, r: (r * math.sin(math.radians(a)), -r * math.cos(math.radians(a)))
+def ray(pen, angle, far, near, spread, wide=1.0):
+    """One point of a compass star, needle sharp, split into a light and a dark half."""
+    at = lambda a, r: np.array([r * math.sin(math.radians(a)), -r * math.cos(math.radians(a))])
     tip, left, right = at(angle, far), at(angle - spread, near), at(angle + spread, near)
-    pen.shape(np.array([tip, left, (0, 0), right]), wide)
+    pen.fill([tip, left, (0, 0), right], 0)
     pen.fill([tip, (0, 0), right])
+    inwards = at(angle + 90, wide)
+    pen.fill([left, tip, left + (tip - left) * 0.7 + inwards, left + inwards])
 
 
 def lily(pen, y, size=1.0):
@@ -236,23 +252,23 @@ def lily(pen, y, size=1.0):
 
 
 def great_rose(pen):
-    for r, wide in ((25.8, 1.5), (22.4, 1.0)):
+    for r, wide in ((29, 1.0), (26.5, 1.2), (22.2, 1.0)):
         pen.line(arc(0, 0, r), wide, 1, 1)
-    for a in range(0, 360, 10):
-        pen.fill(np.vstack([arc(0, 0, 25.4, start=a, end=a + 5), arc(0, 0, 22.8, start=a + 5, end=a)]))
+    for a in range(0, 360, 15):
+        pen.fill(np.vstack([arc(0, 0, 26.4, start=a, end=a + 7.5), arc(0, 0, 22.4, start=a + 7.5, end=a)]))
     for i in range(16):
-        pen.fill(moved([(-1, -22.4), (0, -18), (1, -22.4)], turn=i * 22.5 + 11.25))
+        pen.dot(*moved([(0, -19.6)], turn=i * 22.5 + 11.25)[0], 0.8)
     for i in range(8):
-        ray(pen, i * 45 + 22.5, 20.6, 8, 11, 1.0)
+        ray(pen, i * 45 + 22.5, 20.4, 11.2, 17, 0.9)
     for i in range(4):
-        ray(pen, i * 90 + 45, 25, 8.4, 17, 1.1)
+        ray(pen, i * 90 + 45, 21.4, 8.4, 19)
     for i in range(4):
-        ray(pen, i * 90, 30.5, 9, 25, 1.2)
+        ray(pen, i * 90, 33, 9.4, 25, 0.9)
     pen.dot(0, 0, 6.4)
-    pen.dot(0, 0, 5.3, 0)
+    pen.dot(0, 0, 5.4, 0)
     for i in range(8):
-        pen.fill(moved(path("0,0 | 1.1,-2.9 0,-4.7 | -1.1,-2.9 |", True), turn=i * 45))
-    lily(pen, -28)
+        pen.fill(moved(path("0,0 | 1,-2.6 0,-4.4 | -1,-2.6 |", True), turn=i * 45))
+    lily(pen, -29, 1.25)
 
 
 def small_rose(pen):
@@ -262,9 +278,9 @@ def small_rose(pen):
     for a in range(0, 360, 15):
         pen.line(moved([(0, -14.5), (0, -11.8)], turn=a), 1.0, 1, 1)
     for i in range(4):
-        ray(pen, i * 90 + 45, 16, 4.6, 20, 1.0)
+        ray(pen, i * 90 + 45, 11, 4.8, 26)
     for i in range(4):
-        ray(pen, i * 90, 20, 5.4, 26, 1.1)
+        ray(pen, i * 90, 20.6, 5.4, 26)
     pen.dot(0, 0, 2.6)
     pen.dot(0, 0, 1.4, 0)
     pen.fill(path("0,-30 | 2,-25 0,-20.6 | -2,-25 |", True))
@@ -274,19 +290,21 @@ def small_rose(pen):
 def sun_rose(pen):
     """A sun with straight and flaming rays in turn, inside a ring of dots."""
     for i in range(8):
-        flame = path("-2.5,-6 -3.6,-10 -0.6,-13.5 -1.6,-17.6 | 1.6,-14 2.8,-10.5 1.6,-8.5 2.5,-6 |", True)
-        pen.shape(moved(flame, turn=i * 45 + 22.5), 1.1)
+        flame = path("-2.5,-6 -3.4,-9.4 -0.8,-12.4 -1.6,-16 | 1.6,-12.8 2.8,-9.8 1.8,-8 2.5,-6 |", True)
+        light = path("-1.4,-6 -2.3,-9.2 0.1,-12 | 0.5,-9.8 -0.1,-8 0.5,-6 |", True)
+        pen.fill(moved(flame, turn=i * 45 + 22.5))
+        pen.fill(moved(light, turn=i * 45 + 22.5), 0)
     for i in range(8):
-        ray(pen, i * 45, 15.5 if i % 2 else 20, 6, 21, 1.1)
+        ray(pen, i * 45, 15.8 if i % 2 else 21, 7.4, 21)
     pen.dot(0, 0, 7.8)
     pen.dot(0, 0, 6.7, 0)
     for flip in (-1, 1):
         pen.line(path("1.4,-1.4 2.8,-2.2 4.2,-1.2") * (flip, 1), 1.0, 0.8, 0.8)
-    pen.line(path("0.2,-1.6 -0.7,1 0.6,1.3"), 1.0, 0.7, 0.7)
+    pen.line(path("0.4,-0.4 -0.6,1.2 0.8,1.6"), 1.0, 0.7, 0.7)
     pen.line(path("-2.4,2.8 0,4.1 2.4,2.8"), 1.1, 0.7, 0.7)
-    for i in range(48):
-        if i % 6:
-            pen.dot(*moved([(0, -18.6)], turn=i * 7.5)[0], 0.62)
+    for i in range(40):
+        if i % 10:
+            pen.dot(*moved([(0, -18.6)], turn=i * 9)[0], 0.8)
     pen.fill(path("0,-27.4 | 2.8,-21.4 | 0,-22.8 | -2.8,-21.4 |", True))
 
 
@@ -310,13 +328,14 @@ def pennant(pen, x, y, size=1.0):
 
 
 def ship(pen):
-    for a, b in (((-2, -29), (-15, 9)), ((-2, -29), (10, 8)), ((11, -23), (28, -5)), ((11, -23), (3, 9)),
-                 ((-15, -17), (-24, 0)), ((-2, -16), (27, -4)), ((11, -12), (19, 7))):
+    for a, b in (((-2, -29), (-15, 9)), ((-2, -29), (10, 8)), ((11, -23), (28, -5)), ((11, -23), (3, 11.5)),
+                 ((11, -12), (19, 7))):
         pen.line([a, b], 1.0, 1, 1)
     pen.line([(15, 8), (31, -7)], 2.0, 1, 0.5)
     for x, top in ((-15, -19), (-2, -32), (11, -26)):
         pen.line([(x, top), (x, 12)], 1.7, 0.7, 1)
-        pennant(pen, x, top - 0.6, 0.72)
+        if x > -15:
+            pennant(pen, x, top - 0.6, 0.72)
     lateen = path("-27,-17 -18,-8 -8,0.5 | -16,1 -24,4 | -23.4,-6 -27,-17 |", True)
     pen.shape(lateen, 1.2)
     pen.line(path("-21,-8 -19.4,-3 -20,1.6"), 1.0)
@@ -325,10 +344,10 @@ def ship(pen):
     jib = path("13,-20 21,-13 30,-6 | 24,-3 19,2.6 | 19,-8 13,-20 |", True)
     pen.shape(jib, 1.2)
     pen.line(path("17.6,-14 22,-7 22.6,-2.4"), 1.0)
-    sail(pen, 11, -21, -10.5, 4.2, 6, 3)
-    sail(pen, 11, -8.5, 4, 6.2, 7.2, 3.6)
-    sail(pen, -2, -27, -14.5, 5, 7, 3.4)
-    sail(pen, -2, -12, 4, 7.4, 8.6, 4.2)
+    sail(pen, 11, -21.4, -12, 4.2, 5.8, 3)
+    sail(pen, 11, -8, 4, 6.2, 7.2, 3.6)
+    sail(pen, -2, -27.4, -15.8, 5, 6.8, 3.4)
+    sail(pen, -2, -11.6, 4, 7.4, 8.6, 4.2)
     rail = path("-27,2 | -22,5 -16.5,7 | -16,9.6 -6,11.6 6,11 | 7,8.4 14,7.4 20,5 | 27,5")
     keel = path("-24,24 -10,25 6,25 13,24 | 18,17 22,10 27,5")
     outline = np.vstack([rail, keel[::-1], path("-24,24 -26,16 -25,9 -27,2")])
@@ -337,8 +356,10 @@ def ship(pen):
     with pen.inside(outline):
         pen.line(low, 1.7, 1, 0.5)
         pen.line(low + (0, 2.6), 1.0, 1, 0.4)
-        pen.contours(low + (0, 4.4), keel, [0.2, 0.5, 0.8], 1.1, 0.03, 0.8)
-        for x, y in between(rail, low, 0.56)[[4, 9, 24, 33, 42, 51, 62, 71]]:
+        pen.contours(low + (0, 4.4), keel, [0.15, 0.5], 1.1, 0.12, 0.62)
+        pen.shade(path("12,24 | 18,17 22,10"), 4.4)
+        pen.shade(path("-24,24 -26,16 -25.6,9"), 4.4, side=1)
+        for x, y in between(rail, low, 0.44)[[10, 24, 33, 42, 51, 62, 71]]:
             pen.fill([(x - 0.8, y - 0.9), (x + 0.8, y - 0.8), (x + 0.8, y + 0.9), (x - 0.8, y + 0.8)])
     pen.line(path("-27,2 -28.6,-1 -26.6,-3.6 -25,-2"), 1.4, 1, 0.5)
     foam = path("-31,23 -26,20.4 -21,22.6 -16,20.8 -10,22.8 -4,21 2,22.8 8,20.8 13,22 17,18.6 22,20 24,23 "
@@ -350,31 +371,35 @@ def ship(pen):
 
 def caravel(pen):
     """A small ship with two slanting triangular sails, going left."""
-    pen.line([(-7, -24), (-7, 12)], 1.7, 0.7, 1)
-    pen.line([(11, -15), (11, 10)], 1.6, 0.7, 1)
-    for a, b in (((-7, -24), (-24, 5)), ((11, -15), (20, 6))):
+    pen.line([(-8, -24), (-8, 12)], 1.7, 0.7, 1)
+    pen.line([(15.6, -16), (15.6, 8)], 1.6, 0.7, 1)
+    for a, b in (((-8, -24), (-24, 5)), ((15.6, -16), (24, 0)), ((-6, -30), (6, 10))):
         pen.line([a, b], 1.0, 1, 1)
-    for leech, foot, luff in ((path("11,-23 15,-8 21,2"), path("21,2 12,1 2,5"), path("2,5 6,-9 11,-23")),
-                              (path("-5,-31 3,-12 7,2"), path("7,2 -8,1.5 -23,5"), path("-23,5 -15,-14 -5,-31"))):
+    for x, y, size, sheet in (
+            (7.6, -3.6, 0.82, ("11,-23 15,-8 21,2", "21,2 12,1 2,5", "2,5 6,-9 11,-23")),
+            (-1.4, 0, 1, ("-5,-31 2.4,-13 5.6,1", "5.6,1 -8,1 -23,5", "-23,5 -15,-14 -5,-31"))):
+        leech, foot, luff = (moved(path(edge), x, y, size) for edge in sheet)
         outline = np.vstack([leech, foot, luff])
         pen.shape(outline, 1.3)
         with pen.inside(outline):
-            pen.contours(luff[::-1], leech, [0.6, 0.78], 1.0, 0.2, 0.95)
-            pen.contours(luff[::-1], leech, [0.22, 0.42], 1.0, 0.5, 0.95)
-    pen.line(path("-24.5,8 -16,-13 -4,-33"), 2.0, 0.5, 0.4)
-    pen.line(path("2,5.6 5.6,-10 12,-25"), 1.8, 0.5, 0.4)
-    pen.fill(moved(path("0,0 4,-1.6 8,0.4 12,-0.8 | 8,2.4 4,0.8 0,2.4 |", True), -3.6, -33.4, 0.8))
-    rail = path("-23,7 | -16,9.4 -4,11.6 8,10.6 | 8.6,7.6 16,6.4 23,3")
+            pen.contours(luff[::-1], leech, [0.24, 0.5] if size == 1 else [0.4], 1.0, 0.36, 0.95)
+            pen.shade(leech[::-1], 5.6 * size**2)
+    pen.line(path("-26.6,9.4 -17.4,-13 -4.4,-35.6"), 2.0, 0.5, 0.4)
+    pen.line(path("7.4,4 12,-11 18.4,-26.4"), 1.8, 0.5, 0.4)
+    pen.fill(moved(path("0,0 4,-1.6 8,0.4 12,-0.8 | 8,2.4 4,0.8 0,2.4 |", True), -4, -36, 0.8))
+    rail = path("-23,7 | -14,10 -4,11.6 6.4,10.8 | 6.8,6.4 | 14.6,5.2 | 15,0.4 | 25.6,-2.4")
     keel = path("-17,20 -4,22 10,22 21,20")
-    outline = np.vstack([rail, path("23,3 23.5,11 21,20"), keel[::-1], path("-17,20 -20,14 -23,7")])
+    outline = np.vstack([rail, path("25.6,-2.4 25.2,10 21,20"), keel[::-1], path("-17,20 -20.4,14 -23,7")])
     pen.shape(outline, 1.7)
     with pen.inside(outline):
-        low = path("-22,10 -14,12.6 -3,14.6 10,13.4 24,9")
+        low = path("-22,10.4 -14,13 -3,14.8 10,13.6 24.6,9")
         pen.line(low, 1.6, 0.5, 1)
-        pen.contours(low + (0, 2), keel, [0.18, 0.48, 0.78], 1.1, 0.1, 0.97)
-        for x in (12.5, 16.5, 20.3):
-            pen.fill([(x - 0.8, 9.6 - x * 0.12), (x + 0.8, 9.4 - x * 0.12), (x + 0.8, 11.4 - x * 0.12),
-                      (x - 0.8, 11.6 - x * 0.12)])
+        pen.line(path("7,9.6 15,8.6 25,6"), 1.0, 1, 1)
+        pen.shade(path("8,22 21,20 24.8,10"), 5)
+        pen.shade(path("-17,20 -20,14 -22.4,9"), 3.4, side=1)
+        pen.contours(low + (0, 2), keel, [0.3], 1.1, 0.16, 0.7)
+        for x, y in ((18.4, 3.4), (22.4, 2.4)):
+            pen.fill([(x - 0.8, y - 0.8), (x + 0.8, y - 1.1), (x + 0.8, y + 0.8), (x - 0.8, y + 1.1)])
     foam = path("-24,20 -19,16.6 -15,18.6 -9,17.4 -3,19.4 4,17.6 10,19.4 17,17.4 25,20 | 25,27 | -24,27 |", True)
     pen.fill(foam, 0)
     pen.line(foam[:113], 1.4)
@@ -384,63 +409,69 @@ def caravel(pen):
 # ---- creatures ----------------------------------------------------------------------------------------------------
 
 def ripples(pen, y, bodies):
-    """The water line: hides what is below y and lays a ring around each body (middle, half width)."""
-    pen.fill([(-pen.half[0], y + 1), (pen.half[0], y + 1), pen.half, (-pen.half[0], pen.half[1])], 0)
+    """The water line: hides what is under water and lays a ring around each body (middle, half width). The near side
+    of the ring cuts the body, so its edges run down into the ring."""
+    near = [arc(x, y, half + 2, 2.6, 180, 0) for x, half in bodies]
+    far = pen.half
+    pen.fill(np.vstack([[(-far[0], y)], *near, [(far[0], y), far, (-far[0], far[1])]]), 0)
     for x, half in bodies:
-        pen.fill(arc(x, y, half + 1, 2.2), 0)
-    for x, half in bodies:
-        pen.line(arc(x, y - 0.4, half + 1.4, 2.4, 170, 10), 1.5, 0.3, 0.3)
+        pen.line(arc(x, y, half + 2, 2.6, 190, -10), 1.4, 0.3, 0.3)
 
 
-def coil(pen, spine, radii, side, scales=82):
-    """A length of serpent: belly plates on one side, scales in the middle and a comb of thorns on the other."""
-    left, right = pen.tube(spine, radii, 1.6, side, 2.5, 0.36)
+def coil(pen, spine, radii, side, scales=False):
+    """A length of serpent: belly plates on one side, a comb of thorns on the other, scales in between if wanted."""
+    left, right = pen.tube(spine, radii, 1.5, side, 2.9 if scales else 4, 0.34)
     belly, comb = (left, right) if side > 0 else (right, left)
-    pen.spikes(comb[12:188], 3.2, 3.6, -side)
-    pen.line(between(belly, comb, 0.42)[3:87], 1.0)
-    row = between(belly, comb, 0.7)
-    for i in range(8, scales, max(int(260 / length(row)), 3)):
-        pen.line(row[i:i + 4] + across(row)[i:i + 4] * np.array([[-0.5], [0.5], [0.5], [-0.5]]) * -side, 1.0, 0.8, 0.8)
+    pen.spikes(comb[12:188] if scales else comb[36:168], 3.2, 3.6, -side)
+    pen.line(between(belly, comb, 0.4)[3:87], 1.0)
+    row = even(between(belly, comb, 0.7), 200)
+    if scales:
+        step = 4.2 * 200 / length(row)
+        for i in np.arange(24, 178, step).astype(int):
+            if row[i][1] < pen.deepest:
+                pen.line(moved(path("-1.2,-1.2 0.7,-0.9 0.7,0.9 -1.2,1.2"), *row[i],
+                               turn=math.degrees(math.atan2(*(row[i + 1] - row[i])[::-1]))), 1.0, 0.8, 0.8)
 
 
 def serpent(pen):
-    tail = curl(-49, 24, -70, 34, -30, -50, 2)
+    pen.deepest = 18
+    tail = curl(-57, 24, -70, 34, -30, -50, 2)
     pen.tube(tail, [3.4, 3.2, 2.4, 1.2], side=-1, cover=0.4)
     pen.shape(moved(path("-1,0 | 1,-5 7,-8 | 6.4,-3 9,0 | 5.4,1.6 7.6,7 | 1,5 |", True), *tail[-1], turn=-150), 1.3)
     pen.line(moved([(1, 0), (5.6, 0)], *tail[-1], turn=-150), 1.0, 1, 0.3)
-    for x, half, top, r in ((-30, 6.8, 5, 4), (-1, 8.6, -2, 5.2)):
-        spine = smooth([(x - half, 24), (x - half * 0.94, top + 9), (x - half * 0.5, top + 1.6), (x, top),
-                        (x + half * 0.5, top + 1.6), (x + half * 0.94, top + 9), (x + half, 24)])
+    for x, half, top, r in ((-34.5, 8.5, 5, 3.8), (0, 9.4, -4, 5)):
+        lean = 2.5
+        spine = smooth([(x - half, 24), (x - half * 0.94 + lean * 0.3, top + 9), (x - half * 0.5 + lean, top + 1.6),
+                        (x + lean, top), (x + half * 0.5 + lean, top + 1.6), (x + half * 0.94 + lean * 0.7, top + 9),
+                        (x + half, 24)])
         coil(pen, spine, [r * 0.9, r, r, r, r * 0.9], 1)
-    x, y = 29, -20
+    x, y = 32, -20
     put = lambda text, closed=False: moved(path(text, closed), x, y)
     pen.shape(put("-1,-3 | -5,-9 -12,-11 | -9.6,-6.6 -14,-4 | -9,-2 -11.4,2.6 | -5,2.4 0,4 |", True), 1.3)
     for a in ("-2,-3.4 -8.4,-8.4", "-2.4,-1.4 -10,-3.8", "-2.4,0.8 -8,1.2"):
         pen.line(put(a), 1.0, 1, 0.3)
-    coil(pen, smooth([(24, 24), (27.5, 12), (24, 2), (20.5, -7), (22.5, -16), (29.4, -20)]), [6.4, 6, 5.2, 4.4, 4, 4], -1, 52)
+    coil(pen, smooth([(27, 24), (30.5, 12), (27, 2), (23.5, -7), (25.5, -16), (32.4, -20)]), [6.8, 6.6, 6, 5.4, 4.8, 4.4], -1, True)
     pen.line(put("9,3.2 14,2 18,3.6 22.6,1.6 | 25,2.6"), 1.2, 1, 0.5)
     pen.line(put("22,1.8 24.4,-0.6"), 1.0, 1, 0.5)
     skull = put("-3,-3.6 1,-6.6 5,-7.6 8,-5.4 13,-4.6 17,-5.8 19.6,-3.6 18.6,-0.4 | 14,-1.2 9.6,0.4 7,2.4 "
                 "| 11,4.6 15.6,4.4 16.6,6.4 12,8.2 5,7.4 0,5 -3,4")
     pen.fill(skull, 0)
     pen.line(skull, 1.5, 0.7, 0.7, out=-1)
-    pen.dot(6.4 + x, -3.2 + y, 1.6)
-    pen.dot(6.8 + x, -3.5 + y, 0.7, 0)
-    pen.line(put("3,-5.2 6,-5.8 9.4,-3.8"), 1.2)
+    pen.dot(6.2 + x, -2.9 + y, 1.6)
+    pen.dot(6.6 + x, -3.3 + y, 0.8, 0)
     pen.dot(16.8 + x, -3.5 + y, 0.6)
-    for tx, ty, d in ((16.4, -0.7, 1), (12.6, -0.7, 1), (13.2, 4.4, -1)):
-        pen.fill(put(f"{tx - 0.9},{ty} | {tx + 0.9},{ty} | {tx},{ty + 2.3 * d} |", True))
+    for tooth in (12.6, 16.4):
+        pen.fill(put(f"{tooth - 0.9},-0.7 | {tooth + 0.9},-0.7 | {tooth},1.6 |", True))
     pen.line(put("-3,-3.6 -0.4,0 -3,4"), 1.3, 0.8, 0.8)
-    pen.line(put("6,5.4 10,6"), 1.0)
     pen.line(put("14.6,7.4 15.6,10.4 13,13.4"), 1.1, 1, 0.3)
     pen.line(put("11,8 11,11 8.6,13"), 1.1, 1, 0.3)
-    ripples(pen, 21, [(-49, 4), (-37, 5), (-23, 5), (-9.6, 6), (7.6, 6), (24.4, 7)])
-    sea(pen, -54, 42, 26.6, 3, narrow=11)
+    ripples(pen, 20.5, [(-56, 3.4), (-43, 3.8), (-26, 3.8), (-9.4, 5), (9.4, 5), (28.6, 6.8)])
+    sea(pen, -58, 46, 27, 3, narrow=11)
 
 
 def whale(pen):
     back = path("-28,-13 -25.5,-6 -18,-3 -8,-8.4 6,-12.6 18,-11.6 26.6,-6 30,2")
-    belly = path("-32,-10.5 -30,-1 -23,6.5 -10,12.5 5,15 20,14 28,9.4 30,2")
+    belly = path("-32,-10.5 -30,-1 -23,6.5 -10,12.5 5,15 20,14 27.4,10.8 30.8,6.4 30,2")
     fluke = path("0,0 | -5,-1 -10,-5.6 -17,-5 | -12,-9.6 -4,-8.4 0.6,-5.4 | 3.4,-10.6 11,-13.4 15.4,-10.4 | "
                  "9.6,-8.4 7,-2.4 2.6,0 |", True)
     pen.shape(moved(fluke, -31, -11, turn=-6), 1.5)
@@ -450,34 +481,33 @@ def whale(pen):
     with pen.inside(outline):
         pen.contours(back, belly, [0.11, 0.21, 0.31], 1.0, 0.28, 0.66)
         pen.contours(back, belly, [0.42], 1.0, 0.3, 0.55)
-        jaw = path("31,1.6 24,4.4 17,4.2 12.6,1")
-        pen.line(jaw, 1.5, 1, 0.5)
-        for i, share in enumerate((0.25, 0.5, 0.75)):
-            pen.line(between(path("29.5,4 22,7.6 12,7.6 2,5.6"), path("28,12 18,16 6,16 -6,13"), share), 1.0)
-    pen.line(path("29.5,4 22,7.2 12,7 2,4.6"), 1.1)
-    pen.dot(10.4, -2, 1.5)
-    pen.dot(10.8, -2.4, 0.65, 0)
-    pen.line(path("7.4,-3.6 10.4,-5 13.6,-3.4"), 1.1)
-    pen.shape(path("3,5 | -1,8 -5,14.6 -10.6,17.4 | -10,11 -7,6.4 -3,4 |", True), 1.4)
-    pen.line(path("-2.4,7 -5.4,10.6 -8,14"), 1.0)
+        pen.line(path("31,2.4 24,4.8 17,4.4 11.4,0.6"), 1.5, 1, 0.5)
+        for share in (0.12, 0.45, 0.78):
+            pen.line(between(path("27.4,7 21,8.6 12,8 3,5.8"), path("26,11.4 18,15 6,15.4 -6,12"), share)[:62], 1.0)
+        pen.shade(path("-31.5,-9 -30,-1 -23,6.5 -10,12.5"), 5)
+    pen.dot(9.4, -1.6, 1.1)
+    flipper = path("3,5.4 | -1,8 -5,14.6 -10.6,17.4 | -11,11 -8,6 -3,4")
+    pen.fill(flipper, 0)
+    pen.line(flipper, 1.4, 0.4, 0.4, out=-1)
+    pen.line(path("-4,6.6 -6.6,9.6"), 1.0, 1, 0.3)
     for flip in (1, -1):
         for spray in ("0,0 1,-8 5,-13 10,-12.6 12.4,-8.6", "0,-3 0.8,-12 4,-17.4 9.4,-18"):
             pen.line(moved(path(spray) * (flip, 1), 17.5, -14), 1.4, 0.7, 0.35)
         for x, y in ((13.4, -5), (8, -8.6), (13, -15.4)):
-            pen.fill(moved(path("0,-1.5 | 0.9,0.4 0,1 -0.9,0.4 |", True) * (flip, 1), 17.5 + x * flip, -14 + y))
+            pen.fill(moved(path("0,-2 | 1.2,0.5 0,1.4 -1.2,0.5 |", True) * (flip, 1), 17.5 + x * flip, -14 + y))
     foam = path("-33,11 -27,8 -21,11 -15,9.4 -9,12 -3,10.6 4,13 10,11.4 16,12.6 22,10 28,11 33,8 38,11 | 38,24 | -33,24 |",
                 True)
     pen.fill(foam, 0)
     pen.line(foam[:169], 1.4)
-    sea(pen, -38, 40, 15.4, 3)
+    sea(pen, -38, 40, 16.8, 3)
 
 
 def narwhal(pen):
     """A slim spotted whale with a twisted horn, rising to the left."""
-    horn = np.array([(-22.5, -3.4), (-47, -15), (-23.6, -0.4)])
+    horn = np.array([(-22, -4.6), (-48, -16), (-23.6, 0.6)])
     pen.shape(horn, 1.2)
     with pen.inside(horn):
-        for t in np.linspace(0.08, 0.85, 9):
+        for t in np.linspace(0.08, 0.7, 6):
             x, y = horn[0] * (1 - t) + horn[1] * t
             pen.line([(x + 0.6, y - 1.6), (x - 1.8, y + 4)], 1.0, 1, 1)
     back = path("-24.4,1 -23,-4 -19,-7.4 -12,-9 0,-7.4 12,-1.6 21,2 28,-1 32.6,-8")
@@ -489,59 +519,58 @@ def narwhal(pen):
     pen.line(moved(path("3.4,-3 7.4,-4.6 10.6,-4.4"), 32, -6), 1.0, 1, 0.3)
     outline = pen.body(back, belly, 1.7)
     with pen.inside(outline):
-        pen.contours(back, belly, [0.76], 1.0, 0.35, 0.85)
-        for row, share in enumerate((0.15, 0.32, 0.49)):
+        pen.shade(between(back, belly, 0.94)[16:62], 4.6, 2.8)
+        pen.shade(belly[94:], 3)
+        for row, share in enumerate((0.25, 0.44)):
             line = between(back, belly, share)
-            for i in range(24 + row * 3, 80, 7):
-                x, y = line[i] + rng.uniform(-0.9, 0.9, 2)
-                pen.fill(arc(x, y, rng.uniform(0.7, 1.2), 0.65, turn=20))
+            for i in range(20 + row * 3, 60, 7):
+                x, y = line[i] + rng.uniform(-0.7, 0.7, 2)
+                pen.fill(arc(x, y, rng.uniform(0.8, 1.25), 0.7, turn=20))
     pen.line(path("-24,1.6 -20.6,2.4 -18,0.8"), 1.2)
     pen.dot(-16.6, -2.6, 1.1)
-    pen.shape(path("-9,4.6 | -11,10 -8,15.4 | -4,12 -3,6.4 |", True), 1.4)
-    pen.line(path("-7.4,7.6 -7.8,11.6"), 1.0)
-    sea(pen, -36, 34, 17.6, 2, narrow=9)
+    foam = path("-31,9 -26,6.4 -20,8.6 -14,7.2 -7,9 0,7.4 7,9 13,7.2 20,8.6 25,6 31,9 | 31,20 | -31,20 |", True)
+    pen.fill(foam, 0)
+    pen.line(foam[:141], 1.4)
+    sea(pen, -36, 36, 13, 3, narrow=9)
 
 
 def arm(pen, x, y, heading, size, bend, coil, thick, side=1, late=3):
     """One arm of the kraken: shaded outside, suckers inside."""
     spine = curl(x, y, heading, size, bend, coil, late)
-    left, right = pen.tube(spine, [thick, thick * 0.85, thick * 0.66, thick * 0.42, 0.4], 1.5, side, 2.4, 0.3)
-    edge = right if side > 0 else left
-    row = even(between(edge, spine, 0.62), 90)
-    at, i = 4, 0
-    while at < 80:
-        r = max(thick * (1 - at / 100) * 0.3, 0.62)
-        if r > 0.8:
-            pen.line(arc(*row[int(at)], r), 0.9, 1, 1)
-        else:
-            pen.dot(*row[int(at)], 0.6)
-        at += (r * 2 + 1.7) * 90 / length(row)
+    left, right = pen.tube(spine, [thick, thick * 0.85, thick * 0.66, thick * 0.42, 0.4], 1.5, side, 3.6, 0.22)
+    row = even(between(right if side > 0 else left, spine, 0.66), 200)
+    at = 6
+    while at < 172:
+        r = max(thick * (1 - at / 220) * 0.3, 0.9)
+        if row[int(at)][1] < pen.deepest:
+            pen.dot(*row[int(at)], r)
+        at += (r * 2 + 1.8) * 200 / length(row)
 
 
 def kraken(pen):
-    arm(pen, -15, 25, -108, 74, -12, -400, 3.9, -1, 4)
-    arm(pen, 15, 25, -74, 70, 16, 400, 3.9, 1, 4)
-    mantle = path("-10,6 -13.4,-4 -12.6,-18 -6,-29 1,-33 8,-28 13.6,-17 14,-4 11,6 | 15,29 | -14,29 |", True)
+    pen.deepest = 19
+    arm(pen, -16, 25, -108, 76, -12, -400, 3.9, -1, 4)
+    arm(pen, 19, 25, -66, 45, -20, -170, 3.6, -1, 3)
+    low = 6  # how deep the head sits in the water
+    mantle = path("-10,6 -13.4,-4 -12.6,-18 -6,-29 1,-33 8,-28 13.6,-17 14,-4 11,6 | 13,23 | -12,23 |", True) + (0, low)
     pen.shape(mantle, 1.8)
     with pen.inside(mantle):
-        rim, middle = path("11,6 14,-4 13.6,-17 8,-28 1,-33"), path("0,6 0,-4 0,-17 0,-28 1,-33")
-        pen.contours(rim, middle, [0.24, 0.4], 1.0, 0.34, 0.86)
-        pen.contours(rim, middle, [0.56], 1.0, 0.42, 0.7)
-        for x, y, r in ((-7, -19, 1.4), (-3, -24.5, 1.1), (-8.4, -12.6, 0.8), (-3.4, -16.6, 0.8), (1, -20, 0.7)):
-            pen.line(arc(x, y, r, r * 0.8), 1.0, 1, 1)
+        pen.shade(path("14,-6 13.6,-17 8,-28 1,-33") + (0, low), 6)
+        pen.shade(np.array([(-10.5, 22.4), (0, 23.4), (10, 22.4)]), 6, 3)
+        for x, y, r in ((-7, -19, 1.7), (-3, -24.5, 1.4), (-8.4, -12.6, 1), (-3.4, -16.6, 1), (1, -20, 0.9)):
+            pen.fill(arc(x, y + low, r, r * 0.8))
     for flip in (-1, 1):
-        eye = lambda text, closed=False: path(text, closed) * (flip, 1)
+        eye = lambda text, closed=False: path(text, closed) * (flip, 1) + (0, low)
         pen.shape(eye("2,1.4 4.4,-3.4 9,-4.8 12.4,-1.6 10.4,3 5.4,4.2", True), 1.3)
-        pen.dot(7 * flip, -0.4, 2.5)
-        pen.fill(arc(7 * flip + 0.8, -1.2, 0.8), 0)
+        pen.dot(7 * flip, low - 0.4, 2.5)
+        pen.fill(arc(7 * flip + 0.8, low - 1.2, 0.85), 0)
         pen.line(eye("1.4,-4 4.6,-8 10.4,-8.2 14,-4.4"), 1.8, 0.4, 0.4)
         pen.line(eye("3,7 7,7.6 10.6,5.6"), 1.1)
-    arm(pen, -30, 25, -96, 60, -30, -430, 4.2, -1, 4)
-    arm(pen, 31, 25, -84, 56, 30, 430, 4, 1, 4)
-    arm(pen, -7, 25, -128, 40, 30, 420, 3.2, 1, 2.4)
-    arm(pen, 7, 25, -58, 44, -26, -400, 3.2, -1, 2.4)
-    ripples(pen, 22, [(-30, 5.4), (-17, 5), (-7.5, 5), (7.5, 5), (18, 5), (31, 5.4)])
-    sea(pen, -44, 46, 27.6, 3, narrow=11)
+    arm(pen, -34, 25, -96, 60, -30, -350, 4.2, -1, 3.4)
+    arm(pen, 35, 25, -90, 84, 24, 350, 4.3, 1, 3.4)
+    arm(pen, 52, 25, -110, 24, 60, 200, 2.4, 1, 2)
+    ripples(pen, 21.5, [(-33.5, 5), (1, 22), (34.5, 5), (50.5, 2.6)])
+    sea(pen, -46, 52, 28, 3, narrow=11)
 
 
 def squid(pen):
@@ -568,7 +597,7 @@ def squid(pen):
     pen.shape(body, 1.6)
     with pen.inside(body):
         side, middle = path("4,-26 6.4,-16 7,-6 5.4,1"), path("0,-27 0,-16 0,-6 0,1")
-        pen.contours(side, middle, [0.32, 0.62], 1.0, 0.05, 0.95)
+        pen.shade(side[::-1], 6)
         pen.contours(side, middle, [0.95], 1.0, 0.2, 0.6)
         pen.line(path("-5.6,1 0,3.4 5.6,1"), 1.4, 1, 1)
     for x in (-4.4, 4.4):
@@ -576,29 +605,41 @@ def squid(pen):
         pen.dot(x + 0.5, 5.3, 0.75, 0)
 
 
-def fish(pen, x, y, size, turn=0):
-    """A plump fish, nose to the left, twenty metres long at size 1."""
-    put = lambda text, closed=False: moved(path(text, closed), x, y, size, turn)
+def fish(pen, x, y, size, turn=0, slim=False):
+    """A fish, nose to the left, twenty metres long at size 1. A big one gets scales, a small one a few ribs."""
+    put = lambda text, closed=False: moved(path(text, closed) * (1.1, 0.72) if slim else path(text, closed), x, y, size, turn)
     pen.shape(put("6,0.6 | 9.6,-3 13,-5 | 11.4,0 13.4,5.4 | 9,3.6 6,1.4 |", True), 1.3)
-    for a in ("7.6,0.2 11,-2.4", "7.6,1 11,2.8"):
+    for a in ("8,0 11,-2.4", "8,1.4 11,3"):
         pen.line(put(a), 1.0, 1, 0.4)
-    pen.shape(put("-4.4,-3.6 | -2.6,-7.8 | -0.8,-6.6 | 1,-7.6 | 2.4,-5.8 | 4.6,-5.8 | 5,-2 |", True), 1.1)
-    pen.shape(put("-3,4 | -1.4,8 | 0.4,7 | 1.4,4 |", True), 1.1)
+    if slim:
+        pen.shape(put("-1,-4 | 1,-8.4 4,-8 | 4.4,-2 |", True), 1.1)
+        pen.fill(put("0.4,3 | 3.4,9 5,8 | 4.6,2 |", True))
+    else:
+        pen.shape(put("-4.4,-3.6 | -2.6,-7.8 | -0.8,-6.6 | 1,-7.6 | 2.4,-5.8 | 4.6,-5.8 | 5,-2 |", True), 1.1)
+        pen.fill(put("-3.4,4 | -1.4,8.8 | 0.4,7.6 | 1.8,4 |", True))
     body = put("-10,0.4 | -7,-3.4 -1.6,-5 4,-3 7.4,-0.4 | 7.4,1.6 3,4 -2.4,5 -7,3.6 |", True)
     pen.shape(body, 1.5)
     with pen.inside(body):
-        pen.line(put("-4.4,-4.4 -2.8,0 -4.6,4.6"), 1.2)
-        for sx in np.arange(-1.4, 7, 2.5 / size / pen.scale):
-            pen.line(put(f"{sx},-4.4 {sx + 1.6},-1.4 {sx},1.6"), 1.0, 1, 0.3)
-        pen.line(put("-9.8,1.4 -7.4,1.2"), 1.0)
-    pen.dot(*put("-6.8,-1.2 -6.8,-1.2")[0], 0.95)
+        pen.line(put("-3.6,-4.8 -2,0 -3.8,5"), 1.2, 1, 1)
+        if size > 1:
+            for row, sy in enumerate((-2.6, 0, 2.6)):
+                for sx in np.arange(0.4 + row % 2 * 1.4, 7, 2.8):
+                    pen.line(put(f"{sx - 0.9},{sy - 1.3} {sx + 0.5},{sy} {sx - 0.9},{sy + 1.3}"), 1.0, 0.7, 0.7)
+        else:
+            for sx in (0.4, 3.2, 6):
+                pen.line(put(f"{sx},4.4 {sx + 1.4},1.8 {sx + 0.6},-0.6"), 1.1, 1, 0.3)
+    eye = put("-6.6,-0.7 -6.6,-0.7")[0]
+    pen.dot(*eye, 1.5, 0)
+    pen.dot(*eye, 0.8)
+    pen.line(put("-9.6,1.4 -7.6,1.9"), 1.0, 1, 0.5)
 
 
 def shoal(pen):
-    for x, y, size, turn in ((14, -17, 0.8, 8), (-10, -8, 1.15, 5), (18, 1, 0.95, -5), (-9, 9, 0.85, -7), (8, 18, 0.75, -12)):
-        fish(pen, x, y, size, turn)
-    for x, y in ((-26, -9), (-23, 6), (-28.4, -13)):
-        pen.line(arc(x, y, 1.2), 1.0, 1, 1)
+    for x, y, size, turn, slim in ((15, -18, 0.85, 16, True), (-10, -8, 1.2, 4, False), (19, 0, 0.95, -9, True),
+                                   (-11, 11, 0.9, -18, True), (9, 18, 0.8, 8, False)):
+        fish(pen, x, y, size, turn, slim)
+    for x, y in ((-27, -10), (-28, 3), (-30, -14.4)):
+        pen.line(arc(x, y, 1.3), 1.0, 1, 1)
 
 
 def dolphin(pen, x, y, size, turn=0):
@@ -612,18 +653,20 @@ def dolphin(pen, x, y, size, turn=0):
     back = put("-22,12.4 -17,0.6 -8,-7 3,-9 10.6,-6.6 14.4,-1.8 | 18,-0.8 22,2.6")
     belly = put("-17.4,14.6 -12,7.4 -4,3.4 4,3.6 11.6,5.6 | 17,6 21,4.8 22,2.6")
     with pen.inside(pen.body(back, belly, 1.6)):
-        pen.contours(back, belly, [0.15, 0.3], 1.0, 0.16, 0.66)
-        pen.contours(back, belly, [0.45], 1.0, 0.16, 0.42)
+        pen.contours(back, belly, [0.26], 1.0, 0.2, 0.62)
+        pen.shade(belly[:46], 4.6 * size)
     pen.line(put("22,3 16.6,3.2 12.4,1.6"), 1.2)
     pen.dot(*put("10.4,-1.4 10.4,-1.4")[0], 1.1)
-    pen.shape(put("5,1.4 | 3,8 -2.4,12.4 | -3,7 -1,1 |", True), 1.3)
-    pen.line(put("1.4,3.4 -0.2,7.8"), 1.0)
+    flipper = put("5,2 | 3,8 -2.4,12.4 | -3,7 -0.6,2")
+    pen.fill(flipper, 0)
+    pen.line(flipper, 1.3, 0.4, 0.4, out=-1)
+    pen.line(put("1.8,4 0,8.4"), 1.0, 1, 0.3)
 
 
 def dolphins(pen):
-    sea(pen, -42, 36, 29)
-    dolphin(pen, 22, -17, 0.8, 6)
-    dolphin(pen, -14, 9, 0.95, -4)
+    sea(pen, -40, 38, 33.4, 2)
+    dolphin(pen, 22, -20, 0.8, 6)
+    dolphin(pen, -14, 4, 0.95, -4)
 
 
 def turtle(pen):
@@ -632,8 +675,9 @@ def turtle(pen):
         put = lambda text, closed=False: path(text, closed) * (flip, 1)
         front = put("7,-10 | 13,-15.4 21,-15 26.6,-7 29,2.6 | 23.6,-0.6 18,-5.4 10,-4.6 |", True)
         pen.shape(front, 1.5)
-        for a in ("12,-11 17,-11.6 21,-9.6", "13,-8 17.6,-8.4", "23,-7.4 25,-3.6"):
-            pen.line(put(a), 1.1)
+        with pen.inside(front):
+            pen.shade(put("10,-4.6 18,-5.4 23.6,-0.6 29,2.6") if flip > 0 else put("29,2.6 23.6,-0.6 18,-5.4 10,-4.6"), 5)
+        pen.line(put("12,-11.4 17,-12 21.4,-9.6"), 1.1)
         pen.shape(put("7,12 | 13,13 17,19 16.4,24 | 11.6,21.6 6,19 |", True), 1.4)
         pen.line(put("10,16 13.6,19.4"), 1.1)
     pen.shape(path("0,18 | 1.8,22 0,25.6 | -1.8,22 |", True), 1.2)
@@ -676,30 +720,33 @@ def seahorse(pen):
     pen.line(path("-6,-14.8 -10.6,-13"), 1.0)
 
 
+def wing(pen, front, rear):
+    """A long wing from the shoulder to the tip: dark at the tip, with two rows of feathers that follow it."""
+    a, b = even(front, 101), even(rear, 101)
+    outline = np.vstack([a, b[::-1]])
+    at = lambda along, share: a[int(along)] * (1 - share) + b[int(along)] * share
+    pen.fill(outline, 0)
+    pen.line(outline, 1.4, 0.9, 0.9, out=-1)
+    with pen.inside(outline):
+        pen.fill(np.vstack([a[86:], b[80:][::-1]]))
+        for first, last, step, top, low, sweep in ((8, 74, 9.4, 0.6, 1, 11), (4, 56, 13, 0.22, 0.4, 13)):
+            for i in np.arange(first, last, step):
+                pen.line(smooth([at(i, top), at(i + sweep * 0.6, (top + low) / 2 + 0.05), at(i + sweep, low)]), 1.0, 0.5, 0.8)
+
+
 def albatross(pen):
-    """Gliding to the left with one wing raised."""
-    far = path("2,-3 | 6,-13 13,-22 24,-30 | 21,-21 17,-13 10,-3 |", True)
-    pen.shape(far, 1.5)
-    with pen.inside(far):
-        for i in range(4):
-            pen.line(path(f"{10 + i * 3.4},{-7 - i * 5.4} {7 + i * 3.6},{-8.6 - i * 5}"), 1.1, 1, 0.5)
-        pen.line(path("5.4,-5 10,-14 17,-22"), 1.0)
-    pen.shape(path("15,3 | 21,2.6 27,6 | 24,7.4 26,10.4 | 19,9 14,7 |", True), 1.4)
-    pen.line(path("17,5 22.6,6.6"), 1.0)
-    body = path("-17,-3.4 -14,-6 -10,-5.4 -5,-4 4,-4 12,-0.6 18,4 | 14,7.6 5,8 -4,5 -10,0.6 -14,-0.4 -16.6,-1.4 |", True)
-    pen.shape(body, 1.6)
+    """Gliding to the left, seen from above and a little from the side."""
+    wing(pen, path("-6,-3 -5,-12 0,-21 | 11,-30 28,-38"), path("4,-3 5,-10 8.6,-17.4 16,-26 28,-38"))
+    pen.shape(path("13,-1.4 | 18,-3 22.6,-3.8 24,0.8 22.6,5 18,4.4 | 13,3.4 |", True), 1.3)
+    for a in ("17.6,-0.4 21.6,-1.4", "17.6,1.8 21.6,2.6"):
+        pen.line(path(a), 1.0, 1, 0.4)
+    body = path("-16.4,-1.6 -14.6,-4.4 -11,-4.8 -6,-4 2,-4.2 9,-2.8 16,0 | 16,2 9,4.8 1,5.4 -6,4 -11,1.8 -15,1 |", True)
+    pen.shape(body, 1.5)
     with pen.inside(body):
-        pen.contours(path("18,4 14,7.6 5,8 -4,5 -10,0.6"), path("16,2 8,-2 0,-3 -8,-4 -13,-5"), [0.2, 0.4], 1.0, 0.05, 0.75)
-    pen.shape(path("-16,-4.6 | -20,-4.6 -23.6,-3.6 -24.4,0.4 | -21.4,-1 -16,-1 |", True), 1.2)
-    pen.dot(-13.4, -3.6, 0.9)
-    near = path("-3,-2 | -10,8 -22,17 -37,23 | -24,25 -11,21 0,13 7.6,5 8.4,0 5.6,-3.6 2,-4 |", True)
-    pen.shape(near, 1.6)
-    with pen.inside(near):
-        pen.line(path("4,1 -6,11 -19,18.6 -32,22.6"), 1.1)
-        for i in range(8):
-            x, y = 4.4 - i * 4.4, 9 + i * 2.2 - max(i - 5, 0) * 0.8
-            pen.line([(x + 2.4, y + 3.4), (x - 2, y - 2.4)], 1.1, 1, 0.8)
-        pen.line(path("1,-1 -7,8 -15,13.6"), 1.0)
+        pen.shade(path("3,5.4 9,4.8 16,2"), 4)
+    pen.shape(path("-15.8,-2.8 | -21,-2.4 -25,-2.4 -27,1.8 | -24.4,0.5 -15.6,0.6 |", True), 1.1)
+    pen.dot(-12.8, -2, 0.95)
+    wing(pen, path("-6.4,1 -7.4,11 -4,21 | 4,30 19,39"), path("4,2 3.4,10 5.6,18.4 10.4,27 19,39"))
 
 
 def nautilus(pen):
@@ -727,36 +774,34 @@ def nautilus(pen):
 
 # ---- instruments --------------------------------------------------------------------------------------------------
 
-def rope(pen, spine, r=1.5):
-    pen.tube(spine, [r, r], 1.1, 1, 2.3, 1.0, 1.1)
+def rope(pen, spine, r=1.65):
+    pen.tube(spine, [r, r], 1.0, 1, 2.7, 1.0, 0.8)
 
 
 def anchor(pen):
-    rope(pen, path("3,-21 10,-24 15,-20 13,-13 6,-9 -4,-6"))
-    rope(pen, path("4,0 9,3 6,7 -4,9.6"))
-    crown = path("-20,1 | -18,12 -9,20.6 0,24.6 | 9,20.6 18,12 20,1 | 15.4,4 11.4,11 3,16.6 | -3,16.6 -11.4,11 -15.4,4 |", True)
-    pen.shape(crown, 1.6)
+    rope(pen, path("3,-21 10,-24 15,-20 14,-12 10,-6.4 2,-4.6 -4,-5"))
+    crown = path("-20,1 | -18,12 -9,20.6 0,24.6 | 9,20.6 18,12 20,1 | 16.6,4 13.5,11.5 3.5,19.8 | -3.5,19.8 -13.5,11.5 -16.6,4 |", True)
+    pen.shape(crown, 1.5)
     with pen.inside(crown):
-        pen.contours(path("20,1 18,12 9,20.6 0,24.6"), path("16,4 11.4,11 3,16.6 0,18"), [0.3, 0.6], 1.0, 0.1, 0.95)
+        pen.shade(path("0,24.6 9,20.6 18,12 20,1"), 2.6)
     for flip in (-1, 1):
-        fluke = path("22,-5 | 23,3 21.6,9.6 | 16,7.6 10.4,3 | 17,0.6 |", True) * (flip, 1)
-        pen.shape(fluke, 1.5)
-        if flip > 0:
-            pen.hatch(path("22,-5 | 23,3 21.6,9.6 | 18.6,5 |", True), 60, 2)
+        fluke = path("21.6,-9 | 24,-1 22,8.4 | 17,6 13.4,1.4 | 18,-2 |", True) * (flip, 1)
+        pen.shape(fluke, 1.4)
+        with pen.inside(fluke):
+            pen.shade(path("22,8.4 24,-1 21.6,-9") if flip > 0 else path("-13.4,1.4 -18,-2 -21.6,-9"), 3.4, 2.3)
     shank = path("-1.7,-17 | 1.7,-17 | 2.2,0 3.2,18 | 0,21.6 | -3.2,18 -2.2,0 |", True)
     pen.shape(shank, 1.5)
     pen.contours(path("1.7,-9 2.2,0 3.2,17"), path("-1.7,-9 -2.2,0 -3.2,17"), [0.32], 1.1, 0, 1, 0)
     pen.shape(path("-19,-14 | -10,-15.4 0,-16 10,-15.4 19,-14 | 19,-11.4 | 10,-10.4 0,-10 -10,-10.4 -19,-11.4 |", True), 1.4)
     for x in (-13, -5, 5, 13):
         pen.line([(x, -15), (x, -10.8)], 1.5, 1, 1)
-    pen.line([(-18, -12), (18, -12)], 1.0)
     pen.line(arc(0, -21.4, 4.1), 3.6, 1, 1)
     pen.line(arc(0, -21.4, 4.1), 1.3, 1, 1, 0)
     rope(pen, path("-0.4,-25 1.6,-25.6 3.6,-22 5.4,-22"))
-    rope(pen, path("-4,-6 -8.6,-3.6 -5,0.4 4,0.6"))
-    rope(pen, path("-4,9.6 -11,12 -14,18 -20,18.6 -26,15 -30,19.6"))
-    pen.line(path("-30,19.6 -32.6,20"), 1.1)
-    pen.line(path("-30,20 -31.4,22.4"), 1.1)
+    rope(pen, path("-4,-5 -8.6,-2.6 -5,1.6 4,1.8"))
+    rope(pen, path("4,1.8 8,3 8.8,6.6 6.8,9.4 7.2,12"))
+    pen.line(path("7,12 6.2,14.4"), 1.1)
+    pen.line(path("7.6,12 8.8,14"), 1.1)
 
 
 def spyglass(pen):
@@ -878,57 +923,75 @@ def cloud(pen, lobes):
     for x, y, r, start in lobes:
         t = np.linspace(0, 1, 60)
         a, d = np.radians(start + t * 330), r * (0.98 - 0.72 * t)
-        pen.line(np.column_stack([x + d * np.cos(a), y + d * np.sin(a)]), 1.3, 1, 0.4)
+        pen.line(np.column_stack([x + d * np.cos(a), y + d * np.sin(a)]), 1.3, 0.3, 0.4)
 
 
 def wind(pen):
     """The west wind: an old man of cloud who blows to the right."""
     cloud(pen, [(-22, -9, 6, 160), (-30, 0, 6.5, 130), (-25, 10, 6.6, 90), (-14, 15, 6, 70), (-4, 17, 5, 60),
-                (-14, -16, 6.6, 190), (-4, -18, 5.6, 220), (-16, -1, 7.5, 150), (-12, 7, 6, 110), (-8, -9, 6, 180)])
+                (-14, -16, 6.6, 190), (-4, -18, 5.6, 220), (-16, -1, 7.5, 150), (-12, 7, 6, 110), (-8, -9, 6, 180), (-17, -8.4, 5, 170)])
     face = path("-5,-15 0,-16.4 4,-14 5.6,-9.4 | 4.8,-7.4 6.6,-4 10.4,-0.6 9.6,1.4 6.6,1.6 | 7,3.4 10,3.6 10.4,5 | 9.8,6.4 "
                 "10,7.8 7,8.4 | 7.4,11 6,14 1,15.4 -6,13 -10,6 -10,-6 |", True)
     pen.shape(face, 1.6)
     pen.line(arc(-0.4, 5.6, 5, 4.6, -50, 200), 1.3)
-    for d in (1.8, 3.4):
-        pen.line(arc(-0.4, 5.6, 5 - d, 4.6 - d, 20, 150), 1.0)
     pen.line(path("-2.4,-5.4 0.8,-7 3.8,-5"), 1.4)
     pen.dot(1.6, -4.7, 0.95)
-    pen.line(path("-2,-3 1,-2.6 3.4,-3.4"), 1.0)
     pen.fill(path("-4,-8.4 | -1,-12 3,-11 6.6,-8.6 | 3,-8.8 0,-8.8 |", True))
     pen.line(path("7,0.2 5,-1 5,1.2"), 1.0)
     cloud(pen, [(-9, -13.6, 5, 200), (-10.5, -3.4, 5, 150), (-1, -17.4, 4, 240)])
     cloud(pen, [(1.6, 16.6, 4.2, 40), (-6, 14.4, 4.6, 70)])
-    for i, (end, bow, far) in enumerate(((-15, -4, 38), (-7, -2.4, 44), (1, 0.6, 38), (8, 2, 46), (17, 5, 37))):
-        y = 3.6 + i * 0.75
-        pen.line(smooth([(13 + abs(i - 2) * 0.6, y), (22, y + (end - y) * 0.3 + bow * 0.3), (31, end * 0.72 + 2 - bow * 0.4),
-                         (far, end)]), 1.5, 0.35, 0.3)
-    pen.line(np.vstack([path("38,-15 42,-16.6"), curl(42, -16.6, -20, 13, -40, -330, 1.4)]), 1.2, 0.5, 0.4)
-    pen.line(np.vstack([path("37,17 41,18.6"), curl(41, 18.6, 18, 13, 40, 330, 1.4)]), 1.2, 0.5, 0.4)
+    for i, (end, bow, far) in enumerate(((-15, 2.6, 38), (-7, 1.6, 46), (0.6, 0.6, 40), (9, -1.4, 47), (17, -2.6, 37))):
+        t, y = np.linspace(0, 1, 60), -0.6 + i * 2.4
+        near = 13 + abs(i - 2) * 0.8
+        stream = np.column_stack([near + (far - near) * t, y + (end - y) * t**1.3 + bow * np.sin(math.pi * t)])
+        if i in (0, 4):
+            heading = math.degrees(math.atan2(*(stream[-1] - stream[-2])[::-1]))
+            stream = np.vstack([stream[:-1], curl(*stream[-1], heading, 21, 0, -400 if i == 0 else 400, 1.4)])
+        pen.line(stream, 1.4, 0.3, 0.35)
+
+
+def tilde(pen, x, y, wide, turn=0):
+    wave = [(0, 0), (0.27, -1.8), (0.6, 0.2), (0.82, 0.9), (1, -0.6)]
+    pen.line(moved(smooth([(u * wide, v) for u, v in wave]), x, y, turn=turn), 1.45, 0.3, 0.3)
 
 
 def tildes(pen):
     """A few loose waves in two or three rows."""
     counts = [(2, 1), (3, 2), (2, 3), (1, 2, 1), (2, 3, 1)][rng.integers(5)]
     for row, count in enumerate(counts):
-        y = (row - (len(counts) - 1) / 2) * 5.4
         x = -count * 6 + rng.uniform(-3, 3)
         for _ in range(count):
-            w = rng.uniform(8, 11)
-            pen.line(smooth([(x, y), (x + w * 0.27, y - 1.8), (x + w * 0.6, y + 0.2), (x + w * 0.82, y + 0.9),
-                             (x + w, y - 0.6)]), 1.45, 0.3, 0.3)
-            x += w + rng.uniform(1.5, 3)
+            wide = rng.uniform(8, 11)
+            tilde(pen, x, (row - (len(counts) - 1) / 2) * 5.4, wide)
+            x += wide + rng.uniform(1.5, 3)
+
+
+def lone(pen):
+    """One wave, or two."""
+    tilde(pen, -8, 0, rng.uniform(9, 12))
+    if rng.random() < 0.6:
+        tilde(pen, rng.uniform(-3, 5), rng.choice([-5, 5]), rng.uniform(7, 9))
+
+
+def drift(pen):
+    """A long loose band of waves along a gentle curve."""
+    bow = rng.choice([-1, 1]) * rng.uniform(0.004, 0.008)
+    for row, count in ((-1, 4), (0, rng.integers(3, 5)), (1, rng.integers(1, 3))):
+        for i in range(count):
+            x = -29 + i * 13 + row * 5 + 5 + rng.uniform(-1.4, 1.4)
+            tilde(pen, x, row * 5.6 + bow * (x + 5) ** 2, rng.uniform(8, 11), math.degrees(math.atan(2 * bow * (x + 5))))
 
 
 def crests(pen):
-    """Scallops, as on the scales of a fish, with a little shade in each."""
+    """Scallops that hang between sharp points, as on the scales of a fish, with a little shade in each."""
     count = rng.integers(2, 4)
     for row in range(2):
         for i in range(count - row):
             w = 10.5
-            x, y = (i - (count - 1) / 2 + row / 2) * w, row * 4.6 - 2 + rng.uniform(-0.3, 0.3)
-            pen.line(smooth([(x - w / 2, y + 1.6), (x - w * 0.25, y - 1), (x + w * 0.12, y - 1.7), (x + w * 0.38, y - 0.4),
-                             (x + w / 2, y + 1.4)]), 1.5, 0.35, 0.35)
-            pen.line(smooth([(x - w * 0.14, y + 1.2), (x + w * 0.04, y + 0.7), (x + w * 0.24, y + 1.4)]), 1.0)
+            x, y = (i - (count - 1) / 2 + row / 2) * w, row * 5 - 2 + rng.uniform(-0.3, 0.3)
+            pen.line(smooth([(x - w / 2, y - 1.6), (x - w * 0.25, y + 1), (x + w * 0.12, y + 1.7), (x + w * 0.38, y + 0.4),
+                             (x + w / 2, y - 1.4)]), 1.5, 0.35, 0.35)
+            pen.line(smooth([(x - w * 0.14, y - 1.3), (x + w * 0.04, y - 0.8), (x + w * 0.24, y - 1.5)]), 1.0)
 
 
 def words(pen, text, high, spread, bow, y=0):
@@ -956,7 +1019,7 @@ def flourish(pen, x, y, flip=1, size=1.0):
 
 
 def uncharted(pen):
-    words(pen, "UNCHARTED WATERS", 15.5, 3.4, 12)
+    words(pen, "UNCHARTED WATERS", 15.5, 3.4, 8)
     flourish(pen, 4, 15)
     flourish(pen, -4, 15, -1)
 
@@ -977,23 +1040,23 @@ def incognitum(pen):
 # Sketch, centre in world metres, sheet size, scale, turn in degrees to the right, mirrored.
 PLACES = [
     # The battlefield, x 0 to 448 and z 0 to 400.
-    (great_rose, 250, 150, 70, 84, 1, 0, False),
-    (wind, 34, 44, 104, 56, 0.9, 0, False),
+    (great_rose, 250, 150, 70, 94, 1, 0, False),
+    (wind, 34, 44, 108, 60, 1, 0, False),
     (ship, 160, 44, 80, 80, 1.2, 0, False),
     (whale, 388, 36, 104, 74, 0.92, 0, False),
-    (serpent, 120, 156, 146, 80, 0.78, 0, False),
-    (kraken, 402, 150, 116, 84, 0.82, 0, False),
+    (serpent, 120, 156, 154, 84, 0.88, 0, False),
+    (kraken, 402, 150, 142, 100, 0.88, 0, False),
     (uncharted, 236, 262, 240, 56, 1, 0, False),
     (shoal, 40, 256, 74, 64, 1.25, 0, False),
     (anchor, 410, 292, 76, 62, 1.1, 12, False),
     (spyglass, 218, 346, 72, 24, 1.2, -24, False),
     # North of it.
     (armillary, -238, -205, 50, 76, 1.15, 0, False),
-    (albatross, -92, -236, 84, 68, 1.1, 0, False),
+    (albatross, -92, -236, 70, 88, 1.1, 28, False),
     (incognitum, 112, -205, 230, 44, 1, 0, False),
     (turtle, 292, -238, 66, 62, 1, 35, False),
     (dividers, 448, -200, 66, 70, 0.9, 0, False),
-    (wind, 640, -222, 104, 56, 1.05, 0, True),
+    (wind, 640, -222, 108, 60, 1.05, 0, True),
     (narwhal, -205, -62, 104, 58, 1, 0, False),
     (squid, -48, -108, 100, 100, 0.95, -25, False),
     (caravel, 108, -84, 70, 80, 1, 0, False),
@@ -1010,22 +1073,34 @@ PLACES = [
     (ship, 676, 188, 80, 80, 1.15, 0, True),
     (dolphins, 558, 326, 100, 84, 0.9, 0, True),
     # South of it.
-    (kraken, -218, 466, 116, 84, 0.82, 0, True),
+    (kraken, -218, 466, 142, 100, 0.88, 0, True),
     (seahorse, -56, 498, 56, 76, 1.15, 0, True),
     (counsel, 98, 462, 150, 60, 1, 0, False),
-    (serpent, 282, 492, 146, 80, 0.78, 0, True),
+    (serpent, 282, 492, 154, 84, 0.88, 0, True),
     (caravel, 452, 446, 70, 80, 1.2, 0, True),
     (anchor, 588, 478, 76, 62, 1, -14, True),
     (armillary, 700, 392, 50, 76, 1, 0, True),
     (spyglass, -234, 622, 72, 24, 1.2, 18, True),
     (dividers, -102, 636, 66, 70, 1, 0, False),
-    (albatross, 58, 606, 84, 68, 1, 0, True),
+    (albatross, 58, 606, 70, 88, 1, -28, True),
     (sextant, 206, 634, 66, 70, 1.05, 0, True),
     (squid, 374, 610, 100, 100, 0.85, 28, False),
     (turtle, 514, 628, 66, 62, 1.1, -40, False),
     (narwhal, 668, 588, 104, 58, 0.95, 0, True),
 ]
 EMPTY = 41  # metres; a group of waves goes wherever the nearest ink is farther away than this
+
+
+def clean(sheet):
+    """Closes slits too narrow to print and removes specks of paper and of ink, as a careful engraver would."""
+    solid = gaussian_filter(np.asarray(sheet, float), 1.2) > 127
+    solid = distance_transform_edt(np.pad(distance_transform_edt(~solid) <= 2.6, 4, mode="edge"))[4:-4, 4:-4] > 2.6
+    for ink, least in ((False, 1.2), (True, 0.8)):  # square metres
+        parts, count = label(solid == ink)
+        small = np.bincount(parts.ravel(), minlength=count + 1) < least * S * S
+        small[0] = False
+        solid[small[parts]] = not ink
+    return Image.fromarray(solid.astype(np.uint8) * 255)
 
 
 def sketch(draw, wide, high, scale=1.0, turn=0, mirror=False, seed=0):
@@ -1037,7 +1112,7 @@ def sketch(draw, wide, high, scale=1.0, turn=0, mirror=False, seed=0):
     edge = np.concatenate([np.ravel(np.asarray(pen.sheet)[side]) for side in (0, -1, np.s_[:, 0], np.s_[:, -1])])
     assert not edge.any(), f"{draw.__name__} does not fit on its sheet"
     sheet = ImageOps.mirror(pen.sheet) if mirror else pen.sheet
-    return sheet.rotate(-turn, Image.Resampling.BICUBIC, expand=True) if turn else sheet
+    return clean(sheet.rotate(-turn, Image.Resampling.BICUBIC, expand=True) if turn else sheet)
 
 
 def draw_chart():
@@ -1059,7 +1134,8 @@ def draw_chart():
         if not len(spots):
             return ink
         z, x = (dice.choice(spots) + 0.5) * cell + (NORTH, WEST)
-        place(sketch(dice.choice([tildes, crests]), 64, 32, dice.uniform(0.85, 1.3), seed=1000 + i), x, z)
+        waves = dice.choice([lone, tildes, crests, drift], p=[0.33, 0.28, 0.27, 0.12])
+        place(sketch(waves, 72, 40, dice.uniform(0.85, 1.1), seed=1000 + i), x, z)
 
 
 def field(ink):

@@ -1,9 +1,5 @@
 namespace TidebreakWars.Rules;
 
-/// <summary>How much of the battlefield the players know.</summary>
-/// <remarks>Hidden: nothing but what their units have seen. MapKnown: the ground from the start, the enemy only in sight.</remarks>
-public enum MapRule : byte { Hidden, MapKnown }
-
 /// <summary>
 /// What one side knows of a match: the ground it has seen, the enemies it sees now and where it last saw the others.
 /// Everything that decides or shows something for a side asks this, never the world itself.
@@ -25,19 +21,23 @@ public sealed class TeamView
     public readonly byte Team;
     public readonly Vision Vision;
     public readonly Sightlines Land;
+    /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
+    public readonly int[] Fallen;
     private readonly World _world;
-    private readonly int[] _seenAt, _lastX, _lastY, _lastHealth;
-    private readonly bool[] _met, _gone;
+    private readonly int[] _generation, _seenAt, _lastX, _lastY, _lastHealth;
+    private readonly bool[] _met, _gone, _fell;
     private readonly List<(int Source, int Until)> _lights = [];
 
     /// <param name="land">Shared by both sides, so that smoke blocks everybody.</param>
-    public TeamView(World world, byte team, Sightlines land, MapRule rule = MapRule.Hidden)
+    /// <param name="mapKnown">The ground is known from the start. The enemy still shows only in sight.</param>
+    public TeamView(World world, byte team, Sightlines land, bool mapKnown = false)
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
-        (_seenAt, _lastX, _lastY, _lastHealth, _met, _gone) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity]);
+        Fallen = new int[world.Types.Count];
+        (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
-        if (rule == MapRule.MapKnown) Vision.KnowAll();
+        if (mapKnown) Vision.KnowAll();
         int home = Map.Home(team, Mover.Tank);
         Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
@@ -54,6 +54,17 @@ public sealed class TeamView
 
     /// <summary>Whether this side has ever seen the unit, so that it knows what it is.</summary>
     public bool HasMet(int unit) => _world.Team[unit] == Team || _met[unit];
+
+    /// <summary>Whether this side has seen the enemy fall.</summary>
+    public bool SawFall(int unit) => _fell[unit];
+
+    /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
+    public bool Notices(in Event happened) => happened.Kind switch
+    {
+        EventKind.VentTaken => true,
+        EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
+        _ => Witnessed(happened.Unit),
+    };
 
     /// <summary>Where and how an enemy was when it was last in sight.</summary>
     public (int X, int Y, int Health, int Tick) LastSeen(int unit) => (_lastX[unit], _lastY[unit], _lastHealth[unit], _seenAt[unit]);
@@ -80,7 +91,7 @@ public sealed class TeamView
     /// <summary>An enemy fired at this side: the place he fired from shows for three seconds, even up on a cliff.</summary>
     public void ShotBy(int enemy)
     {
-        if (!CanSee(enemy)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
+        if (!CanSee(enemy) || _lights.Exists(l => l.Source == enemy && l.Until > _world.Tick)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
     }
 
     /// <summary>Height of a unit's eyes in mm. Ships and hovercraft rise with the sea; a tank stands on the ground.</summary>
@@ -90,6 +101,31 @@ public sealed class TeamView
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }
 
+    /// <summary>A new unit has the slot of an old one.</summary>
+    internal void Forget(int slot)
+    {
+        _generation[slot] = _world.Generation[slot];
+        (_seenAt[slot], _met[slot], _gone[slot], _fell[slot]) = (int.MinValue / 2, false, false, false);
+        Vision.Close(slot);
+    }
+
+    /// <summary>A fingerprint of everything this side knows, and of nothing else.</summary>
+    public ulong Fingerprint()
+    {
+        ulong hash = 14695981039346656037UL;
+        void Add(ulong value) { hash = (hash ^ value) * 1099511628211UL; hash ^= hash >> 29; }
+        foreach (ulong part in Vision.Seen) Add(part);
+        foreach (ulong part in Vision.Found) Add(part);
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (_world.Team[i] == Team || !_met[i]) continue;
+            Add((ulong)i << 2 | (_gone[i] ? 2UL : 0) | (CanSee(i) ? 1UL : 0));
+            Add((uint)_lastX[i]); Add((uint)_lastY[i]); Add((uint)_lastHealth[i]); Add((ulong)_seenAt[i]);
+        }
+        foreach (int fallen in Fallen) Add((ulong)fallen);
+        return hash;
+    }
+
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
     public void Look()
     {
@@ -97,6 +133,7 @@ public sealed class TeamView
         int tick = world.Tick;
         for (int i = 0; i < world.Count; i++)
         {
+            if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
             if (world.Alive[i]) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.TypeOf(i).Sight);
             else Vision.Close(i);
@@ -113,7 +150,12 @@ public sealed class TeamView
                 (_lastX[i], _lastY[i], _lastHealth[i]) = (world.X[i], world.Y[i], world.Health[i]);
             }
             // It was seen to fall, or somebody looked at the place where it was and it is not there any more.
-            else if (_met[i] && !_gone[i]) _gone[i] = Witnessed(i) || Vision.Sees(_lastX[i], _lastY[i]);
+            else if (_met[i] && !_gone[i])
+            {
+                _fell[i] = Witnessed(i);
+                _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
+                if (_fell[i]) Fallen[world.Type[i]]++;
+            }
         }
     }
 }

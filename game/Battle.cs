@@ -38,14 +38,19 @@ public partial class Battle : Node3D
     private Sounds _sounds = null!;
     public float Heat => _sounds.Heat;
     public Sounds Sounds => _sounds;
+    /// <summary>What covers the ground the player does not know. Nothing when all is open.</summary>
+    public Fog? Fog { get; }
 
     /// <param name="demo">The computer plays both sides. Used for development pictures.</param>
-    public Battle(BotLevel level, ulong seed, bool demo = false)
+    /// <param name="open">Nothing is hidden. Also for development pictures.</param>
+    public Battle(BotLevel level, ulong seed, bool mapKnown = false, bool demo = false, bool open = false)
     {
         Level = level;
         Seed = seed;
         _demo = demo;
-        Match = new Match(MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level));
+        Match = new Match(MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level) with { MapKnown = mapKnown });
+        if (!open) Fog = new Fog();
+        Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         Routes = new Routes(this);
         Alerts = new Alerts(this);
@@ -55,6 +60,7 @@ public partial class Battle : Node3D
     {
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_sounds = new Sounds());
+        if (Fog != null) AddChild(Fog);
         AddChild(Camera);
         AddChild(_units);
         AddChild(_effects);
@@ -71,6 +77,7 @@ public partial class Battle : Node3D
         foreach (VentModel vent in _vents) AddChild(vent);
         Now.Read(Match);
         _before.Read(Match);
+        Fog?.Read(Now);
         _focus = new Vector3(150, 0, 135);
         _phase = TidePhase.Ebb;
     }
@@ -90,7 +97,7 @@ public partial class Battle : Node3D
         if (!Paused) _time += delta;
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
-        if (!_started) { _started = true; Announce("Take the vents while the sea is out", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
+        if (!_started) { _started = true; Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
@@ -106,6 +113,10 @@ public partial class Battle : Node3D
     {
         _step.Wait();
         while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); }
+        if (Fog == null) return;
+        Now.Read(Match);
+        Fog.Read(Now);
+        Fog.Settle();
     }
 
     // The rules run beside the drawing, so a slow tick never holds up a frame.
@@ -122,13 +133,15 @@ public partial class Battle : Node3D
         Selected.RemoveWhere(i => !Now.Alive[i]);
         ForgetTheLost();
         FixSubgroup();
+        Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
+        Discover();
         LeaveTrails();
         for (int team = 0; team < 2; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
                 _sounds.Voices.Announce(team == Player ? "winning" : "losing");
-                if (team != Player) Alerts.Add(AlertKind.Score, VentPlace(1)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+                if (team != Player) Alerts.Add(AlertKind.Score, Now.Found[1] ? VentPlace(1) : new Vector3(150, 0, 135)).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
             }
         for (int v = 0; v < Now.Owner.Length; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);

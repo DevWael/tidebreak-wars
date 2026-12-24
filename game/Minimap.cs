@@ -77,6 +77,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private void PaintMap()
     {
         float level = Tide.Level(Battle.Now.Tick) / 1000f;
+        Battle.Fog?.PaintMap();
         if (Math.Abs(level - _painted) < 0.01f) return;
         _painted = level;
         Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f6f8a"), deep = new("0c2f4c");
@@ -98,9 +99,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Box(this, Frame);
         Area(Frame);
         DrawTextureRect(_map, box, false);
+        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / new Vector2(Map.Width * 2, Map.Height * 2);
         for (int v = 0; v < now.Owner.Length; v++)
         {
+            if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             DrawCircle(at, 11, new Color(0, 0, 0, 0.55f));

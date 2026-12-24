@@ -15,7 +15,7 @@ public partial class Battle
     /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
     private void Group(int number, bool save, bool add, bool jump)
     {
-        if (!save) { PickGroup(number, add, jump); return; }
+        if (!save) { PickGroup(number, add, jump && !add); return; } // adding a group right after making one is no double press
         if (Selected.Count == 0) return;
         if (add && _groups[number] is { } old) old.UnionWith(Selected); else _groups[number] = [.. Selected];
         Say($"Group {number}: {_groups[number]!.Count} units");

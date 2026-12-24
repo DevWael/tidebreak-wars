@@ -25,7 +25,9 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             int held = now.Owner.Count(o => o == team);
             for (int v = 0; v < now.Owner.Length; v++) Icon(this, "vent", new Vector2(x + 86 + v * 21, y - 8), 20, v < held ? TeamColour[team] : new Color(1, 1, 1, 0.13f));
             Icon(this, "tank", new Vector2(x + 190, y - 7), 20, Quiet);
-            Plain(this, new Vector2(x + 206, y), $"{now.Army[team]}", 19, new Color("c9dae2"), font: Strong);
+            // Of the enemy only what is in sight is known.
+            bool all = team == Battle.Player || now.Open || now.Winner >= 0;
+            Plain(this, new Vector2(x + 206, y), $"{now.Army[team]}{(all ? "" : " in sight")}", 19, new Color("c9dae2"), font: Strong);
             Plain(this, new Vector2(right, y), $"{now.Score[team]}", 27, Ink, HorizontalAlignment.Right, Title);
             var bar = new Rect2(x, y + 7, right - x, 6);
             Bar(this, bar, now.Score[team] / (float)Battle.Match.PointsToWin, TeamColour[team]);

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Paints what the player knows of the map, for the shaders (fog.gdshaderinc) and for the minimap. The rules say yes or
 /// no for each cell of 4 m; here it fades: ground comes out of the chart in uneven spots, and sight opens quickly and
-/// closes slowly. It only knows what Read gave it, so it can run beside the rules.
+/// closes slowly.
 /// </summary>
 public sealed partial class Fog : Node
 {
@@ -36,20 +36,35 @@ public sealed partial class Fog : Node
         PaintMap();
     }
 
+    private static Fog? _shown; // a new match can start before the old one has left
+    /// <summary>Whether the shaders hide anything now.</summary>
+    public static bool IsOn { get; private set; }
+
     public override void _EnterTree()
     {
+        _shown = this;
         RenderingServer.GlobalShaderParameterSet("fog_map", _texture);
         RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
         RenderingServer.GlobalShaderParameterSet("chart_map", GD.Load<Texture2D>(Drawing));
-        RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
+        Switch(true);
     }
 
-    public override void _ExitTree() => RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
+    public override void _ExitTree() { if (_shown == this) Switch(false); }
 
-    /// <summary>Takes over what a side knows now. Call it between two steps of the rules.</summary>
-    public void Read(Vision vision)
+    private static void Switch(bool on)
     {
-        for (int cell = 0; cell < Cells; cell++) (_foundNow[cell], _sightNow[cell]) = (vision.KnowsCell(cell), vision.SeesCell(cell));
+        IsOn = on;
+        RenderingServer.GlobalShaderParameterSet("fog_on", on ? 1f : 0f);
+    }
+
+    /// <summary>Takes over what the player knows now.</summary>
+    public void Read(Snapshot now)
+    {
+        for (int cell = 0; cell < Cells; cell++)
+        {
+            int word = cell / Wide * Sightlines.Words + cell % Wide / 64, bit = cell % Wide % 64;
+            (_foundNow[cell], _sightNow[cell]) = ((now.Known[word] >> bit & 1) != 0, (now.InSight[word] >> bit & 1) != 0);
+        }
         _moving = true;
     }
 

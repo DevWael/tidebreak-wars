@@ -62,6 +62,9 @@ public partial class SelfTest(Main main) : Node
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
+        int[] enemies = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Team[i] != Battle.Player)];
+        Check("the enemy is hidden and leaves no trace", enemies.Length == 21 && enemies.All(i => !battle.Now.Alive[i] && battle.Now.Place[i] == Vector3.Zero && battle.Now.Health[i] == 0 && battle.HoverUnit != i) && battle.Now.Army[1] == 0 && Fog.IsOn);
+        Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(new Vector3(101, 0, 91)) && !battle.Now.Knows(new Vector3(347, 0, 309)));
         // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
         HideWorld(battle);
         // --only=orders, news, menus or settings checks one part. tools/selftest.sh runs all of them side by side.
@@ -257,7 +260,7 @@ public partial class SelfTest(Main main) : Node
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
-
+        Check("the map is hidden again", Fog.IsOn);
     }
 
     private async Task CheckSpeedTest(Battle battle)
@@ -346,11 +349,16 @@ public partial class SelfTest(Main main) : Node
         Check("the comma and the full stop change the speed", faster && battle.Speed == 0.75, $"{battle.Speed}");
         await Tap(Key.Period);
 
-        // The vents flood: soon after the start of the match nobody is too late, and the mouse says when they would arrive.
-        Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(at(vent)), GlobalPosition = Window(at(vent)) });
-        Input.WarpMouse(Window(at(vent)));
-        await Until(() => main.Hud!.Part<PointerAdvice>().Said.Contains("floods"), 60);
-        Check("the mouse tells when the sea comes", main.Hud!.Part<PointerAdvice>().Said.Contains("floods") && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
+        // Nobody has seen the middle vent yet, so the mouse says nothing about it. The beach below the base is known, and floods.
+        async Task Point(Vector3 place, string words)
+        {
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(at(place)), GlobalPosition = Window(at(place)) });
+            Input.WarpMouse(Window(at(place)));
+            await Until(() => main.Hud!.Part<PointerAdvice>().Said.Contains(words), 60);
+            Check($"the mouse says \"{words}\"", main.Hud!.Part<PointerAdvice>().Said.Contains(words) && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
+        }
+        if (!battle.Now.Found[1]) await Point(vent, "not explored");
+        await Point(new Vector3(186, 1, 112), "floods");
         await Tap(Key.S);
         await Until(() => steps.Count == 0, 60);
         Check("S clears the list", steps.Count == 0 && battle.Now.Plan[unit].Length == 0);
@@ -374,7 +382,7 @@ public partial class SelfTest(Main main) : Node
         Vector3 middle = battle.Focus;
         await Tap(Key.Key2, shift: true);
         Check("a click on a tab selects the group, a second one goes there, and Shift with the number adds one", one && battle.Selected.Count == tanks + ships && middle.DistanceTo(battle.Focus) < 1 && battle.Selected.Any(i => battle.Now.Place[i].DistanceTo(battle.Focus) < 60),
-            $"{one} {battle.Selected.Count} {tanks} {ships}");
+            $"{one} {battle.Selected.Count} {tanks} {ships}, moved {middle.DistanceTo(battle.Focus):F1}, nearest {battle.Selected.Min(i => battle.Now.Place[i].DistanceTo(battle.Focus)):F0} m, group {string.Join(' ', battle.GroupMembers(5)!.Select(i => $"{battle.Now.Place[i].X:F0},{battle.Now.Place[i].Z:F0}"))}");
         await Tap(Key.Key2, ctrl: true, shift: true);
         Check("Ctrl, Shift and a number put more units into a group", battle.GroupMembers(2)!.Length == tanks + ships, $"{battle.GroupMembers(2)!.Length}");
         battle.SelectAll(Mover.Ship);
