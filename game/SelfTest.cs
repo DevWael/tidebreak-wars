@@ -878,7 +878,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("fast");
         Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
 
-        int plant = battle.Match.World.Types.Find("fusion-plant");
+        int plant = battle.Match.Own(Battle.Player, Role.Power); // each union has its own
         await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
         await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
         Check("a building is made and the money does not get less", own.Jobs.Any(j => j.State == JobState.Ready) && own is { Unlimited: true, Money: Match.Plenty }, $"{own.Money}");
