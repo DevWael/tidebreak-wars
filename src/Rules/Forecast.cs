@@ -48,11 +48,12 @@ public enum Goal : byte { Stand, Vent, Home, Hunt }
 /// <param name="Delay">Ticks to wait first, so that groups arrive together.</param>
 public readonly record struct Duty(Goal Goal, int Index = 0, int Delay = 0);
 
-/// <summary>Units of one side and one kind that are close together.</summary>
+/// <summary>Units of one side and one type that are close together.</summary>
 public struct Group
 {
     public int Team, X, Y, Count, Health; // mm, units, whole hit points
-    public Mover Kind;
+    public UnitType Type;
+    public readonly Mover Kind => Type.Mover;
 }
 
 /// <summary>
@@ -76,7 +77,7 @@ public sealed class Forecast(Match match, Roads roads)
     public readonly int[] Worth = new int[2];   // what is left of each army at the end, in brine-fire
     public int OwnerAtEnd(int vent) => _owner[vent];
 
-    public static int WorthOf(in Group g) => (int)((long)MoverData.Worth[(int)g.Kind] * g.Health / MoverData.Health[(int)g.Kind]);
+    public static int WorthOf(in Group g) => (int)((long)g.Type.Cost * g.Health / g.Type.Health);
 
     /// <summary>Plays the groups and their duties forward. The groups of one side come first in the list, then the other side's.</summary>
     /// <param name="tide">Without it the commander forgets that the sea moves.</param>
@@ -101,7 +102,7 @@ public sealed class Forecast(Match match, Roads roads)
     private void Drive(int g, Duty duty, int tick, bool tide)
     {
         ref Group me = ref _now[g];
-        int kind = (int)me.Kind, cell = Map.CellAt(me.X, me.Y), speed = MoverData.Speed[kind] * 9 / 10, full = me.Count * MoverData.Health[kind];
+        int cell = Map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
         if (me.Health < full && Map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
         {
@@ -112,7 +113,7 @@ public sealed class Forecast(Match match, Roads roads)
                 speed /= 4;
                 duty = new Duty(Goal.Home);
             }
-            else if (_map.EverOpen(me.Kind, cell) && match.World.IsTrap(me.Team, me.Kind, cell, tick + InHand[me.Team])) duty = new Duty(Goal.Home);
+            else if (_map.EverOpen(me.Kind, cell) && match.World.IsTrap(me.Team, me.Type.Index, cell, tick + InHand[me.Team])) duty = new Duty(Goal.Home);
         }
         if (_left[g] > 0 && duty.Goal != Goal.Home) { _left[g] -= Beat; return; }
         if (duty.Goal != Goal.Home && _busy[g]) return;
@@ -121,7 +122,7 @@ public sealed class Forecast(Match match, Roads roads)
             case Goal.Vent:
                 int length = roads.ToVent(me.Kind, duty.Index, cell);
                 if (length < 4) return; // there already, or no way
-                if (tide && !MayArrive(me.Team, me.Kind, duty.Index, tick + length * 1000 / speed)) return;
+                if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + length * 1000 / speed)) return;
                 Towards(ref me, Match.VentX(duty.Index), Match.VentY(duty.Index), speed, length * 1000L);
                 break;
             case Goal.Home:
@@ -135,8 +136,8 @@ public sealed class Forecast(Match match, Roads roads)
     }
 
     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
-    public bool MayArrive(int team, Mover kind, int vent, int arrive) =>
-        kind == Mover.Hover || !_map.IsClosed(kind, Match.VentCell[vent], arrive) && !match.World.IsTrap(team, kind, Match.VentCell[vent], arrive + InHand[team]);
+    public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
+        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, Match.VentCell[vent], arrive) && !match.World.IsTrap(team, type.Index, Match.VentCell[vent], arrive + InHand[team]);
 
     private static void Towards(ref Group me, int x, int y, int speed, long length)
     {
@@ -158,31 +159,32 @@ public sealed class Forecast(Match match, Roads roads)
             ref Group me = ref _now[g];
             if (me.Health <= 0) continue;
             // Fire goes to the group that loses the most by it.
-            int kind = (int)me.Kind, target = -1, best = 0;
-            long range = MoverData.Range[kind] + 6000;
+            UnitType type = me.Type;
+            int target = -1, best = 0;
+            long range = type.Range + 6000;
             for (int e = g < split ? split : 0, end = g < split ? count : split; e < end; e++)
             {
                 ref Group you = ref _now[e];
                 if (you.Health - _loss[e] <= 0) continue;
                 long dx = me.X - you.X, dy = me.Y - you.Y;
                 if (dx > range || dx < -range || dx * dx + dy * dy >= range * range) continue;
-                int harm = Harm[kind, (int)you.Kind];
+                int harm = _harm[type.Index, you.Type.Index];
                 if (harm > best) { best = harm; target = e; }
             }
             if (target < 0) continue;
             _busy[g] = true;
-            int guns = (me.Health + MoverData.Health[kind] - 1) / MoverData.Health[kind];
-            _loss[target] += guns * MoverData.Damage[kind] * MoverData.Against[kind][(int)_now[target].Kind] / 100 * Beat / MoverData.Reload[kind] * 85 / 100 * Punch[me.Team] / 100;
+            int guns = (me.Health + type.Health - 1) / type.Health;
+            _loss[target] += guns * type.Damage * match.World.Types.Against(type.Index, _now[target].Type.Index) / 100 * Beat / type.Reload * 85 / 100 * Punch[me.Team] / 100;
         }
         for (int g = 0; g < count; g++) _now[g].Health -= _loss[g];
     }
 
-    // The worth each kind takes from another with every hit.
-    private static readonly int[,] Harm = MakeHarm();
-    private static int[,] MakeHarm()
+    // The worth each type takes from another with every hit.
+    private readonly int[,] _harm = MakeHarm(match.World.Types);
+    private static int[,] MakeHarm(Catalogue types)
     {
-        var harm = new int[3, 3];
-        for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) harm[a, b] = MoverData.Against[a][b] * MoverData.Worth[b] / MoverData.Health[b];
+        var harm = new int[types.Count, types.Count];
+        for (int a = 0; a < types.Count; a++) for (int b = 0; b < types.Count; b++) harm[a, b] = types.Against(a, b) * types[b].Cost / types[b].Health;
         return harm;
     }
 

@@ -110,7 +110,7 @@ public sealed class Bot
         _mine = _groups.Count;
         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
         int tanks = 0;
-        for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Tank && !Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
+        for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
         _forecast.InHand[_team] = tanks * 15;
         Gather((byte)(1 - _team));
         _enemyHabit.Clear();
@@ -137,7 +137,7 @@ public sealed class Bot
             for (int g = first; g < _groups.Count; g++)
             {
                 int leader = _members[g][0];
-                if (_world.Kind[leader] != _world.Kind[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
+                if (_world.Type[leader] != _world.Type[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
                 long far = _world.DistanceBetween(i, leader);
                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
                 nearest = far;
@@ -153,13 +153,13 @@ public sealed class Bot
             long x = 0, y = 0, health = 0;
             foreach (int i in _members[g]) { x += _world.X[i]; y += _world.Y[i]; health += _world.Health[i]; }
             int count = _members[g].Count;
-            _groups[g] = new Group { Team = team, Kind = _world.Kind[_members[g][0]], Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
+            _groups[g] = new Group { Team = team, Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
         }
     }
 
     private bool IsHurt(int i)
     {
-        int full = MoverData.Health[(int)_world.Kind[i]] * 100, below = _skill.HurtBelow;
+        int full = _world.TypeOf(i).Health * 100, below = _skill.HurtBelow;
         // Once it is home a unit stays with the hurt ones until it is nearly whole again.
         if (below > 0 && _duty[i].Goal == Goal.Home) below = 85;
         return _world.Health[i] < (long)full * below / 100;
@@ -198,7 +198,7 @@ public sealed class Bot
             wayX /= known;
             wayY /= known;
             int way = Numbers.Sqrt(wayX * wayX + wayY * wayY);
-            if (way > MoverData.Speed[(int)group.Kind] * _skill.Reaction / 3)
+            if (way > group.Type.Speed * _skill.Reaction / 3)
             {
                 long most = 800; // it must really head that way
                 for (int v = 0; v < 4; v++)
@@ -388,8 +388,8 @@ public sealed class Bot
         for (int g = 0; g < _mine; g++)
         {
             int cell = CellOf(g);
-            if (_groups[g].Kind != Mover.Tank || !_world.Map.EverOpen(Mover.Tank, cell) || _world.Map.NeverCloses(Mover.Tank, cell)) continue;
-            if (_world.IsTrap(_team, Mover.Tank, cell, _world.Tick + _forecast.InHand[_team])) _plan[g] = new Duty(Goal.Home);
+            if (_groups[g].Kind != Mover.Land || !_world.Map.EverOpen(Mover.Land, cell) || _world.Map.NeverCloses(Mover.Land, cell)) continue;
+            if (_world.IsTrap(_team, _groups[g].Type.Index, cell, _world.Tick + _forecast.InHand[_team])) _plan[g] = new Duty(Goal.Home);
         }
     }
 
@@ -437,7 +437,7 @@ public sealed class Bot
             if (duty.Goal == Goal.Home)
             {
                 // Healthy tanks only need dry ground, the nearest will do. The others go all the way, to be repaired.
-                bool NearestWillDo(int i) => _world.Kind[i] == Mover.Tank && !IsHurt(i);
+                bool NearestWillDo(int i) => _world.Kind[i] == Mover.Land && !IsHurt(i);
                 int[] healthy = [.. units.Where(NearestWillDo)];
                 if (healthy.Length > 0) Send(OrderKind.Retreat, -1, healthy);
                 foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
@@ -488,7 +488,7 @@ public sealed class Bot
         Duty duty = _plan[g];
         if (duty.Goal != Goal.Vent || !_skill.Tide) return true;
         int length = _roads.ToVent(_groups[g].Kind, duty.Index, CellOf(g));
-        return _forecast.MayArrive(_team, _groups[g].Kind, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / MoverData.Speed[(int)_groups[g].Kind]);
+        return _forecast.MayArrive(_team, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
     }
 
     /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the unit it is after.</summary>
@@ -504,7 +504,7 @@ public sealed class Bot
         }
         if (_duty[i] != duty) return true;
         if (_world.Order[i] != OrderKind.None || _world.Tick - _orderedAt[i] < 4 * Tide.TicksPerSecond) return false;
-        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Tank || !_world.Map.IsSafe(_team, Mover.Tank, _world.CellOf(i)));
+        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Land || !_world.Map.IsSafe(_team, Mover.Land, _world.CellOf(i)));
         long dx = Match.VentX(duty.Index) - _world.X[i], dy = Match.VentY(duty.Index) - _world.Y[i];
         return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
     }
@@ -512,11 +512,11 @@ public sealed class Bot
     /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better commanders let tanks lock down too.</summary>
     private void PermitAbilities()
     {
-        for (int kind = 0; kind < 2; kind++)
+        foreach (Ability ability in (ReadOnlySpan<Ability>)[Ability.LockDown, Ability.SurgeBoost])
         {
-            bool wanted = kind == (int)Mover.Tank ? Level >= BotLevel.Hard : Level > BotLevel.Easy;
+            bool wanted = ability == Ability.LockDown ? Level >= BotLevel.Hard : Level > BotLevel.Easy;
             var units = new List<int>();
-            for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if ((int)_world.Kind[i] == kind && _world.Auto[i] != wanted) units.Add(i);
+            for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if (_world.TypeOf(i).Ability == ability && _world.Auto[i] != wanted) units.Add(i);
             if (units.Count > 0) _match.Give(new Command(_team, OrderKind.SetAuto, wanted ? 1 : 0, -1, [.. units]));
         }
     }

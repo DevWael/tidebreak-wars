@@ -1,0 +1,6 @@
+type,infantry,light,heavy,hull,air,structure
+bullet,100,60,25,25,100,25
+ap,25,100,100,100,100,75
+he,100,75,50,75,60,150
+fire,150,75,35,40,25,125
+energy,75,100,125,100,75,100
