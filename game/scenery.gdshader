@@ -8,9 +8,16 @@ uniform float sway;        // how far a tree top moves in the wind, in m
 uniform vec3 tint = vec3(1.0);
 uniform float glow = 2.2;
 varying float shade;
+varying flat float sight;
+#include "res://fog.gdshaderinc"
 
 void vertex() {
 	shade = COLOR.r;
+	// It rises out of the chart when somebody first sees its place, a little too far and back again.
+	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
+	float grown = smoothstep(0.50, 0.98, fog.x);
+	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
+	sight = fog.y;
 	if (sway > 0.0) {
 		vec3 root = MODEL_MATRIX[3].xyz;
 		float bend = sway * smoothstep(0.5, 7.0, VERTEX.y);
@@ -21,9 +28,9 @@ void vertex() {
 
 void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
-	ALBEDO = colour.rgb * tint * shade;
+	ALBEDO = remembered(colour.rgb * tint * shade, sight);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
-	EMISSION = colour.rgb * colour.a * glow;
+	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight);
 }

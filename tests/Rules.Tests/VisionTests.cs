@@ -1,0 +1,226 @@
+using System.Diagnostics;
+using TidebreakWars.Rules;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace TidebreakWars.Rules.Tests;
+
+public class VisionTests(ITestOutputHelper output)
+{
+    private const int Ebb = 0, Flood = Tide.FloodAt + 10;
+    private static readonly int Plateau = Map.Home(0, Mover.Tank);
+
+    private static int Cell(int x, int y) => y * Map.Width + x; // in map cells of 2 m
+    private static readonly int Beach = Cell(50 + 52, 45);      // dry ground 24 m from the foot of the cliff
+
+    /// <summary>One side with a single unit, and nobody else.</summary>
+    private static (World World, TeamView View) Alone(Mover kind, int cell, int tick = Ebb, byte viewer = 1)
+    {
+        var world = new World(1, 10, WorldSettings.Match);
+        while (world.Tick < tick) world.Step();
+        world.Add(kind, viewer, cell);
+        return (world, new TeamView(world, viewer, new Sightlines(world.Map)));
+    }
+
+    // The side that looks is side 1, far away from its own base, so only its unit sees anything here.
+    [Fact]
+    public void A_tank_below_a_cliff_does_not_see_what_is_on_it_or_behind_it()
+    {
+        (World world, TeamView view) = Alone(Mover.Tank, Cell(98, 62));
+        Assert.True(view.Sees(world.CellOf(0)));
+        Assert.True(view.Sees(Cell(98, 80)));
+        Assert.False(view.Sees(Cell(75, 52)));      // on the plateau, 50 m away
+        Assert.False(view.Knows(Plateau));
+    }
+
+    [Fact]
+    public void From_the_plateau_you_see_what_is_below()
+    {
+        (World world, TeamView view) = Alone(Mover.Tank, Cell(80, 45));
+        Assert.True(world.Map.Ground[world.CellOf(0)] > 6000);
+        Assert.True(view.Sees(Cell(98, 62)));
+        Assert.True(view.Sees(Cell(60, 45)));
+    }
+
+    [Theory]
+    [InlineData(Mover.Ship)]
+    [InlineData(Mover.Hover)]
+    public void High_water_lifts_a_ship_over_the_cliff(Mover kind)
+    {
+        int flats = Cell(104, 60);
+        (World _, TeamView low) = Alone(Mover.Hover, flats, Ebb);
+        Assert.False(low.Sees(Cell(80, 52)));
+        (World _, TeamView high) = Alone(kind, flats, Flood);
+        Assert.True(high.Sees(Cell(80, 52)));
+        (World _, TeamView tank) = Alone(Mover.Tank, Beach, Flood);
+        Assert.False(tank.Sees(Cell(80, 45)));
+    }
+
+    [Fact]
+    public void Each_kind_of_unit_sees_as_far_as_its_number_says()
+    {
+        foreach (Mover kind in Enum.GetValues<Mover>())
+        {
+            (World world, TeamView view) = Alone(kind, Cell(112, 150), kind == Mover.Ship ? Flood : Ebb, viewer: 0);
+            int metres = TeamView.Sight[(int)kind] / 1000, x = world.X[0], y = world.Y[0];
+            Assert.True(view.Vision.Sees(x - (metres - 5) * 1000, y));
+            Assert.False(view.Vision.Sees(x - (metres + 5) * 1000, y));
+        }
+    }
+
+    [Fact]
+    public void Ground_once_seen_stays_known_and_keeps_the_time_it_was_lost()
+    {
+        var vision = new Vision(new Sightlines(new Map()));
+        int here = Map.CentreX(Beach), there = Map.CentreY(Beach);
+        vision.Look(0, here, there, 10_000, 40_000);
+        vision.Combine(5);
+        Assert.True(vision.Sees(here, there));
+        vision.Look(0, 400_000, 350_000, 10_000, 40_000);
+        vision.Combine(9);
+        Assert.False(vision.Sees(here, there));
+        Assert.True(vision.Knows(here, there));
+        Assert.Equal(9, vision.LostSightAt(Sightlines.CellAt(here, there)));
+        Assert.False(vision.Knows(200_000, 390_000));
+        vision.Close(0);
+        vision.Combine(12);
+        Assert.False(vision.Sees(400_000, 350_000));
+    }
+
+    [Fact]
+    public void Both_sides_of_the_map_see_equally_well()
+    {
+        var land = new Sightlines(new Map());
+        var random = new Random64(7);
+        for (int n = 0; n < 200; n++)
+        {
+            Vision one = new(land), two = new(land);
+            int x = random.Next(Map.Width * 2000 - 2) + 1, y = random.Next(Map.Height * 2000 - 2) + 1, height = random.Next(9000), reach = 30_000 + random.Next(130_000);
+            if (x % Sightlines.CellSize == 0 || y % Sightlines.CellSize == 0) continue;
+            one.Look(0, x, y, height, reach);
+            two.Look(0, Map.Width * 2000 - x, Map.Height * 2000 - y, height, reach);
+            one.Combine(0);
+            two.Combine(0);
+            for (int cell = 0; cell < Sightlines.Cells; cell++) Assert.Equal(one.SeesCell(cell), two.SeesCell(Sightlines.Cells - 1 - cell));
+        }
+    }
+
+    // The quick way for open ground and the careful way with walls must agree, or a view would jump with the water.
+    [Fact]
+    public void A_view_without_walls_is_a_full_circle()
+    {
+        var land = new Sightlines(new Map());
+        Vision quick = new(land), careful = new(land);
+        land.Smoke(440_000, 20_000, 4000, on: true); // far away, but it switches the quick way off
+        foreach ((int x, int y) in new[] { (100_000, 90_000), (3000, 5000), (240_000, 210_000), (257_000, 398_000) })
+        {
+            careful.Look(0, x, y, 1_000_000, 150_000);
+            careful.Combine(0);
+            land.Smoke(440_000, 20_000, 4000, on: false);
+            quick.Look(0, x, y, 1_000_000, 150_000);
+            quick.Combine(0);
+            land.Smoke(440_000, 20_000, 4000, on: true);
+            Assert.Equal(quick.Seen.ToArray(), careful.Seen.ToArray());
+        }
+    }
+
+    [Fact]
+    public void Nobody_sees_into_or_through_smoke()
+    {
+        var land = new Sightlines(new Map());
+        var vision = new Vision(land);
+        void Look() { vision.Look(0, 200_000, 330_000, 10_000, 90_000); vision.Combine(0); }
+        Look();
+        Assert.True(vision.Sees(240_000, 330_000) && vision.Sees(270_000, 330_000));
+        land.Smoke(240_000, 330_000, 12_000, on: true);
+        Look();
+        Assert.False(vision.Sees(240_000, 330_000) || vision.Sees(270_000, 330_000));
+        Assert.True(vision.Sees(200_000, 370_000));
+        land.Smoke(240_000, 330_000, 12_000, on: false);
+        Look();
+        Assert.True(vision.Sees(270_000, 330_000));
+    }
+
+    [Fact]
+    public void An_enemy_out_of_sight_is_remembered_where_he_was_until_somebody_looks_there()
+    {
+        // The enemy hovercraft drives out of sight while the tank stays, then the tank goes and looks.
+        var world = new World(1, 10, WorldSettings.Match with { Combat = false });
+        int tank = world.Add(Mover.Tank, 0, Cell(100, 100)), enemy = world.Add(Mover.Hover, 1, Cell(128, 92));
+        var view = new TeamView(world, 0, new Sightlines(world.Map));
+        Assert.True(view.CanSee(enemy));
+        world.Give(new Command(1, OrderKind.Move, Cell(195, 98), -1, [enemy]));
+        void Play(int ticks) { for (int t = 0; t < ticks; t++) { world.Step(); view.Look(); } }
+        Play(200);
+        Assert.False(view.CanSee(enemy));
+        Assert.True(view.Remembers(enemy));
+        (int x, int y, _, int tick) = view.LastSeen(enemy);
+        Assert.False(view.Vision.Sees(x, y));
+        Assert.True(tick < world.Tick);
+        Assert.NotEqual(world.X[enemy], x);
+        world.Give(new Command(0, OrderKind.Move, Cell(142, 96), -1, [tank]));
+        Play(300);
+        Assert.False(view.CanSee(enemy) || view.Remembers(enemy));
+        Assert.True(view.HasMet(enemy));
+    }
+
+    [Fact]
+    public void Who_shoots_at_a_side_shows_where_he_fired_from_for_three_seconds()
+    {
+        var world = new World(1, 10, WorldSettings.Match with { Combat = false });
+        world.Add(Mover.Tank, 1, Cell(98, 62));
+        int above = world.Add(Mover.Tank, 0, Cell(80, 52));
+        var view = new TeamView(world, 1, new Sightlines(world.Map));
+        Assert.False(view.CanSee(above));
+        view.ShotBy(above);
+        view.Look();
+        Assert.True(view.CanSee(above));
+        for (int t = 0; t < TeamView.ShotShows + TeamView.Linger + 1; t++) { world.Step(); view.Look(); }
+        Assert.False(view.CanSee(above));
+        Assert.True(view.Remembers(above));
+    }
+
+    [Fact]
+    public void A_known_map_still_hides_the_enemy()
+    {
+        var match = new Match(1);
+        var view = new TeamView(match.World, 0, new Sightlines(match.World.Map), MapRule.MapKnown);
+        Assert.Equal(100, view.Vision.KnownPercent);
+        Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 1 && view.CanSee(i));
+    }
+
+    [Fact]
+    public void A_match_starts_with_only_the_own_shore_known()
+    {
+        var match = new Match(1);
+        foreach (byte team in new byte[] { 0, 1 })
+        {
+            var view = new TeamView(match.World, team, new Sightlines(match.World.Map));
+            output.WriteLine($"side {team} knows {view.Vision.KnownPercent}% at the start; vents known: {string.Join(' ', Match.VentCell.Select(view.Knows))}");
+            Assert.InRange(view.Vision.KnownPercent, 15, 40);
+            Assert.False(view.Knows(Match.VentCell[1]));
+            Assert.False(view.Knows(Map.Home(1 - team, Mover.Tank)));
+            Assert.False(view.Knows(Map.Home(1 - team, Mover.Ship)));
+            Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] != team && view.CanSee(i));
+        }
+    }
+
+    [Fact]
+    public void Looking_is_cheap_with_300_units()
+    {
+        var crowd = new Crowd(300, 1961);
+        var land = new Sightlines(crowd.World.Map);
+        TeamView[] views = [new(crowd.World, 0, land), new(crowd.World, 1, land)];
+        var times = new List<double>();
+        for (int t = 0; t < 1500; t++)
+        {
+            crowd.Step();
+            long start = Stopwatch.GetTimestamp();
+            foreach (TeamView view in views) view.Look();
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+        times.Sort();
+        output.WriteLine($"sight of 300 units for both sides: average {times.Average():F3} ms, 99% under {times[1485]:F3} ms, worst {times[^1]:F2} ms a tick; {views.Sum(v => v.Vision.Looks) / 1500.0:F1} looks a tick");
+        Assert.True(times[1350] < 2, $"90% of the ticks should be far below 2 ms, but it was {times[1350]:F2} ms"); // generous: test computers are busy
+    }
+}

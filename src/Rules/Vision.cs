@@ -1,0 +1,224 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>
+/// What blocks a view, on a grid of 4 m. There is one rule, and a player can learn it: from an eye you see all ground
+/// up to 3 m above that eye. Higher ground is a wall: you see neither what is on it nor what is behind it.
+/// </summary>
+public sealed class Sightlines
+{
+    public const int CellSize = 4000;               // mm
+    public const int Wide = Map.Width * Map.CellSize / CellSize, High = Map.Height * Map.CellSize / CellSize, Cells = Wide * High;
+    public const int Words = (Wide + 63) / 64;      // a row of the grid, as bits
+    public const int Farthest = 200_000;            // mm; nobody sees further
+    public const int SeesUp = 3000;                 // mm above the eye
+    internal const int Border = Farthest / CellSize, Across = Wide + 2 * Border;
+    private const int Wall = int.MaxValue;
+
+    // The cells around an eye, the nearest first, so a short view is the first part of a long one. Each cell knows the
+    // one before it on the way out from the eye: when that one is closed, this one is too.
+    internal static readonly (sbyte X, sbyte Y, ushort Before, int At)[] Around;
+    private static readonly int[] _within = new int[Border + 1]; // how many of them lie within a number of cells
+
+    /// <summary>Heights in mm with a border of walls, so that a view never has to ask where the map ends.</summary>
+    internal readonly int[] Ground = new int[Across * (High + 2 * Border)];
+    private readonly int[] _smoke = new int[Across * (High + 2 * Border)], _bare;
+    /// <summary>Goes up when smoke comes or goes: every view must be looked at again.</summary>
+    internal int Version { get; private set; }
+    private readonly int _top;
+    private int _smokes;
+
+    static Sightlines()
+    {
+        var cells = new List<(int X, int Y)>();
+        for (int y = -Border; y <= Border; y++)
+            for (int x = -Border; x <= Border; x++)
+                if (x * x + y * y <= Border * Border) cells.Add((x, y));
+        cells = [.. cells.OrderBy(c => c.X * c.X + c.Y * c.Y).ThenBy(c => c.Y).ThenBy(c => c.X)];
+        var place = new Dictionary<(int, int), int>();
+        for (int n = 0; n < cells.Count; n++) place[cells[n]] = n;
+        Around = [.. cells.Select(c => ((sbyte)c.X, (sbyte)c.Y, (ushort)place[Before(c.X, c.Y)], c.Y * Across + c.X))];
+        for (int reach = 0; reach <= Border; reach++) _within[reach] = cells.Count(c => c.X * c.X + c.Y * c.Y <= reach * reach);
+    }
+
+    // One step back towards the eye. It is the same for opposite directions, so both sides of a map see equally well.
+    private static (int, int) Before(int x, int y)
+    {
+        int steps = Math.Max(Math.Abs(x), Math.Abs(y));
+        return steps == 0 ? (0, 0) : (Nearest(x * (steps - 1), steps), Nearest(y * (steps - 1), steps));
+        static int Nearest(int a, int b) => Math.Sign(a) * ((2 * Math.Abs(a) + b) / (2 * b));
+    }
+
+    public Sightlines(Map map)
+    {
+        Array.Fill(Ground, Wall);
+        _top = int.MinValue;
+        const int fine = CellSize / Map.CellSize;
+        for (int y = 0; y < High; y++)
+            for (int x = 0; x < Wide; x++)
+            {
+                long sum = 0;
+                for (int n = 0; n < fine * fine; n++) sum += map.Ground[(y * fine + n / fine) * Map.Width + x * fine + n % fine];
+                int height = HalfMetres((int)(sum / (fine * fine)));
+                Ground[At(x, y)] = height;
+                _top = Math.Max(_top, height);
+            }
+        _bare = [.. Ground];
+    }
+
+    /// <summary>Heights count in half metres, so that a small bump never decides who sees whom.</summary>
+    internal static int HalfMetres(int height) => height < 0 ? (height - 499) / 500 * 500 : height / 500 * 500;
+
+    internal static int At(int x, int y) => (y + Border) * Across + x + Border;
+    public static int CellAt(int x, int y) => Math.Clamp(y / CellSize, 0, High - 1) * Wide + Math.Clamp(x / CellSize, 0, Wide - 1);
+    internal static int Within(int reach) => _within[Math.Min(reach / CellSize, Border)];
+
+    /// <summary>True when an eye that sees ground up to this height sees everything within its reach.</summary>
+    internal bool IsOpen(int limit) => limit >= _top && _smokes == 0;
+
+    /// <summary>Smoke and fog banks: nobody sees into or through them. Take them away again with the same numbers.</summary>
+    /// <param name="x">The middle, in mm.</param>
+    public void Smoke(int x, int y, int radius, bool on)
+    {
+        int cell = CellAt(x, y), cx = cell % Wide, cy = cell / Wide, count = Within(radius);
+        for (int n = 0; n < count; n++)
+        {
+            int at = At(cx, cy) + Around[n].At;
+            _smoke[at] += on ? 1 : -1;
+            Ground[at] = _smoke[at] > 0 ? Wall : _bare[at];
+        }
+        _smokes += on ? 1 : -1;
+        Version++;
+    }
+}
+
+/// <summary>
+/// What one side sees now, and what it has seen before. Every eye keeps its own view as bits and only looks again when
+/// it has moved or the water has lifted it, so a unit that stands still costs almost nothing.
+/// </summary>
+public sealed class Vision(Sightlines land)
+{
+    private const int Words = Sightlines.Words, Wide = Sightlines.Wide, High = Sightlines.High;
+
+    private sealed class Eye
+    {
+        public bool Open;
+        public int Cell = -1, Limit, Reach, Version, Top, Rows;
+        public ulong[] View = [];
+    }
+
+    private readonly List<Eye> _eyes = [];
+    private readonly ulong[] _seen = new ulong[High * Words], _found = new ulong[High * Words];
+    private readonly int[] _left = new int[Sightlines.Cells];
+    private readonly bool[] _clear = new bool[Sightlines.Around.Length];
+
+    /// <summary>One bit for each cell in sight now. A row is Sightlines.Words long.</summary>
+    public ReadOnlySpan<ulong> Seen => _seen;
+    /// <summary>One bit for each cell that was in sight at some time.</summary>
+    public ReadOnlySpan<ulong> Found => _found;
+    /// <summary>How often an eye had to look again. For measuring.</summary>
+    public long Looks { get; private set; }
+
+    public bool Sees(int x, int y) => Has(_seen, Sightlines.CellAt(x, y));
+    public bool Knows(int x, int y) => Has(_found, Sightlines.CellAt(x, y));
+    public bool SeesCell(int cell) => Has(_seen, cell);
+    public bool KnowsCell(int cell) => Has(_found, cell);
+    /// <summary>The tick at which this side last lost sight of a cell. Only useful for a cell it knows and does not see.</summary>
+    public int LostSightAt(int cell) => _left[cell];
+
+    private static bool Has(ulong[] bits, int cell) => (bits[cell / Wide * Words + cell % Wide / 64] >> cell % Wide % 64 & 1) != 0;
+
+    /// <summary>Opens an eye, or moves it.</summary>
+    /// <param name="eye">Any small number; the same one moves the same eye.</param>
+    /// <param name="height">Height of the eye itself, in mm.</param>
+    public void Look(int eye, int x, int y, int height, int reach)
+    {
+        while (_eyes.Count <= eye) _eyes.Add(new Eye());
+        Eye e = _eyes[eye];
+        int cell = Sightlines.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
+        if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
+        // Another height only matters when it lets the eye see over something, or no longer.
+        bool same = e.Cell == cell && e.Reach == reach && e.Version == land.Version && land.IsOpen(e.Limit) && land.IsOpen(limit);
+        (e.Open, e.Cell, e.Limit, e.Reach, e.Version) = (true, cell, limit, reach, land.Version);
+        if (!same) LookAgain(e);
+    }
+
+    public void Close(int eye) { if (eye < _eyes.Count) _eyes[eye].Open = false; }
+
+    private void LookAgain(Eye eye)
+    {
+        Looks++;
+        int cx = eye.Cell % Wide, cy = eye.Cell / Wide, cells = Math.Min(eye.Reach / Sightlines.CellSize, Sightlines.Border);
+        eye.Top = Math.Max(0, cy - cells);
+        eye.Rows = Math.Min(High - 1, cy + cells) - eye.Top + 1;
+        if (eye.View.Length < eye.Rows * Words) eye.View = new ulong[(2 * cells + 1) * Words];
+        Array.Clear(eye.View);
+        if (land.IsOpen(eye.Limit)) { FillCircle(eye, cx, cy, cells); return; }
+        int from = Sightlines.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
+        var around = Sightlines.Around;
+        int[] ground = land.Ground;
+        ulong[] view = eye.View;
+        _clear[0] = true; // a unit in the middle of smoke still sees where it stands
+        view[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
+        for (int n = 1; n < count; n++)
+        {
+            ref readonly var next = ref around[n];
+            bool clear = _clear[next.Before] && ground[from + next.At] <= limit;
+            _clear[n] = clear;
+            if (!clear) continue;
+            int x = cx + next.X;
+            view[(cy + next.Y - eye.Top) * Words + x / 64] |= 1UL << x % 64;
+        }
+    }
+
+    private static void FillCircle(Eye eye, int cx, int cy, int cells)
+    {
+        for (int row = 0; row < eye.Rows; row++)
+        {
+            int dy = eye.Top + row - cy, half = Numbers.Sqrt(cells * cells - dy * dy);
+            int left = Math.Max(0, cx - half), right = Math.Min(Wide - 1, cx + half);
+            for (int word = left / 64; word <= right / 64; word++)
+            {
+                int first = Math.Max(left - word * 64, 0), last = Math.Min(right - word * 64, 63);
+                eye.View[row * Words + word] = ulong.MaxValue << first & ulong.MaxValue >> 63 - last;
+            }
+        }
+    }
+
+    /// <summary>Puts all open eyes together. Call it once after the eyes have moved.</summary>
+    public void Combine(int tick)
+    {
+        Span<ulong> now = stackalloc ulong[High * Words];
+        now.Clear();
+        foreach (Eye eye in _eyes)
+        {
+            if (!eye.Open) continue;
+            ReadOnlySpan<ulong> view = eye.View.AsSpan(0, eye.Rows * Words);
+            Span<ulong> rows = now.Slice(eye.Top * Words, view.Length);
+            for (int n = 0; n < view.Length; n++) rows[n] |= view[n];
+        }
+        for (int n = 0; n < now.Length; n++)
+        {
+            for (ulong lost = _seen[n] & ~now[n]; lost != 0; lost &= lost - 1)
+                _left[n / Words * Wide + n % Words * 64 + System.Numerics.BitOperations.TrailingZeroCount(lost)] = tick;
+            _seen[n] = now[n];
+            _found[n] |= now[n];
+        }
+    }
+
+    /// <summary>The whole map counts as seen before, for a match with a known map.</summary>
+    public void KnowAll()
+    {
+        for (int cell = 0; cell < Sightlines.Cells; cell++) _found[cell / Wide * Words + cell % Wide / 64] |= 1UL << cell % Wide % 64;
+    }
+
+    /// <summary>The share of the map that was ever seen, in percent.</summary>
+    public int KnownPercent
+    {
+        get
+        {
+            int count = 0;
+            foreach (ulong part in _found) count += System.Numerics.BitOperations.PopCount(part);
+            return count * 100 / Sightlines.Cells;
+        }
+    }
+}

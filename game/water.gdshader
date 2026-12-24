@@ -13,6 +13,8 @@ uniform float preview;
 uniform vec3 to_sun;
 uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
 varying vec3 place;
+#include "res://fog.gdshaderinc"
+#include "res://chart.gdshaderinc"
 
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
@@ -25,6 +27,13 @@ void fragment() {
 	vec4 shape = texture(shape_map, (place.xz - world.xy) / world.zw);
 	float depth = level - shape.r;
 	if (depth < 0.0) discard;
+	vec2 fog = fog_at(place.xz);
+	float covered = fog.x > 0.9 ? 0.0 : chart_cover(fog.x, place.xz);
+	vec3 sheet = covered > 0.0 ? chart(on_sheet(place, CAMERA_POSITION_WORLD)) : vec3(0.0);
+	if (covered >= 1.0) {
+		ALBEDO = vec3(0.0);
+		EMISSION = sheet;
+	} else {
 	vec2 uv = place.xz;
 	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
 
@@ -64,9 +73,12 @@ void fragment() {
 	vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + to_sun);
 	float spark = smoothstep(0.965, 0.995, dot(normalize(vec3(lean.x, 0.8, lean.y)), half_way)) * smoothstep(0.25, 0.75, bubbles) * (0.35 + 0.65 * lace);
 
-	ALBEDO = mix(colour, vec3(0.80, 0.84, 0.83), foam) * dim;
-	ALPHA = clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0);
-	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim;
+	colour = mix(colour, vec3(0.80, 0.84, 0.83), foam) * dim;
+	if (fog.x < 0.9) colour = fresh_ink(colour, fog.x, place.xz);
+	ALBEDO = remembered(colour, fog.y) * (1.0 - covered);
+	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, covered);
+	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) + sheet * covered;
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
+	}
 }
