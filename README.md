@@ -8,7 +8,7 @@ A real-time strategy game where the sea floods and drains the map every five min
 | --- | --- |
 | ![Tanks fight for the middle vent on the dry seabed](design/shots/ebb.jpg) | ![Ships fight over the same vent](design/shots/flood.jpg) |
 
-**Status:** stage 2, the tide toy, version 0.7. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.8. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
