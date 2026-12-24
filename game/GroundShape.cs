@@ -43,6 +43,12 @@ public sealed class GroundShape
     /// <summary>How wrong the ground may be at a height, in m. Where the sea comes and goes the water lies on it, so there it is finer.</summary>
     public static float Allowed(float height) => height is > -0.6f and < Landscape.FloodLine + 0.4f ? 0.05f : 0.10f;
 
+    /// <summary>The same for the ground that only throws shadows. It lies as far below, or it would throw them onto itself.</summary>
+    public static float ForShadows(float height) => 0.4f;
+
+    /// <summary>How far the triangles lie below the real ground at a height, so that they do not stand above the edge of the sea. Elsewhere nothing may float.</summary>
+    public static float Sink(float height) => height is > -0.6f and < Landscape.FloodLine + 0.4f ? 0.05f : 0;
+
     /// <summary>For each point: how wrong the ground would be without it, as a part of what is allowed.</summary>
     public float[] Bend(Func<float, float> allowed)
     {

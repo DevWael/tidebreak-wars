@@ -159,13 +159,13 @@ public partial class Terrain : Node3D
     {
         var shape = new GroundShape(Land);
         // For the shadows of the cliffs a much coarser ground, a little lower, is enough.
-        float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(_ => 0.4f);
+        float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
         int triangles = 0;
         for (int top = 0; top < shape.PiecesAlong; top++)
             for (int left = 0; left < shape.PiecesAcross; left++)
             {
-                triangles += Add(shape.Mesh(left, top, fine, GroundShape.Allowed), GeometryInstance3D.ShadowCastingSetting.Off);
-                Add(shape.Mesh(left, top, coarse, _ => 0.4f), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+                triangles += Add(shape.Mesh(left, top, fine, GroundShape.Sink), GeometryInstance3D.ShadowCastingSetting.Off);
+                Add(shape.Mesh(left, top, coarse, GroundShape.ForShadows), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
             }
         if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles");
 

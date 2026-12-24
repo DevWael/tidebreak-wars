@@ -58,7 +58,9 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.Contains("--budget"))
         {
-            List<string> wrong = Budget.Check();
+            List<string> wrong;
+            try { wrong = Budget.Check(); }
+            catch (Exception problem) { wrong = [problem.ToString()]; } // without this the program would go on forever
             foreach (string line in wrong) GD.Print("FAIL " + line);
             GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
             GetTree().Quit(wrong.Count);
