@@ -331,7 +331,7 @@ public sealed partial class World
 
     private void Request(int unit)
     {
-        if (_queued[unit]) return;
+        if (_queued[unit] || _searching[Team[unit]] == (IdOf(unit), _goal[unit])) return;
         _queued[unit] = true;
         _requests[Team[unit]].Enqueue(unit);
     }
@@ -342,7 +342,33 @@ public sealed partial class World
         {
             // Each side has its own share of the time. So nobody can tell from slow units that a hidden enemy is busy.
             for (int side = 0; side < 2; side++)
-                for (int end = CellsSearched + SearchBudget * 2 / 3; CellsSearched < end && _requests[side].TryDequeue(out int i);) Search(i);
+            {
+                int left = SearchShare;
+                PathFinder finder = _finders[side];
+                while (left > 0)
+                {
+                    if (_searching[side].Unit < 0)
+                    {
+                        if (!_requests[side].TryDequeue(out int next)) break;
+                        _queued[next] = false;
+                        if (!Alive[next] || _goal[next] == -1) continue;
+                        GoBeside(next);
+                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next));
+                        _searching[side] = (IdOf(next), _goal[next]);
+                        Searches++;
+                    }
+                    int unit = SlotOf(_searching[side].Unit);
+                    // Lost, or it wants to go somewhere else now.
+                    if (unit < 0 || _goal[unit] != _searching[side].Goal) { _searching[side].Unit = -1; continue; }
+                    int before = finder.Opened;
+                    bool? found = finder.Go(left, _path[unit]);
+                    CellsSearched += finder.Opened - before;
+                    left -= finder.Opened - before + 1;
+                    if (found == null) break;
+                    _searching[side].Unit = -1;
+                    TakeWay(unit, found.Value, finder);
+                }
+            }
             return;
         }
         // The sides take turns. With one queue, the side that gives its orders first would always set off first.
@@ -363,16 +389,26 @@ public sealed partial class World
 
     private void FindPath(int i)
     {
+        GoBeside(i);
+        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i));
+        CellsSearched += _finder.Opened;
+        TakeWay(i, found, _finder);
+    }
+
+    /// <summary>When somebody has built where a unit was going, it goes beside that.</summary>
+    private void GoBeside(int i)
+    {
+        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Team[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
+        if (_march[i] == _goal[i]) _march[i] = near;
+        _goal[i] = near;
+    }
+
+    /// <summary>What a unit does with the way that was found for it, or without one.</summary>
+    private void TakeWay(int i, bool found, PathFinder finder)
+    {
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
-        if (_goal[i] >= 0 && _step[i] < 0 && Map.IsBlocked(_goal[i]) && FreePlace(i, team, kind, _goal[i], Map.Region(kind, start)) is >= 0 and var near)
-        {
-            // Somebody has built where it was going, so it goes beside that.
-            if (_march[i] == _goal[i]) _march[i] = near;
-            _goal[i] = near;
-        }
-        bool found = Find(_goal[i]);
         _next[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
         {
@@ -391,27 +427,21 @@ public sealed partial class World
         if (_step[i] >= 0)
         {
             // A step of its own that turns out to be a detour is not worth it.
-            if (!found || _finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
+            if (!found || finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
             return;
         }
-        if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + _finder.Duration)) { found = false; path.Clear(); }
-        if (found && _finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
+        if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + finder.Duration)) { found = false; path.Clear(); }
+        if (found && finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {
             // Too long to wait out here: park on safe ground first and cross when the tide allows.
             _later[i] = _goal[i];
             _laterOrder[i] = Order[i];
             _goal[i] = PathFinder.Safety;
-            Find(PathFinder.Safety);
+            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i));
+            CellsSearched += finder.Opened;
             return;
         }
         if (!found) Halt(i);
         else if (path.Count == 0) Arrive(i);
-
-        bool Find(int goal)
-        {
-            bool result = _finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, goal, Tick, path, Wades(i));
-            CellsSearched += _finder.Opened;
-            return result;
-        }
     }
 }

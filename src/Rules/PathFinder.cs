@@ -34,7 +34,7 @@ public sealed class PathFinder(Map map)
     public int Margin { get; set; } = 400;
 
     /// <summary>For each side and cell, the tick until which a unit has reserved it as a place to stand.</summary>
-    public readonly int[][] ReservedUntil = [new int[Map.Cells], new int[Map.Cells]];
+    public int[][] ReservedUntil { get; init; } = [new int[Map.Cells], new int[Map.Cells]];
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
@@ -47,24 +47,43 @@ public sealed class PathFinder(Map map)
 
     public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
     {
+        Begin(team, tread, speed, start, goal, tick, wades);
+        return Go(int.MaxValue, path) == true;
+    }
+
+    // What the search that is under way looks for.
+    private (int Team, Tread Tread, Mover Mover, int Speed, int Start, int Goal, int Tick, int Margin, bool Crawl) _task;
+    private bool _hopeless;
+
+    /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
+    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false)
+    {
         Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, _ => Mover.Land };
-        path.Clear();
         _wades = wades;
         Opened = 0;
-        if (goal != Safety && map.Region(mover, start) != map.Region(mover, goal)) return false;
+        _hopeless = goal != Safety && map.Region(mover, start) != map.Region(mover, goal);
+        if (_hopeless) return;
         _search++;
         _heapSize = 0;
         _mirror = team == 1;
-        int margin = goal == Safety ? 0 : Margin;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
         bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
         _time[start] = 0;
         _parent[start] = start;
         _seen[start] = _search;
         Push(Guess(start, goal, speed), start);
+        _task = (team, tread, mover, speed, start, goal, tick, goal == Safety ? 0 : Margin, crawl);
+    }
 
+    /// <summary>Searches on. True: the way is in path. False: there is none. Null: it has looked at so many cells and is not done.</summary>
+    /// <param name="cells">How many more cells it may look at.</param>
+    public bool? Go(int cells, List<Stop> path)
+    {
+        if (_hopeless) { path.Clear(); return false; }
+        (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
         while (_heapSize > 0)
         {
+            if (cells-- <= 0) return null;
             int state = Pop();
             if (_done[state] == _search) continue;
             _done[state] = _search;
@@ -73,6 +92,7 @@ public sealed class PathFinder(Map map)
             if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
             {
                 Duration = now;
+                path.Clear();
                 for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
                 path.Reverse();
                 WaitOnSafeGround(team, mover, speed, start, tick, path);
@@ -101,6 +121,7 @@ public sealed class PathFinder(Map map)
                     Reach(mover, state, next, arrive + wait * Sub, true, goal, speed, tick);
             }
         }
+        path.Clear();
         return false;
     }
 

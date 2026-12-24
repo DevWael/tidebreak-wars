@@ -286,7 +286,7 @@ public sealed partial class World
     private bool ConsiderLock(int i, int here, long best, long loss)
     {
         if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i)) return Locked[i];
-        (long gain, _, int target) = Judge(i, X[i], Y[i], TypeOf(i).Range * 7L / 5);
+        (long gain, _, int target) = Judge(i, X[i], Y[i], RangeOf(Player[i], Type[i]) * 7L / 5);
         long value = gain - loss * _caution / 1000 + Pull(i, X[i], Y[i]);
         bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Type[i], here, Tick + 6 * Tide.TicksPerSecond);
         if (Locked[i])

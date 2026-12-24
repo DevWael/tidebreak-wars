@@ -344,7 +344,7 @@ def plan(w, h, kind):
     flats, dry, deep = fair.room(0.15, 1.5, 15), fair.room(1.9, 99, 9), nd.distance_transform_edt(h < -1.6) * 2 > 12
     vents = []
     for names, places, fits, kinds in ((("Heath Vent", "Island Vent"), [(98, 408)], dry, (0,)), (("West Channel Vent", "East Channel Vent"), [(40, 214)], deep, (1,)), (("Polder Vent", "Village Vent"), [(306, 531)], dry, (0,)),
-                                       (("South Flats Vent", "North Flats Vent"), [(306, 340), (338, 356), (276, 288)], flats, (0, 1)), (("West Dune Vent", "East Dune Vent"), [HOLLOW], fair.room(1.4, 3.0, 7), ())):
+                                       (("South Flats Vent", "North Flats Vent"), [(306, 340), (338, 356), (276, 288)], flats, (0, 1))):
         found = [fair.pair(p, fits, kinds=kinds) for p in places]
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})

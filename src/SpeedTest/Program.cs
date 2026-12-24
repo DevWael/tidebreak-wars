@@ -11,14 +11,14 @@ using TidebreakWars.Rules;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
-//   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"]                 the rules for every map, see docs/maps.md
+//   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 // Add map="White Sea" to play on another map than Wadden Sea.
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
 args = [.. args.Where(a => !a.StartsWith("map="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
-if (mode == "check") return MapCheck.All(args.Length > 1 ? args[1] : null);
+if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
@@ -184,7 +184,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
 {
     string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
     var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
-    var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Attack)[count];
+    var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells)[count];
     var lines = new List<string>();
     Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)n + 1, n == 0 && story ? lines : null));
     foreach (string line in lines) Console.WriteLine(line);
@@ -197,7 +197,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
     Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units, to water {Each(m => m.World.LostToWater.Sum()):F1}");
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
-    Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms");
+    Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms; most cells searched in one tick {played.Max(p => p.Cells)}");
     foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())
         Console.WriteLine($"  first {id,-16} {TimeSpan.FromSeconds(played.Where(p => p.First.ContainsKey(id)).Average(p => p.First[id]) / Tide.TicksPerSecond):m\\:ss} (in {played.Count(p => p.First.ContainsKey(id))} matches)");
     Console.WriteLine($"  all matches        fingerprint {played.Aggregate(0UL, (sum, p) => sum * 1099511628211UL ^ p.Match.Fingerprint()):X16}");
@@ -210,13 +210,14 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
-        int lost = 0;
+        int lost = 0, cells = 0;
         while (match.Winner < 0 && world.Tick < 45 * 60 * Tide.TicksPerSecond)
         {
             long start = Stopwatch.GetTimestamp();
             match.Step();
             double time = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             total += time;
+            cells = Math.Max(cells, world.CellsSearched);
             worst = Math.Max(worst, time);
             if (time > 40 && tell != null) tell.Add($"  slow tick {world.Tick}: {time:F0} ms, {world.CellsSearched} cells searched");
             if (world.Tick % 20 == 0) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Born[i] > 0) first.TryAdd(world.TypeOf(i).Id, world.Born[i]);
@@ -228,7 +229,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
                 return $" {p.Money,5} +{p.Income,4} power {p.PowerMade - p.PowerUsed,3}: {string.Join(" ", own)}";
             })) + $"   vents {string.Concat(match.Owner.Select((o, v) => o < 0 ? "." : match.Extractors[v] < 0 ? "br"[o].ToString() : "BR"[o].ToString()))} lost {string.Join("/", world.LostInBattle)}");
         }
-        return (match, total / world.Tick, worst, first, lost);
+        return (match, total / world.Tick, worst, first, cells);
     }
 }
 

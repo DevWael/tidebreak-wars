@@ -358,3 +358,24 @@ a_defeat	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Serv
 a_welcome	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
 a_welcome	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
 a_welcome	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_power_built	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_power_built	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_power_built	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_enemy_power	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_enemy_power	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_enemy_power	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_power_ready	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_power_ready	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_power_ready	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_enemy_ready	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_enemy_ready	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_enemy_ready	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_strike_soon	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_strike_soon	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_strike_soon	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_launched	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_launched	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_launched	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_strike	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_strike	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_strike	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
