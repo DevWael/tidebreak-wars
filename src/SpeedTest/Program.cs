@@ -130,12 +130,12 @@ int Scripts(int count, bool known)
                 while (match.Winner < 0)
                 {
                     if (world.Tick % 400 == 10)
-                        for (int v = 0; v < 3; v++)
+                        for (int v = 0, vents = world.Map.Vents.Length; v < vents; v++)
                         {
-                            int[] units = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == me && (!spread || i / 2 % 3 == v && world.Order[i] == OrderKind.None))];
+                            int[] units = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == me && (!spread || i / 2 % vents == v && world.Order[i] == OrderKind.None))];
                             if (units.Length == 0) continue;
                             long x = units.Sum(i => (long)world.X[i]) / units.Length, y = units.Sum(i => (long)world.Y[i]) / units.Length;
-                            int vent = spread ? v : Enumerable.Range(0, 3).OrderBy(w => match.Owner[w] == me).ThenBy(w => Math.Abs(world.Map.Vents[w].X - x) + Math.Abs(world.Map.Vents[w].Y - y)).First();
+                            int vent = spread ? v : Enumerable.Range(0, vents).OrderBy(w => match.Owner[w] == me).ThenBy(w => Math.Abs(world.Map.Vents[w].X - x) + Math.Abs(world.Map.Vents[w].Y - y)).First();
                             match.Give(new Command(me, OrderKind.AttackMove, world.Map.Vents[vent].Cell, -1, [.. units.Select(world.IdOf)]));
                             if (!spread) break;
                         }

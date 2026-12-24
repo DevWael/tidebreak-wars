@@ -8,6 +8,8 @@ public partial class SelfTest(Main main) : Node
 {
     /// <summary>The test itself comes back to the menu once, and must not start again then.</summary>
     public static bool Started { get; private set; }
+    /// <summary>A match with the vents in the north, the middle and the south.</summary>
+    public const ulong Seed = 2;
 
     private int _failed;
     private readonly Errors _errors = new();

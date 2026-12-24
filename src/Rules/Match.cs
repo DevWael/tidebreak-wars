@@ -43,7 +43,7 @@ public sealed partial class Match
         if (setup.Map != Map.Name) throw new ArgumentException($"There is no map '{setup.Map}'", nameof(setup));
         Setup = setup;
         Players = [.. setup.Players.Select(_ => new PlayerState(setup.StartMoney))];
-        World = new World(setup.Seed, 500, WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)]);
+        World = new World(setup.Seed, 500, WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Seed));
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);

@@ -15,6 +15,7 @@ Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, t
 4. **Sight** starts at: Halberd 85 m, Skiff Lancer 100 m, Lamplighter 105 m, scouts about 140 m, engineers and haulers 40 m, base 150 m (95 m on today's small map, where 150 m would show half of it at the start). Bots and playtests decide the final numbers.
    Two more rules: an enemy at the edge of sight stays visible for half a second, and whoever shoots at you shows the place he fired from for 3 seconds, even up on a cliff.
    Hidden ground looks like an old sea chart. It gives nothing away: the chart is the same every time and marks nothing real.
+   Vents lie in other places in every match, chosen by its seed: sometimes three with one in the middle, sometimes four with nothing in the middle. They come in mirrored pairs, so the way, the ground and the tide are equal for both sides. The bases stay where they are on today's small map: it has only two plateaus. Several start places come with the maps of wave 4.
 5. **Keep today's damage numbers.** The report that asked for 60% more was wrong.
 6. **A building is a unit with speed 0** in the rules, and an infantry squad is one unit drawn as three figures.
 7. **Our own names, looks, sounds and stories.** We copy how things work, never what they are.

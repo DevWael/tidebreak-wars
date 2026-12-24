@@ -19,7 +19,9 @@ public sealed class Map
 
     public readonly int[] Ground = new int[Cells]; // height in mm
     /// <summary>In this order, and turned round in the opposite order, so vent n of one side is vent Length - 1 - n of the other.</summary>
-    public readonly Vent[] Vents = [At("West Vent", 42, 96), new("Middle Vent", 99 * Width + 111, Width * CellSize / 2, Height * CellSize / 2), At("East Vent", Width - 1 - 42, Height - 1 - 96)];
+    public readonly Vent[] Vents;
+    // Where they lie when nobody gives a seed: in the crowd test and in most rule tests.
+    private static readonly Vent[] _fixed = [At("West Vent", 42, 96), new("Middle Vent", 99 * Width + 111, Width * CellSize / 2, Height * CellSize / 2), At("East Vent", Width - 1 - 42, Height - 1 - 96)];
 
     // For each mover: the part of the tide cycle in which a cell is closed.
     private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells], new int[Cells]];
@@ -30,7 +32,8 @@ public sealed class Map
     private readonly byte[][] _steps = [new byte[Cells], new byte[Cells], new byte[Cells]];
     private readonly int[][] _retreat = new int[6][]; // for each team and mover
 
-    public Map()
+    /// <param name="seed">Decides where the vents lie.</param>
+    public Map(ulong? seed = null)
     {
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
@@ -40,6 +43,7 @@ public sealed class Map
         for (int m = 0; m < 3; m++) for (int cell = 0; cell < Cells; cell++) FindSteps((Mover)m, cell);
         for (int team = 0; team < 2; team++)
             for (int m = 0; m < 3; m++) FindRetreatTimes(team, (Mover)m);
+        Vents = seed is { } match ? new Places(this, match).Vents() : _fixed;
     }
 
     // The middle vent lies exactly between the bases, on the corner of four cells. The others lie in the middle of one.
