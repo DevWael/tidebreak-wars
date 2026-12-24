@@ -58,7 +58,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (!_tideSaid && Tide.Phase(now.Tick) == TidePhase.Rising) { _tideSaid = true; _tideUntil = Clock + TideStays; }
         if (Clock < _tideUntil) return new Hint("The sea comes back", $"Tanks on the sand will drown. {Keys.Name(Act.Retreat)} sends the selected units to safe ground. Hovercraft do not mind.");
 
-        int tank = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Mover == Mover.Land, -1);
+        int tank = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Role == Role.Tank, -1); // the tank of his union or his country
         if (tank < 0) return null;
         // Some units are there from the start. The first one that the player made counts.
         _start ??= [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] == Battle.Player).Select(i => now.Id[i])];
@@ -69,7 +69,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             return new Hint("Your first tank", "You know the way now. Watch the tide clock, find the enemy and destroy what makes his units. Good luck!");
         }
         // Money comes right after power, before the rest of the way.
-        int extractor = Array.FindIndex([.. types.All], t => t.OnVent && t.MadeBy.Length > 0), next = Next(own, types, tank, 0);
+        int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
         if (!power && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. It needs dry ground, so watch the tide clock." : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
@@ -96,7 +96,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Battle.Placing == type) return new Hint($"A place for the {name}", types[type].OnVent ? "Click a vent that you hold." : "Green ground stays dry at every tide. Click there. Red says why not.");
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint($"The {name} is ready", "Click its picture again, then click the ground near your base.", type);
         if (job.Type >= 0) return new Hint($"The {name} is being made", job.State == JobState.NoMoney ? "There is not enough brine-fire. The work goes on when money comes in." : $"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}. Meanwhile send your hovercraft out: {Keys.Name(Act.Army)} selects them, a right-click sends them.");
-        return new Hint($"Order a {name}", $"{why} Click its picture in the build menu.", type);
+        return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture in the build menu.", type);
     }
 
     private Hint Earn(Snapshot now, BaseView own, Catalogue types, int extractor)
