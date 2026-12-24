@@ -32,7 +32,7 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 What two things save together is not the sum of both. "Everything again" at the end shows how much the numbers drift, for example because the computer gets warm.
 
-For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works. Without a graphics card use a window of 160 x 90.
+For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works; with `--short` only a small part, up to the end. Without a graphics card use a window of 160 x 90.
 
 ## What Godot does with our settings
 
@@ -46,3 +46,25 @@ Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):
 ## What is in a point of the ground
 
 Counted in the map files, on the playable part: a place has 1.2 materials on average on Wadden Sea and the White Sea, 1.3 on Bay of the Mount, 1.4 on Malacca and 2.1 in the Nile Delta. More than three are on less than 1% of the ground, except in the Nile Delta (9%).
+
+What was done about it after version 0.13.1:
+
+- The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
+- The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
+- The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm on ground that the sea never reaches), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.Form`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
+
+## The budget
+
+`godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`.
+
+| What | Limit | Now | If it fails |
+| --- | --- | --- | --- |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 28 | |
+| Units and buildings | 9 | 4 | |
+| Any other shader | 12 | | |
+| Lists of structs in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
+| Triangles of the ground of a map | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
+| Triangles of plants, rocks and houses in the fullest view | 800,000 | up to 792,000, Wadden Sea | A coarser last level for the model, or fewer of them |
+
+These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.

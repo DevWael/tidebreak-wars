@@ -8,10 +8,9 @@ uniform sampler2D land_colour : source_color, filter_linear_mipmap_anisotropic, 
 uniform sampler2D share_0 : filter_linear, repeat_disable;    // how much of the materials 0 to 3 of this map
 uniform sampler2D share_1 : filter_linear, repeat_disable;    // and of 4 to 7
 uniform int palette[8];                                       // which of the sixteen materials they are, or -1
-uniform sampler2DArray colour_layers : filter_linear_mipmap_anisotropic, repeat_enable; // brightness (0.5: as around it), height
-uniform sampler2DArray detail_layers : filter_linear_mipmap_anisotropic, repeat_enable; // normal, normal, roughness, shade
-uniform sampler2D shape_map : filter_linear, repeat_disable;  // height, slope
-uniform sampler2D shade_map : filter_linear, repeat_disable;  // dark in hollows
+uniform sampler2DArray colour_layers : filter_linear_mipmap, repeat_enable; // brightness (0.5: as around it), height
+uniform sampler2DArray detail_layers : filter_linear_mipmap, repeat_enable; // normal, normal, roughness, shade
+uniform sampler2D form_map : filter_linear, repeat_disable;   // height, lean to the east and south, shade: dark in hollows
 uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
 uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
 uniform vec4 world;      // corner and size of the painted world
@@ -30,27 +29,45 @@ void vertex() { place = VERTEX; }
 const float WIDE[16] = {      5.2,  5.2,  7.0,  5.2,  9.0,  7.0,  6.0,  8.0,  7.0,  14.0, 6.0,  3.6,  9.0,  5.0,  8.0,  7.0};
 const float PATTERN[16] = {   1.0,  1.0,  0.9,  0.9,  1.0,  1.0,  0.9,  1.0,  0.5,  0.9,  0.9,  0.9,  0.8,  0.7,  0.9,  0.9};
 const float BUMPS[16] = {     0.6,  1.0,  1.1,  0.9,  0.8,  1.0,  1.0,  0.9,  0.6,  0.5,  1.0,  1.0,  0.9,  1.0,  0.9,  1.0};
+const float LAYER_SIZE = 512.0; // points of each picture along a side
 struct Soil { vec4 colour; vec4 detail; };
 
 // Shows the texture shifted and turned in another way for each number.
-Soil turned(vec2 uv, vec2 dx, vec2 dy, float n, float patch) {
+Soil turned(vec2 uv, float lod, float n, float patch) {
 	float angle = patch * 2.4 + 0.6;
 	mat2 turn = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
 	vec3 where = vec3(turn * uv + patch * vec2(0.37, 0.61), n);
-	Soil s = Soil(textureGrad(colour_layers, where, turn * dx, turn * dy), textureGrad(detail_layers, where, turn * dx, turn * dy));
+	Soil s = Soil(textureLod(colour_layers, where, lod), textureLod(detail_layers, where, lod));
 	s.detail.rg = (s.detail.rg - 0.5) * turn + 0.5;
 	return s;
 }
 
 // Every irregular patch of ground turns the texture in its own way, so the eye finds no grid. Only the narrow
 // border between two patches needs both.
-Soil soil(vec2 uv, vec2 dx, vec2 dy, float n, float patch, float part) {
-	if (part <= 0.0) return turned(uv, dx, dy, n, patch);
-	Soil b = turned(uv, dx, dy, n, patch + 1.0);
+Soil soil(vec2 uv, float lod, int kind, float patch, float part) {
+	float n = float(kind);
+	uv /= WIDE[kind];
+	lod -= log2(WIDE[kind]);
+	if (part <= 0.0) return turned(uv, lod, n, patch);
+	Soil b = turned(uv, lod, n, patch + 1.0);
 	if (part >= 1.0) return b;
-	Soil a = turned(uv, dx, dy, n, patch);
+	Soil a = turned(uv, lod, n, patch);
 	return Soil(mix(a.colour, b.colour, part), mix(a.detail, b.detail, part));
 }
+
+// What the grains of a material do to the colour of the map.
+vec3 grains(Soil s, int kind, float close) {
+	vec3 grain = s.colour.rgb * 2.0;
+	return mix(vec3(1.0), grain * grain, PATTERN[kind] * (0.35 + 0.65 * close));
+}
+
+#define CONSIDER(share, kind) \
+	if (kind == 0 || kind == 5 || kind == 12) open_sand += share; \
+	if (kind >= 0) { \
+		if (share > shares.x) { kinds = ivec3(kind, kinds.xy); shares = vec3(share, shares.xy); } \
+		else if (share > shares.y) { kinds.yz = ivec2(kind, kinds.y); shares.yz = vec2(share, shares.y); } \
+		else if (share > shares.z) { kinds.z = kind; shares.z = share; } \
+	}
 
 void fragment() {
 	// Nobody has been here yet: the ground is an old chart, and nothing else of it is worked out.
@@ -66,56 +83,67 @@ void fragment() {
 	vec2 at = (place.xz - world.xy) / world.zw;
 	vec3 land = texture(land_colour, at).rgb;
 	vec4 some = texture(share_0, at), more = texture(share_1, at);
-	float shade = texture(shade_map, at).r * 1.99, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
+	vec4 form = texture(form_map, at);
+	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
-	bool hidden = level - place.y > 4.3; // the sea is opaque here, so nobody sees this ground
+	bool hidden = level - height > 4.3; // the sea is opaque here, so nobody sees this ground
 #ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
 	hidden = true;
 #endif
 #ifdef WITHOUT_BLENDING
 	part = step(0.5, part);
 #endif
-	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float height = place.y;
+	// The triangles are coarse: see GroundShape. How the ground leans comes from the picture.
+	vec3 up = vec3(form.y, sqrt(max(0.04, 1.0 - form.y * form.y - form.z * form.z)), form.z), along = normalize(vec3(up.y, -up.x, 0.0));
+	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
+	TANGENT = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
+	BINORMAL = cross(NORMAL, TANGENT);
 
 	// On cliffs the ground is laid on from the side, so it does not stretch.
-	vec2 uv = up.y > 0.8 ? place.xz : abs(up.x) > abs(up.z) ? vec2(place.z, -height * 1.3) : vec2(place.x, -height * 1.3), dx = dFdx(place.xz), dy = dFdy(place.xz);
+	vec2 uv = up.y > 0.8 ? place.xz : abs(up.x) > abs(up.z) ? vec2(place.z, -height * 1.3) : vec2(place.x, -height * 1.3);
+	// How fine the pictures must be. The camera looks down, so a point covers nearly as much ground one way as the other, and
+	// one look at the fitting size is enough: filtering at an angle would need two and more.
+	float lod = 0.5 * log2(length(dFdx(place)) * length(dFdy(place))) + log2(LAYER_SIZE);
 
-	// The higher material wins at the border: sand lies in the cracks of the rock. Materials that are not here cost nothing.
-	float lift[8], top = 0.0;
-	Soil found[8];
-	for (int n = 0; n < 8; n++) {
-		float share = n < 4 ? some[n] : more[n - 4];
-		lift[n] = -9.0;
-		if (share < 0.03 || palette[n] < 0 || hidden) continue;
-		int kind = palette[n];
-		found[n] = soil(uv / WIDE[kind], dx / WIDE[kind], dy / WIDE[kind], float(kind), patch, part);
-		lift[n] = found[n].colour.a * 0.7 + share * 1.5;
-		top = max(top, lift[n]);
+	// The three materials with the largest shares: no place needs more, and most have one. Three variables instead of a
+	// list of eight, because a list has to stay in memory, and then the graphics card works at far fewer points at once.
+	float open_sand = 0.0;
+	ivec3 kinds = ivec3(-1);
+	vec3 shares = vec3(0.03);
+	CONSIDER(some.r, palette[0]) CONSIDER(some.g, palette[1]) CONSIDER(some.b, palette[2]) CONSIDER(some.a, palette[3])
+	CONSIDER(more.r, palette[4]) CONSIDER(more.g, palette[5]) CONSIDER(more.b, palette[6]) CONSIDER(more.a, palette[7])
+	float close = smoothstep(330.0, 60.0, -VERTEX.z), bumps = 0.0; // from far away the pattern would show as blotches
+	vec3 bright = vec3(1.0);
+	vec4 detail = vec4(0.5, 0.5, 1.0, 1.0);
+	if (!hidden && kinds.x >= 0) {
+		// The higher material wins at the border: sand lies in the cracks of the rock.
+		Soil a = soil(uv, lod, kinds.x, patch, part);
+		vec3 lift = vec3(a.colour.a * 0.7 + shares.x * 1.5, -9.0, -9.0);
+		if (kinds.y < 0) {
+			bright = grains(a, kinds.x, close);
+			detail = a.detail;
+			bumps = BUMPS[kinds.x];
+		} else {
+			Soil b = soil(uv, lod, kinds.y, patch, part), c = b;
+			lift.y = b.colour.a * 0.7 + shares.y * 1.5;
+			if (kinds.z >= 0) { c = soil(uv, lod, kinds.z, patch, part); lift.z = c.colour.a * 0.7 + shares.z * 1.5; }
+			vec3 weight = max(vec3(0.0), lift - (max(lift.x, max(lift.y, lift.z)) - 0.30));
+			weight /= weight.x + weight.y + weight.z;
+			int third = max(kinds.z, 0);
+			bright = weight.x * grains(a, kinds.x, close) + weight.y * grains(b, kinds.y, close) + weight.z * grains(c, third, close);
+			detail = weight.x * a.detail + weight.y * b.detail + weight.z * c.detail;
+			bumps = dot(weight, vec3(BUMPS[kinds.x], BUMPS[kinds.y], BUMPS[third]));
+		}
 	}
-	float close = smoothstep(330.0, 60.0, -VERTEX.z), all = 0.0, bumps = 0.0; // from far away the pattern would show as blotches
-	vec3 bright = vec3(0.0);
-	vec4 detail = vec4(0.0);
-	for (int n = 0; n < 8; n++) {
-		float weight = max(0.0, lift[n] - (top - 0.30));
-		if (weight <= 0.0) continue;
-		int kind = palette[n];
-		vec3 grain = found[n].colour.rgb * 2.0;
-		bright += weight * mix(vec3(1.0), grain * grain, PATTERN[kind] * (0.35 + 0.65 * close));
-		detail += weight * found[n].detail;
-		bumps += weight * BUMPS[kind];
-		all += weight;
-	}
-	if (all > 0.0) { bright /= all; detail /= all; bumps /= all; } else { bright = vec3(1.0); detail = vec4(0.5, 0.5, 1.0, 1.0); }
 	// The colours of the map are a metre wide. In between, soft specks of all sizes keep the ground from looking smeared.
 	float specks = (texture(paper_map, place.xz / 31.0).r - 0.5) * 0.30 + (texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.34 * close + (texture(paper_map, place.xz / 23.0).g - 0.5) * 0.30 * close;
 	bright *= 1.0 + specks;
 	// The sea leaves ripples in open sand, across the way the water ran.
-	float open_sand = 0.0;
-	for (int n = 0; n < 8; n++) if (palette[n] == 0 || palette[n] == 5 || palette[n] == 12) open_sand += n < 4 ? some[n] : more[n - 4];
 	float seen = smoothstep(190.0, 60.0, -VERTEX.z) * clamp(open_sand, 0.0, 1.0) * step(0.8, up.y);
-	float wander = texture(paper_map, place.xz / 47.0).r, crest = sin((place.x * 0.62 + place.z * 0.78 + 9.0 * wander) * 5.2);
-	bright *= 1.0 + 0.11 * seen * crest * smoothstep(0.35, 0.6, texture(paper_map, place.zx / 71.0).r);
+	if (seen > 0.0) {
+		float wander = textureLod(paper_map, place.xz / 47.0, 0.0).r, crest = sin((place.x * 0.62 + place.z * 0.78 + 9.0 * wander) * 5.2);
+		bright *= 1.0 + 0.11 * seen * crest * smoothstep(0.35, 0.6, textureLod(paper_map, place.zx / 71.0, 0.0).r);
+	}
 	vec3 colour = land * bright * mix(1.0, shade, 0.7) * mix(1.0, detail.a, 0.5);
 
 	vec2 on_map = place.xz / map_size;
@@ -128,7 +156,7 @@ void fragment() {
 	float rough = mix(detail.b, 0.45, wet);
 
 	float below = level - height;
-	if (full && below > 0.0) {
+	if (full && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
 		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);

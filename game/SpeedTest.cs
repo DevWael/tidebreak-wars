@@ -38,7 +38,7 @@ public partial class SpeedTest : Node3D
     private Terrain _terrain = null!;
     private Vector2 _place;
     private float _zoom = 205;
-    private bool _finished, _gone, _quick;
+    private bool _finished, _gone, _quick, _short;
     private Task<(ulong Result, double Time)> _proof = null!;
     private int _part;
     private Shader _ground = null!, _sea = null!;
@@ -54,6 +54,7 @@ public partial class SpeedTest : Node3D
         // How long the game works before the drawing begins. The rest of the work of the processor is measured by Godot.
         RenderingServer.FramePreDraw += Began;
         _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: two pictures of everything, to see that it works
+        _short = OS.GetCmdlineUserArgs().Contains("--short"); // and only the end of each table, on two maps
         AudioServer.SetBusMute(0, true);
         Start();
     }
@@ -123,7 +124,7 @@ public partial class SpeedTest : Node3D
         if (!Chooses)
         {
             await Dissect(Map.WaddenSea, true);
-            foreach (string map in MapFile.All.Where(m => !m.Practice && m.Title != Map.WaddenSea).Select(m => m.Title).OrderBy(m => m == Second))
+            foreach (string map in MapFile.All.Where(m => !m.Practice && m.Title != Map.WaddenSea && (!_short || m.Title == Second)).Select(m => m.Title).OrderBy(m => m == Second))
             {
                 Use(level, resolution);
                 await Load(map);
@@ -388,6 +389,7 @@ public partial class SpeedTest : Node3D
 
     private async Task Table(string title, List<Switch> list)
     {
+        if (_short) list = [.. list.TakeLast(2)];
         Report($"--- {title} at {Size()}, standing still. In ms: each frame, graphics card, what it saves | {string.Join(", ", StopWatch.Parts)}");
         Tell($"{title}: everything on");
         Reading all = await Settled();

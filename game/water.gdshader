@@ -6,8 +6,8 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
 uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
-uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2DArray waves : filter_linear_mipmap_anisotropic, repeat_enable; // 16 frames: normal, normal, whitecaps
+uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray waves : filter_linear_mipmap, repeat_enable; // 16 frames: normal, normal, whitecaps
 uniform vec4 world;
 uniform vec2 map_size;
 uniform float level;
