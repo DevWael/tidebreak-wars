@@ -34,7 +34,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Bottom = 0;
         if (Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
-        if (_hint is not { } hint) return;
+        if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
         var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
         Bottom = box.End.Y;
@@ -57,7 +57,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Catalogue types = Battle.Match.World.Types;
         // The first water is worth more than the next building.
         if (!_tideSaid && Tide.Phase(now.Tick) == TidePhase.Rising) { _tideSaid = true; _tideUntil = Clock + TideStays; }
-        if (Clock < _tideUntil) return new Hint("The sea comes back", $"Tanks on the sand will drown. {Keys.Name(Act.Retreat)} sends the selected units to safe ground. Hovercraft do not mind.");
+        if (Clock < _tideUntil) return new Hint("The sea comes back", $"Select the tanks on the sand and press {Keys.Name(Act.Retreat)}: they drive to safe ground. The others drown.");
 
         int tank = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Role == Role.Tank, -1); // the tank of his union or his country
         if (tank < 0) return null;
@@ -69,6 +69,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             _byeUntil = Clock + ByeStays;
             return new Hint("Your first tank", "You know the way now. Watch the tide clock, find the enemy and destroy what makes his units. Good luck!");
         }
+        // What is finished wants a place before anything else is ordered.
+        if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && !Enumerable.Range(0, now.Owner.Length).Any(v => now.Owner[v] == Battle.Player))) return Get(own, types, done.Type, "");
         // Money comes right after power, before the rest of the way.
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
@@ -94,14 +96,22 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     {
         string name = types[type].Name;
         JobView job = own.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
-        if (Battle.Placing == type) return new Hint($"A place for the {name}", types[type].OnVent ? "Click a vent that you hold." : "Green ground stays dry at every tide. Click there. Red says why not.");
-        if (job.Type >= 0 && job.State == JobState.Ready) return new Hint($"The {name} is ready", "Click its picture again, then click the ground near your base.", type);
+        if (Battle.Placing == type) return new Hint($"A place for the {name}", types[type].OnVent ? "Click a vent that you hold." : "A green outline stays dry at every tide. Click to build. When it is red, the text at the mouse says why.");
+        if (job.Type >= 0 && job.State == JobState.Ready) return new Hint($"The {name} is ready", types[type].OnVent ? FreeVent() is null ? "First take a vent that has no extractor yet: stand on it for 6 seconds." : "Click its picture again, then the vent with the arrow." : "Click its picture again, then click the ground near your base.", type, types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0) return new Hint($"The {name} is being made", job.State == JobState.NoMoney ? "There is not enough brine-fire. The work goes on when money comes in." : $"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}. Meanwhile send your hovercraft out: {Keys.Name(Act.Army)} selects them, a right-click sends them.");
         // Advice that cannot be followed now says what to wait for.
-        if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire. You have {own.Money:N0}, and {own.Income:N0} more come in every minute.");
+        if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire." + (own.Income > 0 ? $" At this income you have enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}." : " You earn it with a vent."));
         if (types[type].Mover == Mover.Land && Tide.Phase(Battle.Now.Tick) is TidePhase.Flood or TidePhase.Falling && Tide.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb && types[type].Mover == Mover.Land)
             return new Hint($"Order a {name} soon", $"It drives over the flats when they are dry. The next Ebb begins in {Minutes(Tide.TicksUntil(TidePhase.Ebb, Battle.Now.Tick))}.", type);
         return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture in the build menu.", type);
+    }
+
+    /// <summary>The nearest vent that the player holds and that has no extractor.</summary>
+    private Vector3? FreeVent()
+    {
+        Snapshot now = Battle.Now;
+        Vector3[] free = [.. Enumerable.Range(0, now.Owner.Length).Where(v => now.Owner[v] == Battle.Player).Select(Battle.VentPlace).Where(p => !Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Kind[i] == Mover.Fixed && (now.Place[i] - p).Length() < 12))];
+        return free.Length == 0 ? null : free.MinBy(p => p.DistanceSquaredTo(Battle.HomePlace));
     }
 
     private Hint Earn(Snapshot now, BaseView own, Catalogue types, int extractor)

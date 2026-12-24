@@ -11,11 +11,64 @@ public partial class Portraits(string folder) : Node3D
 {
     private static readonly Vector2I Size = new(504, 420);
 
+    private static ShaderMaterial Painted(string code) => new() { Shader = new Shader { Code = code } };
+
+    private const string Evening = """
+        vec3 evening(vec2 uv) {
+            const float line = 0.33;
+            float wave = sin(uv.x * 7.0 + 1.0) * 0.5 + sin(uv.x * 17.0) * 0.25;
+            vec3 sky = mix(vec3(0.030, 0.075, 0.125), vec3(0.43, 0.23, 0.115), pow(clamp(uv.y / line, 0.0, 1.0), 2.2));
+            // Long thin clouds, lit from below, and the glow of the sun at the right.
+            float band = smoothstep(0.35, 0.9, sin(uv.y * 52.0 + wave * 1.6) * 0.5 + 0.5) * smoothstep(0.0, 0.2, uv.y) * (1.0 - smoothstep(0.22, line, uv.y));
+            sky = mix(sky, vec3(0.30, 0.17, 0.12), band * 0.35);
+            sky += vec3(0.42, 0.22, 0.08) * exp(-dot((uv - vec2(0.78, line)) * vec2(1.6, 4.5), (uv - vec2(0.78, line)) * vec2(1.6, 4.5)) * 5.0);
+            float down = (uv.y - line) / (1.0 - line);
+            vec3 water = mix(vec3(0.25, 0.17, 0.115), vec3(0.030, 0.085, 0.105), smoothstep(0.0, 0.16, down));
+            return mix(sky, water, smoothstep(line - 0.006, line + 0.006, uv.y));
+        }
+        """;
+
+    private const string Backdrop = "shader_type spatial; render_mode unshaded, fog_disabled, shadows_disabled, cull_disabled;" + Evening + """
+        void vertex() { POSITION = vec4(VERTEX.xy, 0.000001, 1.0); }
+        void fragment() { ALBEDO = evening(SCREEN_UV); }
+        """;
+
+    private const string Ground = "shader_type spatial; render_mode fog_disabled;" + Evening + """
+        uniform float far = 20.0;
+        uniform float sea = 0.0;
+        varying vec3 place;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+        float cloud(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15; }
+        float swell(vec2 p) { return cloud(p * vec2(3.0, 9.0) + cloud(p * 2.0)); }
+        void vertex() { place = VERTEX; }
+        void fragment() {
+            vec2 at = place.xz / far * 6.0;
+            // Pools that the sea has left lie across the sand.
+            float pool = smoothstep(0.44, 0.68, cloud(at * vec2(0.8, 1.9) + 4.0));
+            float grain = cloud(at * 5.0);
+            vec3 sand = mix(vec3(0.040, 0.024, 0.014), vec3(0.078, 0.047, 0.027), grain);
+            vec3 flats = mix(sand, vec3(0.022, 0.030, 0.034), pool * 0.8);
+            float rise = swell(at);
+            vec3 water = mix(vec3(0.004, 0.022, 0.034), vec3(0.018, 0.075, 0.092), rise);
+            vec2 tilt = sea > 0.5 ? vec2(swell(at + vec2(0.03, 0.0)) - rise, swell(at + vec2(0.0, 0.03)) - rise) * 5.0 : vec2(cloud(at * 5.0 + vec2(0.1, 0.0)) - grain, cloud(at * 5.0 + vec2(0.0, 0.1)) - grain) * (1.0 - pool) * 1.2;
+            NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x, 1.0, -tilt.y)), 0.0)).xyz);
+            float haze = 1.0 - smoothstep(0.37, 0.52, SCREEN_UV.y);
+            ALBEDO = mix(flats, water, sea) * (1.0 - haze);
+            ROUGHNESS = mix(mix(0.95, 0.35, pool), 0.25, sea);
+            SPECULAR = mix(0.2, 0.4, sea) * (1.0 - haze);
+            EMISSION = evening(SCREEN_UV) * haze;
+        }
+        """;
+
+    // These also get a wide picture, for the page that explains the game.
+    private static readonly string[] Broad = ["ironward-furnace", "ironward-extractor", "ironward-foundry", "bulwark", "mule", "pike", "concord-power", "concord-extractor", "concord-hangar", "halberd", "skiff-lancer", "lamplighter"];
+
     // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
-    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (14.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["desert-raider"] = (15, 1.6f, 0.62f), ["ghost"] = (39, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["desert-shield"] = (20, 2, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f), ["shrike"] = (9f, 0.5f, 0.62f), ["hush"] = (13.6f, 0.8f, 0.62f), ["lightkeeper"] = (13.4f, 1.7f, 0.62f), ["hornets"] = (15.5f, 0.6f, 0.62f), ["static"] = (16.5f, 2.4f, 0.62f), ["zeppelin"] = (40, 0, 0.8f), ["pike"] = (38, 2.6f, 0.74f), ["conscripts"] = (13.5f, 1.4f, 0.4f), ["grenadiers"] = (13, 1.5f, 0.4f) };
+    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (11.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["desert-raider"] = (15, 1.6f, 0.62f), ["ghost"] = (39, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["desert-shield"] = (20, 2, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f), ["shrike"] = (9f, 0.5f, 0.62f), ["hush"] = (13.6f, 0.8f, 0.62f), ["lightkeeper"] = (13.4f, 1.7f, 0.62f), ["hornets"] = (15.5f, 0.6f, 0.62f), ["static"] = (16.5f, 2.4f, 0.62f), ["zeppelin"] = (40, 0, 0.8f), ["pike"] = (38, 2.6f, 0.74f), ["conscripts"] = (9.5f, 1.3f, 0.4f), ["grenadiers"] = (10.8f, 1.35f, 0.4f), ["engineers"] = (9.8f, 1.3f, 0.4f), ["missile-team"] = (10, 1.35f, 0.4f), ["riflemen"] = (9.8f, 1.3f, 0.62f) };
 
     // High ones need more room above. In m.
-    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 34, ["dragon-battery"] = 15, ["ghibli-mast"] = 27, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 19, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19 };
+    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ghibli-mast"] = 21, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 19, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19 };
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');
@@ -25,29 +78,46 @@ public partial class Portraits(string folder) : Node3D
     {
         var picture = new SubViewport { Size = Size, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(picture);
-        picture.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-42, -28, 0), LightColor = new Color("ffe6c0"), LightEnergy = 2.3f, ShadowEnabled = true });
-        picture.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-14, 150, 0), LightColor = new Color("6fb4ff"), LightEnergy = 1.1f });
+        // Warm evening light from the front, a cool sky, and a pale light from behind that draws an edge around dark models.
+        DirectionalLight3D[] lights =
+        [
+            new() { RotationDegrees = new Vector3(-38, -34, 0), LightColor = new Color("ffe2b8"), LightEnergy = 2.7f, ShadowEnabled = true },
+            new() { RotationDegrees = new Vector3(-24, 152, 0), LightColor = new Color("ffeeda"), LightEnergy = 3.4f },
+            new() { RotationDegrees = new Vector3(-20, -140, 0), LightColor = new Color("a8d4ff"), LightEnergy = 1.6f },
+        ];
+        float[] full = [.. lights.Select(l => l.LightEnergy)];
+        foreach (DirectionalLight3D light in lights) picture.AddChild(light);
+        Fog.LayGrain(); // the paint of a country gets its patches from it
         var air = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("0d2230"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("8fb4cc"), AmbientLightEnergy = 0.55f,
-                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.05f, TonemapWhite = 6, SsaoEnabled = true,
-                FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth, FogLightColor = new Color("16374b"), FogLightEnergy = 1, FogDensity = 1,
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("0d2230"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("a9c0d2"), AmbientLightEnergy = 0.85f,
+                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.1f, TonemapWhite = 6, SsaoEnabled = true,
             };
         picture.AddChild(new WorldEnvironment { Environment = air });
-        picture.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(400, 400), Material = new StandardMaterial3D { AlbedoColor = new Color("23475a"), Roughness = 0.5f } } });
+        // The evening behind it is painted: sky, a line of light over the sea, and haze into which the ground fades.
+        picture.AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Painted(Backdrop) }, ExtraCullMargin = 10000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        ShaderMaterial ground = Painted(Ground);
+        var floor = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = ground } };
+        picture.AddChild(floor);
         var camera = new Camera3D { Fov = 26, Current = true };
         picture.AddChild(camera);
-        // The haze begins behind the model, however far away it stands.
-        void Clear(float far) => (air.FogDepthBegin, air.FogDepthEnd) = (far * 1.5f, far * 6);
+        // The haze begins behind the model, however far away it stands. Ships and docks stand in the sea, all others on the flats.
+        void Clear(float far, Mover mover, bool sea = false) { floor.Position = Vector3.Down * (mover == Mover.Air ? far * 0.10f : 0); ground.SetShaderParameter("far", far); ground.SetShaderParameter("sea", sea || mover == Mover.Ship ? 1f : 0f); }
         var units = new UnitModels(80);
         picture.AddChild(units);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
             float size = UnitModels.LengthOf(type), high = UnitModels.HeightOf(type);
             (float far, float up, float turn) = Poses.GetValueOrDefault(type.Model, (Math.Max(size * 1.72f, high * 2.6f), high * 0.38f, 0.62f));
-            camera.Position = new Vector3(0, far * 0.42f, far);
+            camera.Position = new Vector3(0, far * (type.Mover == Mover.Air ? 0.44f : 0.25f), far);
             camera.LookAtFromPosition(camera.Position, new Vector3(0, up, 0));
-            Clear(far);
+            Clear(far, type.Mover, type.Model == "sea-tigers");
+            // As on the field: what belongs to one country wears its paint.
+            Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
+            // The coats are paler than the enamel of the works, so they need less light.
+            bool enamel = type.Army == "soviet";
+            for (int n = 0; n < lights.Length; n++) lights[n].LightEnergy = full[n] * (enamel ? 1 : 0.55f);
+            air.AmbientLightEnergy = enamel ? 0.85f : 0.5f;
             for (int n = 0; n < 4; n++)
             {
                 units.Begin(camera, 0.05f);
@@ -56,16 +126,24 @@ public partial class Portraits(string folder) : Node3D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+            if (!Broad.Contains(type.Model)) continue;
+            // The same with more shore on both sides.
+            picture.Size = new Vector2I(840, 420);
+            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
+            picture.Size = Size;
         }
+        for (int n = 0; n < lights.Length; n++) lights[n].LightEnergy = full[n];
+        air.AmbientLightEnergy = 0.85f;
         units.Visible = false;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
-            // The larger the building, the farther the camera. Its front looks a little to the left.
-            float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 1.8f, tall * 1.7f + size * 0.35f) + 5;
-            camera.LookAtFromPosition(new Vector3(0, far * 0.55f, far), new Vector3(0, tall * 0.38f, 0));
-            Clear(far);
+            // The larger the building, the farther the camera. Flat ones are seen from higher up. Its front looks a little to the left.
+            float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 2.0f, tall * 2.15f + size * 0.35f) + 5;
+            camera.LookAtFromPosition(new Vector3(0, far * (type.Model is "missile-silo" or "concord-airfield" ? 0.52f : 0.30f), far), new Vector3(0, tall * 0.41f, 0));
+            Clear(far, type.Mover, type.OnWater);
             for (int n = 0; n < 4; n++)
             {
                 buildings.Begin(camera, 0.05f);
@@ -74,6 +152,12 @@ public partial class Portraits(string folder) : Node3D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+            if (!Broad.Contains(type.Model)) continue;
+            // The same with more shore on both sides.
+            picture.Size = new Vector2I(840, 420);
+            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
+            picture.Size = Size;
         }
         if (Wants("parade")) await Parade(picture, camera, air, units, buildings);
         GetTree().Quit();
@@ -89,7 +173,6 @@ public partial class Portraits(string folder) : Node3D
         for (int page = 0; page < 2; page++)
         {
             camera.LookAtFromPosition(new Vector3(2, 150, 98), new Vector3(2, 0, -2));
-            (air.FogDepthBegin, air.FogDepthEnd) = (400, 900);
             for (int turns = 0; turns < 4; turns++)
             {
                 units.Begin(camera, 0.05f);

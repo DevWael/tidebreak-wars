@@ -318,7 +318,7 @@ public partial class SelfTest(Main main) : Node
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
         Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits());
-        await Press("Playtest notes");
+        await Press("Send feedback");
         Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -502,7 +502,7 @@ public partial class SelfTest(Main main) : Node
         Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
         Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
         await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
-        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
+        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Safety: back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
         await Tap(Key.G);
         await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
 
@@ -514,21 +514,23 @@ public partial class SelfTest(Main main) : Node
         battle.Alerts.Add(AlertKind.Lost, new Vector3(300, 0, 100), type: 0);
         foreach (int i in hurt) battle.Alerts.Add(AlertKind.Attacked, new Vector3(200, 0, 300), i, battle.Now.Type[i]);
         await Frames(3);
-        Check("news of the same kind close by share a card", news.Cards.Count == 3 && news.Cards[0].Alert.Text.StartsWith("2 Halberds under attack"), string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Check("news of the same kind close by share a card", news.Cards.Count == 3 && Fight() != default, string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Check("a loss stands above a skirmish", news.Cards[2].Alert.Kind == AlertKind.Attacked && news.Cards[0].Box.Size.Y > news.Cards[2].Box.Size.Y);
         Shoot("news");
         var seen = new List<Vector3>();
         for (int n = 0; n < 4; n++) { await Tap(Key.Space); seen.Add(battle.Focus); }
         Check("Space steps back through the events and starts again", Near(seen[0], 200, 300) && Near(seen[1], 300, 100) && Near(seen[2], battle.VentPlace(0).X, battle.VentPlace(0).Z) && Near(seen[3], 200, 300), string.Join(" ", seen));
         await Tap(Key.H);
-        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Left);
+        await Click(Fight().Box.GetCenter(), MouseButton.Left);
         Check("a click on a card goes there and selects the units", Near(battle.Focus, 200, 300) && battle.Selected.SetEquals(hurt));
-        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Right);
+        await Click(Fight().Box.GetCenter(), MouseButton.Right);
         await Frames(2);
         Check("a right-click takes the card away and orders nothing", news.Cards.Count == 2 && battle.LastOrder?.Kind != OrderKind.Attack);
         await Tap(Key.Key5);
         battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
         await Frames(8);
 
+        (Alert Alert, Rect2 Box) Fight() => news.Cards.FirstOrDefault(c => c.Alert.Text.StartsWith("2 Halberds under attack"));
         bool Near(Vector3 a, float x, float z) => new Vector2(a.X - x, a.Z - z).Length() < 12;
     }
 
@@ -918,14 +920,15 @@ public partial class SelfTest(Main main) : Node
         Check("the new key works in the match and the old one does not", silent && battle.LastOrder?.Kind == OrderKind.None && battle.OrdersGiven == given + 1);
         await Tap(Key.Escape);
         await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings the standard keys back", Keys.AllStandard);
         await Tap(Key.Escape);
 
         async Task Press(string name, Key key, bool ctrl = false)
         {
+            Find<SettingsScreen>(main).Single().OpenKeys(Enum.Parse<Act>(name[..^1]));
+            await Frames(2);
             Button button = Find<Button>(main).Single(b => b.Name == name);
-            Find<ScrollContainer>(main).Single().EnsureControlVisible(button);
             await Frames(2);
             await Click(button.GetGlobalRect().GetCenter(), MouseButton.Left);
             await Tap(key, ctrl: ctrl);
@@ -955,6 +958,16 @@ public partial class SelfTest(Main main) : Node
             Shoot($"settings-{tab}");
             foreach (Setting setting in Enum.GetValues<Setting>())
             {
+                if (Find<HSlider>(main).FirstOrDefault(b => b.Name == $"{setting}Slider") is { } slider)
+                {
+                    int before = Video.Get(setting), all = Video.Of(setting).Values.Length;
+                    bool each = true;
+                    for (int n = 0; n < all; n++) { slider.Value = n; each &= Video.Get(setting) == n; await Frames(1); }
+                    slider.Value = before;
+                    await Frames(1);
+                    Check($"setting {setting}", each && slider.MaxValue == all - 1 && Video.Get(setting) == before);
+                    continue;
+                }
                 if (Find<Button>(main).FirstOrDefault(b => b.Name == $"{setting}More") is not { } more) continue;
                 if (setting == Setting.WindowSize) { Video.Set(Setting.Mode, 2); await Frames(1); } // the size only counts for a window
                 int first = Video.Get(setting), count = Video.Of(setting).Values.Length;
@@ -963,7 +976,7 @@ public partial class SelfTest(Main main) : Node
                 {
                     if (more is CheckButton turn && n > 0) turn.ButtonPressed = !turn.ButtonPressed;
                     else if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
-                    else { Find<ScrollContainer>(main).SingleOrDefault()?.EnsureControlVisible(more); await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
+                    else { await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
                     seen.Add(Video.Get(setting));
                     await Frames(1);
                 }
@@ -1002,7 +1015,7 @@ public partial class SelfTest(Main main) : Node
         Video.Set(Setting.Water, 0);
         Check("one changed setting makes an own mix", Video.Preset == -1);
         await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings High back", Graphics.Level == Quality.High);
         await Tap(Key.Escape);
         Check("Esc goes from the settings to the pause screen", FindButton(main, "Resume") != null && !Graphics.Holds);
@@ -1145,7 +1158,7 @@ public partial class SelfTest(Main main) : Node
 
     private static Button? FindButton(Node node, string text)
     {
-        if (node is Button button && button.Text == text && !button.IsQueuedForDeletion()) return button;
+        if (node is Button button && button.Text.Equals(text, StringComparison.OrdinalIgnoreCase) && !button.IsQueuedForDeletion()) return button;
         return node.GetChildren().Where(c => !c.IsQueuedForDeletion()).Select(child => FindButton(child, text)).FirstOrDefault(found => found != null);
     }
 }

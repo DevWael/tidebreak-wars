@@ -13,7 +13,7 @@ public sealed partial class Fog : Node
     private const int Wide = Sightlines.Wide, High = Sightlines.High, Cells = Sightlines.Cells;
     private const float Opens = 5, Closes = 1.6f, Draws = 1.25f; // steps a second, from 0 to 1
     private const string Picture = "res://assets/terrain/clouds.webp"; // made by tools/make_clouds.py
-    private static readonly Color Shade = new("33465a"), Lit = new("98a9b6"), Dimmed = new(0.03f, 0.05f, 0.08f, 0.52f);
+    private static readonly Color Shade = new("2b3b4c"), Lit = new("6d7f8e"), Dimmed = new(0.03f, 0.05f, 0.08f, 0.52f);
 
     private readonly float[] _found = new float[Cells], _sight = new float[Cells], _pace = new float[Cells];
     private readonly bool[] _foundNow = new bool[Cells], _sightNow = new bool[Cells];

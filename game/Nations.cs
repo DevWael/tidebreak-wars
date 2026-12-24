@@ -41,7 +41,8 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     }
 
     /// <summary>The unit that only this country has, or nothing.</summary>
-    public string OwnUnit => Catalogue.Standard.All.FirstOrDefault(u => u.Army == Id && !u.IsBuilding && u.MadeBy.Length > 0)?.Name ?? "";
+    public UnitType? Own => Catalogue.Standard.All.FirstOrDefault(u => u.Army == Id && !u.IsBuilding && u.MadeBy.Length > 0);
+    public string OwnUnit => Own?.Name ?? "";
 
     /// <summary>Whether its weapon can be built already.</summary>
     public bool Armed => Power.All.FirstOrDefault(p => p.Country == Id) is { } power && Catalogue.Standard[Catalogue.Standard.Find(power.Id)].MadeBy.Length > 0;

@@ -9,21 +9,19 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 {
     private const int WideBox = 430, High = 122;
 
-    public float Bottom => 12 + High + NationPanel.HighIn(Battle);
-    /// <summary>Where the strip with the two flags goes.</summary>
-    public static float Edge => 12 + High;
+    public float Bottom => 12 + High;
 
     protected override void Paint(Snapshot now)
     {
         if (Battle.Base != null) return; // there the base counts, not points
-        var box = new Rect2(16, 12, WideBox, Bottom - 12); // the flags stand in the same frame
+        var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
         Area(box);
         string[] name = ["YOU", "ENEMY"];
         float x = box.Position.X + 20, right = box.End.X - 20, vents = x + 74, army = vents + Math.Max(64, now.Owner.Length * 20) + 12;
-        Plain(this, new Vector2(vents, box.Position.Y + 26), "VENTS", 15, Quiet, font: Title);
-        Plain(this, new Vector2(army, box.Position.Y + 26), "ARMY", 15, Quiet, font: Title);
-        Plain(this, new Vector2(right, box.Position.Y + 26), $"POINTS, {Battle.Match.PointsToWin:N0} WIN", 15, Quiet, HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(vents, box.Position.Y + 26), "VENTS", 17, Quiet, font: Title);
+        Plain(this, new Vector2(army, box.Position.Y + 26), "ARMY", 17, Quiet, font: Title);
+        Plain(this, new Vector2(right, box.Position.Y + 26), $"POINTS, {Battle.Match.PointsToWin:N0} WIN", 17, Quiet, HorizontalAlignment.Right, Title);
         for (int team = 0; team < 2; team++)
         {
             float y = box.Position.Y + 54 + team * 42;

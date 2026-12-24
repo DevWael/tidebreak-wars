@@ -14,8 +14,9 @@ public enum Setting
 }
 
 /// <param name="Note">What it does and what it costs, in one sentence.</param>
+/// <param name="Cost">How much speed it can cost at its highest value: 0 nothing, 3 much. Less than 0: it has nothing to do with speed.</param>
 /// <param name="Levels">The value for Low, Medium, High and Ultra, or nothing if the presets leave it alone.</param>
-public sealed record SettingInfo(string Name, string Note, string[] Values, int Usual, int[]? Levels = null);
+public sealed record SettingInfo(string Name, string Note, string[] Values, int Usual, int[]? Levels = null, int Cost = -1);
 
 /// <summary>The picture settings: their values, the presets and the file that remembers them.</summary>
 public static class Video
@@ -31,26 +32,26 @@ public static class Video
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
         [Setting.Mode] = new("Display mode", "Full screen is usually the fastest. A window lets you see other programs.", ["Full screen", "Large window", "Window"], 0),
-        [Setting.WindowSize] = new("Window size", "Only for Window. A smaller window is faster.", [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
+        [Setting.WindowSize] = new("Window size", "Only when the display mode is Window. A smaller window is faster.", [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
         [Setting.Monitor] = new("Screen", "Which screen shows the game.", ["1", "2", "3", "4"], 0),
         [Setting.VSync] = new("V-Sync", "Stops the picture from tearing. Without it the game may run faster than the screen and use more power.", ["Off", "On"], 1),
         [Setting.FrameLimit] = new("Frame limit", "The most frames a second. A limit keeps the computer cool and quiet.", ["None", .. Limits.Skip(1).Select(l => $"{l}")], 0),
-        [Setting.InterfaceSize] = new("Text and panels", "The size of everything drawn over the battle.", ["80%", "90%", "100%", "110%", "120%"], 2),
-        [Setting.Brightness] = new("Brightness", "The brightness of the battle, not of the panels.", ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
+        [Setting.InterfaceSize] = new("Size of text and panels", "The size of everything that is drawn over the battle, and of the menus. It changes when you let the slider go.", ["80%", "90%", "100%", "110%", "120%"], 2),
+        [Setting.Brightness] = new("Brightness", "How bright the battle is. The panels stay as they are.", ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
         [Setting.ShowRate] = new("Show frame rate", "Shows the frames a second in a corner while you play.", ["Off", "On"], 0),
-        [Setting.Resolution] = new("3D resolution", "The biggest help for a slow computer: draws the battle with fewer points and enlarges it to fill the screen. Panels stay sharp. It is never finer than the window.",
-            [.. Lines.Select(l => $"{l}p")], 5, [3, 4, 5, 7]),
-        [Setting.Upscaling] = new("Enlarging", "How a smaller picture is enlarged. Sharp costs almost nothing.", ["Soft", "Sharp"], 1, [1, 1, 1, 1]),
-        [Setting.Smoothing] = new("Edge smoothing", "Removes the steps along edges. Fast is almost free; 4x and 8x are cleaner and slower. On many Macs 8x is the same as 4x.", ["Off", "Fast", "2x", "4x", "8x"], 3, [1, 3, 3, 4]),
-        [Setting.Shadows] = new("Shadows", "Sharper and softer shadows. Off is much faster, but the battle looks flat.", ["Off", "Low", "Medium", "High", "Ultra"], 3, [1, 2, 3, 4]),
-        [Setting.Water] = new("Water", "Full adds rolling waves, whitecaps and light on the seabed. Both show the depth the same way.", ["Simple", "Full"], 1, [0, 1, 1, 1]),
-        [Setting.Shade] = new("Contact shading", "Darkens corners and the ground under units and rocks. You only see it from near, and it is slow: everything is drawn twice.", ["Off", "On", "Fine"], 0, [0, 0, 0, 2]),
-        [Setting.Glow] = new("Glow", "Light around fire, lamps and vents.", ["Off", "On"], 1, [0, 1, 1, 1]),
-        [Setting.Filtering] = new("Texture sharpness", "Keeps units, buildings and trees sharp where you see them at an angle.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3]),
-        [Setting.UnitDetail] = new("Unit detail", "How early units switch to simpler models when they are far away.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3]),
-        [Setting.Scenery] = new("Scenery", "How many plants, pebbles and small rocks there are. They never block units.", ["Few", "Some", "All"], 2, [0, 1, 2, 2]),
-        [Setting.Effects] = new("Effects", "How much smoke, fire and spray there is.", ["Low", "Medium", "High"], 2, [0, 1, 2, 2]),
-        [Setting.KeepSmooth] = new("Keep the game smooth", "If the computer cannot keep up, the game lowers the 3D resolution and the preset by itself.", ["Off", "On"], 1),
+        [Setting.Resolution] = new("3D resolution", "How many lines of points the battle has. Fewer lines are the biggest help for a slow computer. The panels stay sharp. It is never finer than the window.",
+            [.. Lines.Select(l => $"{l}p")], 5, [3, 4, 5, 7], 3),
+        [Setting.Upscaling] = new("Upscaling", "How a battle with fewer lines is made as large as the screen. Sharp keeps edges clear and costs almost nothing.", ["Soft", "Sharp"], 1, [1, 1, 1, 1], 0),
+        [Setting.Smoothing] = new("Anti-aliasing", "Removes the steps along edges. Fast (FXAA) is almost free. 4x and 8x (MSAA) are cleaner and slower. On many Macs 8x is the same as 4x.", ["Off", "Fast", "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
+        [Setting.Shadows] = new("Shadows", "How sharp and how soft shadows are. Off is much faster, but the battle looks flat.", ["Off", "Low", "Medium", "High", "Ultra"], 3, [1, 2, 3, 4], 3),
+        [Setting.Water] = new("Water", "Full adds rolling waves, whitecaps and light on the seabed. Both show the depth in the same way.", ["Simple", "Full"], 1, [0, 1, 1, 1], 2),
+        [Setting.Shade] = new("Ambient occlusion", "Darkens corners and the ground under units and rocks. You see it only from near, and it is slow. So only Ultra has it.", ["Off", "On", "Fine"], 0, [0, 0, 0, 2], 3),
+        [Setting.Glow] = new("Bloom", "A glow around fire, lamps and vents.", ["Off", "On"], 1, [0, 1, 1, 1], 1),
+        [Setting.Filtering] = new("Texture filtering", "Anisotropic filtering. It keeps units, buildings and trees sharp where you see them at an angle.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3], 1),
+        [Setting.UnitDetail] = new("Unit detail", "How far away units may be before they get a simpler model.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3], 1),
+        [Setting.Scenery] = new("Scenery", "How many plants, pebbles and small rocks there are. They never block units.", ["Few", "Some", "All"], 2, [0, 1, 2, 2], 1),
+        [Setting.Effects] = new("Effects", "How much smoke, fire and spray there is.", ["Low", "Medium", "High"], 2, [0, 1, 2, 2], 1),
+        [Setting.KeepSmooth] = new("Keep the game smooth", "If the computer cannot keep up, the game lowers the 3D resolution and the quality by itself.", ["Off", "On"], 1),
     };
 
     private static readonly int[] Chosen = [.. Enum.GetValues<Setting>().Select(s => Infos[s].Usual)];

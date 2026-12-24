@@ -50,6 +50,12 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
                 DrawCircle(corner, 11, Dark, true, -1, true);
                 Icon(this, "wave", corner, 15, Clock % 0.6 < 0.3 ? Danger : Sea);
             }
+            else if (hit > 0)
+            {
+                Vector2 corner = box.Position + new Vector2(WideTab - 6, 0);
+                DrawCircle(corner, 11, Dark, true, -1, true);
+                Icon(this, "attack", corner, 15, Danger);
+            }
             Button(box, press =>
             {
                 bool again = _lastGroup == number && (press.DoubleClick || Clock - _lastClick < 0.4);

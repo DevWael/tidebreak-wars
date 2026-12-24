@@ -36,9 +36,15 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
         var box = new Rect2(Mathf.Clamp(shown.Box.GetCenter().X - wide / 2, 8, Size.X - wide - 8), y, wide, high);
-        // Beside the build menu. What is said about a unit always stands at the same place, high up, clear of what is selected.
-        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, card != null ? Hud.Part<TideClock>().Box.End.Y + 8 : Mathf.Clamp(shown.Box.Position.Y - 8, 8, Size.Y - high - 8));
+        // Beside the build menu, level with the picture that it explains.
+        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
         Box(this, box);
+        if (box.End.X < shown.Box.Position.X && shown.Panel.Size.Y > 300)
+        {
+            // It points at what it is about.
+            float tip = Mathf.Clamp(shown.Box.GetCenter().Y, box.Position.Y + 24, box.End.Y - 24);
+            DrawColoredPolygon([new(box.End.X - 3, tip - 11), new(box.End.X + 9, tip), new(box.End.X - 3, tip + 11)], Brass);
+        }
         Put(box.Position, true);
 
         // Lays everything out from the top and says how high it is.
@@ -71,6 +77,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             foreach ((string name, string says, Color colour) in card.Lines)
             {
                 if (draws) Plain(this, new Vector2(x, top + 15), name.ToUpper(), 15, colour, font: Title);
+                if (draws && name == "At Flood" && colour == Gold) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
                 top = Words(new Vector2(x + names, top), says, room - names, 16, Ink, draws) + 5;
             }
             if (card.State != "")
@@ -83,7 +90,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 }
                 top = ends + 10;
             }
-            top = Words(new Vector2(x, top + 2), card.Foot, room, 15, Quiet, draws);
+            top = Words(new Vector2(x, top + 2), card.Foot, room, 16, Soft, draws);
             return top - at.Y + 14;
         }
     }

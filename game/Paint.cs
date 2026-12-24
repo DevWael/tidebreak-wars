@@ -17,6 +17,9 @@ public static class Paint
         for (int n = 0; n < setup.Players.Length; n++) _country[n] = Country.Find(setup.Players[n].Country)?.Index ?? Plain;
     }
 
+    /// <summary>For the pictures of the units: the first player wears the paint of this country.</summary>
+    public static void Wear(string? country) => _country[0] = country == null ? Plain : Country.Find(country)?.Index ?? Plain;
+
     /// <summary>The colour of an instance for the unit and building shaders: the colour of the side as light, and in A who painted it.</summary>
     /// <param name="team">0 for the side of the player at the screen.</param>
     public static Color Of(int team, int player) => UnitModels.TeamColour[team].SrgbToLinear() with { A = 2 * _country[player] + team };

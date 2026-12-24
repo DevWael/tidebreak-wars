@@ -56,13 +56,16 @@ public static class Look
     }
 
     /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
-    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.45f, float closer = 1)
+    /// <param name="grey">How much of its colours is gone: this cannot be had now.</param>
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.45f, float closer = 1, float grey = 0)
     {
         on.DrawRect(box, new Color("123243"));
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
         Vector2 size = photo.GetSize();
         float wide = Math.Min(size.X, size.Y * box.Size.X / box.Size.Y) / closer, high = wide * box.Size.Y / box.Size.X;
         on.DrawTextureRectRegion(photo, box, new Rect2((size.X - wide) / 2, (size.Y - high) * from, wide, high), tint);
+        // The grey one lies over it, as strong as wanted. It has half the size.
+        if (grey > 0 && Greyed(type) is { } pale) on.DrawTextureRectRegion(pale, box, new Rect2((size.X - wide) / 4, (size.Y - high) * from / 2, wide / 2, high / 2), new Color(tint, grey));
     }
 
     /// <summary>Text without an edge, for use on a panel.</summary>
@@ -106,8 +109,40 @@ public static class Look
         return ImageTexture.CreateFromImage(image);
     }
 
-    /// <summary>A panel in a steel frame.</summary>
-    public static void Box(CanvasItem on, Rect2 box, float strength = 1) => Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
+    private static ImageTexture? _waves;
+
+    /// <summary>A panel in a steel frame: rows of waves are pressed into the plate, and a tide gauge runs along its upper edge.</summary>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
+    {
+        Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
+        on.DrawTextureRect(_waves ??= Waves(), box.Grow(-7), true, new Color(1, 1, 1, 0.9f * strength));
+        if (box.Size.X < 200 || box.Size.Y < 60) return;
+        int steps = (int)((box.Size.X - 2 * Corner - 24) / 9) / 10 * 10;
+        float left = box.GetCenter().X - steps * 4.5f;
+        var small = new List<Vector2>();
+        for (int n = 0; n <= steps; n++) { float x = left + n * 9; small.Add(new Vector2(x, box.Position.Y + 4)); small.Add(new Vector2(x, box.Position.Y + (n % 10 == 0 ? 11 : n % 5 == 0 ? 8.5f : 6.5f))); }
+        on.DrawMultiline([.. small], new Color(Brass, 0.55f * strength), 1);
+        for (float x = left; x <= left + steps * 9 + 1; x += 90) { on.DrawCircle(new Vector2(x, box.End.Y - 4.2f), 2.1f, new Color("0a1419"), true, -1, true); on.DrawCircle(new Vector2(x - 0.4f, box.End.Y - 4.7f), 1.2f, new Color("8fa6b2"), true, -1, true); }
+
+        // Scales of water, as on old sea charts. One picture is one tile.
+        static ImageTexture Waves()
+        {
+            const string arc = "fill='none' stroke='#9fd6ee' stroke-opacity='.085' stroke-width='1.1'";
+            string shapes = "";
+            foreach ((int x, int y) in ((int, int)[])[(0, 12), (24, 12), (48, 12), (12, 24), (36, 24), (-12, 24), (60, 24), (0, 36), (24, 36), (48, 36), (12, 48), (36, 48), (-12, 48), (60, 48)])
+                shapes += $"<path d='M{x - 12} {y}A12 12 0 0 1 {x + 12} {y}' {arc}/><path d='M{x - 7} {y}A7 7 0 0 1 {x + 7} {y}' {arc}/>";
+            var image = new Image();
+            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>{shapes}</svg>", 1);
+            return ImageTexture.CreateFromImage(image);
+        }
+    }
+
+    /// <summary>Brass angles at the corners of a small plate, so that it belongs to the large ones.</summary>
+    public static void Corners(CanvasItem on, Rect2 box, float strength = 1, float long_ = 9)
+    {
+        ReadOnlySpan<(Vector2 At, Vector2 Way)> four = [(box.Position, new(1, 1)), (new(box.End.X, box.Position.Y), new(-1, 1)), (new(box.Position.X, box.End.Y), new(1, -1)), (box.End, new(-1, -1))];
+        foreach ((Vector2 at, Vector2 way) in four) on.DrawPolyline([at + new Vector2(0, way.Y * long_), at, at + new Vector2(way.X * long_, 0)], new Color(Brass, strength), 2.2f);
+    }
 
     /// <summary>Cuts a picture into nine pieces and says where each one goes, so that the corners keep their shape at every size.</summary>
     /// <param name="side">How wide the picture is, in units of the screen.</param>
@@ -138,12 +173,28 @@ public static class Look
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];
 
-    /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
-    public static Texture2D? Portrait(UnitType type)
+    private static readonly Dictionary<string, Texture2D?> _greyed = [];
+
+    /// <summary>The same picture in the grey of a slate, light enough to know the shape.</summary>
+    private static Texture2D? Greyed(UnitType type)
     {
-        if (_portraits.TryGetValue(type.Model, out Texture2D? ready)) return ready;
-        string file = $"res://assets/portraits/{type.Model}.webp";
-        return _portraits[type.Model] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
+        if (_greyed.TryGetValue(type.Model, out Texture2D? ready)) return ready;
+        if (Portrait(type)?.GetImage() is not { } image) return _greyed[type.Model] = null;
+        if (image.IsCompressed()) image.Decompress();
+        image.Resize(image.GetWidth() / 2, image.GetHeight() / 2, Image.Interpolation.Lanczos);
+        image.AdjustBcs(1.12f, 0.92f, 0.10f);
+        return _greyed[type.Model] = ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
+    /// <param name="wide">With more shore on both sides, where there is such a picture.</param>
+    public static Texture2D? Portrait(UnitType type, bool wide = false)
+    {
+        string name = wide ? "wide-" + type.Model : type.Model;
+        if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
+        string file = $"res://assets/portraits/{name}.webp";
+        if (wide && !ResourceLoader.Exists(file)) return Portrait(type);
+        return _portraits[name] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
     }
 
     /// <summary>A small filled part with round corners.</summary>

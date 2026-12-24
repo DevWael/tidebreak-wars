@@ -10,9 +10,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     private const int WideBox = 430, High = 82;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
-    public float Bottom => 12 + High + NationPanel.HighIn(Battle);
-    /// <summary>Where the strip with the two flags goes.</summary>
-    public static float Edge => 12 + High;
+    public float Bottom => 12 + High;
 
     public override void _Process(double delta)
     {
@@ -23,7 +21,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         if (Battle.Base is not { } own) return;
-        var box = new Rect2(16, 12, WideBox, Bottom - 12); // the flags stand in the same frame
+        var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
         Area(box);
         bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower, full = own.Supply >= own.SupplyLimit;

@@ -11,7 +11,7 @@ public static class Settings
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
-        [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silence when another window is in front", "background", false)];
+        [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silent in the background", "background", false)];
 
     /// <summary>How the screen and the view behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =

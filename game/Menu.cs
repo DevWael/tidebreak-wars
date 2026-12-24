@@ -3,7 +3,7 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>What all menus are made of: steel frames and buttons like those of the battle screen, headings, switches, key caps and the picture behind it all.</summary>
-public static class Menu
+public static partial class Menu
 {
     public static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Sea = new("8fdcf5"), Dark = new("050d14");
 
@@ -45,7 +45,7 @@ public static class Menu
     }
 
     /// <summary>Gives a button the look of the menus. A button that can stay down shows with the light of the sea that it is chosen.</summary>
-    public static void Dress(Button button, Kind kind = Kind.Plain, int size = 20, float side = 16)
+    public static void Dress(Button button, Kind kind = Kind.Plain, int size = 20, float side = 16, bool option = false)
     {
         button.FocusMode = Control.FocusModeEnum.None;
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
@@ -59,15 +59,17 @@ public static class Menu
         foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]) button.AddThemeColorOverride(state, ink);
         button.AddThemeColorOverride("font_disabled_color", new Color(Quiet, 0.5f));
         button.AddThemeColorOverride("icon_disabled_color", new Color(Quiet, 0.5f));
-        button.AddThemeFontOverride("font", size >= 24 ? Look.Title : Look.Strong);
+        button.AddThemeFontOverride("font", option ? Look.Strong : Look.Title);
         button.AddThemeFontSizeOverride("font_size", size);
     }
 
+    /// <summary>A button. What does something is written in capitals; what is one of several choices looks like normal text.</summary>
     /// <param name="icon">One of <see cref="Icons"/>, left of the words.</param>
-    public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "")
+    /// <param name="option">A choice or the name of a page, not an action.</param>
+    public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(wide, high) };
-        Dress(button, kind, size, text == "" ? 8 : 16);
+        var button = new Button { Text = option ? text : text.ToUpper(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
+        Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
         {
             button.Icon = Icons.Get(icon, 48);
@@ -92,13 +94,27 @@ public static class Menu
         for (int n = 0; n < options.Length; n++)
         {
             int option = n;
-            Button key = keys[n] = Key(row, options[n], () => choose(option), wide, high, size: size);
+            Button key = keys[n] = Key(row, options[n], () => choose(option), wide, high, size: size, option: true);
             if (wide == 0) key.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            key.ToggleMode = true;
             key.ButtonGroup = group;
             key.SetPressedNoSignal(n == chosen);
         }
         return keys;
+    }
+
+    /// <summary>A small quiet button without a frame, for what few people need.</summary>
+    public static Button Link(Container into, string text, Action press, int size = 18)
+    {
+        var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0.55f : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
+        button.AddThemeColorOverride("font_color", Quiet);
+        button.AddThemeColorOverride("font_hover_color", Ink);
+        button.AddThemeFontOverride("font", Look.Strong);
+        button.AddThemeFontSizeOverride("font_size", size);
+        button.Pressed += Main.Click;
+        button.Pressed += press;
+        into.AddChild(button);
+        return button;
     }
 
     // ---- Words ----
@@ -119,17 +135,28 @@ public static class Menu
     public static Label Heading(Node into, string text, int size = 24, Color? colour = null) => Words(into, text.ToUpper(), size, colour ?? Ink, Look.Title);
 
     /// <summary>A small name above or beside something.</summary>
-    public static Label Tag(Node into, string text, Color? colour = null) => Words(into, text.ToUpper(), 16, colour ?? Quiet, Look.Title);
+    public static Label Tag(Node into, string text, Color? colour = null, int size = 18) => Words(into, text.ToUpper(), size, colour ?? new Color("c3d5de"), Look.Title);
+
+    /// <summary>A name and beside it, smaller, what there is to say about it. The second part is cut before it makes the panel wider.</summary>
+    public static Label Named(Container into, string name, string about = "", Color? colour = null)
+    {
+        HBoxContainer row = Row(into, 14);
+        row.CustomMinimumSize = new Vector2(0, 26);
+        Tag(row, name, colour ?? Ink, 20);
+        Label words = Words(row, about, 17, new Color("bccfd8"));
+        (words.SizeFlagsHorizontal, words.ClipText, words.TextOverrunBehavior) = (Control.SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
+        return words;
+    }
 
     /// <summary>A key as it looks on the keyboard.</summary>
-    public static Control Cap(Container into, string text, int size = 16)
+    public static Control Cap(Container into, string text, int size = 16, bool lit = true)
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        var style = new StyleBoxFlat { BgColor = new Color("16262f"), BorderColor = new Color("8c7440"), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
+        var style = new StyleBoxFlat { BgColor = new Color(lit ? "3a2c0c" : "1d303b"), BorderColor = new Color(lit ? "f5b041" : "6f8b9a"), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
         style.SetCornerRadiusAll(4);
         cap.AddThemeStyleboxOverride("panel", style);
         into.AddChild(cap);
-        Words(cap, text, size, Gold, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
+        Words(cap, text, size, lit ? Gold : Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
         cap.CustomMinimumSize = new Vector2(30, 0);
         return cap;
     }
@@ -203,6 +230,14 @@ public static class Menu
         return sign;
     }
 
+    /// <summary>The picture of a unit or building. It fills its room.</summary>
+    public static TextureRect Unit(Node into, Texture2D? picture, float wide = 0, float high = 0)
+    {
+        var rect = new TextureRect { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, CustomMinimumSize = new Vector2(wide, high), MouseFilter = Control.MouseFilterEnum.Ignore };
+        into.AddChild(rect);
+        return rect;
+    }
+
     // ---- Whole screens ----
 
     /// <summary>Whether text and panels are so large, or the window so flat, that everything must stand closer together.</summary>
@@ -216,17 +251,35 @@ public static class Menu
         Control root = Ground(picture, over, dark);
         var edges = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Tight ? 18 : 34), ("bottom", Tight ? 18 : 34)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Tight ? 12 : 20), ("bottom", Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        // A dark band carries the name of the screen, whatever is behind it.
+        var band = new Band { MouseFilter = Control.MouseFilterEnum.Ignore };
+        band.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        band.OffsetBottom = (Tight ? 12 : 20) + (Tight ? 73 : 82);
+        root.AddChild(band);
         root.AddChild(edges);
         VBoxContainer all = Column(edges, Tight ? 10 : 16);
         HBoxContainer head = Row(all, 18);
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
         VBoxContainer words = Column(head, 0);
         words.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        Heading(words, title, 44);
+        Heading(words, title, Tight ? 38 : 44);
         if (line != "") Words(words, line, 18, Gold);
         return (root, all);
     }
+
+    private sealed partial class Band : Control
+    {
+        public override void _Draw()
+        {
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.012f, 0.035f, 0.055f, 0.80f));
+            DrawRect(new Rect2(0, Size.Y - 2, Size.X, 1), new Color(Look.Brass, 0.65f));
+            DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(0, 0, 0, 0.8f));
+        }
+    }
+
+    /// <summary>How dark the battle is behind a menu.</summary>
+    public const float OverBattle = 0.58f;
 
     /// <summary>The empty ground of a screen: a picture, or a shade over the battle.</summary>
     public static Control Ground(string picture, bool over = false, float dark = 0.60f)

@@ -19,11 +19,15 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     public Rect2? Own { get; private set; }
     /// <summary>The last lines at the mouse, for the self-test.</summary>
     public string Said { get; private set; } = "";
+    /// <summary>What a strike would do at the mouse, for the strip at the bottom: nothing may lie on the target.</summary>
+    public IReadOnlyList<(string Text, Color Colour)> About => _about;
+    private readonly List<(string Text, Color Colour)> _about = [];
 
     protected override void Paint(Snapshot now)
     {
         Own = null;
         Said = "";
+        _about.Clear();
         var plates = now.Powers.SelectMany(p => p.Types.Select(t => (Power: p, Type: t))).ToList();
         StrikeState[] coming = [.. now.Strikes.Where(s => s.Done == 0)];
         float y = Hud.Part<TideClock>().Box.End.Y + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
@@ -135,7 +139,6 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     {
         if (Battle.AimPlace is not { } place) return;
         Power power = Rules.Power.Of(Battle.Match.World.Types[Battle.Aiming])!;
-        Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
         if (NextClick(power, Battle.AimClicks.Count) is { Length: > 0 } next) Say(next, Ink);
         if (Battle.AimPlaces is not { } places) { Say("There is no sea near this place", Bad); return; }
         int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
@@ -147,16 +150,14 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         {
             Map map = Battle.Match.World.Map;
             int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), hits = now.Tick + power.Warning;
-            string sea = Tide.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout for a full minute" : Washes(map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
+            string sea = Tide.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout stays a full minute" : Washes(map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
             Say(sea, Sea);
         }
 
         void Say(string text, Color colour)
         {
-            float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, 17, Strong));
-            Plate(this, at with { X = left }, text, 17, colour);
+            _about.Add((text, colour));
             Said += text + "\n";
-            at.Y += 26;
         }
     }
 
@@ -164,15 +165,18 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private void NameRings(Power power, Vector3 place)
     {
         if (power.Aim is Aim.Line or Aim.Way || power.Spread > 0 || power.Inner <= 0) return;
-        Name(power.Inner / 1000f, "FULL DAMAGE");
-        Name(power.Reach / 1000f, power.Fallout > 0 ? "LESS DAMAGE, FALLOUT" : "LESS DAMAGE");
+        Name(power.Inner / 1000f, "FULL DAMAGE", Bad);
+        Name(power.Reach / 1000f, power.Fallout > 0 ? "LESS DAMAGE, FALLOUT" : "LESS DAMAGE", Gold);
 
-        void Name(float reach, string text)
+        void Name(float reach, string text, Color colour)
         {
             Vector3 edge = place + new Vector3(0, 1, -reach);
             if (Battle.Camera.IsPositionBehind(edge)) return;
             Vector2 at = Battle.Camera.UnprojectPosition(edge);
-            Plate(this, new Vector2(at.X - Wide(text, 15, Strong) / 2, at.Y + 5), text, 15, Gold);
+            var box = new Rect2(at.X - Wide(text, 17, Strong) / 2 - 9, at.Y - 29, Wide(text, 17, Strong) + 18, 26);
+            bool full = colour == Bad;
+            Part(this, box, full ? new Color("a81f14") : new Color(Dark, 0.88f), full ? new Color("ffe9e2") : new Color(Gold, 0.7f), 1.5f);
+            Plain(this, new Vector2(at.X, box.End.Y - 7), text, 17, full ? Colors.White : colour, HorizontalAlignment.Center, Strong);
         }
     }
 

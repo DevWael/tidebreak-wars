@@ -70,7 +70,7 @@ public sealed partial class HomeScreen : Control
 public sealed partial class TideStrip : Control
 {
     private static readonly (TidePhase Phase, string Icon, string First, string Second)[] Parts =
-        [(TidePhase.Ebb, "tank", "The seabed is dry.", "Tanks cross it."), (TidePhase.Rising, "home", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "anchor", "The sea leaves.", "Ships run aground.")];
+        [(TidePhase.Ebb, "tank", "The seabed is dry.", "Tanks cross it."), (TidePhase.Rising, "rise", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "fall", "The sea leaves.", "Ships run aground.")];
     private static double _clock = 12 * 0.62;
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);

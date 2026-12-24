@@ -7,8 +7,13 @@ namespace TidebreakWars.Game;
 /// <summary>A small plate above each vent: its name, who holds it, and who is taking it.</summary>
 public sealed partial class VentLabels(Hud hud) : HudPart(hud)
 {
+    /// <summary>Where the plates stand now. The lines at the mouse keep clear of them.</summary>
+    public IReadOnlyList<Rect2> Boxes => _boxes;
+    private readonly List<Rect2> _boxes = [];
+
     protected override void Paint(Snapshot now)
     {
+        _boxes.Clear();
         for (int v = 0; v < now.Owner.Length; v++)
         {
             if (!now.Found[v]) continue;
@@ -27,9 +32,11 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             // The whole name stays on the screen, and never half under a panel.
             box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
             if (Hud.IsUnderPanel(box)) continue;
+            _boxes.Add(box);
             DrawLine(new Vector2(box.GetCenter().X, box.End.Y), ground, new Color(colour, 0.6f), 2, true);
             Color edge = now.Contested[v] && Clock % 0.5 < 0.25 ? Gold : colour;
             Part(this, box, new Color(Dark, 0.80f), new Color(edge, owner < 0 && !now.Contested[v] ? 0.35f : 0.85f), 1.4f);
+            Corners(this, box);
             Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
             Plain(this, box.Position + new Vector2(35, 19), name, 18, Ink, font: Title);
             Plain(this, box.Position + new Vector2(35, 36), state, 16, now.Contested[v] ? Gold : Quiet);

@@ -87,7 +87,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Battle.Fog?.PaintMap();
         if (Math.Abs(level - _painted) < 0.01f) return;
         _painted = level;
-        Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f6f8a"), deep = new("0c2f4c");
+        Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f5a70"), deep = new("0b2538");
         for (int n = 0; n < _pixels.Length / 3; n++)
         {
             // The same colours say the same as on the battlefield: tanks can wade through the pale water, ships need the dark.
@@ -99,6 +99,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
         _map.SetImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _pixels));
     }
+
+    private readonly List<(Vector2 At, int Team, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
+
+    private static readonly Color Mine = new("9ad4ff"); // lighter than the sea at every depth
+
+    private void Hull(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + new Vector2(-reach * 1.5f, -reach * 0.55f), at + new Vector2(reach * 0.7f, -reach * 0.55f), at + new Vector2(reach * 1.6f, 0), at + new Vector2(reach * 0.7f, reach * 0.55f), at + new Vector2(-reach * 1.5f, reach * 0.55f)], colour);
 
     private void Diamond(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + Vector2.Up * reach, at + Vector2.Right * reach, at + Vector2.Down * reach, at + Vector2.Left * reach], colour);
 
@@ -126,10 +132,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A flame on a disc in the colour of its owner. Rings are only for news.
-            DrawCircle(at, 11, new Color(0, 0, 0, 0.7f), true, -1, true);
-            DrawCircle(at, 9.5f, now.Owner[v] < 0 ? new Color("5b6a73") : TeamColour[now.Owner[v]].Darkened(0.15f), true, -1, true);
-            Icon(this, "vent", at, 14, Colors.White);
+            DrawCircle(at, 10.5f, new Color(0, 0, 0, 0.75f), true, -1, true);
+            DrawCircle(at, 9, now.Owner[v] < 0 ? new Color("5b6a73") : TeamColour[now.Owner[v]].Darkened(0.15f), true, -1, true);
+            Icon(this, "vent", at, 13, Colors.White);
         }
+        _crowds.Clear();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] && !now.Remembered[i]) continue;
@@ -144,16 +151,22 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
                 continue;
             }
-            float size = now.Kind[i] switch { Mover.Ship => 8, Mover.Foot => 5, _ => 6 };
+            // Units close together become one larger mark, so that a fight shows two sides and not a heap of dots.
+            float size = now.Kind[i] switch { Mover.Ship => 9, Mover.Foot => 6.5f, _ => 7.5f };
+            int near = _crowds.FindIndex(c => c.Team == now.Team[i] && c.Ship == (now.Kind[i] == Mover.Ship) && c.At.DistanceTo(at) < 11);
+            if (near < 0) { _crowds.Add((at, now.Team[i], size * size, 1, Battle.Selected.Contains(i), now.Kind[i] == Mover.Ship)); continue; }
+            var crowd = _crowds[near];
+            _crowds[near] = ((crowd.At * crowd.Count + at) / (crowd.Count + 1), crowd.Team, crowd.Area + size * size, crowd.Count + 1, crowd.Chosen || Battle.Selected.Contains(i), crowd.Ship);
+        }
+        foreach ((Vector2 at, int team, float area, _, bool picked, bool ship) in _crowds)
+        {
+            float size = Math.Min(17, Mathf.Sqrt(area));
+            Color edge = picked ? Colors.White : new Color(0, 0, 0, 0.75f);
             // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
-            if (now.Team[i] != Battle.Player)
-            {
-                Diamond(at, size * 0.78f + 1.6f, new Color(0, 0, 0, 0.6f));
-                Diamond(at, size * 0.78f, TeamColour[now.Team[i]]);
-                continue;
-            }
-            DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1.2f), Vector2.One * (size + 2.4f)), Battle.Selected.Contains(i) ? Colors.White : new Color(0, 0, 0, 0.6f));
-            DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), TeamColour[now.Team[i]]);
+            if (team != Battle.Player) { Diamond(at, size * 0.74f + 1.8f, edge); Diamond(at, size * 0.74f, TeamColour[team]); continue; }
+            // Buildings are squares, vehicles and squads are round, ships have the shape of a hull.
+            if (ship) { Hull(at, size * 0.62f + 1.8f, edge); Hull(at, size * 0.62f, Mine); }
+            else { DrawCircle(at, size * 0.56f + 1.7f, edge, true, -1, true); DrawCircle(at, size * 0.56f, Mine, true, -1, true); }
         }
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)
@@ -201,13 +214,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawCircle(at, reach * scale.X, new Color(colour, strength));
             DrawArc(at, reach * scale.X, 0, Mathf.Tau, 40, colour, line, true);
         }
-        // Fresh news: a ring closes in on the place and then blinks for a while.
-        foreach (Alert alert in Battle.Alerts.Newest)
+        // Fresh news: a ring closes in on the place and then blinks for a while. Only the newest danger has one.
+        var ringed = new List<Vector2>();
+        foreach (Alert alert in Battle.Alerts.Newest.OrderBy(a => a.Good))
         {
             float age = (float)(Battle.Alerts.Clock - alert.Born), old = (float)(Battle.Alerts.Clock - alert.Last);
-            if (old > 7 || age > 1 && old % 0.7f > 0.45f && alert != Battle.Alerts.Shown) continue;
+            if (old > 7) continue;
             Vector2 at = box.Position + new Vector2(alert.Place.X, alert.Place.Z) * scale;
-            float radius = Mathf.Lerp(46, 14, Mathf.Clamp(age / 0.8f, 0, 1));
+            if (ringed.Count >= 1 || ringed.Any(r => r.DistanceTo(at) < 60)) continue;
+            ringed.Add(at);
+            if (age > 1 && old % 0.7f > 0.45f && alert != Battle.Alerts.Shown) continue;
+            float radius = Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1));
             DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
             DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 1.8f, true);
         }

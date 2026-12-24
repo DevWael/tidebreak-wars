@@ -18,7 +18,7 @@ void fragment() {
 	float half_width = max(shape.y * 0.5, point), away = abs(away_from);
 	float line = 1.0 - smoothstep(half_width - 0.5 * point, half_width + 0.5 * point, away);
 	// A dark seam on both sides keeps it readable on pale sand and on foam.
-	float seam = 1.0 - smoothstep(half_width + 0.5 * point, half_width + 2.0 * point, away);
+	float seam = 1.0 - smoothstep(half_width + 0.5 * point, half_width + 3.2 * point, away);
 	ALBEDO = mix(vec3(0.0, 0.04, 0.02), paint.rgb, line);
-	ALPHA = paint.a * max(line, 0.45 * seam);
+	ALPHA = paint.a * max(line, 0.62 * seam);
 }

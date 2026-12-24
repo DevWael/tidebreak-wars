@@ -43,11 +43,11 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
         {
             HBoxContainer row = Menu.Row(all, 26);
-            AddSide(row, own, "You", Look.TeamColour[0]);
+            AddSide(row, own, false, "You", Look.TeamColour[0]);
             Label versus = Menu.Heading(row, "VS", 60, Menu.Gold);
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
-            AddSide(row, enemy, $"The computer, {setup.Players[1].Computer}", Look.TeamColour[1]);
+            AddSide(row, enemy, true, $"The computer, {setup.Players[1].Computer}", Look.TeamColour[1]);
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         HBoxContainer tip = Menu.Row(low, 14);
@@ -59,17 +59,46 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         low.AddChild(_bar);
     }
 
-    private static void AddSide(HBoxContainer row, Nation nation, string who, Color colour)
+    /// <summary>A country with its flag, its own unit and what counts in this match.</summary>
+    private void AddSide(HBoxContainer row, Nation nation, bool enemy, string who, Color colour)
     {
-        VBoxContainer panel = Menu.Panel(row, 0, fills: true, sides: 22, above: 18);
-        HBoxContainer inside = Menu.Row(panel, 22);
-        Menu.Picture(inside, nation.Flag, 178, 112);
-        VBoxContainer words = Menu.Column(inside, 2, true);
+        VBoxContainer panel = Menu.Panel(row, 10, fills: true, sides: 22, above: 18);
+        HBoxContainer inside = Menu.Row(panel, 20);
+        Menu.Picture(inside, nation.Flag, 168, 112);
+        VBoxContainer words = Menu.Column(inside, 0, true);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Tag(words, who, colour);
+        Menu.Tag(words, who, colour, 19);
         Menu.Heading(words, nation.Name, 38);
-        Menu.Words(words, nation.Specialty, 19, Menu.Gold, Look.Strong);
-        Menu.Words(words, nation.About, 17, Menu.Quiet);
+        Menu.Words(words, nation.Specialty, 20, Menu.Gold, Look.Strong);
+        bool bases = setup.Mode == MatchMode.Bases;
+        if (bases && nation.Own is { } unit)
+        {
+            TextureRect picture = Menu.Unit(inside, Look.Portrait(unit), 168, 126);
+            var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
+            edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            picture.AddChild(edge);
+        }
+        Menu.Line(panel);
+        string[] parts = nation.Shines.Split(". ");
+        VBoxContainer lines = Menu.Column(panel, 5);
+        if (bases)
+        {
+            Line("shield", "Strength", nation.Gift);
+            if (nation.OwnUnit != "") Line("tank", "Own unit", nation.OwnUnit);
+            if (setup.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
+        }
+        else Line("tank", "Units", "The same free units for both sides");
+        Line("wave", "Likes", parts[0]["Likes ".Length..]);
+        if (parts.Length > 1) Line("warning", "Careful", parts[1].TrimEnd('.')["Careful ".Length..]);
+
+        void Line(string icon, string name, string text)
+        {
+            HBoxContainer line = Menu.Row(lines, 10);
+            Menu.Sign(line, icon, 20, Menu.Sea);
+            Menu.Tag(line, name, size: 19).CustomMinimumSize = new Vector2(92, 0);
+            Label label = Menu.Words(line, text[..1].ToUpper() + text[1..], 19);
+            (label.SizeFlagsHorizontal, label.ClipText, label.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
+        }
     }
 
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>

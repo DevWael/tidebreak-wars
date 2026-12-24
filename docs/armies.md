@@ -15,7 +15,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
-  - F, Dig In: Half the damage but no movement.
+  - F, Dig In: Takes half the damage and cannot move.
   - Beware: Tanks that drive over them, and shells.
   - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
 - **Missile Team.** Beats tanks and ships from a little further than they can shoot.
@@ -154,7 +154,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
-  - F, Dig In: Half the damage but no movement.
+  - F, Dig In: Takes half the damage and cannot move.
   - Beware: Tanks that drive over them, and shells.
   - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons.
 - **Grenadiers.** Rocket grenades against tanks and buildings. Cheaper than missile teams, but the shots fly to a place and miss who drives on.

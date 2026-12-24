@@ -164,11 +164,12 @@ public partial class Main : Node
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
-    private async void LoadMatch()
+    private void LoadMatch() => LoadMatch(MatchChoice.Setup(NewSeed()));
+
+    private async void LoadMatch(MatchSetup setup)
     {
         if (_loading) return;
         _loading = true;
-        MatchSetup setup = MatchChoice.Setup(NewSeed());
         var screen = new LoadingScreen(setup);
         Show(screen);
         if (!await Step("Drawing the shore", 0.35f)) return;
@@ -274,6 +275,8 @@ public partial class Main : Node
         var pause = new PauseScreen(_battle);
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
+        pause.Restart += () => LoadMatch(_battle.Match.Setup);
+        pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
         pause.Leave += ShowHome;
         Show(pause, Resume);
@@ -326,14 +329,14 @@ public partial class Main : Node
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
-        string mood = battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}" : "";
         ShowTable();
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle, mood);
+            var result = new ResultScreen(battle);
             result.Again += LoadMatch;
             result.Home += ShowHome;
+            result.Change += ShowStart;
             result.Notes += () =>
             {
                 var notes = new NotesScreen(facts, _matches);

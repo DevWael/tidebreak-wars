@@ -42,11 +42,11 @@ vec4 look() {
 	float far = length(off), angle = atan(off.y, off.x) / TAU + 0.5;
 	if (far > outer + 2.0) discard;
 	if (mode == 0) {
-		float edge = ring(far, outer, 0.9);
+		float edge = ring(far, outer, 0.7) * 0.8;
 		// Broad blocks run round the border, and thin lines point at the middle.
-		float blocks = step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
-		float heart = ring(far, inner, 0.7) + 0.30 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
-		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.45);
+		float blocks = (shape == 0 ? 0.0 : 1.0) * step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
+		float heart = 1.8 * ring(far, inner, 0.7) + 0.16 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
+		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.22);
 		if (shape == 1) { heart = 0.6 * ring(far, inner, 0.6); cross_lines = (1.0 - smoothstep(0.3, 0.55, abs(across))) * step(0.35, fract(gone / 8.0)); }
 		if (shape == 2) {
 			// Broad arrows run the way that it takes.
@@ -58,7 +58,11 @@ vec4 look() {
 		all *= step(far, outer + 0.6);
 		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / FOG_SIZE, 0.0).r;
 		all *= 1.0 - 0.78 * smoothstep(-0.1, 0.1, ground - mix(top.x, top.y, size > 0.0 ? gone / size : 0.0)) * known;
-		return vec4(colour * all, all * 0.75);
+		// The heart, where nothing is spared, burns redder than the rest, and a dark seam holds the edge on pale sand.
+		vec3 paint = shape == 0 ? mix(colour, vec3(1.0, 0.10, 0.04), 0.85 * (1.0 - smoothstep(inner - 0.7, inner - 0.5, far))) : colour;
+		if (shape == 0) paint = mix(paint, vec3(1.0, 0.95, 0.90), max(ring(far, inner, 0.7), cross_lines));
+		float seam = max(ring(far, outer, 2.0), shape == 0 ? 1.4 * ring(far, inner, 3.0) : 0.0) * strength * 0.45;
+		return vec4(paint * all, max(all * 0.75, seam));
 	}
 	if (mode == 1) {
 		vec2 at = place.xz / 90.0;

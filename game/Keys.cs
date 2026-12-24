@@ -77,7 +77,7 @@ public static class Keys
         [Act.Scatter] = new("Scatter", Key.X, new(Key.X, Ctrl: true)),
         [Act.Ability] = new("Use the ability", Key.F, default, "While finding a place for a building: with or without sea legs"),
         [Act.OwnAbility] = new("Units use it by themselves, or not", new(Key.F, Ctrl: true), default, "For the selected units of one type"),
-        [Act.Retreat] = new("Back to safe ground", Key.B, default, "Land units go where it stays dry, ships where it stays deep"),
+        [Act.Retreat] = new("Safety: back to safe ground", Key.B, default, "Land units go where it stays dry, ships where it stays deep"),
         [Act.AwaitTide] = new("Wait for the sea", new(Key.V, Shift: true), default, "A step in the queue: tanks wait for the Ebb, ships for the Flood"),
         [Act.Planning] = new("Plan orders, then start them together", new(Key.Z, Ctrl: true), default),
         [Act.Aggressive] = new("Aggressive", new(Key.A, Alt: true), default, "Chase enemies on sight"),
