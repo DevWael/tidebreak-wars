@@ -84,7 +84,7 @@ public sealed partial class World
         switch (Air[i])
         {
             case AirState.Landed:
-                if (Ammo[i] < type.Ammo && Tick - AirSince[i] >= RearmOf(i) && !Offline[field]) Ammo[i] = type.Ammo;
+                if (Ammo[i] < type.Ammo && Tick - AirSince[i] >= RearmOf(i) && !IsStopped(field)) Ammo[i] = type.Ammo;
                 if (Ammo[i] == type.Ammo && (busy || _work[i] > 0)) { Become(i, AirState.Flying); _guard[i] = -1; }
                 break;
             case AirState.Returning:

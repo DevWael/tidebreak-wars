@@ -72,7 +72,7 @@ public sealed partial class World
         if (!free) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
-        if (contact && order == OrderKind.AttackMove && !Locked[i] && TypeOf(i).Guards == 0 && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
         if (!contact) { CarryOn(i); return; }
         if (Locked[i] && !_ownLock[i]) return;      // the player wants it here
         if (_crusher >= 0 && Dodge(i, _crusher) || _step[i] >= 0 && _dodged[i] - Tick > 3 * Tide.TicksPerSecond) return;
@@ -111,7 +111,7 @@ public sealed partial class World
                     int n = _seenCount++;
                     _seen[n] = other;
                     if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
-                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
+                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) || IsHacked(other) ? 0 : range; // swamped tanks, swimmers and hacked turrets cannot fire
                     _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
@@ -206,11 +206,11 @@ public sealed partial class World
             if (_step[i] >= 0) StopStep(i);
             // Nothing in range and nothing better near it: an attack-move goes on.
             // Who protects others goes no further than he is safe.
-            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (TypeOf(i).Guards > 0 && WouldSuffer(i)) Wait(i); else CarryOn(i); }
+            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
             return;
         }
         if (place == _step[i]) return;
-        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && TypeOf(i).Guards == 0 && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
+        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && !KeepsBack(i) && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
         if (Order[i] == OrderKind.None && _guard[i] < 0) _guard[i] = here;
         Step(i, place);
     }
@@ -245,7 +245,7 @@ public sealed partial class World
         long dx = Map.CentreX(goal) - x, dy = Map.CentreY(goal) - y;
         int distance = Numbers.Sqrt(dx * dx + dy * dy);
         // An attack that hangs back grows more impatient.
-        int zeal = Order[i] == OrderKind.AttackMove && TypeOf(i).Guards > 0 ? 100 : Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
+        int zeal = Order[i] == OrderKind.AttackMove && KeepsBack(i) ? 100 : Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
         return -(long)distance * zeal / 1_000_000;
     }
 
@@ -354,6 +354,7 @@ public sealed partial class World
         if (ability.Effect == Effect.Mend) { if (WorthMending(i, ability.Radius) > 250) UseAbility(i); return; }
         if (TypeOf(i).Jams > 0) { if (WouldCatch(i)) UseAbility(i); return; }
         if (ability.Effect == Effect.Sweep) { if (Suspects(i, ability.Radius)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
         if (ability.Speed > 100)

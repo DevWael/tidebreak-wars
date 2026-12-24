@@ -63,3 +63,5 @@ static,Static,soviet,support,land,light,full-power,static,,,jams=44,800,520,8000
 pike,Pike,soviet,warship,ship,hull,silent-running,pike,torpedoes,sub-gun,dives=15 sonar=35,1150,1400,7600,40,95,3200,-7600 0 7600,11200,0,0,0,ships,18000,3,dry-dock,tech-works,0,0,none
 hornets,Hornets,soviet,drone,air,air,jink,hornets,dive-charge,,flies=10 figures=4 oneway,340,130,18000,130,85,1900,0,2300,0,0,0,aircraft,8000,1,mast,,0,0,none
 zeppelin,Iron Zeppelin,soviet,bomber,air,air,full-steam,zeppelin,bomb-bay,,flies=24,2400,2900,6000,25,100,7500,0,11000,0,0,0,aircraft,34000,4,mast,,0,0,none
+hacker,Hacker,nato,spy,foot,infantry,cover-tracks,hacker,,,hacks=75,450,140,3800,314,80,1300,0,1700,0,0,0,infantry,11000,1,barracks,radar-uplink,0,0,none
+codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75,400,150,3800,314,75,1300,0,1700,0,0,0,infantry,11000,1,drill-hall,tech-works,0,0,none

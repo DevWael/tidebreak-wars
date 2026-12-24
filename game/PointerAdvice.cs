@@ -95,7 +95,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private (string Text, Color Colour)? TakingAdvice(Snapshot now)
     {
         int unit = Battle.HoverUnit;
-        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || !Battle.SubgroupType.Repairs || Battle.Selected.Count == 0) return null;
+        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
+        if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
+        {
+            World world = Battle.Match.World;
+            int seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
+            return world.IsHacked(unit) ? ($"hacked for {seconds(world.HackLeft(unit))} s more", Good) : world.IsSealed(unit) ? ("a jammer keeps hackers out", Bad)
+                : world.PasswordsLeft(unit) > 0 ? ($"new passwords: again in {seconds(world.PasswordsLeft(unit))} s", Gold)
+                : ($"hack it: {seconds(World.BreakInTicks)} s to break in, then it stands still for {seconds(World.HackTicks)} s" + (now.Type[unit] is var t && world.Types[t].Income > 0 ? " and pays you" : ""), Good);
+        }
+        if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);

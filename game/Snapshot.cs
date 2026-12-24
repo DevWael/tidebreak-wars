@@ -8,6 +8,13 @@ namespace TidebreakWars.Game;
 /// <param name="Start">The tick in which it left, and the one in which it lands.</param>
 public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 To, int Start, int Land);
 
+/// <summary>A hacker at work on a building.</summary>
+/// <param name="Hacker">His slot, or -1 when the player does not know where he is.</param>
+/// <param name="Done">He is in, and the building stands still. Otherwise he is breaking in.</param>
+/// <param name="Part">How far he has come, or what is left of the link, from 0 to 1.</param>
+/// <param name="Ours">He works for the side of the player.</param>
+public readonly record struct HackView(int Building, int Hacker, bool Done, float Part, int Ticks, bool Ours);
+
 /// <param name="Types">Of the buildings, one for each weapon.</param>
 /// <param name="Left">Ticks until he can strike.</param>
 /// <param name="Held">Too little power, or the sea, has stopped the countdown.</param>
@@ -78,6 +85,8 @@ public sealed class Snapshot
     public readonly bool[] Silent = new bool[Capacity];
     /// <summary>An own unit that hides, and that the enemy has found all the same. Its crew hears it.</summary>
     public readonly bool[] Exposed = new bool[Capacity];
+    /// <summary>Links of hackers that the player knows of: to his own buildings, from his own hackers, and what he sees.</summary>
+    public readonly List<HackView> Hacks = [];
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -174,6 +183,17 @@ public sealed class Snapshot
             LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
         }
+        Hacks.Clear();
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i]) continue;
+            if (Kind[i] == Mover.Fixed && world.IsHacked(i))
+            {
+                int hacker = world.HackerOf(i), left = world.HackLeft(i);
+                Hacks.Add(new HackView(i, hacker >= 0 && Alive[hacker] ? hacker : -1, true, left / (float)World.HackTicks, left, Team[i] != Battle.Player));
+            }
+            else if (world.BreakInOf(i) is > 0 and var part && Alive[world.Aim[i]]) Hacks.Add(new HackView(world.Aim[i], i, false, part / 1000f, 0, Team[i] == Battle.Player));
+        }
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
@@ -227,7 +247,7 @@ public sealed class Snapshot
         UnitType type = world.TypeOf(i);
         Floats[i] = type.OnWater || world.Legs[i] && world.Map.NeverCloses(Mover.Ship, world.CellOf(i));
         Legs[i] = world.Legs[i] && !Floats[i];
-        Asleep[i] = world.Offline[i] || world.NoPower[i] || type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
+        Asleep[i] = world.IsStopped(i) || world.NoPower[i] || type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
         Born[i] = world.Born[i];
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
