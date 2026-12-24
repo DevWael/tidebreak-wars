@@ -13,6 +13,7 @@ uniform float level;     // height of the water in m
 uniform float wet_line;  // the sand is still wet up to here
 uniform float preview;   // 1 while the player looks at the tide preview
 uniform float warning;   // 0 to 1, pulses before the flats flood
+uniform bool full = true; // the Water setting: light on the seabed
 varying vec3 place;
 
 void vertex() { place = VERTEX; }
@@ -99,14 +100,14 @@ void fragment() {
 	vec2 on_map = place.xz / map_size;
 	float inside = step(0.0, min(min(on_map.x, on_map.y), min(1.0 - on_map.x, 1.0 - on_map.y)));
 	float track = texture(trails, on_map).r * inside * (1.0 - mixed.z);
-	colour *= 1.0 - 0.42 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
+	colour *= 1.0 - 0.55 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
 
 	float wet = smoothstep(wet_line + 0.18, wet_line - 0.12, height + 0.08 * shape.y);
 	colour *= mix(1.0, 0.68, wet) * mix(1.0, 0.72, smoothstep(level + 0.34, level + 0.10, height + 0.06 * shape.y)); // darkest where waves still reach
 	float rough = mix(detail.b, 0.45, wet);
 
 	float below = level - height;
-	if (below > 0.0) {
+	if (full && below > 0.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
 		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);

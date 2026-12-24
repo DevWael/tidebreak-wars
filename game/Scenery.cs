@@ -9,6 +9,9 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Scenery : Node3D
 {
+    /// <summary>The Scenery setting: the share of plants, pebbles and small rocks that is drawn.</summary>
+    private static readonly float[] Share = [0.3f, 0.65f, 1];
+    private readonly List<MultiMesh> _thin = []; // what may be left out
     private const int Piece = 96; // m; objects of one piece of the world are drawn together
     private readonly Landscape _land;
     private readonly Random _random = new(1961);
@@ -23,6 +26,30 @@ public partial class Scenery : Node3D
         AddIslands();
         AddLandmarks();
         Build();
+    }
+
+    public override void _EnterTree()
+    {
+        Video.Changed += Thin;
+        Thin();
+    }
+
+    public override void _ExitTree() => Video.Changed -= Thin;
+
+    private void Thin()
+    {
+        foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Share[Video.Get(Setting.Scenery)]);
+    }
+
+    /// <summary>In random order, so that leaving out the last ones thins the whole piece evenly.</summary>
+    private List<T> Shuffled<T>(List<T> objects)
+    {
+        for (int n = objects.Count - 1; n > 0; n--)
+        {
+            int other = _random.Next(n + 1);
+            (objects[n], objects[other]) = (objects[other], objects[n]);
+        }
+        return objects;
     }
 
     private float Any(float from, float to) => from + (to - from) * _random.NextSingle();
@@ -157,7 +184,7 @@ public partial class Scenery : Node3D
                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
                 {
                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();
-                    if (stones.Count > 0) AddGroup(stones, stone, grey, 0, 0, false);
+                    if (stones.Count > 0) AddGroup(Shuffled(stones), stone, grey, 0, 0, false, true);
                 }
                 continue;
             }
@@ -165,14 +192,16 @@ public partial class Scenery : Node3D
             ShaderMaterial paint = Paint(name);
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
             float size = levels[0].GetAabb().GetLongestAxisSize();
+            bool plant = Trees.Contains(name);
             foreach (var group in _placed.Where(p => p.Key.Name == name))
             {
+                if (plant || group.Key.Small) Shuffled(group.Value);
                 // The coarse shapes are for objects that are small on the screen. Pebbles never need more.
-                if (group.Key.Small) { AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, 0, 0, false); continue; }
+                if (group.Key.Small) { AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, 0, 0, false, true); continue; }
                 float middle = Trees.Contains(name) ? 100 : size * 11, far = Trees.Contains(name) ? 200 : size * 24;
-                AddGroup(group.Value, levels[Trees.Contains(name) ? 2 : 1], paint, 0, middle, true);
-                AddGroup(group.Value, levels[Trees.Contains(name) ? 3 : 2], paint, middle, far, true);
-                AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, far, 0, true);
+                AddGroup(group.Value, levels[Trees.Contains(name) ? 2 : 1], paint, 0, middle, true, plant);
+                AddGroup(group.Value, levels[Trees.Contains(name) ? 3 : 2], paint, middle, far, true, plant);
+                AddGroup(group.Value, levels[Trees.Contains(name) ? 4 : 3], paint, far, 0, true, plant);
             }
         }
     }
@@ -211,11 +240,12 @@ public partial class Scenery : Node3D
         return paint;
     }
 
-    private void AddGroup(List<(Transform3D Where, float Shade)> objects, Mesh mesh, Material paint, float from, float to, bool shadow)
+    private void AddGroup(List<(Transform3D Where, float Shade)> objects, Mesh mesh, Material paint, float from, float to, bool shadow, bool thin)
     {
         // The group stands in the middle of its objects, because its distance decides which level is drawn.
         Vector3 middle = objects.Aggregate(Vector3.Zero, (sum, o) => sum + o.Where.Origin) / objects.Count;
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = objects.Count };
+        if (thin) _thin.Add(group);
         for (int n = 0; n < objects.Count; n++)
         {
             group.SetInstanceTransform(n, objects[n].Where with { Origin = objects[n].Where.Origin - middle });

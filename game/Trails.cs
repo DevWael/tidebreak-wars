@@ -38,19 +38,35 @@ public sealed class Trails
         var side = new Vector2(Mathf.Cos(heading), -Mathf.Sin(heading));
         var back = new Vector2(-Mathf.Sin(heading), -Mathf.Cos(heading));
         Vector2 from = new(before.X, before.Z), to = new(place.X, place.Z);
+        // A ship that only turns on the spot makes little foam; at full speed the streaks are thick and stay long.
+        float pace = Math.Clamp(way / (MoverData.Speed[(int)kind] * 0.0008f), 0, 1);
         bool floats = kind != Mover.Tank && place.Y <= level + 0.3f && place.Y >= level - 1.6f;
         if (kind == Mover.Tank)
         {
             bool wades = place.Y < level - 0.05f;
-            foreach (float edge in (ReadOnlySpan<float>)[-2.1f, 2.1f]) Line(from + side * edge, to + side * edge, wades ? 0.9f : 0.62f, wades ? 1 : 0, wades ? 150 : 190);
+            foreach (float edge in (ReadOnlySpan<float>)[-2.1f, 2.1f]) Line(from + side * edge, to + side * edge, wades ? 0.9f : 0.8f, wades ? 1 : 0, wades ? 150 : 255);
         }
         else if (floats && kind == Mover.Ship)
         {
-            foreach (float edge in (ReadOnlySpan<float>)[-2.6f, 0, 2.6f]) Line(from + side * edge + back * 11.5f, to + side * edge + back * 11.5f, edge == 0 ? 1.5f : 1, 1, 235);
-            foreach (float edge in (ReadOnlySpan<float>)[-2.2f, 2.2f]) Line(from + side * edge - back * 9, to + side * edge - back * 9, 0.8f, 1, 200);
+            foreach (float edge in (ReadOnlySpan<float>)[-2.6f, 0, 2.6f]) Line(from + side * edge + back * 11.5f, to + side * edge + back * 11.5f, edge == 0 ? 1.4f : 0.9f, 1, (int)(250 * pace));
+            foreach (float edge in (ReadOnlySpan<float>)[-2.2f, 2.2f]) Line(from + side * edge - back * 9, to + side * edge - back * 9, 0.7f, 1, (int)(130 * pace * pace));
         }
-        else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.5f, 1.5f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.9f, 1, 215);
+        else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.8f, 1, (int)(235 * pace));
         else Line(from, to, 1.5f, 0, 55); // a hovercraft only ruffles the sand
+    }
+
+    /// <summary>A round mark with a ragged edge: burnt ground after an explosion, or churned water.</summary>
+    public void Stain(Vector3 place, float radius, bool foam, int strength)
+    {
+        int middleX = (int)(place.X * Fine), middleY = (int)(place.Z * Fine), reach = (int)(radius * Fine * 1.3f);
+        for (int row = Math.Max(0, middleY - reach); row <= Math.Min(High - 1, middleY + reach); row++)
+            for (int column = Math.Max(0, middleX - reach); column <= Math.Min(Wide - 1, middleX + reach); column++)
+            {
+                float dx = column - middleX, dy = row - middleY, angle = Mathf.Atan2(dy, dx);
+                float edge = radius * Fine * (1 + 0.10f * Mathf.Sin(angle * 3 + place.X) + 0.08f * Mathf.Sin(angle * 7 + place.Z) + 0.07f * Mathf.Sin(angle * 13));
+                int mark = (int)(strength * Math.Clamp(1.5f * (1 - Mathf.Sqrt(dx * dx + dy * dy) / edge), 0, 1)), at = (row * Wide + column) * 2 + (foam ? 1 : 0);
+                if (mark > _marks[at]) _marks[at] = (byte)mark;
+            }
     }
 
     private void Line(Vector2 from, Vector2 to, float radius, int channel, int strength)
@@ -67,7 +83,7 @@ public sealed class Trails
             {
                 var point = new Vector2(column + 0.5f, row + 0.5f) - from;
                 float far = (point - way * Math.Clamp(point.Dot(way) / length, 0, 1)).Length();
-                int mark = (int)(strength * Math.Clamp(1.25f - far / radius, 0, 1)), at = (row * Wide + column) * 2 + channel;
+                int mark = (int)(strength * Math.Clamp((channel == 0 ? 1.7f : 1.25f) - far / radius, 0, 1)), at = (row * Wide + column) * 2 + channel;
                 if (mark > _marks[at]) _marks[at] = (byte)mark;
             }
     }
@@ -83,7 +99,7 @@ public sealed class Trails
             {
                 int track = _marks[at * 2], foam = _marks[at * 2 + 1];
                 if (track > 0) _marks[at * 2] = (byte)Math.Max(0, track - (_depth[at] < water ? 14 : 1));
-                if (foam > 0) _marks[at * 2 + 1] = (byte)Math.Max(0, foam - 3 - foam / 16);
+                if (foam > 0) _marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
             }
         });
         _image.SetData(Wide, High, false, Image.Format.Rg8, _marks);

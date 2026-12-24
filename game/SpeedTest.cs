@@ -81,9 +81,9 @@ public partial class SpeedTest : Node3D
         FreeRate();
         foreach (int cell in Match.VentCell)
         {
-            var vent = new VentModel { Position = Snapshot.OnGround(map, cell) };
+            var vent = new VentModel(Snapshot.OnGround(map, cell), _terrain.Land);
             AddChild(vent);
-            vent.Show(UnitModels.TeamColour[0], 0, true);
+            vent.Show(0, -1, false, 0, 0);
         }
         if (Chooses) _rounds.Add((300, Quality.High));
         else foreach (int units in (ReadOnlySpan<int>)[300, 600]) _rounds.Add((units, Graphics.Level));
@@ -233,8 +233,7 @@ public partial class SpeedTest : Node3D
         Mover kind = _world.Kind[_shooter];
         Vector3 from = _place[_shooter], way = _place[Target(_shooter)] - from;
         Vector3 to = from + (way.Length() > 45 ? way.Normalized() * 45 : way) + Vector3.Up * 1.8f;
-        _units.Fire(_shooter);
-        _effects.Shot(kind, UnitModels.MuzzleOf(kind, from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        _effects.Shot(kind, _units.Fire(_shooter, kind, from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
         _effects.Hit(to, true, false);
         if (_shooter % 20 == 0) _effects.Explode(from, 1);
     }

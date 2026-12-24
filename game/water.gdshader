@@ -11,6 +11,7 @@ uniform vec2 map_size;
 uniform float level;
 uniform float preview;
 uniform vec3 to_sun;
+uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
 varying vec3 place;
 
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -27,7 +28,7 @@ void fragment() {
 	vec2 uv = place.xz;
 	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
 
-	vec3 big = wave(uv / 46.0, 2.0), small = wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6);
+	vec3 big = wave(uv / 46.0, 2.0), small = full ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm);
 	NORMAL_MAP = vec3(0.5 + lean, 1.0);
 
@@ -39,7 +40,7 @@ void fragment() {
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4))).r;
-	float lace = texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r;
+	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r : bubbles;
 	float shore = depth / max(shape.a, 0.02); // distance to the beach in m
 	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * shape.g + 0.05 * (uv.x - uv.y));
 	float near = smoothstep(1.0 + 1.6 * breath + 2.4 * lace, 0.0, shore);

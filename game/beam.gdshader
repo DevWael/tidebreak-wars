@@ -1,12 +1,18 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled;
 
-// A column of light over a vent. It fades towards its edges and its top.
+// A column of light over a vent. It covers a little of what is behind it, because light alone cannot be seen
+// over pale sand. It fades towards its edges and its top, and rings of light climb up in it.
 uniform vec3 colour : source_color;
-uniform float strength;
+uniform float strength; // 0 to 1
 
 void fragment() {
-	float middle = pow(abs(dot(normalize(NORMAL), VIEW)), 2.5);
-	float rise = 0.75 + 0.25 * sin(UV.y * 40.0 + TIME * 5.0);
-	ALBEDO = colour * strength * middle * rise * UV.y * smoothstep(1.0, 0.9, UV.y);
+	// How much the wall of the column faces the camera, without the steep look down.
+	vec2 wall = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xz), eye = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xz);
+	float middle = pow(clamp(dot(wall, eye), 0.0, 1.0), 1.8);
+	float height = 1.0 - 2.0 * UV.y; // the wall of the engine's cylinder has the upper half of the picture
+	float climb = 0.8 + 0.2 * sin(height * 34.0 - TIME * 4.0);
+	float light = strength * middle * climb * pow(1.0 - height, 1.7) * smoothstep(0.0, 0.05, height);
+	ALBEDO = mix(colour, vec3(1.0), 0.18 * pow(middle, 6.0)) * light * 1.6;
+	ALPHA = light * 0.9;
 }

@@ -317,6 +317,7 @@ public sealed class Landscape
             if (gap > 1) off++;
         }
         var wrong = new List<string>();
+        if (_height.Any(h => !float.IsFinite(h)) || Shape.Any(s => !Half.IsFinite(s))) wrong.Add("the landscape has broken numbers");
         if (dryButFloods > 5) wrong.Add($"{dryButFloods} cells look dry but flood");
         if (wetButSafe > 5) wrong.Add($"{wetButSafe} cells look flooded but are safe");
         if (grassFloods > 20) wrong.Add($"{grassFloods} cells have grass but flood");
