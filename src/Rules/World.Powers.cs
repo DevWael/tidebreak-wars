@@ -16,9 +16,7 @@ public sealed partial class World
         Destroy(i, EventKind.Destroyed);
     }
 
-    // The tick from which it can aim again. It lies a few ticks ahead at most, so nobody who gets the slot later inherits it.
-    private readonly int[] _blindUntil;
-    internal int BlindUntil(int i) => _blindUntil[i];
+    private readonly int[] _blindUntil;     // the tick from which it can aim again
 
     /// <summary>It sees nothing to shoot at for some ticks: a sandstorm is around it.</summary>
     internal void Blind(int i, int ticks) => _blindUntil[i] = Math.Max(_blindUntil[i], Tick + ticks);

@@ -270,6 +270,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
+            _blindUntil[i] = 0;
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -341,6 +342,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             hash.Add(IdOf(i));
+            if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a sandstorm was, so that other matches keep their number
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);

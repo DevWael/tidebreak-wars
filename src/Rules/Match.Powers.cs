@@ -452,7 +452,6 @@ public sealed partial class Match
     private void AddPowers(ref Hash hash)
     {
         hash.Add(_launched);
-        if (Strikes.Count > 0) for (int i = 0; i < World.Count; i++) hash.Add(World.BlindUntil(i));
         foreach (Strike strike in Strikes)
         {
             foreach (int number in (ReadOnlySpan<int>)[strike.Number, strike.Power.Index, strike.Start, strike.Source, strike.Done, strike.Washed, strike.X, strike.Y, strike.WantX, strike.WantY, strike.Health]) hash.Add(number);
