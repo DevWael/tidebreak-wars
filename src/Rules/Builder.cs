@@ -87,12 +87,12 @@ public sealed class Builder
     private int Turn(int cell) => _side == 0 ? cell : _world.Map.Mirror(cell);
 
     /// <summary>The cell in the middle of a unit. That of a building can lie between two cells: then it is the one on the same end for both sides.</summary>
-    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - _world.Team[i], y - _world.Team[i]);
+    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - _world.Team[i], y - (_world.Map.Plan.Facing ? 0 : _world.Team[i]));
 
     private bool OnMap(int x, int y) => (uint)x < _world.Map.Wide && (uint)y < _world.Map.High;
 
     /// <summary>The same for the place of a building.</summary>
-    private int TurnFor(UnitType building, int cell) => Turn(cell) + Map.ShiftFor(building, _side);
+    private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _side);
 
     public void Think()
     {
@@ -752,7 +752,7 @@ public sealed class Builder
         for (int n = 0; n < 500; n++)
         {
             (int x, int y) = Around(n);
-            if (_side == 1) (x, y) = (-x, -y);
+            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
             if (OnMap(x, y) && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
         }
@@ -765,7 +765,7 @@ public sealed class Builder
         for (int n = 0; n < 1600; n++)
         {
             (int x, int y) = Around(n);
-            if (_side == 1) (x, y) = (-x, -y);
+            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
             if (OnMap(x, y) && _world.Map.EverOpen(Mover.Ship, y * Map.Width + x) && !_world.Map.IsBlocked(y * Map.Width + x)) return y * Map.Width + x;
         }

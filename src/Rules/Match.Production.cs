@@ -25,7 +25,7 @@ public sealed partial class Match
             // Allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
             int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
-            int Shift(Role role) => Map.ShiftFor(World.Types[Own(player, role)], side);
+            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], side);
             World.Add(Own(player, Role.Command), player, At(0) + Shift(Role.Command));
             World.Add(Own(player, Role.Turret), player, (side == 0 ? step : -step) + World.Map.Front(side) + Shift(Role.Turret)); // between the two ramps
             World.Add(Own(player, Role.Tank), player, At(14));

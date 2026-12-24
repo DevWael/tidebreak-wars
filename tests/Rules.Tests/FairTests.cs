@@ -49,6 +49,18 @@ public class FairTests
         }
     }
 
+    [Fact]
+    public void A_building_covers_the_same_ground_on_both_sides_of_every_map()
+    {
+        foreach (MapPlan plan in MapFile.All)
+        {
+            var map = new Map(plan.Title);
+            int cell = map.High / 2 * Map.Width + map.Wide / 3;
+            foreach (UnitType building in Catalogue.Standard.All.Where(t => t.IsBuilding))
+                Assert.Equal(Map.Under(building, cell).Select(map.Mirror).Order(), Map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
+        }
+    }
+
     [Theory]
     [InlineData(Mover.Hover)]
     [InlineData(Mover.Land)]
