@@ -50,8 +50,7 @@ public sealed partial class World
                 foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
                 break;
             case OrderKind.Attack:
-                int target = SlotOf(command.Target);
-                foreach (int i in units) Attack(i, target);
+                foreach (int i in units) Attack(i, KnownSlot(i, command.Target));
                 break;
             case OrderKind.ForceFire:
                 foreach (int i in units) FireAtPlace(i, command.Cell);
@@ -89,11 +88,11 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target == i || Blow(i, target) == 0) return;
+        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
-        if (!InRange(i, target)) Follow(i);
+        if (!Shows(i, target) || !InRange(i, target)) Follow(i);
     }
 
     private void FireAtPlace(int i, int cell)
@@ -153,7 +152,7 @@ public sealed partial class World
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);
-        if (kind == OrderKind.Attack) { Attack(i, SlotOf(target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
+        if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
@@ -248,8 +247,10 @@ public sealed partial class World
         if (Kind[i] == Mover.Fixed) { Halt(i); return; }
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
-        int place = FiringPlace(i, CellOf(_target[i]));
-        if (place < 0) { Halt(i); return; }
+        bool seen = Shows(i, _target[i]);
+        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
+        if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;
         Request(i);
     }
@@ -280,9 +281,9 @@ public sealed partial class World
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
             {
                 int place = ny * Map.Width + nx;
-                if (_finder.ReservedUntil[place] > Tick + ticks) continue;
-                _finder.ReservedUntil[place] = Tick + ticks;
-                _reservedBy[place] = i;
+                if (_finder.ReservedUntil[Team[i]][place] > Tick + ticks) continue;
+                _finder.ReservedUntil[Team[i]][place] = Tick + ticks;
+                _reservedBy[Team[i]][place] = i;
             }
     }
 
@@ -292,7 +293,7 @@ public sealed partial class World
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = _spot[i] % Map.Width, y = _spot[i] / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
-                if (_reservedBy[ny * Map.Width + nx] == i) _finder.ReservedUntil[ny * Map.Width + nx] = 0;
+                if (_reservedBy[Team[i]][ny * Map.Width + nx] == i) _finder.ReservedUntil[Team[i]][ny * Map.Width + nx] = 0;
         _spot[i] = -1;
     }
 
@@ -310,7 +311,7 @@ public sealed partial class World
                     int place = team == 1 ? Map.Cells - 1 - (y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;
-                    if (_finder.ReservedUntil[place] <= Tick || _reservedBy[place] == unit) return place;
+                    if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;
                 }
         return fallback;
     }
@@ -324,12 +325,24 @@ public sealed partial class World
 
     private void FindPaths()
     {
+        if (Views.Count > 0)
+        {
+            // Each side has its own share of the time. So nobody can tell from slow units that a hidden enemy is busy.
+            for (int side = 0; side < 2; side++)
+                for (int end = CellsSearched + SearchBudget * 2 / 3; CellsSearched < end && _requests[side].TryDequeue(out int i);) Search(i);
+            return;
+        }
         // The sides take turns. With one queue, the side that gives its orders first would always set off first.
         while (CellsSearched < SearchBudget && (_requests[_turn].TryDequeue(out int i) || _requests[1 - _turn].TryDequeue(out i)))
         {
             _turn = 1 - Team[i];
+            Search(i);
+        }
+
+        void Search(int i)
+        {
             _queued[i] = false;
-            if (!Alive[i] || _goal[i] == -1) continue;
+            if (!Alive[i] || _goal[i] == -1) return;
             FindPath(i);
             Searches++;
         }

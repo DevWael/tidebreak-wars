@@ -3,7 +3,10 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>What the player can see of the match after a tick. The drawing side only reads this, never the running rules.</summary>
+/// <summary>
+/// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
+/// no number behind. The drawing side only reads this, never the running rules, so nothing can give him away.
+/// </summary>
 public sealed class Snapshot
 {
     public const int Capacity = 500;
@@ -29,12 +32,21 @@ public sealed class Snapshot
     public float[] Capture = [];
     public bool[] Contested = [];
     public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
+    public bool[] Found = [];              // vents the player has seen
+    public readonly ulong[] InSight = new ulong[Sightlines.High * Sightlines.Words], Known = new ulong[Sightlines.High * Sightlines.Words]; // see Vision
+    /// <summary>Shows everything: development pictures, and the end of a match.</summary>
+    public bool Open;
     public readonly List<Event> Events = [];
     public int Count, Tick, Winner, LeadChanges;
 
     public void Read(Match match)
     {
         World world = match.World;
+        TeamView view = world.Views[Battle.Player];
+        bool all = Open || match.Winner >= 0;
+        view.Vision.Seen.CopyTo(InSight);
+        view.Vision.Found.CopyTo(Known);
+        if (all) { Array.Fill(InSight, ulong.MaxValue); Array.Fill(Known, ulong.MaxValue); }
         Count = world.Count;
         Tick = world.Tick;
         Winner = match.Winner;
@@ -43,11 +55,12 @@ public sealed class Snapshot
         float water = Tide.Level(Tick) / 1000f;
         for (int i = 0; i < Count; i++)
         {
-            Alive[i] = world.Alive[i];
+            Alive[i] = all ? world.Alive[i] : view.CanSee(i);
+            Team[i] = world.Team[i];
+            if (!all && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
-            Team[i] = world.Team[i];
             Id[i] = world.IdOf(i);
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
@@ -71,26 +84,40 @@ public sealed class Snapshot
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
         }
-        if (Owner.Length != match.Owner.Length) (Owner, Capture, Contested) = (new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length]);
+        if (Owner.Length != match.Owner.Length) (Owner, Capture, Contested, Found) = (new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);
         for (int v = 0; v < Owner.Length; v++)
         {
             Owner[v] = match.Owner[v];
-            Capture[v] = match.Capture[v] / (float)Match.CaptureTime;
-            Contested[v] = match.Contested[v];
+            // Everybody hears who took a vent. How a fight for it goes, only those who see it know.
+            bool watched = all || view.Sees(world.Map.Vents[v].Cell);
+            Found[v] = all || view.Knows(world.Map.Vents[v].Cell);
+            Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : Owner[v] * 2 - 1;
+            Contested[v] = watched && match.Contested[v];
         }
         for (int team = 0; team < 2; team++)
         {
             Score[team] = match.Score(team);
-            LostInBattle[team] = world.LostInBattle[team];
-            LostToWater[team] = world.LostToWater[team];
+            LostInBattle[team] = all || team == Battle.Player ? world.LostInBattle[team] : 0;
+            LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
         }
-        Events.AddRange(world.Events);
+        foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it.</summary>
     public Command WithIds(Command order) => order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
+
+    /// <summary>Whether the player has ever seen a place.</summary>
+    public bool Knows(Vector3 place) => KnowsAt((int)(place.X * 1000), (int)(place.Z * 1000));
+    /// <param name="cell">A cell of the Map.</param>
+    public bool Knows(int cell) => KnowsAt(Map.CentreX(cell), Map.CentreY(cell));
+
+    private bool KnowsAt(int x, int y)
+    {
+        int cell = Sightlines.CellAt(x, y), column = cell % Sightlines.Wide;
+        return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
+    }
 
     /// <summary>Height of the ground as it is drawn, in m.</summary>
     public static float GroundAt(Map map, int x, int y) => Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);

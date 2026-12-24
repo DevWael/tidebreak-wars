@@ -13,6 +13,15 @@ public static class Settings
     public static readonly (string Name, string Key, bool First)[] Switches =
         [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silence when another window is in front", "background", false)];
 
+    /// <summary>The match option "map known": the ground shows from the start, the enemy still does not.</summary>
+    public static bool MapKnown { get; private set; }
+
+    public static void SetMapKnown(bool known)
+    {
+        MapKnown = known;
+        Save();
+    }
+
     /// <summary>How the screen and the view behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
@@ -65,6 +74,7 @@ public static class Settings
                 float saved = file.GetValue("volume", Volumes[i].Bus, _volume[i]).AsSingle();
                 if (float.IsFinite(saved)) _volume[i] = Math.Clamp(saved, 0, 1);
             }
+            MapKnown = file.GetValue("match", "map_known", false).AsBool();
             for (int i = 0; i < _habit.Length; i++) _habit[i] = file.GetValue("controls", Habits[i].Key, _habit[i]).AsBool();
             for (int i = 0; i < _pace.Length; i++) if (file.GetValue("controls", Paces[i].Key, 1f).AsSingle() is var pace && float.IsFinite(pace)) _pace[i] = Math.Clamp(pace, 0.5f, 2);
             Keys.Read(file);
@@ -105,6 +115,7 @@ public static class Settings
         var file = new ConfigFile();
         for (int i = 0; i < _volume.Length; i++) file.SetValue("volume", Volumes[i].Bus, _volume[i]);
         for (int i = 0; i < _on.Length; i++) file.SetValue("sound", Switches[i].Key, _on[i]);
+        file.SetValue("match", "map_known", MapKnown);
         for (int i = 0; i < _habit.Length; i++) file.SetValue("controls", Habits[i].Key, _habit[i]);
         for (int i = 0; i < _pace.Length; i++) file.SetValue("controls", Paces[i].Key, _pace[i]);
         Keys.Write(file);

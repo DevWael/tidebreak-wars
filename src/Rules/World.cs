@@ -93,7 +93,8 @@ public sealed partial class World
     private readonly List<PathFinder.Stop>[] _path;
     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
-    private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
+    private readonly int[] _reload, _lastHit, _target;
+    private readonly int[][] _reservedBy = [new int[Map.Cells], new int[Map.Cells]]; // for each side: it cannot know where a hidden enemy parks
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
     private readonly List<(OrderKind Kind, int Cell, int Target, int Pace)>[] _plan; // Pace: the speed of a whole line, or 0
     private readonly int[] _until;          // the phase of the sea that the unit waits for
@@ -103,6 +104,8 @@ public sealed partial class World
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
     private readonly Queue<(int Slot, int From)> _free = new(); // slots of lost units, and the tick from which a new one may have them
     private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
+    /// <summary>What each side sees and remembers. Empty in the crowd test, where nobody looks at anybody.</summary>
+    public IReadOnlyList<TeamView> Views { get; private set; } = [];
     private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
@@ -137,7 +140,8 @@ public sealed partial class World
         _queued = new bool[capacity];
         _plan = new List<(OrderKind, int, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
-        Array.Fill(_reservedBy, -1);
+        if (!settings.Combat) (_reservedBy[1], _finder.ReservedUntil[1]) = (_reservedBy[0], _finder.ReservedUntil[0]); // the crowd is one army
+        foreach (int[] places in _reservedBy) Array.Fill(places, -1);
 
         T[] Each<T>() where T : unmanaged
         {
@@ -145,6 +149,13 @@ public sealed partial class World
             _lists.Add((list, i => list[i] = default, count => System.Runtime.InteropServices.MemoryMarshal.AsBytes(list.AsSpan(0, count))));
             return list;
         }
+    }
+
+    /// <summary>From now on each side only knows what its units have seen. Call it when the first units are in place.</summary>
+    public void OpenEyes(bool mapKnown = false)
+    {
+        var land = new Sightlines(Map);
+        Views = [new TeamView(this, 0, land, mapKnown), new TeamView(this, 1, land, mapKnown)];
     }
 
     private delegate ReadOnlySpan<byte> Bytes(int count);
@@ -205,10 +216,21 @@ public sealed partial class World
     private bool TakeSlot(out int i)
     {
         i = Count;
-        if (_free.TryPeek(out var free) && free.From <= Tick)
+        // A side that still remembers the lost unit goes on believing in it, so its slot has to wait. Otherwise an attack
+        // that suddenly ends would tell that he is gone.
+        int free = -1;
+        for (int tries = _free.Count; tries > 0 && free < 0 && _free.Peek().From <= Tick; tries--)
         {
-            i = _free.Dequeue().Slot;
+            var next = _free.Dequeue();
+            bool wanted = Views.Any(v => v.Remembers(next.Slot));
+            for (int other = 0; other < Count && !wanted; other++) wanted = Alive[other] && _target[other] == next.Slot;
+            if (wanted) _free.Enqueue(next); else free = next.Slot;
+        }
+        if (free >= 0)
+        {
+            i = free;
             Generation[i]++;
+            foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
             for (int other = 0; other < Count; other++)
             {
@@ -263,6 +285,7 @@ public sealed partial class World
         Move();
         if (Settings.Combat) Weather();
         Tick++;
+        foreach (TeamView view in Views) view.Look();
     }
 
     /// <summary>A fingerprint of everything that can differ. Two computers in step always show the same one.</summary>
@@ -285,12 +308,21 @@ public sealed partial class World
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
         hash.Add(_turn);
-        for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[cell] << 32 | (uint)_reservedBy[cell]); }
+        for (int side = 0; side < (Settings.Combat ? 2 : 1); side++)
+            for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
+        foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
         return hash.Value;
     }
 
     public UnitType TypeOf(int i) => Types[Type[i]];
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
+    /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>
+    private int KnownSlot(int i, int id)
+    {
+        int slot = id & 0xFFFF;
+        return id >= 0 && slot < Count && Generation[slot] == id >> 16 && Knows(i, slot) ? slot : -1;
+    }
+
     /// <summary>The place a unit was ordered to, or -1. A step it takes by itself does not count.</summary>
     public int GoalOf(int i) => _later[i] >= 0 ? _later[i] : Order[i] switch
     {
@@ -307,7 +339,7 @@ public sealed partial class World
     public bool WaitsForTide(int i) => _later[i] >= 0;
 
     /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
-    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, SlotOf(p.Target)))];
+    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

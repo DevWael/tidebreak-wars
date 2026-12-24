@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { TideRisk, Attacked, Lost, Drowned, VentThreat, VentLost, Score, VentTaken, Arrived }
+public enum AlertKind { TideRisk, Attacked, Lost, Drowned, VentThreat, VentLost, Score, VentTaken, VentFound, Arrived }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -19,8 +19,8 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public int Vent { get; set; } = -1;
     public string Text { get; set; } = "";
     public int Count => Types.Values.Sum();
-    public bool Good => Kind is AlertKind.VentTaken or AlertKind.Arrived;
-    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned => Look.Sea, AlertKind.VentThreat or AlertKind.Score => Look.Gold, AlertKind.VentTaken or AlertKind.Arrived => Look.Good, _ => Look.Danger };
+    public bool Good => Kind is AlertKind.VentTaken or AlertKind.VentFound or AlertKind.Arrived;
+    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned => Look.Sea, AlertKind.VentThreat or AlertKind.Score => Look.Gold, AlertKind.VentTaken or AlertKind.Arrived => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
     public string Icon => Kind switch
     {
         AlertKind.TideRisk or AlertKind.Drowned => "wave", AlertKind.Attacked => "attack", AlertKind.Lost => "lost", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
@@ -130,6 +130,7 @@ public sealed class Alerts(Battle battle)
         AlertKind.Drowned => $"The sea took {Names(alert)}{Where(alert.Place)}",
         AlertKind.VentThreat => $"The enemy is at your {Vent(alert.Vent)}",
         AlertKind.VentLost => $"The enemy took the {Vent(alert.Vent)}",
+        AlertKind.VentFound => $"You found the {Vent(alert.Vent)}" + (battle.Now.Owner[alert.Vent] == 1 - Battle.Player ? ", the enemy holds it" : ""),
         AlertKind.VentTaken => $"You hold the {Vent(alert.Vent)}",
         AlertKind.Arrived => $"{Names(alert)} arrived",
         _ => alert.Text,
@@ -147,7 +148,7 @@ public sealed class Alerts(Battle battle)
 
     private string Where(Vector3 place)
     {
-        for (int v = 0; v < battle.Now.Owner.Length; v++) if (Flat(battle.VentPlace(v) - place).Length() < 45) return $" at the {Vent(v)}";
+        for (int v = 0; v < battle.Now.Owner.Length; v++) if (battle.Now.Found[v] && Flat(battle.VentPlace(v) - place).Length() < 45) return $" at the {Vent(v)}";
         int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
         return Map.InBase(Battle.Player, cell, 4) ? " at your base" : Map.InBase(1 - Battle.Player, cell, 4) ? " at the enemy base" : "";
     }

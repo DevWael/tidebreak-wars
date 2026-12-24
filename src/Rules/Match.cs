@@ -58,6 +58,7 @@ public sealed partial class Match
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (byte player = 0; player < setup.Players.Length; player++) Add(kind, player);
+        World.OpenEyes(setup.MapKnown);
         if (replay || setup.Players.All(p => p.Computer == null)) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
@@ -80,6 +81,13 @@ public sealed partial class Match
         HoldVents();
         if (HasBases) { LeaveWrecks(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
+    }
+
+    /// <summary>How many units of a type a side has received by now by the rules of the match. Everybody may know this.</summary>
+    public int Supplied(int side, int type)
+    {
+        int kind = Array.IndexOf(_types, type);
+        return kind < 0 ? 0 : (Start[kind] + World.Tick / ReinforceEvery * Wave.Count(w => w == kind)) * Setup.Players.Count(p => p.Side == side);
     }
 
     /// <summary>A fingerprint of everything that can differ: the world, the vents, the points and what players own.</summary>

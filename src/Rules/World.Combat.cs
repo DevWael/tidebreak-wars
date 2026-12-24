@@ -11,6 +11,20 @@ public sealed partial class World
 
     public int RangeOf(int i) => Locked[i] && Tick >= _busyUntil[i] ? TypeOf(i).Range * 7 / 5 : TypeOf(i).Range;
 
+    /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
+    private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
+
+    /// <summary>Whether a unit can go after another: its side has met it and has not seen it fall. It may not know yet that the other is lost.</summary>
+    private bool Knows(int i, int other) => Shows(i, other) || Views.Count > 0 && Team[other] != Team[i] && Views[Team[i]].HasMet(other) && !Views[Team[i]].SawFall(other);
+
+    /// <summary>The cell where another unit is, or where it was when its side last saw it.</summary>
+    private int KnownPlace(int i, int other)
+    {
+        if (Shows(i, other) || Views.Count == 0) return CellOf(other);
+        (int x, int y, _, _) = Views[Team[i]].LastSeen(other);
+        return Map.CellAt(x, y);
+    }
+
     private bool InRange(int i, int enemy)
     {
         long range = RangeOf(i);
@@ -26,12 +40,15 @@ public sealed partial class World
         if (_reload[i] > 0) _reload[i]--;
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
-        if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Alive[_target[i]])) { _target[i] = -1; Halt(i); NextWaypoint(i); }
+        if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
-        if (Order[i] == OrderKind.Attack && (Tick + i) % 20 == 0 && !_queued[i] && !InRange(i, _target[i]) &&
-            (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], X[_target[i]], Y[_target[i]], RangeOf(i)))) Follow(i);
-        if (Aim[i] >= 0 && (!Alive[Aim[i]] || !InRange(i, Aim[i]))) Aim[i] = -1;
+        if (Order[i] == OrderKind.Attack && (Tick + i) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))
+        {
+            int there = KnownPlace(i, _target[i]);
+            if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), RangeOf(i))) Follow(i);
+        }
+        if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + i) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
         // Swamped tanks cannot fire. Beached ships can.
         if (Aim[i] < 0 || _reload[i] > 0 || Kind[i] == Mover.Land && IsCaught(i)) return;
@@ -51,7 +68,7 @@ public sealed partial class World
         long bestScore = 0, range = RangeOf(i);
         for (int enemy = 0; enemy < Count; enemy++)
         {
-            if (!Alive[enemy] || Team[enemy] == Team[i]) continue;
+            if (Team[enemy] == Team[i] || !Shows(i, enemy)) continue;
             long square = DistanceBetween(i, enemy);
             if (square > range * range || Blow(i, enemy) == 0) continue;
             reachable++;
@@ -64,7 +81,7 @@ public sealed partial class World
             if (score > bestScore) { bestScore = score; best = enemy; }
         }
         _inReach[i] = reachable;
-        return Order[i] == OrderKind.Attack && _target[i] >= 0 && InRange(i, _target[i]) ? _target[i] : best;
+        return Order[i] == OrderKind.Attack && _target[i] >= 0 && Shows(i, _target[i]) && InRange(i, _target[i]) ? _target[i] : best;
     }
 
     private void Fire(int i, int enemy)
@@ -72,8 +89,11 @@ public sealed partial class World
         _reload[i] = TypeOf(i).Reload;
         bool hit = !_moved[enemy] || _random.Next(100) < HitChance(i, enemy);
         Note(hit ? EventKind.Shot : EventKind.Miss, i, enemy);
-        if (hit) { _hits.Add((i, enemy)); _landing[enemy] += Blow(i, enemy); }
+        if (hit) { _hits.Add((i, enemy)); _landing[enemy] += Blow(i, enemy); } else ShowsHimself(i, enemy);
     }
+
+    /// <summary>Nobody can shoot at a side without showing it where he stands.</summary>
+    private void ShowsHimself(int i, int enemy) { if (Views.Count > 0 && Team[enemy] != Team[i]) Views[Team[enemy]].ShotBy(i); }
 
     /// <summary>All hits of a tick land together, so nobody wins by being first in the list.</summary>
     private void Resolve()
@@ -86,6 +106,7 @@ public sealed partial class World
     private void Hit(int i, int enemy)
     {
         if (!Alive[enemy]) return;
+        ShowsHimself(i, enemy);
         Health[enemy] -= Blow(i, enemy);
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;

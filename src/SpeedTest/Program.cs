@@ -5,13 +5,13 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
-//   dotnet run -c Release --project src/SpeedTest -- scripts [matches]                   each level against two simple ways to play
+//   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
-if (mode == "scripts") return Scripts(Number(1, 20));
+if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 
@@ -112,9 +112,11 @@ int Ladder(int count)
     return 0;
 }
 
-// Two players that never think. One sends the whole army to the nearest vent it does not hold, every 20 seconds, as a
-// beginner does. The other gives every unit one vent for good. Easy should lose to both, Medium should beat both.
-int Scripts(int count)
+// Two players that never think. They know where the vents are, as a person does who has played before.
+// One sends the whole army to the nearest vent it does not hold, every 20 seconds, as a
+// beginner does. The other gives every unit one vent for good. On a known map Easy should lose to both and Medium should beat both.
+// On a hidden map Medium loses to the spread army about two times in three, because it has to find the vents first.
+int Scripts(int count, bool known)
 {
     foreach (BotLevel level in new[] { BotLevel.Easy, BotLevel.Medium, BotLevel.Hard })
         foreach (bool spread in new[] { false, true })
@@ -123,7 +125,7 @@ int Scripts(int count)
             Parallel.For(0, count, parallel, n =>
             {
                 byte me = (byte)(n % 2);
-                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null));
+                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null) with { MapKnown = known });
                 World world = match.World;
                 while (match.Winner < 0)
                 {

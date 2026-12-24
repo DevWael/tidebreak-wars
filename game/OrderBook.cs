@@ -15,10 +15,10 @@ public sealed class Step(Command order)
     /// <summary>Where it leads. For an attack this is the last place at which the target was seen, never more.</summary>
     public int Cell { get; set; } = order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd);
 
+    /// <summary>The id of the target. Another unit can have its slot later.</summary>
+    public int TargetId { get; set; } = -1;
     /// <summary>It is done on the spot: use the ability, or wait for the sea.</summary>
     public bool OnTheSpot => Order.Kind is OrderKind.Ability or OrderKind.AwaitTide;
-
-    public bool TargetIsLost { get; set; }
 
     private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
 }
@@ -59,9 +59,10 @@ public sealed class OrderBook
             if (known > left) steps.RemoveRange(0, known - left);
             foreach (Step step in steps)
             {
-                if (step.Order.Kind != OrderKind.Attack || step.TargetIsLost || step.Order.Target is not (>= 0 and var target)) continue;
-                if (!now.Alive[target]) step.TargetIsLost = true; // another unit may have its slot later
-                else step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
+                // Out of sight, the sign stays where he was seen last.
+                if (step.Order.Kind != OrderKind.Attack || step.Order.Target is not (>= 0 and var target) || !now.Alive[target]) continue;
+                if (step.TargetId < 0) step.TargetId = now.Id[target];
+                if (step.TargetId == now.Id[target]) step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
             }
         }
     }

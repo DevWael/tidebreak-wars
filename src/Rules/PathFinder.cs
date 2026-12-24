@@ -32,8 +32,8 @@ public sealed class PathFinder(Map map)
     /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
     public int Margin { get; set; } = 400;
 
-    /// <summary>For each cell, the tick until which a unit has reserved it as a place to stand.</summary>
-    public readonly int[] ReservedUntil = new int[Map.Cells];
+    /// <summary>For each side and cell, the tick until which a unit has reserved it as a place to stand.</summary>
+    public readonly int[][] ReservedUntil = [new int[Map.Cells], new int[Map.Cells]];
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
@@ -67,7 +67,7 @@ public sealed class PathFinder(Map map)
             _done[state] = _search;
             Opened++;
             int cell = state % Map.Cells, now = _time[state] / Sub;
-            if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[cell] <= tick : cell == goal)
+            if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
             {
                 Duration = now;
                 for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
