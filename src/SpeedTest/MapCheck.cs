@@ -55,6 +55,13 @@ internal static class MapCheck
         foreach (Vent vent in map.Vents) if (map.SiteFor(extractor, vent.Cell, map.FootingOf(extractor, vent.Cell) is Footing.Deep or Footing.Floods, 0) is var site && site != Site.Fine) Say(false, $"no extractor can stand on {vent.Name}: {site}");
         Say(true, "vents: " + string.Join(", ", map.Vents.Take(map.Vents.Length / 2).Select(v => $"{v.Name} ({map.FootingOf(extractor, v.Cell)})")));
         for (int f = 0; f < map.Salvage.Length; f++) if (!map.CanPark(Mover.Land, map.Salvage[f]) || map.IsClosed(Mover.Land, map.Salvage[f], 0)) Say(false, $"salvage {f} cannot be collected at Ebb");
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var chosen = new Map(plan.Title, seed);
+            foreach (int field in chosen.Salvage)
+                foreach (Vent vent in chosen.Vents)
+                    if (World.DistanceTo(field, vent.Cell) < 16_000L * 16_000) Say(false, $"with seed {seed} salvage lies on top of {vent.Name}");
+        }
         // The race for vents, with many seeds.
         int fewest = int.MaxValue, worst = 0;
         var where = new HashSet<int>();

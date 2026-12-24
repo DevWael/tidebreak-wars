@@ -145,8 +145,8 @@ public sealed partial class Bot
             for (int cx = step / 2; cx < wide; cx += step)
             {
                 // Both sides count from their own corner.
-                int x = _team == 0 ? cx : wide - 1 - cx, y = _team == 0 ? cy : high - 1 - cy;
-                int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - _team, y * Sightlines.CellSize + Sightlines.CellSize / 2 - _team);
+                int x = _team == 0 ? cx : wide - 1 - cx, down = _world.Map.South(_team), y = down > 0 ? cy : high - 1 - cy;
+                int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - _team, y * Sightlines.CellSize + Sightlines.CellSize / 2 - (down > 0 ? 0 : 1));
                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
                 int value = 0;
                 for (int dy = -2; dy <= 2; dy++)

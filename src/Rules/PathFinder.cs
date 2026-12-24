@@ -17,6 +17,7 @@ public sealed class PathFinder(Map map)
 
     // The eight neighbours, row by row, and the way to each in mm.
     private static readonly int[] Offset = [-Map.Width - 1, -Map.Width, -Map.Width + 1, -1, 1, Map.Width - 1, Map.Width, Map.Width + 1];
+    private static readonly int[] _leftRight = [2, 1, 0, 4, 3, 7, 6, 5]; // the same neighbours with left and right exchanged
     private static readonly int[] Length = [2828, 2000, 2828, 2000, 2000, 2828, 2000, 2828];
 
     // One entry for each cell and window.
@@ -104,7 +105,7 @@ public sealed class PathFinder(Map map)
             int steps = map.StepsFrom(mover, cell);
             for (int n = 0; n < 8; n++)
             {
-                int way = _mirror ? 7 - n : n;
+                int way = !_mirror ? n : map.Plan.Facing ? _leftRight[n] : 7 - n;
                 if ((steps >> way & 1) == 0) continue;
                 int next = cell + Offset[way], length = Length[way];
                 bool always = map.NeverCloses(mover, next);
@@ -193,7 +194,7 @@ public sealed class PathFinder(Map map)
         return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
     }
 
-    private int Mirror(int state) => _mirror ? state / Map.Cells * Map.Cells + Map.Cells - 1 - state % Map.Cells : state;
+    private int Mirror(int state) => _mirror ? state / Map.Cells * Map.Cells + map.Opposite(state % Map.Cells) : state;
 
     // A binary heap of (cost, state). The state number breaks ties, so the order never varies.
     private void Push(int cost, int state)

@@ -221,7 +221,7 @@ public sealed partial class World
         Born[i] = Tick;
         X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
         Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
-        FaceY[i] = team == 0 ? 1000 : -1000;
+        FaceY[i] = 1000 * Map.South(team);
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
@@ -253,7 +253,7 @@ public sealed partial class World
         // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
         int aside = Team[i] == 0 ? 500 : -500;
         X[i] = _checkX[i] = X[building] + aside;
-        Y[i] = _checkY[i] = Y[building] + aside;
+        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(Team[i]);
         return i;
     }
 

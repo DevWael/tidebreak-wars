@@ -166,6 +166,7 @@ def build():
     # Forest: in belts, never on roads, beaches, ramps or the ground of the base.
     grove = noise(x, z, 72, SEED + 40, 3) + 0.25 * noise(x, z, 20, SEED + 41, 2)
     clear = (land > 24) & (p < -7) & (r["ramp"] < -6) & (r["road"] < -11) & (lead < -12) & (lake < -3) & (hill < 7.5) & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 26)
+    grove = shared(w, grove, clear, BASE, 0.04)          # as much forest around both bases
     r["forest"] = (step(-0.02, 0.10, grove) * clear).astype(np.float32)
     return w, r
 
