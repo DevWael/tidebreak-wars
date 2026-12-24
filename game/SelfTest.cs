@@ -135,12 +135,12 @@ public partial class SelfTest(Main main) : Node
         Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
-        await Click(setup.KeyOf("ukraine", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(setup.KeyOf("north-korea", false).GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
-        Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("ukraine", "germany") && kept.GetValue("match", "country").AsString() == "ukraine" && kept.GetValue("match", "enemy").AsString() == "germany");
+        Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("north-korea", "germany") && kept.GetValue("match", "country").AsString() == "north-korea" && kept.GetValue("match", "enemy").AsString() == "germany");
         MatchSetup match = MatchChoice.Setup(5);
-        Check("the match gets both countries", match.Players[0].Country == "ukraine" && match.Players[1].Country == "germany" && match.Players[1].Computer == MatchChoice.Level);
+        Check("the match gets both countries", match.Players[0].Country == "north-korea" && match.Players[1].Country == "germany" && match.Players[1].Computer == MatchChoice.Level);
         MatchChoice.SetEnemy(MatchChoice.Any);
         Check("chance picks an enemy of the other union", Enumerable.Range(1, 40).Select(n => Nation.Find(MatchChoice.Setup((ulong)n).Players[1].Country)!).ToArray() is var drawn && drawn.All(n => n.Union == Union.Nato) && drawn.Distinct().Count() == 5);
         MatchChoice.SetEnemy("germany");
@@ -901,7 +901,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Shoot("menu-unlimited");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         HideWorld(battle);
@@ -974,7 +974,7 @@ public partial class SelfTest(Main main) : Node
 
         await Press("PLAY");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");

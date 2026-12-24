@@ -77,19 +77,19 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after.
+**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after. Pakistan, Ukraine and North Korea were measured later that day, all three columns with veterans. The Sea Tigers went from 700 to 650 then, because North Korea won only 44% before.
 
 | Country | No such weapons | National weapons only | All weapons |
 | --- | --- | --- | --- |
 | United States | 55% | 52% | 54% |
 | France | 60% | 58% | 60% |
 | Germany | 55% | 52% | 56% |
-| Saudi Arabia | 58% | 56% | 57% |
-| Malaysia | 54% | 53% | 57% |
+| Pakistan | 52% | 52% | 54% |
+| Ukraine | 55% | 51% | 52% |
 | Russia | 60% | 56% | 56% |
 | China | 59% | 56% | 56% |
 | Egypt | 56% | 51% | 50% |
-| Libya | 50% | 54% | 52% |
+| North Korea | 55% | 56% | 55% |
 | Iran | 48% | 61% | 58% |
 
 The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
@@ -232,5 +232,5 @@ Real countries deserve care, also in a game with a wink.
 
 ## What is still open
 
-- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test.
+- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test. Pakistan, North Korea and Ukraine have the crews of the countries that they replaced, with five new lines.
 - Bridges that Egypt's engineers lay, ramps that they cut into cliffs, and commandos that board ships: ideas for later.
