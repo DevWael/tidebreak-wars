@@ -59,6 +59,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await Click(FindButton(main, "Match: with bases")!.GetGlobalRect().GetCenter(), MouseButton.Left);

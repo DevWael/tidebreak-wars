@@ -120,7 +120,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             string best = ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "infantry", Armour.Light => "light vehicles", Armour.Heavy => "tanks", Armour.Hull => "ships", _ => "aircraft" };
             Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {type.Range / 1000} m. Best against {best}", 16, text);
         }
-        string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", Mover.Foot => "Swims at Flood, slowly and without its weapons", Mover.Air => "Flies over land and sea", _ => "" };
+        string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", Mover.Foot => "Swims, but cannot fight then", Mover.Air => "Flies over land and sea", _ => "" };
         Icon(this, type.Mover == Mover.Ship ? "anchor" : "wave", at + new Vector2(8, 41), 17, Sea);
         Plain(this, at + new Vector2(24, 46), $"{sea}.  {type.Speed * Tide.TicksPerSecond / 1000f:0.#} m/s, sees {type.Sight / 1000} m", 16, text);
     }

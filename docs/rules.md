@@ -5,16 +5,48 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 ## Units
 
 - A unit lives in a **slot**: `world.X[i]`, `world.Health[i]` and so on. `Alive[i]` first, always.
-- What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]` (land, hover, ship, or fixed for a building). Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability == Ability.LockDown`, `TypeOf(i).Damage == 0`.
+- What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]`. Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability.Holds`, `TypeOf(i).Damage == 0`, `TypeOf(i).Role`.
 - Who commands it: `world.Player[i]` (up to 6). Whose side it is on: `world.Team[i]` (0 or 1). Allies share a side: sight, vents and points go by side; orders, money and army limits go by player.
 - **Slots are used again** 10 seconds after a unit is lost. Whoever keeps something about a unit for longer than a tick has two ways: remember its **id** (`world.IdOf(slot)`; `world.SlotOf(id)` is -1 once the unit is gone), or start afresh when `world.Generation[slot]` changes.
 - A new list for each unit is made with `Each<T>()` in the constructor of `World`. Then it is emptied for a new unit and counts in the fingerprint by itself.
 
 ### Add a unit
 
-1. Add a row to `data/game/units.csv`. All cells are whole numbers; the heading says the unit of measure. `turn` is in 1/1000 of a radian for each tick. `hull_mm` lists the middles of the circles that make up the hull, and `reach_mm` is the length from the middle to the bow. `prefer_*` is how much it likes a target of that armour, in percent, and 0 means that its weapon cannot hit it.
-2. Name a model that `game/UnitModels.cs` knows. Several types may share one.
-3. Run `python3 tools/check.py`: it compares the row with the object reference.
+1. Add a row to `data/game/units.csv`. All cells are whole numbers; the heading says the unit of measure. `turn` is in 1/1000 of a radian for each tick. `hull_mm` lists the middles of the circles that make up the hull, and `reach_mm` is the length from the middle to the bow. `army` is the union, `role` is what it is for: code asks `types.Find("nato", Role.Tank)` and never for a name.
+2. Its weapons are rows of `weapons.csv` (up to two: it fires the one that does more to its target), its ability is a row of `abilities.csv`, and small rules are words in `traits`:
+
+| Trait | What it does |
+| --- | --- |
+| `figures=3` | A squad: one unit, drawn as three. The fewer are left, the less it does |
+| `crushes` | Drives over enemy infantry |
+| `repairs` | A crew of engineers: takes and repairs buildings, repairs machines |
+
+3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
+4. Give it a model in `UnitModels.Models` (`tools/pack_models.py` packs it), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
+5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`).
+
+### Ways of moving
+
+`Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
+
+- **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves the flats like tanks do; with an order it swims.
+- Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
+
+## Weapons and shots
+
+- A volley is decided when it is fired: `Launch` draws the dice, puts a `Shot` for each round into `world.Shots`, and `Land` does the harm when its tick has come. So a match can be played again, and a shot still lands when its gunner has fallen.
+- `flight` in `weapons.csv`: `instant` and `beam` are there at once; `bolt` and `shell` are quick; `missile`, `torpedo` and `drone` follow their target; `rocket` and `bomb` fly to a place, so whoever has moved on is not there. `Weapon.CanBeStopped` says what can be shot down.
+- `blast_mm` hurts everybody in a circle, in full within 30% of it and a quarter at the edge. **Friends take 25%**, the gunner nothing. A shot that was ordered at a place (force attack) spares nobody but the gunner.
+- `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
+- Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
+
+## Abilities
+
+One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`.
+
+## Engineers
+
+The order `Attack` on an enemy building means "take it", and on a damaged friend "repair it" (`world.HasWorkAt`). A building can be taken below half of its health, a command structure below a quarter; it takes five seconds, every hit makes the crew start again, and the crew stays inside. The match removes the building and adds it again for the new owner (`Match.HandOver`), so it gets a new id and the old queue is paid back.
 
 ## Buildings
 
