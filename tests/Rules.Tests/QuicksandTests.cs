@@ -36,6 +36,15 @@ public class QuicksandTests
     }
 
     [Fact]
+    public void Soldiers_swim_over_it_at_Flood()
+    {
+        while (_world.Tick < Tide.FloodAt) _world.Step();
+        int squad = Put("riflemen", Middle);
+        Run(15);
+        Assert.True(_world.Alive[squad] && _world.Health[squad] == _world.TypeOf(squad).Health * 100);
+    }
+
+    [Fact]
     public void Hovercraft_do_not_sink()
     {
         int skiff = Put("skiff-lancer", Middle);

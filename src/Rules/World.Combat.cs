@@ -209,7 +209,8 @@ public sealed partial class World
     public const int QuicksandHolds = 3 * Tide.TicksPerSecond;
     private const int QuicksandHarm = 8;            // percent of the full health in a second
 
-    private bool OnQuicksand(int i) => Kind[i] is Mover.Land or Mover.Foot && Map.IsQuicksand(CellOf(i));
+    // Under deep water it holds nobody: soldiers swim over it.
+    private bool OnQuicksand(int i) => Kind[i] is Mover.Land or Mover.Foot && Map.IsQuicksand(CellOf(i)) && !Map.IsClosed(Mover.Land, CellOf(i), Tick);
 
     /// <summary>How far a unit has sunk into quicksand, from 0 to 1000.</summary>
     public int SinkingOf(int i) => Math.Clamp((_stood[i] - QuicksandHolds) * 1000 / (100 / QuicksandHarm * Tide.TicksPerSecond), 0, 1000);
@@ -217,8 +218,9 @@ public sealed partial class World
     /// <summary>Whoever keeps moving stays on top. Who stands still goes down, and comes up again when he gets going.</summary>
     private void Sink(int i)
     {
-        _stood[i] = !OnQuicksand(i) ? 0 : _moved[i] ? Math.Max(0, _stood[i] - 4) : _stood[i] + 1;
-        if (_stood[i] <= QuicksandHolds || _moved[i]) return;
+        bool moves = Math.Abs(_wayX[i]) + Math.Abs(_wayY[i]) > 30; // also who is slow
+        _stood[i] = !OnQuicksand(i) ? 0 : moves ? Math.Max(0, _stood[i] - 4) : _stood[i] + 1;
+        if (_stood[i] <= QuicksandHolds || moves) return;
         Health[i] -= TypeOf(i).Health * QuicksandHarm / Tide.TicksPerSecond;
         if (Health[i] > 0) return;
         LostToWater[Team[i]]++;
