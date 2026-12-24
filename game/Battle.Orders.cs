@@ -30,6 +30,7 @@ public partial class Battle
     {
         if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned)) return;
         foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
+        Alerts.Forget(i => !Now.Alive[i]);
         for (int n = 0; n < _planned.Count; n++)
         {
             Command old = _planned[n];

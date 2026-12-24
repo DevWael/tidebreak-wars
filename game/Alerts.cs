@@ -1,0 +1,156 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>In order of weight: the first ones matter most.</summary>
+public enum AlertKind { TideRisk, Attacked, Lost, Drowned, VentThreat, VentLost, Score, VentTaken, Arrived }
+
+/// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
+public sealed class Alert(AlertKind kind, Vector3 place, double born)
+{
+    public readonly AlertKind Kind = kind;
+    public readonly double Born = born;
+    public Vector3 Place { get; set; } = place;
+    public double Last { get; set; } = born;
+    /// <summary>Own units that this is about. A click on the news selects those that still live.</summary>
+    public HashSet<int> Units { get; } = [];
+    public Dictionary<int, int> Types { get; } = []; // how many of each type of unit
+    public int Vent { get; set; } = -1;
+    public string Text { get; set; } = "";
+    public int Count => Types.Values.Sum();
+    public bool Good => Kind is AlertKind.VentTaken or AlertKind.Arrived;
+    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned => Look.Sea, AlertKind.VentThreat or AlertKind.Score => Look.Gold, AlertKind.VentTaken or AlertKind.Arrived => Look.Good, _ => Look.Danger };
+    public string Icon => Kind switch
+    {
+        AlertKind.TideRisk or AlertKind.Drowned => "wave", AlertKind.Attacked => "attack", AlertKind.Lost => "lost", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
+    };
+}
+
+/// <summary>
+/// The news of the match, for the list on the screen, the rings on the minimap and the Space key. It only knows what
+/// happened to the player's own units and what is told to everybody, so it can never betray a hidden enemy.
+/// </summary>
+public sealed class Alerts(Battle battle)
+{
+    public const int Remembered = 8;
+    private const double MergeTime = 15, StepPause = 4;
+    private const float MergeReach = 60;
+    private const int RiskTicks = 25 * Tide.TicksPerSecond;
+
+    private readonly List<Alert> _all = [];     // the oldest first
+    private int _step = -1;
+    private double _stepped = -100;
+
+    /// <summary>The newest first.</summary>
+    public IEnumerable<Alert> Newest => _all.AsEnumerable().Reverse();
+    /// <summary>What the Space key showed last, while it still counts.</summary>
+    public Alert? Shown { get; private set; }
+    public double Clock { get; private set; }
+
+    public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1)
+    {
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && Clock - a.Last < MergeTime && (kind == AlertKind.Arrived || Flat(a.Place - place).Length() < MergeReach));
+        if (alert == null)
+        {
+            _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent });
+            if (_all.Count > Remembered) _all.RemoveAt(0);
+        }
+        alert.Place = place;
+        alert.Last = Clock;
+        if (type >= 0 && (unit < 0 || alert.Units.Add(unit))) alert.Types[type] = alert.Types.GetValueOrDefault(type) + 1;
+        alert.Text = Describe(alert);
+        return alert;
+    }
+
+    public bool Has(AlertKind kind, Vector3 place) => _all.Any(a => a.Kind == kind && Clock - a.Last < MergeTime && Flat(a.Place - place).Length() < MergeReach);
+
+    /// <summary>Units that are gone: soon others can have their numbers.</summary>
+    public void Forget(Predicate<int> gone) { foreach (Alert alert in _all) alert.Units.RemoveWhere(gone); }
+
+    public void Drop(Alert alert) => _all.Remove(alert);
+
+    /// <summary>Called after every tick.</summary>
+    public void Update(double clock)
+    {
+        Clock = clock;
+        Snapshot now = battle.Now;
+        if (now.Tick % (Tide.TicksPerSecond / 2) == 0) WatchTheSea(now);
+    }
+
+    /// <summary>The place of the next older event. After a short rest it starts again at the newest.</summary>
+    public Alert? StepBack(double time)
+    {
+        if (_all.Count == 0) return null;
+        _step = time - _stepped > StepPause || Shown == null || !_all.Contains(Shown) ? _all.Count - 1 : (_all.IndexOf(Shown) + _all.Count - 1) % _all.Count;
+        _stepped = time;
+        return Shown = _all[_step];
+    }
+
+    public void Rest(double time) { if (time - _stepped > StepPause) Shown = null; }
+
+    // Units that stand still where the sea will catch them. Those that nobody holds back leave by themselves in time.
+    private void WatchTheSea(Snapshot now)
+    {
+        Map map = battle.Match.World.Map;
+        foreach (Mover mover in (ReadOnlySpan<Mover>)[Mover.Land, Mover.Ship])
+        {
+            int[] units = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] == mover && !now.Moving[i] && Left(i) < RiskTicks)];
+            Alert? alert = _all.Find(a => a.Kind == AlertKind.TideRisk && battle.Match.World.Types[a.Types.Keys.First()].Mover == mover);
+            if (units.Length == 0) { if (alert != null) _all.Remove(alert); continue; }
+            if (alert == null)
+            {
+                _all.Add(alert = new Alert(AlertKind.TideRisk, now.Place[units[0]], Clock));
+                if (_all.Count > Remembered) _all.RemoveAt(0);
+                battle.Sounds.Play("alert");
+            }
+            alert.Units.Clear();
+            alert.Units.UnionWith(units);
+            alert.Types.Clear();
+            foreach (int i in units) alert.Types[now.Type[i]] = alert.Types.GetValueOrDefault(now.Type[i]) + 1;
+            alert.Last = Clock;
+            int first = units.MinBy(Left), left = Left(first);
+            alert.Place = now.Place[first];
+            alert.Text = left > 0
+                ? $"{Names(alert)} will {(mover == Mover.Ship ? "run aground" : "drown")} in {Look.Minutes(left)}"
+                : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(mover == Mover.Ship ? "aground" : "drowning")}";
+        }
+
+        int Left(int i)
+        {
+            int cell = Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000));
+            return map.IsClosed(now.Kind[i], cell, now.Tick) ? 0 : map.UntilClosed(now.Kind[i], cell, now.Tick);
+        }
+    }
+
+    private string Describe(Alert alert) => alert.Kind switch
+    {
+        AlertKind.Attacked => $"{Names(alert)} under attack{Where(alert.Place)}",
+        AlertKind.Lost => $"{Names(alert)} lost{Where(alert.Place)}",
+        AlertKind.Drowned => $"The sea took {Names(alert)}{Where(alert.Place)}",
+        AlertKind.VentThreat => $"The enemy is at your {Vent(alert.Vent)}",
+        AlertKind.VentLost => $"The enemy took the {Vent(alert.Vent)}",
+        AlertKind.VentTaken => $"You hold the {Vent(alert.Vent)}",
+        AlertKind.Arrived => $"{Names(alert)} arrived",
+        _ => alert.Text,
+    };
+
+    private string Vent(int vent) => battle.Match.World.Map.Vents[vent].Name;
+
+    /// <summary>"3 Halberds", or "5 units" when they are mixed.</summary>
+    private string Names(Alert alert)
+    {
+        if (alert.Types.Count > 1) return $"{alert.Count} units";
+        string name = battle.Match.World.Types[alert.Types.Keys.First()].Name;
+        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {name}s";
+    }
+
+    private string Where(Vector3 place)
+    {
+        for (int v = 0; v < battle.Now.Owner.Length; v++) if (Flat(battle.VentPlace(v) - place).Length() < 45) return $" at the {Vent(v)}";
+        int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
+        return Map.InBase(Battle.Player, cell, 4) ? " at your base" : Map.InBase(1 - Battle.Player, cell, 4) ? " at the enemy base" : "";
+    }
+
+    private static Vector3 Flat(Vector3 way) => way with { Y = 0 };
+}
