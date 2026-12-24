@@ -62,6 +62,181 @@ v_ship_ability2.wav	Lamplighter	Signal sent. Rather bright.
 v_ship_retreat0.wav	Lamplighter	Full astern, with dignity.
 v_ship_retreat1.wav	Lamplighter	Making for deep water.
 v_ship_retreat2.wav	Lamplighter	We were leaving anyway.
+v_infantry_select0.wav	Infantry	Riflemen. Boots laced.
+v_infantry_select1.wav	Infantry	The squad is all here.
+v_infantry_select2.wav	Infantry	Need somebody on foot?
+v_infantry_select3.wav	Infantry	We walk. You point.
+v_infantry_select4.wav	Infantry	Ready when you are.
+v_infantry_move0.wav	Infantry	Double time!
+v_infantry_move1.wav	Infantry	Marching. Again.
+v_infantry_move2.wav	Infantry	On foot, as always.
+v_infantry_move3.wav	Infantry	Moving up, quietly.
+v_infantry_move4.wav	Infantry	Keep your socks dry.
+v_infantry_attack0.wav	Infantry	Light them up!
+v_infantry_attack1.wav	Infantry	Pick your targets!
+v_infantry_attack2.wav	Infantry	Give them the whole magazine!
+v_infantry_attack3.wav	Infantry	Contact! Engage!
+v_infantry_attack4.wav	Infantry	Short bursts, long faces!
+v_infantry_ability0.wav	Infantry	Heads down, hold here!
+v_infantry_ability1.wav	Infantry	Quick hands, sharp eyes!
+v_infantry_ability2.wav	Infantry	This ground is ours now.
+v_infantry_retreat0.wav	Infantry	Fall back! Fall back!
+v_infantry_retreat1.wav	Infantry	Live to march again!
+v_infantry_retreat2.wav	Infantry	Back to dry land!
+v_engineer_select0.wav	Engineer	Toolbox is open.
+v_engineer_select1.wav	Engineer	Engineers. What broke?
+v_engineer_select2.wav	Engineer	Measure twice, shoot never.
+v_engineer_select3.wav	Engineer	Wrench at the ready.
+v_engineer_select4.wav	Engineer	Nothing we cannot fix.
+v_engineer_move0.wav	Engineer	Mind the toolbox.
+v_engineer_move1.wav	Engineer	Carrying the heavy stuff.
+v_engineer_move2.wav	Engineer	On the way. Slowly.
+v_engineer_move3.wav	Engineer	Watch the wires.
+v_engineer_move4.wav	Engineer	Keep the shooting away from us.
+v_engineer_attack0.wav	Engineer	We will change the locks.
+v_engineer_attack1.wav	Engineer	New owner, coming through!
+v_engineer_attack2.wav	Engineer	On it. Stand back.
+v_engineer_attack3.wav	Engineer	That can be mended.
+v_engineer_attack4.wav	Engineer	Hand me the big wrench.
+v_engineer_ability0.wav	Engineer	The workshop is open!
+v_engineer_ability1.wav	Engineer	Free repairs, eight seconds!
+v_engineer_ability2.wav	Engineer	Everybody form a line!
+v_engineer_retreat0.wav	Engineer	Pack it up! Go, go!
+v_engineer_retreat1.wav	Engineer	We are not paid for this!
+v_engineer_retreat2.wav	Engineer	Save the tools!
+v_pilot_select0.wav	Pilot	Flight lead, listening.
+v_pilot_select1.wav	Pilot	Nice view from up here.
+v_pilot_select2.wav	Pilot	Fuel is fine. Go ahead.
+v_pilot_select3.wav	Pilot	Tower, make it good.
+v_pilot_select4.wav	Pilot	Wings level, coffee level.
+v_pilot_move0.wav	Pilot	Turning in now.
+v_pilot_move1.wav	Pilot	On course, on time.
+v_pilot_move2.wav	Pilot	Throttle up!
+v_pilot_move3.wav	Pilot	See you over there.
+v_pilot_move4.wav	Pilot	Straight over the weather.
+v_pilot_attack0.wav	Pilot	Locked on!
+v_pilot_attack1.wav	Pilot	Diving in!
+v_pilot_attack2.wav	Pilot	Say goodnight!
+v_pilot_attack3.wav	Pilot	Target is in the glass!
+v_pilot_attack4.wav	Pilot	Special delivery!
+v_pilot_ability0.wav	Pilot	Burners on!
+v_pilot_ability1.wav	Pilot	Hold on to something!
+v_pilot_ability2.wav	Pilot	Too fast to catch!
+v_pilot_retreat0.wav	Pilot	Heading home.
+v_pilot_retreat1.wav	Pilot	I need a pit stop!
+v_pilot_retreat2.wav	Pilot	Back to the field!
+v_drone_select0.wav	Drone	Drone online.
+v_drone_select1.wav	Drone	The signal is good.
+v_drone_select2.wav	Drone	I have eyes in the sky.
+v_drone_select3.wav	Drone	Battery, eighty percent.
+v_drone_select4.wav	Drone	Watching everything.
+v_drone_move0.wav	Drone	Gliding over.
+v_drone_move1.wav	Drone	Repositioning.
+v_drone_move2.wav	Drone	Quiet as a moth.
+v_drone_move3.wav	Drone	Following the coast.
+v_drone_move4.wav	Drone	Looking for a better angle.
+v_drone_attack0.wav	Drone	Target is marked.
+v_drone_attack1.wav	Drone	Going in.
+v_drone_attack2.wav	Drone	Smile for the camera.
+v_drone_attack3.wav	Drone	Tracking it now.
+v_drone_attack4.wav	Drone	I never miss a party.
+v_drone_ability0.wav	Drone	Scanning the area.
+v_drone_ability1.wav	Drone	Nothing hides from this.
+v_drone_ability2.wav	Drone	Full power, all sensors.
+v_drone_retreat0.wav	Drone	Losing the signal!
+v_drone_retreat1.wav	Drone	Coming home.
+v_drone_retreat2.wav	Drone	Not worth the battery.
+v_redfoot_select0.wav	Redfoot	Comrades, assembled.
+v_redfoot_select1.wav	Redfoot	We have tea, and rifles.
+v_redfoot_select2.wav	Redfoot	The line is ready.
+v_redfoot_select3.wav	Redfoot	Orders from the Union?
+v_redfoot_select4.wav	Redfoot	All present. Almost.
+v_redfoot_move0.wav	Redfoot	Forward, together!
+v_redfoot_move1.wav	Redfoot	The whole line moves.
+v_redfoot_move2.wav	Redfoot	We march, and we sing.
+v_redfoot_move3.wav	Redfoot	We have walked further.
+v_redfoot_move4.wav	Redfoot	One valley at a time.
+v_redfoot_attack0.wav	Redfoot	Fire, comrades!
+v_redfoot_attack1.wav	Redfoot	Send them swimming!
+v_redfoot_attack2.wav	Redfoot	All together now!
+v_redfoot_attack3.wav	Redfoot	Show them the door!
+v_redfoot_attack4.wav	Redfoot	Loud and proud!
+v_redfoot_ability0.wav	Redfoot	Shovels out!
+v_redfoot_ability1.wav	Redfoot	We live here now.
+v_redfoot_ability2.wav	Redfoot	Deeper, comrades!
+v_redfoot_retreat0.wav	Redfoot	Back! In good order!
+v_redfoot_retreat1.wav	Redfoot	Regroup at the kettle!
+v_redfoot_retreat2.wav	Redfoot	We will return!
+v_redtank_select0.wav	Redtank	Heavy armour, awake.
+v_redtank_select1.wav	Redtank	The engine is old. The engine is good.
+v_redtank_select2.wav	Redtank	Steel is listening.
+v_redtank_select3.wav	Redtank	What shall we flatten?
+v_redtank_select4.wav	Redtank	Bulwark. It is heavy.
+v_redtank_move0.wav	Redtank	The ground will shake.
+v_redtank_move1.wav	Redtank	Forward. Slowly. Forever.
+v_redtank_move2.wav	Redtank	Nothing is in the way.
+v_redtank_move3.wav	Redtank	Rolling thunder.
+v_redtank_move4.wav	Redtank	The road is where we drive.
+v_redtank_attack0.wav	Redtank	Both barrels!
+v_redtank_attack1.wav	Redtank	Crush it!
+v_redtank_attack2.wav	Redtank	Fire, and again!
+v_redtank_attack3.wav	Redtank	Make a hole!
+v_redtank_attack4.wav	Redtank	Knock, knock.
+v_redtank_ability0.wav	Redtank	Full ramming speed!
+v_redtank_ability1.wav	Redtank	Hold the tea!
+v_redtank_ability2.wav	Redtank	Brace yourselves!
+v_redtank_retreat0.wav	Redtank	Backwards is also a direction.
+v_redtank_retreat1.wav	Redtank	We go. For now.
+v_redtank_retreat2.wav	Redtank	Save the steel!
+v_redboat_select0.wav	Redboat	Silent running.
+v_redboat_select1.wav	Redboat	Periscope is up.
+v_redboat_select2.wav	Redboat	Depth is our friend.
+v_redboat_select3.wav	Redboat	Quiet. Yes?
+v_redboat_select4.wav	Redboat	The deep is listening.
+v_redboat_move0.wav	Redboat	Down and forward.
+v_redboat_move1.wav	Redboat	No bubbles, please.
+v_redboat_move2.wav	Redboat	Through the dark water.
+v_redboat_move3.wav	Redboat	Like a cold fish.
+v_redboat_move4.wav	Redboat	Following the current.
+v_redboat_attack0.wav	Redboat	Torpedoes away!
+v_redboat_attack1.wav	Redboat	They never look down.
+v_redboat_attack2.wav	Redboat	Flood the tubes!
+v_redboat_attack3.wav	Redboat	Goodbye, little boat.
+v_redboat_attack4.wav	Redboat	A present, from below.
+v_redboat_ability0.wav	Redboat	Dive! Dive!
+v_redboat_ability1.wav	Redboat	Change of depth.
+v_redboat_ability2.wav	Redboat	Up we go!
+v_redboat_retreat0.wav	Redboat	To the deep!
+v_redboat_retreat1.wav	Redboat	We were never here.
+v_redboat_retreat2.wav	Redboat	Before the tide leaves!
+v_redpilot_select0.wav	Redpilot	Red wing, ready.
+v_redpilot_select1.wav	Redpilot	Cold air, warm engine.
+v_redpilot_select2.wav	Redpilot	The sky is also ours.
+v_redpilot_select3.wav	Redpilot	Speak, tower.
+v_redpilot_select4.wav	Redpilot	Full tank. The aircraft, too.
+v_redpilot_move0.wav	Redpilot	Fast and low.
+v_redpilot_move1.wav	Redpilot	The wind is with us.
+v_redpilot_move2.wav	Redpilot	Climbing.
+v_redpilot_move3.wav	Redpilot	Over the top.
+v_redpilot_move4.wav	Redpilot	Shortest way is straight.
+v_redpilot_attack0.wav	Redpilot	Missiles, go!
+v_redpilot_attack1.wav	Redpilot	Down comes the hammer!
+v_redpilot_attack2.wav	Redpilot	Greetings from above!
+v_redpilot_attack3.wav	Redpilot	I have him!
+v_redpilot_attack4.wav	Redpilot	Open the doors!
+v_redpilot_ability0.wav	Redpilot	More fire!
+v_redpilot_ability1.wav	Redpilot	Faster than the news!
+v_redpilot_ability2.wav	Redpilot	Everything she has!
+v_redpilot_retreat0.wav	Redpilot	Turning home.
+v_redpilot_retreat1.wav	Redpilot	Enough for today!
+v_redpilot_retreat2.wav	Redpilot	To the airfield!
+a_capturing.wav	Harbour Control	Enemy engineers are inside our building!
+a_captured.wav	Harbour Control	The building is ours. Change the flags.
+a_building_lost.wav	Harbour Control	We have lost a building!
+a_air_raid.wav	Harbour Control	Enemy aircraft! Look up, everybody!
+a_hacked.wav	Harbour Control	Somebody is inside our computers!
+a_submarine.wav	Harbour Control	Something is moving under the water!
+a_promoted.wav	Harbour Control	One of our crews has earned a stripe.
 a_flood_soon.wav	Harbour Control	The sea returns in ten seconds! Tanks, to high ground!
 a_ebb_soon.wav	Harbour Control	The sea leaves in ten seconds! Ships, to deep water!
 a_flood.wav	Harbour Control	High water. The fleet can sail anywhere.
@@ -93,3 +268,123 @@ a_enemy_ready.wav	Harbour Control	Warning. The enemy can strike at any moment.
 a_strike_soon.wav	Harbour Control	One minute until the enemy can strike.
 a_launched.wav	Harbour Control	Launch confirmed. There is no calling it back.
 a_strike.wav	Harbour Control	Strike incoming! Clear the marked area!
+v_usa_select0.wav	Usa	Ghost flight. You did not see us.
+v_usa_select1.wav	Usa	Two drones and me, listening.
+v_usa_select2.wav	Usa	Quiet up here. Go ahead.
+v_usa_select3.wav	Usa	Dark side up. What do you need?
+v_usa_move0.wav	Usa	Slipping through.
+v_usa_move1.wav	Usa	Radar sees nothing. Neither do you.
+v_usa_move2.wav	Usa	Sliding over there.
+v_usa_attack0.wav	Usa	Doors open. Surprise.
+v_usa_attack1.wav	Usa	They will hear it afterwards.
+v_usa_attack2.wav	Usa	One pass. By the book.
+v_usa_retreat0.wav	Usa	Gone already.
+v_usa_retreat1.wav	Usa	Fading out. Heading home.
+v_france_select0.wav	France	Gun truck. Three shells, then we leave.
+v_france_select1.wav	France	The battery is listening.
+v_france_select2.wav	France	Good morning. Coordinates, please.
+v_france_select3.wav	France	One hundred metres is close.
+v_france_move0.wav	France	New address in one minute.
+v_france_move1.wav	France	We never stay for the answer.
+v_france_move2.wav	France	We always leave with style.
+v_france_attack0.wav	France	Three on the way. With compliments.
+v_france_attack1.wav	France	Precise, as always.
+v_france_attack2.wav	France	All shells away. Do not wait for us.
+v_france_retreat0.wav	France	We were leaving anyway.
+v_france_retreat1.wav	France	Au revoir, and quickly.
+v_germany_select0.wav	Germany	Panther. All systems within tolerance.
+v_germany_select1.wav	Germany	Checked twice. Ready once.
+v_germany_select2.wav	Germany	The gun is long. The list is short.
+v_germany_select3.wav	Germany	Protection is active. So are we.
+v_germany_move0.wav	Germany	Exactly there. Exactly now.
+v_germany_move1.wav	Germany	Forward, on schedule.
+v_germany_move2.wav	Germany	The engine likes this.
+v_germany_attack0.wav	Germany	Target measured. Fire!
+v_germany_attack1.wav	Germany	One shot. That is the plan.
+v_germany_attack2.wav	Germany	Correct. And gone.
+v_germany_retreat0.wav	Germany	Back, in the right order.
+v_germany_retreat1.wav	Germany	To the workshop, briefly.
+v_saudi-arabia_select0.wav	Saudi-Arabia	Desert Shield. The sky is closed.
+v_saudi-arabia_select1.wav	Saudi-Arabia	Radar is turning. Nothing gets by.
+v_saudi-arabia_select2.wav	Saudi-Arabia	We watch. You sleep.
+v_saudi-arabia_select3.wav	Saudi-Arabia	The laser is cool. So are we.
+v_saudi-arabia_move0.wav	Saudi-Arabia	Moving the umbrella.
+v_saudi-arabia_move1.wav	Saudi-Arabia	The shield goes with you.
+v_saudi-arabia_move2.wav	Saudi-Arabia	Eight wheels, one horizon.
+v_saudi-arabia_attack0.wav	Saudi-Arabia	Tracking. Not for long.
+v_saudi-arabia_attack1.wav	Saudi-Arabia	Return it to the sender!
+v_saudi-arabia_attack2.wav	Saudi-Arabia	That was expensive. For them.
+v_saudi-arabia_retreat0.wav	Saudi-Arabia	Covering the way back.
+v_saudi-arabia_retreat1.wav	Saudi-Arabia	The shield is moving home.
+v_malaysia_select0.wav	Malaysia	Sea Tigers. Lights off.
+v_malaysia_select1.wav	Malaysia	Quiet as the mangroves.
+v_malaysia_select2.wav	Malaysia	We are closer than you think.
+v_malaysia_select3.wav	Malaysia	Boat ready. Knives, too.
+v_malaysia_move0.wav	Malaysia	In with the tide.
+v_malaysia_move1.wav	Malaysia	No wake, no sound.
+v_malaysia_move2.wav	Malaysia	Along the shore, slowly fast.
+v_malaysia_attack0.wav	Malaysia	Board them!
+v_malaysia_attack1.wav	Malaysia	Charges set. Mind your ears!
+v_malaysia_attack2.wav	Malaysia	Now they see us!
+v_malaysia_retreat0.wav	Malaysia	Back into the green!
+v_malaysia_retreat1.wav	Malaysia	Like we were never there.
+v_russia_select0.wav	Russia	Furnace. It is lit.
+v_russia_select1.wav	Russia	Eight rockets. One opinion.
+v_russia_select2.wav	Russia	Short range. Long memory.
+v_russia_select3.wav	Russia	We bring the warm weather.
+v_russia_move0.wav	Russia	Closer. Always closer.
+v_russia_move1.wav	Russia	Patience. We are heavy.
+v_russia_move2.wav	Russia	The road is long. The tubes are longer.
+v_russia_attack0.wav	Russia	All eight! Now!
+v_russia_attack1.wav	Russia	Open the furnace!
+v_russia_attack2.wav	Russia	Burn the line!
+v_russia_retreat0.wav	Russia	We go back to reload.
+v_russia_retreat1.wav	Russia	Enough heat for today.
+v_china_select0.wav	China	Carrier Hunter. One missile is plenty.
+v_china_select1.wav	China	We need only a place on the map.
+v_china_select2.wav	China	Calm. Loaded. Listening.
+v_china_select3.wav	China	The horizon is within reach.
+v_china_move0.wav	China	Taking a longer view.
+v_china_move1.wav	China	To a better hill.
+v_china_move2.wav	China	Unhurried, and early.
+v_china_attack0.wav	China	It is there already.
+v_china_attack1.wav	China	Missile away. Do not blink.
+v_china_attack2.wav	China	The big one. Yes.
+v_china_retreat0.wav	China	We were never needed close.
+v_china_retreat1.wav	China	Back behind the hills.
+v_egypt_select0.wav	Egypt	Crossing Rig. Water is only a road.
+v_egypt_select1.wav	Egypt	We have done this before.
+v_egypt_select2.wav	Egypt	Tell the tanks to bring no towels.
+v_egypt_select3.wav	Egypt	Old river, new bridge. Go ahead.
+v_egypt_move0.wav	Egypt	Afloat, and on the way.
+v_egypt_move1.wav	Egypt	The river taught us.
+v_egypt_move2.wav	Egypt	Straight across, of course.
+v_egypt_attack0.wav	Egypt	It stands again in a moment.
+v_egypt_attack1.wav	Egypt	Tools out. Patience.
+v_egypt_attack2.wav	Egypt	We build. Others complain.
+v_egypt_retreat0.wav	Egypt	Fold the floats! We go!
+v_egypt_retreat1.wav	Egypt	Everybody off, then home.
+v_libya_select0.wav	Libya	Raider here. Already behind them.
+v_libya_select1.wav	Libya	Full tank, two missiles, no map.
+v_libya_select2.wav	Libya	There is sand in everything. It works anyway.
+v_libya_select3.wav	Libya	Did you call? We were passing.
+v_libya_move0.wav	Libya	Look for the dust!
+v_libya_move1.wav	Libya	Shortcut!
+v_libya_move2.wav	Libya	First to arrive, first to leave.
+v_libya_attack0.wav	Libya	Two gifts, and goodbye!
+v_libya_attack1.wav	Libya	Hit it from the dune!
+v_libya_attack2.wav	Libya	Their armour is slow!
+v_libya_retreat0.wav	Libya	Gone with the wind!
+v_libya_retreat1.wav	Libya	Catch us tomorrow!
+v_iran_select0.wav	Iran	Drone Truck. The birds are awake.
+v_iran_select1.wav	Iran	Four wings, waiting.
+v_iran_select2.wav	Iran	Small, many, and patient.
+v_iran_select3.wav	Iran	A clear sky is an invitation.
+v_iran_move0.wav	Iran	Moving the nest.
+v_iran_move1.wav	Iran	The birds travel light.
+v_iran_move2.wav	Iran	To a quieter street.
+v_iran_attack0.wav	Iran	Fly, all four!
+v_iran_attack1.wav	Iran	Over the wall they go.
+v_iran_attack2.wav	Iran	One will find it. Or the next.
+v_iran_retreat0.wav	Iran	Close the nest! We leave!
+v_iran_retreat1.wav	Iran	Home, before they look up.

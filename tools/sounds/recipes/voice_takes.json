@@ -938,5 +938,1205 @@
   "sure": -0.41,
   "hz": 194,
   "move": 6.8
+ },
+ "v_france_attack0": {
+  "words": "Three on the way. With compliments.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "3 on the way with compliments",
+  "right": false,
+  "sure": -0.4,
+  "hz": 221,
+  "move": 9.3
+ },
+ "v_usa_select0": {
+  "words": "Ghost flight. You did not see us.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Ghost Flight, you did not see us.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 144,
+  "move": 5.9
+ },
+ "v_usa_select1": {
+  "words": "Two drones and me, listening.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "two drones and me listening.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 147,
+  "move": 8.7
+ },
+ "v_usa_select2": {
+  "words": "Quiet up here. Go ahead.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Quiet up here, go ahead.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 158,
+  "move": 7.1
+ },
+ "v_usa_select3": {
+  "words": "Dark side up. What do you need?",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Dark side up, what do you need?",
+  "right": true,
+  "sure": -0.32,
+  "hz": 137,
+  "move": 7.2
+ },
+ "v_usa_move0": {
+  "words": "Slipping through.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "slipping through.",
+  "right": true,
+  "sure": -0.63,
+  "hz": 167,
+  "move": 4.0
+ },
+ "v_usa_move1": {
+  "words": "Radar sees nothing. Neither do you.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Radar sees nothing, neither do you.",
+  "right": true,
+  "sure": -0.28,
+  "hz": 147,
+  "move": 7.2
+ },
+ "v_usa_move2": {
+  "words": "Sliding over there.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Sliding over there.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 159,
+  "move": 5.8
+ },
+ "v_usa_attack0": {
+  "words": "Doors open. Surprise.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Doors open. Surprise.\"",
+  "right": true,
+  "sure": -0.43,
+  "hz": 183,
+  "move": 6.4
+ },
+ "v_usa_attack1": {
+  "words": "They will hear it afterwards.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "They will hear it afterwards.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 181,
+  "move": 5.3
+ },
+ "v_usa_attack2": {
+  "words": "One pass. By the book.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "One pass by the book.",
+  "right": true,
+  "sure": -0.47,
+  "hz": 163,
+  "move": 6.0
+ },
+ "v_usa_retreat0": {
+  "words": "Gone already.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "gone already.",
+  "right": true,
+  "sure": -0.56,
+  "hz": 163,
+  "move": 4.4
+ },
+ "v_usa_retreat1": {
+  "words": "Fading out. Heading home.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Fading out heading home.",
+  "right": true,
+  "sure": -0.52,
+  "hz": 171,
+  "move": 6.4
+ },
+ "v_france_select0": {
+  "words": "Gun truck. Three shells, then we leave.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Gun truck, three shells, then we leave.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 205,
+  "move": 9.5
+ },
+ "v_france_select1": {
+  "words": "The battery is listening.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "The battery is listening.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 211,
+  "move": 8.5
+ },
+ "v_france_select2": {
+  "words": "Good morning. Coordinates, please.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Good morning, coordinates, please.",
+  "right": true,
+  "sure": -0.51,
+  "hz": 223,
+  "move": 8.0
+ },
+ "v_france_select3": {
+  "words": "One hundred metres is close.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "100 meters is close.",
+  "right": false,
+  "sure": -0.42,
+  "hz": 228,
+  "move": 7.4
+ },
+ "v_france_move0": {
+  "words": "New address in one minute.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "New address in one minute.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 212,
+  "move": 9.3
+ },
+ "v_france_move1": {
+  "words": "We never stay for the answer.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We never stay for the answer.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 220,
+  "move": 9.6
+ },
+ "v_france_move2": {
+  "words": "We always leave with style.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We always leave with style.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 221,
+  "move": 9.1
+ },
+ "v_france_attack1": {
+  "words": "Precise, as always.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Precise as always.",
+  "right": true,
+  "sure": -0.52,
+  "hz": 230,
+  "move": 9.9
+ },
+ "v_france_attack2": {
+  "words": "All shells away. Do not wait for us.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "All shells away, do not wait for us.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 228,
+  "move": 7.7
+ },
+ "v_france_retreat0": {
+  "words": "We were leaving anyway.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We were leaving anyways.",
+  "right": false,
+  "sure": -0.4,
+  "hz": 234,
+  "move": 9.1
+ },
+ "v_france_retreat1": {
+  "words": "Au revoir, and quickly.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Au revoir and quickly!",
+  "right": true,
+  "sure": -0.5,
+  "hz": 237,
+  "move": 9.5
+ },
+ "v_germany_select0": {
+  "words": "Panther. All systems within tolerance.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Panther, all systems within tolerance.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 110,
+  "move": 6.0
+ },
+ "v_germany_select1": {
+  "words": "Checked twice. Ready once.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Check twice, ready once.",
+  "right": false,
+  "sure": -0.37,
+  "hz": 110,
+  "move": 5.0
+ },
+ "v_germany_select2": {
+  "words": "The gun is long. The list is short.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "The gun is long, the list is short.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 126,
+  "move": 6.7
+ },
+ "v_germany_select3": {
+  "words": "Protection is active. So are we.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Protection is active, so are we.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 116,
+  "move": 5.9
+ },
+ "v_germany_move0": {
+  "words": "Exactly there. Exactly now.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Exactly there, exactly now.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 109,
+  "move": 7.0
+ },
+ "v_germany_move1": {
+  "words": "Forward, on schedule.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Forward on schedule.",
+  "right": true,
+  "sure": -0.56,
+  "hz": 121,
+  "move": 3.5
+ },
+ "v_germany_move2": {
+  "words": "The engine likes this.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "The engine likes this.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 112,
+  "move": 6.1
+ },
+ "v_germany_attack0": {
+  "words": "Target measured. Fire!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Target measured, fire.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 138,
+  "move": 3.6
+ },
+ "v_germany_attack1": {
+  "words": "One shot. That is the plan.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "One shot, that is the plan.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 136,
+  "move": 1.7
+ },
+ "v_germany_attack2": {
+  "words": "Correct. And gone.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Correct and gone.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 120,
+  "move": 4.4
+ },
+ "v_germany_retreat0": {
+  "words": "Back, in the right order.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "back in the right order.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 127,
+  "move": 3.9
+ },
+ "v_germany_retreat1": {
+  "words": "To the workshop, briefly.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "to the workshop briefly.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 131,
+  "move": 5.6
+ },
+ "v_saudi-arabia_select0": {
+  "words": "Desert Shield. The sky is closed.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Desert Shield, the sky is closed.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 129,
+  "move": 10.1
+ },
+ "v_saudi-arabia_select1": {
+  "words": "Radar is turning. Nothing gets by.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Radar is turning. Nothing gets by.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 149,
+  "move": 9.9
+ },
+ "v_saudi-arabia_select2": {
+  "words": "We watch. You sleep.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We watch you sleep.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 132,
+  "move": 8.9
+ },
+ "v_saudi-arabia_select3": {
+  "words": "The laser is cool. So are we.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "The laser is cool, so are we.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 133,
+  "move": 8.0
+ },
+ "v_saudi-arabia_move0": {
+  "words": "Moving the umbrella.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Moving the Umbrella",
+  "right": true,
+  "sure": -0.42,
+  "hz": 137,
+  "move": 6.3
+ },
+ "v_saudi-arabia_move1": {
+  "words": "The shield goes with you.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "The shield goes with you.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 133,
+  "move": 10.1
+ },
+ "v_saudi-arabia_move2": {
+  "words": "Eight wheels, one horizon.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Eight wheels, one horizon.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 135,
+  "move": 6.2
+ },
+ "v_saudi-arabia_attack0": {
+  "words": "Tracking. Not for long.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Tracking not for long.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 144,
+  "move": 6.6
+ },
+ "v_saudi-arabia_attack1": {
+  "words": "Return it to the sender!",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Return it to the sender.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 136,
+  "move": 7.7
+ },
+ "v_saudi-arabia_attack2": {
+  "words": "That was expensive. For them.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "That was expensive for them.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 127,
+  "move": 12.0
+ },
+ "v_saudi-arabia_retreat0": {
+  "words": "Covering the way back.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "covering the way back.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 142,
+  "move": 7.4
+ },
+ "v_saudi-arabia_retreat1": {
+  "words": "The shield is moving home.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "The shield is moving home.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 136,
+  "move": 7.2
+ },
+ "v_malaysia_select0": {
+  "words": "Sea Tigers. Lights off.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "See Tigers. Lights off.",
+  "right": false,
+  "sure": -0.44,
+  "hz": 188,
+  "move": 6.3
+ },
+ "v_malaysia_select1": {
+  "words": "Quiet as the mangroves.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Quiet as the mangroves.",
+  "right": true,
+  "sure": -0.31,
+  "hz": 192,
+  "move": 6.9
+ },
+ "v_malaysia_select2": {
+  "words": "We are closer than you think.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "We are closer than you think.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 196,
+  "move": 8.6
+ },
+ "v_malaysia_select3": {
+  "words": "Boat ready. Knives, too.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Boat-ready knives, too.",
+  "right": true,
+  "sure": -0.55,
+  "hz": 181,
+  "move": 7.2
+ },
+ "v_malaysia_move0": {
+  "words": "In with the tide.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "In with the Tide.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 203,
+  "move": 10.6
+ },
+ "v_malaysia_move1": {
+  "words": "No wake, no sound.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "No wake, no sound.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 209,
+  "move": 5.7
+ },
+ "v_malaysia_move2": {
+  "words": "Along the shore, slowly fast.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Along the shore, slowly fast.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 178,
+  "move": 7.6
+ },
+ "v_malaysia_attack0": {
+  "words": "Board them!",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Board them.",
+  "right": true,
+  "sure": -0.71,
+  "hz": 202,
+  "move": 8.8
+ },
+ "v_malaysia_attack1": {
+  "words": "Charges set. Mind your ears!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Charge is set. Mind your ears.",
+  "right": false,
+  "sure": -0.24,
+  "hz": 165,
+  "move": 10.0
+ },
+ "v_malaysia_attack2": {
+  "words": "Now they see us!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Now they see us.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 205,
+  "move": 9.8
+ },
+ "v_malaysia_retreat0": {
+  "words": "Back into the green!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Back into the green.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 194,
+  "move": 13.0
+ },
+ "v_malaysia_retreat1": {
+  "words": "Like we were never there.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Like we were never there.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 196,
+  "move": 6.7
+ },
+ "v_russia_select0": {
+  "words": "Furnace. It is lit.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Furnace it is lit",
+  "right": true,
+  "sure": -0.22,
+  "hz": 93,
+  "move": 4.8
+ },
+ "v_russia_select1": {
+  "words": "Eight rockets. One opinion.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Eight rockets, one opinion.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 81,
+  "move": 5.3
+ },
+ "v_russia_select2": {
+  "words": "Short range. Long memory.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Short range, long memory.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 78,
+  "move": 2.8
+ },
+ "v_russia_select3": {
+  "words": "We bring the warm weather.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "We bring the warm weather.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 84,
+  "move": 6.0
+ },
+ "v_russia_move0": {
+  "words": "Closer. Always closer.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Closer, always closer.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 81,
+  "move": 6.1
+ },
+ "v_russia_move1": {
+  "words": "Patience. We are heavy.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Patience, we are heavy.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 97,
+  "move": 4.6
+ },
+ "v_russia_move2": {
+  "words": "The road is long. The tubes are longer.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "The road is long, the tubes are longer.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 82,
+  "move": 6.1
+ },
+ "v_russia_attack0": {
+  "words": "All eight! Now!",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "All eight now.",
+  "right": true,
+  "sure": -0.6,
+  "hz": 90,
+  "move": 4.1
+ },
+ "v_russia_attack1": {
+  "words": "Open the furnace!",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Open the furnace.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 96,
+  "move": 3.0
+ },
+ "v_russia_attack2": {
+  "words": "Burn the line!",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Burn the line.",
+  "right": true,
+  "sure": -0.57,
+  "hz": 92,
+  "move": 3.7
+ },
+ "v_russia_retreat0": {
+  "words": "We go back to reload.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We go back to reload.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 79,
+  "move": 6.0
+ },
+ "v_russia_retreat1": {
+  "words": "Enough heat for today.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Enough heat for today.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 105,
+  "move": 5.2
+ },
+ "v_china_select0": {
+  "words": "Carrier Hunter. One missile is plenty.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Carrier Hunter, one missile is plenty.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 203,
+  "move": 11.2
+ },
+ "v_china_select1": {
+  "words": "We need only a place on the map.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "We need only a place on the map.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 203,
+  "move": 8.5
+ },
+ "v_china_select2": {
+  "words": "Calm. Loaded. Listening.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "calm, loaded, listening.",
+  "right": true,
+  "sure": -0.57,
+  "hz": 181,
+  "move": 13.3
+ },
+ "v_china_select3": {
+  "words": "The horizon is within reach.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "The horizon is within reach.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 185,
+  "move": 10.0
+ },
+ "v_china_move0": {
+  "words": "Taking a longer view.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "taking a longer view.",
+  "right": true,
+  "sure": -0.34,
+  "hz": 193,
+  "move": 10.0
+ },
+ "v_china_move1": {
+  "words": "To a better hill.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "to a better hill.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 215,
+  "move": 10.6
+ },
+ "v_china_move2": {
+  "words": "Unhurried, and early.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "unhurried and early.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 188,
+  "move": 13.2
+ },
+ "v_china_attack0": {
+  "words": "It is there already.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "It is there already.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 205,
+  "move": 9.9
+ },
+ "v_china_attack1": {
+  "words": "Missile away. Do not blink.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Missile away, do not blink.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 193,
+  "move": 10.9
+ },
+ "v_china_attack2": {
+  "words": "The big one. Yes.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "The big one, yes.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 201,
+  "move": 7.3
+ },
+ "v_china_retreat0": {
+  "words": "We were never needed close.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We were never needed close.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 219,
+  "move": 6.9
+ },
+ "v_china_retreat1": {
+  "words": "Back behind the hills.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "back behind the hills.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 197,
+  "move": 13.4
+ },
+ "v_egypt_select0": {
+  "words": "Crossing Rig. Water is only a road.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Crossing rig, water is only a road.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 116,
+  "move": 10.1
+ },
+ "v_egypt_select1": {
+  "words": "We have done this before.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "We have done this before.",
+  "right": true,
+  "sure": -0.35,
+  "hz": 140,
+  "move": 8.8
+ },
+ "v_egypt_select2": {
+  "words": "Tell the tanks to bring no towels.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Tell the tanks to bring no towels.",
+  "right": true,
+  "sure": -0.24,
+  "hz": 118,
+  "move": 8.0
+ },
+ "v_egypt_select3": {
+  "words": "Old river, new bridge. Go ahead.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Old River, new bridge, go ahead.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 121,
+  "move": 9.5
+ },
+ "v_egypt_move0": {
+  "words": "Afloat, and on the way.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "a float and on the way.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 118,
+  "move": 9.9
+ },
+ "v_egypt_move1": {
+  "words": "The river taught us.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "The river taught us.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 130,
+  "move": 7.8
+ },
+ "v_egypt_move2": {
+  "words": "Straight across, of course.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Straight across, of course.",
+  "right": true,
+  "sure": -0.37,
+  "hz": 153,
+  "move": 11.0
+ },
+ "v_egypt_attack0": {
+  "words": "It stands again in a moment.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "It stands again in a moment.",
+  "right": true,
+  "sure": -0.27,
+  "hz": 129,
+  "move": 10.9
+ },
+ "v_egypt_attack1": {
+  "words": "Tools out. Patience.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Tools out, patients.",
+  "right": false,
+  "sure": -0.51,
+  "hz": 133,
+  "move": 11.7
+ },
+ "v_egypt_attack2": {
+  "words": "We build. Others complain.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "We build, others complain.",
+  "right": true,
+  "sure": -0.31,
+  "hz": 122,
+  "move": 14.5
+ },
+ "v_egypt_retreat0": {
+  "words": "Fold the floats! We go!",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Fold the floats, we go.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 135,
+  "move": 11.8
+ },
+ "v_egypt_retreat1": {
+  "words": "Everybody off, then home.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Everybody off, then home.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 129,
+  "move": 14.7
+ },
+ "v_libya_select0": {
+  "words": "Raider here. Already behind them.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Raider here already behind them.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 117,
+  "move": 10.6
+ },
+ "v_libya_select1": {
+  "words": "Full tank, two missiles, no map.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Full tank, two missiles, no map.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 139,
+  "move": 8.9
+ },
+ "v_libya_select2": {
+  "words": "There is sand in everything. It works anyway.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "There is sand in everything, it works anyway.",
+  "right": true,
+  "sure": -0.25,
+  "hz": 120,
+  "move": 9.2
+ },
+ "v_libya_select3": {
+  "words": "Did you call? We were passing.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Did you call? We were passing.",
+  "right": true,
+  "sure": -0.33,
+  "hz": 136,
+  "move": 6.9
+ },
+ "v_libya_move0": {
+  "words": "Look for the dust!",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Look for the dust.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 147,
+  "move": 3.9
+ },
+ "v_libya_move1": {
+  "words": "Shortcut!",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Shortcut.",
+  "right": true,
+  "sure": -0.7,
+  "hz": 140,
+  "move": 5.7
+ },
+ "v_libya_move2": {
+  "words": "First to arrive, first to leave.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "First to arrive, first to leave.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 140,
+  "move": 8.3
+ },
+ "v_libya_attack0": {
+  "words": "Two gifts, and goodbye!",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Two gifts and goodbye.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 151,
+  "move": 8.8
+ },
+ "v_libya_attack1": {
+  "words": "Hit it from the dune!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Hit it from the dune.",
+  "right": true,
+  "sure": -0.29,
+  "hz": 140,
+  "move": 3.4
+ },
+ "v_libya_attack2": {
+  "words": "Their armour is slow!",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Their armor is slow.",
+  "right": false,
+  "sure": -0.43,
+  "hz": 116,
+  "move": 11.3
+ },
+ "v_libya_retreat0": {
+  "words": "Gone with the wind!",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Gone with the wind.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 143,
+  "move": 8.3
+ },
+ "v_libya_retreat1": {
+  "words": "Catch us tomorrow!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Catch us tomorrow.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 130,
+  "move": 4.4
+ },
+ "v_iran_select0": {
+  "words": "Drone Truck. The birds are awake.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Drone truck, the birds are awake.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 178,
+  "move": 6.7
+ },
+ "v_iran_select1": {
+  "words": "Four wings, waiting.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Four wings waiting.",
+  "right": true,
+  "sure": -0.53,
+  "hz": 192,
+  "move": 7.0
+ },
+ "v_iran_select2": {
+  "words": "Small, many, and patient.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "small, many, and patient.",
+  "right": true,
+  "sure": -0.39,
+  "hz": 189,
+  "move": 6.6
+ },
+ "v_iran_select3": {
+  "words": "A clear sky is an invitation.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "A clear sky is an invitation.",
+  "right": true,
+  "sure": -0.32,
+  "hz": 175,
+  "move": 20.4
+ },
+ "v_iran_move0": {
+  "words": "Moving the nest.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Moving the nest.",
+  "right": true,
+  "sure": -0.55,
+  "hz": 206,
+  "move": 6.6
+ },
+ "v_iran_move1": {
+  "words": "The birds travel light.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "The birds travel light.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 181,
+  "move": 6.6
+ },
+ "v_iran_move2": {
+  "words": "To a quieter street.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "to a quieter street.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 190,
+  "move": 6.8
+ },
+ "v_iran_attack0": {
+  "words": "Fly, all four!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Fly all four.",
+  "right": true,
+  "sure": -0.53,
+  "hz": 197,
+  "move": 6.9
+ },
+ "v_iran_attack1": {
+  "words": "Over the wall they go.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Over the wall they go.",
+  "right": true,
+  "sure": -0.45,
+  "hz": 195,
+  "move": 7.8
+ },
+ "v_iran_attack2": {
+  "words": "One will find it. Or the next.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "One will find it, or the next.",
+  "right": true,
+  "sure": -0.28,
+  "hz": 195,
+  "move": 5.4
+ },
+ "v_iran_retreat0": {
+  "words": "Close the nest! We leave!",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Close the nest, we leave.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 182,
+  "move": 7.5
+ },
+ "v_iran_retreat1": {
+  "words": "Home, before they look up.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "home before they look up.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 192,
+  "move": 4.9
  }
 }
