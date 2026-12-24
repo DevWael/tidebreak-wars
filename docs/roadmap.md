@@ -51,6 +51,14 @@ At most three threads work at once. Every wave ends with something new to play.
 
 After wave 3 we stop and let people play before building more.
 
+## For the thread that makes the computer plan
+
+What the present computer (`Builder.cs`) cannot do, measured on December 24, 2026 on Wadden Sea.
+
+- **Matches between two Admirals that do not end.** 9 of 80 are not over after 45 minutes, on Hard about 1 in 100. Nobody is afraid to attack in them. One side has two to three times the income and attacks at nearly every Ebb, but with 5,000 to 8,000 brine-fire of units at a time. It loses 10,000 to 16,000 in five minutes, the defender a third of that, because he has three or four turrets, repairs, and new units right at the door. So the richer side throws away what it earns and never brings enough at once. What it needs: wait until the army is strong enough for turrets and newcomers together, bring artillery and hackers against turrets first, and take the vents of the enemy instead of his base while that is not possible.
+- **Hackers and other lone helpers die on the way.** Three of four are lost, most of them while they walk behind an army that is gone already.
+- **What NATO's computer buys on Hard makes no difference.** Without attack drones, laser trucks, frigates, bombers or jammers it wins just as often (200 matches each).
+
 ## Who owns which files
 
 | Thread | Owns |
