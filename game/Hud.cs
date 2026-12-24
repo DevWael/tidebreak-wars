@@ -203,7 +203,7 @@ public partial class Hud : Control
             if (!now.Alive[i]) continue;
             bool chosen = _battle.Selected.Contains(i);
             if (!chosen && now.Health[i] > 0.995f && i != _battle.HoverUnit && !now.Caught[i]) continue;
-            Vector3 place = _battle.PlaceOf(i) + Vector3.Up * (UnitShapes.Height[(int)now.Kind[i]] + 2.2f);
+            Vector3 place = _battle.PlaceOf(i) + Vector3.Up * (UnitModels.Height[(int)now.Kind[i]] + 2.2f);
             if (_battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _battle.Camera.UnprojectPosition(place);
             float width = now.Kind[i] == Mover.Ship ? 46 : 34, health = Mathf.Clamp(now.Health[i], 0, 1);

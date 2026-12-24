@@ -1,0 +1,79 @@
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+
+// All shots, fire, smoke and spray in one drawing. INSTANCE_CUSTOM: kind, age 0 to 1, seed, turn.
+// Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
+// the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
+uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
+
+varying flat vec4 puff;
+varying flat vec4 paint;
+varying flat vec2 light_way; // where the sun is, seen in the turned picture
+
+void vertex() {
+	puff = INSTANCE_CUSTOM;
+	paint = COLOR;
+	vec3 middle = (VIEW_MATRIX * MODEL_MATRIX[3]).xyz;
+	float size = length(MODEL_MATRIX[0].xyz);
+	light_way = vec2(0.0);
+	if (puff.x > 3.5) {
+		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
+		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
+		float point = -middle.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		middle += along * VERTEX.y + vec3(across * VERTEX.x * max(size, 1.5 * point), 0.0);
+	} else {
+		bool fire = puff.x > 0.5 && puff.x < 1.5;
+		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn); // flames lick upwards
+		middle.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
+		middle.z += size * 0.5; // so that the ground does not cut it in half
+		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
+		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+	}
+	POSITION = PROJECTION_MATRIX * vec4(middle, 1.0);
+}
+
+void fragment() {
+	vec2 p = vec2(UV.x, 1.0 - UV.y) * 2.0 - 1.0;
+	float far = length(p), age = puff.y;
+	if (puff.x < 0.5) {
+		ALBEDO = paint.rgb * pow(max(0.0, 1.0 - far), 2.2) * paint.a * (1.0 - age * age);
+		ALPHA = 0.0;
+	} else if (puff.x < 3.5) {
+		vec2 at = p * 0.21 + vec2(puff.z, puff.z * 7.3);
+		vec2 lumps = texture(lumps_map, at + (puff.x < 1.5 ? vec2(0.0, -age * 0.10) : vec2(0.0, -age * 0.03))).rg;
+		if (puff.x < 1.5) far = length(vec2(p.x * (1.25 + 0.45 * p.y), p.y));
+		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
+		if (puff.x < 1.5) {
+			// It starts white hot, turns orange and ends as soot.
+			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age);
+			vec3 fire = mix(vec3(0.55, 0.035, 0.002), vec3(1.7, 0.42, 0.04), smoothstep(0.12, 0.45, heat));
+			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.50, 0.95, heat));
+			float cover = smoothstep(0.02 + 0.45 * age, 0.30 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
+			ALBEDO = mix(vec3(0.018, 0.015, 0.013), fire, smoothstep(0.03, 0.16, heat)) * cover * paint.rgb;
+			ALPHA = cover * mix(0.55, 0.9, age);
+		} else if (puff.x < 2.5) {
+			// The lumps are lit from the side of the sun, which gives the smoke its volume.
+			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
+			float lit = 0.75 + 0.8 * dot(p, light_way) + 1.5 * (lumps.r - 0.5);
+			ALBEDO = paint.rgb * clamp(lit, 0.25, 1.9) * cover;
+			ALPHA = cover;
+		} else {
+			// Drops: fine grains that fly apart.
+			float grain = texture(lumps_map, at * 4.0).g;
+			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+			ALBEDO = paint.rgb * cover;
+			ALPHA = cover;
+		}
+	} else if (puff.x < 4.5) {
+		// A tongue of fire out of the barrel, widest near the muzzle.
+		float along = 0.5 + 0.5 * p.y;
+		float wide = max(sqrt(clamp(along, 0.0, 1.0)) * (1.0 - along) * 2.2, 0.01); // never 0: that gives a broken point, which the glow blows up
+		float tongue = smoothstep(wide, wide * 0.15, abs(p.x)) * smoothstep(0.0, 0.04, along);
+		ALBEDO = mix(paint.rgb * vec3(1.5, 0.9, 0.6), vec3(2.0, 1.25, 0.40), tongue * tongue) * tongue * (1.0 - 0.6 * age);
+		ALPHA = tongue * 0.9 * (1.0 - age);
+	} else {
+		float line = smoothstep(1.0, 0.2, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
+		ALBEDO = mix(paint.rgb, vec3(1.0), line * line * 0.35) * line * 2.4 * (1.0 - age * age);
+		ALPHA = line * 0.8 * (1.0 - age);
+	}
+}

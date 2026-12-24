@@ -3,13 +3,13 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Development only: plays a match between two bots and saves a picture of each important moment.</summary>
+/// <summary>Development only: plays a match between two bots and saves a picture of each important moment, with panels.</summary>
 public partial class Pictures(Main main, string folder) : Node
 {
     private readonly (int Tick, string Name)[] _moments = [(500, "ebb"), (1100, "fight"), (1760, "warning"), (2300, "rising"), (3500, "flood"), (5200, "falling"), (6900, "ebb2")];
     private Battle _battle = null!;
     private int _next;
-    private int _wait = 20;
+    private int _wait = 3;
     private bool _menu, _ended;
 
     public override void _Ready() => main.ShowStart();
@@ -17,7 +17,7 @@ public partial class Pictures(Main main, string folder) : Node
     public override void _Process(double delta)
     {
         if (_wait-- > 0) return;
-        _wait = 12;
+        _wait = 4; // each frame takes seconds without a graphics card
         if (!_menu)
         {
             _menu = true;

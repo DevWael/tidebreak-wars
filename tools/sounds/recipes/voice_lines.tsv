@@ -1,9 +1,9 @@
 file	speaker	words
-v_tank_select0.wav	Halberd	Halberd here. Boots dry.
+v_tank_select0.wav	Halberd	Tank Halberd. Boots dry.
 v_tank_select1.wav	Halberd	Engine's warm. Coffee isn't.
 v_tank_select2.wav	Halberd	Sixty tons, listening.
 v_tank_select3.wav	Halberd	Point me at something.
-v_tank_select4.wav	Halberd	Go ahead, Harbour.
+v_tank_select4.wav	Halberd	Harbour, make it quick.
 v_tank_move0.wav	Halberd	Rolling. Mind your toes.
 v_tank_move1.wav	Halberd	Tracks turning.
 v_tank_move2.wav	Halberd	Slow and heavy. Watch us.
@@ -72,7 +72,7 @@ a_vent_taken2.wav	Harbour Control	New vent on the line. Good work.
 a_vent_lost0.wav	Harbour Control	We have lost a vent!
 a_vent_lost1.wav	Harbour Control	The enemy has taken our vent!
 a_vent_lost2.wav	Harbour Control	Vent gone dark. Take it back!
-a_attacked0.wav	Harbour Control	Our forces are under fire!
+a_attacked0.wav	Harbour Control	Somebody is shooting at us!
 a_attacked1.wav	Harbour Control	Trouble off your screen, Commander!
 a_attacked2.wav	Harbour Control	Your crews are taking hits!
 a_arrived0.wav	Harbour Control	New crews, ready for orders.

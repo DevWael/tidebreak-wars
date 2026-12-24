@@ -1,0 +1,102 @@
+shader_type spatial;
+
+// One material for a whole kind of unit. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar. UV2.y: 1 on team paint.
+uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
+uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
+uniform int kind; // 0 tank, 1 hovercraft, 2 ship
+uniform vec3 ring;
+uniform vec3 axle;
+uniform float recoil;
+uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
+
+varying flat vec3 team;
+varying flat float enemy;
+varying flat float burnt;
+varying flat float far;
+varying float paint;
+varying vec3 body;   // the place on the model, before anything turns
+varying vec3 facing; // and the direction it faces
+
+vec2 turned(vec2 v, float angle) {
+	float s = sin(angle), c = cos(angle);
+	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
+}
+
+void vertex() {
+	float part = floor(UV2.x + 0.5);
+	paint = UV2.y;
+	body = VERTEX;
+	facing = NORMAL;
+	team = COLOR.rgb;
+	enemy = COLOR.a;
+	burnt = INSTANCE_CUSTOM.a;
+	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
+	if (part == 1.0 || part == 2.0) {
+		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+		VERTEX -= ring;
+		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
+		VERTEX += ring;
+		NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.x);
+		TANGENT.xz = turned(TANGENT.xz, INSTANCE_CUSTOM.x);
+		BINORMAL.xz = turned(BINORMAL.xz, INSTANCE_CUSTOM.x);
+	} else if (part == 3.0) {
+		vec3 v = VERTEX - axle;
+		if (spin_forward > 0.5) {
+			v.xy = turned(v.xy, INSTANCE_CUSTOM.z);
+			NORMAL.xy = turned(NORMAL.xy, INSTANCE_CUSTOM.z);
+		} else {
+			v.xz = turned(v.xz, INSTANCE_CUSTOM.z);
+			NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.z);
+		}
+		VERTEX = v + axle;
+	}
+}
+
+float within(float value, float from, float to) { return step(from, value) * step(value, to); }
+
+// The models carry little team paint, too little to see from the normal height. This adds broad stripes where
+// the crew would paint them. It goes by the place on the model, so all levels of detail wear the same stripes.
+float stripes(vec3 at, vec3 way) {
+	float wide = abs(at.x), up = step(0.35, way.y);
+	if (kind == 0) {
+		float fenders = up * within(at.y, 1.2, 1.9) * step(1.72, wide);
+		float skirts = step(0.6, abs(way.x)) * step(2.2, wide) * within(at.y, 0.95, 1.45);
+		float turret = step(1.9, at.y) * step(at.z, -0.9);
+		return max(max(fenders, skirts), turret);
+	}
+	if (kind == 1) {
+		float pods = step(1.35, at.y) * within(wide, 0.62, 1.3) * step(-1.6, at.z);
+		float stern = step(at.z, -1.9);
+		return max(pods, stern);
+	}
+	float roofs = up * step(4.6, at.y);
+	float sheer = step(0.5, abs(way.x)) * within(at.y, 2.3, 3.5) * step(1.6, wide);
+	return max(roofs, sheer);
+}
+
+void fragment() {
+	vec4 colour = texture(colour_map, UV);
+	vec4 detail = texture(detail_map, UV);
+	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
+	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
+	float trim = max(step(0.5, paint), pale * stripes(body, facing));
+	// Both sides use the same models. Blue keeps a white hull; red paints the whole hull, so nobody mixes them up.
+	vec3 white = colour.rgb * mix(vec3(0.68, 0.71, 0.76), vec3(0.48, 0.59, 0.82), kind == 2 ? 0.3 * far : far);
+	// The square brings out panel lines and wear, which plain colour would hide.
+	float worn = 0.16 + 1.15 * min(bright * bright, 0.55);
+	vec3 blue = team * worn + 0.02;
+	vec3 red = mix(colour.rgb * vec3(0.55, 0.40, 0.36), team * worn * 0.95 + 0.012, pale);
+	vec3 dark = mix(red, kind == 2 ? team * 0.95 : vec3(0.035, 0.030, 0.030), step(0.5, paint));
+	if (kind == 2) { // a lighter deck, which stands out from dark water
+		white *= mix(1.5, 1.0, pale);
+		dark *= mix(1.7, 1.0, max(pale, step(0.5, paint)));
+	}
+	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
+	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
+	ALBEDO = painted;
+	NORMAL_MAP = vec3(detail.rg, 1.0);
+	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
+	SPECULAR = 0.5 - 0.4 * burnt;
+	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt);
+}
