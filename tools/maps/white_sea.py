@@ -236,7 +236,7 @@ def plan(w, h, kind):
     print(f"base to base {fair.ways[0][0][int(turned(BASE)[1] // 2), int(turned(BASE)[0] // 2)]:.0f} s at Ebb")
     flats, dry, deep = fair.room(0.15, 1.5, 15), fair.room(1.9, 99, 14.5), nd.distance_transform_edt((h < -1.6) & (kind != KINDS.index("ice"))) * 2 > 12
     vents = []
-    for names, places, fits, kinds in ((("North Terrace Vent", "South Terrace Vent"), [(168, 112)], dry, (0,)), (("North Lead Vent", "South Lead Vent"), [(30, 450)], deep, (1,)), (("Sawmill Vent", "Camp Vent"), [(44, 326), (24, 128)], dry, (0,)),
+    for names, places, fits, kinds in ((("North Terrace Vent", "South Terrace Vent"), [(168, 112)], dry, (0,)), (("North Lead Vent", "South Lead Vent"), [(30, 450)], deep, (1,)), (("Sawmill Vent", "Camp Vent"), [(44, 326)], dry, (0,)),
                                        (("North Bank Vent", "South Bank Vent"), [(452, 124), (404, 118)], flats, (0, 1))):
         found = [fair.pair(p, fits, kinds=kinds) for p in places]
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
