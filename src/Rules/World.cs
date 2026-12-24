@@ -118,6 +118,7 @@ public sealed partial class World
     public readonly int[] AirSince;
     private readonly int[] _field;          // the id of the airfield it belongs to, or -1
     private readonly byte[] _pad;           // its place there
+    private readonly int[] _beat;           // when it thinks and looks around: every unit has a rhythm of its own
     private readonly int[] _dodged;         // the tick from which infantry can jump out of the way of a tank again
     private readonly bool[] _queued, _cautious, _moved;
     private readonly Edge[] _edge;                  // what each player does better, for each type
@@ -131,6 +132,7 @@ public sealed partial class World
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
     private Random64 _random;
+    private readonly ulong _seed;
 
     /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
     /// <param name="bonuses">What each player does better. Left out: nobody anything.</param>
@@ -140,6 +142,7 @@ public sealed partial class World
         Map = map ?? new Map();
         Types = types ?? Catalogue.Standard;
         Settings = settings;
+        _seed = seed;
         _sides = sides ?? [0, 1];
         if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
         _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
@@ -156,7 +159,7 @@ public sealed partial class World
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
-        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>();
         Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
@@ -216,9 +219,8 @@ public sealed partial class World
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;
-        // A building with an even number of cells has its middle on the edge between two of them.
-        X[i] = _checkX[i] = Map.CentreX(cell) - (unit.IsBuilding && unit.Wide % 2 == 0 ? Map.CellSize / 2 : 0);
-        Y[i] = _checkY[i] = Map.CentreY(cell) - (unit.IsBuilding && unit.Deep % 2 == 0 ? Map.CellSize / 2 : 0);
+        X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
+        Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
         FaceY[i] = team == 0 ? 1000 : -1000;
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
@@ -227,6 +229,9 @@ public sealed partial class World
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
+        // Two equal units that meet head-on: whoever thinks first wins. So that is drawn anew for every unit and match. If it
+        // followed from the slot, the side that is set up first would lose the first fight of nearly every match.
+        _beat[i] = Settings.Combat ? (int)(((_seed + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(IdOf(i) + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 4000 : i;
         if (kind != Mover.Air) Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
         if (unit.IsBuilding)
         {
@@ -245,8 +250,10 @@ public sealed partial class World
     {
         int cell = CellOf(building), i = Add(type, Player[building], cell);
         if (i < 0) return i;
-        X[i] = _checkX[i] = X[building];
-        Y[i] = _checkY[i] = Y[building];
+        // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
+        int aside = Team[i] == 0 ? 500 : -500;
+        X[i] = _checkX[i] = X[building] + aside;
+        Y[i] = _checkY[i] = Y[building] + aside;
         return i;
     }
 
@@ -317,12 +324,12 @@ public sealed partial class World
             if (!Alive[i]) continue;
             bool moves = Kind[i] != Mover.Fixed;
             bool jet = TypeOf(i).Jet;
-            if (moves && !jet && (Tick + i) % 40 == 0) Think(i);
+            if (moves && !jet && (Tick + _beat[i]) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
             if (jet) { Pilot(i); if (!Alive[i]) continue; }
-            else if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
+            else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }

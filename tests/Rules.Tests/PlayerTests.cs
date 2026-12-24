@@ -62,7 +62,7 @@ public class PlayerTests
         (World world, _, _) = AfterALoss();
         int old = world.Add(Mover.Land, 0, Home - 30), fresh = world.Add(Mover.Land, 0, Home - 30);
         Assert.Equal((0, 2), (old, fresh));
-        string[] differ = ["X", "Y", "_checkX", "_checkY", "_spot", "Nerve", "_character", "Generation"]; // two units never stand in one place, and each has its own nerve
+        string[] differ = ["X", "Y", "_checkX", "_checkY", "_spot", "Nerve", "_character", "_beat", "Generation"]; // two units never stand in one place, and each has its own nerve and rhythm
         foreach (FieldInfo field in Lists())
             if (!differ.Contains(field.Name)) Assert.True(Equals(((Array)field.GetValue(world)!).GetValue(old), ((Array)field.GetValue(world)!).GetValue(fresh)), field.Name);
         Assert.Empty(world.PlanOf(old));

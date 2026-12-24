@@ -47,15 +47,15 @@ public sealed partial class World
                 return;
             }
             _work[i] = 0;
-            if ((Tick + i) % 20 == 0 && !_queued[i] && !IsMoving(i)) Follow(i);
+            if ((Tick + _beat[i]) % 20 == 0 && !_queued[i] && !IsMoving(i)) Follow(i);
             return;
         }
         if (Order[i] != OrderKind.None || Stances[i] is Stance.HoldFire or Stance.HoldGround || IsSwimming(i)) return;
-        if ((Tick + i) % 20 == 0) _work[i] = 1 + Neediest(i);  // the slot it looks after, plus one
+        if ((Tick + _beat[i]) % 20 == 0) _work[i] = 1 + Neediest(i);  // the slot it looks after, plus one
         int friend = _work[i] - 1;
         if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
         if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
-        if ((Tick + i) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
+        if ((Tick + _beat[i]) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
         int place = FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
         if (place < 0 || !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
         if (_guard[i] < 0) _guard[i] = CellOf(i);

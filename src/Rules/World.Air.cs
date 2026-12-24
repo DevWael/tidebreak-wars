@@ -73,13 +73,13 @@ public sealed partial class World
         int field = SlotOf(_field[i]);
         if (field < 0 || Player[field] != Player[i])
         {
-            if ((Tick + i) % 10 == 0) FindField(i);
+            if ((Tick + _beat[i]) % 10 == 0) FindField(i);
             field = SlotOf(_field[i]);
             if (field < 0 && Air[i] == AirState.Landed) Become(i, AirState.Flying);
         }
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]) || Blow(i, _target[i]) == 0)) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i);
-        if ((Tick + i) % 10 == 0) _work[i] = 1 + Prey(i);
+        if ((Tick + _beat[i]) % 10 == 0) _work[i] = 1 + Prey(i);
         bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse;
         switch (Air[i])
         {

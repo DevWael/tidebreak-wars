@@ -308,8 +308,10 @@ public sealed partial class World
         if (Kind[i] == Mover.Air) return;
         _spot[i] = cell;
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
-        for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
-            for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
+        // The middle of a building with an even number of cells lies between two of them.
+        int right = TypeOf(i).IsBuilding && TypeOf(i).Wide % 2 == 0 ? 1 : 0, below = TypeOf(i).IsBuilding && TypeOf(i).Deep % 2 == 0 ? 1 : 0;
+        for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach - below); ny++)
+            for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach - right); nx++)
             {
                 int place = ny * Map.Width + nx;
                 if (_finder.ReservedUntil[Team[i]][place] > Tick + ticks) continue;

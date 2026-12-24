@@ -214,7 +214,7 @@ public class HiddenTests(ITestOutputHelper output)
         int read = 0, found = -1;
         for (int t = 0; t < 4800; t++)
         {
-            bool[] knew = [.. match.World.Map.Vents.Select(vent => view.Knows(vent.Cell))];
+            bool[] knew = [.. match.World.Map.Vents.Select((_, v) => view.Knows(match.World.Map.VentCell(1, v)))];
             match.Step();
             for (; read < match.Log.Count; read++)
             {
@@ -222,7 +222,7 @@ public class HiddenTests(ITestOutputHelper output)
                 if (order.Kind != OrderKind.AttackMove) continue;
                 for (int v = 0; v < 3; v++) if (!knew[v]) Assert.True(World.DistanceTo(order.Cell, match.World.Map.Vents[v].Cell) > 20_000L * 20_000, $"it sent units to {match.World.Map.Vents[v].Name} before it had found it");
             }
-            if (found < 0 && match.World.Map.Vents.All(vent => view.Knows(vent.Cell))) found = t;
+            if (found < 0 && knew.All(k => k)) found = t;
         }
         output.WriteLine($"{level}: all vents found after {found / 20} s, {view.Vision.KnownPercent}% of the map known after 4 minutes");
         Assert.InRange(found, 1, level == BotLevel.Easy ? 4799 : 2400);
