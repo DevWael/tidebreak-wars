@@ -6,7 +6,7 @@
   "facing": true,
   "starts": [
     {"land": [106000, 322000], "sea": [86000, 120000], "harbour": [106000, 211000], "front": [146000, 322000], "landReach": 42, "seaReach": 24},
-    {"land": [534000, 306000], "sea": [560000, 108000], "harbour": [536000, 194000], "front": [492000, 298000], "landReach": 42, "seaReach": 24}
+    {"land": [534000, 306000], "sea": [560000, 108000], "harbour": [536000, 194000], "front": [500000, 280000], "landReach": 42, "seaReach": 24}
   ],
   "vents": [
     {"names": ["West Hill Vent", "East Hill Vent"], "places": [[[47000, 355000], [595000, 337000]]]},
