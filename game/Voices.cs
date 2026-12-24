@@ -11,8 +11,6 @@ public partial class Voices : Node
 {
     private static readonly string[] Crews = ["tank", "hover", "ship", "infantry", "engineer", "pilot", "drone"];
     private static readonly (string Action, int Count)[] Actions = [("select", 5), ("move", 5), ("attack", 5), ("ability", 3), ("retreat", 3)];
-    // The special unit of each country has a crew of its own. For its ability it says what the others say.
-    private static readonly (string Action, int Count)[] CountryActions = [("select", 4), ("move", 3), ("attack", 3), ("retreat", 2)];
     /// <summary>Announcements: how many versions there are, and how many seconds must pass before the same one is said again.</summary>
     private static readonly Dictionary<string, (int Count, double Pause)> News = new()
     {
@@ -39,8 +37,6 @@ public partial class Voices : Node
     {
         foreach (string crew in Crews)
             foreach ((string action, int count) in Actions) _lines[$"v_{crew}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{crew}_{action}{n}"))];
-        foreach (Country country in Country.All)
-            foreach ((string action, int count) in CountryActions) _lines[$"v_{country.Id}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{country.Id}_{action}{n}"))];
         foreach ((string name, (int count, _)) in News) _lines["a_" + name] = count == 1 ? [Sounds.Load("a_" + name)] : [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"a_{name}{n}"))];
         AddChild(_crew);
         AddChild(_control);
@@ -53,8 +49,7 @@ public partial class Voices : Node
     public void Answer(UnitType type, string action)
     {
         if (!Settings.CrewsAnswer || type.IsBuilding) return; // buildings have no crew that answers
-        string name = $"v_{type.Army}_{action}";
-        if (!_lines.ContainsKey(name)) name = $"v_{CrewOf(type)}_{action}";
+        string name = $"v_{CrewOf(type)}_{action}";
         if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
         _crewSaid = name;
         _crewStarted = _clock;
