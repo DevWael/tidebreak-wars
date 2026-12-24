@@ -94,7 +94,7 @@ The goal was 95. It was not reached. The first round brought most of the gain, a
 - **The models and their pictures.** Every judge compares them with games that had an art team. New panels do not change that.
 - **Real flags** in an invented world. That is a choice of the game, not a fault of the screens.
 - **Wishes that exclude each other.** One judge wants the unit card always equally wide, the next wants it to be only as wide as what it says. One wants less on the set-up screen, the next misses what was taken away.
-- **The rules for the points.** One plainly noticed defect holds a criterion at 84, so 95 needs three judges who find none on any of 25 pictures.
+- **The rules for the points.** One plainly noticed defect holds a criterion at 84, so 95 needs three judges who find none on any picture.
 
 Rounds that brought nothing are in the table too. By the last rule above, round 7 should have been taken back: it scored no better than round 6. It stayed because it removes two plain mistakes, a hint that spoke against itself and a sign of danger over units that were safe.
 

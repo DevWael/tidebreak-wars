@@ -51,7 +51,7 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 **The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
-![The match set-up: ten flags for you, ten for the computer, and the rules of the match](design/shots/start.jpg)
+![The match set-up: ten countries, five shores, the computer and the rules of the match](design/shots/start.jpg)
 
 Every country has its own paint, and its flag flies over its base. Your marks are plain blue; those of the enemy are red with dark bars, and diamonds on the small map.
 
@@ -72,7 +72,7 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
-**Unlimited money** is a box on the start screen for a match with bases. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
+**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
@@ -80,7 +80,7 @@ There are two kinds of match:
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
-![A base with the build menu, and a War Hangar making five Skiff Lancers](design/shots/base.jpg)
+![A base with the build menu, and a Foundry making a Thunderhead](design/shots/base.jpg)
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Gameplay.
 
