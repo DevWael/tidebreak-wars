@@ -13,40 +13,49 @@ WIDE, HIGH = 640, 576
 SEED = 211
 LOOK = {"sun": [-46, -38], "sun_colour": "ffe2b4", "sun_energy": 2.2, "sky_top": "5b86ab", "sky_horizon": "e6d6b8", "exposure": 0.90, "saturation": 1.03, "water": [1.75, 1.02, 0.66]}
 
-# Drawn for the side in the west, and mirrored for the other one.
-BASE = (100, 330)
-FLEET = (96, 134)
-YARD = (112, 216)
-FRONT = (146, 332)
-PLATEAU = [(-60, 262), (30, 252), (84, 250), (140, 254), (166, 284), (172, 330), (168, 372), (146, 402), (92, 412), (20, 416), (-60, 430)]
-RAMPS = [([(148, 330), (176, 329), (204, 330)], 3.7), ([(112, 390), (120, 418), (136, 448)], 3.7), ([(136, 272), (160, 246), (182, 224)], 2.5)]
-SHORE = [(-340, 168), (-120, 190), (-20, 186), (40, 200), (84, 236), (130, 238), (156, 206), (166, 160), (170, 118), (186, 96), (222, 98), (262, 116), (320, 106)]
-ARM = [(320, 1000, 32, 3.6), (320, 700, 31, 3.6), (321, 600, 30, 3.6), (320, 524, 26, 3.4), (314, 474, 25, 3.0), (284, 436, 21, 2.8), (252, 400, 19, 2.7), (238, 362, 19, 2.8), (240, 330, 20, 3.0), (244, 292, 19, 2.8), (232, 254, 19, 2.6), (214, 214, 20, 2.7), (202, 168, 21, 2.8), (196, 126, 25, 3.2), (190, 84, 34, 4.4), (180, 36, 50, 6.0)]
-FORDS = [(249, 398, 17), (226, 240, 17)]                    # x, z and half the length along the river
-LAGOON = [(256, 150), (290, 136), (350, 136), (384, 150), (386, 182), (350, 200), (320, 190), (290, 202), (254, 182)]
-TOWN = [(272, 288), (320, 280), (368, 288), (376, 330), (368, 376), (320, 384), (272, 376), (264, 330)]
-VILLAGES = [(176, 516, 27), (205, 275, 23), (320, 424, 20), (60, 496, 20)]          # x, z, radius
-DYKES = [[(198, 330), (209, 330)], [(130, 440), (150, 470), (196, 498), (244, 517), (284, 524)], [(203, 331), (205, 372), (214, 420), (228, 466), (240, 514)]]
-TRACKS = [[(178, 226), (206, 246), (206, 276), (204, 328)], [(176, 516), (190, 496)], [(320, 380), (320, 424)], [(320, 282), (314, 240), (284, 214)], [(60, 496), (110, 470), (142, 460)]]
-BRIDGES = [("West Bridge", "East Bridge", (214, 330), (266, 330)), ("Great Nile Bridge", None, (290, 524), (350, 524))]
+# The two halves are drawn apart, so that nobody sees a mirror: only the ways are equally long. First the west, then the east.
+BASE = [(100, 332), (538, 308)]
+FLEET = [(96, 134), (556, 122)]
+YARD = [(112, 220), (532, 196)]
+FRONT = [(146, 336), (498, 314)]
+PLATEAU = [[(-60, 262), (30, 252), (84, 250), (140, 254), (166, 284), (172, 330), (168, 372), (146, 402), (92, 412), (20, 416), (-60, 430)],
+           [(700, 240), (630, 226), (566, 222), (506, 232), (478, 258), (468, 306), (476, 350), (502, 380), (556, 392), (612, 412), (700, 396)]]
+RAMPS = [[([(148, 334), (176, 333), (202, 336)], 3.7), ([(112, 390), (120, 418), (136, 448)], 3.7), ([(136, 272), (160, 246), (182, 224)], 2.5)],
+         [([(494, 316), (468, 326), (444, 344)], 3.7), ([(532, 372), (526, 404), (508, 432)], 3.7), ([(508, 250), (488, 226), (468, 202)], 2.5)]]
+SHORE = [(-340, 168), (-120, 190), (-20, 186), (40, 200), (84, 238), (130, 242), (154, 208), (160, 164), (158, 120), (172, 84), (212, 82), (250, 108), (292, 116), (340, 90), (392, 96), (412, 116),
+         (456, 134), (478, 158), (476, 186), (500, 214), (550, 216), (592, 190), (636, 148), (700, 160), (820, 200), (980, 172)]
+NILE = [(312, 1000, 32, 3.6), (300, 860, 31, 3.6), (318, 720, 31, 3.6), (338, 610, 30, 3.6), (326, 524, 26, 3.4)]
+ARM = [[*NILE, (304, 470, 23, 3.0), (274, 440, 18, 2.8), (248, 404, 16, 2.7), (234, 366, 16, 2.8), (239, 334, 17, 3.0), (254, 292, 16, 2.8), (242, 250, 16, 2.6), (212, 214, 17, 2.7), (196, 170, 20, 2.8), (194, 126, 23, 3.2), (188, 84, 32, 4.4), (176, 36, 50, 6.0)],
+       [*NILE, (348, 468, 26, 3.0), (388, 440, 25, 2.9), (414, 400, 24, 2.8), (404, 366, 23, 2.9), (401, 343, 23, 3.0), (408, 300, 24, 2.9), (428, 262, 22, 2.7), (430, 222, 22, 2.7), (420, 176, 26, 2.9), (432, 130, 30, 3.3), (450, 84, 38, 4.4), (466, 36, 52, 6.0)]]
+FORDS = [[(246, 400, 17), (229, 234, 17)], [(415, 398, 20), (430, 238, 20)]]                   # x, z and half the length along the river
+LAGOON = [(286, 146), (312, 126), (358, 122), (388, 142), (392, 172), (366, 194), (330, 182), (300, 188)]
+INLET = [(350, 160), (360, 130), (352, 100), (358, 66)]
+TOWN = [(268, 304), (298, 284), (342, 294), (368, 316), (376, 350), (352, 380), (308, 388), (276, 368), (262, 334)]
+STREET = [(258, 331), (290, 326), (330, 334), (378, 338)]
+VILLAGES = [(166, 516, 26), (203, 276, 22), (62, 494, 20), (328, 426, 20), (468, 524, 30), (566, 474, 22), (392, 556, 19)]        # x, z, radius
+DYKES = [[[(196, 335), (207, 338)], [(130, 442), (166, 452), (216, 430)], [(203, 339), (204, 384), (216, 430), (234, 474), (258, 510), (289, 531)]],
+         [[(446, 343), (436, 351)], [(510, 428), (506, 454), (480, 480), (436, 488), (396, 502), (362, 516)], [(445, 346), (454, 382), (449, 420), (432, 452), (420, 490)]]]
+TRACKS = [[[(178, 226), (202, 246), (203, 276), (201, 330)], [(166, 516), (170, 456)], [(62, 494), (110, 470), (142, 460)], [(312, 386), (328, 426)], [(318, 288), (330, 250), (300, 222)]],
+          [[(466, 204), (458, 250), (456, 300), (446, 336)], [(468, 524), (456, 486)], [(566, 474), (512, 442)], [(392, 556), (400, 502)]]]
+BRIDGES = [("West Bridge", (213, 338), (264.4, 330)), ("East Bridge", (372, 336), (430.4, 349.8)), ("Great Nile Bridge", (296.6, 530), (355.4, 518))]
 DECK, ROAD = 3.72, 3.66
-VENTS = [(44, 360), (152, 548), (290, 244)]
+VENTS = [[(44, 362), (112, 548), (268, 238)], [(598, 342), (524, 552), (374, 240)]]
+ALL_VENTS = VENTS[0] + VENTS[1]
 PYRAMIDS = [(-96, 470, 62, 31), (-176, 566, 58, 29), (-226, 648, 34, 17)]          # x, z, half a side, height; to the west of the river, as in Giza
-HOUSES = {"house-a": (10, 10), "house-b": (14, 10), "house-c": (12, 12), "apartments": (16, 12), "mosque": (20, 20), "dovecote": (6, 6)}
-CLOSED = {"apartments", "mosque", "dovecote"}
+HOUSES = {"house-a": (10, 10), "house-b": (14, 10), "house-c": (12, 12), "apartments": (16, 12), "clock-tower": (20, 20), "water-tower": (8, 8), "dovecote": (6, 6)}
+CLOSED = {"apartments", "clock-tower", "water-tower", "dovecote"}
 FAR_VILLAGES = [(150, 660, 30), (240, 760, 34), (430, 680, 30), (520, 780, 34), (90, 800, 30), (380, 830, 26), (590, 660, 24)]
 
 
 def one_side(w, n):
     s = SEED + 1000 * n
-    t = (lambda p: w.turn(p)) if n else (lambda p: list(p))
     x, z = w.x, w.z
     r = {}
     bx, bz = bend(w, s + 20, (90, 8), (32, 6), (12, 2.4), (5, 1))
-    r["plateau"] = area(bx, bz, t(PLATEAU))
+    r["plateau"] = area(bx, bz, PLATEAU[n])
     ramp, fall, foot = np.full(w.shape, -99, np.float32), np.zeros(w.shape, np.float32), np.zeros(w.shape, np.float32)
-    for m, (line, low) in enumerate(RAMPS):
-        c = curve(t([(*p, 0) for p in line]), 2)
+    for m, (line, low) in enumerate(RAMPS[n]):
+        c = curve([(*p, 0) for p in line], 2)
         jx, jz = bend(w, s + 30 + m, (40, 3), (14, 1.2))
         far, at, _ = near_line(jx, jz, c)
         better = 20 - far > ramp
@@ -54,24 +63,24 @@ def one_side(w, n):
     r["ramp"], r["fall"], r["foot"] = ramp, fall, foot
     # Dykes and tracks are the work of people: nearly straight, so they bend only a little.
     jx, jz = bend(w, s + 35, (70, 1.6))
-    line = lambda lines: np.minimum.reduce([near_line(jx, jz, curve(t([(*p, 0) for p in l]), 3))[0] for l in lines])
-    r["dyke"], r["track"] = -line(DYKES), -line(TRACKS)
+    line = lambda lines: np.minimum.reduce([near_line(jx, jz, curve([(*p, 0) for p in l], 3))[0] for l in lines])
+    r["dyke"], r["track"] = -line(DYKES[n]), -line(TRACKS[n])
     bx, bz = bend(w, s + 40, (120, 9), (40, 4), (14, 1.6))
-    c = curve(t(ARM))
+    c = curve(ARM[n])
     # Near the bridges the river keeps to its banks.
-    calm = np.minimum.reduce([np.hypot(x - (a[0] + b[0]) / 2, z - (a[1] + b[1]) / 2) for _, _, a, b in [(0, 0, *t([p, q])) for _, _, p, q in BRIDGES]])
+    calm = np.minimum.reduce([np.hypot(x - (a[0] + b[0]) / 2, z - (a[1] + b[1]) / 2) for _, a, b in BRIDGES])
     k = step(24, 60, calm)
     far, at, side = near_line(mix(x, bx, k), mix(z, bz, k), c)
     width = along(c, at, 2) * (1 + 0.12 * k * noise(x, z, 60, s + 45))
     r["river"] = width - far
     r["deep"] = along(c, at, 3) * step(1.0, 0.5, far / width)
     ford = np.zeros(w.shape, np.float32)
-    for fx, fz, half in t(FORDS):
+    for fx, fz, half in FORDS[n]:
         ford = np.maximum(ford, step(half + 9, half - 3, np.hypot(x - fx, z - fz) + 3 * noise(x, z, 15, s + 47)))
     r["ford"] = ford
     mound = np.full(w.shape, -999, np.float32)
-    bx, bz = bend(w, s + 60, (34, 5), (12, 2))
-    for vx, vz, radius in t(VILLAGES) + (FAR_VILLAGES if n == 0 else []):
+    bx, bz = bend(w, s + 60, (40, 10), (14, 3.5))
+    for vx, vz, radius in (VILLAGES + FAR_VILLAGES if n == 0 else []):
         mound = np.maximum(mound, radius - np.hypot(bx - vx, bz - vz))
     r["mound"] = mound
     return r
@@ -87,7 +96,7 @@ def build():
     r["deep"] = np.maximum(np.where(a["river"] > 0, a["deep"], 0), np.where(b["river"] > 0, b["deep"], 0))
     large, middle, small = noise(x, z, 130, SEED + 1, 3), noise(x, z, 42, SEED + 2, 3), noise(x, z, 11, SEED + 3, 3)
     bx, bz = bend(w, SEED + 10, (150, 15), (50, 10), (18, 4), (6, 1.4))
-    land = area(bx, bz, SHORE + [(WIDE - p[0], p[1]) for p in SHORE[-2::-1]] + [(1500, 1500), (-900, 1500)])
+    land = area(bx, bz, SHORE + [(1500, 1500), (-900, 1500)])
     bx, bz = bend(w, SEED + 12, (44, 9), (16, 5), (6, 1.6))
     lagoon = area(bx, bz, LAGOON)
     bx, bz = bend(w, SEED + 14, (40, 4), (13, 1.6))
@@ -116,8 +125,9 @@ def build():
     height = height + 0.45 * bank * (1 - cut)
 
     # ---- The desert: it rises from the fields on both sides ----
-    edge = np.interp(z, [-320, 200, 260, 420, 470, 576, 900], [150, 150, 150, 120, 84, 70, 60]) + 15 * noise(x, z, 70, SEED + 21, 3)
-    sand = np.maximum(edge - x, x - (WIDE - edge))                                # metres into the desert
+    edge = np.interp(z, [-320, 200, 260, 420, 470, 576, 900], [150, 150, 150, 120, 84, 66, 60]) + 15 * noise(x, z, 70, SEED + 21, 3)
+    east = WIDE - np.interp(z, [-320, 200, 250, 390, 440, 500, 576, 900], [146, 146, 150, 124, 78, 66, 92, 50]) - 15 * noise(x, z, 70, SEED + 19, 3)
+    sand = np.maximum(edge - x, x - east)                                # metres into the desert
     ridge = ridges(x + 9 * middle, z, 46, SEED + 22, octaves=2, stretch=2.6, turn=62)
     waves = blur(ridge ** 2.2, 1.6)
     desert = 3.3 + 1.0 * step(4, 50, sand) + 0.4 * large + 3.4 * waves * step(16, 60, sand) + 0.12 * small
@@ -128,12 +138,12 @@ def build():
     # ---- River, lagoon ----
     marsh = -0.75 + 0.55 * step(0.1, 0.6, noise(x, z, 18, SEED + 24, 3)) + 0.12 * small
     height = mix(height, np.minimum(height, marsh), step(-3, 6, lagoon))
-    inlet = near_line(jx, jz, np.array([(318, 172), (322, 144), (316, 112), (318, 80)], float))[0]
+    inlet = near_line(jx, jz, np.array(INLET, float))[0]
     height = mix(height, np.minimum(height, -1.0), step(11, 6, inlet))
     # A harbour beside each base, deep at every tide.
-    for px, pz in [YARD, *w.turn([YARD])]:
-        basin = np.hypot((x - px) / 1.15, z - pz + 8) + 3 * noise(x, z, 24, SEED + 25, 2)
-        height = mix(height, np.minimum(height, -2.4 + 0.2 * small), step(36, 27, basin))
+    for px, pz in YARD:
+        basin = np.hypot((x - px) / 1.15, z - pz + 8) + 11 * noise(x, z, 34, SEED + 25, 3)
+        height = mix(height, np.minimum(height, -2.4 + 0.2 * small), step(40, 29, basin))
     wet = step(-6, 4, river + 1.4 * middle)
     bed = -np.maximum(r["deep"], 1.0) * (1 + 0.08 * large)
     bed = mix(bed, np.maximum(bed, -0.62 + 0.08 * small), r["ford"])
@@ -155,7 +165,7 @@ def build():
     height = mix(height, mix(high, r["foot"], np.clip((r["fall"] - 0.10) / 0.86, 0, 1)), ramp)
     even, on = blur(height, 5), step(-8, -4.5, r["track"]) * (height > 0.4) * (1 - ramp) * (1 - dyke) * (np.abs(bluff - 0.5) > 0.45)
     height = mix(height, even, on)
-    height = pads(w, height, VENTS)
+    height = pads(w, height, ALL_VENTS, both=False)
     for px, pz, half, top in PYRAMIDS:
         c, q = np.cos(0.05), np.sin(0.05)
         d = np.maximum(np.abs((x - px) * c + (z - pz) * q), np.abs((z - pz) * c - (x - px) * q))
@@ -163,20 +173,21 @@ def build():
         height = np.maximum(height, np.where(d < half, 7.0 + np.floor(top * (1 - d / half) / 1.1) * 1.1, -99))
     r.update(height=height.astype(np.float32), land=land, lagoon=lagoon, town=town, large=large, middle=middle, small=small, border=border, who=who, cut=cut, sand=sand, on_sand=on_sand, waves=waves,
              bluff=bluff, ramp_in=ramp, wet=wet, dyke_in=dyke, coast=coast, bars=bars, bank=bank)
+    r["street"] = near_line(x, z, curve([(*p, 0) for p in STREET], 3))[0]
     r["houses"] = settle(w, r)
     built = np.full(w.shape, 0, np.uint8)
     for name, hx, hz, turned in r["houses"]:
         a, b = HOUSES[name][::-1] if turned else HOUSES[name]
         built[(np.abs(x + 0.5 - hx) < a / 2) & (np.abs(z + 0.5 - hz) < b / 2)] = 2 if name in CLOSED else 1
     r["built"] = built
-    busy = np.minimum.reduce([-r["dyke"] - 7, -r["track"] - 5, -r["ramp"] - 2, -river - 2, land - 20, -town - 3, -r["mound"] - 1] + [np.hypot(x - a, z - b) - 24 for a, b in [*VENTS, *w.turn(VENTS)]])
+    busy = np.minimum.reduce([-r["dyke"] - 7, -r["track"] - 5, -r["ramp"] - 2, -river - 2, land - 20, -town - 3, -r["mound"] - 1] + [np.hypot(x - a, z - b) - 24 for a, b in ALL_VENTS])
     near_people = np.maximum(step(-46, -20, r["mound"]), 0.8 * step(-40, -24, river))
     clear = (busy > 0) & (r["on_sand"] < 0.2) & (height > 0.5) & (lagoon < -8)
-    grove = shared(w, noise(x, z, 34, SEED + 28, 3) + 0.95 * near_people, clear, BASE, 0.86)
+    grove = shared(w, noise(x, z, 34, SEED + 28, 3) + 0.95 * near_people, clear, BASE[0], 0.86, other=BASE[1])
     r["grove"] = ((grove > 0.86) & clear).astype(np.float32)
     # Reeds: around the lagoon, on its islets and along the river.
     swamp = step(-14, -6, lagoon) * (height < 1.5) * (height > -0.62)
-    r["reeds"] = ((np.maximum(swamp, 0.8 * (np.abs(river + 1) < 6) * (land > 30) * (r["ford"] < 0.1)) > 0.5) & (noise(x, z, 15, SEED + 29, 3) > -0.12) & (r["dyke"] < -9) & (r["track"] < -6) & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 22)
+    r["reeds"] = ((np.maximum(swamp, 0.8 * (np.abs(river + 1) < 6) * (land > 30) * (r["ford"] < 0.1)) > 0.5) & (noise(x, z, 15, SEED + 29, 3) > -0.12) & (r["dyke"] < -9) & (r["track"] < -6) & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in ALL_VENTS]) > 22)
                   & (height > -0.8) & (height < 2.2) & (inlet > 9)).astype(np.float32)
     return w, r
 
@@ -184,9 +195,10 @@ def build():
 def settle(w, r):
     """Houses stand on the cells of the rules, so their corners are even numbers. Between them stay lanes that a tank fits through."""
     dice = np.random.default_rng(SEED + 5)
-    out = [("mosque", 320, 302, False), ("dovecote", 319, 362, False)]
-    taken = [(320, 302, 22, 20), (319, 362, 6, 6)]
-    street = lambda hx, hz, a, b: abs(hz - 330) < 9 + b / 2 or abs(hx - 320) < 6 + a / 2 or (abs(hx - 320) < 17 + a / 2 and 330 <= hz < 350 + b / 2)
+    out = [("clock-tower", 324, 308, False), ("dovecote", 301, 363, False), ("water-tower", 352, 304, False)]
+    taken = [(hx, hz, *HOUSES[name]) for name, hx, hz, _ in out]
+    middle = lambda hx: np.interp(hx, *zip(*STREET))
+    street = lambda hx, hz, a, b: abs(hz - middle(hx)) < 9 + b / 2 or abs(hx - 322) < 6 + a / 2 or (abs(hx - 326) < 15 + a / 2 and 320 < hz < 352 + b / 2)
     def put(name, hx, hz, turned, gap, inside):
         a, b = HOUSES[name][::-1] if turned else HOUSES[name]
         hx, hz = 2 * round((hx - a / 2) / 2) + a / 2, 2 * round((hz - b / 2) / 2) + b / 2
@@ -199,21 +211,14 @@ def settle(w, r):
             return
         taken.append((hx, hz, a, b))
         out.append((name, hx, hz, turned))
-    # The town: rows of houses, for both sides in the same places but never the same houses.
-    for gz in (312, 296, 346, 362, 377):
-        for gx in (308, 294, 279, 266):
-            shift, flats = dice.uniform(-1, 1, 2), dice.random() < 0.14     # as many closed houses for both
-            for flip in (False, True):
-                name = "apartments" if flats else dice.choice(["house-a", "house-b", "house-c"], p=[.38, .28, .34])
-                qx = gx + shift[0] if not flip else WIDE - gx - shift[0]
-                put(name, qx, gz + shift[1], dice.random() < 0.3 and name == "house-b", 4, r["town"])
+    # The town: rows of houses along the main street and behind it.
+    for gx in (274, 289, 304, 340, 355, 369):
+        for row in (-15, -31, 15, 31, 46):
+            name = dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.34, .26, .30, .10])
+            put(name, gx + dice.uniform(-1, 1), middle(gx) + row + dice.uniform(-1, 1), dice.random() < 0.3 and name == "house-b", 4, r["town"])
     for vx, vz, radius in VILLAGES:
-        ring = [(vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius)) for _ in range(70)]
-        for qx, qz in ring:
-            name, turned = dice.choice(["house-a", "house-b", "house-c", "dovecote"], p=[.42, .22, .26, .10]), dice.random() < 0.5
-            put(name, qx, qz, turned, 3, r["mound"])
-            if vx != 320:
-                put(name, WIDE - qx, qz, turned, 3, r["mound"])
+        for _ in range(70):
+            put(dice.choice(["house-a", "house-b", "house-c", "dovecote"], p=[.42, .22, .26, .10]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
     for vx, vz, radius in FAR_VILLAGES:
         for _ in range(60):
             put(dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.4, .25, .25, .1]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
@@ -269,9 +274,8 @@ def paint(w, r):
     near = blur((r["built"] > 0).astype(np.float32), 2.2)
     pic = lerp(pic, lerp(dust, c3("7e6748"), 0.55 * near), people)
     # Roads: tarmac under sand on the dykes and in the main street, earth elsewhere.
-    main_street = step(8.0, 6.6, np.abs(z - 330) + 0.6 * fine) * step(-4, 2, r["town"])
-    crossing = step(8.0, 6.6, np.abs(z - 330) + 0.6 * fine) * step(170, 182, np.minimum(x, WIDE - x)) * step(222, 216, np.minimum(x, WIDE - x))
-    tar = np.maximum(step(-5.4, -4.2, r["dyke"] + 0.5 * fine), np.maximum(main_street, crossing))
+    main_street = step(8.0, 6.6, np.abs(r["street"]) + 0.6 * fine) * step(-4, 2, r["town"])
+    tar = np.maximum(step(-5.4, -4.2, r["dyke"] + 0.5 * fine), main_street)
     line = np.maximum(step(0.42, 0.22, np.abs(r["dyke"])) * (np.mod(x + z, 7) < 3.6) * (tar > 0.9), 0)
     asphalt = lerp(c3("65605a") * ones, c3("8b7f6c"), step(-0.3, 0.7, middle + 0.5 * small))
     pic = lerp(pic, c3("a5895f"), 0.85 * step(-9, -6.5, r["dyke"]))
@@ -294,23 +298,14 @@ def paint(w, r):
     return np.clip(pic, 0, 1).astype(np.float32), dict(steep=steep, farm=farm, tar=tar, high=high, people=people, silt=silt, beach=beach, earth=earth)
 
 
-def decks(w):
+def decks():
     """How high the roads of the bridges lie, for each cell, and nan elsewhere."""
     cz, cx = np.mgrid[0:HIGH // 2, 0:WIDE // 2] * 2 + 1
     out = np.full(cz.shape, np.nan)
-    for b in all_bridges(w):
-        (ax, az), (bx, bz) = b["from"], b["to"]
-        out[(cx > ax) & (cx < bx) & (np.abs(cz - az) < 8)] = DECK
-    return out
-
-
-def all_bridges(w):
-    out = []
-    for mine, theirs, a, b in BRIDGES:
-        out.append({"name": mine, "from": a, "to": b})
-        if theirs:
-            (c, d) = w.turn([b, a])
-            out.append({"name": theirs, "from": c, "to": d})
+    for _, a, b in BRIDGES:
+        long = np.hypot(b[0] - a[0], b[1] - a[1])
+        wx, wz, dx, dz = (b[0] - a[0]) / long, (b[1] - a[1]) / long, cx - (a[0] + b[0]) / 2, cz - (a[1] + b[1]) / 2
+        out[(np.abs(dx * wx + dz * wz) < long / 2) & (np.abs(dz * wx - dx * wz) < 8)] = DECK
     return out
 
 
@@ -332,8 +327,7 @@ def ground(w, r):
     kind[(share(r["track"]) > -4) & (h > 0.4)] = KINDS.index("road")
     kind[share(r["dyke"]) > -6] = KINDS.index("road")
     kind[(share(r["ramp"]) > 3) & (share(r["fall"]) > 0.04) & (share(r["fall"]) < 0.99)] = KINDS.index("road")
-    cz = np.mgrid[0:h.shape[0], 0:h.shape[1]][0] * 2 + 1
-    kind[(np.abs(cz - 330) < 8) & (share(r["town"]) > -4)] = KINDS.index("road")
+    kind[(share(np.abs(r["street"])) < 8) & (share(r["town"]) > -4)] = KINDS.index("road")
     built = cells(r["built"], w, np.max)
     kind[built == 1] = KINDS.index("house")
     kind[built == 2] = KINDS.index("block")
@@ -341,16 +335,15 @@ def ground(w, r):
 
 
 def plan(w, h, kind):
-    turned = lambda p: w.turn([p])[0]
     rows = [row.split(",") for row in (ROOT / "data/game/ground.csv").read_text().splitlines()[1:]]
     percent = np.array([int(row[4]) for row in rows])[kind]
-    fair = Fair(h, percent, [BASE, turned(BASE)], [FLEET, turned(FLEET)], decks=decks(w), facing=True)
-    print(f"base to base {fair.ways[0][0][int(turned(BASE)[1] // 2), int(turned(BASE)[0] // 2)]:.0f} s at Ebb")
+    fair = Fair(h, percent, BASE, FLEET, decks=decks(), facing=True)
+    print(f"base to base {fair.ways[0][0][int(BASE[1][1] // 2), int(BASE[1][0] // 2)]:.0f} s at Ebb")
     free = nd.distance_transform_edt(~np.isin(kind, [KINDS.index(k) for k in ("house", "block", "grove", "reeds", "road")])) * 2 > 15
     flats, dry, deep = fair.room(0.1, 1.55, 11) & free, fair.room(3.1, 99, 17.5) & free, nd.distance_transform_edt(h < -1.6) * 2 > 12
     vents = []
-    for names, places, fits, kinds in ((("West Desert Vent", "East Desert Vent"), [VENTS[0]], dry, (0,)), (("North-West Sea Vent", "North-East Sea Vent"), [(150, 92), (92, 60)], deep, (1,)),
-                                       (("West Field Vent", "East Field Vent"), [VENTS[1]], flats, (0,)), (("West Lagoon Vent", "East Lagoon Vent"), [VENTS[2]], flats, (0,))):
+    for names, places, fits, kinds in ((("West Desert Vent", "East Desert Vent"), [VENTS[0][0]], dry, (0,)), (("North-West Sea Vent", "North-East Sea Vent"), [(150, 92), (92, 60)], deep, (1,)),
+                                       (("West Field Vent", "East Field Vent"), [VENTS[0][1]], flats, (0,)), (("West Lagoon Vent", "East Lagoon Vent"), [VENTS[0][2]], flats, (0,))):
         found = [fair.pair(p, fits, kinds=kinds) for p in places]
         print(names[0], [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         vents.append({"names": names, "places": [f[0] for f in found]})
@@ -360,11 +353,11 @@ def plan(w, h, kind):
         print("salvage", [f"{f[1]:.0f}%" for f in found], [f[0] for f in found])
         salvage.append([f[0] for f in found])
     mm = lambda p: [int(p[0] * 1000), int(p[1] * 1000)]
-    start = lambda t: {"land": mm(t(BASE)), "sea": mm(t(FLEET)), "harbour": mm(t(YARD)), "front": mm(t(FRONT)), "landReach": 42, "seaReach": 24}
+    start = lambda n: {"land": mm(BASE[n]), "sea": mm(FLEET[n]), "harbour": mm(YARD[n]), "front": mm(FRONT[n]), "landReach": 42, "seaReach": 24}
     write_plan(NAME, {
         "title": "Nile Delta", "about": "Egypt. Two arms of the river between desert and sea, with villages on mounds in black earth. Every Flood covers the fields. Then only three bridges and the roads on the dykes carry tanks.",
-        "practice": False, "mirror": False, "facing": True, "starts": [start(lambda p: p), start(turned)], "vents": vents, "salvage": salvage,
-        "bridges": [{"name": b["name"], "from": mm(b["from"]), "to": mm(b["to"]), "wide": 16000, "deck": round(DECK * 1000)} for b in all_bridges(w)],
+        "practice": False, "mirror": False, "facing": True, "starts": [start(0), start(1)], "vents": vents, "salvage": salvage,
+        "bridges": [{"name": b["name"], "from": mm(b["from"]), "to": mm(b["to"]), "wide": 16000, "deck": round(DECK * 1000)} for b in [dict(zip(("name", "from", "to"), q)) for q in BRIDGES]],
         "lands": [["Bridges", "They carry tanks at every tide and stop ships. Fire breaks them, engineers build them up again."], ["Farmland", "Fast while it is dry. The Flood covers it and leaves mud for a minute."],
                   ["Town and villages", "Only soldiers get into the houses. On the roofs they see far and suffer half the damage."], ["Lagoon and reeds", "Soldiers and hovercraft hide in the reeds."],
                   ["Desert", "High and dry. Wheels fly over it, dunes slow everybody."]]})
@@ -394,16 +387,16 @@ def things(w, r):
     add = lambda *a, **k: all_.extend(scatter(dice, *a, **k))
     put = lambda name, x, z, size=1.0, turn=0.0, sink=0.1: all_.append((name, x, z, size, turn, sink))
     for name, hx, hz, turned in r["houses"]:
-        put(name, hx, hz, 1.0, (np.pi / 2 if turned else 0) + (0 if name in ("mosque", "apartments") else np.pi * dice.integers(2)), 0.0)
+        put(name, hx, hz, 1.0, (np.pi / 2 if turned else 0) + (0 if name in ("clock-tower", "apartments") else np.pi * dice.integers(2)), 0.0)
     clear = (r["dyke"] < -8) & (r["track"] < -5) & (r["ramp"] < -4) & (r["built"] == 0)
-    away = np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 20
+    away = np.minimum.reduce([np.hypot(x - a, z - b) for a, b in ALL_VENTS]) > 20
     add("palm", 0.95 * r["grove"], 90000, (0.75, 1.25), 0.1, gap=5.0)
     # Palms in rows along the ditches and the dykes, and single ones between the houses.
     row = (np.abs(r["border"] - 3.4) < 0.9) & (np.mod(r["who"] * 53.7, 1) < 0.42) & (r["on_sand"] < 0.2) & (r["land"] > 34) & (r["river"] < -6) & (r["lagoon"] < -8) & (r["town"] < -4)
     add("palm", np.where(row & clear & away, 0.8, 0), 160000, (0.7, 1.15), 0.1, gap=7)
     side = (np.abs(-r["dyke"] - 9.4) < 1.0) & (r["river"] < -3) & (r["ramp"] < -4) & (r["track"] < -6) & (r["bluff"] < 0.1)
     add("palm", np.where(side, 0.7, 0), 90000, (0.85, 1.25), 0.1, gap=9)
-    yard = ((r["town"] > 1) | (r["mound"] > 0)) & (blur((r["built"] > 0).astype(np.float32), 1.2) < 0.02) & (np.abs(z - 330) > 11) & clear
+    yard = ((r["town"] > 1) | (r["mound"] > 0)) & (blur((r["built"] > 0).astype(np.float32), 1.2) < 0.02) & (np.abs(r["street"]) > 11) & clear
     add("palm", np.where(yard, 0.05, 0), 90000, (0.7, 1.05), 0.1, gap=8)
     # Palms and shrubs at the foot of the desert, where water is near.
     add("palm", np.where((np.abs(r["sand"] + 4) < 7) & clear & away & (r["land"] > 24) & (r["bluff"] < 0.1), 0.22, 0), 60000, (0.7, 1.15), 0.1, gap=6)
@@ -411,7 +404,7 @@ def things(w, r):
     add("reeds", 0.95 * r["reeds"], 420000, (0.8, 1.35), 0.15, gap=1.45)
     add("stone", np.where((np.abs(r["bluff"] - 0.4) < 0.38) & (r["ramp"] < -2) & (r["dyke"] < -13), 0.5, 0), 90000, (0.2, 0.8), 0.1, power=2)
     add("boulder", np.where((np.abs(r["bluff"] - 0.35) < 0.3) & (r["ramp"] < -5) & (r["dyke"] < -15), 0.25, 0), 14000, (0.6, 1.2), 0.3, power=2, gap=8)
-    for bx, bz, turn in ((250, 290, 1.4), (390, 296, 1.7), (334, 484, 0.4), (306, 560, 1.5), (330, 640, 1.6), (314, 730, 1.4), (232, 196, 2.0), (420, 178, 1.2), (330, 60, 0.7), (250, 20, 0.5), (430, -30, 1.0), (320, 800, 1.6)):
+    for bx, bz, turn in ((252, 286, 1.4), (414, 292, 1.7), (424, 250, 1.2), (356, 462, 0.4), (330, 566, 1.5), (322, 660, 1.6), (306, 800, 1.4), (200, 160, 2.0), (424, 160, 1.2), (330, 52, 0.7), (250, 20, 0.5), (430, -30, 1.0)):
         put("felucca", bx, bz, dice.uniform(0.9, 1.15), turn, 0.0)
     put("shipwreck", 20, 60, 1.4, 1.1, 1.0)
     return all_
