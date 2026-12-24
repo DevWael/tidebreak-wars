@@ -250,7 +250,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Plain(this, head.Position + new Vector2(36, 25), name, size, ink, font: Title);
         float cap = Math.Max(26, Wide(key, 16, Strong) + 14);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key);
-        DrawMultilineString(Letters, box.Position + new Vector2(12, 51), on ? $"{type.Ability.Name} is on." : type.Ability.Text + ".", HorizontalAlignment.Left, box.Size.X - 22, 16, 2, Ink);
+        string about = on ? $"{type.Ability.Name} is on." : type.Ability.Text + ".";
+        size = 16;
+        while (size > 13 && Letters.GetMultilineStringSize(about, HorizontalAlignment.Left, box.Size.X - 22, size).Y > Letters.GetHeight(size) * 2.5f) size--;
+        DrawMultilineString(Letters, box.Position + new Vector2(12, 51), about, HorizontalAlignment.Left, box.Size.X - 22, size, 2, Ink);
         string state = on ? $"Press {Keys.Name(Act.Ability)} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. {key} again ends it";
         Plain(this, box.Position + new Vector2(12, 93), state, 16, ready == 0 ? Soft : Good, font: Strong);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));

@@ -205,15 +205,25 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (lines.Length > most) { var more = new Rect2(box.End.X - 30, box.Position.Y + 3, 27, 18); Part(this, more, Dark, Gold); Plain(this, new Vector2(more.GetCenter().X, more.End.Y - 4), $"+{lines.Length - most}", 14, Gold, HorizontalAlignment.Center, Strong); }
     }
 
-    /// <summary>Up to three jobs have room for a name, the time and a bar.</summary>
+    /// <summary>Up to three jobs have room for the time and a bar, up to two also for a name.</summary>
     private void PaintLarge(JobView job, int count, Rect2 box)
     {
         UnitType type = Battle.Match.World.Types[job.Type];
         bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad or JobState.NeedsBuilding;
         Part(this, box, ready ? Dark.Lerp(Good, 0.25f + 0.10f * Mathf.Sin((float)Clock * 6)) : new Color("12252f"), ready ? Good : Hovers(box) ? Ink : new Color(Line, 0.5f), 1.2f);
-        var photo = new Rect2(box.Position + new Vector2(2, 2), 48, box.Size.Y - 4);
+        bool narrow = box.Size.X < 130; // three beside each other have no room for a name; the picture says it, and the mouse
+        var photo = new Rect2(box.Position + new Vector2(2, 2), narrow ? 56 : 48, box.Size.Y - 4);
         Photo(this, type, photo, Colors.White, 0.42f, 1.3f);
         string says = ready ? "READY" : stuck ? "STUCK" : StateOf(job) is var state && state.Contains(':') ? state : "NEXT";
+        if (narrow)
+        {
+            float left = photo.End.X + 6;
+            Plain(this, new Vector2((left + box.End.X - 4) / 2, box.Position.Y + 23), says, 19, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
+            if (!ready) Bar(this, new Rect2(left, box.End.Y - 12, box.End.X - left - 6, 6), job.Share, stuck ? Gold : Sea);
+            if (count > 1) { Part(this, new Rect2(photo.End.X - 18, photo.Position.Y + 1, 17, 17), new Color("4fb4f0")); Plain(this, new Vector2(photo.End.X - 9.5f, photo.Position.Y + 15), $"{count}", 14, Dark, HorizontalAlignment.Center, Strong); }
+            WorkButton(box, job, type, ready, stuck);
+            return;
+        }
         float x = photo.End.X + 7, room = box.End.X - x - 5;
         Plain(this, new Vector2(x, box.Position.Y + 16), Fit(count > 1 ? $"{count} {type.Name}" : type.Name, 15, room), 15, Ink, font: Title);
         Plain(this, new Vector2(box.End.X - 6, box.Position.Y + 34), says, 18, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Right, Title);
@@ -314,7 +324,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
 
         string why = why0;
-        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] ? ($"Enough brine-fire {(own.Income > 0 ? "in " + Minutes((int)Math.Min(599L * Tide.TicksPerSecond, (own.Price[type.Index] - own.Money) * 60L * Tide.TicksPerSecond / own.Income) + Tide.TicksPerSecond - 1) : "when you hold a vent")}", Bad)
+        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index])}", Sea) : ("", soft);
         return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : "Shift-click: order 5.  Alt: more about it");
     }

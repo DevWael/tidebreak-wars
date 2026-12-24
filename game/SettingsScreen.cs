@@ -425,8 +425,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         back = Menu.Field(Rows, 16, Menu.Tight ? 0 : 2);
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
-        row.CustomMinimumSize = new Vector2(0, RowHigh);
-        if (!Long) back.SizeFlagsVertical = SizeFlags.ExpandFill; // a short page shares its height
+        row.CustomMinimumSize = new Vector2(0, RowHigh + (Current == Tab.Controls && !Long ? 14 : 0));
+        if (!Long && Current != Tab.Controls) back.SizeFlagsVertical = SizeFlags.ExpandFill; // a short page shares its height, the shortest does not
         VBoxContainer words = Menu.Column(row, -2, true);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Words(words, name, 20, font: Long ? null : Look.Strong).ClipText = true;

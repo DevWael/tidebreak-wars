@@ -67,7 +67,7 @@ public partial class Screens(Main main, string folder) : Node
     {
         if (!Wants("base") && !Wants("unit") && !Wants("structures")) return;
         Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
-        _battle.SkipTo(Tide.Cycle + Tide.RisingAt + 600);
+        _battle.SkipTo(8400);
         _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
         await Pass(7);
         _battle.Match.Players[Battle.Player].Money = 900;
@@ -130,8 +130,8 @@ public partial class Screens(Main main, string folder) : Node
     private async Task Fleet()
     {
         if (!Wants("fleet")) return;
-        Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Medium));
-        _battle.SkipTo(Tide.Cycle + Tide.FloodAt + 600);
+        Open(MatchSetup.Duel(5, BotLevel.Medium, BotLevel.Medium));
+        _battle.SkipTo(Tide.FloodAt + 600);
         await Pass(7);
         _battle.SelectAll(Mover.Ship);
         if (_battle.Selected.Count == 0) _battle.SelectAll(Mover.Hover);
@@ -171,7 +171,7 @@ public partial class Screens(Main main, string folder) : Node
         if (Wants("pause") || Wants("options"))
         {
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
-            _battle.SkipTo(Tide.Cycle + Tide.RisingAt + 600);
+            _battle.SkipTo(8400);
             await Pass(7);
             main.Preview("pause");
             await Save("pause");

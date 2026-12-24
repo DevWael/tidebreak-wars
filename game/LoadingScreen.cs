@@ -82,7 +82,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
         {
-            Line("shield", "Strength", nation.Gift);
+            Line("shield", "Strength", nation.Gift.Replace(", the stilts under buildings,", "")); // one line, and a tip says what they are
             if (nation.OwnUnit != "") Line("tank", "Own unit", nation.OwnUnit);
             if (setup.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
         }
