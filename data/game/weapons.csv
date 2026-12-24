@@ -7,5 +7,5 @@ rifle,Assault rifles,bullet,14,1,0,600,45,0,85,100,instant,0,0,0,150,120,40,20,7
 rocket-launcher,Guided rockets,ap,110,1,0,3500,60,0,85,100,missile,110000,0,0,30,120,150,130,0,0
 air-missiles,Air missiles,ap,95,1,0,900,75,0,90,0,missile,160000,0,0,0,0,0,0,150,100
 guided-bombs,Guided bombs,he,340,1,0,900,48,0,85,0,bomb,40000,7000,3000,90,110,120,120,0,0
-skyguard-missiles,Skyguard missiles,ap,70,4,300,3000,95,0,90,0,missile,160000,0,0,0,0,0,0,150,100
+skyguard-missiles,Skyguard missiles,ap,50,4,300,3000,95,0,90,0,missile,160000,0,0,0,0,0,0,150,100
 sea-missiles,Sea missiles,ap,60,2,200,2500,80,0,85,0,missile,160000,0,0,0,0,0,0,150,100

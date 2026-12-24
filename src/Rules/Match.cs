@@ -34,10 +34,13 @@ public sealed partial class Match
     private readonly List<Builder> _builders = []; // the computer players of a match with bases
     private readonly List<PowerMind> _minds = [];  // how they deal with weapons of mass destruction
     private int _leader = -1;
+    private readonly int _first;                   // the player who is served first: the seed decides, so no side has the edge
     private readonly int[] _extra;                  // units more or fewer in each wave, for each player
     private readonly int[] _types;                 // Units, as numbers in the catalogue
 
     public int PointsToWin => Setup.PointsToWin;
+    /// <summary>The place of a player in the order in which they are served. Computer players draw their dice by it, not by their number.</summary>
+    internal int TurnOf(int player) => (player - _first + Players.Length) % Players.Length;
 
     /// <param name="replay">The orders of the computer players come from a log, so nobody thinks for them.</param>
     /// <param name="types">Another table of units, for tests and experiments.</param>
@@ -56,10 +59,12 @@ public sealed partial class Match
         Fields = new int[World.Map.Salvage.Length];
         Array.Fill(Extractors, -1);
         Array.Fill(Fields, FieldFull);
+        int drawn = World.Random(setup.Players.Length);
+        _first = setup.First ?? drawn;
         if (HasBases) StartBases();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
-                for (byte player = 0; player < setup.Players.Length; player++) Add(kind, player);
+                for (int p = 0; p < setup.Players.Length; p++) Add(kind, (byte)((_first + p) % setup.Players.Length));
         World.OpenEyes(setup.MapKnown, light: !HasBases);
         if (HasBases)
         {
@@ -82,9 +87,9 @@ public sealed partial class Match
     {
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
-        for (int n = 0; n < _bots.Count; n++) _bots[(n + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
-        for (int n = 0; n < _builders.Count; n++) _builders[(n + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
-        for (int n = 0; n < _minds.Count; n++) _minds[(n + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
+        for (int n = 0; n < _bots.Count; n++) _bots[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
+        for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
+        for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
         RunBases();
         RunPowers();
         World.Step();
@@ -181,8 +186,9 @@ public sealed partial class Match
 
     private void Reinforce()
     {
-        for (byte player = 0; player < Setup.Players.Length; player++)
+        for (int p = 0; p < Setup.Players.Length; p++)
         {
+            byte player = (byte)((_first + p) % Setup.Players.Length);
             int room = ArmyLimit + _extra[player] * LimitStep - ArmySize(player);
             for (int n = Math.Max(0, -_extra[player]); n < Wave.Length + Math.Max(0, _extra[player]); n++)
             {
