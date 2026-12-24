@@ -1,0 +1,199 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Draws all buildings in a few calls, as UnitModels does it for units: one MultiMesh for each model and level of detail.
+/// It adds what the sea asks for: sea legs under a building on ground that floods, and floats under one on deep water.
+/// </summary>
+public partial class BuildingModels : Node3D
+{
+    private const int Levels = 4;
+    private const float Landing = 1.6f;     // seconds in which a new building comes down
+
+    /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along.</param>
+    private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0);
+
+    // The joints of the models, in m. They come from the files of the asset pack.
+    private static readonly Model[] Models =
+    [
+        new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
+        new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
+    ];
+    private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
+
+    /// <summary>How the ground answers in the preview of a new building.</summary>
+    public static readonly Color Dry = new("6fe08a"), Floods = new("f5b041"), Deep = new("4fb3ff"), Refused = new("ff4a3a");
+
+    private readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
+    private readonly Mesh[][] _meshes = new Mesh[Models.Length][];
+    private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length];
+    private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length];
+    private readonly MultiMesh _legs, _decks, _floats;
+    private int _nextLeg, _nextDeck, _nextFloat;
+    private readonly MeshInstance3D _ghost, _ghostDeck;
+    private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
+    private readonly Transform3D[] _pose = new Transform3D[1000];
+    private readonly float[] _turret = new float[1000], _door = new float[1000], _shotWay = new float[1000];
+    private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, 1000)];
+    private Vector3 _eye;
+    private Godot.Collections.Array<Plane> _edges = [];
+    private float _points, _delta;
+    private double _clock;
+
+    public BuildingModels(int capacity = 200)
+    {
+        for (int m = 0; m < Models.Length; m++)
+        {
+            Model model = Models[m];
+            _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
+            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
+            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
+            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+            paint.SetShaderParameter("moves", model.Moves);
+            paint.SetShaderParameter("ring", model.Ring);
+            paint.SetShaderParameter("axle", model.Axle);
+            paint.SetShaderParameter("recoil", model.Recoil);
+            for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
+            _shadows[m] = Add(_meshes[m][2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+        }
+        var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
+        _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, capacity * 12, GeometryInstance3D.ShadowCastingSetting.On);
+        _decks = Add(new BoxMesh { Size = Vector3.One }, steel, capacity, GeometryInstance3D.ShadowCastingSetting.On);
+        _floats = Add(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 12, Rings = 0 }, steel, capacity * 3, GeometryInstance3D.ShadowCastingSetting.On);
+        AddChild(_ghost = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+    }
+
+    private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
+    {
+        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        return group;
+    }
+
+    /// <summary>Whether a type of building has a model here.</summary>
+    public bool Has(UnitType type) => _models.ContainsKey(type.Model);
+
+    /// <summary>
+    /// How high a building stands. Without legs on the ground, under water at Flood. On legs above the highest water. On
+    /// deep water it floats and goes up and down with the sea.
+    /// </summary>
+    public static float HeightOf(float ground, float level, bool legs, bool floats) => floats ? level + 0.2f : legs ? Math.Max(ground, Tide.FloodLevel / 1000f + 0.6f) : ground;
+
+    /// <summary>Starts a new picture.</summary>
+    public void Begin(Camera3D camera, float delta)
+    {
+        Array.Clear(_next);
+        Array.Clear(_nextShadow);
+        _nextLeg = _nextDeck = _nextFloat = 0;
+        _edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
+        _eye = camera.GlobalPosition;
+        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
+        _delta = delta;
+        _clock += delta;
+    }
+
+    /// <param name="slot">Its number in the match, for the parts that move.</param>
+    /// <param name="place">The middle of its floor: see HeightOf.</param>
+    /// <param name="ground">Height of the ground or sea bed under it.</param>
+    /// <param name="aim">Direction its turret should point, in the world.</param>
+    /// <param name="asleep">The sea or a lack of power has stopped it: the lights go out.</param>
+    /// <param name="works">It is making something.</param>
+    /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
+    /// <param name="age">Seconds since it was placed.</param>
+    public void Draw(int slot, UnitType type, int team, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100)
+    {
+        int m = _models[type.Model];
+        Model model = Models[m];
+        float since = (float)(_clock - _fired[slot]);
+        if (since < 1) aim = _shotWay[slot];
+        if (model.Moves == 0 && !asleep)
+            _turret[slot] = Mathf.Wrap(Mathf.RotateToward(_turret[slot], aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, (aim == null ? 0.6f : 3) * _delta), -Mathf.Pi, Mathf.Pi);
+        _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
+        float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
+        // It comes down on ropes, slowly at the end.
+        float left = Math.Clamp(1 - age / Landing, 0, 1);
+        place.Y += 22 * left * left;
+        var turn = new Basis(Vector3.Up, heading);
+        var where = new Transform3D(turn, place);
+        _pose[slot] = where;
+        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
+        float size = model.Long * _points / (place - _eye).Length();
+        int level = 0;
+        while (level < Levels - 1 && size < FinerAbove[level]) level++;
+        float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        Color colour = UnitModels.TeamColour[team].SrgbToLinear() with { A = team };
+        Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+        Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        if (left > 0 || !(legs || floats) || type.OnWater) return;
+        float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
+        Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f), colour, default);
+        if (floats)
+        {
+            for (int n = -1; n <= 1; n++)
+                Put(_floats, _nextFloat++, new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi / 2) * Basis.FromScale(new Vector3(1.1f, deep * 0.96f, 1.1f)), place + turn * new Vector3(n * wide * 0.36f, -1.1f, 0)), colour, default);
+            return;
+        }
+        float down = ground - 1, height = place.Y - 0.4f - down;
+        int across = Math.Max(2, (int)(wide / 7) + 1), along = Math.Max(2, (int)(deep / 7) + 1);
+        for (int x = 0; x < across; x++)
+            for (int z = 0; z < along; z++)
+            {
+                if (x > 0 && x < across - 1 && z > 0 && z < along - 1) continue; // nobody sees those in the middle
+                Vector3 foot = new((x / (across - 1f) - 0.5f) * (wide - 1.4f), 0, (z / (along - 1f) - 0.5f) * (deep - 1.4f));
+                Put(_legs, _nextLeg++, new Transform3D(Basis.FromScale(new Vector3(1, height, 1)), new Vector3(place.X, down + height / 2, place.Z) + turn * foot), colour, default);
+            }
+    }
+
+    public void End()
+    {
+        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
+        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
+    }
+
+    private static void Put(MultiMesh group, int index, Transform3D where, Color colour, Color pose)
+    {
+        if (index >= group.InstanceCount) return;
+        group.SetInstanceTransform(index, where);
+        group.SetInstanceColor(index, colour);
+        group.SetInstanceCustomData(index, pose);
+    }
+
+    /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>
+    public Vector3 Fire(int slot, UnitType type, Vector3 target, bool other)
+    {
+        Model model = Models[_models[type.Model]];
+        Transform3D pose = _pose[slot];
+        Vector3 ring = pose * model.Ring, end = model.Muzzle;
+        if (other) end.X = -end.X;
+        float heading = pose.Basis.GetEuler().Y;
+        _fired[slot] = _clock;
+        _shotWay[slot] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
+        _turret[slot] = Mathf.RotateToward(_turret[slot], _turret[slot] + Mathf.AngleDifference(_turret[slot], _shotWay[slot] - heading), 1.2f);
+        return pose * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * end);
+    }
+
+    /// <summary>Shows where a building would stand.</summary>
+    /// <param name="place">The middle of its floor: see HeightOf.</param>
+    /// <param name="colour">Dry, Floods, Deep or Refused.</param>
+    public void Ghost(UnitType type, Vector3 place, int team, bool legs, Color colour)
+    {
+        _ghost.Mesh = _meshes[_models[type.Model]][1];
+        var turn = new Basis(Vector3.Up, HeadingOf(team));
+        _ghost.Transform = new Transform3D(turn, place);
+        _ghostPaint.SetShaderParameter("tint", colour with { A = 0.75f });
+        _ghost.Visible = true;
+        _ghostDeck.Visible = legs && !type.OnWater;
+        float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
+        _ghostDeck.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f);
+    }
+
+    public void HideGhost() => _ghost.Visible = _ghostDeck.Visible = false;
+
+    /// <summary>Buildings of a side look towards the enemy.</summary>
+    public static float HeadingOf(int team) => team == 0 ? 0 : Mathf.Pi;
+}

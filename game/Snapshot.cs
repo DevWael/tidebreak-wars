@@ -28,6 +28,9 @@ public sealed class Snapshot
     public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
+    // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
+    public readonly bool[] Legs = new bool[Capacity], Floats = new bool[Capacity], Asleep = new bool[Capacity], Works = new bool[Capacity];
+    public readonly int[] Born = new int[Capacity];
     public int[] Owner = [];                // of each vent of the map
     public float[] Capture = [];
     public bool[] Contested = [];
@@ -65,7 +68,7 @@ public sealed class Snapshot
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover or Mover.Fixed => Math.Max(ground, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Fixed => ReadBuilding(match, i, ground, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
@@ -103,6 +106,21 @@ public sealed class Snapshot
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
+    }
+
+    /// <summary>What is special about a building. Returns the height of its floor.</summary>
+    private float ReadBuilding(Match match, int i, float ground, float water)
+    {
+        World world = match.World;
+        UnitType type = world.TypeOf(i);
+        Floats[i] = type.OnWater || world.Legs[i] && world.Map.NeverCloses(Mover.Ship, world.CellOf(i));
+        Legs[i] = world.Legs[i] && !Floats[i];
+        Asleep[i] = world.Offline[i] || world.NoPower[i] || type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
+        Born[i] = world.Born[i];
+        Works[i] = false;
+        // Who watches a factory sees that it is busy, also the enemy's.
+        foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
+        return BuildingModels.HeightOf(ground, water, Legs[i], Floats[i]);
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it.</summary>

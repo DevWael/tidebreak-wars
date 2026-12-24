@@ -25,9 +25,9 @@ public sealed class Landscape
     ];
 
     private static readonly object _door = new();
-    private static Landscape? _shared;
-    /// <summary>Every match uses the same map, so one landscape is enough.</summary>
-    public static Landscape Of(Map map) { lock (_door) return _shared ??= new Landscape(map); }
+    private static readonly Dictionary<string, Landscape> _made = [];
+    /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough.</summary>
+    public static Landscape Of(Map map) { lock (_door) return _made.TryGetValue(map.Title, out Landscape? land) ? land : _made[map.Title] = new Landscape(map); }
 
     private readonly float[] _height = new float[Wide * High];
     public readonly byte[] Layers = new byte[Wide * High * 4]; // texture patches; how much grass, rock and reef; the rest is sand

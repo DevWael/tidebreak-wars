@@ -24,6 +24,8 @@ public sealed partial class Map
     /// <summary>Where the sea leaves salvage: on the flats, dry at Ebb. In the same mirrored order as the vents.</summary>
     public readonly int[] Salvage;
     private readonly bool _harbour;
+    /// <summary>Which map it is: one of the names above.</summary>
+    public string Title => _harbour ? Harbour : Name;
 
     private static Vent[] CrossingVents => [At("West Vent", 42, 96), new("Middle Vent", 99 * Width + 111, Width * CellSize / 2, Height * CellSize / 2), At("East Vent", Width - 1 - 42, Height - 1 - 96)];
     // One on high ground, one in deep water, one on the lowland and one on the flats for each side.

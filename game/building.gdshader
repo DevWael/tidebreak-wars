@@ -1,0 +1,70 @@
+shader_type spatial;
+#include "res://fog.gdshaderinc"
+
+// Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
+uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
+uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
+uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry)
+uniform vec3 ring;
+uniform vec3 axle;
+uniform float recoil;
+
+varying flat vec3 team;
+varying flat float enemy;
+varying flat float burnt;
+varying flat float asleep; // the sea or a lack of power has stopped it
+varying flat float sight;
+varying float paint;
+
+vec2 turned(vec2 v, float angle) {
+	float s = sin(angle), c = cos(angle);
+	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
+}
+
+void vertex() {
+	float part = floor(UV2.x + 0.5);
+	paint = UV2.y;
+	team = COLOR.rgb;
+	enemy = COLOR.a;
+	asleep = floor(INSTANCE_CUSTOM.a);
+	burnt = fract(INSTANCE_CUSTOM.a);
+	sight = fog_of(MODEL_MATRIX[3].xyz).y;
+	if (part == 3.0) {
+		VERTEX -= axle;
+		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.z);
+		VERTEX += axle;
+		NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.z);
+	} else if (part > 0.5) {
+		if (moves == 1) VERTEX.y += INSTANCE_CUSTOM.x;
+		else if (moves == 2) VERTEX.x += INSTANCE_CUSTOM.x;
+		else {
+			if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+			VERTEX -= ring;
+			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
+			VERTEX += ring;
+			NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.x);
+			TANGENT.xz = turned(TANGENT.xz, INSTANCE_CUSTOM.x);
+			BINORMAL.xz = turned(BINORMAL.xz, INSTANCE_CUSTOM.x);
+		}
+	}
+}
+
+void fragment() {
+	vec4 colour = texture(colour_map, UV);
+	vec4 detail = texture(detail_map, UV);
+	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
+	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
+	float trim = step(0.5, paint);
+	float worn = 0.16 + 1.15 * min(bright * bright, 0.55);
+	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
+	// The enemy has the same buildings, so he paints the walls as well.
+	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
+	vec3 painted = mix(blue, red, enemy);
+	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
+	ALBEDO = remembered(painted, max(sight, 0.25));
+	NORMAL_MAP = vec3(detail.rg, 1.0);
+	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
+	SPECULAR = 0.5 - 0.4 * burnt;
+	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
+}
