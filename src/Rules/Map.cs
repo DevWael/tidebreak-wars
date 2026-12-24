@@ -1,5 +1,9 @@
 namespace TidebreakWars.Rules;
 
+/// <summary>A place where brine-fire comes out of the seabed: whoever holds it earns by it.</summary>
+/// <param name="X">The middle in mm. The cell is the one where units are sent.</param>
+public sealed record Vent(string Name, int Cell, int X, int Y);
+
 /// <summary>
 /// A test map in the style of Saltmarsh Crossing: two plateaus, flats and a sandbar
 /// between them, and a deep basin for each side. It is the same when turned 180 degrees.
@@ -9,14 +13,20 @@ public sealed class Map
     public const int Width = 224, Height = 200, CellSize = 2000; // cells, cells, mm
     public const int Cells = Width * Height;
     public const int WadeDepth = 1200, ShipDraft = 1100, MaxStep = 1400; // mm
+    public const string Name = "Saltmarsh Crossing";
     private const int Never = -1, Always = -2;
     private static readonly int[] Pace = [325, 650, 400]; // mm per tick: the speed that the retreat times below count with, for each mover
 
     public readonly int[] Ground = new int[Cells]; // height in mm
+    /// <summary>In this order, and turned round in the opposite order, so vent n of one side is vent Length - 1 - n of the other.</summary>
+    public readonly Vent[] Vents = [At("West Vent", 42, 96), new("Middle Vent", 99 * Width + 111, Width * CellSize / 2, Height * CellSize / 2), At("East Vent", Width - 1 - 42, Height - 1 - 96)];
+
     // For each mover: the part of the tide cycle in which a cell is closed.
     private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells]];
     private readonly int[][] _closedTo = [new int[Cells], new int[Cells], new int[Cells]];
     private readonly int[][] _region = [new int[Cells], new int[Cells], new int[Cells]];
+    // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
+    private readonly byte[][] _steps = [new byte[Cells], new byte[Cells], new byte[Cells]];
     private readonly int[][] _retreat = new int[6][]; // for each team and mover
 
     public Map()
@@ -26,9 +36,13 @@ public sealed class Map
                 Ground[y * Width + x] = Shape(x, y);
         for (int m = 0; m < 3; m++) FindClosedTimes((Mover)m);
         for (int m = 0; m < 3; m++) FindRegions((Mover)m);
+        for (int m = 0; m < 3; m++) for (int cell = 0; cell < Cells; cell++) FindSteps((Mover)m, cell);
         for (int team = 0; team < 2; team++)
             for (int m = 0; m < 3; m++) FindRetreatTimes(team, (Mover)m);
     }
+
+    // The middle vent lies exactly between the bases, on the corner of four cells. The others lie in the middle of one.
+    private static Vent At(string name, int x, int y) => new(name, y * Width + x, CentreX(y * Width + x), CentreY(y * Width + x));
 
     public static int CellAt(int x, int y) =>
         Math.Clamp(y / CellSize, 0, Height - 1) * Width + Math.Clamp(x / CellSize, 0, Width - 1);
@@ -99,6 +113,27 @@ public sealed class Map
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
         mover == Mover.Ship || Math.Abs(Ground[a] - Ground[b]) <= MaxStep;
+
+    /// <summary>
+    /// The neighbours a unit can drive to from a cell at some time in the tide cycle. Bit 0 is the one above on the left,
+    /// bit 7 the one below on the right. Nobody cuts across the corner of a cliff.
+    /// </summary>
+    public int StepsFrom(Mover mover, int cell) => _steps[(int)mover][cell];
+
+    private void FindSteps(Mover mover, int cell)
+    {
+        int x = cell % Width, y = cell / Width, steps = 0, bit = 1;
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if ((dx | dy) == 0) continue;
+                int nx = x + dx, ny = y + dy, next = ny * Width + nx, sideA = y * Width + nx, sideB = ny * Width + x;
+                if ((uint)nx < Width && (uint)ny < Height && EverOpen(mover, next) && CanStep(mover, cell, next) &&
+                    (dx == 0 || dy == 0 || CanStep(mover, cell, sideA) && CanStep(mover, cell, sideB) && CanStep(mover, sideA, next) && CanStep(mover, sideB, next))) steps |= bit;
+                bit <<= 1;
+            }
+        _steps[(int)mover][cell] = (byte)steps;
+    }
 
     private static int Shape(int x, int y)
     {

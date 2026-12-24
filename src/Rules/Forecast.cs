@@ -3,19 +3,16 @@ namespace TidebreakWars.Rules;
 /// <summary>How far every place is from each vent along the ground or by sea. The commander measures its trips with it.</summary>
 public sealed class Roads
 {
-    private readonly int[][] _length = new int[6][]; // metres, for each vent by land and by sea
+    private readonly int[][] _land, _sea;   // metres, for each vent
 
     public Roads(Map map)
     {
-        for (int vent = 0; vent < 3; vent++)
-        {
-            _length[vent] = Measure(map, Mover.Hover, Match.VentCell[vent]);
-            _length[3 + vent] = Measure(map, Mover.Ship, Match.VentCell[vent]);
-        }
+        _land = [.. map.Vents.Select(v => Measure(map, Mover.Hover, v.Cell))];
+        _sea = [.. map.Vents.Select(v => Measure(map, Mover.Ship, v.Cell))];
     }
 
     /// <summary>Metres from a place to a vent, or -1 when there is no way.</summary>
-    public int ToVent(Mover kind, int vent, int cell) => _length[(kind == Mover.Ship ? 3 : 0) + vent][cell];
+    public int ToVent(Mover kind, int vent, int cell) => (kind == Mover.Ship ? _sea : _land)[vent][cell];
 
     private static int[] Measure(Map map, Mover kind, int goal)
     {
@@ -66,7 +63,7 @@ public sealed class Forecast(Match match, Roads roads)
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
-    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[3], _owner = new int[3];
+    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
@@ -87,7 +84,7 @@ public sealed class Forecast(Match match, Roads roads)
         while (split < groups.Count && groups[split].Team == groups[0].Team) split++;
         int count = groups.Count, start = match.World.Tick;
         for (int g = 0; g < count; g++) { _now[g] = groups[g]; _left[g] = duties[g].Delay; _busy[g] = false; }
-        for (int v = 0; v < 3; v++) { _capture[v] = match.Capture[v]; _owner[v] = match.Owner[v]; }
+        for (int v = 0; v < _owner.Length; v++) { _capture[v] = match.Capture[v]; _owner[v] = match.Owner[v]; }
         Points[0] = Points[1] = 0;
         for (int t = 0; t < length; t += Beat)
         {
@@ -123,7 +120,7 @@ public sealed class Forecast(Match match, Roads roads)
                 int length = roads.ToVent(me.Kind, duty.Index, cell);
                 if (length < 4) return; // there already, or no way
                 if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + length * 1000 / speed)) return;
-                Towards(ref me, Match.VentX(duty.Index), Match.VentY(duty.Index), speed, length * 1000L);
+                Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed, length * 1000L);
                 break;
             case Goal.Home:
                 int home = Map.Home(me.Team, me.Kind);
@@ -137,7 +134,7 @@ public sealed class Forecast(Match match, Roads roads)
 
     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
     public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
-        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, Match.VentCell[vent], arrive) && !match.World.IsTrap(team, type.Index, Match.VentCell[vent], arrive + InHand[team]);
+        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.Vents[vent].Cell, arrive) && !match.World.IsTrap(team, type.Index, _map.Vents[vent].Cell, arrive + InHand[team]);
 
     private static void Towards(ref Group me, int x, int y, int speed, long length)
     {
@@ -190,10 +187,10 @@ public sealed class Forecast(Match match, Roads roads)
 
     private void Hold(int count)
     {
-        for (int v = 0; v < 3; v++)
+        for (int v = 0; v < _owner.Length; v++)
         {
             bool blue = false, red = false;
-            int x = Match.VentX(v), y = Match.VentY(v);
+            int x = _map.Vents[v].X, y = _map.Vents[v].Y;
             for (int g = 0; g < count; g++)
             {
                 if (_now[g].Health <= 0) continue;

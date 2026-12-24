@@ -235,7 +235,7 @@ public sealed partial class World
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
             foreach ((OrderKind kind, int cell, int target) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); }
         }
-        foreach (int joined in _joined) hash.Add(joined);
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[_joined, LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
         hash.Add(_turn);

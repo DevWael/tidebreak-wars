@@ -1,8 +1,8 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>
-/// The stage 2 match. Three vents lie on the flats: dry land at Ebb, sea at Flood. A held vent earns a point a
-/// second, and the first side to reach the limit wins. Fresh units arrive every half minute for both sides.
+/// The stage 2 match. Vents lie on the flats: dry land at Ebb, sea at Flood. A held vent earns a point a
+/// second, and the first side to reach the limit wins. Fresh units arrive every half minute for every player.
 /// </summary>
 public sealed class Match
 {
@@ -11,24 +11,18 @@ public sealed class Match
     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
     public const int ArmyLimit = 36;
     public const int LimitStep = 6;                 // the army limit moves with the size of the waves
-    public static readonly string[] VentName = ["West Vent", "Middle Vent", "East Vent"];
-    public static readonly int[] VentCell = [96 * Map.Width + 42, 99 * Map.Width + 111, Map.Cells - 1 - (96 * Map.Width + 42)];
-
-    /// <summary>The middle of a vent in mm. The middle vent lies exactly between the bases, on the corner of four cells.</summary>
-    public static int VentX(int vent) => vent == 1 ? Map.Width * Map.CellSize / 2 : Map.CentreX(VentCell[vent]);
-    public static int VentY(int vent) => vent == 1 ? Map.Height * Map.CellSize / 2 : Map.CentreY(VentCell[vent]);
-
-    // Every reinforcement wave has the same units for both sides.
+    // Every reinforcement wave has the same units for every player.
     private static readonly string[] Units = ["halberd", "skiff-lancer", "lamplighter"];
     private static readonly int[] Wave = [0, 0, 1, 2], Start = [10, 6, 5]; // Units in each wave, and how many of each at the start
 
+    public readonly MatchSetup Setup;
     public readonly World World;
-    public readonly int PointsToWin;
-    public readonly int[] Owner = [-1, -1, -1];
-    /// <summary>How far each vent is captured: below 0 towards team 0, above 0 towards team 1.</summary>
-    public readonly int[] Capture = new int[3];
-    public readonly bool[] Contested = new bool[3];
-    public readonly int[] Points = new int[2];      // in ticks: 20 are one point
+    /// <summary>The side that holds each vent of the map, or -1.</summary>
+    public readonly int[] Owner;
+    /// <summary>How far each vent is captured: below 0 towards side 0, above 0 towards side 1.</summary>
+    public readonly int[] Capture;
+    public readonly bool[] Contested;
+    public readonly int[] Points = new int[2];      // of each side, in ticks: 20 are one point
     public readonly int[] VentsTaken = new int[2];
     public readonly List<(int Tick, Command Command)> Log = [];
     public int Winner { get; private set; } = -1;
@@ -37,30 +31,32 @@ public sealed class Match
     internal Roads Roads { get; private set; } = null!;
     private readonly List<Bot> _bots = [];
     private int _leader = -1;
-    private readonly int[] _extra = new int[2];     // units more or fewer in each wave
-    private readonly ulong _seed;
+    private readonly int[] _extra;                  // units more or fewer in each wave, for each player
     private readonly int[] _types;                 // Units, as numbers in the catalogue
 
-    public Match(ulong seed, int pointsToWin = 1000)
+    public int PointsToWin => Setup.PointsToWin;
+
+    /// <param name="replay">The orders of the computer players come from a log, so nobody thinks for them.</param>
+    /// <param name="types">Another table of units, for tests and experiments.</param>
+    public Match(MatchSetup setup, bool replay = false, Catalogue? types = null)
     {
-        PointsToWin = pointsToWin;
-        _seed = seed;
-        World = new World(seed, 500, WorldSettings.Match);
+        if (setup.Map != Map.Name) throw new ArgumentException($"There is no map '{setup.Map}'", nameof(setup));
+        Setup = setup;
+        World = new World(setup.Seed, 500, WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)]);
+        int vents = World.Map.Vents.Length;
+        (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
+        Array.Fill(Owner, -1);
+        // A weaker or stronger wave, as the menu says: Easy gets a tank less and may have 30 units, Admiral a unit more and 42.
+        _extra = [.. setup.Players.Select(p => p.Computer is { } level ? Skill.Of(level).Extra : 0)];
         _types = [.. Units.Select(World.Types.Find)];
         for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
-                for (byte team = 0; team < 2; team++) Add(kind, team);
+                for (byte player = 0; player < setup.Players.Length; player++) Add(kind, player);
+        if (replay || setup.Players.All(p => p.Computer == null)) return;
+        Roads = new Roads(World.Map);
+        for (byte player = 0; player < setup.Players.Length; player++)
+            if (setup.Players[player].Computer is { } level) _bots.Add(new Bot(this, player, level, setup.Seed));
     }
-
-    public void AddBot(byte team, BotLevel level)
-    {
-        Roads ??= new Roads(World.Map);
-        _bots.Add(new Bot(this, team, level, _seed));
-        SetSupply(team, level);
-    }
-
-    /// <summary>Easy gets a tank less in each wave and may have 30 units, Admiral a unit more and 42. A replay needs this too, as it has no bots.</summary>
-    public void SetSupply(int team, BotLevel level) => _extra[team] = Skill.Of(level).Extra;
 
     public void Give(Command command)
     {
@@ -78,26 +74,41 @@ public sealed class Match
         if (World.Tick % ReinforceEvery == 0) Reinforce();
     }
 
+    /// <summary>A fingerprint of everything that can differ: the world, the vents and the points.</summary>
+    public ulong Fingerprint()
+    {
+        var hash = new Hash();
+        hash.Add((long)World.Fingerprint());
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Capture, Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
+        foreach (bool contested in Contested) hash.Add(contested ? 1 : 0);
+        hash.Add(Winner);
+        hash.Add(LeadChanges);
+        hash.Add(_leader);
+        return hash.Value;
+    }
+
+    /// <summary>The points of a side.</summary>
     public int Score(int team) => Points[team] / Tide.TicksPerSecond;
 
-    public int ArmySize(int team)
+    public int ArmySize(int player)
     {
         int size = 0;
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == team) size++;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player) size++;
         return size;
     }
 
-    private void Add(int kind, byte team) => World.Add(_types[kind], team, Map.Home(team, World.Types[_types[kind]].Mover));
+    private void Add(int kind, byte player) => World.Add(_types[kind], player, Map.Home(Setup.Players[player].Side, World.Types[_types[kind]].Mover));
 
     private void HoldVents()
     {
-        for (int v = 0; v < 3; v++)
+        for (int v = 0; v < Owner.Length; v++)
         {
+            Vent vent = World.Map.Vents[v];
             int blue = 0, red = 0;
             for (int i = 0; i < World.Count; i++)
             {
                 if (!World.Alive[i]) continue;
-                long dx = VentX(v) - World.X[i], dy = VentY(v) - World.Y[i];
+                long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
                 if (World.Team[i] == 0) blue++; else red++;
             }
@@ -110,7 +121,7 @@ public sealed class Match
                 {
                     Owner[v] = owner;
                     VentsTaken[owner]++;
-                    if (World.KeepEvents) World.Events.Add(new Event(EventKind.VentTaken, v, owner, VentX(v), VentY(v)));
+                    if (World.KeepEvents) World.Events.Add(new Event(EventKind.VentTaken, v, owner, vent.X, vent.Y));
                 }
             }
             if (Owner[v] >= 0) Points[Owner[v]]++;
@@ -124,14 +135,14 @@ public sealed class Match
 
     private void Reinforce()
     {
-        for (byte team = 0; team < 2; team++)
+        for (byte player = 0; player < Setup.Players.Length; player++)
         {
-            int room = ArmyLimit + _extra[team] * LimitStep - ArmySize(team);
-            for (int n = Math.Max(0, -_extra[team]); n < Wave.Length + Math.Max(0, _extra[team]); n++)
+            int room = ArmyLimit + _extra[player] * LimitStep - ArmySize(player);
+            for (int n = Math.Max(0, -_extra[player]); n < Wave.Length + Math.Max(0, _extra[player]); n++)
             {
                 // The extra unit is a different one each time.
                 int kind = n < Wave.Length ? Wave[n] : World.Tick / ReinforceEvery % Units.Length;
-                if (room-- > 0) Add(kind, team);
+                if (room-- > 0) Add(kind, player);
             }
         }
     }
