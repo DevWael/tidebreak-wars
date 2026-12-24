@@ -44,6 +44,7 @@ public partial class Battle : Node3D
 
     /// <param name="demo">The computer plays both sides. Used for development pictures.</param>
     /// <param name="open">Nothing is hidden. Also for development pictures.</param>
+    /// <param name="bases">Each side has a base, builds its army and wins by destroying the other base.</param>
     public Battle(BotLevel level, ulong seed, bool mapKnown = false, bool demo = false, bool open = false, bool bases = false)
     {
         Level = level;
@@ -53,6 +54,7 @@ public partial class Battle : Node3D
         if (!open) Fog = new Fog();
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
+        if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
         Routes = new Routes(this);
         Alerts = new Alerts(this);
     }
@@ -110,9 +112,11 @@ public partial class Battle : Node3D
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
+        FindPlace();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Keys.Holds(Act.TidePreview);
+        DrawGhost();
         Draw((float)played);
     }
 
@@ -137,6 +141,7 @@ public partial class Battle : Node3D
         Now.Events.Clear();
         Now.Read(Match, _before);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
+        Base?.Read();
         Book.Follow(Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
         ForgetTheLost();
@@ -156,7 +161,7 @@ public partial class Battle : Node3D
         Alerts.Update(_clock);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
-        foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
+        foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
         foreach (Command order in _orders)

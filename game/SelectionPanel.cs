@@ -32,6 +32,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         PaintPicture(card, type, same.Length);
         var middle = new Rect2(card.Position.X + Pad + PictureWide + 14, card.Position.Y + Pad, WideCard - PictureWide - AbilityWide - Pad * 2 - 28, High - Pad * 2);
         PaintTitle(now, middle, type, same);
+        if (type.IsBuilding && Battle.Base is { } own) { PaintBuilding(now, own, middle, type, same, new Rect2(card.End.X - Pad - AbilityWide, middle.Position.Y, AbilityWide, middle.Size.Y)); return; }
         if (Battle.Selected.Count == 1) PaintNumbers(now, middle, type, same[0]); else PaintTiles(now, middle);
         PaintOrders(now, middle, same);
         PaintAbility(now, new Rect2(card.End.X - Pad - AbilityWide, middle.Position.Y, AbilityWide, middle.Size.Y), type, same);
@@ -54,9 +55,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
         string waiting = Battle.Pending switch { OrderKind.AttackMove => "ATTACK-MOVE: CLICK A PLACE", OrderKind.Reverse => "REVERSE: CLICK A PLACE", OrderKind.Move => "FORCE MOVE: CLICK A PLACE", _ => "" };
-        string title = waiting != "" ? waiting : Battle.Selected.Count == 1 ? type.Name.ToUpper() : $"{Battle.Selected.Count} UNITS SELECTED";
+        string title = waiting != "" ? waiting : Battle.Selected.Count == 1 || type.IsBuilding && same.Length == Battle.Selected.Count ? type.Name.ToUpper() : $"{Battle.Selected.Count} UNITS SELECTED";
         Plain(this, box.Position + new Vector2(0, 20), title, 25, waiting != "" ? Gold : Ink, font: Title);
-        if (waiting != "") return;
+        if (waiting != "" || type.IsBuilding) return;
         // What most of them are doing.
         (string text, bool tide) = same.Select(i => (Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
         Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : Quiet, HorizontalAlignment.Right);
@@ -176,6 +177,55 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (state != "") Plain(this, self.Position + new Vector2(self.Size.X - 9, 19), state, 15, Ink, HorizontalAlignment.Right, Strong);
         Button(self, _ => Battle.Do(Act.OwnAbility), new Tip("Units decide themselves", "They use the ability when they see fit.", Act.OwnAbility));
         _shown[Act.OwnAbility] = self;
+    }
+
+    /// <summary>A building: its health, what stops it, what it is making, and the tools.</summary>
+    private void PaintBuilding(Snapshot now, BaseView own, Rect2 box, UnitType type, int[] same, Rect2 side)
+    {
+        int first = same[0];
+        Color text = new("c9dae2");
+        Vector2 at = box.Position + new Vector2(0, 45);
+        float health = same.Average(i => now.Health[i]);
+        Bar(this, new Rect2(at.X, at.Y - 12, 190, 10), health, OfHealth(health));
+        Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(health * type.Health)} of {type.Health}", 17, Ink, font: Strong);
+        (string state, Color colour) = own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : own.NoPower[first] ? ("No power: it does not fire.", Bad)
+            : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs.", text)
+            : (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {type.Income} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {type.Range / 1000} m." : "", text);
+        Plain(this, at + new Vector2(0, 21), state, 16, colour);
+        // What this building works on, the first job large.
+        JobView[] jobs = [.. own.Jobs.Where(j => same.Contains(j.Maker))];
+        float x = at.X, y = at.Y + 32;
+        foreach ((JobView job, int n) in jobs.Take(9).Select((j, n) => (j, n)))
+        {
+            UnitType made = Battle.Match.World.Types[job.Type];
+            var tile = new Rect2(x, y, 48, 38);
+            DrawRect(tile, new Color("0b1b25"));
+            if (Portrait(made) is { } photo) DrawTextureRectRegion(photo, tile, new Rect2(0, photo.GetHeight() * 0.04f, photo.GetWidth(), photo.GetWidth() * 38f / 48), n == 0 ? Colors.White : new Color(0.6f, 0.65f, 0.7f));
+            else Icon(this, Icons.Of(made), tile.GetCenter(), 26, Quiet);
+            if (job.State != JobState.Ready) Bar(this, new Rect2(tile.Position.X, tile.End.Y - 4, tile.Size.X, 4), job.Share, job.State is JobState.NoMoney or JobState.ArmyFull ? Gold : Sea);
+            DrawRect(tile, job.State == JobState.Ready ? Good : new Color(Line, 0.6f), false, 1.2f);
+            Button(tile, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type); else if (job.State == JobState.Ready) Battle.StartPlacing(job.Type); }, new Tip(made.Name, job.State switch
+            {
+                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+            }));
+            x += 51;
+        }
+        if (jobs.Length > 9) Plain(this, new Vector2(x + 4, y + 25), $"+{jobs.Length - 9}", 17, Quiet, font: Strong);
+        if (type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) Plain(this, box.Position + new Vector2(0, box.Size.Y - 4), own.Rally[first] >= 0 ? "New units go to the flag. Right-click moves it." : "Right-click: where new units go.", 15, Quiet);
+
+        float high = (side.Size.Y - 8) / 2;
+        PaintTool(new Rect2(side.Position, side.Size.X, high), Tool.Repair, own.Repairing[first] ? "STOP REPAIR" : "REPAIR", "repair", Act.Repair, health < 1);
+        PaintTool(new Rect2(side.Position.X, side.End.Y - high, side.Size.X, high), Tool.Sell, "SELL", "sell", Act.Sell, true);
+
+        void PaintTool(Rect2 key, Tool tool, string name, string icon, Act act, bool works)
+        {
+            KeyBox(this, key, Hovers(key), false, works);
+            Icon(this, icon, key.Position + new Vector2(28, high / 2), 28, new Color(Ink, works ? 1 : 0.3f));
+            Plain(this, key.Position + new Vector2(52, high / 2 + 8), name, 22, new Color(Ink, works ? 1 : 0.3f), font: Title);
+            Plain(this, new Vector2(key.End.X - 12, key.GetCenter().Y + 6), Keys.Name(act), 16, new Color(Gold, works ? 1 : 0.3f), HorizontalAlignment.Right, Strong);
+            Button(key, _ => { if (works) Battle.TakeTool(tool); }, new Tip(Keys.Of(act).Name, tool == Tool.Sell ? $"Pays {type.Cost * health / 2:N0} brine-fire." : "Costs a quarter of the price for a repair from nothing to whole.", act));
+            _shown[act] = key;
+        }
     }
 
     /// <summary>With nothing selected: the first keys to know, until the player has found the way around.</summary>

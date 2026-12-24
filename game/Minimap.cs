@@ -114,11 +114,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i] && !now.Remembered[i]) continue;
             Vector2 at = box.Position + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
-            if (now.Remembered[i])
+            if (now.Kind[i] == Mover.Fixed)
             {
-                // Only the outline: it was there when somebody looked last.
-                DrawRect(new Rect2(at - Vector2.One * 3.5f, Vector2.One * 7), new Color(0, 0, 0, 0.5f));
-                DrawRect(new Rect2(at - Vector2.One * 3, Vector2.One * 6), TeamColour[now.Team[i]], false, 1.5f);
+                UnitType building = Battle.Match.World.Types[now.Type[i]];
+                var foot = new Rect2(at - new Vector2(building.Wide, building.Deep) * scale, new Vector2(building.Wide, building.Deep) * scale * 2);
+                DrawRect(foot.Grow(1.5f), new Color(0, 0, 0, 0.7f));
+                // A building out of sight is only an outline: it was there when somebody looked last.
+                if (now.Remembered[i]) { DrawRect(foot, TeamColour[now.Team[i]], false, 1.5f); continue; }
+                DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
                 continue;
             }
             float size = now.Kind[i] == Mover.Ship ? 7 : 5;

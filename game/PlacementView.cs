@@ -1,0 +1,166 @@
+using Godot;
+using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Finding a place for a building: the cells under it in the colour of the ground, how far the base reaches, and what the sea
+/// does here at Flood. It also shows where new units of a selected factory go.
+/// </summary>
+public sealed partial class PlacementView(Hud hud) : HudPart(hud)
+{
+    private static readonly Color Dry = new("7df08f"), Floods = new("f5b041"), Deep = new("4fb4f0");
+
+    /// <summary>The last lines at the mouse, for the self-test.</summary>
+    public string Said { get; private set; } = "";
+
+    protected override void Paint(Snapshot now)
+    {
+        Said = "";
+        if (Battle.Base is not { } own) return;
+        PaintRally(now, own);
+        Battle.Floats.RemoveAll(f => Battle.MatchClock - f.Born > 2);
+        foreach ((Vector3 place, string text, double born) in Battle.Floats)
+        {
+            float age = (float)(Battle.MatchClock - born);
+            if (OnScreen(place.X, place.Z) is { } at) Text(this, at - new Vector2(0, 20 + age * 26), text, 22, new Color(Gold, 1 - age / 2), HorizontalAlignment.Center, Title);
+        }
+        if (Battle.Tool != Tool.None && Battle.HoverUnit is >= 0 and var under && now.Kind[under] == Mover.Fixed && now.Player[under] == Battle.Player)
+        {
+            UnitType foot = Battle.Match.World.Types[now.Type[under]];
+            Vector3 at = now.Place[under];
+            PaintFoot(at.X - foot.Wide, at.Z - foot.Deep, at.X + foot.Wide, at.Z + foot.Deep, Battle.Tool == Tool.Sell ? Gold : Good, 0.3f);
+        }
+        if (Battle.Placing < 0) return;
+        UnitType type = Battle.Match.World.Types[Battle.Placing];
+        if (type.Income == 0) PaintReach(now, type);
+        if (Battle.PlaceCell < 0) return;
+        PaintCells(now, type);
+        PaintAdvice(type);
+    }
+
+    private Vector2? OnScreen(float x, float z)
+    {
+        var place = new Vector3(x, Snapshot.GroundAt(Battle.Match.World.Map, (int)(x * 1000), (int)(z * 1000)), z);
+        place.Y = Math.Max(place.Y, Battle.WaterLevel) + 0.3f;
+        return Battle.Camera.IsPositionBehind(place) ? null : Battle.Camera.UnprojectPosition(place);
+    }
+
+    /// <summary>Every cell under the building: green stays dry, amber floods, blue is always deep. Red says no.</summary>
+    private void PaintCells(Snapshot now, UnitType type)
+    {
+        Map map = Battle.Match.World.Map;
+        bool fine = Battle.PlaceState == Site.Fine;
+        foreach (int cell in Map.Under(type, Battle.PlaceCell))
+        {
+            float x = Map.CentreX(cell) / 1000f, z = Map.CentreY(cell) / 1000f;
+            if (OnScreen(x - 0.92f, z - 0.92f) is not { } a || OnScreen(x + 0.92f, z - 0.92f) is not { } b || OnScreen(x + 0.92f, z + 0.92f) is not { } c || OnScreen(x - 0.92f, z + 0.92f) is not { } d) continue;
+            Color ground = !now.Knows(cell) ? Quiet : map.NeverCloses(Mover.Land, cell) ? Dry : map.NeverCloses(Mover.Ship, cell) ? Deep : Floods;
+            DrawColoredPolygon([a, b, c, d], fine ? new Color(ground, 0.42f) : new Color(Danger.Lerp(ground, 0.25f), 0.42f));
+        }
+        int[] cells = [.. Map.Under(type, Battle.PlaceCell)];
+        if (cells.Length > 0) PaintFoot(cells.Min(c => c % Map.Width) * 2, cells.Min(c => c / Map.Width) * 2, cells.Max(c => c % Map.Width) * 2 + 2, cells.Max(c => c / Map.Width) * 2 + 2, fine ? Good : Danger, 0);
+        if (type.Damage > 0) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, type.Range / 1000f, new Color(Bad, 0.7f));
+    }
+
+    private void PaintFoot(float left, float top, float right, float bottom, Color colour, float fill)
+    {
+        if (OnScreen(left, top) is not { } a || OnScreen(right, top) is not { } b || OnScreen(right, bottom) is not { } c || OnScreen(left, bottom) is not { } d) return;
+        if (fill > 0) DrawColoredPolygon([a, b, c, d], new Color(colour, fill));
+        DrawPolyline([a, b, c, d, a], new Color(0, 0.03f, 0.05f, 0.6f), 6, true);
+        DrawPolyline([a, b, c, d, a], colour, 2.5f, true);
+    }
+
+    private void PaintCircle(float x, float z, float radius, Color colour)
+    {
+        var line = new List<Vector2>();
+        for (int n = 0; n <= 72; n++)
+        {
+            float turn = n * Mathf.Tau / 72;
+            if (OnScreen(x + radius * Mathf.Sin(turn), z + radius * Mathf.Cos(turn)) is { } at) line.Add(at);
+        }
+        if (line.Count > 2) DrawPolyline([.. line], colour, 2, true);
+    }
+
+    /// <summary>The edge of the ground where the middle of this building may stand, around each building of the player.</summary>
+    private void PaintReach(Snapshot now, UnitType type)
+    {
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed) continue;
+            UnitType from = Battle.Match.World.Types[now.Type[i]];
+            float round = from.BuildRange / 1000f, x = from.Wide + type.Wide, z = from.Deep + type.Deep;
+            var line = new List<Vector2>();
+            for (int n = 0; n <= 64; n++)
+            {
+                float turn = n % 64 * Mathf.Tau / 64, sx = Mathf.Sin(turn), sz = Mathf.Cos(turn);
+                if (OnScreen(now.Place[i].X + sx * round + (sx >= 0 ? x : -x), now.Place[i].Z + sz * round + (sz >= 0 ? z : -z)) is { } at) line.Add(at);
+                else { if (line.Count > 1) DrawPolyline([.. line], new Color(Sea, 0.35f), 2, true); line.Clear(); }
+            }
+            if (line.Count > 1) DrawPolyline([.. line], new Color(Sea, 0.35f), 2, true);
+        }
+    }
+
+    private void PaintAdvice(UnitType type)
+    {
+        Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
+        string no = Battle.PlaceState switch
+        {
+            Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "The ground is not level", Site.Taken => "Something stands here",
+            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => "Needs water that is deep at every tide",
+            Site.NeedsLegs => "Needs sea legs here", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
+        };
+        if (no != "") Say(no, Bad);
+        // What the ground is only matters when legs or the tide could still make it a good place.
+        if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
+        int cost = Battle.Match.LegsCost(type.Index);
+        string key = Keys.Name(Act.Ability);
+        switch (Battle.PlaceGround)
+        {
+            case Footing.Dry: Say("Stays dry at every tide", Dry); break;
+            case Footing.Floods when Battle.PlaceOnLegs: Say($"Sea legs: works at Flood too, {cost:N0} more", Sea); Say($"{key}: without legs", Ink); break;
+            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every 5:00", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
+            case Footing.Deep when type.OnWater: Say("Deep at every tide", Deep); break;
+            case Footing.Deep: Say($"Floats on sea legs, {cost:N0} more", Sea); break;
+        }
+
+        void Say(string text, Color colour)
+        {
+            // Left of the mouse when the build menu would cover it.
+            float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, 17, Strong));
+            if (left < at.X) left = Math.Min(left, GetViewport().GetMousePosition().X - 24 - Wide(text, 17, Strong));
+            Plate(this, at with { X = left }, text, 17, colour);
+            Said += text + "\n";
+            at.Y += 26;
+        }
+    }
+
+    /// <summary>How long the water keeps a building here from working in each cycle: until the last of its cells is free again.</summary>
+    private string Stopped()
+    {
+        Map map = Battle.Match.World.Map;
+        int most = 0;
+        foreach (int cell in Map.Under(Battle.Match.World.Types[Battle.Placing], Battle.PlaceCell))
+        {
+            if (map.NeverCloses(Mover.Land, cell) || !map.EverOpen(Mover.Land, cell)) continue;
+            int closes = map.UntilClosed(Mover.Land, cell, 0);
+            most = Math.Max(most, map.UntilOpen(Mover.Land, cell, closes));
+        }
+        return Minutes(most);
+    }
+
+    private void PaintRally(Snapshot now, BaseView own)
+    {
+        foreach (int i in Battle.Selected)
+        {
+            if (now.Kind[i] != Mover.Fixed || own.Rally[i] < 0) continue;
+            Vector3 flag = Battle.GroundOf(own.Rally[i]);
+            if (OnScreen(now.Place[i].X, now.Place[i].Z) is not { } from || OnScreen(flag.X, flag.Z) is not { } to) continue;
+            DrawLine(from, to, new Color(0, 0.03f, 0.05f, 0.5f), 6, true);
+            DrawDashedLine(from, to, new Color(Good, 0.9f), 2.5f, 10, true, true);
+            DrawCircle(to, 15, new Color(Dark, 0.85f), true, -1, true);
+            Icon(this, "flag", to, 19, Good);
+        }
+    }
+}

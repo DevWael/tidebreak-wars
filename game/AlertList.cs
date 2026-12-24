@@ -18,7 +18,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
     {
         _cards.Clear();
         double clock = Battle.Alerts.Clock;
-        float y = Hud.Part<ScorePanel>().Bottom + 12;
+        float y = Hud.LeftBottom + 12;
         foreach (Alert alert in Battle.Alerts.Newest.Where(a => clock - a.Last < Stays || a == Battle.Alerts.Shown).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : 1).Take(Most))
         {
             float age = (float)(clock - alert.Born), old = (float)(clock - alert.Last);

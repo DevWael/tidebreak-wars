@@ -1,0 +1,197 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>What the next click on a building does.</summary>
+public enum Tool { None, Sell, Repair }
+
+// The base of the player: what the build menu orders, where buildings go, and what is done with them.
+public partial class Battle
+{
+    /// <summary>Money, power and the queue. Nothing in a match without bases.</summary>
+    public BaseView? Base { get; }
+    public Tab OpenTab { get; private set; } = Tab.Structures;
+    /// <summary>The type of building that the player is finding a place for, or -1.</summary>
+    public int Placing { get; private set; } = -1;
+    public bool PlaceOnLegs { get; private set; }
+    public int PlaceCell { get; private set; } = -1;
+    /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
+    public Site PlaceState { get; private set; } = Site.Unseen;
+    public Footing PlaceGround { get; private set; }
+    public Tool Tool { get; private set; }
+    private bool _legsChosen; // the player decided about the legs, so they stay as they are
+    private int _checkedTick = -1, _checkedCell = -1;
+    private bool _checkedLegs;
+
+    /// <summary>Orders that wait for the next tick, or for the match to go on: they count as ordered on the screen.</summary>
+    public int Waiting(int type) => _orders.Count(o => o.Kind == OrderKind.Build && o.Type == type);
+
+    /// <summary>Opens a page of the build menu. The key again takes up a building that is ready.</summary>
+    public void OpenPage(Tab tab)
+    {
+        if (Base == null) { Say("There are no bases in this match"); return; }
+        bool again = OpenTab == tab;
+        OpenTab = tab;
+        _sounds.Play("click");
+        if (again && Base.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Match.World.Types[j.Type].Tab == tab) is { State: JobState.Ready } ready) StartPlacing(ready.Type);
+    }
+
+    /// <summary>Orders something, or takes up a building that is ready.</summary>
+    public void Build(int type, int count = 1)
+    {
+        if (Base == null || _demo) return;
+        if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
+        if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); return; }
+        for (int n = 0; n < count; n++) _orders.Add(new Command(Player, OrderKind.Build, -1, -1, [Base.Maker[type]], Type: type));
+        Count();
+        _sounds.Play("order");
+    }
+
+    /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
+    public void CancelJob(int type)
+    {
+        if (Base == null) return;
+        int waits = _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type);
+        if (waits >= 0) { _orders.RemoveAt(waits); _sounds.Play("deny"); return; }
+        JobView job = Base.Jobs.LastOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
+        if (job.Type < 0 || job.Maker < 0) return;
+        _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [job.Maker], Type: type));
+        if (Placing == type) StopPlacing();
+        Count();
+        _sounds.Play("deny");
+    }
+
+    private void Count() { OrdersGiven++; _lastOrder = Now.Tick * TickLength; }
+
+    // ---- Finding a place ----
+
+    public void StartPlacing(int type)
+    {
+        (Placing, PlaceCell, _checkedCell, _legsChosen, PlaceOnLegs, Tool, Pending) = (type, -1, -1, false, false, Tool.None, null);
+        _sounds.Play("select");
+    }
+
+    private void StopPlacing() => Placing = -1;
+
+    public void ToggleLegs()
+    {
+        if (Placing < 0) return;
+        (_legsChosen, PlaceOnLegs) = (true, !PlaceOnLegs);
+        _sounds.Play("click");
+    }
+
+    /// <summary>Puts the ghost under the mouse and asks the rules about the place.</summary>
+    private void FindPlace()
+    {
+        if (Placing < 0) return;
+        if (Base == null || !Base.Jobs.Any(j => j.Type == Placing && j.State == JobState.Ready)) { StopPlacing(); return; }
+        if (PointerOnScreen || Pointer is not { } at) { PlaceCell = -1; return; }
+        UnitType type = Match.World.Types[Placing];
+        PlaceCell = CellAt(at);
+        // An extractor belongs on a vent, so it jumps to the nearest one that the player has found.
+        if (type.Income > 0)
+            for (int v = 0; v < Now.Found.Length; v++)
+                if (Now.Found[v] && VentPlace(v) is var vent && new Vector2(vent.X - at.X, vent.Z - at.Z).Length() < 22) PlaceCell = Match.World.Map.Vents[v].Cell;
+        if (!_step.IsCompleted || PlaceCell == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4) return;
+        PlaceGround = Match.GroundUnder(Placing, PlaceCell);
+        bool wants = Match.WantsLegs(Placing, PlaceCell);
+        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Placing);
+        PlaceState = Now.Knows(PlaceCell) ? Match.CheckPlace(Player, Placing, PlaceCell, PlaceOnLegs) : Site.Unseen;
+        (_checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, PlaceOnLegs, Now.Tick);
+    }
+
+    /// <summary>The building as it would stand there, in the colour of the answer.</summary>
+    private void DrawGhost()
+    {
+        if (Placing < 0 || PlaceCell < 0) { Buildings.HideGhost(); return; }
+        UnitType type = Match.World.Types[Placing];
+        bool floats = PlaceGround == Footing.Deep;
+        // The middle of an even number of cells lies between two of them.
+        float x = Map.CentreX(PlaceCell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(PlaceCell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
+        float ground = Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
+        Color colour = PlaceState != Site.Fine ? BuildingModels.Refused : PlaceGround switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => PlaceOnLegs ? BuildingModels.Deep : BuildingModels.Floods };
+        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, PlaceOnLegs, floats), z), Player, PlaceOnLegs, colour);
+    }
+
+    private void PutDown()
+    {
+        if (PlaceCell < 0) return;
+        if (PlaceState != Site.Fine) { _sounds.Play("deny"); return; }
+        _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
+        Alerts.Settle(Placing);
+        Count();
+        _sounds.Play("order");
+        // With more of the same ready and Shift held, the next one follows.
+        if (!Input.IsKeyPressed(Key.Shift) || Base!.Jobs.Count(j => j.Type == Placing && j.State == JobState.Ready) < 2) StopPlacing();
+    }
+
+    // ---- Selling and repairing ----
+
+    public void TakeTool(Tool tool)
+    {
+        if (Base == null) { Say("There are no bases in this match"); return; }
+        int[] chosen = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
+        StopPlacing();
+        // With buildings selected it happens to them at once.
+        if (chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
+        Tool = Tool == tool ? Tool.None : tool;
+        Pending = null;
+    }
+
+    private void Use(Tool tool, int[] buildings)
+    {
+        if (tool == Tool.Repair)
+        {
+            int[] hurt = [.. buildings.Where(i => Now.Health[i] < 1)];
+            if (hurt.Length == 0) { Say("Nothing to repair here"); return; }
+            _orders.Add(new Command(Player, OrderKind.Repair, Base!.Repairing[hurt[0]] ? 0 : 1, -1, hurt));
+        }
+        else _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
+        Count();
+        _sounds.Play("order");
+    }
+
+    /// <summary>Whether a click belongs to the base: a building is put down, sold or repaired. A right-click ends it.</summary>
+    private bool ClickBase(InputEventMouseButton button)
+    {
+        if (Placing < 0 && Tool == Tool.None) return false;
+        if (!button.Pressed) return true;
+        if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
+        if (Placing >= 0)
+        {
+            // Where the click was, not where the mouse was at the last picture.
+            Pointer = GroundUnder(button.Position);
+            FindPlace();
+            PutDown();
+            return true;
+        }
+        int at = UnitAt(button.Position, Player);
+        if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
+        if (!button.ShiftPressed) Tool = Tool.None;
+        return true;
+    }
+
+    /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
+    private bool EndMode()
+    {
+        if (Placing < 0 && Tool == Tool.None && Pending == null) return false;
+        StopPlacing();
+        (Tool, Pending) = (Tool.None, null);
+        return true;
+    }
+
+    /// <summary>New units of the selected buildings will go here.</summary>
+    private bool SetRally(int cell)
+    {
+        int[] makers = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
+        if (makers.Length == 0 || makers.Length < Selected.Count) return false;
+        makers = [.. makers.Where(i => Match.World.Types[Now.Type[i]].Makes.Any(t => !Match.World.Types[t].IsBuilding))];
+        if (makers.Length == 0) return true;
+        _orders.Add(new Command(Player, OrderKind.SetRally, cell, -1, makers));
+        Count();
+        _sounds.Play("order");
+        Mark(GroundOf(cell), new Color("7df08f"));
+        return true;
+    }
+}

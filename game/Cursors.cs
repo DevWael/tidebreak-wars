@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The mouse pointer says what a click will do, and whether the sea will be in the way.</summary>
 public static class Cursors
 {
-    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn }
+    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn, Sell, Repair }
 
     private const string Edge = "stroke='#06121a' stroke-linejoin='round' stroke-linecap='round'";
 
@@ -50,6 +50,8 @@ public static class Cursors
     private static string Badge(string icon, string colour) =>
         $"<circle cx='18.4' cy='18.4' r='5.4' fill='#06121a'/><g transform='translate(13.9 13.9) scale(.375)'>{Icons.Shape(icon).Replace("#fff", colour)}</g>";
 
+    private static string Tooled(string icon, string colour) => $"<g transform='translate(1.5 1.5) scale(.875)'>{Icons.Shape(icon).Replace("stroke='#fff'", "stroke='#06121a'").Replace("stroke-width='2.2'", "stroke-width='5'")}{Icons.Shape(icon).Replace("#fff", colour)}</g>";
+
     public static string Drawing(Shape shape, bool later) => shape switch
     {
         Shape.Unit => Twice("<path d='M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5'/>", "#8ff0a8"),
@@ -61,6 +63,8 @@ public static class Cursors
         Shape.Blocked => Twice("<circle cx='12' cy='12' r='7.5'/><path d='M6.9 6.9l10.2 10.2'/>", "#c2ccd2"),
         Shape.Floods => Arrows("#ff5a48") + Badge("wave", "#8fdcf5"),
         Shape.Dries => Arrows("#ff5a48") + Badge("anchor", "#f0d28a"),
+        Shape.Sell => Tooled("sell", "#f5b041"),
+        Shape.Repair => Tooled("repair", "#7df08f"),
         Shape.Turn => Twice("<path d='M5 12a7 7 0 1 1 2.5 5.4M5 7v5h5'/>", "#eaf4f8"),
         _ => $"<path d='M2.5 2l15.5 9.4-6.8 1.5-3.7 6z' fill='#eaf4f8' {Edge} stroke-width='1.3'/>",
     } + (later && shape is not (Shape.Floods or Shape.Dries) ? "<circle cx='19' cy='19' r='4.6' fill='#06121a'/><path d='M19 16.4v5.2M16.4 19h5.2' fill='none' stroke='#eaf4f8' stroke-width='1.6' stroke-linecap='round'/>" : "");
