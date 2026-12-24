@@ -1,0 +1,61 @@
+# Roadmap: to the level of Red Alert 3 and beyond
+
+Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, then go past it with the one thing only this game has, a sea that moves. The research behind it is in [research](research/). This page decides where the reports disagree, and it replaces the order in "Build plan" of the [game design](game-design.md) until that is updated.
+
+## Decisions
+
+1. **The map starts hidden.** The owner asked for it: at the start you see only the land around your own base, and you find the rest, vents and salvage included, by sending units. (Red Alert 3 skirmishes show the terrain from the start; ours do not.) Ground has three states:
+   - **Unexplored:** hidden, on the battlefield and on the minimap. Nothing gives away what is there.
+   - **Explored, out of sight:** terrain, water and vents show, dimmed. Enemy units do not. Enemy buildings stay as last seen.
+   - **In sight:** everything shows.
+
+   A match option can switch to "map known". The tide clock is always visible: the sea is never a surprise, the enemy is.
+2. **The computer plays by the same rule.** It explores, remembers and can be fooled. If a level ever gets help, the menu says so.
+3. **High water lifts your eyes.** You see ground at most 3 m above your eye, and your eye is 2 m above the ground or the water you float on. At Flood a ship looks over a cliff that a tank never can.
+4. **Sight** starts at: Halberd 85 m, Skiff Lancer 100 m, Lamplighter 105 m, scouts about 140 m, engineers and haulers 40 m, base 150 m. Bots and playtests decide the final numbers.
+5. **Keep today's damage numbers.** The report that asked for 60% more was wrong.
+6. **A building is a unit with speed 0** in the rules, and an infantry squad is one unit drawn as three figures.
+7. **Our own names, looks, sounds and stories.** We copy how things work, never what they are.
+
+## How we go beyond it
+
+| Idea | What the player gets |
+| --- | --- |
+| High water lifts your eyes | The tide opens and closes chances to scout |
+| The seabed keeps a record, the sea wipes it | Tracks show who passed and how long ago, until the next Flood |
+| "Where can he be now?" | Select an enemy you lost sight of and see how far he can have come, tide included |
+| Submarines hide only in deep water | Hidden attacks at Flood, a hunt before Ebb |
+| Money changes hands with the tide | A ship sunk at Flood is salvage for tanks at Ebb |
+| "In time for the tide?" | Every order and build button says if it will be ready before the water comes |
+
+## Work, in waves
+
+At most three threads work at once. Every wave ends with something new to play.
+
+| Wave | Threads | What you can play after it |
+| --- | --- | --- |
+| 0 | Unit AI and four difficulty levels (being finished) | A computer opponent worth fighting |
+| 1 | **Hidden map and scouting** · **Foundation** (unit catalogue, players, buildings as objects) · **Battle screen and orders** | Today's match on a hidden map, with queued orders and proper alerts |
+| 2 | **Bases, money and power** · **Hidden map, second part** (computer and all sounds obey it, tracks as clues) · **Build panel** | Build your base and your own army |
+| 3 | **Units and abilities** (infantry, engineers, scouts, spies, aircraft, second faction) · **Computer that builds and scouts** · **Models and battle look** | Full matches, Concord against Ironward |
+| 4 | **Maps and things to capture** · **Match set-up, commanders, replays** · **The sea and commander powers** | Several maps, characters to fight, powers that bend the tide |
+| 5 | **Story missions with a partner**, then online play | A campaign, then other people |
+
+After wave 3 we stop and let people play before building more.
+
+## Who owns which files
+
+| Thread | Owns |
+| --- | --- |
+| Hidden map | New `Vision.cs`, `TeamView.cs`, `Fog.cs`; the fog input in the shaders; later small edits where targets are chosen and in `Snapshot.cs` |
+| Foundation | Every existing file in `src/Rules` during wave 1; `Snapshot.cs`; `tools/extract_data.py`; `data/` |
+| Battle screen | `Battle.cs`, `Hud.cs`, new files split from them, `SelfTest.cs` |
+
+**Rules for all branches**
+
+- A file has one owner per wave. Ask the owner thread for a change instead of making it.
+- Merge small and often, into `main`, and bring `main` into your branch before each pull request.
+- Before each merge: rule tests, self-test, the 300-unit crowd test, and for rule changes 200 bot matches with sides swapped.
+- Only one branch at a time changes the expected match fingerprint.
+- No clocks, no floating point and no unordered loops in `src/Rules`. The same seed and orders must give the same match.
+- Update this page when a decision changes or a part is finished.
