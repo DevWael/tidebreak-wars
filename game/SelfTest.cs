@@ -33,6 +33,13 @@ public partial class SelfTest(Main main) : Node
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("menu-large");
+        Check("the largest text still fits the start menu", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+        Shoot("menu");
         await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Sound")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         float music = Settings.Volume(1);
@@ -236,8 +243,17 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
     }
 
+    /// <summary>All buttons of the menu are inside the picture.</summary>
+    private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+
     private async Task CheckGraphicsSettings()
     {
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("pause-large");
+        Check("the largest text still fits the pause screen", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
         await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Medium")!.GetGlobalRect().GetCenter(), MouseButton.Left);
