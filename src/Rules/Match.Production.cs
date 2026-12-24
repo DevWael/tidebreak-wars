@@ -17,9 +17,12 @@ public sealed partial class Match
     private void StartBases()
     {
         int command = World.Types.Find("harbour-command"), turret = World.Types.Find("sentinel-turret"), skiff = World.Types.Find("skiff-lancer"), tank = World.Types.Find("halberd");
-        for (byte player = 0; player < Setup.Players.Length; player++)
+        // Units look around in the order of their slots, which decides who shoots first when two meet head-on. So the
+        // seed says who is set up first, or the last player would have the edge in every match.
+        int players = Setup.Players.Length, first = World.Random(players);
+        for (int n = 0; n < players; n++)
         {
-            byte side = Setup.Players[player].Side;
+            byte player = (byte)((first + n) % players), side = Setup.Players[player].Side;
             int home = Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
             // Allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
@@ -27,7 +30,7 @@ public sealed partial class Match
             World.Add(command, player, At(0));
             World.Add(turret, player, At(17 + 7 * Map.Width)); // between the two ramps
             World.Add(tank, player, At(14));
-            for (int n = 0; n < 2; n++) World.Add(skiff, player, At(14));
+            for (int skiffs = 0; skiffs < 2; skiffs++) World.Add(skiff, player, At(14));
         }
         CountPower();
     }

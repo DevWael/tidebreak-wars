@@ -18,9 +18,9 @@ public sealed class Builder
     private static Habits Of(BotLevel level) => level switch
     {
         BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 12),
-        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 14),
-        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 16),
-        _ => new(1 * Second, 0, 6, 4, 14),
+        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12),
+        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 9),
+        _ => new(1 * Second, 0, 6, 4, 8),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -191,6 +191,8 @@ public sealed class Builder
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (_world.Type[factory] == _yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
             if (saving || Me.Queue.Any(j => j.Maker == id)) continue;
             int skiffs = _mine.Count(i => _world.Type[i] == _skiff), tanks = _mine.Count(i => _world.Type[i] == _tank);
+            // Ships rule the harbour and the shore, but only land units finish a base on high ground.
+            if (_world.Type[factory] == _yard && _mine.Count(i => _world.Type[i] == _ship) * 2 > tanks + 3) continue;
             int type = _world.Type[factory] == _yard ? _ship : skiffs < 4 || skiffs * 3 < tanks ? _skiff : _tank;
             if (_match.Missing(_player, type) >= 0) type = _skiff;
             if (type == _skiff && skiffs > 8) continue; // it waits for its uplink
@@ -350,7 +352,7 @@ public sealed class Builder
         if (target < 0) return;
         foreach (int i in ready) _role[i] = Role.Attacker;
         Give(OrderKind.AttackMove, target, ready, cautious: true);
-        if (land) _army = Math.Min(60, _army * 5 / 4);
+        if (land) _army = Math.Min(32, _army * 5 / 4);
         _attacks++;
     }
 
