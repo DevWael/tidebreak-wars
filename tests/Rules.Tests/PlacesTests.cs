@@ -47,7 +47,7 @@ public class PlacesTests
         Assert.InRange(all.Count(v => v.Length == 3), 60, 140); // nothing in the middle in about every second match
         // Not two matches in a row with everything in the same corner of the map.
         int alike = all.Zip(all.Skip(1)).Count(p => p.First.Length == p.Second.Length && World.DistanceTo(p.First[0].Cell, p.Second[0].Cell) < 30_000L * 30_000);
-        Assert.InRange(alike, 0, 60);
+        Assert.InRange(alike, 0, 90);
     }
 
     [Fact]

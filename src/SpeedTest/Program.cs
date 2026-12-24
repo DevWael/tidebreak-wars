@@ -114,8 +114,8 @@ int Ladder(int count)
 
 // Two players that never think. They know where the vents are, as a person does who has played before.
 // One sends the whole army to the nearest vent it does not hold, every 20 seconds, as a
-// beginner does. The other gives every unit one vent for good. On a known map Easy should lose to both and Medium should beat both.
-// On a hidden map Medium loses to the spread army about two times in three, because it has to find the vents first.
+// beginner does. The other gives every unit one vent for good. Easy should lose to both, and Medium should beat both
+// although it has to look for the vents first.
 int Scripts(int count, bool known)
 {
     foreach (BotLevel level in new[] { BotLevel.Easy, BotLevel.Medium, BotLevel.Hard })

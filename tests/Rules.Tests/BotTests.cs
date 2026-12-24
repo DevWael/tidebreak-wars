@@ -77,7 +77,7 @@ public class BotTests
         int Drowned(BotLevel level)
         {
             int lost = 0;
-            Parallel.For(1, 7, seed =>
+            Parallel.For(1, 17, seed =>
             {
                 var match = new Match(MatchSetup.Duel((ulong)seed, level));
                 for (int t = 0; t < Tide.Cycle; t++) match.Step();
