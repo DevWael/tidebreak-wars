@@ -1,15 +1,18 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>How something moves, and nothing else. What it is, is its number in the <see cref="Catalogue"/>.</summary>
-/// <remarks>Fixed never moves and never minds the sea: a building. Tank is the old name for Land.</remarks>
-public enum Mover { Land, Hover, Ship, Fixed, Tank = Land }
+/// <remarks>
+/// Fixed never moves and never minds the sea: a building. Foot walks, wades and swims, but cannot shoot while it swims.
+/// Air flies over everything. Tank is the old name for Land.
+/// </remarks>
+public enum Mover { Land, Hover, Ship, Fixed, Foot, Air, Tank = Land }
 
 public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
-/// <summary>The one special thing a unit can do (F). Lock Down: more range, no movement. Surge Boost: a few fast seconds.</summary>
-public enum Ability : byte { None, LockDown, SurgeBoost }
+/// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -21,7 +24,10 @@ public enum Tab : byte { None, Structures, Defences, Infantry, Vehicles, Aircraf
 public sealed class UnitType
 {
     public readonly int Index;
-    public readonly string Id, Name, Faction, Model;
+    public readonly string Id, Name, Model;
+    /// <summary>The union it belongs to: nato or soviet.</summary>
+    public readonly string Army;
+    public readonly Role Role;
     public readonly Mover Mover;
     public readonly Armour Armour;
     public readonly Ability Ability;
@@ -30,13 +36,22 @@ public sealed class UnitType
     public readonly int Speed;              // mm per tick
     public readonly int Turn;               // how quickly the hull turns, in 1/1000 per tick
     public readonly int Sight;              // mm
-    public readonly DamageType DamageType;
+    /// <summary>Its weapons: none, one or two. It fires one at a time, the one that does most to its target.</summary>
+    public readonly Weapon[] Guns;
+    // Of its first weapon.
     public readonly int Damage;             // one shot or volley; 0 for a unit without a weapon
     public readonly int Reload;             // ticks
     public readonly int Range;              // mm
     public readonly int HitChance;          // percent, against a moving target
-    /// <summary>How much it likes to shoot at each armour class, in percent. 0: its weapon cannot hit that at all.</summary>
+    /// <summary>How much it likes to shoot at each armour class, in percent. 0: its weapons cannot hit that at all.</summary>
     public readonly int[] Prefers;
+    // Traits: small rules that any unit can have.
+    /// <summary>Soldiers or drones in a group that counts as one unit. The fewer are left, the less it does.</summary>
+    public readonly int Figures = 1;
+    /// <summary>It drives over enemy infantry.</summary>
+    public readonly bool Crushes;
+    /// <summary>It captures and repairs buildings, and repairs machines.</summary>
+    public readonly bool Repairs;
     // A hull is a row of circles, so a ship is long and narrow instead of round.
     public readonly int Radius;             // mm
     public readonly int[] Hull;             // where the circles are, in mm from the middle
@@ -64,17 +79,30 @@ public sealed class UnitType
     public bool IsCore => Makes.Length > 0;
     public bool IsBuilding => Mover == Mover.Fixed;
 
-    internal UnitType(int index, Row row)
+    internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities)
     {
         Index = index;
-        (Id, Name, Faction, Model) = (row.Text("id"), row.Text("name"), row.Text("faction"), row.Text("model"));
-        (Mover, Armour, Ability) = (row.Choice<Mover>("mover"), row.Choice<Armour>("armour"), row.Choice<Ability>("ability"));
+        (Id, Name, Army, Model) = (row.Text("id"), row.Text("name"), row.Text("army"), row.Text("model"));
+        (Role, Mover, Armour) = (row.Choice<Role>("role"), row.Choice<Mover>("mover"), row.Choice<Armour>("armour"));
+        Ability = row.Text("ability") == "" ? Ability.None : abilities.FirstOrDefault(a => a.Id == row.Text("ability")) ?? throw row.Wrong("ability", $"'{row.Text("ability")}' is not in abilities.csv");
+        Guns = [.. new[] { "weapon", "weapon2" }.Where(c => row.Text(c) != "").Select(c => weapons.FirstOrDefault(w => w.Id == row.Text(c)) ?? throw row.Wrong(c, $"'{row.Text(c)}' is not in weapons.csv"))];
         (Cost, Health) = (row.Number("cost", 1), row.Number("health", 1));
         (Speed, Turn, Sight) = (row.Parts("speed_mm_s", Tide.TicksPerSecond), row.Number("turn"), row.Number("sight_m") * 1000);
-        (DamageType, Damage) = (row.Choice<DamageType>("damage_type"), row.Number("damage"));
-        (Reload, Range, HitChance) = (row.Parts("reload_ms", 1000 / Tide.TicksPerSecond), row.Number("range_m") * 1000, row.Number("hit_percent"));
-        if (Damage > 0 && (Reload == 0 || Range == 0)) throw row.Wrong("damage", "a weapon needs a reload time and a range");
-        Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
+        if (Guns.Length > 0) (Damage, Reload, Range, HitChance) = (Guns[0].Damage * Guns[0].Volley, Guns[0].Reload, Guns[0].Range, Guns[0].HitChance);
+        Prefers = [.. Enum.GetValues<Armour>().Select(a => Guns.Length == 0 ? 0 : Guns.Max(g => g.Prefers[(int)a]))];
+        foreach (string trait in row.Text("traits").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] parts = trait.Split('=');
+            int amount = 0;
+            if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
+            switch (parts[0])
+            {
+                case "figures": Figures = Math.Max(1, amount); break;
+                case "crushes": Crushes = true; break;
+                case "repairs": Repairs = true; break;
+                default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
+            }
+        }
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
@@ -91,11 +119,18 @@ public sealed class Catalogue
 
     private readonly UnitType[] _types;
     private readonly int[] _against, _blow;
+    private readonly Weapon?[] _gun;
+    private readonly int[] _harm;
+    public readonly Weapon[] Weapons;
+    public readonly Ability[] Abilities;
 
     /// <param name="units">The text of units.csv. Tests and experiments pass their own.</param>
-    public Catalogue(string units, string damage)
+    /// <param name="weapons">Left out: the weapons and abilities of the game.</param>
+    public Catalogue(string units, string damage, string? weapons = null, string? abilities = null)
     {
-        _types = [.. Row.Read(units).Select((row, n) => new UnitType(n, row))];
+        Weapons = [.. Row.Read(weapons ?? BuiltIn("weapons.csv")).Select((row, n) => new Weapon(n, row))];
+        Abilities = [.. Row.Read(abilities ?? BuiltIn("abilities.csv")).Select(row => new Ability(row))];
+        _types = [.. Row.Read(units).Select((row, n) => new UnitType(n, row, Weapons, Abilities))];
         if (_types.DistinctBy(t => t.Id).Count() < _types.Length) throw new FormatException("Two units have the same id");
         Row[] made = [.. Row.Read(units)];
         foreach (UnitType type in _types)
@@ -108,9 +143,21 @@ public sealed class Catalogue
         foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
-        _against = [.. from a in _types from b in _types select a.Damage == 0 || a.Prefers[(int)b.Armour] == 0 ? 0
-            : rows[(int)a.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)a.DamageType].Number("structure") : 100) / 100];
-        _blow = [.. _against.Select((percent, n) => percent * _types[n / _types.Length].Damage)];
+        int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100;
+        _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
+        (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
+        foreach (UnitType a in _types)
+            foreach (UnitType b in _types)
+            {
+                int at = a.Index * _types.Length + b.Index;
+                long best = 0;
+                foreach (Weapon gun in a.Guns)
+                {
+                    int percent = Percent(gun, b);
+                    long each = (long)percent * gun.Damage * gun.Volley * 1000 / gun.Reload * gun.Prefers[(int)b.Armour];
+                    if (percent > 0 && each > best) (best, _gun[at], _against[at], _blow[at]) = (each, gun, percent, percent * gun.Damage * gun.Volley);
+                }
+            }
     }
 
     /// <summary>The text of a table that is built into the program.</summary>
@@ -133,7 +180,16 @@ public sealed class Catalogue
     /// <summary>Percent of its damage that one type does to another. 0 when it cannot shoot at it.</summary>
     public int Against(int type, int enemy) => _against[type * _types.Length + enemy];
 
-    /// <summary>What one hit takes away, in 1/100 of a hit point.</summary>
+    /// <summary>The type with this role in a union, or -1: see UnitType.Role.</summary>
+    public int Find(string army, Role role) => Array.FindIndex(_types, t => t.Army == army && t.Role == role);
+
+    /// <summary>The weapon that a type uses against another, or null when none of them can hit it.</summary>
+    public Weapon? GunFor(int type, int enemy) => _gun[type * _types.Length + enemy];
+
+    /// <summary>What one shot of a weapon does to a type, in 1/100 of a hit point. 0: it cannot hit it.</summary>
+    public int Harm(Weapon gun, int type) => _harm[gun.Index * _types.Length + type];
+
+    /// <summary>What one volley takes away when all of it hits, in 1/100 of a hit point.</summary>
     public int Blow(int type, int enemy) => _blow[type * _types.Length + enemy];
 }
 

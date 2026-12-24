@@ -177,7 +177,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
             if (Math.Abs(World.X[i] - Map.CentreX(cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.CentreY(cell)) < building.Deep * Map.CellSize / 2) return true;
         }
         return false;
@@ -251,6 +251,20 @@ public sealed partial class Match
                 foreach (int i in buildings) (World.Repairing[i], _debt[i]) = (order.Cell > 0 && World.Health[i] < World.TypeOf(i).Health * 100, 0);
                 break;
         }
+    }
+
+    /// <summary>Engineers have taken a building: it stands there for its new owner, as it is. What it was making is paid back to the old one.</summary>
+    private void HandOver(int building, byte player)
+    {
+        if (!World.Alive[building]) return;
+        PlayerState old = Players[World.Player[building]];
+        for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready) GiveBack(old, job);
+        (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
+        World.Remove(building, EventKind.Captured, player);
+        int now = World.Add(type, player, cell, legs, quietly: true);
+        if (now < 0) return;
+        (World.Health[now], World.Born[now]) = (health, born);
+        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Capture[vent]) = (World.Team[now], World.Team[now] == 0 ? -CaptureTime : CaptureTime);
     }
 
     /// <summary>What a building has cost, with its legs.</summary>

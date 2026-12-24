@@ -1,0 +1,6 @@
+id,name,text,use,setup_ms,lasts_ms,rest_ms,reach_m,radius_m,speed,range,damage,reload,taken,hit,effect,amount,auto
+lock-down,Lock Down,+40% range but no movement,hold,2000,0,2000,0,0,0,140,100,100,100,10,none,0,0
+surge-boost,Surge Boost,60% faster for 4 seconds,burst,0,4000,20000,0,0,160,100,100,100,100,0,none,0,1
+dig-in,Dig In,Half the damage but no movement,hold,1500,0,1500,0,0,0,100,100,100,50,0,none,0,0
+quick-load,Quick Load,Reloads twice as fast for 7 seconds,burst,0,7000,30000,0,0,100,100,100,50,100,0,none,0,1
+field-workshop,Field Workshop,Repairs everything near for 8 seconds,burst,0,8000,40000,0,18,0,100,100,100,100,0,mend,400,1

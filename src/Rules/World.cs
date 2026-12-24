@@ -22,10 +22,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// For bases. Ready, Refused: Unit is the player, Other the type that is ready to be placed, or that could not be placed
 /// where it was ordered. NoMoney, LowPower, PowerBack: Unit is the player. Offline, Online: Unit is the building that the
 /// sea stopped or let go. Salvaged: Unit is the player, Other the brine-fire he got.
+/// Of shots. Shot, Miss: a volley leaves. Impact: Unit is the weapon, Other the slot it hit or -1, and X, Y is the place.
+/// Capturing: Unit is the building, Other the engineer. Captured: Unit is the building as it was, Other the new owner.
+/// Used: Unit has used its ability.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, Impact, Capturing, Captured, Used }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -84,7 +87,7 @@ public sealed partial class World
     public int Waiting => _requests[0].Count + _requests[1].Count;
     public long UnitTicks { get; private set; }
     public long CaughtByWater => CaughtByKind.Sum(); // unit ticks spent on a closed cell
-    public readonly long[] CaughtByKind = new long[3];
+    public readonly long[] CaughtByKind = new long[6];
     public long Stuck { get; private set; }         // unit ticks spent wanting to move without getting anywhere
     public long Overlap { get; private set; }       // mm of hull overlap, added up over all unit ticks
     public int OrdersDone { get; private set; }
@@ -99,6 +102,9 @@ public sealed partial class World
     private readonly List<(OrderKind Kind, int Cell, int Target, int Pace)>[] _plan; // Pace: the speed of a whole line, or 0
     private readonly int[] _until;          // the phase of the sea that the unit waits for
     private readonly int[] _firing;         // the tick of the first shot of a force attack, or 0
+    private readonly int[] _wayX, _wayY;    // how far a unit moved in the last tick, in mm
+    private readonly int[] _work;           // for a crew of engineers: ticks spent on a capture, or what it looks after
+    private readonly int[] _dodged;         // the tick from which infantry can jump out of the way of a tank again
     private readonly bool[] _queued, _cautious, _moved;
     private readonly byte[] _sides;                 // the side of each player
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
@@ -132,6 +138,7 @@ public sealed partial class World
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
@@ -143,6 +150,9 @@ public sealed partial class World
         _path = new List<PathFinder.Stop>[capacity];
         if (!settings.Combat) (_reservedBy[1], _finder.ReservedUntil[1]) = (_reservedBy[0], _finder.ReservedUntil[0]); // the crowd is one army
         foreach (int[] places in _reservedBy) Array.Fill(places, -1);
+
+        // Only of use in a fight, so the crowd test does not count it.
+        T[] Fights<T>() where T : unmanaged => settings.Combat ? Each<T>() : new T[capacity];
 
         T[] Each<T>() where T : unmanaged
         {
@@ -172,7 +182,8 @@ public sealed partial class World
     /// Returns its slot, or -1 when the match is full.
     /// </summary>
     /// <param name="legs">For a building: it stands on sea legs.</param>
-    public int Add(int type, byte player, int cell, bool legs = false)
+    /// <param name="quietly">Without an event: it was there before.</param>
+    public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
@@ -190,7 +201,7 @@ public sealed partial class World
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
-        Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
+        Auto[i] = unit.Ability.Auto; // a boost never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
@@ -199,7 +210,7 @@ public sealed partial class World
             Map.Block(unit, cell, true);
             for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] != Mover.Fixed && Map.IsBlocked(CellOf(other))) MakeRoom(other);
         }
-        Note(EventKind.Arrived, i, player);
+        if (!quietly) Note(EventKind.Arrived, i, player);
         return i;
     }
 
@@ -217,7 +228,7 @@ public sealed partial class World
     }
 
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
-    internal void Remove(int i) => Destroy(i, EventKind.Sold);
+    internal void Remove(int i, EventKind how = EventKind.Sold, int other = -1) => Destroy(i, how, other);
 
     /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
     private bool TakeSlot(out int i)
@@ -287,9 +298,10 @@ public sealed partial class World
             if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) Resolve();
+        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }
         FindPaths();
         Move();
+        if (Settings.Combat) Crush();
         if (Settings.Combat) Weather();
         Tick++;
         foreach (TeamView view in Views) view.Look();
@@ -317,6 +329,7 @@ public sealed partial class World
         hash.Add(_turn);
         for (int side = 0; side < (Settings.Combat ? 2 : 1); side++)
             for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
+        foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }
         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
         return hash.Value;
     }
@@ -324,6 +337,8 @@ public sealed partial class World
     /// <summary>The side of a player.</summary>
     public int SideOf(int player) => _sides[player];
     public UnitType TypeOf(int i) => Types[Type[i]];
+    /// <summary>Its top speed now, in mm per tick, on good ground.</summary>
+    public int SpeedOf(int i) => TypeOf(i).Speed;
     public int CellOf(int i) => Map.CellAt(X[i], Y[i]);
     /// <summary>The slot of a target as far as a unit's side knows: also of one that was lost where nobody saw it.</summary>
     private int KnownSlot(int i, int id)
@@ -357,10 +372,13 @@ public sealed partial class World
 
     public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick);
 
+    /// <summary>Infantry in deep water: it is slow and cannot do anything, but it does not drown.</summary>
+    public bool IsSwimming(int i) => Kind[i] == Mover.Foot && Map.IsClosed(Mover.Land, CellOf(i), Tick);
+
     /// <summary>True when a unit that is at a cell at this tick could no longer leave it before the water comes (or, for a ship, goes).</summary>
     public bool IsTrap(int team, int type, int cell, int tick)
     {
-        Mover kind = Types[type].Mover;
+        Mover kind = Map.Shore(Types[type].Mover);
         if (Map.NeverCloses(kind, cell)) return false;
         int retreat = Map.RetreatTime(team, kind, Types[type].Speed, cell);
         // Ships are slow to turn, so they start a little earlier.

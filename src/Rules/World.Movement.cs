@@ -29,8 +29,10 @@ public sealed partial class World
             if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
+            // A soldier who is on his way somewhere swims. Only the others get out of the water.
+            if (kind == Mover.Foot && (_queued[i] || Order[i] is not (OrderKind.None or OrderKind.AwaitTide or OrderKind.Retreat))) return;
             // The water is here already: it is late, but not too late to crawl out.
-            bool caught = Settings.Combat && kind == Mover.Land && Map.IsClosed(kind, cell, Tick); // in the crowd test nobody drowns
+            bool caught = Settings.Combat && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick); // in the crowd test nobody drowns
             if (!caught && !IsTrap(Team[i], Type[i], cell, Tick))
             {
                 int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
@@ -66,7 +68,7 @@ public sealed partial class World
     {
         // Look up to 200 cells ahead with the time the unit will really need.
         List<PathFinder.Stop> path = _path[i];
-        int speed = TypeOf(i).Speed, last = Math.Min(path.Count, _next[i] + 200);
+        int speed = SpeedOf(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
         for (int n = _next[i]; n < last; n++)
@@ -141,13 +143,13 @@ public sealed partial class World
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
-                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, TypeOf(i).Speed / 2, out moveX, out moveY);
+                    if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, SpeedOf(i) / 2, out moveX, out moveY);
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
-                    int speed = PathFinder.SpeedOn(Map, kind, TypeOf(i).Speed, cell, Tick) * _slow[i] / 1000;
+                    int speed = PathFinder.SpeedOn(Map, kind, SpeedOf(i), cell, Tick) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
-                    if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
+                    if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
@@ -159,6 +161,7 @@ public sealed partial class World
             if (kind == Mover.Ship && Map.IsClosed(kind, cell, Tick)) moveX = moveY = 0; // beached
             if (moveX != 0 || moveY != 0)
                 if (!TryMove(i, cell, moveX, moveY) && !TryMove(i, cell, moveX, 0)) TryMove(i, cell, 0, moveY);
+            (_wayX[i], _wayY[i]) = (X[i] - oldX, Y[i] - oldY);
             _moved[i] = Math.Abs(X[i] - oldX) + Math.Abs(Y[i] - oldY) > 100;
         }
     }
@@ -238,6 +241,8 @@ public sealed partial class World
                 {
                     if (other == i || Kind[other] == Mover.Fixed) continue; // the ground under a building is closed
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
+                    // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
+                    if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;
@@ -270,7 +275,7 @@ public sealed partial class World
                             pushY += ox * share / distance / 2;
                         }
                 }
-        int limit = me.Speed * 3 / 2;
+        int limit = SpeedOf(i) * 3 / 2;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }

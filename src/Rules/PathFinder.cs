@@ -151,8 +151,9 @@ public sealed class PathFinder(Map map)
     /// <summary>Speed in mm per tick on a cell, from the terrain table in the object reference.</summary>
     public static int SpeedOn(Map map, Mover mover, int speed, int cell, int tick)
     {
-        if (mover != Mover.Land) return speed;
+        if (mover is not (Mover.Land or Mover.Foot)) return speed;
         int depth = Tide.Level(tick) - map.Ground[cell];
+        if (mover == Mover.Foot) return depth <= 0 ? speed : depth <= Map.WadeDepth ? speed * 7 / 10 : speed * 4 / 10;
         return depth <= 0 ? speed * 9 / 10 : depth <= Map.WadeDepth ? speed * 7 / 10 : speed / 4;
     }
 

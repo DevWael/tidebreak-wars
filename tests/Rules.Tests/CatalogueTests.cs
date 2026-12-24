@@ -6,9 +6,10 @@ namespace TidebreakWars.Rules.Tests;
 public class CatalogueTests
 {
     private static readonly string Units = Catalogue.BuiltIn("units.csv"), Damage = Catalogue.BuiltIn("damage.csv");
+    private static readonly string Weapons = Catalogue.BuiltIn("weapons.csv") + "car-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,150,100,50,50,0\n";
     // A cheap, quick tank with a weak gun, and a hauler without any weapon.
-    private const string Scout = "scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none";
-    private const string Hauler = "hauler,Hauler,concord,land,light,none,halberd,600,700,9000,70,40,bullet,0,0,0,0,0,0,0,0,0,2900,-2300 2300,5200,0,0,0,none,0,0,,,0,0,none";
+    private const string Scout = "scout-car,Scout Car,nato,raider,land,light,,halberd,car-gun,,,400,300,10000,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none";
+    private const string Hauler = "hauler,Hauler,nato,raider,land,light,,halberd,,,,600,700,9000,70,40,2900,-2300 2300,5200,0,0,0,none,0,0,,,0,0,none";
 
     [Fact]
     public void Damage_follows_the_type_of_the_weapon_and_the_armour()
@@ -22,17 +23,25 @@ public class CatalogueTests
     }
 
     [Theory]
-    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400", "cells")]
-    [InlineData("scout-car,Scout Car,concord,wheels,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "mover")]
-    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,6.5,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "speed_mm_s")]
-    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,530,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "reload_ms")]
+    [InlineData("scout-car,Scout Car,nato,raider,land,light,,halberd", "cells")]
+    [InlineData("scout-car,Scout Car,nato,raider,wheels,light,,halberd,car-gun,,,400,300,10000,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "mover")]
+    [InlineData("scout-car,Scout Car,nato,raider,land,light,,halberd,car-gun,,,400,300,6.5,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "speed_mm_s")]
+    [InlineData("scout-car,Scout Car,nato,raider,land,light,,halberd,spoon,,,400,300,10000,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "weapon")]
+    [InlineData("scout-car,Scout Car,nato,raider,land,light,,halberd,car-gun,,dances,400,300,10000,90,140,2100,-1300 1300,3400,0,0,0,none,0,0,,,0,0,none", "traits")]
     public void A_mistake_in_the_table_is_named(string row, string column) =>
-        Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units + row, Damage)).Message);
+        Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units + row, Damage, Weapons)).Message);
+
+    [Theory]
+    [InlineData("slow-gun,Gun,bullet,10,1,0,530,45,0,85,0,instant,0,0,0,150,100,50,50,0", "reload_ms")]
+    [InlineData("slow-gun,Gun,bullet,10,9,100,500,45,0,85,0,instant,0,0,0,150,100,50,50,0", "spacing_ms")]
+    [InlineData("slow-gun,Gun,bullet,10,1,0,500,45,0,85,0,instant,0,0,0,0,0,0,0,0", "prefer")]
+    public void A_mistake_in_a_weapon_is_named(string row, string column) =>
+        Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units, Damage, Weapons + row)).Message);
 
     [Fact]
     public void One_more_row_is_one_more_unit_that_drives_and_fights()
     {
-        var types = new Catalogue(Units + Scout, Damage);
+        var types = new Catalogue(Units + Scout, Damage, Weapons);
         var world = new World(1, 10, WorldSettings.Match, types);
         int home = Map.Home(0, Mover.Land), scout = world.Add(types.Find("scout-car"), 0, home), enemy = world.Add(types.Find("skiff-lancer"), 1, home + 20);
         world.Stances[enemy] = Stance.HoldFire;

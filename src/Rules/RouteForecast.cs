@@ -38,7 +38,6 @@ public sealed record RouteLeg(OrderKind Kind, int Goal, bool Found, IReadOnlyLis
 public sealed class RouteForecast(World world)
 {
     public const int ForceFireTicks = 10 * Tide.TicksPerSecond;
-    private const int LockTicks = 2 * Tide.TicksPerSecond;
 
     private readonly Map _map = world.Map;
     private readonly PathFinder _finder = new(world.Map) { Margin = world.Settings.Margin };
@@ -91,7 +90,7 @@ public sealed class RouteForecast(World world)
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)
     {
         if (type.IsBuilding) return Stay(0);
-        if (kind == OrderKind.Ability) return Stay(type.Ability == Ability.LockDown ? LockTicks : 0);
+        if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
         if (kind == OrderKind.AwaitTide) return Stay(Tide.TicksUntil((TidePhase)cell, tick));
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
         Mover mover = type.Mover;

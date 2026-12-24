@@ -22,8 +22,8 @@ public sealed partial class World
     // What the unit that is thinking sees: one entry for each enemy near it.
     private readonly int[] _seen = new int[NearLimit];
     private readonly long[] _prize = new long[NearLimit], _threat = new long[NearLimit];
-    private readonly int[] _theirReach = new int[NearLimit];
-    private int _seenCount;
+    private readonly int[] _theirReach = new int[NearLimit], _myReach = new int[NearLimit];
+    private int _seenCount, _crusher;                // _crusher: a tank that is about to drive over the infantry that is thinking
     private long _caution;                          // weight of a loss against a gain, in 1/1000
 
     // 16 directions, 1000 long. The second half is the first half turned round, so both teams think alike.
@@ -33,14 +33,12 @@ public sealed partial class World
     /// <summary>Shots that are about to land, so units do not all fire at something that is already lost.</summary>
     private void CountPending()
     {
+        CountLanding();
         Array.Clear(_pending, 0, Count);
         for (int i = 0; i < Count; i++)
             if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
     }
 
-    private int Blow(int i, int enemy) => Types.Blow(Type[i], Type[enemy]);
-
-    private int HitChance(int i, int enemy) => _moved[enemy] ? Math.Min(100, TypeOf(i).HitChance + (Locked[i] ? 10 : 0)) : 100;
 
     /// <summary>What a unit destroys each second when it fires at an enemy, in brine-fire. Finishing off is worth the most.</summary>
     private long Prize(int i, int enemy)
@@ -49,7 +47,7 @@ public sealed partial class World
         int left = Math.Max(1, Health[enemy] - Math.Max(0, _pending[enemy] - (Aim[i] == enemy ? Blow(i, enemy) : 0)));
         int shots = (left + Blow(i, enemy) - 1) / Blow(i, enemy);
         // Never nothing: a rifle does little to a building, but it does not ignore it.
-        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * TypeOf(i).Reload));
+        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * ReloadOf(i, Types.GunFor(Type[i], Type[enemy])!)));
     }
 
     private void Mind(int i)
@@ -58,7 +56,8 @@ public sealed partial class World
         OrderKind order = Order[i];
         if (Stances[i] == Stance.HoldFire && (order == OrderKind.AttackMove || Locked[i])) CarryOn(i);
         bool free = order is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire;
-        if (!free && (TypeOf(i).Ability != Ability.SurgeBoost || !Auto[i])) return; // it does exactly what it was told
+        bool bursts = TypeOf(i).Ability.Use == AbilityUse.Burst && Auto[i];
+        if (!free && !bursts) return;               // it does exactly what it was told
         LookAround(i);
         bool contact = _seenCount > 0;
         if (contact)
@@ -67,12 +66,13 @@ public sealed partial class World
             _lastSeen[i] = Tick;
         }
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
-        if (TypeOf(i).Ability == Ability.SurgeBoost && Auto[i]) ConsiderBoost(i);
+        if (bursts) ConsiderBurst(i);
         if (!free) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
         if (!contact) { CarryOn(i); return; }
         if (Locked[i] && !_ownLock[i]) return;      // the player wants it here
+        if (_crusher >= 0 && Dodge(i, _crusher) || _step[i] >= 0 && _dodged[i] - Tick > 3 * Tide.TicksPerSecond) return;
         ChoosePlace(i);
     }
 
@@ -80,6 +80,7 @@ public sealed partial class World
     private void LookAround(int i)
     {
         _seenCount = 0;
+        _crusher = -1;
         int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = TypeOf(i).Cost;
         int post = Order[i] != OrderKind.None ? -1 : _guard[i] >= 0 ? _guard[i] : CellOf(i);
         long reach = RangeOf(i), notice = reach + (Stances[i] == Stance.Aggressive ? 60_000 : 20_000);
@@ -94,7 +95,8 @@ public sealed partial class World
                     if (square > 100_000L * 100_000) continue;
                     if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000 && Kind[other] != Mover.Fixed) comrades++; continue; }
                     if (!Shows(i, other)) continue;
-                    int range = RangeOf(other);
+                    int range = ReachOf(other, i);
+                    if (Kind[i] == Mover.Foot && TypeOf(other).Crushes && _moved[other] && square < 22_000L * 22_000 && ComesAt(other, i)) _crusher = other;
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
                     bool matters = square < notice * notice || square < (range + 8000L) * (range + 8000L) || helps && Stances[i] != Stance.HoldGround;
@@ -102,11 +104,12 @@ public sealed partial class World
                     if (!matters || _seenCount == NearLimit) continue;
                     int n = _seenCount++;
                     _seen[n] = other;
-                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) ? 0 : range; // swamped tanks cannot fire
+                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
+                    _myReach[n] = Types.GunFor(Type[i], Type[other])?.Range ?? 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
-                    _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], reach + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
+                    _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
                     int blow = Blow(other, i), shots = blow == 0 ? 0 : Math.Max(1, (Health[i] + blow - 1) / blow);
-                    _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * TypeOf(other).Reload);
+                    _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * ReloadOf(other, Types.GunFor(Type[other], Type[i])!));
                 }
         // How soon an enemy would destroy this unit is known. How likely it is to pick this one depends on how many it
         // can choose from. Friends close by think alike, so a unit counts on most of them to come along.
@@ -125,7 +128,8 @@ public sealed partial class World
     private long Strength(int i) => TypeOf(i).Damage == 0 ? 0 : (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
 
     /// <summary>The gain and the loss each second at a place. A target just out of range still pulls a little.</summary>
-    private (long Gain, long Loss, int Target) Judge(int i, long x, long y, long range)
+    /// <param name="stretch">Its reach, in percent of what its weapon has without an ability.</param>
+    private (long Gain, long Loss, int Target) Judge(long x, long y, long stretch = 100)
     {
         long gain = 0, loss = 0;
         int target = -1;
@@ -133,7 +137,7 @@ public sealed partial class World
         {
             long dx = X[_seen[n]] - x, dy = Y[_seen[n]] - y;
             int distance = Numbers.Sqrt(dx * dx + dy * dy);
-            long far = distance - range + 1000, value = far <= 0 ? _prize[n] : far < 40_000 ? _prize[n] * 2 * (40_000 - far) / 200_000 : 0;
+            long far = distance - _myReach[n] * stretch / 100 + 1000, value = far <= 0 ? _prize[n] : far < 40_000 ? _prize[n] * 2 * (40_000 - far) / 200_000 : 0;
             if (value > gain) { gain = value; target = far <= 0 ? _seen[n] : -1; }
             // A few metres of doubt: the enemy moves too.
             long inside = _theirReach[n] + 6000 - distance;
@@ -144,8 +148,9 @@ public sealed partial class World
 
     private void ChoosePlace(int i)
     {
-        int here = CellOf(i), range = TypeOf(i).Range, speed = TypeOf(i).Speed;
-        (long gain, long loss, _) = Judge(i, X[i], Y[i], range);
+        Ability ability = TypeOf(i).Ability;
+        int here = CellOf(i), speed = SpeedOf(i);
+        (long gain, long loss, _) = Judge(X[i], Y[i]);
         long now = gain - loss * _caution / 1000, stay = now + Pull(i, X[i], Y[i]), best = stay;
         bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire;
         int place = here;
@@ -171,7 +176,7 @@ public sealed partial class World
                 int cell = Map.CellAt(x, y);
                 if (cell == here) continue;
                 int length = n == 16 ? Numbers.Sqrt(Distance(i, cell)) : far, travel = length / speed;
-                (long there, long hurt, _) = Judge(i, x, y, range);
+                (long there, long hurt, _) = Judge(x, y);
                 // While it drives it keeps firing from about where it is, and is harder to hit.
                 long value = ((now + loss * _caution / 8000) * travel + (there - hurt * _caution / 1000) * Settle) / (travel + Settle) + Pull(i, x, y) + (n == 16 ? 8 : 0);
                 if (value <= best || !CanStand(i, cell, travel) || !IsClearWay(i, x, y)) continue;
@@ -179,7 +184,7 @@ public sealed partial class World
                 place = cell;
             }
         }
-        if (TypeOf(i).Ability == Ability.LockDown && ConsiderLock(i, here, best, loss)) return;
+        if (ability.Holds && ConsiderLock(i, here, best, loss)) return;
         if (Locked[i] || Tick < _busyUntil[i]) return;
         if (place == here || best < stay + 6 + Math.Abs(stay) / 10)
         {
@@ -275,7 +280,7 @@ public sealed partial class World
         int post = _guard[i];
         if (post < 0 || IsMoving(i) || _queued[i] || Tick - _lastSeen[i] < (Stances[i] == Stance.Aggressive ? 5 : 3) * Tide.TicksPerSecond) return;
         if (Near(i, post, 4000)) { _guard[i] = -1; return; }
-        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / TypeOf(i).Speed)) Step(i, post);
+        if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / SpeedOf(i))) Step(i, post);
         else if (Near(i, post, 12_000)) _guard[i] = -1; // somebody else stands there now
     }
 
@@ -285,9 +290,10 @@ public sealed partial class World
     /// </summary>
     private bool ConsiderLock(int i, int here, long best, long loss)
     {
-        if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i)) return Locked[i];
-        (long gain, _, int target) = Judge(i, X[i], Y[i], TypeOf(i).Range * 7L / 5);
-        long value = gain - loss * _caution / 1000 + Pull(i, X[i], Y[i]);
+        Ability ability = TypeOf(i).Ability;
+        if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i) || IsSwimming(i)) return Locked[i];
+        (long gain, _, int target) = Judge(X[i], Y[i], ability.Range);
+        long value = gain * ability.Damage / ability.Reload - loss * ability.Taken / 100 * _caution / 1000 + Pull(i, X[i], Y[i]);
         bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Type[i], here, Tick + 6 * Tide.TicksPerSecond);
         if (Locked[i])
         {
@@ -304,16 +310,48 @@ public sealed partial class World
         return true;
     }
 
-    /// <summary>Surge Boost is worth about two and a half seconds. It is used when those seconds save or win enough.</summary>
-    private void ConsiderBoost(int i)
+    /// <summary>A burst is used when its seconds save or win enough.</summary>
+    private void ConsiderBurst(int i)
     {
-        if (Tick < AbilityReady[i] || !IsMoving(i) || StopsToFight(i) || _seenCount == 0) return;
-        int ahead = _path[i][Math.Min(_path[i].Count - 1, _next[i] + 14)].Cell;
-        (long gain, long loss, _) = Judge(i, X[i], Y[i], RangeOf(i));
-        (long there, long hurt, _) = Judge(i, Map.CentreX(ahead), Map.CentreY(ahead), RangeOf(i));
-        bool free = Order[i] is OrderKind.None or OrderKind.AttackMove or OrderKind.Attack;
-        long saved = (loss - hurt) * 5 / 2, won = free ? (there - gain) * 5 / 2 : 0;
-        if (saved > 110 || won > 300) UseAbility(i);
+        Ability ability = TypeOf(i).Ability;
+        if (Tick < AbilityReady[i]) return;
+        if (ability.Effect == Effect.Mend) { if (WorthMending(i, ability.Radius) > 250) UseAbility(i); return; }
+        if (_seenCount == 0) return;
+        if (ability.Speed > 100)
+        {
+            if (!IsMoving(i) || StopsToFight(i)) return;
+            int ahead = _path[i][Math.Min(_path[i].Count - 1, _next[i] + 14)].Cell;
+            (long gain, long loss, _) = Judge(X[i], Y[i]);
+            (long there, long hurt, _) = Judge(Map.CentreX(ahead), Map.CentreY(ahead));
+            bool free = Order[i] is OrderKind.None or OrderKind.AttackMove or OrderKind.Attack;
+            long saved = (loss - hurt) * 5 / 2, won = free ? (there - gain) * 5 / 2 : 0;
+            if (saved > 110 || won > 300) UseAbility(i);
+        }
+        // More fire: worth it when the target lasts longer than two more volleys, or when there are more of them.
+        else if (Aim[i] >= 0 && (_inReach[i] > 1 || Health[Aim[i]] > 2 * Blow(i, Aim[i]))) UseAbility(i);
+    }
+
+    /// <summary>Whether a tank drives towards a unit.</summary>
+    private bool ComesAt(int tank, int i)
+    {
+        long dx = X[i] - X[tank], dy = Y[i] - Y[tank], far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
+        return (_wayX[tank] * dx + _wayY[tank] * dy) / far * 1000 > 850L * Math.Max(1, Numbers.Sqrt((long)_wayX[tank] * _wayX[tank] + (long)_wayY[tank] * _wayY[tank]));
+    }
+
+    /// <summary>Infantry jumps out of the way of a tank, but not every time: once in five seconds.</summary>
+    private bool Dodge(int i, int tank)
+    {
+        if (Tick < _dodged[i] || Locked[i] || Stances[i] is Stance.HoldGround or Stance.HoldFire) return false;
+        // To the side on which it stands already.
+        long side = (long)FaceX[tank] * (Y[i] - Y[tank]) - (long)FaceY[tank] * (X[i] - X[tank]);
+        int way = side >= 0 ? 1 : -1, x = X[i] - way * FaceY[tank] * 7, y = Y[i] + way * FaceX[tank] * 7;
+        if (x < 2000 || y < 2000 || x >= (Map.Width - 1) * Map.CellSize || y >= (Map.Height - 1) * Map.CellSize) return false;
+        int place = Map.CellAt(x, y);
+        if (!CanStand(i, place, 40) || !IsClearWay(i, x, y)) return false;
+        _dodged[i] = Tick + 5 * Tide.TicksPerSecond;
+        if (Order[i] == OrderKind.None && _guard[i] < 0) _guard[i] = CellOf(i);
+        Step(i, place);
+        return true;
     }
 
     /// <summary>Everyone near a loss feels it, on both sides.</summary>

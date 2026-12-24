@@ -1,0 +1,7 @@
+id,name,damage_type,damage,volley,spacing_ms,reload_ms,range_m,least_m,hit_percent,moving,flight,speed_mm_s,blast_mm,scatter_mm,prefer_infantry,prefer_light,prefer_heavy,prefer_hull,prefer_air
+lance-cannon,Lance cannon,energy,120,1,0,2500,55,0,88,0,bolt,400000,0,0,60,100,150,120,0
+lance-guns,Twin lance guns,energy,64,1,0,1200,50,0,80,0,bolt,300000,0,0,80,120,150,100,0
+deck-gun,76 mm deck gun,ap,140,1,0,2000,70,0,85,0,shell,440000,0,0,80,100,120,150,0
+twin-lance,Twin lance,energy,180,1,0,2000,70,0,90,0,bolt,400000,0,0,60,100,150,120,0
+rifle,Assault rifles,bullet,14,1,0,600,45,0,85,100,instant,0,0,0,150,120,40,20,70
+rocket-launcher,Guided rockets,ap,110,1,0,3500,60,0,90,100,missile,110000,0,0,30,120,150,130,60

@@ -65,6 +65,12 @@ public sealed partial class Map
     // The middle vent lies exactly between the bases, on the corner of four cells. The others lie in the middle of one.
     private static Vent At(string name, int x, int y) => new(name, y * Width + x, CentreX(y * Width + x), CentreY(y * Width + x));
 
+    /// <summary>Whose lists a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
+    private static int Lane(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
+
+    /// <summary>The mover whose closed times say where a unit is in trouble: infantry swims, but it does not stay in the water.</summary>
+    public static Mover Shore(Mover mover) => mover == Mover.Foot ? Mover.Land : mover;
+
     public static int CellAt(int x, int y) =>
         Math.Clamp(y / CellSize, 0, Height - 1) * Width + Math.Clamp(x / CellSize, 0, Width - 1);
 
@@ -73,28 +79,28 @@ public sealed partial class Map
 
     public bool IsClosed(Mover mover, int cell, int tick)
     {
-        int from = _closedFrom[(int)mover][cell];
+        int from = _closedFrom[Lane(mover)][cell];
         if (from < 0) return from == Always;
-        int to = _closedTo[(int)mover][cell], t = tick % Tide.Cycle;
+        int to = _closedTo[Lane(mover)][cell], t = tick % Tide.Cycle;
         return from < to ? t >= from && t < to : t >= from || t < to;
     }
 
-    public bool NeverCloses(Mover mover, int cell) => _closedFrom[(int)mover][cell] == Never;
-    public bool EverOpen(Mover mover, int cell) => _closedFrom[(int)mover][cell] != Always;
+    public bool NeverCloses(Mover mover, int cell) => _closedFrom[Lane(mover)][cell] == Never;
+    public bool EverOpen(Mover mover, int cell) => _closedFrom[Lane(mover)][cell] != Always;
 
     /// <summary>Ticks until an open cell closes.</summary>
     public int UntilClosed(Mover mover, int cell, int tick)
     {
-        int from = _closedFrom[(int)mover][cell];
+        int from = _closedFrom[Lane(mover)][cell];
         return from < 0 ? int.MaxValue : (from - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
     }
 
     /// <summary>Ticks until a closed cell opens.</summary>
     public int UntilOpen(Mover mover, int cell, int tick) =>
-        (_closedTo[(int)mover][cell] - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
+        (_closedTo[Lane(mover)][cell] - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
 
     /// <summary>Cells with the same number can reach each other at some point in the cycle.</summary>
-    public int Region(Mover mover, int cell) => _region[(int)mover][cell];
+    public int Region(Mover mover, int cell) => _region[Lane(mover)][cell];
 
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
@@ -112,7 +118,7 @@ public sealed partial class Map
 
     /// <summary>A place to sit out the whole tide cycle. The enemy's base does not count.</summary>
     public bool IsSafe(int team, Mover mover, int cell) =>
-        NeverCloses(mover, cell) && CanPark(mover, cell) && !InBase(1 - team, cell, 14) && !(_harbour && InHarbour(1 - team, cell));
+        NeverCloses(Shore(mover), cell) && CanPark(mover, cell) && !InBase(1 - team, cell, 14) && !(_harbour && InHarbour(1 - team, cell));
 
     private static bool InHarbour(int team, int cell)
     {
@@ -138,8 +144,9 @@ public sealed partial class Map
     /// <summary>Ticks a unit with this speed needs from here to the nearest safe place, on open ground.</summary>
     public int RetreatTime(int team, Mover mover, int speed, int cell)
     {
-        int time = _retreat[team * 3 + (int)mover][cell];
-        return time == int.MaxValue ? time : (int)((long)time * Pace[(int)mover] / speed);
+        mover = Shore(mover);
+        int time = _retreat[team * 3 + Lane(mover)][cell];
+        return time == int.MaxValue ? time : (int)((long)time * Pace[Lane(mover)] / speed);
     }
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>
@@ -179,7 +186,7 @@ public sealed partial class Map
     /// The neighbours a unit can drive to from a cell at some time in the tide cycle. Bit 0 is the one above on the left,
     /// bit 7 the one below on the right. Nobody cuts across the corner of a cliff.
     /// </summary>
-    public int StepsFrom(Mover mover, int cell) => _steps[(int)mover][cell];
+    public int StepsFrom(Mover mover, int cell) => _steps[Lane(mover)][cell];
 
     private void FindSteps(Mover mover, int cell)
     {
