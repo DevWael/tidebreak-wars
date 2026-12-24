@@ -15,6 +15,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         int left = Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
         var box = new Rect2(Size.X / 2 - 300, 14, 600, 92);
         Box(this, box);
+        Area(box);
         bool urgent = left < 11 * Tide.TicksPerSecond && phase is TidePhase.Ebb or TidePhase.Flood && left < 11 * Tide.TicksPerSecond;
         Text(this, box.Position + new Vector2(18, 40), phase.ToString().ToUpper(), 32, PhaseColour[(int)phase]);
         string next = phase switch { TidePhase.Ebb => "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };

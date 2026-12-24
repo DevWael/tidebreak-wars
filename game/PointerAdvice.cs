@@ -4,11 +4,18 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Next to the mouse: what an order here would mean for the selected units and the tide. Also the scroll line and the selection box.</summary>
+/// <summary>
+/// Next to the mouse: when the selected units would arrive here, and what the sea does until then. It also sets the shape of the
+/// pointer and draws the scroll line and the selection box.
+/// </summary>
 public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
 {
+    /// <summary>The last lines shown, for the self-test.</summary>
+    public string Said { get; private set; } = "";
+
     protected override void Paint(Snapshot now)
     {
+        ShapePointer(now);
         DrawAdvice(now);
         if (Battle.ScrollFrom is { } anchor)
         {
@@ -20,37 +27,64 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Battle.DragBox is { } box) { DrawRect(box, new Color(Good, 0.12f)); DrawRect(box, Good, false, 2); }
     }
 
-    /// <summary>Next to the mouse: what an order here would mean for the selected units and the tide.</summary>
+    public override void _ExitTree() => Cursors.Leave();
+
+    private void ShapePointer(Snapshot now)
+    {
+        (OrderKind kind, int cell, bool later) = Battle.Intent();
+        Cursors.Shape shape = Cursors.Shape.Arrow;
+        if (Battle.Paused || Battle.PointerOnScreen || Battle.DragBox != null) { }
+        else if (Battle.Turning) shape = Cursors.Shape.Turn;
+        else if (cell < 0) shape = Battle.HoverUnit >= 0 && now.Team[Battle.HoverUnit] == Battle.Player ? Cursors.Shape.Unit : Cursors.Shape.Arrow;
+        else
+        {
+            shape = kind switch
+            {
+                OrderKind.Attack or OrderKind.ForceFire => Cursors.Shape.Attack, OrderKind.AttackMove => Cursors.Shape.AttackMove,
+                OrderKind.Reverse => Cursors.Shape.Reverse, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
+            };
+            PointerRoute[] routes = [.. Battle.Routes.Pointers];
+            if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
+            else if (kind != OrderKind.Attack && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
+        }
+        Cursors.Show(shape, later && cell >= 0);
+    }
+
     private void DrawAdvice(Snapshot now)
     {
-        if (Battle.Pointer is not { } place || Battle.Selected.Count == 0 || Battle.HoverUnit >= 0 || Battle.Paused) return;
-        Vector2 mouse = GetViewport().GetMousePosition();
-        if (Hud.MapBox.Grow(6).HasPoint(mouse)) return;
-        // The chart keeps its secrets, and so does the mouse.
-        if (!now.Knows(place)) { Text(this, mouse + new Vector2(22, 28), "Not explored yet", 17, Quiet); return; }
-        World world = Battle.Match.World;
-        int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), line = 0;
-        foreach (Mover kind in (ReadOnlySpan<Mover>)[Mover.Tank, Mover.Ship])
+        Said = "";
+        (_, int cell, bool later) = Battle.Intent();
+        if (cell < 0) return;
+        Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
+        foreach (PointerRoute route in Battle.Routes.Pointers)
         {
-            int first = Battle.Selected.Where(i => now.Kind[i] == kind).DefaultIfEmpty(-1).First();
-            if (first < 0) continue;
-            string who = kind == Mover.Tank ? "Tanks" : "Ships";
-            (string text, Color colour) = Advice(world, kind, who, cell, now, first);
-            if (text != "") Text(this, mouse + new Vector2(22, 28 + line++ * 22), text, 17, colour);
+            (string text, Color colour) = Advice(route, now, later || Battle.ShowsPlans);
+            if (text == "") continue;
+            Said += text + "\n";
+            DrawRect(new Rect2(at + new Vector2(-4, -16), new Vector2(Wide(text, 17, Strong) + 34, 22)), new Color(Dark, 0.55f));
+            Icon(this, Icons.Of(route.Type), at + new Vector2(8, -5), 18, colour);
+            Text(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
+            at.Y += 24;
         }
     }
 
-    private static (string, Color) Advice(World world, Mover kind, string who, int cell, Snapshot now, int unit)
+    private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
     {
-        Map map = world.Map;
-        if (!map.EverOpen(kind, cell)) return ($"{who} cannot go here", Quiet);
-        if (map.NeverCloses(kind, cell)) return ("", Ink);
-        if (map.IsClosed(kind, cell, now.Tick)) return ($"{(kind == Mover.Tank ? "Under water" : "Too shallow")}: {who.ToLower()} can enter in {Minutes(map.UntilOpen(kind, cell, now.Tick))}", Gold);
-        float way = new Vector2(now.Place[unit].X - Map.CentreX(cell) / 1000f, now.Place[unit].Z - Map.CentreY(cell) / 1000f).Length();
-        int arrive = now.Tick + (int)(way * 1250 / MoverData.Speed[(int)kind]), left = map.UntilClosed(kind, cell, now.Tick);
-        string end = kind == Mover.Tank ? "Floods" : "Dries out";
-        return world.IsTrap(Battle.Player, kind, cell, arrive) || arrive - now.Tick > left
-            ? ($"{end} in {Minutes(left)}: {who.ToLower()} may not get back", Bad)
-            : ($"{end} in {Minutes(left)}", Quiet);
+        RouteLeg leg = route.Leg;
+        Mover mover = route.Type.Mover;
+        if (leg.Blind) return ("not explored yet", Quiet);
+        if (!leg.Found) return ("no way there", Quiet);
+        Map map = Battle.Match.World.Map;
+        string arrives = $"there in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}";
+        int end = leg.Points.Count > 0 ? leg.Points[^1].Cell : route.Cell;
+        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
+        string closes = mover == Mover.Ship ? "dries out" : "floods";
+        string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
+        return leg.Risk switch
+        {
+            Risk.SeaFirst when leg.Wait > 0 => ($"{(mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Danger),
+            Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Danger),
+            _ => ($"{arrives}, {after}", Ink),
+        };
     }
 }

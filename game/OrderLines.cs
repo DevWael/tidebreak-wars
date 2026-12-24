@@ -1,0 +1,167 @@
+using Godot;
+using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Shows what the selected units will do next: the real way of each group, a sign at every step with the time of arrival, and
+/// red wherever the sea gets there first or cuts off the way back.
+/// </summary>
+public sealed partial class OrderLines(Hud hud) : HudPart(hud)
+{
+    private const float Fresh = 2.5f; // seconds that a new order stays clear
+
+    /// <summary>What was drawn last, for the self-test.</summary>
+    public int StepsShown { get; private set; }
+    public bool RedShown { get; private set; }
+
+    protected override void Paint(Snapshot now)
+    {
+        StepsShown = 0;
+        RedShown = false;
+        bool details = Battle.ShowsPlans;
+        float fresh = Mathf.Clamp((Fresh - (float)Battle.SinceOrder) / 0.6f, 0, 1);
+        var signs = new List<(Step Step, int Number, RouteLeg? Leg)>();
+        foreach (IGrouping<string, int> group in Battle.Selected.Where(i => Battle.Book.Of(i).Count > 0).GroupBy(i => string.Join(",", Battle.Book.Of(i).Select(s => s.Id))))
+        {
+            Step[] steps = [.. Battle.Book.Of(group.First())];
+            GroupRoute[] routes = [.. Battle.Routes.Groups.Where(r => r.Steps.Length > 0 && group.Contains(r.Units[0]))];
+            bool danger = routes.Any(r => r.Legs.Any(l => l.Risk != Risk.None));
+            float strength = details ? 1 : Math.Max(fresh, danger ? 0.75f : steps.Length > 1 ? 0.5f : 0);
+            if (strength < 0.02f) continue;
+            foreach (GroupRoute route in routes) DrawRoute(route, steps, strength);
+            if (routes.Length == 0) DrawStraight(group, steps, strength); // the answer is not back yet
+            for (int n = 0; n < steps.Length; n++)
+            {
+                if (steps[n].Cell < 0 && steps[n].Order.Kind != OrderKind.Retreat) continue;
+                // The slowest type decides when the step is done.
+                RouteLeg? leg = routes.Where(r => r.Steps.Contains(steps[n])).Select(r => r.Legs[Array.IndexOf(r.Steps, steps[n])]).MaxBy(l => l.Arrive);
+                if (signs.All(s => s.Step != steps[n])) signs.Add((steps[n], n + 1, leg));
+            }
+            foreach ((Step step, int number, RouteLeg? leg) in signs) DrawSign(now, step, number, leg, steps.Length > 1, details, strength);
+            StepsShown += signs.Count;
+            signs.Clear();
+        }
+    }
+
+    private Vector2? OnScreen(Vector3 place)
+    {
+        place.Y = Math.Max(place.Y, Battle.WaterLevel) + 0.5f;
+        return Battle.Camera.IsPositionBehind(place) ? null : Battle.Camera.UnprojectPosition(place);
+    }
+
+    private void DrawRoute(GroupRoute route, Step[] steps, float strength)
+    {
+        Snapshot now = Battle.Now;
+        for (int n = 0; n < route.Legs.Count; n++)
+        {
+            RouteLeg leg = route.Legs[n];
+            if (!steps.Contains(route.Steps[n]) || leg.Points.Count == 0) continue;
+            Color colour = Of(leg.Kind);
+            // The first part of the first leg is behind the unit already.
+            int from = 0;
+            if (n == 0)
+            {
+                Vector3 here = now.Place[route.Units[0]];
+                int near = Math.Min(leg.Points.Count, 1 + (now.Tick - route.Tick) / 2);
+                from = Enumerable.Range(0, near + 1).MinBy(k => new Vector2(route.Lines[0][k].X - here.X, route.Lines[0][k].Z - here.Z).LengthSquared());
+            }
+            var line = new List<Vector2>();
+            Risk risk = Risk.None;
+            for (int k = from; k < route.Lines[n].Length; k++)
+            {
+                Risk next = leg.Points[Math.Min(k, leg.Points.Count - 1)].Risk;
+                bool turns = k > from && next != risk;
+                if (OnScreen(route.Lines[n][k]) is not { } at) { Finish(); risk = next; continue; }
+                // A long way needs no point for every two metres.
+                if (turns || k == from || k == route.Lines[n].Length - 1 || (k - from) % 3 == 0) line.Add(at);
+                if (turns) { Finish(); line.Add(at); }
+                risk = next;
+            }
+            Finish();
+            if (leg.WaitAt >= 0 && OnScreen(route.Lines[n][leg.WaitAt]) is { } waits)
+            {
+                DrawCircle(waits, 13, new Color(Dark, 0.85f * strength));
+                Icon(this, "wait", waits, 17, new Color(Gold, strength));
+                Text(this, waits + new Vector2(18, 6), $"waits {Minutes(leg.Wait)} for the sea", 16, new Color(Gold, strength), font: Strong);
+            }
+
+            void Finish()
+            {
+                if (line.Count > 1) Way(line, risk == Risk.None ? colour : Danger, strength, risk != Risk.None);
+                if (line.Count > 1 && risk != Risk.None) RedShown = true;
+                line.Clear();
+            }
+        }
+    }
+
+    /// <summary>A line with a dark edge and arrows that run along it, so that the direction is clear.</summary>
+    private void Way(List<Vector2> line, Color colour, float strength, bool danger)
+    {
+        Vector2[] points = [.. line];
+        DrawPolyline(points, new Color(0, 0.03f, 0.05f, 0.5f * strength), danger ? 7 : 6, true);
+        DrawPolyline(points, new Color(colour, 0.9f * strength), danger ? 3.5f : 2.5f, true);
+        const float gap = 64;
+        float next = (float)(Clock * 46 % gap);
+        for (int n = 1; n < points.Length; n++)
+        {
+            Vector2 way = points[n] - points[n - 1];
+            float length = way.Length();
+            if (length < 0.01f) continue;
+            way /= length;
+            for (; next < length; next += gap)
+            {
+                Vector2 at = points[n - 1] + way * next, side = way.Orthogonal() * 5;
+                DrawPolyline([at - way * 5 + side, at + way * 2, at - way * 5 - side], new Color(colour.Lightened(0.35f), strength), 2.5f, true);
+            }
+            next -= length;
+        }
+    }
+
+    private void DrawStraight(IEnumerable<int> group, Step[] steps, float strength)
+    {
+        Vector3 middle = group.Aggregate(Vector3.Zero, (sum, i) => sum + Battle.PlaceOf(i)) / group.Count();
+        Vector2? from = OnScreen(middle);
+        foreach (Step step in steps)
+        {
+            if (step.Cell < 0) continue;
+            Vector2? to = OnScreen(Battle.GroundOf(step.Cell));
+            if (from is { } a && to is { } b) Way([a, b], Of(step.Order.Kind), strength * 0.6f, false);
+            from = to;
+        }
+    }
+
+    private void DrawSign(Snapshot now, Step step, int number, RouteLeg? leg, bool many, bool details, float strength)
+    {
+        int cell = step.Order.Kind == OrderKind.Retreat ? leg is { Found: true } ? leg.Goal : -1 : step.Cell;
+        if (cell < 0) return;
+        Color colour = leg is { Found: false } || leg?.Risk is Risk.SeaFirst or Risk.NoWayBack ? Danger : Of(step.Order.Kind);
+        if (step.Order.CellEnd >= 0 && OnScreen(Battle.GroundOf(step.Order.Cell)) is { } a && OnScreen(Battle.GroundOf(step.Order.CellEnd)) is { } b)
+        {
+            DrawLine(a, b, new Color(0, 0.03f, 0.05f, 0.5f * strength), 7, true);
+            DrawLine(a, b, new Color(colour, strength), 3, true);
+        }
+        if (OnScreen(Battle.GroundOf(cell)) is not { } at) return;
+        DrawCircle(at, 15, new Color(Dark, 0.85f * strength), true, -1, true);
+        DrawArc(at, 15, 0, Mathf.Tau, 32, new Color(colour, strength), 2.5f, true);
+        Icon(this, leg is { Found: false } ? "blocked" : Icons.Of(step.Order.Kind), at, 19, new Color(colour, strength));
+        if (many)
+        {
+            Vector2 corner = at + new Vector2(13, -13);
+            DrawCircle(corner, 9, new Color(colour, strength), true, -1, true);
+            Plain(this, corner + new Vector2(0, 5.5f), $"{number}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
+        }
+        if (leg == null || leg.Blind || !details && leg.Risk == Risk.None && leg.Found) return;
+        Text(this, at + new Vector2(22, 0), leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Danger, strength), font: Strong);
+        if (Warning(leg) is { } warning) Text(this, at + new Vector2(22, 19), warning, 16, new Color(Danger, strength), font: Strong);
+    }
+
+    private string? Warning(RouteLeg leg) => leg.Risk switch
+    {
+        Risk.NoWayBack => "no way back before the sea turns",
+        Risk.SeaFirst when leg.Wait > 0 => "the sea is there first",
+        Risk.SeaFirst => "crosses closed water",
+        _ => null,
+    };
+}

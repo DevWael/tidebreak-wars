@@ -16,7 +16,14 @@ public partial class Battle : Node3D
     public readonly BotLevel Level;
     public readonly ulong Seed;
     public Snapshot Now { get; private set; } = new();
+    /// <summary>A menu lies over the battle: nothing moves and nothing can be ordered.</summary>
     public bool Paused { get; set; }
+    /// <summary>The match stands still, but the player can look around and give orders. They start when it goes on.</summary>
+    public bool Frozen { get; private set; }
+    public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2];
+    /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
+    public int SpeedStep { get; private set; } = 2;
+    public double Speed => Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -26,7 +33,8 @@ public partial class Battle : Node3D
     private bool _started, _done;
     private Snapshot _before = new(), _spare = new();
     private Task _step = Task.CompletedTask;
-    private double _sinceTick, _clock, _lastOrder, _markTime = -10;
+    // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
+    private double _sinceTick, _clock, _time, _lastOrder, _markTime = -10;
     private Sounds _sounds = null!;
     public float Heat => _sounds.Heat;
     public Sounds Sounds => _sounds;
@@ -46,6 +54,7 @@ public partial class Battle : Node3D
         Match.World.KeepEvents = true;
         Match.AddBot(1, level);
         if (demo) Match.AddBot(0, BotLevel.Medium);
+        Routes = new Routes(this);
     }
 
     public override void _Ready()
@@ -73,7 +82,7 @@ public partial class Battle : Node3D
         _phase = TidePhase.Ebb;
     }
 
-    public override void _ExitTree() => _step.Wait();
+    public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
 
     public Vector3 VentPlace(int vent)
     {
@@ -89,14 +98,17 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
-        if (!Paused) _clock += delta;
+        if (!Paused) _time += delta;
+        double played = Paused || Frozen ? 0 : delta * Speed;
+        _clock += played;
         if (!_started) { _started = true; Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
-        if (!Paused) AdvanceMatch(delta);
+        if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
-        _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || _done, (float)delta);
+        _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
+        if (!Paused) Routes.Update(delta);
         ShowTide = Input.IsKeyPressed(Key.V);
-        Draw((float)delta);
+        Draw((float)played);
     }
 
     /// <summary>Development only: plays ahead without drawing.</summary>
@@ -120,6 +132,7 @@ public partial class Battle : Node3D
         Now.Events.Clear();
         Now.Read(Match);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
+        Book.Follow(Match.World, Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
         FixSubgroup();
         Fog?.Read(Now);
@@ -132,9 +145,24 @@ public partial class Battle : Node3D
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         if (Enumerable.Range(_before.Count, Math.Max(0, Now.Count - _before.Count)).Any(i => Now.Team[i] == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
-        foreach (Command order in _orders) Match.Give(order);
+        foreach (Command order in _orders) { Match.Give(order); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }
         _orders.Clear();
         _step = Task.Run(Match.Step);
+    }
+
+    /// <summary>Stops the match so that the player can think and give orders, or lets it go on.</summary>
+    public void Freeze()
+    {
+        if (_done) return;
+        Frozen = !Frozen;
+        Say(Frozen ? "The match stands still. Your orders start when you go on" : "Go!");
+    }
+
+    public void ChangeSpeed(int step)
+    {
+        int before = SpeedStep;
+        SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);
+        if (SpeedStep != before) Say($"Game speed {Speed:0.##}x");
     }
 
     private void Announce(string text, Color colour) => Announced?.Invoke(text, colour);

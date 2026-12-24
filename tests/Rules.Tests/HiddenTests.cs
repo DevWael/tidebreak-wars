@@ -164,6 +164,27 @@ public class HiddenTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_way_on_the_screen_says_nothing_about_ground_nobody_has_explored()
+    {
+        var match = new Match(1);
+        TeamView view = match.World.Views[0];
+        var forecast = new RouteForecast(match.World);
+        UnitType tank = Today.Unit(Mover.Tank), ship = Today.Unit(Mover.Ship);
+        int start = Map.Home(0, Mover.Tank), blind = 0;
+        for (int goal = 5; goal < Map.Cells; goal += 997)
+            foreach ((UnitType type, int from) in new[] { (tank, start), (ship, Map.Home(0, Mover.Ship)) })
+            {
+                RouteLeg leg = RouteForecast.Veil(forecast.Plan(0, type, from, 1500, [(OrderKind.Move, goal)])[0], view.Knows);
+                if (!leg.Blind) { Assert.All(leg.Points, p => Assert.True(view.Knows(p.Cell))); if (!leg.Found) Assert.True(view.Knows(goal)); continue; }
+                blind++;
+                Assert.True(leg.Found);
+                Assert.All(leg.Points.SkipLast(1), p => Assert.True(view.Knows(p.Cell)));
+                Assert.Equal((goal, Risk.None), (leg.Points[^1].Cell, leg.Points[^1].Risk));
+            }
+        Assert.True(blind > 30);
+    }
+
+    [Fact]
     public void A_match_with_a_known_map_can_be_played_too()
     {
         var match = new Match(3, rule: MapRule.MapKnown);

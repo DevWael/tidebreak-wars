@@ -93,9 +93,13 @@ public sealed class Snapshot
     }
 
     /// <summary>Whether the player has ever seen a place.</summary>
-    public bool Knows(Vector3 place)
+    public bool Knows(Vector3 place) => KnowsAt((int)(place.X * 1000), (int)(place.Z * 1000));
+    /// <param name="cell">A cell of the Map.</param>
+    public bool Knows(int cell) => KnowsAt(Map.CentreX(cell), Map.CentreY(cell));
+
+    private bool KnowsAt(int x, int y)
     {
-        int cell = Sightlines.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), column = cell % Sightlines.Wide;
+        int cell = Sightlines.CellAt(x, y), column = cell % Sightlines.Wide;
         return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
