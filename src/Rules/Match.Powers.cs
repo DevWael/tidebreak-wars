@@ -8,9 +8,9 @@ public sealed partial class Match
     private const int CommandKeeps = 20;        // percent of its health that a command building keeps in the worst strike
     private const int DoseEvery = 5;            // ticks between two doses of a beam, a storm and fallout
     private const int DoseInfantry = 400, DoseOthers = 130; // fallout: of the full health in a second, in 1/10000
-    private const int WaveTop = 5000, WaveSinks = 2200; // mm above the sea: a wave at its beginning, and what it loses on its way
+    private const int WaveTop = 6200, WaveSinks = 2200; // mm above the sea: a wave at its beginning, and what it loses on its way
     private const int WaveThick = 12_000;       // mm
-    private const int SeaBegins = 90_000;       // mm: how far from the click the sea may be from which a wave comes
+    private const int SeaBegins = 130_000;       // mm: how far from the click the sea may be from which a wave comes
 
     /// <summary>Strikes that are on their way, at work, or have left something behind.</summary>
     public readonly List<Strike> Strikes = [];

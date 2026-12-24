@@ -12,6 +12,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
+//   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 // Add map="White Sea" to play on another map than Wadden Sea.
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
 args = [.. args.Where(a => !a.StartsWith("map="))];
@@ -22,6 +23,7 @@ if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.Sta
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
+if (mode == "powers") return Powers(Number(1, 12));
 if (mode == "countries") return Countries(Number(1, 40), Level(2));
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
@@ -283,5 +285,63 @@ int Countries(int count, BotLevel level)
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
     }
+    return 0;
+}
+
+// Real matches, played by two computers until both have grown a base. Then one of them gets the weapon, knows where the enemy
+// stands, and strikes as well as it can, at the time of its choice. The enemy runs away as well as he can. What he loses in
+// the next minutes counts, less what he loses without a strike.
+int Powers(int count)
+{
+    string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    int minute = int.Parse(Option("minute") ?? "14");
+    string[]? only = Option("only")?.Split(',');
+    Power?[] tested = [null, .. Power.All.Where(p => only?.Contains(p.Id) != false)];
+    var lost = new double[tested.Length, count, 2];
+    var own = new double[tested.Length, count];
+    var none = new int[tested.Length];
+    Parallel.For(0, tested.Length * count, parallel, n =>
+    {
+        (int p, int m) = (n % tested.Length, n / tested.Length);
+        byte me = (byte)(m % 2), other = (byte)(1 - me);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map, Weapons = MassWeapons.None });
+        World world = match.World;
+        while (match.Winner < 0 && world.Tick < minute * 1200) match.Step();
+        if (match.Winner >= 0) { none[p]++; return; }
+        if (tested[p] is { } power)
+        {
+            int home = world.Map.Home(me, Mover.Land);
+            foreach (string id in new[] { "fusion-plant", "fusion-plant", "fusion-plant", power.Id })
+            {
+                int type = world.Types.Find(id), cell = Enumerable.Range(0, Map.Cells).Where(c => World.DistanceTo(c, home) < 260_000L * 260_000 && world.CanPlace(type, c)).OrderBy(c => World.DistanceTo(c, home)).FirstOrDefault(-1);
+                if (cell >= 0) world.Add(type, me, cell);
+            }
+            match.Players[me].Charge = match.ChargeNeeded(me);
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == other && world.Kind[i] == Mover.Fixed) world.Views[me].Light(-1, world.X[i], world.Y[i], TeamView.FromAbove, 60_000, world.Tick + 6000);
+        }
+        // A strike comes when the sea is right for it: the time until then is not counted.
+        int until = world.Tick + 6000;
+        while (tested[p] != null && match.Strikes.Count == 0 && world.Tick < until && match.Winner < 0) match.Step();
+        if (tested[p] != null && match.Strikes.Count == 0) { none[p]++; return; }
+        int[] health = [.. world.Health], ids = [.. Enumerable.Range(0, world.Count).Select(world.IdOf)], types = [.. world.Type];
+        bool[] alive = [.. world.Alive];
+        byte[] whose = [.. world.Player];
+        int end = world.Tick + 50 * Tide.TicksPerSecond;
+        while (world.Tick < end && match.Winner < 0) match.Step();
+        for (int i = 0; i < ids.Length; i++)
+        {
+            if (!alive[i]) continue;
+            UnitType type = world.Types[types[i]];
+            double value = type.Cost * Math.Max(0, health[i] - (world.SlotOf(ids[i]) == i ? world.Health[i] : 0)) / (type.Health * 100.0);
+            if (whose[i] == other) lost[p, m, type.IsBuilding ? 0 : 1] += value; else own[p, m] += value;
+        }
+    });
+    double Mean(int p, Func<int, double> value) => Enumerable.Range(0, count).Sum(value) / Math.Max(1, count - none[p]);
+    double nothing = Mean(0, m => lost[0, m, 0] + lost[0, m, 1]), average = 0;
+    var rows = new List<(string Id, double Houses, double Units, double Own)>();
+    for (int p = 1; p < tested.Length; p++) rows.Add((tested[p]!.Id, Mean(p, m => lost[p, m, 0]) - Mean(0, m => lost[0, m, 0]), Mean(p, m => lost[p, m, 1]) - Mean(0, m => lost[0, m, 1]), Mean(p, m => own[p, m]) - Mean(0, m => own[0, m])));
+    average = rows.Where(r => r.Id != "missile-silo").Average(r => r.Houses + r.Units);
+    Console.WriteLine($"{count} matches after {minute} minutes on {map}. Without a strike the enemy loses {nothing:F0} in the same time. All numbers in brine-fire");
+    foreach (var row in rows) Console.WriteLine($"  {row.Id,-17} {row.Houses + row.Units,6:F0}  {100 * (row.Houses + row.Units) / average,4:F0}% of the average   buildings {row.Houses,5:F0}, units {row.Units,5:F0}, own losses {row.Own,5:F0}, no strike in {none[Array.FindIndex(tested, t => t?.Id == row.Id)]}");
     return 0;
 }

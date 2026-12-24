@@ -99,6 +99,8 @@ public sealed class PowerMind
         foreach (int building in _match.PowersOf(_player))
         {
             Power power = Power.Of(_world.TypeOf(building))!;
+            // A wave is worth waiting for the sea: at Flood it runs up to ground that it never reaches at Ebb.
+            if (power.Works == Works.Wave && Tide.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Tide.Cycle) continue;
             foreach (int[] cells in Ideas(power))
                 if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
         }
@@ -244,6 +246,8 @@ public sealed class PowerMind
             long dx = x - strike.X, dy = y - strike.Y, far = Numbers.Sqrt(dx * dx + dy * dy);
             UnitType type = _world.TypeOf(unit);
             if (far > 90_000 || _own.Any(o => Math.Abs(o.X - x) < strike.Power.Outer && Math.Abs(o.Y - y) < strike.Power.Outer)) continue;
+            // The last fifth of a command building cannot be burnt away.
+            if (type.Makes.Contains(type.Index) && _world.Health[unit] <= type.Health * 21) continue;
             // What is nearly gone first, then what is dear and near.
             long worth = type.Cost * 100_000L / (15_000 + far) * (150 - Math.Min(100, _world.Health[unit] / type.Health)) / 100;
             if (worth > most) (most, best) = (worth, Map.CellAt(x, y));
