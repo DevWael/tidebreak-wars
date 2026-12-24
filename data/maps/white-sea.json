@@ -11,7 +11,7 @@
   "vents": [
     {"names": ["North Terrace Vent", "South Terrace Vent"], "places": [[[167000, 111000], [469000, 469000]]]},
     {"names": ["North Lead Vent", "South Lead Vent"], "places": [[[29000, 451000], [633000, 135000]]]},
-    {"names": ["Sawmill Vent", "Camp Vent"], "places": [[[41000, 323000], [591000, 241000]]]},
+    {"names": ["Sawmill Vent", "Camp Vent"], "places": [[[39000, 325000], [591000, 241000]]]},
     {"names": ["North Bank Vent", "South Bank Vent"], "places": [[[463000, 119000], [181000, 463000]], [[403000, 115000], [241000, 457000]]]}
   ],
   "salvage": [

@@ -98,16 +98,6 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
     }
 
-    /// <summary>Engineers over an enemy building: whether they can take it.</summary>
-    private (string Text, Color Colour)? TakingAdvice(Snapshot now)
-    {
-        int unit = Battle.HoverUnit;
-        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || !Battle.SubgroupType.Repairs || Battle.Selected.Count == 0) return null;
-        UnitType type = Battle.Match.World.Types[now.Type[unit]];
-        int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
-        return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
-    }
-
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
     {
         RouteLeg leg = route.Leg;
