@@ -75,7 +75,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
         if (!power && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
-        return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. It needs dry ground, so watch the tide clock." : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
+        return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. It crosses the flats while they are dry." : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
     }
 
     private static bool Has(Snapshot now, Func<int, bool> wanted) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && wanted(now.Type[i]));
@@ -101,8 +101,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (job.Type >= 0) return new Hint($"The {name} is being made", job.State == JobState.NoMoney ? "There is not enough brine-fire. The work goes on when money comes in." : $"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}. Meanwhile send your hovercraft out: {Keys.Name(Act.Army)} selects them, a right-click sends them.");
         // Advice that cannot be followed now says what to wait for.
         if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire." + (own.Income > 0 ? $" At this income you have enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}." : " You earn it with a vent."));
-        if (types[type].Mover == Mover.Land && Tide.Phase(Battle.Now.Tick) is TidePhase.Flood or TidePhase.Falling && Tide.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb && types[type].Mover == Mover.Land)
-            return new Hint($"Order a {name} soon", $"It drives over the flats when they are dry. The next Ebb begins in {Minutes(Tide.TicksUntil(TidePhase.Ebb, Battle.Now.Tick))}.", type);
+        if (types[type].Mover == Mover.Land && Tide.Phase(Battle.Now.Tick) is not TidePhase.Ebb && Tide.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb)
+            return new Hint($"A {name} for the next Ebb", $"Order it now and keep it on high ground. The flats are dry again in {Minutes(Tide.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}: then it can cross.", type);
         return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture in the build menu.", type);
     }
 
@@ -167,7 +167,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         var box = new Rect2(edge - half, half * 2);
         // The point starts at the border of the plate.
         float to = Math.Min(half.X / Math.Max(0.001f, Math.Abs(way.X)), half.Y / Math.Max(0.001f, Math.Abs(way.Y)));
-        Vector2 foot = edge + way * (to + 14);
+        Vector2 foot = edge + way * (to + 10) + (half.X / Math.Max(0.001f, Math.Abs(way.X)) < half.Y / Math.Max(0.001f, Math.Abs(way.Y)) ? new Vector2(Math.Sign(way.X), 0) : new Vector2(0, Math.Sign(way.Y))) * 12;
         DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
         Icon(this, "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);

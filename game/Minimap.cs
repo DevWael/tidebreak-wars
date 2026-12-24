@@ -131,10 +131,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
-            // A flame on a disc in the colour of its owner. Rings are only for news.
-            DrawCircle(at, 10.5f, new Color(0, 0, 0, 0.75f), true, -1, true);
-            DrawCircle(at, 9, now.Owner[v] < 0 ? new Color("5b6a73") : TeamColour[now.Owner[v]].Darkened(0.15f), true, -1, true);
-            Icon(this, "vent", at, 13, Colors.White);
+            // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
+            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : TeamColour[now.Owner[v]].Lightened(0.12f);
+            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 11)];
+            DrawColoredPolygon(hexagon, new Color("0a141b"));
+            DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
+            Icon(this, "vent", at, 14, side);
         }
         _crowds.Clear();
         for (int i = 0; i < now.Count; i++)

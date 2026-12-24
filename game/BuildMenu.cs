@@ -10,10 +10,10 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 {
-    private const int Columns = 3, Gap = 6, High = 96, Rows = 3, QueueHigh = 54, Head = 184;
+    private const int Columns = 3, Gap = 6, High = 96, Rows = 3, QueueHigh = 54, Head = 196;
     private static readonly (string Name, string About)[] Titles = [("BUILDINGS", "power, money, factories"), ("DEFENCES", "turrets and weapons"), ("INFANTRY", "they take and hold"), ("VEHICLES", "for dry ground"), ("AIRCRAFT", "the sea does not matter"), ("SHIPS", "for deep water")];
-    private static readonly (Tab Tab, string Icon, Act Act)[] Pages =
-        [(Tab.Structures, "base", Act.Structures), (Tab.Defences, "shield", Act.Support), (Tab.Infantry, "person", Act.Infantry), (Tab.Vehicles, "tank", Act.Vehicles), (Tab.Aircraft, "plane", Act.Aircraft), (Tab.Ships, "ship", Act.Ships)];
+    private static readonly (Tab Tab, string Icon, Act Act, string Short)[] Pages =
+        [(Tab.Structures, "base", Act.Structures, "BASE"), (Tab.Defences, "shield", Act.Support, "GUNS"), (Tab.Infantry, "person", Act.Infantry, "SQUADS"), (Tab.Vehicles, "tank", Act.Vehicles, "TANKS"), (Tab.Aircraft, "plane", Act.Aircraft, "AIR"), (Tab.Ships, "ship", Act.Ships, "SHIPS")];
 
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
@@ -38,19 +38,19 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
         // The name of the open page, and what it is for.
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
-        Plain(this, box.Position + new Vector2(14, 176), Titles[open].Name, 19, Ink, font: Title);
+        Plain(this, box.Position + new Vector2(14, 188), Titles[open].Name, 19, Ink, font: Title);
         // For what drives or sails the tide is the first question, so the line says when the way is open.
         (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, "Flats dry"), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, "Flats deep"), _ => (Titles[open].About, Quiet) };
-        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 175), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
+        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
         float wide = (box.Size.X - 24 - (Columns - 1) * Gap) / Columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         for (int n = 0; n < offers.Length && n < Columns * Rows; n++)
             PaintPicture(now, own, offers[n], new Rect2(x + n % Columns * (wide + Gap), y + n / Columns * (High + Gap), wide, High));
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), "Comes in a later stage", 18, Quiet, HorizontalAlignment.Center);
 
-        PaintQueue(own, new Rect2(x, box.Position.Y + 106, box.Size.X - 24, QueueHigh - 6));
+        PaintQueue(own, new Rect2(x, box.Position.Y + 118, box.Size.X - 24, QueueHigh - 6));
         float half = (box.Size.X - 24 - Gap) / 2;
-        PaintTool(new Rect2(x, box.Position.Y + 64, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a building. It costs a quarter of the price for a repair from nothing to whole.");
-        PaintTool(new Rect2(x + half + Gap, box.Position.Y + 64, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. It pays half the price of what is left of it.");
+        PaintTool(new Rect2(x, box.Position.Y + 76, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a building. It costs a quarter of the price for a repair from nothing to whole.");
+        PaintTool(new Rect2(x + half + Gap, box.Position.Y + 76, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. It pays half the price of what is left of it.");
     }
 
     private static (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Tide.Phase(tick) == opens
@@ -59,17 +59,18 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
         float wide = (room - Gap * 5) / 6;
-        foreach ((Tab tab, string icon, Act act) in Pages)
+        foreach ((Tab tab, string icon, Act act, string name) in Pages)
         {
-            var key = new Rect2(at, wide, 46);
+            var key = new Rect2(at, wide, 58);
             at.X += wide + Gap;
             bool open = tab == Battle.OpenTab, some = own.Offers(tab).Length > 0;
             JobView[] jobs = [.. own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab == tab)];
             bool ready = jobs.Any(j => j.State == JobState.Ready);
             Part(this, key, open ? new Color("24506f") : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0.07f), open ? new Color("5aa9d6") : new Color(Line, some ? 0.45f : 0.15f), open ? 1.5f : 1);
             if (ready && Clock % 1 < 0.5) DrawRect(key.Grow(-1), new Color(Good, 0.35f));
-            Icon(this, icon, key.GetCenter() - new Vector2(0, 7), 24, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 5), Keys.Name(act), 16, new Color(open ? Gold : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Strong);
+            Icon(this, icon, key.Position + new Vector2(wide / 2 - 7, 22), 25, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
+            Plain(this, new Vector2(key.End.X - 6, key.Position.Y + 20), Keys.Name(act), 16, new Color(Gold, some ? 1 : 0.5f), HorizontalAlignment.Right, Strong);
+            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, 16, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? "A building is ready. Press again to find a place for it." : "" : "Comes in a later stage.", act));
@@ -85,7 +86,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool can = own.Lack[index] == Lack.None || count > 0, hot = Hovers(box), placing = Battle.Placing == index, dear = can && count == 0 && own.Money < own.Price[index];
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - 23);
         DrawRect(box, new Color("0b1b25"));
-        Photo(this, type, picture, can ? dear ? new Color(0.80f, 0.78f, 0.78f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.6f : 0 : 1);
+        Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.25f : 0 : 0.85f);
 
         // The first job of this type that is being worked on, as a clock that uncovers the picture.
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
@@ -93,12 +94,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             Sweep(picture, job.Share);
             string text = StateOf(job);
-            if (text.Contains(':')) text = $"{Mathf.FloorToInt(job.Share * 100)}%"; // the time stands in the list above
             Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
-            int size = text.Contains('%') ? 24 : 18;
+            const int size = 18;
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
-            Part(this, plate, new Color(Dark, 0.80f));
-            Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
+            // While all goes well the hand of the clock is enough: the time stands in the list above.
+            if (!text.Contains(':')) Part(this, plate, new Color(Dark, 0.80f));
+            if (!text.Contains(':')) Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
         }
         else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 14), "ORDERED", 18, Ink, HorizontalAlignment.Center, Title);
         if (ready > 0)

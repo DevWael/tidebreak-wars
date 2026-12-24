@@ -23,16 +23,31 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         if (Clock - _counted < 0.3 && Clock >= _counted) return _danger;
         _counted = Clock;
-        Map map = Battle.Match.World.Map;
         Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
         _danger = 0;
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != mover) continue;
-            int cell = Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000));
-            if (map.IsClosed(mover, cell, now.Tick) || map.UntilClosed(mover, cell, now.Tick) < 80 * Tide.TicksPerSecond) _danger++;
+            if (Takes(now, i, mover)) _danger++;
         }
         return _danger;
+    }
+
+    /// <summary>Whether the alarm is on, and this unit is one of those it is about.</summary>
+    public bool Warns(Snapshot now, int i)
+    {
+        if (!_alarmed || now.Player[i] != Battle.Player) return false;
+        Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
+        return now.Kind[i] == mover && Takes(now, i, mover);
+    }
+
+    private bool _alarmed;
+
+    private bool Takes(Snapshot now, int i, Mover mover)
+    {
+        Map map = Battle.Match.World.Map;
+        int cell = Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000));
+        return map.IsClosed(mover, cell, now.Tick) || map.UntilClosed(mover, cell, now.Tick) < 80 * Tide.TicksPerSecond;
     }
 
     protected override void Paint(Snapshot now)
@@ -45,6 +60,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         // Who would be lost when the sea comes or goes: counted in the last half minute.
         const int soon = 30 * Tide.TicksPerSecond;
         int danger = left < soon || phase is TidePhase.Rising or TidePhase.Falling ? InDanger(now) : 0;
+        _alarmed = danger > 0;
         bool urgent = danger > 0 || left < soon && phase is TidePhase.Ebb or TidePhase.Rising && left < soon;
         Color alarm = Clock % 1 < 0.5 ? Bad : Danger;
         if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
@@ -52,11 +68,16 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         // What it means for the player, in a few words.
         string means = phase switch { TidePhase.Ebb => "The flats are dry", TidePhase.Rising => "Get tanks to high ground", TidePhase.Flood => "Ships can cross the flats", _ => "Get ships to deep water" };
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
-        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats now";
+        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats";
         Plain(this, box.Position + new Vector2(34 + Wide(phase.ToString().ToUpper(), 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
-        if (danger > 0) Look.Cap(this, box.Position + new Vector2(44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong), 21), Keys.Name(Act.Retreat)); // the key that saves them
-        string next = phase switch { TidePhase.Ebb => "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
-        Color colour = urgent ? danger > 0 ? alarm : Gold : Ink;
+        if (danger > 0) {
+            // The key that saves them, and what it does.
+            float x = 44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong);
+            x += Look.Cap(this, box.Position + new Vector2(x, 21), Keys.Name(Act.Retreat));
+            Plain(this, box.Position + new Vector2(x + 6, 40), "to safety", 17, Colors.White);
+        }
+        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
+        Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
         string time = Minutes(left);
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
         Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);

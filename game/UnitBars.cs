@@ -12,7 +12,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
-    private readonly List<Rect2> _boxes = [];
+    private readonly List<Rect2> _boxes = [], _taken = [];
 
     private readonly List<(Vector2 At, int Team, string Sign, float Health, int Count)> _squads = [];
 
@@ -50,6 +50,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         _boxes.Clear();
+        _taken.Clear();
         _squads.Clear();
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
@@ -70,6 +71,18 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed || now.Team[i] != Battle.Player && health < 0.995f ? 9 : 7;
             Color colour = now.Team[i] != Battle.Player ? Danger : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
+            // Where units stand close together their bars go up like the steps of a stair, so that each can be read.
+            for (int step = 0; step < 6 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
+            at.Y = bar.Position.Y;
+            _taken.Add(bar);
+            if (now.Kind[i] is Mover.Land or Mover.Ship && Hud.Part<TideClock>().Warns(now, i))
+            {
+                // The sea will take this one: the sign of the alarm stands over it.
+                var sign = new Vector2(at.X, at.Y - 20);
+                DrawCircle(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), new Color("a81f14"), true, -1, true);
+                DrawArc(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), 0, Mathf.Tau, 28, new Color("ffb3a6"), 2, true);
+                Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
+            }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             DrawRect(bar.Grow(1.5f), new Color(0, 0.02f, 0.03f, 0.85f));
             if (now.Team[i] != Battle.Player) DrawRect(bar, new Color("47535a")); // what an enemy has lost stays visible

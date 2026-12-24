@@ -53,7 +53,7 @@ vec4 look() {
 		float edge = ring(far, outer, 0.7) * 0.8;
 		// Broad blocks run round the border, and thin lines point at the middle.
 		float blocks = (shape == 0 ? 0.0 : 1.0) * step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
-		float heart = 1.8 * ring(far, inner, 0.7) + 0.16 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
+		float heart = 1.8 * ring(far, inner, 0.7) + 0.07 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
 		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.22);
 		if (shape == 1) { heart = 0.6 * ring(far, inner, 0.6); cross_lines = (1.0 - smoothstep(0.3, 0.55, abs(across))) * step(0.35, fract(gone / 8.0)); }
 		if (shape == 2) {

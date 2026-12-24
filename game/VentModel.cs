@@ -55,7 +55,7 @@ public partial class VentModel : Node3D
         _ring.SetShaderParameter("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
         Color light = owner < 0 ? Unowned : UnitModels.SideLight[owner];
         _beam.SetShaderParameter("colour", light);
-        _beam.SetShaderParameter("strength", owner < 0 ? 0.3f : 1f);
+        _beam.SetShaderParameter("strength", owner < 0 ? 0.3f : contested || Math.Abs(capture) < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
         _light.LightColor = light;
     }
 }

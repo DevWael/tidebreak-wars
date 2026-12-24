@@ -15,7 +15,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private static readonly Color Soft = new("c9dae2");
 
     /// <summary>Its left edge stays where it is, so that every button keeps its place. To the right it is only as wide as what it has to say.</summary>
-    public Rect2 Card => new(Mathf.Max(16, Math.Min(Size.X / 2 - 480, (Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16) - WideCard)), Size.Y - High - 12, Breadth(), High);
+    public Rect2 Card => new(Mathf.Max(16, Math.Min(Size.X / 2 - 487, (Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16) - WideCard)), Size.Y - High - 12, Breadth(), High);
 
     private float Breadth()
     {
@@ -230,14 +230,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float cap = Math.Max(26, Wide(key, 16, Strong) + 14);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key);
         DrawMultilineString(Letters, box.Position + new Vector2(12, 51), on ? $"{type.Ability.Name} is on." : type.Ability.Text + ".", HorizontalAlignment.Left, box.Size.X - 22, 16, 2, Ink);
-        string state = on ? $"Press {Keys.Name(Act.Ability)} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Stays on until you press {key}";
+        string state = on ? $"Press {Keys.Name(Act.Ability)} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. Stays on until {key}";
         Plain(this, box.Position + new Vector2(12, 93), state, 16, ready == 0 ? Soft : Good, font: Strong);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));
         _shown[Act.Ability] = box;
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 6, box.End.Y - 32, box.Size.X - 12, 28);
         Part(this, self, new Color(1, 1, 1, Hovers(self) ? 0.14f : 0.06f));
-        Plain(this, self.Position + new Vector2(8, 20), "Automatic", 16, by ? Ink : Quiet, font: Strong);
+        Plain(this, self.Position + new Vector2(8, 20), "Units use it alone", 16, by ? Ink : Quiet, font: Strong);
         // A signal lamp, as on the bridge of a ship.
         var lamp = new Vector2(self.End.X - 15, self.GetCenter().Y);
         DrawCircle(lamp, 9.5f, Brass.Darkened(0.35f), true, -1, true);
@@ -334,7 +334,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
             keys = [keys[0], (Keys.Name(Act.Ability), Battle.PlaceOnLegs ? "without legs" : "on legs above the sea"), keys[1]];
         float head = title == "" ? 0 : Wide(title.ToUpper(), 20, Title) + 22, wide = head + keys.Sum(k => Room(k)) + 16;
-        // What a strike would do here stands above the keys, not over the target.
+        // What a strike would do here stands below the keys, not over the target.
         float more = about.Count == 0 ? 0 : 30, told = about.Sum(a => Wide(a.Text, 18, Strong) + 34);
         wide = Math.Max(wide, told + 16);
         float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, y = Battle.Selected.Count > 0 ? Card.Position.Y - GroupBar.High - 64 : Size.Y - 58;
@@ -345,11 +345,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float x = box.GetCenter().X - told / 2 + 17;
         foreach ((string text, Color colour) in about)
         {
-            Plain(this, new Vector2(x, y + 29), text, 18, colour, font: Strong);
+            Plain(this, new Vector2(x, y + more + 26), text, 18, colour, font: Strong);
             x += Wide(text, 18, Strong) + 34;
-            if (text != about[^1].Text) DrawRect(new Rect2(x - 18, y + 15, 1.5f, 16), new Color(Line, 0.9f));
+            if (text != about[^1].Text) DrawRect(new Rect2(x - 18, y + more + 12, 1.5f, 16), new Color(Line, 0.9f));
         }
-        y += more;
         x = about.Count > 0 ? box.GetCenter().X - (head + keys.Sum(k => Room(k)) - 25) / 2 : box.Position.X + 18;
         if (title != "") Plain(this, new Vector2(x, y + 30), title.ToUpper(), 20, Gold, font: Title);
         x += head;

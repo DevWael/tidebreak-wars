@@ -3,7 +3,7 @@
 global uniform sampler2D cloud_map : filter_linear_mipmap, repeat_enable; // how high, how much light: tools/make_clouds.py
 
 const float CLOUD_HEIGHT = 14.0; // in m. The sheet slides over the ground when the camera moves, as real clouds would
-const vec3 CLOUD_DEEP = vec3(0.030, 0.060, 0.095), CLOUD_SHADE = vec3(0.120, 0.175, 0.240), CLOUD_LIT = vec3(0.420, 0.475, 0.525);
+const vec3 CLOUD_DEEP = vec3(0.165, 0.185, 0.205), CLOUD_SHADE = vec3(0.205, 0.232, 0.260), CLOUD_LIT = vec3(0.440, 0.470, 0.495); // grey, not blue: a gap must not look like the sea
 
 // Where the look through a point of the ground meets the sheet.
 vec2 on_sheet(vec3 place, vec3 eye) { return place.xz + (eye.xz - place.xz) * (CLOUD_HEIGHT - place.y) / (eye.y - place.y); }
@@ -21,7 +21,7 @@ vec4 clouds(vec2 at) {
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, low.y * low.y) * (0.72 + 0.28 * low.x), body * 0.85);
 	colour *= 1.0 - 0.30 * over; // the upper bank throws a shadow
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, high.y * high.y) * (0.80 + 0.35 * high.x), over * 0.90);
-	return vec4(colour * vec3(0.74, 0.80, 0.86), max(low.y * 0.8, high.y * over));
+	return vec4(colour * vec3(0.78, 0.80, 0.83), max(low.y * 0.8, high.y * over));
 }
 
 // How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.

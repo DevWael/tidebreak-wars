@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public sealed partial class GroupBar(Hud hud) : HudPart(hud)
 {
     public const int High = 38;
-    private const int WideTab = 92;
+    private const int WideTab = 100;
 
     /// <summary>The tabs as they are drawn now, for the self-test.</summary>
     public IReadOnlyList<(int Number, Rect2 Box)> Tabs => _tabs;
@@ -20,7 +20,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
     {
         _tabs.Clear();
         Rect2 card = Hud.Part<SelectionPanel>().Card;
-        Vector2 at = new(card.Position.X, card.Position.Y - High - 8);
+        Vector2 at = new(card.Position.X, card.Position.Y - High - 1); // tabs on the edge of the unit card
         for (int n = 1; n <= 10; n++)
         {
             int number = n % 10; // as on the keyboard, the 0 comes last
@@ -46,15 +46,13 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 2, 2, 8), OfHealth(least));
             if (Battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk && a.Units.Overlaps(units)))
             {
-                Vector2 corner = box.Position + new Vector2(WideTab - 6, 0);
-                DrawCircle(corner, 11, Dark, true, -1, true);
-                Icon(this, "wave", corner, 15, Clock % 0.6 < 0.3 ? Danger : Sea);
+                Vector2 corner = box.Position + new Vector2(62, 16);
+                Icon(this, "wave", corner, 18, Clock % 0.6 < 0.3 ? Danger : Sea);
             }
             else if (hit > 0)
             {
-                Vector2 corner = box.Position + new Vector2(WideTab - 6, 0);
-                DrawCircle(corner, 11, Dark, true, -1, true);
-                Icon(this, "attack", corner, 15, Danger);
+                Vector2 corner = box.Position + new Vector2(62, 16);
+                Icon(this, "attack", corner, 18, Danger);
             }
             Button(box, press =>
             {
