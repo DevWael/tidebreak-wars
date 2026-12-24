@@ -14,7 +14,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!now.Alive[i]) continue;
             bool chosen = Battle.Selected.Contains(i);
             if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && i != Battle.HoverUnit && !now.Caught[i]) continue;
-            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.Height[(int)now.Kind[i]] + 2.2f);
+            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(now.Kind[i]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);
             float width = now.Kind[i] == Mover.Ship ? 46 : 34, health = Mathf.Clamp(now.Health[i], 0, 1);

@@ -34,17 +34,18 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Text(this, at + new Vector2(0, 80), $"Ctrl + number: make a group     {N(Act.Base)}: base     {N(Act.LastEvent)}: last event     {N(Act.Retreat)}: back to safe ground     Hold {N(Act.TidePreview)}: tide     Esc: all keys", 16, Quiet);
             return;
         }
-        string[] ability = ["Lock Down", "Surge Boost", "Flare"];
-        int first = Battle.Selected.Where(i => now.Kind[i] == Battle.Subgroup).DefaultIfEmpty(-1).Min();
+        UnitType type = Battle.SubgroupType;
+        string ability = type.Ability switch { Ability.LockDown => "Lock Down", Ability.SurgeBoost => "Surge Boost", _ => "" };
+        int first = Battle.Selected.Where(i => now.Type[i] == Battle.Subgroup).DefaultIfEmpty(-1).Min();
         string state = first < 0 ? "" : now.Locked[first] ? " (on)" : now.AbilityReady[first] > now.Tick ? $" in {(now.AbilityReady[first] - now.Tick) / Tide.TicksPerSecond + 1} s" : "";
         if (first >= 0 && now.Auto[first]) state += " (by itself)";
         string waiting = Battle.Pending switch { OrderKind.AttackMove => "Attack-move: click a place", OrderKind.Reverse => "Reverse: click a place", OrderKind.Move => "Force move: click a place", _ => "" };
-        Text(this, at, waiting != "" ? waiting : $"{MoverData.Name[(int)Battle.Subgroup]} · {Keys.Name(Act.Ability)}: {ability[(int)Battle.Subgroup]}{state} · {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
+        Text(this, at, waiting != "" ? waiting : $"{type.Name} · {(ability == "" ? "" : $"{Keys.Name(Act.Ability)}: {ability}{state} · ")} {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
         Text(this, at + new Vector2(850, 0), $"{Battle.Selected.Count} selected", 18, Quiet, HorizontalAlignment.Right);
         foreach ((int unit, Rect2 chip) in Chips())
         {
             Button(chip, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit); else Battle.SelectOnly(unit); });
-            bool active = now.Kind[unit] == Battle.Subgroup;
+            bool active = now.Type[unit] == Battle.Subgroup;
             DrawRect(chip, active ? new Color("2f5f86") : new Color("1b2f3c"));
             DrawRect(new Rect2(chip.Position + new Vector2(3, ChipHigh - 7), new Vector2((ChipWide - 6) * now.Health[unit], 4)), now.Health[unit] > 0.6f ? Good : now.Health[unit] > 0.3f ? Gold : Bad);
             DrawString(Letters, chip.Position + new Vector2(0, 17), now.Kind[unit] switch { Mover.Tank => "Tank", Mover.Hover => "Skiff", _ => "Ship" }, HorizontalAlignment.Center, ChipWide, 13, Ink);

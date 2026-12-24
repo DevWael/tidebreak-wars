@@ -117,7 +117,7 @@ public partial class Battle
     {
         switch (act)
         {
-            case Act.Army: Choose(i => true); break;
+            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed); break;
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;

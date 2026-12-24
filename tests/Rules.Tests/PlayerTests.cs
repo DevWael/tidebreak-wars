@@ -65,7 +65,7 @@ public class PlayerTests
         string[] differ = ["X", "Y", "_checkX", "_checkY", "_spot", "Nerve", "_character", "Generation"]; // two units never stand in one place, and each has its own nerve
         foreach (FieldInfo field in Lists())
             if (!differ.Contains(field.Name)) Assert.True(Equals(((Array)field.GetValue(world)!).GetValue(old), ((Array)field.GetValue(world)!).GetValue(fresh)), field.Name);
-        Assert.Empty(world.Waypoints(old));
+        Assert.Empty(world.PlanOf(old));
         Assert.False(world.IsMoving(old));
     }
 

@@ -88,7 +88,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Q);
         Check("Q selects the army", battle.Selected.Count == 21, $"{battle.Selected.Count}");
         await Tap(Key.Tab);
-        Mover second = battle.Subgroup;
+        int second = battle.Subgroup;
         await Tap(Key.Tab);
         Check("Tab changes the unit type", battle.Subgroup != second);
 
@@ -149,8 +149,8 @@ public partial class SelfTest(Main main) : Node
 
         await Click(At(vent), MouseButton.Right);
         await Click(At(vent + new Vector3(30, 0, 0)), MouseButton.Right, alt: true);
-        await Until(() => battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0), 60);
-        Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Waypoints[i].Length > 0));
+        await Until(() => battle.Selected.Any(i => battle.Now.Plan[i].Length > 0), 60);
+        Check("Alt-click adds waypoints", battle.LastOrder!.Queue && battle.Selected.Any(i => battle.Now.Plan[i].Length > 0));
 
         await Drag(At(vent + new Vector3(-30, 0, 0)), At(vent + new Vector3(30, 0, 0)), MouseButton.Right, MouseButton.Left);
         Check("both buttons draw a formation", Last() == OrderKind.Move && battle.LastOrder!.CellEnd >= 0 && battle.Selected.Count == 9, $"{battle.LastOrder}");
@@ -310,8 +310,8 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.B, shift: true);
         OrderKind[] wanted = [OrderKind.Move, OrderKind.Move, OrderKind.AttackMove, OrderKind.AttackMove, OrderKind.ForceFire, OrderKind.Scatter, OrderKind.AwaitTide, OrderKind.Ability, OrderKind.Retreat];
         Check("Shift queues every kind of order", Kinds().SequenceEqual(wanted), string.Join(" ", Kinds()));
-        await Until(() => battle.Now.Waypoints[unit].Length == wanted.Length - 1, 60);
-        Check("the rules hold the same queue", battle.Now.Waypoints[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Waypoints[unit].Length} {steps.Count}");
+        await Until(() => battle.Now.Plan[unit].Length == wanted.Length - 1, 60);
+        Check("the rules hold the same queue", battle.Now.Plan[unit].Length == wanted.Length - 1 && steps.Count == wanted.Length, $"{battle.Now.Plan[unit].Length} {steps.Count}");
         int answers = battle.Routes.Answers;
         await Until(() => battle.Routes.Answers > answers + 1 && battle.Routes.Groups.Any(r => r.Steps.Length == wanted.Length), 200);
         Hold(Key.Shift, true);
@@ -353,7 +353,7 @@ public partial class SelfTest(Main main) : Node
         Check("the mouse tells when the sea comes", main.Hud!.Part<PointerAdvice>().Said.Contains("floods") && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
         await Tap(Key.S);
         await Until(() => steps.Count == 0, 60);
-        Check("S clears the list", steps.Count == 0 && battle.Now.Waypoints[unit].Length == 0);
+        Check("S clears the list", steps.Count == 0 && battle.Now.Plan[unit].Length == 0);
     }
 
     private async Task CheckGroupsAndNews(Battle battle)
@@ -361,7 +361,7 @@ public partial class SelfTest(Main main) : Node
         GroupBar groups = main.Hud!.Part<GroupBar>();
         int tanks = battle.GroupMembers(5)!.Length;
         await Tap(Key.Q);
-        for (int n = 0; n < 3 && battle.Subgroup != Mover.Ship; n++) await Tap(Key.Tab);
+        for (int n = 0; n < 3 && battle.SubgroupType.Mover != Mover.Ship; n++) await Tap(Key.Tab);
         battle.SelectAll(Mover.Ship);
         await Tap(Key.Key2, ctrl: true);
         int ships = battle.Selected.Count;

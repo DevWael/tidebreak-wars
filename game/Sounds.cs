@@ -169,7 +169,7 @@ public partial class Sounds : Node3D
         Span<float> engines = stackalloc float[3];
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || !now.Moving[i]) continue;
+            if (!now.Alive[i] || !now.Moving[i] || now.Kind[i] == Mover.Fixed) continue;
             engines[(int)now.Kind[i]] += Mathf.Clamp(1 - (now.Place[i] - focus).Length() / (zoom * 0.9f + 40), 0, 1);
         }
         TidePhase phase = Tide.Phase(now.Tick);
