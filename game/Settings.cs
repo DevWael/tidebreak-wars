@@ -49,10 +49,25 @@ public static class Settings
     public static readonly (string Name, Stance Stance)[] Stances = [("Guard", Stance.Guard), ("Aggressive", Stance.Aggressive), ("Hold ground", Stance.HoldGround)];
     public static void SetNewStance(Stance stance) { NewStance = stance; Save(); }
 
+    /// <summary>How far away the view starts, in the numbers of Battle.Zoom, how steeply it looks down, and how far it is turned to the right, both in degrees.</summary>
+    public static readonly (string Name, float Value)[] Zooms = [("Very near", 100), ("Near", 150), ("Normal", Battle.NormalZoom), ("Far", 265), ("Very far", 330)];
+    public static readonly (string Name, float Value)[] Tilts = [("Very low", 40), ("Low", 47), ("Normal", Battle.NormalTilt), ("Steep", 62), ("Very steep", 70), ("From above", 80)];
+    public static readonly (string Name, float Value)[] Turns = [("Normal", 0), ("45° right", 45), ("90° right", 90), ("135° right", 135), ("Half round", 180), ("135° left", -135), ("90° left", -90), ("45° left", -45)];
+    public static float Zoom { get; private set; } = Battle.NormalZoom;
+    public static float Tilt { get; private set; } = Battle.NormalTilt;
+    public static float Turn { get; private set; }
+    public static void SetTurn(float turn) { Turn = turn; Save(); }
+    /// <summary>How many things each building of the player makes at the same time.</summary>
+    public static readonly (string Name, int Count)[] Makes = [("One by one", 1), ("Two", 2), ("Three", 3), ("All", Match.LongestQueue)];
+    public static int AtOnce { get; private set; } = 1;
+    public static void SetAtOnce(int count) { AtOnce = count; Save(); }
+    public static void SetZoom(float zoom) { Zoom = zoom; Save(); }
+    public static void SetTilt(float tilt) { Tilt = tilt; Save(); }
+
     public static void ResetGameplay()
     {
         for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
-        (GameSpeed, NewStance) = (1, Stance.Guard);
+        (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0);
         Save();
     }
 
@@ -92,6 +107,10 @@ public static class Settings
             for (int i = 0; i < _pace.Length; i++) if (file.GetValue("controls", Paces[i].Key, 1f).AsSingle() is var pace && float.IsFinite(pace)) _pace[i] = Math.Clamp(pace, 0.5f, 2);
             if (file.GetValue("gameplay", "speed", 1.0).AsDouble() is var speed && Battle.Speeds.Contains(speed)) GameSpeed = speed;
             if (Enum.TryParse(file.GetValue("gameplay", "stance", "").AsString(), out Stance stance) && Stances.Any(s => s.Stance == stance)) NewStance = stance;
+            if (file.GetValue("gameplay", "at_once", 1).AsInt32() is var count && Makes.Any(m => m.Count == count)) AtOnce = count;
+            // Saved by name, so that a later version can still move them a little.
+            (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
+            float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
             Keys.Read(file);
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
         }
@@ -134,6 +153,10 @@ public static class Settings
         for (int i = 0; i < _pace.Length; i++) file.SetValue("controls", Paces[i].Key, _pace[i]);
         file.SetValue("gameplay", "speed", GameSpeed);
         file.SetValue("gameplay", "stance", NewStance.ToString());
+        file.SetValue("gameplay", "at_once", AtOnce);
+        file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
+        file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
+        file.SetValue("gameplay", "turn", Turns.First(t => t.Value == Turn).Name);
         Keys.Write(file);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }

@@ -43,7 +43,9 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     /// <summary>Ticks of work in the next strike, for all his weapons of mass destruction together, and how many he has launched.</summary>
     public int Charge { get; internal set; }
     public int Strikes { get; internal set; }
-    /// <summary>Everything that is ordered, the oldest first. Each maker works on the first job that has its id, and on the first defence beside it.</summary>
+    /// <summary>On how many jobs each of his buildings works at the same time. One: the next waits until the first is done.</summary>
+    public int AtOnce { get; internal set; } = 1;
+    /// <summary>Everything that is ordered, the oldest first. Each maker works on the first jobs that have its id, as many as <see cref="AtOnce"/> says, and on as many defences beside them.</summary>
     public readonly List<Job> Queue = [];
 
     private readonly int[] _earned = new int[30]; // in each of the last seconds
@@ -78,7 +80,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -236,6 +238,7 @@ public sealed partial class Match
         {
             case OrderKind.Strike: Launch(order); break;
             case OrderKind.Steer: Steer(order); break;
+            case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;
             case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)
                     if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)

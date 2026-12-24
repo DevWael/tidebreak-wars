@@ -880,8 +880,18 @@ public partial class SelfTest(Main main) : Node
         Shoot("fast");
         Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
 
-        int plant = battle.Match.Own(Battle.Player, Role.Power); // each union has its own
+        int plant = battle.Match.Own(Battle.Player, Role.Power), extractor = battle.Match.Own(Battle.Player, Role.Extractor); // each union has its own
         await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Count == 2, 60);
+        await Frames(3);
+        bool waits = own.Jobs.Count == 2 && own.Jobs[1].State == JobState.Waiting;
+        Settings.SetAtOnce(2); // as the page Gameplay does, in the middle of the match
+        await Frames(6);
+        Shoot("two-at-once");
+        Check("two buildings are made at the same time as soon as the player wants it", waits && own.Jobs.Count == 2 && own.Jobs.All(j => j.State == JobState.Working), string.Join(" ", own.Jobs.Select(j => j.State)));
+        Settings.SetAtOnce(1);
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
         Check("a building is made and the money does not get less", own.Jobs.Any(j => j.State == JobState.Ready) && own is { Unlimited: true, Money: Match.Plenty }, $"{own.Money}");
 
@@ -917,13 +927,17 @@ public partial class SelfTest(Main main) : Node
         bool first = Settings.GameSpeed == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities);
         for (int n = 0; n < 3; n++) await Choose("GameSpeedMore");
         await Choose("NewStanceLess");
+        await Choose("AtOnceMore");
+        await Choose("ZoomLess");
+        await Choose("TiltMore");
+        await Choose("TurnMore");
         await Choose("AllAbilitiesSwitch");
         await Choose("PauseAwaySwitch");
         await Frames(2);
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
         await Press("Back");
 
         await Press("START");
@@ -931,6 +945,13 @@ public partial class SelfTest(Main main) : Node
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
+        Check("the match starts with the chosen distance, angle and rotation", battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4) && Math.Abs(Angle() - 62) < 0.5f && Math.Abs(battle.Camera.Position.DistanceTo(battle.Focus) - 150 * 1.232f) < 1, $"{battle.WantedZoom} {Angle()}");
+        await Tap(Key.Kp2);
+        await Tap(Key.Kp2);
+        await Tap(Key.Kp6);
+        bool farther = battle.WantedZoom > 155 && battle.Yaw > 0.8f;
+        await Tap(Key.Kp5);
+        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4));
         await Until(() => Mine().Length > 0 && Mine().All(Greeted), 60);
         int before = Mine().Length;
         Check("the first units have the chosen stance and use every ability by themselves", before > 0 && Mine().All(Greeted) && Theirs().All(i => battle.Match.World.Stances[i] == Stance.Guard));
@@ -947,9 +968,16 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("the match waits while another window is in front, and until the player goes on", stops && battle.Paused);
         await OpenPage();
+        await Choose("ZoomMore");
+        await Choose("ZoomMore");
+        await Choose("TiltLess");
+        await Choose("TiltLess");
+        await Choose("TurnMore");
+        await Frames(4);
+        Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
         await Press("Reset to defaults");
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -957,6 +985,7 @@ public partial class SelfTest(Main main) : Node
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
 
+        float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));
         int[] Mine() => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player)];
         IEnumerable<int> Theirs() => Enumerable.Range(0, battle.Match.World.Count).Where(i => battle.Match.World.Player[i] != Battle.Player);
         bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);

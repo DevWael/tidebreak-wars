@@ -34,6 +34,7 @@ public partial class Battle : Node3D
 
     private readonly bool _demo;
     private bool _started, _done, _follows, _greeted;
+    private int _atOnce = 1; // what the rules know of Settings.AtOnce
     private Snapshot _before = new(), _spare = new();
     private Task _step = Task.CompletedTask;
     // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
@@ -214,12 +215,18 @@ public partial class Battle : Node3D
     }
 
     /// <summary>A match that the player starts from the menu begins as he wants it: see the page Gameplay of the settings.</summary>
-    public void FollowSettings() => (_follows, SpeedStep) = (true, Array.IndexOf(Speeds, Settings.GameSpeed));
+    public void FollowSettings()
+    {
+        (_follows, SpeedStep) = (true, Array.IndexOf(Speeds, Settings.GameSpeed));
+        _zoom = _wantedZoom = _chosenZoom = Settings.Zoom;
+        _yaw = _chosenTurn = ChosenTurn;
+    }
 
     /// <summary>Gives new units the stance and the freedom that the player has chosen. These are orders like all others, so the match can be played again.</summary>
     private void Greet()
     {
         if (!_follows) return;
+        if (Base != null && Settings.AtOnce != _atOnce) Match.Give(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
         int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
         _greeted = true;
         units = [.. units.Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Fixed)];

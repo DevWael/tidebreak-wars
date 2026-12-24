@@ -121,6 +121,7 @@ public sealed partial class Match
             hash.Add(player.Charge);
             hash.Add(player.Strikes);
             hash.Add(player.Out ? 1 : 0);
+            if (player.AtOnce != 1) hash.Add(player.AtOnce); // the usual number leaves the fingerprints of old matches as they were
             foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Work); hash.Add((int)job.State); }
         }
         foreach (int field in Fields) hash.Add(field);

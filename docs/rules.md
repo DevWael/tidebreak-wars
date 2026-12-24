@@ -108,6 +108,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Place` | | what | where | Puts a `Ready` job on the map; `Legs` adds sea legs. A `Refused` event when it cannot |
 | `Sell` | buildings | | | Pays half the price of the health that is left, and removes them |
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
+| `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
 **In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.

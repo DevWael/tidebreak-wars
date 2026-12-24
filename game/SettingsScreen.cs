@@ -158,8 +158,16 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer list = List();
         Choice(list, "GameSpeed", "Game speed at the start", $"For new matches. In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
+        Choice(list, "AtOnce", "Built at the same time", "Buildings and units, in each building that makes them. One by one: the next waits until the first is done. More at once uses the money faster. A building that waits for its place counts too. The computer always makes one by one.",
+            [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice(list, "NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes. Units that are there already keep theirs.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
+        string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
+        Choice(list, "Zoom", "Camera distance", $"Where a match starts. {back}", [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
+        Choice(list, "Tilt", "Camera angle", "How steeply the view looks down. \"Look from lower down when close\" in Controls still tips it up close to the ground.",
+            [.. Settings.Tilts.Select(t => $"{t.Name}, {t.Value:0}°")], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
+        Choice(list, "Turn", "Camera rotation", $"Which way the view is turned at the start. In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}",
+            [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         AddHabits(list, Settings.FirstOfPlay, Enum.GetValues<Habit>()[^1]);
     }
 

@@ -99,7 +99,7 @@ public static class Keys
         [Act.TurnRight] = new("Turn right", Key.Kp6, Key.Bracketright),
         [Act.ZoomIn] = new("Zoom in", Key.Kp8, Key.Equal),
         [Act.ZoomOut] = new("Zoom out", Key.Kp2, Key.Minus),
-        [Act.ResetView] = new("Normal view", Key.Kp5, Key.Backslash),
+        [Act.ResetView] = new("Normal view", Key.Kp5, Key.Backslash, "The distance and the rotation of Settings, Gameplay"),
         [Act.Base] = new("Go to the base", Key.H, default),
         [Act.LastEvent] = new("Last event, again for the one before", Key.Space, default),
         [Act.View1] = new("Saved view 1", Key.J, default, "With Ctrl it saves the view"),
