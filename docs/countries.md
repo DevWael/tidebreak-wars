@@ -75,6 +75,18 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
+**Where they stand.** 200 matches for each country on December 24, 2026, Medium against Medium on Wadden Sea, with the eight-minute tide and without weapons of mass destruction, each against its own union without a country. One result can be 4 points off.
+
+| Country | Wins | Country | Wins |
+| --- | --- | --- | --- |
+| United States | 55% | Russia | 60% |
+| France | 60% | China | 59% |
+| Germany | 55% | Egypt | 56% |
+| Saudi Arabia | 58% | Libya | 50% |
+| Malaysia | 54% | Iran | 48% |
+
+Not measured yet: with weapons of mass destruction, on the other maps, and with players instead of computers.
+
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
 ## Special units
