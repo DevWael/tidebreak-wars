@@ -55,7 +55,7 @@ There are two kinds:
 
 - One very hot blast: everything near the middle is destroyed, except that a healthy command structure survives, badly damaged. The damage falls off towards the edge.
 - **Fallout** stays on the ground for a minute. It hurts infantry most and vehicles less, and shows as a glowing area that everybody can see.
-- **The sea washes it away.** When a Flood covers the place, the fallout is gone at once. On high ground it stays the full time. So a strike just before Rising is short, and one at Ebb closes the flats for a whole attack.
+- **The sea washes it away.** When a Flood covers the place, the fallout is gone at once. On high ground it stays the full time. So a strike just before Rising is short, and one at the start of Ebb closes the flats for most of it.
 - **What helps against it:** leave when the siren sounds, spread the base out, shoot the missile down on its way (the Desert Shield launcher and heavy air defence can, but not always), or destroy or black out the silo before it is ready.
 - It must not make the national weapons pointless: the missile is the strongest against buildings that stand close together, and weaker against armies that can move.
 
@@ -66,7 +66,7 @@ Rules for both kinds:
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
 - Each has its own counter: scatter, move out of the line, shoot it down, stay out of the lowland, wait inside.
-- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (national weapons only), or **none**. It stands next to "Map: hidden / known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
+- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (no silos, only the national weapons, the French and Russian ones included), or **none**. It stands next to "Map: hidden / known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
 
 | Weapon | Shape of the damage | What helps against it |
 | --- | --- | --- |
