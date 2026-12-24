@@ -4,7 +4,11 @@ A real-time strategy game where the sea floods and drains the map every five min
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
-**Status:** stage 2, the tide toy, version 0.6. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+| The game today, at Ebb | The same place at Flood |
+| --- | --- |
+| ![Tanks fight for the middle vent on the dry seabed](design/shots/ebb.jpg) | ![Ships fight over the same vent](design/shots/flood.jpg) |
+
+**Status:** stage 2, the tide toy, version 0.7. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 ## Start here
 
