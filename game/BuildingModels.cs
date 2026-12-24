@@ -24,6 +24,8 @@ public partial class BuildingModels : Node3D
         new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
+        new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12), new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
+        new("ironward-techworks", 18), new("ironward-mast", 18), new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
         new("missile-silo", 16, 3),
         new("high-dam", 24, 1), new("orbital-uplink", 18), new("thunder-gun", 30) { Recoil = 1.4f }, new("bomber-base", 28),
         new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ghibli-mast", 18), new("drone-hive", 18, 1),
@@ -59,6 +61,7 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
+            paint.SetShaderParameter("house", model.File.StartsWith("ironward") ? 1 : 0);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);
