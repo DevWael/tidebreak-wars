@@ -150,7 +150,7 @@ public class CountryTests
     public void Egypt_pays_less_for_sea_legs()
     {
         Match match = With("egypt");
-        Assert.Equal((Types[Plant].Cost * 25 * Of("egypt").Legs / 10_000, Types[Plant].Cost / 4), (match.LegsCost(0, Plant), match.LegsCost(1, Plant)));
+        Assert.Equal((match.PriceOf(0, Plant) * 25 * Of("egypt").Legs / 10_000, Types[Plant].Cost / 4), (match.LegsCost(0, Plant), match.LegsCost(1, Plant)));
         Assert.True(match.LegsCost(0, Plant) < match.LegsCost(1, Plant));
     }
 
