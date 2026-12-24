@@ -31,7 +31,9 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Add(bonus.Vents, "Extractors pay {0}% more");
             Add(bonus.BoatPace, "Ships and hovercraft are {0}% faster");
             Add(bonus.HeavyDamage, "Tanks do {0}% more damage");
+            Add(bonus.Units, "Every unit costs {0}% less");
             Add(bonus.Factories, "Factories make units {0}% faster");
+            Add(bonus.Buildings, "Buildings cost {0}% less");
             if (bonus.Wading > 0) gifts.Add("Tanks wade at full speed");
             Add(bonus.Legs, "sea legs cost {0}% less");
             Add(bonus.LightPace, "Light vehicles are {0}% faster");

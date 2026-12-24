@@ -16,8 +16,10 @@ namespace TidebreakWars.Rules;
 /// <param name="FieldRepair">What vehicles that are left in peace repair of themselves in a second, in 1/10000 of their health.</param>
 /// <param name="Wading">1: land vehicles are as fast in shallow water as on dry land.</param>
 /// <param name="Legs">What sea legs cost.</param>
+/// <param name="Units">What everything that moves costs.</param>
+/// <param name="Buildings">What the buildings on the page Structures cost. Defences and weapons of mass destruction cost everybody the same.</param>
 public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, int Repair = 100, int Factories = 100, int Vents = 100, int BoatPrice = 100, int Reach = 100,
-    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100)
+    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100, int Units = 100, int Buildings = 100)
 {
     public static readonly Bonus None = new();
 
@@ -35,6 +37,7 @@ public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, i
                 "factories" => bonus with { Factories = to }, "vents" => bonus with { Vents = to }, "boat_price" => bonus with { BoatPrice = to }, "reach" => bonus with { Reach = to },
                 "heavy_damage" => bonus with { HeavyDamage = to }, "light_pace" => bonus with { LightPace = to }, "boat_pace" => bonus with { BoatPace = to },
                 "sight" => bonus with { Sight = to }, "field_repair" => bonus with { FieldRepair = to }, "wading" => bonus with { Wading = to }, "legs" => bonus with { Legs = to },
+                "units" => bonus with { Units = to }, "buildings" => bonus with { Buildings = to },
                 _ => throw row.Wrong(column, $"there is no bonus '{pair[0]}'"),
             };
         }
@@ -83,7 +86,7 @@ internal sealed class Edge
         Range = Each(t => Reach(t.Range));
         Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
-        Price = Each(t => t.Cost * bonus.Price / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
+        Price = Each(t => t.Cost * bonus.Price / 100 * (t.IsBuilding ? t.Tab == Tab.Structures ? bonus.Buildings : 100 : bonus.Units) / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
         Mends = Each(t => t.Mends + (IsVehicle(t) ? bonus.FieldRepair : 0));
         Wades = bonus.Wading > 0;
     }
