@@ -671,7 +671,7 @@ public partial class SelfTest(Main main) : Node
             world.Add(kind, 0, cell);
         }
         // At Ebb the plateaus are safe from a wave.
-        battle.SkipTo(Power.FirstCharge + 20 + (power.Works == Works.Wave ? Tide.FloodAt : 0));
+        battle.SkipTo(power.Works == Works.Wave ? Tide.Cycle + Tide.FloodAt + 20 : Power.FirstCharge + 20);
         await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
         await Tap(Key.O);
         // Two places near the enemy's base, a little beside it.
