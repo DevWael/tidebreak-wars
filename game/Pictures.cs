@@ -22,7 +22,7 @@ public partial class Pictures(Main main, string folder) : Node
         {
             _menu = true;
             Save("menu");
-            _battle = main.StartMatch(BotLevel.Medium, demo: true);
+            _battle = main.StartMatch(BotLevel.Medium, demo: true, open: !OS.GetCmdlineUserArgs().Contains("--fog"));
             _battle.SkipTo(_moments[0].Tick);
         }
         else if (_next < _moments.Length)

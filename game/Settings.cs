@@ -13,6 +13,15 @@ public static class Settings
     public static readonly (string Name, string Key, bool First)[] Switches =
         [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silence when another window is in front", "background", false)];
 
+    /// <summary>The match option "map known": the ground shows from the start, the enemy still does not.</summary>
+    public static bool MapKnown { get; private set; }
+
+    public static void SetMapKnown(bool known)
+    {
+        MapKnown = known;
+        Save();
+    }
+
     private const string Path = "user://settings.cfg";
     private static readonly float[] _volume = [.. Volumes.Select(v => v.First)];
     private static readonly bool[] _on = [.. Switches.Select(s => s.First)];
@@ -38,6 +47,7 @@ public static class Settings
                 float saved = file.GetValue("volume", Volumes[i].Bus, _volume[i]).AsSingle();
                 if (float.IsFinite(saved)) _volume[i] = Math.Clamp(saved, 0, 1);
             }
+            MapKnown = file.GetValue("match", "map_known", false).AsBool();
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
         }
         for (int i = 0; i < _volume.Length; i++) Apply(i);
@@ -75,6 +85,7 @@ public static class Settings
         var file = new ConfigFile();
         for (int i = 0; i < _volume.Length; i++) file.SetValue("volume", Volumes[i].Bus, _volume[i]);
         for (int i = 0; i < _on.Length; i++) file.SetValue("sound", Switches[i].Key, _on[i]);
-        if (file.Save(Path) != Error.Ok) GD.PushWarning("The sound settings could not be saved.");
+        file.SetValue("match", "map_known", MapKnown);
+        if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }
 }

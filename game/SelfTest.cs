@@ -62,6 +62,9 @@ public partial class SelfTest(Main main) : Node
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
+        int[] enemies = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Team[i] != Battle.Player)];
+        Check("the enemy is hidden and leaves no trace", enemies.Length == 21 && enemies.All(i => !battle.Now.Alive[i] && battle.Now.Place[i] == Vector3.Zero && battle.Now.Health[i] == 0 && battle.HoverUnit != i) && battle.Now.Army[1] == 0);
+        Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(new Vector3(101, 0, 91)) && !battle.Now.Knows(new Vector3(347, 0, 309)));
         // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
         HideWorld(battle);
         // --only=settings checks nothing but the settings screen, which is quicker while working on it.

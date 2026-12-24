@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Paints what the player knows of the map, for the shaders (fog.gdshaderinc) and for the minimap. The rules say yes or
 /// no for each cell of 4 m; here it fades: ground comes out of the chart in uneven spots, and sight opens quickly and
-/// closes slowly. It only knows what Read gave it, so it can run beside the rules.
+/// closes slowly.
 /// </summary>
 public sealed partial class Fog : Node
 {
@@ -46,10 +46,14 @@ public sealed partial class Fog : Node
 
     public override void _ExitTree() => RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
 
-    /// <summary>Takes over what a side knows now. Call it between two steps of the rules.</summary>
-    public void Read(Vision vision)
+    /// <summary>Takes over what the player knows now.</summary>
+    public void Read(Snapshot now)
     {
-        for (int cell = 0; cell < Cells; cell++) (_foundNow[cell], _sightNow[cell]) = (vision.KnowsCell(cell), vision.SeesCell(cell));
+        for (int cell = 0; cell < Cells; cell++)
+        {
+            int word = cell / Wide * Sightlines.Words + cell % Wide / 64, bit = cell % Wide % 64;
+            (_foundNow[cell], _sightNow[cell]) = ((now.Known[word] >> bit & 1) != 0, (now.InSight[word] >> bit & 1) != 0);
+        }
         _moving = true;
     }
 

@@ -14,8 +14,8 @@ public sealed partial class World
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
 
-    /// <summary>Whether its side sees another unit or remembers where it was. It may not know yet that the other is lost.</summary>
-    private bool Knows(int i, int other) => Shows(i, other) || Views.Count > 0 && Views[Team[i]].Remembers(other);
+    /// <summary>Whether a unit can go after another: its side has met it and has not seen it fall. It may not know yet that the other is lost.</summary>
+    private bool Knows(int i, int other) => Shows(i, other) || Views.Count > 0 && Team[other] != Team[i] && Views[Team[i]].HasMet(other) && !Views[Team[i]].SawFall(other);
 
     /// <summary>The cell where another unit is, or where it was when its side last saw it.</summary>
     private int KnownPlace(int i, int other)

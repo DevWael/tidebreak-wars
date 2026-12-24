@@ -128,12 +128,12 @@ public partial class Main : Node
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
 
-    public Battle StartMatch(BotLevel level, bool demo = false)
+    public Battle StartMatch(BotLevel level, bool demo = false, bool open = false)
     {
         Close();
         EndBattle();
         _matches++;
-        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), demo);
+        _battle = new Battle(level, demo ? 3 : (ulong)Time.GetUnixTimeFromSystem(), Settings.MapKnown ? MapRule.MapKnown : MapRule.Hidden, demo, open);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle.AddChild(layer);
@@ -172,10 +172,10 @@ public partial class Main : Node
         _music.Set(Music.Mood.Menu);
         Task.Run(() => Landscape.Of(new Map())); // so that the first match starts sooner
         VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
-        Words(box, "Three vents lie on the seabed. Each one you hold earns a point a second. First to 1,000 points wins.\n\n" +
-            "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
-            "Hovercraft go anywhere, but they are fragile. Tanks left on the flats when the sea returns will drown.\n" +
-            "Fresh units arrive every 30 seconds. Damaged units repair at your base. A match takes about 10 minutes.", 21);
+        Words(box, "The map is hidden. Send units out to find the enemy and three vents on the seabed. A vent you hold earns a point a second, 1,000 points win.\n" +
+            "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
+            "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
+            "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes about 10 minutes.", 20);
         Words(box, Keys, 16, new Color("a9bfca"));
         HBoxContainer levels = Row(box);
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
@@ -188,11 +188,15 @@ public partial class Main : Node
             about.CustomMinimumSize = new Vector2(270, 0);
         }
         HBoxContainer row = Row(box);
+        Button map = AddKey(row, MapText, () => Settings.SetMapKnown(!Settings.MapKnown));
+        map.Pressed += () => map.Text = MapText;
         AddKey(row, "Settings", () => ShowSettings(ShowStart));
         AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
         AddKey(row, "Sound credits", ShowCredits);
         AddKey(row, "Quit", () => GetTree().Quit());
     }
+
+    private static string MapText => Settings.MapKnown ? "Map: known" : "Map: hidden";
 
     private void ShowCredits()
     {

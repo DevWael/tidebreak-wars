@@ -29,7 +29,7 @@ public sealed class TeamView
     public readonly int[] Fallen;
     private readonly World _world;
     private readonly int[] _seenAt, _lastX, _lastY, _lastHealth;
-    private readonly bool[] _met, _gone;
+    private readonly bool[] _met, _gone, _fell;
     private readonly List<(int Source, int Until)> _lights = [];
 
     /// <param name="land">Shared by both sides, so that smoke blocks everybody.</param>
@@ -38,7 +38,7 @@ public sealed class TeamView
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
         Fallen = new int[world.Types.Count];
-        (_seenAt, _lastX, _lastY, _lastHealth, _met, _gone) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity]);
+        (_seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         if (rule == MapRule.MapKnown) Vision.KnowAll();
         int home = Map.Home(team, Mover.Tank);
@@ -57,6 +57,17 @@ public sealed class TeamView
 
     /// <summary>Whether this side has ever seen the unit, so that it knows what it is.</summary>
     public bool HasMet(int unit) => _world.Team[unit] == Team || _met[unit];
+
+    /// <summary>Whether this side has seen the enemy fall.</summary>
+    public bool SawFall(int unit) => _fell[unit];
+
+    /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
+    public bool Notices(in Event happened) => happened.Kind switch
+    {
+        EventKind.VentTaken => true,
+        EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
+        _ => Witnessed(happened.Unit),
+    };
 
     /// <summary>Where and how an enemy was when it was last in sight.</summary>
     public (int X, int Y, int Health, int Tick) LastSeen(int unit) => (_lastX[unit], _lastY[unit], _lastHealth[unit], _seenAt[unit]);
@@ -133,7 +144,12 @@ public sealed class TeamView
                 (_lastX[i], _lastY[i], _lastHealth[i]) = (world.X[i], world.Y[i], world.Health[i]);
             }
             // It was seen to fall, or somebody looked at the place where it was and it is not there any more.
-            else if (_met[i] && !_gone[i] && (_gone[i] = Witnessed(i) || Vision.Sees(_lastX[i], _lastY[i])) && Witnessed(i)) Fallen[world.Type[i]]++;
+            else if (_met[i] && !_gone[i])
+            {
+                _fell[i] = Witnessed(i);
+                _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
+                if (_fell[i]) Fallen[world.Type[i]]++;
+            }
         }
     }
 }

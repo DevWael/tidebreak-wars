@@ -21,12 +21,11 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         if (_warm > 0 && --_warm == 0) GetViewport().Disable3D = false;
         if (_wait-- > 0) return;
-        if (_next < 0) _battle = main.StartMatch(BotLevel.Medium, demo: true);
+        if (_next < 0) _battle = main.StartMatch(BotLevel.Medium, demo: true, open: !OS.GetCmdlineUserArgs().Contains("--fog"));
         else GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}.png");
         if (++_next == _views.Length) { GetTree().Quit(); return; }
         string[] view = _views[_next];
         _battle.HideHud();
-        if (OS.GetCmdlineUserArgs().Contains("--fog")) FogTrial.SkipTo(_battle, int.Parse(view[0]));
         _battle.SkipTo(int.Parse(view[0]));
         _battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;

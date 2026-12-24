@@ -32,6 +32,18 @@ public partial class Battle
         if (phase == TidePhase.Ebb) Announce("Ebb. The flats are dry, send the tanks", new Color("f0d28a"));
     }
 
+    /// <summary>A vent that comes out of the chart is worth a word.</summary>
+    private void Discover()
+    {
+        for (int v = 0; v < Now.Found.Length; v++)
+        {
+            if (!Now.Found[v] || _before.Found[v]) continue;
+            LastAlert = VentPlace(v);
+            _sounds.Play("arrive");
+            Announce($"You found the {Match.VentName[v]}" + (Now.Owner[v] == 1 - Player ? ". The enemy holds it" : ""), new Color("ffd98a"));
+        }
+    }
+
     private void React(Event happened)
     {
         var place = new Vector3(happened.X / 1000f, 0, happened.Y / 1000f);
@@ -82,11 +94,11 @@ public partial class Battle
                 break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;
-                LastAlert = place;
+                if (Now.Found[happened.Unit]) LastAlert = place;
                 _sounds.Play(ours ? "taken" : "lost");
                 _sounds.Voices.Announce(ours ? "vent_taken" : "vent_lost");
                 _sounds.Excite(0.15f);
-                Announce(ours ? $"You hold the {Match.VentName[happened.Unit]}" : $"The enemy took the {Match.VentName[happened.Unit]}", ours ? new Color("8ff0a8") : new Color("ff7a66"));
+                Announce(ours ? $"You hold the {Match.VentName[happened.Unit]}" : Now.Found[happened.Unit] ? $"The enemy took the {Match.VentName[happened.Unit]}" : "The enemy took a vent that you have not found yet", ours ? new Color("8ff0a8") : new Color("ff7a66"));
                 break;
         }
     }

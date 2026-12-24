@@ -26,6 +26,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Battle.Pointer is not { } place || Battle.Selected.Count == 0 || Battle.HoverUnit >= 0 || Battle.Paused) return;
         Vector2 mouse = GetViewport().GetMousePosition();
         if (Hud.MapBox.Grow(6).HasPoint(mouse)) return;
+        // The chart keeps its secrets, and so does the mouse.
+        if (!now.Knows(place)) { Text(this, mouse + new Vector2(22, 28), "Not explored yet", 17, Quiet); return; }
         World world = Battle.Match.World;
         int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), line = 0;
         foreach (Mover kind in (ReadOnlySpan<Mover>)[Mover.Tank, Mover.Ship])

@@ -3,7 +3,10 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>What the player can see of the match after a tick. The drawing side only reads this, never the running rules.</summary>
+/// <summary>
+/// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
+/// no number behind. The drawing side only reads this, never the running rules, so nothing can give him away.
+/// </summary>
 public sealed class Snapshot
 {
     public const int Capacity = 500;
@@ -24,12 +27,21 @@ public sealed class Snapshot
     public readonly float[] Capture = new float[3];
     public readonly bool[] Contested = new bool[3];
     public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
+    public readonly bool[] Found = new bool[3]; // vents the player has seen
+    public readonly ulong[] InSight = new ulong[Sightlines.High * Sightlines.Words], Known = new ulong[Sightlines.High * Sightlines.Words]; // see Vision
+    /// <summary>Shows everything: development pictures, and the end of a match.</summary>
+    public bool Open;
     public readonly List<Event> Events = [];
     public int Count, Tick, Winner, LeadChanges;
 
     public void Read(Match match)
     {
         World world = match.World;
+        TeamView view = world.Views[Battle.Player];
+        bool all = Open || match.Winner >= 0;
+        view.Vision.Seen.CopyTo(InSight);
+        view.Vision.Found.CopyTo(Known);
+        if (all) { Array.Fill(InSight, ulong.MaxValue); Array.Fill(Known, ulong.MaxValue); }
         Count = world.Count;
         Tick = world.Tick;
         Winner = match.Winner;
@@ -38,10 +50,11 @@ public sealed class Snapshot
         float water = Tide.Level(Tick) / 1000f;
         for (int i = 0; i < Count; i++)
         {
-            Alive[i] = world.Alive[i];
+            Alive[i] = all ? world.Alive[i] : view.CanSee(i);
+            Team[i] = world.Team[i];
+            if (!all && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
-            Team[i] = world.Team[i];
             if (!Alive[i]) continue;
             Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
@@ -62,18 +75,28 @@ public sealed class Snapshot
         for (int v = 0; v < 3; v++)
         {
             Owner[v] = match.Owner[v];
-            Capture[v] = match.Capture[v] / (float)Match.CaptureTime;
-            Contested[v] = match.Contested[v];
+            // Everybody hears who took a vent. How a fight for it goes, only those who see it know.
+            bool watched = all || view.Sees(Match.VentCell[v]);
+            Found[v] = all || view.Knows(Match.VentCell[v]);
+            Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : Owner[v] * 2 - 1;
+            Contested[v] = watched && match.Contested[v];
         }
         for (int team = 0; team < 2; team++)
         {
             Score[team] = match.Score(team);
-            LostInBattle[team] = world.LostInBattle[team];
-            LostToWater[team] = world.LostToWater[team];
+            LostInBattle[team] = all || team == Battle.Player ? world.LostInBattle[team] : 0;
+            LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
         }
-        Events.AddRange(world.Events);
+        foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
+    }
+
+    /// <summary>Whether the player has ever seen a place.</summary>
+    public bool Knows(Vector3 place)
+    {
+        int cell = Sightlines.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), column = cell % Sightlines.Wide;
+        return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
     /// <summary>Height of the ground as it is drawn, in m.</summary>
