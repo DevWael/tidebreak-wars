@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b5e70h1u6lbmo"
+uid="uid://c3vol85urnxfk"
 path="res://.godot/imported/bolt0.wav-d2b04c0924f44f882d63d68035647b55.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0

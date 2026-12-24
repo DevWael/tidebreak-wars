@@ -21,16 +21,32 @@ public partial class Main : Node
     private CanvasLayer _layer = null!;
     private Control? _screen;
     private int _matches;
+    private readonly Music _music = new();
+    private static AudioStreamPlayer? _click;
+    private readonly AudioStreamPlayer _sample = new();
+    private double _sampleLeft;
 
     public override void _Ready()
     {
+        AddChild(_music);
+        AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 });
+        AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
+        else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
         else ShowStart();
+    }
+
+    public Music Music => _music;
+
+    public override void _Process(double delta)
+    {
+        if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
+        if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -66,6 +82,7 @@ public partial class Main : Node
     public void ShowStart()
     {
         EndBattle();
+        _music.Set(Music.Mood.Menu);
         VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
         Words(box, "Three vents lie on the seabed. Each one you hold earns a point a second. First to 1,000 points wins.\n\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
@@ -75,7 +92,16 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Sound settings", () => ShowSettings(ShowStart));
+        AddKey(row, "Sound credits", ShowCredits);
         AddKey(row, "Quit", () => GetTree().Quit());
+    }
+
+    private void ShowCredits()
+    {
+        VBoxContainer box = Open("SOUND CREDITS", "The people behind the sounds");
+        Words(box, Godot.FileAccess.GetFileAsString("res://sounds/credits.txt"), 18);
+        AddKey(Row(box), "Back", ShowStart, true);
     }
 
     private void ShowPause()
@@ -85,16 +111,58 @@ public partial class Main : Node
         Words(box, Keys, 18);
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
+        AddKey(row, "Sound settings", () => ShowSettings(ShowPause));
         AddKey(row, "Give up", ShowStart);
-        HBoxContainer volume = Row(box);
-        for (int channel = 0; channel < Sounds.Channels.Length; channel++)
+    }
+
+    private void ShowSettings(Action back)
+    {
+        VBoxContainer box = Open("SOUND SETTINGS", "Changes work at once and are remembered");
+        for (int i = 0; i < Settings.Volumes.Length; i++)
         {
-            int which = channel;
-            Words(volume, Sounds.Channels[channel], 18);
-            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Sounds.Volume(channel), CustomMinimumSize = new Vector2(190, 36), FocusMode = Control.FocusModeEnum.None };
-            slider.ValueChanged += value => Sounds.SetVolume(which, (float)value);
-            volume.AddChild(slider);
+            int which = i;
+            HBoxContainer row = Row(box);
+            Words(row, Settings.Volumes[i].Name, 22).CustomMinimumSize = new Vector2(300, 0);
+            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Settings.Volume(i), CustomMinimumSize = new Vector2(420, 40), FocusMode = Control.FocusModeEnum.None };
+            row.AddChild(slider);
+            Label share = Words(row, Share(which), 22, new Color("f5b041"));
+            slider.ValueChanged += value =>
+            {
+                Settings.SetVolume(which, (float)value);
+                share.Text = Share(which);
+                Sample(Settings.Volumes[which].Bus);
+            };
         }
+        for (int i = 0; i < Settings.Switches.Length; i++)
+        {
+            int which = i;
+            var tick = new CheckButton { Text = Settings.Switches[i].Name, ButtonPressed = Settings.IsOn(i), FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(600, 40) };
+            tick.AddThemeFontSizeOverride("font_size", 22);
+            tick.Toggled += on => { Settings.Switch(which, on); _click?.Play(); };
+            box.AddChild(tick);
+        }
+        HBoxContainer keys = Row(box);
+        AddKey(keys, "Back", back, true);
+        AddKey(keys, "Reset", () => { Settings.Reset(); ShowSettings(back); });
+    }
+
+    private static string Share(int which) => Settings.Volume(which) < 0.01f ? "Off" : $"{Settings.Volume(which) * 100:F0}%";
+
+    // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
+    private void Sample(string bus)
+    {
+        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", _ => null };
+        if (name == null || _sample.Playing && _sample.Bus == bus) return;
+        _sample.Stream = Sounds.Load(name);
+        _sample.Bus = bus == "Master" ? "Effects" : bus;
+        _sample.Play();
+        _sampleLeft = 2;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
+        else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
 
     private void Resume()
@@ -108,6 +176,7 @@ public partial class Main : Node
         Battle battle = _battle!;
         Snapshot now = battle.Now;
         bool won = now.Winner == Battle.Player;
+        _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
         string facts =
             $"{(won ? "Won" : "Lost")} {now.Score[0]} to {now.Score[1]} against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
@@ -219,6 +288,7 @@ public partial class Main : Node
         }
         button.AddThemeColorOverride("font_color", main ? new Color("1a1200") : new Color("eaf4f8"));
         button.AddThemeColorOverride("font_hover_color", main ? new Color("1a1200") : Colors.White);
+        button.Pressed += () => _click?.Play();
         button.Pressed += press;
         into.AddChild(button);
         return button;

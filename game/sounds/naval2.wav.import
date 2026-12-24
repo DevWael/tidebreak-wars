@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b7bpyhn1jovx5"
+uid="uid://0cmd45wkaq63"
 path="res://.godot/imported/naval2.wav-e352eb449e66e4e208231d00d9d193c6.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0

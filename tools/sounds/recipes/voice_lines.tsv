@@ -1,0 +1,88 @@
+file	speaker	words
+v_tank_select0.wav	Halberd	Halberd here. Boots dry.
+v_tank_select1.wav	Halberd	Engine's warm. Coffee isn't.
+v_tank_select2.wav	Halberd	Sixty tons, listening.
+v_tank_select3.wav	Halberd	Point me at something.
+v_tank_select4.wav	Halberd	Go ahead, Harbour.
+v_tank_move0.wav	Halberd	Rolling. Mind your toes.
+v_tank_move1.wav	Halberd	Tracks turning.
+v_tank_move2.wav	Halberd	Slow and heavy. Watch us.
+v_tank_move3.wav	Halberd	On our way. Eventually.
+v_tank_move4.wav	Halberd	Moving the whole house.
+v_tank_attack0.wav	Halberd	Main gun, fire!
+v_tank_attack1.wav	Halberd	Knock on their door!
+v_tank_attack2.wav	Halberd	Flatten it!
+v_tank_attack3.wav	Halberd	Put a hole in it!
+v_tank_attack4.wav	Halberd	Nothing personal. Fire!
+v_tank_ability0.wav	Halberd	Brakes on. Barrel up.
+v_tank_ability1.wav	Halberd	Locked down. Reaching far.
+v_tank_ability2.wav	Halberd	Planted like a lighthouse.
+v_tank_retreat0.wav	Halberd	Backing up. Not happy.
+v_tank_retreat1.wav	Halberd	Reverse! Find the reverse!
+v_tank_retreat2.wav	Halberd	Pulling back, guns forward.
+v_hover_select0.wav	Skiff	Skiff's up! Where to?
+v_hover_select1.wav	Skiff	Did somebody say fast?
+v_hover_select2.wav	Skiff	Hovering, and bored!
+v_hover_select3.wav	Skiff	You called? I'm here!
+v_hover_select4.wav	Skiff	Fans hot, hair perfect!
+v_hover_move0.wav	Skiff	Already halfway there!
+v_hover_move1.wav	Skiff	Wet or dry, don't care!
+v_hover_move2.wav	Skiff	Blink and I'm gone!
+v_hover_move3.wav	Skiff	Try and keep up!
+v_hover_move4.wav	Skiff	Full fans, no brakes!
+v_hover_attack0.wav	Skiff	Lances are hot!
+v_hover_attack1.wav	Skiff	You're toast, big guy!
+v_hover_attack2.wav	Skiff	Hit them and run!
+v_hover_attack3.wav	Skiff	Poking the big ones!
+v_hover_attack4.wav	Skiff	Ooh, that one's mine!
+v_hover_ability0.wav	Skiff	Boost! Hold your lunch!
+v_hover_ability1.wav	Skiff	Everything to the fans!
+v_hover_ability2.wav	Skiff	Too fast? No such thing!
+v_hover_retreat0.wav	Skiff	Nope! Nope! Leaving!
+v_hover_retreat1.wav	Skiff	Not running! Just relocating!
+v_hover_retreat2.wav	Skiff	Save me a parking spot!
+v_ship_select0.wav	Lamplighter	Lamplighter. Go ahead.
+v_ship_select1.wav	Lamplighter	Kettle's on. Guns, too.
+v_ship_select2.wav	Lamplighter	Listening on all frequencies.
+v_ship_select3.wav	Lamplighter	The sea is patient. Barely.
+v_ship_select4.wav	Lamplighter	Bridge here. Do tell.
+v_ship_move0.wav	Lamplighter	Easing her round.
+v_ship_move1.wav	Lamplighter	New heading. Nice weather.
+v_ship_move2.wav	Lamplighter	As the tide allows.
+v_ship_move3.wav	Lamplighter	Slow bell, steady hands.
+v_ship_move4.wav	Lamplighter	We'll be there by teatime.
+v_ship_attack0.wav	Lamplighter	Open fire, if you please.
+v_ship_attack1.wav	Lamplighter	Spoil their whole day.
+v_ship_attack2.wav	Lamplighter	One broadside. Politely.
+v_ship_attack3.wav	Lamplighter	Guns, introduce yourselves.
+v_ship_attack4.wav	Lamplighter	Sink it and log it.
+v_ship_ability0.wav	Lamplighter	Flare away. Mind your eyes.
+v_ship_ability1.wav	Lamplighter	Lighting the lamp.
+v_ship_ability2.wav	Lamplighter	Signal sent. Rather bright.
+v_ship_retreat0.wav	Lamplighter	Full astern, with dignity.
+v_ship_retreat1.wav	Lamplighter	Making for deep water.
+v_ship_retreat2.wav	Lamplighter	We were leaving anyway.
+a_flood_soon.wav	Harbour Control	The sea returns in ten seconds! Tanks, to high ground!
+a_ebb_soon.wav	Harbour Control	The sea leaves in ten seconds! Ships, to deep water!
+a_flood.wav	Harbour Control	High water. The fleet can sail anywhere.
+a_ebb.wav	Harbour Control	Low water. The seabed is open to tanks.
+a_vent_taken0.wav	Harbour Control	Vent secured.
+a_vent_taken1.wav	Harbour Control	That vent is ours.
+a_vent_taken2.wav	Harbour Control	New vent on the line. Good work.
+a_vent_lost0.wav	Harbour Control	We have lost a vent!
+a_vent_lost1.wav	Harbour Control	The enemy has taken our vent!
+a_vent_lost2.wav	Harbour Control	Vent gone dark. Take it back!
+a_attacked0.wav	Harbour Control	Our forces are under fire!
+a_attacked1.wav	Harbour Control	Trouble off your screen, Commander!
+a_attacked2.wav	Harbour Control	Your crews are taking hits!
+a_arrived0.wav	Harbour Control	New crews, ready for orders.
+a_arrived1.wav	Harbour Control	New vehicles have landed.
+a_tank_drowned0.wav	Harbour Control	The sea has taken a tank!
+a_tank_drowned1.wav	Harbour Control	Tank underwater. That was avoidable.
+a_unit_lost0.wav	Harbour Control	We have lost one of ours.
+a_unit_lost1.wav	Harbour Control	One crew down, Commander.
+a_winning.wav	Harbour Control	We are nearly there, Commander. Hold those vents!
+a_losing.wav	Harbour Control	The enemy is close to winning! Take their vents, now!
+a_victory.wav	Harbour Control	Victory! The tide is ours!
+a_defeat.wav	Harbour Control	Defeat. The sea keeps the rest.
+a_welcome.wav	Harbour Control	Harbour Control, on the air. Mind the tide, Commander.
