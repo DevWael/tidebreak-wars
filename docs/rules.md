@@ -59,6 +59,14 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
 - Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
 
+## Veterans
+
+`World.Veterans.cs`. A crew rises at 2, 4 and 7 times its own price of what it has destroyed.
+
+- `world.Rank[i]` is the level, from 0 to 3. `DeedsOf(i)` is what it has destroyed: its share of the harm times the price of the victim, so it does not matter who fires the last shot. Buildings count half. Buildings and one-way drones learn nothing.
+- Damage rises to 106, 112 and 120%, the harm it takes falls to 95, 90 and 84%. The highest level also repairs 1% a second when it is left in peace. Both numbers are inside `Blow` and `Taken`, so units and the computer count with them already.
+- The steps are small on purpose: two new tanks still beat the best one. In 80 matches of the computer, who led after 14 minutes won 65 of 73 with these bonuses and 68 of 72 without them, so they do not decide a match.
+
 ## Drones, lasers and jamming
 
 `World.Drones.cs`. They answer each other, so that no army of one kind wins.

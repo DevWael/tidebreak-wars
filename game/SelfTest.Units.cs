@@ -119,6 +119,18 @@ public partial class SelfTest
         await Frames(3);
         Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")) && menu.Pictures.ContainsKey(Type("shrike")) && menu.Pictures.ContainsKey(Type("hush")), $"{menu.Pictures.Count}");
 
+        // Veterans: the level shows on the unit and on its card.
+        int old = await Put("halberd", 0, home + 6 * Map.Width + 10);
+        battle.Paused = true;
+        await Frames(3);
+        world.Rank[old] = 2;
+        battle.Paused = false;
+        await Until(() => battle.Now.Rank[old] == 2, 60);
+        battle.SelectOnly(old);
+        await Frames(3);
+        Check("a veteran is known by its level", battle.Now.Rank[old] == 2 && battle.Selected.Contains(old));
+        Shoot("veteran");
+
         // Hackers: the pointer says what they can do, and the screen shows what is hacked and for how long.
         int spy = await Put("hacker", 0, home + 14 * Map.Width - 20), victim = await Put("radar-uplink", 1, home + 14 * Map.Width + 8);
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f - 12, Map.CentreY(home) / 1000f + 28), 100, 0);
