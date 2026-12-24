@@ -182,6 +182,12 @@ public sealed partial class Map
     public static int CentreX(int cell) => cell % Width * CellSize + CellSize / 2;
     public static int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
 
+    /// <summary>
+    /// A building with an even number of cells reaches a cell further to the one side of its middle than to the other. So on
+    /// the second side, where everything is turned round, it has to be put this much further to stand on the same ground.
+    /// </summary>
+    public static int ShiftFor(UnitType building, int side) => side == 0 ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 ? Width : 0);
+
     /// <summary>The middle of a building that is put at a cell, in mm. With an even number of cells it lies between two of them.</summary>
     public static int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
     public static int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);

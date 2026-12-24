@@ -10,3 +10,6 @@ wide-drop,Low Pass,The next bombs hit half as hard again but anti-air hits it mo
 jink,Jink,Takes half the damage and flies faster for 5 seconds,burst,0,5000,25000,0,0,130,100,100,100,50,0,none,0,1
 overcharge,Overcharge,The laser works twice as fast for 6 seconds,burst,0,6000,30000,0,0,100,100,100,50,100,0,none,0,1
 full-power,Full Power,Jams half as far again for 8 seconds,burst,0,8000,35000,0,0,60,150,100,100,100,0,none,0,1
+ram-speed,Ram Speed,70% faster and tougher for 4 seconds,burst,0,4000,25000,0,0,170,100,100,100,70,0,none,0,1
+rapid-salvo,Rapid Salvo,Loads twice as fast for 10 seconds,burst,0,10000,45000,0,0,100,100,100,50,100,0,none,0,1
+full-steam,Full Steam,Twice as fast for 6 seconds,burst,0,6000,40000,0,0,200,100,100,100,100,0,none,0,1

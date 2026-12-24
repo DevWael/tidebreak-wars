@@ -32,10 +32,10 @@ public sealed class Builder
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
     // One War Hangar spends what six extractors earn, so a second one only comes when money is left over.
-    private static readonly string[] _order =
+    private static readonly Role[] _order =
     [
-        "fusion-plant", "brine-extractor", "barracks", "war-hangar", "brine-extractor", "radar-uplink", "fusion-plant", "brine-extractor", "airfield",
-        "brine-extractor", "naval-yard", "fusion-plant", "brine-extractor", "brine-extractor", "fusion-plant", "brine-extractor", "brine-extractor",
+        Role.Power, Role.Extractor, Role.Barracks, Role.Factory, Role.Extractor, Role.Tech, Role.Power, Role.Extractor, Role.Airfield,
+        Role.Extractor, Role.Yard, Role.Power, Role.Extractor, Role.Extractor, Role.Power, Role.Extractor, Role.Extractor,
     ];
     private const int Least = 5, Ahead = 35 * Second; // the smallest army it sends, and how long before the Ebb
     private const int Rich = 2500, MostHangars = 3;
@@ -51,7 +51,7 @@ public sealed class Builder
     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
     private readonly Habits _habits;
     private readonly int[] _plan;
-    private readonly int _flak, _command, _plant, _extractor, _hangar, _yard, _turret, _skiff, _tank, _ship;
+    private readonly int _flak, _command, _plant, _extractor, _hangar, _yard, _turret, _skiff; // of its own union
     private readonly Post[] _role;
     private readonly int[] _generation, _way, _sentAt, _busyAt; // _busyAt: until when a factory has enough to do
     private Random64 _dice;
@@ -65,10 +65,9 @@ public sealed class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         Catalogue types = _world.Types;
         _level = level;
-        _plan = [.. _order.Select(id => match.OwnType(player, types.Find(id)))];
-        (_command, _plant, _extractor, _hangar, _yard) = (types.Find("harbour-command"), types.Find("fusion-plant"), types.Find("brine-extractor"), types.Find("war-hangar"), types.Find("naval-yard"));
-        (_turret, _skiff, _tank, _ship) = (types.Find("sentinel-turret"), match.OwnType(player, types.Find("skiff-lancer")), match.OwnType(player, types.Find("halberd")), types.Find("lamplighter"));
-        _flak = types.Find("skyguard");
+        _plan = [.. _order.Select(role => match.Own(player, role))];
+        int Own(Role role) => match.Own(player, role);
+        (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
         int slots = _world.X.Length;
         _looked = new int[LookWide * LookHigh];
         Array.Fill(_looked, -10_000);
@@ -92,11 +91,8 @@ public sealed class Builder
 
     private bool OnMap(int x, int y) => (uint)x < _world.Map.Wide && (uint)y < _world.Map.High;
 
-    /// <summary>
-    /// The same for the place of a building. One with an even number of cells reaches a cell further to the one side of its
-    /// middle than to the other, so the second side has to put it a cell further to stand on the same ground.
-    /// </summary>
-    private int TurnFor(UnitType building, int cell) => _side == 0 ? cell : Turn(cell) + (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !_world.Map.Plan.Facing ? Map.Width : 0);
+    /// <summary>The same for the place of a building.</summary>
+    private int TurnFor(UnitType building, int cell) => Turn(cell) + Map.ShiftFor(building, _side);
 
     public void Think()
     {
@@ -207,7 +203,7 @@ public sealed class Builder
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air, Damage: > 0 }).Sum(i => _world.TypeOf(i).Cost);
         if (!guarding && flyers > 0 && Count(_flak) < Math.Min(4, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
         int turrets = Count(_turret), hangars = Count(_hangar);
-        if (!guarding && turrets < (Me.Money > Rich && !_growing ? Turrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= 10) Order(_turret);
+        if (!guarding && turrets < (Me.Money > Rich && !_growing ? Turrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
         _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || Count(t) < _habits.Extractors && HasRoomForExtractor()));
         // An army for what it has to guard comes before more to guard.
         if (busy || hangars > 0 && !Guarding && Me.Money < 3000) return;
@@ -307,7 +303,7 @@ public sealed class Builder
     private (int Type, int Score) BestOf(int factory)
     {
         (int Type, int Score) best = (-1, 0);
-        int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.Type[e.Unit] == _flak).Sum(e => _world.TypeOf(e.Unit).Cost);
+        int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.TypeOf(e.Unit).Role == Role.AntiAir).Sum(e => _world.TypeOf(e.Unit).Cost);
         // What a jammer would spoil: drones, and whoever fires missiles.
         int flying = _world.Types.All.Where(t => t.IsDrone || t.Guns.Any(g => g.CanBeStopped)).Sum(t => _expects[t.Index]);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
@@ -364,7 +360,7 @@ public sealed class Builder
     private long Rate(UnitType from, UnitType to)
     {
         if (_world.Types.GunFor(from.Index, to.Index) is not { } gun) return 0;
-        long harm = _world.Types.Blow(from.Index, to.Index) * (long)gun.HitChance / 100 * 1200 / (from.NeedsPad ? (from.RearmTicks + 20 * Second) / from.Ammo : gun.Reload);   // in 1/100 hit points a minute
+        long harm = _world.Types.Blow(from.Index, to.Index) * (long)gun.HitChance / 100 * 1200 / (from.NeedsPad ? (from.RearmTicks + 20 * Second) / from.Ammo : from.OneWay ? 40 * Second / from.Figures : gun.Reload);   // in 1/100 hit points a minute; one-way drones have a shot each and are gone
         int far = _world.Types.GunFor(to.Index, from.Index)?.Range ?? gun.Range;
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
         return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;

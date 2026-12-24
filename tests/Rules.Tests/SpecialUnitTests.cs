@@ -14,7 +14,7 @@ public class SpecialUnitTests
     [Fact]
     public void A_country_has_its_own_tank_instead_of_the_one_of_the_union()
     {
-        var match = new Match(Today.Bases(1).With("germany", "egypt"));
+        var match = new Match(Today.Bases(1).With("germany", "france"));
         Assert.True(match.IsFor(0, Type("panther")));
         Assert.False(match.IsFor(0, Type("halberd")));
         Assert.False(match.IsFor(1, Type("panther")));
@@ -28,7 +28,7 @@ public class SpecialUnitTests
     public void What_moves_in_another_way_comes_on_top()
     {
         var match = new Match(Today.Bases(1).With("libya", "usa"));
-        Assert.True(match.IsFor(0, Type("desert-raider")) && match.IsFor(0, Type("skiff-lancer")));
+        Assert.True(match.IsFor(0, Type("desert-raider")) && match.IsFor(0, Type("mule")));
         Assert.False(match.IsFor(1, Type("desert-raider")));
         Assert.True(match.IsFor(1, Type("ghost")) && !match.IsFor(1, Type("nightjar")));
     }

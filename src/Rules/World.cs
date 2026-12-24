@@ -334,7 +334,7 @@ public sealed partial class World
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SinkDrones(); }
+        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); }
         FindPaths();
         Move();
         if (Settings.Combat) Crush();
