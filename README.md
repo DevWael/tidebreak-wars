@@ -47,6 +47,10 @@ A button on the start screen chooses between two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
+![A base with the build menu, and a War Hangar making five Skiff Lancers](design/shots/base.jpg)
+
+The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Controls.
+
 **The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for five units, right-click to take one back. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
@@ -94,7 +98,7 @@ dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a 
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
-tools/selftest.sh                                                       # the same in three parts side by side, on a computer without a screen
+tools/selftest.sh                                                       # the same in five parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```

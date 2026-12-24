@@ -34,7 +34,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         if (Battle.Placing < 0) return;
         UnitType type = Battle.Match.World.Types[Battle.Placing];
-        if (type.Income == 0) PaintReach(now, type);
+        if (!type.OnVent) PaintReach(now, type);
         if (Battle.PlaceCell < 0) return;
         PaintCells(now, type);
         PaintAdvice(type);

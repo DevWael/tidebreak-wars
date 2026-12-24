@@ -9,10 +9,12 @@ public sealed partial class Hud : Control
     public readonly Battle Battle;
     /// <summary>Seconds since the battle started. It also runs while the match is paused.</summary>
     public double Clock { get; private set; }
+    /// <summary>Where the mouse is in this frame.</summary>
+    public Vector2 Mouse { get; private set; }
     public Rect2 MapBox => _minimap.MapBox;
     public Rect2 MapFrame => _minimap.Frame;
     /// <summary>Where the panel at the upper left ends.</summary>
-    public float LeftBottom => Battle.Base != null ? Part<ResourcePanel>().Bottom : Part<ScorePanel>().Bottom;
+    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Battle.Base != null ? Part<ResourcePanel>().Bottom : Part<ScorePanel>().Bottom);
 
     /// <summary>What the mouse rests on, and for how long.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipShown { get; private set; }
@@ -30,7 +32,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), new ResourcePanel(this), new AlertList(this), _minimap, new MatchControls(this), new BuildMenu(this), new SelectionPanel(this), new GroupBar(this), messages, new PointerAdvice(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new TideClock(this), new ScorePanel(this), new ResourcePanel(this), new AlertList(this), _minimap, new MatchControls(this), new BuildMenu(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), messages, new PointerAdvice(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -43,7 +45,7 @@ public sealed partial class Hud : Control
     public override void _Process(double delta)
     {
         Clock += delta;
-        Vector2 mouse = GetViewport().GetMousePosition();
+        Vector2 mouse = Mouse = GetViewport().GetMousePosition();
         (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
@@ -108,7 +110,7 @@ public abstract partial class HudPart(Hud hud) : Control
         return null;
     }
 
-    protected bool Hovers(Rect2 box) => !Battle.Paused && box.HasPoint(GetViewport().GetMousePosition());
+    protected bool Hovers(Rect2 box) => !Battle.Paused && box.HasPoint(hud.Mouse);
 
     public void Press(InputEventMouseButton press)
     {

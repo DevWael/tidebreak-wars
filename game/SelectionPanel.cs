@@ -74,24 +74,37 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         int[] units = [.. Battle.Selected.OrderBy(i => now.Type[i]).ThenBy(i => i)];
         int columns = Math.Max(14, (units.Length + 1) / 2);
-        float wide = box.Size.X / columns, high = 32;
+        float wide = box.Size.X / columns, gap = Math.Min(2.5f, wide * 0.25f);
+        const float high = 32, top = 30;
         for (int n = 0; n < units.Length; n++)
         {
             int unit = units[n];
             bool leads = now.Type[unit] == Battle.Subgroup;
-            var tile = new Rect2(box.Position.X + n % columns * wide, box.Position.Y + 30 + n / columns * (high + 3), wide - 2.5f, high);
-            bool hot = Hovers(tile);
-            Part(this, tile, leads ? new Color("24506f") : new Color("142733"), hot ? Ink : leads ? new Color("5aa9d6", 0.8f) : new Color(Line, 0.25f));
-            if (wide > 20) Icon(this, Icons.Of(Battle.Match.World.Types[now.Type[unit]]), tile.GetCenter() - new Vector2(0, 4), 22, leads ? Ink : Quiet);
-            Bar(this, new Rect2(tile.Position.X + 2, tile.End.Y - 6, tile.Size.X - 4, 4), now.Health[unit], OfHealth(now.Health[unit]));
-            if (now.Caught[unit] && Clock % 0.8 < 0.5) DrawRect(tile, new Color(Danger, 0.4f));
-            Button(tile, press =>
+            float health = now.Health[unit];
+            var tile = new Rect2(box.Position.X + n % columns * wide, box.Position.Y + top + n / columns * (high + 3), wide - gap, high);
+            if (wide > 15)
             {
-                if (Battle.HoldsCtrl(press)) Battle.SelectOnly(i => Battle.Now.Type[i] == now.Type[unit]); // on a Mac this comes as a right-click
-                else if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit);
-                else Battle.SelectOnly(unit);
-            });
+                Part(this, tile, leads ? new Color("24506f") : new Color("142733"), Hovers(tile) ? Ink : leads ? new Color("5aa9d6", 0.8f) : new Color(Line, 0.25f));
+                if (wide > 20) Icon(this, Icons.Of(Battle.Match.World.Types[now.Type[unit]]), tile.GetCenter() - new Vector2(0, 4), 22, leads ? Ink : Quiet);
+                Bar(this, new Rect2(tile.Position.X + 2, tile.End.Y - 6, tile.Size.X - 4, 4), health, OfHealth(health));
+            }
+            else
+            {
+                // A crowd: each one is a thin column as high as its health. Round corners would cost more time than the whole rest of the screen.
+                DrawRect(tile, leads ? new Color("24506f") : new Color("142733"));
+                DrawRect(new Rect2(tile.Position.X, tile.End.Y - high * health, tile.Size.X, high * health), new Color(OfHealth(health), leads ? 0.9f : 0.55f));
+            }
+            if (now.Caught[unit] && Clock % 0.8 < 0.5) DrawRect(tile, new Color(Danger, 0.4f));
         }
+        Button(new Rect2(box.Position.X, box.Position.Y + top, box.Size.X, high * 2 + 3), press =>
+        {
+            int n = (int)((press.Position.X - box.Position.X) / wide) + (press.Position.Y - box.Position.Y - top > high + 1.5f ? columns : 0);
+            if (n < 0 || n >= units.Length) return;
+            int unit = units[n];
+            if (Battle.HoldsCtrl(press)) Battle.SelectOnly(i => Battle.Now.Type[i] == Battle.Now.Type[unit]); // on a Mac this comes as a right-click
+            else if (press.ButtonIndex == MouseButton.Right) Battle.Deselect(unit);
+            else Battle.SelectOnly(unit);
+        });
     }
 
     /// <summary>One unit alone shows its numbers.</summary>

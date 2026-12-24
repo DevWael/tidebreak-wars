@@ -17,6 +17,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
     public IReadOnlyDictionary<Act, Rect2> Buttons => _keys;
+    public Rect2 PageBox(Tab tab) => _keys.GetValueOrDefault(Pages.First(p => p.Tab == tab).Act);
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
 
