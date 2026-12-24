@@ -45,10 +45,8 @@ public partial class Battle : Node3D
         Level = level;
         Seed = seed;
         _demo = demo;
-        Match = new Match(seed);
+        Match = new Match(MatchSetup.Duel(seed, demo ? BotLevel.Medium : null, level));
         Match.World.KeepEvents = true;
-        Match.AddBot(1, level);
-        if (demo) Match.AddBot(0, BotLevel.Medium);
         Routes = new Routes(this);
     }
 
@@ -68,7 +66,8 @@ public partial class Battle : Node3D
             },
             CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
-        for (int v = 0; v < 3; v++) AddChild(_vents[v] = new VentModel(VentPlace(v), _terrain.Land));
+        _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
+        foreach (VentModel vent in _vents) AddChild(vent);
         Now.Read(Match);
         _before.Read(Match);
         _focus = new Vector3(150, 0, 135);
@@ -78,11 +77,7 @@ public partial class Battle : Node3D
 
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
 
-    public Vector3 VentPlace(int vent)
-    {
-        int cell = Match.VentCell[vent];
-        return Snapshot.OnGround(Match.World.Map, cell);
-    }
+    public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 
     public Vector3 PlaceOf(int i)
     {
@@ -122,8 +117,9 @@ public partial class Battle : Node3D
         Now.Events.Clear();
         Now.Read(Match);
         _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
-        Book.Follow(Match.World, Now);
+        Book.Follow(Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);
+        ForgetTheLost();
         FixSubgroup();
         foreach (Event happened in Now.Events) React(happened);
         LeaveTrails();
@@ -131,9 +127,9 @@ public partial class Battle : Node3D
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon) _sounds.Voices.Announce(team == Player ? "winning" : "losing");
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
-        if (Enumerable.Range(_before.Count, Math.Max(0, Now.Count - _before.Count)).Any(i => Now.Team[i] == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
+        if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
-        foreach (Command order in _orders) { Match.Give(order); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }
+        foreach (Command order in _orders) { Match.Give(Now.WithIds(order)); _notes.GetValueOrDefault(order)?.SentAt = Now.Tick; _notes.Remove(order); }
         _orders.Clear();
         _step = Task.Run(Match.Step);
     }

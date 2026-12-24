@@ -13,16 +13,22 @@ public sealed class Snapshot
     public readonly float[] Health = new float[Capacity];
     public readonly int[] Type = new int[Capacity]; // its number in the catalogue
     public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
-    public readonly byte[] Team = new byte[Capacity];
+    public readonly byte[] Player = new byte[Capacity], Team = new byte[Capacity];
+    public readonly int[] Id = new int[Capacity]; // orders name units by this number, not by their slot
     public readonly int[] Destination = new int[Capacity];
+    // The orders of the player's own units: the present one with its place and the slot of its target, and what comes after it.
+    public readonly OrderKind[] Order = new OrderKind[Capacity];
+    public readonly int[] Goal = new int[Capacity], Target = new int[Capacity];
+    public readonly bool[] WaitsForTide = new bool[Capacity]; // the order goes on when the sea allows
+    public readonly (OrderKind Kind, int Cell, int Target)[][] Plan = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<(OrderKind, int, int)>())];
     public readonly int[][] Waypoints = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<int>())];
     public readonly Stance[] Stances = new Stance[Capacity];
     public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
-    public readonly int[] Owner = new int[3];
-    public readonly float[] Capture = new float[3];
-    public readonly bool[] Contested = new bool[3];
+    public int[] Owner = [];                // of each vent of the map
+    public float[] Capture = [];
+    public bool[] Contested = [];
     public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
     public readonly List<Event> Events = [];
     public int Count, Tick, Winner, LeadChanges;
@@ -41,7 +47,9 @@ public sealed class Snapshot
             Alive[i] = world.Alive[i];
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
+            Player[i] = world.Player[i];
             Team[i] = world.Team[i];
+            Id[i] = world.IdOf(i);
             if (!Alive[i]) continue;
             Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
@@ -52,14 +60,21 @@ public sealed class Snapshot
             Caught[i] = world.IsCaught(i);
             Moving[i] = world.IsMoving(i);
             Destination[i] = world.Destination(i);
-            Waypoints[i] = Team[i] == Battle.Player ? [.. world.Waypoints(i)] : [];
+            bool mine = Player[i] == Battle.Player;
+            Order[i] = mine ? world.Order[i] : OrderKind.None;
+            Goal[i] = mine ? world.GoalOf(i) : -1;
+            Target[i] = mine ? world.TargetOf(i) : -1;
+            WaitsForTide[i] = mine && world.WaitsForTide(i);
+            Plan[i] = mine ? world.PlanOf(i) : [];
+            Waypoints[i] = mine ? [.. world.Waypoints(i)] : [];
             Stances[i] = world.Stances[i];
             Locked[i] = world.Locked[i];
             Auto[i] = world.Auto[i];
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
         }
-        for (int v = 0; v < 3; v++)
+        if (Owner.Length != match.Owner.Length) (Owner, Capture, Contested) = (new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length]);
+        for (int v = 0; v < Owner.Length; v++)
         {
             Owner[v] = match.Owner[v];
             Capture[v] = match.Capture[v] / (float)Match.CaptureTime;
@@ -75,6 +90,9 @@ public sealed class Snapshot
         Events.AddRange(world.Events);
         world.Events.Clear();
     }
+
+    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it.</summary>
+    public Command WithIds(Command order) => order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
 
     /// <summary>Height of the ground as it is drawn, in m.</summary>
     public static float GroundAt(Map map, int x, int y) => Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);

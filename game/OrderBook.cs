@@ -15,6 +15,8 @@ public sealed class Step(Command order)
     /// <summary>Where it leads. For an attack this is the last place at which the target was seen, never more.</summary>
     public int Cell { get; set; } = order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd);
 
+    public bool TargetIsLost { get; set; }
+
     private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
 }
 
@@ -43,18 +45,21 @@ public sealed class OrderBook
     }
 
     /// <summary>Drops the steps that are done. Called between two ticks, when the rules stand still.</summary>
-    public void Follow(World world, Snapshot now)
+    public void Follow(Snapshot now)
     {
         for (int unit = 0; unit < now.Count; unit++)
         {
             List<Step> steps = _steps[unit];
             if (steps.Count == 0) continue;
             if (!now.Alive[unit]) { steps.Clear(); continue; }
-            int known = steps.Count(s => s.SentAt < now.Tick), left = world.Waypoints(unit).Count() + (world.Order[unit] == OrderKind.None ? 0 : 1);
+            int known = steps.Count(s => s.SentAt < now.Tick), left = now.Plan[unit].Length + (now.Order[unit] == OrderKind.None ? 0 : 1);
             if (known > left) steps.RemoveRange(0, known - left);
             foreach (Step step in steps)
-                if (step.Order.Kind == OrderKind.Attack && step.Order.Target is var target && target < now.Count && now.Alive[target])
-                    step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
+            {
+                if (step.Order.Kind != OrderKind.Attack || step.TargetIsLost || step.Order.Target is not (>= 0 and var target)) continue;
+                if (!now.Alive[target]) step.TargetIsLost = true; // another unit may have its slot later
+                else step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
+            }
         }
     }
 }

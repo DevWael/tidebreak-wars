@@ -6,16 +6,10 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>What the computer player does with its army, and how the levels differ.</summary>
 public class BotTests
 {
-    private static Match Start(ulong seed, BotLevel blue, BotLevel red)
-    {
-        var match = new Match(seed);
-        match.AddBot(0, blue);
-        match.AddBot(1, red);
-        return match;
-    }
+    private static Match Start(ulong seed, BotLevel blue, BotLevel red) => new(MatchSetup.Duel(seed, blue, red));
 
-    private static IEnumerable<(int Tick, Command Command)> Orders(Match match, int team) =>
-        match.Log.Where(l => l.Command.Team == team && l.Command.Kind != OrderKind.SetAuto);
+    private static IEnumerable<(int Tick, Command Command)> Orders(Match match, int player) =>
+        match.Log.Where(l => l.Command.Player == player && l.Command.Kind != OrderKind.SetAuto);
 
     [Theory]
     [InlineData(BotLevel.Easy, BotLevel.Hard)]
@@ -24,16 +18,14 @@ public class BotTests
     {
         Match first = Start(7, blue, red);
         for (int t = 0; t < 3000; t++) first.Step();
-        var replay = new Match(7);
-        replay.SetSupply(0, blue);
-        replay.SetSupply(1, red);
+        var replay = new Match(first.Setup, replay: true);
         int next = 0;
         for (int t = 0; t < 3000; t++)
         {
             while (next < first.Log.Count && first.Log[next].Tick == t) replay.Give(first.Log[next++].Command);
             replay.Step();
         }
-        Assert.Equal(first.World.Fingerprint(), replay.World.Fingerprint());
+        Assert.Equal(first.Fingerprint(), replay.Fingerprint());
     }
 
     [Theory]
@@ -54,8 +46,7 @@ public class BotTests
     {
         int Wave(BotLevel level)
         {
-            var match = new Match(1);
-            match.SetSupply(0, level);
+            var match = new Match(MatchSetup.Duel(1, level), replay: true);
             int before = match.ArmySize(0);
             for (int t = 0; t < Match.ReinforceEvery; t++) match.Step();
             return match.ArmySize(0) - before;
@@ -68,15 +59,14 @@ public class BotTests
     [InlineData(BotLevel.Easy, false)]
     public void A_good_commander_sends_hurt_units_home(BotLevel level, bool sends)
     {
-        var match = new Match(5);
-        match.AddBot(0, level);
+        var match = new Match(MatchSetup.Duel(5, level));
         for (int t = 0; t < 900; t++) match.Step();
         World world = match.World;
         int tank = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Map.InBase(0, world.CellOf(i)));
         world.Health[tank] = Today.Unit(Mover.Tank).Health * 15;
         int from = match.Log.Count;
         for (int t = 0; t < 200; t++) match.Step();
-        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(tank) && Map.InBase(0, l.Command.Cell));
+        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(world.IdOf(tank)) && Map.InBase(0, l.Command.Cell));
         Assert.Equal(sends, sent);
     }
 
@@ -89,8 +79,7 @@ public class BotTests
             int lost = 0;
             Parallel.For(1, 7, seed =>
             {
-                var match = new Match((ulong)seed);
-                match.AddBot(0, level);
+                var match = new Match(MatchSetup.Duel((ulong)seed, level));
                 for (int t = 0; t < Tide.Cycle; t++) match.Step();
                 Interlocked.Add(ref lost, match.World.LostToWater[0]);
             });
@@ -117,10 +106,13 @@ public class BotTests
                 for (; next < match.Log.Count; next++)
                 {
                     Command order = match.Log[next].Command;
-                    if (order.Team != 0 || order.Kind == OrderKind.SetAuto) continue;
-                    foreach (int i in order.Units)
-                        if (order.Kind == OrderKind.Move) { if (world.Health[i] < world.TypeOf(i).Health * 35) goingHome.Add(i); }
-                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(i) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                    if (order.Player != 0 || order.Kind == OrderKind.SetAuto) continue;
+                    foreach (int id in order.Units)
+                    {
+                        if (world.SlotOf(id) is not (>= 0 and var i)) continue; // lost in this very tick
+                        if (order.Kind == OrderKind.Move) { if (world.Health[i] < world.TypeOf(i).Health * 35) goingHome.Add(id); }
+                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(id) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                    }
                 }
             }
         });

@@ -18,7 +18,7 @@ public partial class SpeedTest : Node3D
     private const int SpeedUp = 8, Most = 600;
     private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp), WarmUp = 3, Goal = 60;
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0x33323FA4424A19FAUL;
+    private const ulong Expected = 0x823656F70E8B06A8UL;
 
     private readonly List<(int Units, Quality? Level)> _rounds = [];
     private readonly StringBuilder _report = new();
@@ -79,9 +79,9 @@ public partial class SpeedTest : Node3D
         AddChild(_effects = new Effects());
         AddChild(new Graphics());
         FreeRate();
-        foreach (int cell in Match.VentCell)
+        foreach (Vent place in map.Vents)
         {
-            var vent = new VentModel(Snapshot.OnGround(map, cell), _terrain.Land);
+            var vent = new VentModel(Snapshot.OnGround(map, place.Cell), _terrain.Land);
             AddChild(vent);
             vent.Show(0, -1, false, 0, 0);
         }
@@ -206,7 +206,7 @@ public partial class SpeedTest : Node3D
                 Vector3 up = _terrain.Land.NormalAt(place.X, place.Z, 2.6f), side = up.Cross(turn.Z).Normalized();
                 turn = new Basis(side, up, side.Cross(up));
             }
-            _units.Draw(i, kind, _world.Team[i], place, turn, _heading[i], Mathf.Atan2(target.X - place.X, target.Z - place.Z), _moving[i] ? 1 : 0, 0);
+            _units.Draw(i, _world.TypeOf(i), _world.Team[i], place, turn, _heading[i], Mathf.Atan2(target.X - place.X, target.Z - place.Z), _moving[i] ? 1 : 0, 0);
         }
         _units.End();
         // Trails and shots come 20 times a second, as often as in a real match.
@@ -233,7 +233,7 @@ public partial class SpeedTest : Node3D
         Mover kind = _world.Kind[_shooter];
         Vector3 from = _place[_shooter], way = _place[Target(_shooter)] - from;
         Vector3 to = from + (way.Length() > 45 ? way.Normalized() * 45 : way) + Vector3.Up * 1.8f;
-        _effects.Shot(kind, _units.Fire(_shooter, kind, from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        _effects.Shot(kind, _units.Fire(_shooter, _world.TypeOf(_shooter), from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
         _effects.Hit(to, true, false);
         if (_shooter % 20 == 0) _effects.Explode(from, 1);
     }

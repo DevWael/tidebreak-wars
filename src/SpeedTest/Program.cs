@@ -74,7 +74,7 @@ int War(int units, int minutes)
         if (t % 800 == 0)
             for (int team = 0; team < 2; team++)
                 for (int part = 0; part < 3; part++)
-                    world.Give(new Command((byte)team, OrderKind.AttackMove, Match.VentCell[(part + t / 800) % 3], -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
+                    world.Give(new Command((byte)team, OrderKind.AttackMove, world.Map.Vents[(part + t / 800) % 3].Cell, -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
         for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * 50); if (world.Aim[i] >= 0) inFight++; }
         long start = Stopwatch.GetTimestamp();
         world.Step();
@@ -88,9 +88,7 @@ int War(int units, int minutes)
 
 Match Play(ulong seed, BotLevel blue, BotLevel red)
 {
-    var match = new Match(seed);
-    match.AddBot(0, blue);
-    match.AddBot(1, red);
+    var match = new Match(MatchSetup.Duel(seed, blue, red));
     while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
     return match;
 }
@@ -125,8 +123,7 @@ int Scripts(int count)
             Parallel.For(0, count, parallel, n =>
             {
                 byte me = (byte)(n % 2);
-                var match = new Match((ulong)(n / 2) + 1);
-                match.AddBot((byte)(1 - me), level);
+                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null));
                 World world = match.World;
                 while (match.Winner < 0)
                 {
@@ -136,8 +133,8 @@ int Scripts(int count)
                             int[] units = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == me && (!spread || i / 2 % 3 == v && world.Order[i] == OrderKind.None))];
                             if (units.Length == 0) continue;
                             long x = units.Sum(i => (long)world.X[i]) / units.Length, y = units.Sum(i => (long)world.Y[i]) / units.Length;
-                            int vent = spread ? v : Enumerable.Range(0, 3).OrderBy(w => match.Owner[w] == me).ThenBy(w => Math.Abs(Match.VentX(w) - x) + Math.Abs(Match.VentY(w) - y)).First();
-                            match.Give(new Command(me, OrderKind.AttackMove, Match.VentCell[vent], -1, units));
+                            int vent = spread ? v : Enumerable.Range(0, 3).OrderBy(w => match.Owner[w] == me).ThenBy(w => Math.Abs(world.Map.Vents[w].X - x) + Math.Abs(world.Map.Vents[w].Y - y)).First();
+                            match.Give(new Command(me, OrderKind.AttackMove, world.Map.Vents[vent].Cell, -1, [.. units.Select(world.IdOf)]));
                             if (!spread) break;
                         }
                     match.Step();
@@ -166,6 +163,6 @@ int Bots(int count, BotLevel blue, BotLevel red)
     Console.WriteLine($"  lost to water      {Each(m => m.World.LostToWater.Sum()):F1} units; caught: tanks {Each(m => 100.0 * m.World.CaughtByKind[0] / m.World.UnitTicks):F2}%, ships {Each(m => 100.0 * m.World.CaughtByKind[2] / m.World.UnitTicks):F2}% of all unit time");
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, hulls overlap {Each(m => m.World.Overlap / (double)m.World.UnitTicks):F0} mm");
     // Compare this line before and after a change that should not alter the game.
-    Console.WriteLine($"  all matches        fingerprint {results.Aggregate(0UL, (sum, m) => sum * 1099511628211UL ^ m.World.Fingerprint()):X16}");
+    Console.WriteLine($"  all matches        fingerprint {results.Aggregate(0UL, (sum, m) => sum * 1099511628211UL ^ m.Fingerprint()):X16}");
     return 0;
 }

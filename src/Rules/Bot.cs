@@ -49,7 +49,8 @@ public sealed class Bot
     private int _lostInFights, _fearedInFights;
     private readonly Match _match;
     private readonly World _world;
-    private readonly byte _team;
+    private readonly byte _player, _team;       // who it is, and its side
+    private readonly Vent[] _vents;
     private readonly Skill _skill;
     private readonly Forecast _forecast;
     private readonly Roads _roads;
@@ -61,26 +62,29 @@ public sealed class Bot
     private readonly List<Duty> _plan = [], _try = [], _enemyHabit = [], _reply = [], _underWay = [];
     private int _mine;                          // the first groups are its own, the rest are the enemy's
     private readonly Duty[] _duty;              // the duty each unit was last given
-    private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _doubted, _changeCost = new int[Forecast.Most];
-    private readonly int[,] _habit = new int[Slices, 4]; // the enemy's strength at each vent, and elsewhere
+    private readonly int[] _oldX, _oldY, _oldTick, _orderedAt, _doubted, _generation, _changeCost = new int[Forecast.Most];
+    private readonly int[,] _habit;             // for each part of the tide: the enemy's strength at each vent, and elsewhere
     private (int Tick, int Before, int After) _expected = (-1, 0, 0); // what its army should be worth after the fight it is in
 
-    public Bot(Match match, byte team, BotLevel level, ulong seed)
+    public Bot(Match match, byte player, BotLevel level, ulong seed)
     {
         _match = match;
         _world = match.World;
-        _team = team;
+        _player = player;
+        _team = match.Setup.Players[player].Side;
+        _vents = _world.Map.Vents;
+        _habit = new int[Slices, _vents.Length + 1];
         Level = level;
         _skill = Skill.Of(level);
         _roads = match.Roads;
         _forecast = new Forecast(match, _roads);
-        _dice = new Random64(seed * 31 + team + 1);
+        _dice = new Random64(seed * 31 + player + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         Temper = (Temper)_dice.Next(3);
         _next = 20;
         _duty = new Duty[_world.X.Length];
         _oldX = new int[_duty.Length]; _oldY = new int[_duty.Length]; _oldTick = new int[_duty.Length];
-        _orderedAt = new int[_duty.Length]; _doubted = new int[_duty.Length];
+        _orderedAt = new int[_duty.Length]; _doubted = new int[_duty.Length]; _generation = new int[_duty.Length];
         Array.Fill(_oldTick, -1);
         Array.Fill(_orderedAt, -1000);
     }
@@ -106,6 +110,13 @@ public sealed class Bot
         _groups.Clear();
         _members.Clear();
         _plan.Clear();
+        for (int i = 0; i < _world.Count; i++)
+        {
+            if (_generation[i] == _world.Generation[i]) continue;
+            // Another unit has this slot now.
+            _generation[i] = _world.Generation[i];
+            (_duty[i], _oldTick[i], _orderedAt[i], _doubted[i]) = (default, -1, -1000, 0);
+        }
         Gather(_team);
         _mine = _groups.Count;
         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
@@ -119,7 +130,7 @@ public sealed class Bot
         {
             // A hunt goes on after the same prey, wherever its group is now.
             if (_plan[g].Goal != Goal.Hunt) continue;
-            int prey = _plan[g].Index, at = _members.FindIndex(_mine, m => m.Contains(prey));
+            int prey = _world.SlotOf(_plan[g].Index), at = _members.FindIndex(_mine, m => m.Contains(prey));
             _plan[g] = at < 0 ? default : new Duty(Goal.Hunt, at);
         }
         for (int i = 0; i < _world.Count; i++) { _oldX[i] = _world.X[i]; _oldY[i] = _world.Y[i]; _oldTick[i] = _world.Tick; }
@@ -130,7 +141,7 @@ public sealed class Bot
         int first = _groups.Count;
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.Team[i] != team) continue;
+            if (!_world.Alive[i] || _world.Team[i] != team || team == _team && _world.Player[i] != _player) continue;
             int home = -1;
             long nearest = 28_000L * 28_000;
             bool full = _groups.Count - first == Forecast.Most;
@@ -201,34 +212,34 @@ public sealed class Bot
             if (way > group.Type.Speed * _skill.Reaction / 3)
             {
                 long most = 800; // it must really head that way
-                for (int v = 0; v < 4; v++)
+                for (int v = 0; v <= _vents.Length; v++)
                 {
-                    int cell = v < 3 ? Match.VentCell[v] : Map.Home(group.Team, group.Kind);
+                    int cell = v < _vents.Length ? _vents[v].Cell : Map.Home(group.Team, group.Kind);
                     long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
                     long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
                     if (along > most) { most = along; best = v; }
                 }
             }
         }
-        if (best >= 0) return best == 3 ? new Duty(Goal.Home) : new Duty(Goal.Vent, best);
-        for (int v = 0; v < 3; v++) if (Near(group, v)) return new Duty(Goal.Vent, v);
+        if (best >= 0) return best == _vents.Length ? new Duty(Goal.Home) : new Duty(Goal.Vent, best);
+        for (int v = 0; v < _vents.Length; v++) if (Near(group, v)) return new Duty(Goal.Vent, v);
         if (!_skill.Replies) return default;
         int slice = Slice(_world.Tick + 20 * Tide.TicksPerSecond), liked = 0;
-        for (int v = 1; v < 3; v++) if (_habit[slice, v] > _habit[slice, liked]) liked = v;
-        return _habit[slice, liked] > _habit[slice, 3] / 3 ? new Duty(Goal.Vent, liked) : default;
+        for (int v = 1; v < _vents.Length; v++) if (_habit[slice, v] > _habit[slice, liked]) liked = v;
+        return _habit[slice, liked] > _habit[slice, _vents.Length] / 3 ? new Duty(Goal.Vent, liked) : default;
     }
 
-    private static bool Near(in Group group, int vent)
+    private bool Near(in Group group, int vent)
     {
-        long dx = Match.VentX(vent) - group.X, dy = Match.VentY(vent) - group.Y;
+        long dx = _vents[vent].X - group.X, dy = _vents[vent].Y - group.Y;
         return dx * dx + dy * dy < 45_000L * 45_000;
     }
 
     /// <summary>Counts the vents from its own side of the map, so both sides think alike.</summary>
-    private int Vent(int n) => _team == 0 ? n : 2 - n;
+    private int Vent(int n) => _team == 0 ? n : _vents.Length - 1 - n;
 
-    /// <summary>The middle vent lies on the corner of four cells, and each side aims for the one on its own side.</summary>
-    private int VentCell(int vent) => _team == 1 && vent == 1 ? Map.Cells - 1 - Match.VentCell[1] : Match.VentCell[vent];
+    /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
+    private int VentCell(int vent) => _team == 0 ? _vents[vent].Cell : Map.Cells - 1 - _vents[Vent(vent)].Cell;
 
     private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
 
@@ -238,14 +249,14 @@ public sealed class Bot
     {
         if (!_skill.Replies) return;
         int slice = Slice(_world.Tick), mine = Total(0, _mine);
-        Span<int> seen = stackalloc int[4];
+        Span<int> seen = stackalloc int[_vents.Length + 1];
         for (int g = _mine; g < _groups.Count; g++)
         {
-            int at = 3;
-            for (int v = 0; v < 3; v++) if (Near(_groups[g], v)) at = v;
+            int at = _vents.Length;
+            for (int v = 0; v < _vents.Length; v++) if (Near(_groups[g], v)) at = v;
             seen[at] += Forecast.WorthOf(_groups[g]);
         }
-        for (int v = 0; v < 4; v++) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
+        for (int v = 0; v <= _vents.Length; v++) _habit[slice, v] += (seen[v] - _habit[slice, v]) / 8;
 
         // Was the last fight as costly as expected? A clever enemy earns respect, a careless one invites attack.
         if (_expected.Tick >= 0 && _world.Tick >= _expected.Tick)
@@ -300,8 +311,8 @@ public sealed class Bot
         {
             _try.Clear();
             _try.AddRange(_plan);
-            if (n < 3) for (int g = 0; g < _mine; g++) { if (!IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Vent, Vent(n)); } // everything at one place
-            else if (n == 3) for (int g = 0; g < _mine; g++) { if (IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Home); } // repair everyone who needs it
+            if (n < _vents.Length) for (int g = 0; g < _mine; g++) { if (!IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Vent, Vent(n)); } // everything at one place
+            else if (n == _vents.Length) for (int g = 0; g < _mine; g++) { if (IsHurt(_members[g][0])) _try[g] = new Duty(Goal.Home); } // repair everyone who needs it
             else
             {
                 Change(_try, _mine, enemies);
@@ -348,7 +359,7 @@ public sealed class Bot
     private void Change(List<Duty> duties, int count, int prey)
     {
         int g = _dice.Next(count), what = _dice.Next(10);
-        Duty duty = what < 6 ? new Duty(Goal.Vent, Vent(_dice.Next(3)), _dice.Next(4) == 0 ? (1 + _dice.Next(4)) * 100 : 0)
+        Duty duty = what < 6 ? new Duty(Goal.Vent, Vent(_dice.Next(_vents.Length)), _dice.Next(4) == 0 ? (1 + _dice.Next(4)) * 100 : 0)
             : what < 8 ? new Duty(Goal.Home)
             : what == 8 && prey > 0 ? new Duty(Goal.Hunt, _mine + _dice.Next(prey))
             : default;
@@ -376,7 +387,7 @@ public sealed class Bot
         (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (85, 100, 30), _ => (100, 100, 40) };
         int points = (_forecast.Points[me] - _forecast.Points[other]) / Tide.TicksPerSecond;
         int kept = 0;
-        for (int v = 0; v < 3; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
+        for (int v = 0; v < _vents.Length; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
         // Near the end of the match only points count.
         int left = Math.Min(250, _match.PointsToWin - Math.Max(_match.Score(0), _match.Score(1)));
         return points + (kept + (_forecast.Worth[me] * own - _forecast.Worth[other] * kill) / 10_000) * left / 250;
@@ -491,21 +502,21 @@ public sealed class Bot
         return _forecast.MayArrive(_team, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
     }
 
-    /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the unit it is after.</summary>
-    private Duty Lasting(Duty duty) => duty.Goal == Goal.Hunt ? new Duty(Goal.Hunt, _members[duty.Index][0]) : duty;
+    /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the id of a unit it is after.</summary>
+    private Duty Lasting(Duty duty) => duty.Goal == Goal.Hunt ? new Duty(Goal.Hunt, _world.IdOf(_members[duty.Index][0])) : duty;
 
     private bool NeedsOrder(int i, Duty duty)
     {
         if (duty.Goal == Goal.Hunt)
         {
-            if (_duty[i].Goal != Goal.Hunt || !_members[duty.Index].Contains(_duty[i].Index)) return true;
+            if (_duty[i].Goal != Goal.Hunt || !_members[duty.Index].Contains(_world.SlotOf(_duty[i].Index))) return true;
             // The prey moves, so now and then the hunters need a new direction.
             return _world.Tick - _orderedAt[i] > (_world.Order[i] == OrderKind.None ? 4 : 10) * Tide.TicksPerSecond && _world.Aim[i] < 0;
         }
         if (_duty[i] != duty) return true;
         if (_world.Order[i] != OrderKind.None || _world.Tick - _orderedAt[i] < 4 * Tide.TicksPerSecond) return false;
         if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Land || !_world.Map.IsSafe(_team, Mover.Land, _world.CellOf(i)));
-        long dx = Match.VentX(duty.Index) - _world.X[i], dy = Match.VentY(duty.Index) - _world.Y[i];
+        long dx = _vents[duty.Index].X - _world.X[i], dy = _vents[duty.Index].Y - _world.Y[i];
         return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
     }
 
@@ -517,9 +528,9 @@ public sealed class Bot
             bool wanted = ability == Ability.LockDown ? Level >= BotLevel.Hard : Level > BotLevel.Easy;
             var units = new List<int>();
             for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if (_world.TypeOf(i).Ability == ability && _world.Auto[i] != wanted) units.Add(i);
-            if (units.Count > 0) _match.Give(new Command(_team, OrderKind.SetAuto, wanted ? 1 : 0, -1, [.. units]));
+            if (units.Count > 0) Send(OrderKind.SetAuto, wanted ? 1 : 0, [.. units]);
         }
     }
 
-    private void Send(OrderKind kind, int cell, int[] units) => _match.Give(new Command(_team, kind, cell, -1, units, Cautious: _skill.Tide));
+    private void Send(OrderKind kind, int cell, int[] units) => _match.Give(new Command(_player, kind, cell, -1, [.. units.Select(_world.IdOf)], Cautious: _skill.Tide));
 }

@@ -9,13 +9,13 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
 {
     protected override void Paint(Snapshot now)
     {
-        for (int v = 0; v < 3; v++)
+        for (int v = 0; v < now.Owner.Length; v++)
         {
             Vector3 place = Battle.VentPlace(v) + Vector3.Up * 25;
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);
             Color colour = now.Owner[v] < 0 ? Ink : TeamColour[now.Owner[v]];
-            Text(this, at, Match.VentName[v], 20, colour, HorizontalAlignment.Center);
+            Text(this, at, Battle.Match.World.Map.Vents[v].Name, 20, colour, HorizontalAlignment.Center);
             string state = now.Contested[v] ? "Contested" : now.Owner[v] == Battle.Player ? "Yours" : now.Owner[v] < 0 ? "Free" : "Enemy";
             Text(this, at + new Vector2(0, 20), state, 16, now.Contested[v] ? Gold : Quiet, HorizontalAlignment.Center);
             // The bar fills towards the side that is taking the vent.

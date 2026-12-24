@@ -45,7 +45,7 @@ public class OrderTests
     public void Hold_ground_stays_even_when_the_sea_comes()
     {
         var world = new World(1, 20, WorldSettings.Match);
-        int tank = world.Add(Mover.Tank, 0, Match.VentCell[1]);
+        int tank = world.Add(Mover.Tank, 0, Today.Vent(1));
         world.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldGround, -1, [tank]));
         Run(world, Tide.FallingAt);
         Assert.False(world.Alive[tank]);

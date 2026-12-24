@@ -13,7 +13,9 @@ public partial class UnitModels : Node3D
     /// <summary>The team colours as light: for beams and rings, which must also show on dark water.</summary>
     public static readonly Color[] SideLight = [new("2480ff"), new("ff3a1e")];
     public static readonly float[] Height = [3.8f, 3.4f, 10f];
+    // The models. A type of unit names its model in the catalogue, and several types may share one.
     private static readonly string[] File = ["halberd", "skiff-lancer", "lamplighter"];
+    private readonly Dictionary<string, int> _models = File.Select((name, n) => (name, n)).ToDictionary(m => m.name, m => m.n);
     // The joints of the models, in m. A turret turns around its ring; the third part spins around its axle.
     private static readonly Vector3[] Ring = [new(0, 1.7f, -0.3f), Vector3.Zero, new(0, 3.3f, 7)];
     private static readonly Vector3[] Axle = [Vector3.Zero, new(0, 2.1f, -2.4f), new(0, 10.6f, -0.9f)];
@@ -90,16 +92,16 @@ public partial class UnitModels : Node3D
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
     /// <param name="burnt">0 for a healthy unit, 1 for a wreck.</param>
-    public void Draw(int unit, Mover mover, int team, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt)
+    public void Draw(int unit, UnitType type, int team, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt)
     {
-        int kind = (int)mover;
+        int kind = _models[type.Model];
         _pose[unit] = new Transform3D(turn, place);
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0;
         _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : 3.5f) * _delta);
         _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
-        _spin[unit] = (_spin[unit] + _delta * (mover == Mover.Hover ? 9 + 16 * speed : 1.6f) * (1 - burnt)) % Mathf.Tau;
+        _spin[unit] = (_spin[unit] + _delta * (type.Mover == Mover.Hover ? 9 + 16 * speed : 1.6f) * (1 - burnt)) % Mathf.Tau;
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > Long[kind] + 6) return;
 
         float size = Long[kind] * _points / (place - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
@@ -131,16 +133,16 @@ public partial class UnitModels : Node3D
 
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>
     /// <param name="other">Ships and hovercraft have two barrels: this picks the other one.</param>
-    public Vector3 Fire(int unit, Mover mover, Vector3 place, float heading, Vector3 target, bool other)
+    public Vector3 Fire(int unit, UnitType type, Vector3 place, float heading, Vector3 target, bool other)
     {
-        int kind = (int)mover;
+        int kind = _models[type.Model];
         if (_pose[unit].Origin.DistanceTo(place) > 5) _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place); // never drawn yet
         Transform3D pose = _pose[unit];
         Vector3 ring = pose * Ring[kind], end = Muzzle[kind];
         if (other) end.X = -end.X;
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
-        if (mover == Mover.Hover) return pose * (Ring[kind] + end);
+        if (type.Mover == Mover.Hover) return pose * (Ring[kind] + end);
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
         _turret[unit] = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
         return pose * (Ring[kind] + new Basis(Vector3.Up, _turret[unit]) * end);
