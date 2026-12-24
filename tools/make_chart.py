@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from scipy.ndimage import distance_transform_edt, gaussian_filter, label
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets" / "terrain" / "chart.webp"
-WEST, NORTH, WIDE, HIGH = -320, -320, 1088, 1040  # metres
+WEST, NORTH, WIDE, HIGH = -320, -320, 1280, 1216  # metres
 PER_METRE, FINER, REACH = 2, 4, 6  # pixels per metre, size of the drawing over the picture, range of the field
 S = PER_METRE * FINER
 LIGHT = np.array([0.6, 0.8])  # away from the light, which falls from the upper left
@@ -1039,7 +1039,7 @@ def incognitum(pen):
 
 # Sketch, centre in world metres, sheet size, scale, turn in degrees to the right, mirrored.
 PLACES = [
-    # The battlefield, x 0 to 448 and z 0 to 400.
+    # The middle of the battlefield, which goes from 0 to 640 and from 0 to 576.
     (great_rose, 250, 150, 70, 94, 1, 0, False),
     (wind, 34, 44, 108, 60, 1, 0, False),
     (ship, 160, 44, 80, 80, 1.2, 0, False),
@@ -1072,6 +1072,16 @@ PLACES = [
     (nautilus, 540, 190, 44, 44, 1.45, 12, True),
     (ship, 676, 188, 80, 80, 1.15, 0, True),
     (dolphins, 558, 326, 100, 84, 0.9, 0, True),
+    # Further out.
+    (narwhal, 852, -170, 104, 58, 1.1, 0, True),
+    (nautilus, 868, 24, 44, 44, 1.3, 20, False),
+    (serpent, 852, 292, 154, 84, 0.9, 0, True),
+    (ship, 846, 520, 80, 80, 1.2, 0, False),
+    (whale, 836, 716, 104, 74, 1, 0, True),
+    (dolphins, 640, 782, 100, 84, 1, 0, False),
+    (turtle, 424, 792, 66, 62, 1.2, -30, False),
+    (caravel, 180, 790, 70, 80, 1.15, 0, False),
+    (squid, -170, 790, 100, 100, 0.9, 20, True),
     # South of it.
     (kraken, -218, 466, 142, 100, 0.88, 0, True),
     (seahorse, -56, 498, 56, 76, 1.15, 0, True),
@@ -1140,7 +1150,7 @@ def draw_chart():
 
 def field(ink):
     """Turns ink into the distance to its edge, strip by strip to save memory."""
-    border, strip = REACH * FINER, 1040
+    border, strip = REACH * FINER, 1216
     rows = []
     for top in range(0, len(ink), strip):
         first = max(top - border, 0)

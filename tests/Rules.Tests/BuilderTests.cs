@@ -13,20 +13,20 @@ public class BuilderTests
     [InlineData(BotLevel.Hard)]
     public void It_builds_a_base_and_beats_somebody_who_does_nothing(BotLevel level)
     {
-        var match = new Match(MatchSetup.Bases(3, null, level));
-        bool tanks = false;
+        var match = new Match(Today.Bases(3, null, level));
+        bool army = false;
         while (match.Winner < 0 && match.World.Tick < 30 * Minute)
         {
             match.Step();
-            if (match.World.Tick % 100 == 0) tanks |= Enumerable.Range(0, match.World.Count).Any(i => match.World.Alive[i] && match.World.Team[i] == 1 && match.World.TypeOf(i).Id == "halberd" && match.World.Born[i] > 0);
+            if (match.World.Tick % 100 == 0) army |= Enumerable.Range(0, match.World.Count).Any(i => match.World.Alive[i] && match.World.Team[i] == 1 && match.World.TypeOf(i) is { IsBuilding: false, Damage: > 0 } && match.World.Born[i] > 0);
         }
-        Assert.Equal((1, true), (match.Winner, tanks));
+        Assert.Equal((1, true), (match.Winner, army));
     }
 
     [Fact]
     public void It_pays_for_everything()
     {
-        var match = new Match(MatchSetup.Bases(5, BotLevel.Medium, BotLevel.Admiral));
+        var match = new Match(Today.Bases(5, BotLevel.Medium, BotLevel.Admiral));
         for (int t = 0; t < 6 * Minute; t++)
         {
             match.Step();
@@ -40,7 +40,7 @@ public class BuilderTests
     {
         List<(int, OrderKind, int, int)> Play(bool secret)
         {
-            var match = new Match(MatchSetup.Bases(8, null, BotLevel.Hard));
+            var match = new Match(Today.Bases(8, null, BotLevel.Hard));
             if (secret)
             {
                 // A large army and two more buildings in the far corner of the other base, where nobody comes in this time.

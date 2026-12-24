@@ -57,7 +57,7 @@ public sealed partial class Bot
         for (int type = 0; type < of.Length; type++)
         {
             UnitType unit = _world.Types[type];
-            int left = missing <= room ? of[type] : of[type] * room / missing, home = Map.Home(1 - _team, unit.Mover), places = 1;
+            int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(1 - _team, unit.Mover), places = 1;
             bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(_vents[v].Cell) && !_world.Map.IsClosed(unit.Mover, _vents[v].Cell, _world.Tick);
             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) places++;
             int share = left / places;
@@ -140,11 +140,12 @@ public sealed partial class Bot
     {
         const int step = 4, look = 5;                   // in cells of sight
         int best = -1, bestValue = least, region = _world.Map.Region(_world.Kind[scout], _world.CellOf(scout));
-        for (int cy = step / 2; cy < Sightlines.High; cy += step)
-            for (int cx = step / 2; cx < Sightlines.Wide; cx += step)
+        int wide = _view.Land.UsedWide, high = _view.Land.UsedHigh;
+        for (int cy = step / 2; cy < high; cy += step)
+            for (int cx = step / 2; cx < wide; cx += step)
             {
                 // Both sides count from their own corner.
-                int x = _team == 0 ? cx : Sightlines.Wide - 1 - cx, y = _team == 0 ? cy : Sightlines.High - 1 - cy;
+                int x = _team == 0 ? cx : wide - 1 - cx, y = _team == 0 ? cy : high - 1 - cy;
                 int cell = Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2, y * Sightlines.CellSize + Sightlines.CellSize / 2);
                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
                 int value = 0;
@@ -152,7 +153,7 @@ public sealed partial class Bot
                     for (int dx = -2; dx <= 2; dx++)
                     {
                         int sx = x + dx * look, sy = y + dy * look;
-                        if ((uint)sx >= Sightlines.Wide || (uint)sy >= Sightlines.High) continue;
+                        if ((uint)sx >= wide || (uint)sy >= high) continue;
                         int at = sy * Sightlines.Wide + sx;
                         if (!_view.Vision.KnowsCell(at)) value += 10;
                         else if (!_view.Vision.SeesCell(at)) value += Math.Min(5, (_world.Tick - _view.Vision.LostSightAt(at)) / (15 * Tide.TicksPerSecond));

@@ -14,7 +14,7 @@ public class WeaponTests
         "archer,Archer,nato,none,land,light,,halberd,arrow,,,900,300,5000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n";
     private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv") + Rows, Catalogue.BuiltIn("damage.csv"), Catalogue.BuiltIn("weapons.csv") + More);
     private static readonly int Tank = Types.Find("halberd"), Skiff = Types.Find("skiff-lancer"), Rifles = Types.Find("riflemen"), Rockets = Types.Find("missile-team"), Cannon = Types.Find("cannon"), Archer = Types.Find("archer");
-    private static readonly int Home = Map.Home(0, Mover.Land);
+    private static readonly int Home = Today.Home(0, Mover.Land);
 
     private readonly World _world = new(1, 60, WorldSettings.Match, Types) { KeepEvents = true };
     private void Run(double seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _world.Events.Clear(); _world.Step(); each?.Invoke(); } }

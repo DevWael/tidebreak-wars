@@ -15,7 +15,7 @@ public partial class Voices : Node
     private static readonly Dictionary<string, (int Count, double Pause)> News = new()
     {
         ["welcome"] = (1, 0), ["flood_soon"] = (1, 0), ["ebb_soon"] = (1, 0), ["flood"] = (1, 0), ["ebb"] = (1, 0), ["vent_taken"] = (3, 4), ["vent_lost"] = (3, 4),
-        ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
+        ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["air_raid"] = (1, 75), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
     };
     private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat"];
     private const double StaleAfter = 5;

@@ -38,7 +38,7 @@ public sealed class TeamView
         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         if (mapKnown) Vision.KnowAll();
-        int home = Map.Home(team, Mover.Tank);
+        int home = world.Map.Home(team, Mover.Tank);
         if (light) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
     }

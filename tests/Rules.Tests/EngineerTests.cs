@@ -5,9 +5,9 @@ namespace TidebreakWars.Rules.Tests;
 
 public class EngineerTests
 {
-    private readonly Match _match = new(MatchSetup.Bases(5));
+    private readonly Match _match = new(Today.Bases(5));
     private World World => _match.World;
-    private static readonly int Home = Map.Home(0, Mover.Land);
+    private static readonly int Home = Today.Home(0, Mover.Land);
     private int Type(string id) => World.Types.Find(id);
     private void Run(double seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _match.Step(); each?.Invoke(); } }
     private int Full(int unit) => World.TypeOf(unit).Health * 100;

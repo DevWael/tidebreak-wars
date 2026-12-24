@@ -12,7 +12,7 @@ public class BuildingTests
         "hall,Harbour Command,nato,none,fixed,heavy,,hall,,,,3500,5000,0,0,150,1,,13000,26,26,20,structures,60000,0,,,90,0,ground\n";
     private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv") + Rows, Catalogue.BuiltIn("damage.csv"));
     private static readonly int Tank = Types.Find("halberd"), Plant = Types.Find("plant"), Turret = Types.Find("turret"), Hall = Types.Find("hall");
-    private static readonly int Home = Map.Home(0, Mover.Land);
+    private static readonly int Home = Today.Home(0, Mover.Land);
 
     private readonly World _world = new(1, 40, WorldSettings.Match, Types);
     private void Run(int seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _world.Step(); each?.Invoke(); } }
@@ -175,7 +175,7 @@ public class BuildingTests
 
     private static (Match Match, int Hall) Base()
     {
-        var match = new Match(MatchSetup.Duel(1), types: Types);
+        var match = new Match(Today.Duel(1), types: Types);
         return (match, match.World.Add(Hall, 0, Home + 20 * Map.Width));
     }
 
@@ -266,8 +266,8 @@ public class BuildingTests
     [Fact]
     public void The_computer_fights_on_when_the_enemy_has_turrets()
     {
-        var match = new Match(MatchSetup.Duel(4, BotLevel.Hard, BotLevel.Hard) with { PointsToWin = 150 }, types: Types);
-        for (int n = 0; n < 4; n++) foreach (byte side in new byte[] { 0, 1 }) match.World.Add(n == 3 ? Hall : Turret, side, side == 0 ? Home + (n * 12 - 20) * Map.Width : Map.Cells - 1 - (Home + (n * 12 - 20) * Map.Width));
+        var match = new Match(Today.Duel(4, BotLevel.Hard, BotLevel.Hard) with { PointsToWin = 150 }, types: Types);
+        for (int n = 0; n < 4; n++) foreach (byte side in new byte[] { 0, 1 }) match.World.Add(n == 3 ? Hall : Turret, side, side == 0 ? Home + (n * 12 - 20) * Map.Width : Today.Mirror(Home + (n * 12 - 20) * Map.Width));
         while (match.Winner < 0) { match.Step(); Assert.True(match.World.Tick < 20_000); }
         Assert.DoesNotContain(match.Log, l => l.Command.Units.Any(id => match.World.SlotOf(id) is >= 0 and var i && match.World.TypeOf(i).IsBuilding));
     }

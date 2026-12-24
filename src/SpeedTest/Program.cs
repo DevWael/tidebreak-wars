@@ -11,9 +11,14 @@ using TidebreakWars.Rules;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
+//   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"]                 the rules for every map, see docs/maps.md
+// Add map="White Sea" to play on another map than Wadden Sea.
+string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
+args = [.. args.Where(a => !a.StartsWith("map="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+if (mode == "check") return MapCheck.All(args.Length > 1 ? args[1] : null);
 if (mode == "duels") return Duels(Number(1, 4000), args.Skip(2).ToArray());
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
@@ -47,7 +52,7 @@ int Crowds(int units, int minutes, int replays, int buildings)
 
     (Crowd, double[], int, int) Play()
     {
-        var crowd = new Crowd(units, 1961, buildings);
+        var crowd = new Crowd(units, 1961, buildings, new Map(map));
         var times = new double[ticks];
         int searches = 0, longest = 0;
         for (int t = 0; t < ticks; t++)
@@ -122,12 +127,12 @@ int Duels(int money, string[] only)
 
 int War(int units, int minutes)
 {
-    var world = new World(1961, units, WorldSettings.Match);
+    var world = new World(1961, units, WorldSettings.Match, map: new Map(map, 1961, MatchMode.Vents));
     int tank = world.Types.Find("halberd"), skiff = world.Types.Find("skiff-lancer"), ship = world.Types.Find("lamplighter");
     for (int i = 0; i < units; i++)
     {
         int type = (i / 2 % 5) switch { 3 => skiff, 4 => ship, _ => tank };
-        world.Add(type, (byte)(i % 2), Map.Home(i % 2, world.Types[type].Mover));
+        world.Add(type, (byte)(i % 2), world.Map.Home(i % 2, world.Types[type].Mover));
         world.Give(new Command((byte)(i % 2), OrderKind.SetAuto, 1, -1, [i]));
     }
     var times = new List<double>();
@@ -138,7 +143,7 @@ int War(int units, int minutes)
         if (t % 800 == 0)
             for (int team = 0; team < 2; team++)
                 for (int part = 0; part < 3; part++)
-                    world.Give(new Command((byte)team, OrderKind.AttackMove, world.Map.Vents[(part + t / 800) % 3].Cell, -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
+                    world.Give(new Command((byte)team, OrderKind.AttackMove, world.Map.Vents[(part + t / 800) % world.Map.Vents.Length].Cell, -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
         for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * 50); if (world.Aim[i] >= 0) inFight++; }
         long start = Stopwatch.GetTimestamp();
         world.Step();
@@ -152,7 +157,7 @@ int War(int units, int minutes)
 
 Match Play(ulong seed, BotLevel blue, BotLevel red)
 {
-    var match = new Match(MatchSetup.Duel(seed, blue, red));
+    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map });
     while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
     return match;
 }
@@ -189,7 +194,7 @@ int Scripts(int count, bool known)
             Parallel.For(0, count, parallel, n =>
             {
                 byte me = (byte)(n % 2);
-                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null) with { MapKnown = known });
+                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null) with { MapKnown = known, Map = map });
                 World world = match.World;
                 while (match.Winner < 0)
                 {
@@ -243,7 +248,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     foreach (string line in lines) Console.WriteLine(line);
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
     double Each(Func<Match, double> value) => played.Average(p => value(p.Match));
-    Console.WriteLine($"{count} matches with bases, {blue} against {red}");
+    Console.WriteLine($"{count} matches with bases on {map}, {blue} against {red}");
     if (args.Contains("change")) Console.WriteLine($"  {blue} wins against {red} {played.Where((p, n) => p.Match.Winner == n % 2).Count()} of {count}");
     Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
     Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
@@ -259,7 +264,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match(turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red), types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map }, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;

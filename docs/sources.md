@@ -1,0 +1,13 @@
+# Where things in the game come from
+
+Everything here may be used in a game that is sold. Add a line for whatever you bring in.
+
+| What | Source | Licence |
+| --- | --- | --- |
+| Units, buildings, scenery, sea, and the ground materials `rock` and `wet` | The original asset pack of this project | Our own |
+| Ground materials `sand`, `mud`, `ripples`, `soil`, `meadow`, `forest`, `desert`, `gravel`, `salt` (coast_sand_02, brown_mud, aerial_beach_01, brown_mud_dry, grass_ground, forest_leaves_02, aerial_sand, coral_mud_01, mud_cracked_dry_03) | [Poly Haven](https://polyhaven.com/textures) | CC0 |
+| Ground materials `grass`, `snow`, `ice`, `paving`, `jungle` (Grass004, Snow010A, Ice003, PavingStones070, Ground068) | [ambientCG](https://ambientcg.com) | CC0 |
+| Font Barlow | See `game/fonts` | OFL |
+| Sounds | See `game/sounds/credits.txt` | See there |
+
+`tools/maps/fetch.py` downloads the free materials and `tools/maps/materials.py` packs them.

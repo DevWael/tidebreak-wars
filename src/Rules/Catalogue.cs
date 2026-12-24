@@ -7,6 +7,9 @@ namespace TidebreakWars.Rules;
 /// </remarks>
 public enum Mover { Land, Hover, Ship, Fixed, Foot, Air, Tank = Land }
 
+/// <summary>What it moves on, which decides how it likes each kind of ground.</summary>
+public enum Tread : byte { Foot, Wheels, Tracks, Hover, Keel }
+
 public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
@@ -35,6 +38,8 @@ public sealed class UnitType
     public readonly Role Role;
     public readonly Mover Mover;
     public readonly Armour Armour;
+    /// <summary>Soldiers walk, heavy vehicles have tracks and light ones wheels.</summary>
+    public Tread Tread => Mover switch { Mover.Hover => Tread.Hover, Mover.Foot => Tread.Foot, Mover.Land => Armour == Armour.Heavy ? Tread.Tracks : Tread.Wheels, _ => Tread.Keel };
     public readonly Ability Ability;
     public readonly int Cost;               // brine-fire
     public readonly int Health;             // hit points

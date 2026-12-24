@@ -7,7 +7,7 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Players, sides, and slots that are used again.</summary>
 public class PlayerTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Land);
+    private static readonly int Home = Today.Home(0, Mover.Land);
 
     /// <summary>A world in which the first tank fell while everybody was busy with it, and its slot is free again.</summary>
     private static (World World, int OldId, int Hunter) AfterALoss(int wait = World.SlotFree)
@@ -97,7 +97,7 @@ public class PlayerTests
     [Fact]
     public void The_fingerprint_of_a_match_covers_vents_and_points()
     {
-        var match = new Match(MatchSetup.Duel(1));
+        var match = new Match(Today.Duel(1));
         ulong print = match.Fingerprint();
         foreach (int[] numbers in new[] { match.Owner, match.Capture, match.Points, match.VentsTaken })
         {
@@ -142,7 +142,7 @@ public class PlayerTests
     [Fact]
     public void A_long_match_uses_slots_again()
     {
-        var match = new Match(MatchSetup.Duel(2, BotLevel.Medium, BotLevel.Medium) with { PointsToWin = 5000 });
+        var match = new Match(Today.Duel(2, BotLevel.Medium, BotLevel.Medium) with { PointsToWin = 5000 });
         while (match.World.Tick < 9000) match.Step();
         World world = match.World;
         Assert.True(world.Generation.Sum() > 20, $"{world.Generation.Sum()} times");

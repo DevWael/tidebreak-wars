@@ -1,0 +1,69 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Text.Json;
+
+namespace TidebreakWars.Rules;
+
+/// <summary>One kind of ground: a row of data/game/ground.csv. Speeds are in percent of what the unit can do at best.</summary>
+/// <param name="Rule">What it does, in the words that the player reads. Empty when it does nothing special.</param>
+public sealed record GroundKind(string Id, string Name, int[] Speed, string Rule)
+{
+    public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover")], r.Text("rule")))];
+}
+
+/// <summary>Where one side starts. All places are in mm.</summary>
+/// <param name="Land">The middle of its high ground, where the command structure stands.</param>
+/// <param name="Sea">Where its ships start.</param>
+/// <param name="Harbour">The middle of the water where a yard fits.</param>
+/// <param name="Front">The side towards the enemy: turrets and new units go there.</param>
+/// <param name="LandReach">How far the base goes from its middle, in cells.</param>
+/// <param name="SeaReach">The same for the harbour.</param>
+public sealed record StartPlace(int[] Land, int[] Sea, int[] Harbour, int[] Front, int LandReach, int SeaReach);
+
+/// <param name="Places">One for each side, or several pairs of which the seed of the match chooses one.</param>
+/// <param name="Cell">Where units are sent, when that is not the cell of the place: x and y. The vent in the middle of the practice map lies between four cells.</param>
+public sealed record VentPlan(string[] Names, int[][][] Places, int[]? Cell = null);
+
+/// <summary>What a map says about itself in data/maps/NAME.json.</summary>
+/// <param name="Title">Its name for the player.</param>
+/// <param name="Practice">Only for tests: the player cannot choose it.</param>
+/// <param name="Mirror">Both halves are exactly the same when turned. On natural land they only play the same.</param>
+/// <param name="Vents">For matches with bases. In the race for vents they are drawn anew on the seabed; see Places.</param>
+/// <param name="Salvage">Pairs of fields, one for each side; each with one or more places to choose from.</param>
+/// <param name="Wet">More sea or more land than usual, on purpose.</param>
+/// <param name="Lands">The environments, for the map card: a name and one line each.</param>
+public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false)
+{
+    public string Id { get; init; } = "";
+}
+
+/// <summary>Maps are files: NAME.json for people, and NAME.land with height and kind of each cell. tools/maps makes them.</summary>
+public static class MapFile
+{
+    private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
+
+    /// <summary>All maps, by name in the order of the alphabet.</summary>
+    public static readonly MapPlan[] All = [.. typeof(MapFile).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("maps/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
+        .Select(n => JsonSerializer.Deserialize<MapPlan>(Catalogue.BuiltIn(n), _options)! with { Id = n[5..^5] })];
+
+    public static MapPlan Plan(string title) => All.FirstOrDefault(m => m.Title == title) ?? throw new ArgumentException($"There is no map '{title}'", nameof(title));
+
+    /// <summary>Height in mm and kind of ground of each cell, row by row.</summary>
+    public static (int Wide, int High, short[] Ground, byte[] Kind) Read(string id)
+    {
+        using Stream file = typeof(MapFile).Assembly.GetManifestResourceStream($"maps/{id}.land")!;
+        var head = new byte[8];
+        file.ReadExactly(head);
+        int wide = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(4)), high = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(6));
+        if (!head.AsSpan(0, 4).SequenceEqual("LAND"u8) || wide > Map.Width || high > Map.Height) throw new FormatException($"{id}.land is no map, or too large");
+        var body = new byte[wide * high * 3];
+        using (var packed = new GZipStream(file, CompressionMode.Decompress)) packed.ReadExactly(body);
+        var ground = new short[wide * high];
+        for (int cell = 0; cell < ground.Length; cell++)
+        {
+            short step = BinaryPrimitives.ReadInt16LittleEndian(body.AsSpan(cell * 2)); // the difference to the cell on the left
+            ground[cell] = (short)(step + (cell % wide == 0 ? 0 : ground[cell - 1]));
+        }
+        return (wide, high, ground, body[(ground.Length * 2)..]);
+    }
+}

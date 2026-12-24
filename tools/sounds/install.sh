@@ -9,7 +9,7 @@ python=${PYTHON:-$HOME/.local/opt/audio/venv/bin/python}
 mkdir -p "$to"
 level=$(mktemp -d)
 trap 'rm -rf "$level"' EXIT
-cp "$from"/*.wav "$from"/*.ogg "$level"/
+cp "$from"/*.* "$level"/
 "$python" "$(dirname "$0")/level.py" --write "$level"
 for file in "$level"/*; do
   name=$(basename "$file"); name=${name%.*}

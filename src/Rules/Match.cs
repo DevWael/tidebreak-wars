@@ -44,7 +44,7 @@ public sealed partial class Match
     {
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(setup.StartMoney, p.Bonus))];
-        World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed));
+        World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode));
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
@@ -132,7 +132,7 @@ public sealed partial class Match
         return size;
     }
 
-    private void Add(int kind, byte player) => World.Add(_types[kind], player, Map.Home(Setup.Players[player].Side, World.Types[_types[kind]].Mover));
+    private void Add(int kind, byte player) => World.Add(_types[kind], player, World.Map.Home(Setup.Players[player].Side, World.Types[_types[kind]].Mover));
 
     private void HoldVents()
     {

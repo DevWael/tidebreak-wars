@@ -20,6 +20,11 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `figures=3` | A squad: one unit, drawn as three. The fewer are left, the less it does |
 | `crushes` | Drives over enemy infantry |
 | `repairs` | A crew of engineers: takes and repairs buildings, repairs machines |
+| `flies=8` | For aircraft: m above the ground. A weapon hits it when its `ceiling_m` is as high: rifles reach drones and no jets |
+| `jet` | It never stands still: it circles, attacks in runs and goes home to its field |
+| `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
+| `pads=3` | An airfield with room for three |
+| `lasts=90` | It only works for so many seconds |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (`tools/pack_models.py` packs it), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -30,6 +35,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
 
 - **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves the flats like tanks do; with an order it swims.
+- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
 
 ## Weapons and shots
@@ -64,7 +70,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 ## Matches with bases
 
-`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases` and the map is `Map.Harbour`. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`).
+`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`).
 
 | File | What is in it |
 | --- | --- |
@@ -124,27 +130,38 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 ## What a new map must know about places, sight and the chart
 
+**A map is a file.**
+
+- `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree.
+- `python3 tools/maps/wadden_sea.py FOLDER` draws a quick sketch into FOLDER in about 20 seconds, `... FOLDER full` writes the real files, and `... FOLDER again full` keeps the land of the last run and only paints and places anew. It needs numpy, scipy, numba and Pillow. `tools/maps/land.py` is the toolbox: noise, shores, channels, creeks that drain like real ones, dunes, dykes, fair places.
+- `Map.Width` and `Height` (320 x 288 cells) are the size of the grid, for all maps. `map.Wide` and `map.High` are the size of this map; the rest of the grid is closed to everybody. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side.
+- `new Map(name, seed, mode)`: the names are in `MapFile.All`. Those with `Practice` are for tests only. The rule tests play on them (`Today.Duel`, `Today.Bases`), and `MapTests` goes over the real ones.
+- `dotnet run -c Release --project src/SpeedTest -- check` measures every rule of [maps.md](maps.md) and prints WRONG where a map breaks one. All other modes take `map="Wadden Sea"`.
+
+**Kinds of ground.** `data/game/ground.csv` has a row for each kind with the speed for feet, wheels, tracks and hovercraft in percent, and the words that the player reads. `map.Kind[cell]` is its number. `PathFinder.SpeedOn` is the one place that turns it into a speed; routes, forecasts, the way home before the Flood and the computer all use it. `UnitType.Tread` says what a unit moves on.
+
 **Choosing places (`Places.cs`).**
 
-- A match gives its seed to the map: `new Map(setup.Map, setup.Seed)`. `new Places(map, seed)` then draws from its own dice, so it never disturbs the match. Give each kind of thing its own seed (`seed + 1` for salvage), or a change to one moves all others.
-- `Seabed(room)` lists the cells that will do: level, open to tanks at Ebb and to ships at Flood, in one piece with both bases, with that much room around, and not visible from where the armies start. That last part uses fixed distances (118 m from the base, 131 m from the fleet). A map where armies start in another formation, or with buildings that see 150 m, needs other numbers; `PlacesTests.At_the_start_no_side_sees_a_vent` tells you.
-- `Pair(cells, gap)` takes a cell and its mirror image (`Mirror(cell)` = turned by 180 degrees), away from everything placed before. **Fairness comes from the mirror alone.** A natural map that is not the same when turned has to say itself which place belongs to which: give `Pair` another `Mirror`, or choose pairs by equal travel time for tanks at Ebb and ships at Flood, and check it with 100 bot matches.
+- A match gives its seed to the map. `new Places(map, seed)` then draws from its own dice, so it never disturbs the match. Give each kind of thing its own seed (`seed + 1` for salvage), or a change to one moves all others.
+- `Seabed(room)` lists the cells that will do: level, open to tanks at Ebb and to ships at Flood, in one piece with both bases, with that much room around, and not visible from where the armies start. That last part uses fixed distances (118 m from the base, 131 m from the fleet).
+- `Pair(cells, gap)` takes a cell and its partner for the other side, away from everything placed before. On natural land the partner is the place near the mirror image that takes the other side just as long to reach: at most 5% apart, for tanks at Ebb and ships at Flood, to the own place and to the other's. `Difference(a, b)` measures it.
+- With bases, vents and salvage come from the file: pairs with one or more places each, and the seed chooses. The tool finds fair partners in the same way.
 - Lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
-- On today's map the bases cannot move, because there are only two plateaus. With more start places, choose them here too and hand them to `Map.Home`. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Map.Home` as known; with several start places the bot has to find it first.
+- `map.Home(side, mover)`, `map.Harbour(side)` (where a yard fits) and `map.Front(side)` (towards the enemy: turrets and new units) come from the file. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Home` as known; with several start places the bot has to find it first.
 
 **What sight needs from a map (`Sightlines` in `Vision.cs`).**
 
 - Only `map.Ground`. It makes cells of 4 m out of it, each the mean of four map cells, rounded down to half metres. So a bump below half a metre never blocks a view, and a wall one map cell thick may vanish: make cliffs, ridges and dunes that should hide something at least 4 m wide.
 - The rule is: ground more than 3 m above the eye is a wall, and the eye is 2 m above the ground, or above the water for what floats. So a step of more than 5 m hides a base from tanks. A ship sees over everything up to 5 m above the water: 8 m at Flood. Hills of 5 to 8 m are the ones that the tide opens and closes, and they make the best scouting. Above 8 m nobody but aircraft looks over.
 - Gentle slopes hide nothing from somebody on them. Forests do not block sight yet; `Land.Smoke` can do that for a place, at the price of looking again through all eyes.
-- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger map needs `FOG_SIZE` in `game/fog.gdshaderinc` and `CHART_PLACE` in `game/chart.gdshaderinc` as well: they are constants in m.
+- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger grid needs `FOG_SIZE` in `game/fog.gdshaderinc`, `CHART_PLACE` in `game/chart.gdshaderinc` and the size in `tools/make_chart.py` as well.
 - A look from low ground costs about 5 microseconds, one from high ground much less. Hilly maps cost more than today's; `VisionTests.Looking_is_cheap_with_300_units` measures it.
 
 **How the fog and the chart are drawn.**
 
 - `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen", green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
 - A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the chart: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
-- The chart itself (`chart.gdshaderinc`) is drawn by ground and water alike on one flat sheet 1 m above the zero level (`on_sheet`), so no hill shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The drawings are `chart.webp`, made by `tools/make_chart.py` as a distance field, and it must never show anything real. It covers -320 to 768 m by -320 to 720 m.
+- The chart itself (`chart.gdshaderinc`) is drawn by ground and water alike on one flat sheet 1 m above the zero level (`on_sheet`), so no hill shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The drawings are `chart.webp`, made by `tools/make_chart.py` as a distance field, and it must never show anything real. It covers -320 to 960 m by -320 to 896 m.
 - Paper and ink are colours at the top of `chart.gdshaderinc`. They were chosen to stand apart from today's sand; check them against snow, desert and jungle ground, and against remembered ground.
 - `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 960x540 --fog` shows what the blue side would see.
 - `Whereabouts.cs` ("where can he be now?") works out how far a lost enemy can have come. It is tested but not on the screen yet.
@@ -153,7 +170,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 - `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
-- **Vents lie elsewhere in every match.** `new Map(name, seed)` lets `Places` choose them: three with one in the middle, or four without. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
+- **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
 - Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
 - `match.Fingerprint()` covers everything that can differ between two computers. If you keep something new in `Match` or `PlayerState` that can change the result, add it there.
 

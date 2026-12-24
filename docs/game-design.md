@@ -229,11 +229,11 @@ The map decides whether the tide is fun, so every map has to pass these rules be
 - **Two routes at every phase.** There is always one way to attack by land or hover and one by sea or air.
 - **Vents pull players apart.** One or two safe vents per player, the rest contested. At least one contested vent is on the flats and one is in water.
 - **Deep water for each side.** Every map with water starts gives each side a basin where ships and submarines stay afloat at Ebb.
-- **Fair by symmetry.** Ranked maps are mirrored or rotated.
+- **Fair without a mirror.** The two sides have the same land turned half around, drawn differently, and equal ways to everything. It is measured by the checker and by bot matches.
 - **Two wide ramps for each base.** Each is at least 34 m wide. In the speed test a single 24 m ramp jammed, and tanks drowned in the queue.
 - **Travel time.** A tank needs 45 to 70 seconds from base to base at Ebb, so an attack started at the beginning of Ebb can finish before the water returns.
 
-Two test maps share one landscape of 448 x 400 m. **Saltmarsh Crossing** has 3 vents for the race for points. **Saltmarsh Harbour** is for matches with bases: harbours reach the plateaus, each side has a vent on high ground, one in deep water, one on the lowland and one on the flats, and 4 salvage fields lie in the middle. 64% of it is dry at Ebb and 25% at Flood.
+The first map is **Wadden Sea**, 640 x 576 m, for both kinds of match. It is not mirrored: the land is turned half around and every shore is drawn anew, and vents are placed so that both sides need the same time to reach theirs. The two circle maps of the first versions are only used by tests now.
 
 ## Game modes
 
@@ -260,7 +260,7 @@ A new player should understand the tide before learning anything else.
 | Minutes 0 to 5 | Move, attack, and that the water is coming | A tutorial with three tanks on a sandbar: leave before the flood or lose them |
 | Minutes 5 to 12 | Income and building | Take one vent, build one factory |
 | Minutes 12 to 20 | Attacking with the tide | Break a base that is easy at Ebb and very hard at Flood |
-| After that | A full match | Easy skirmish on Saltmarsh Crossing with tide hints on |
+| After that | A full match | Easy skirmish on Wadden Sea with tide hints on |
 
 ## UI and controls
 

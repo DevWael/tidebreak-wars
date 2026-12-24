@@ -172,7 +172,7 @@ public sealed partial class World
                     y = Y[i] + WayY[way] * (far / 1000);
                     if (Beyond(post, x, y, Leash(i))) continue;
                 }
-                if (x < 2000 || y < 2000 || x >= (Map.Width - 1) * Map.CellSize || y >= (Map.Height - 1) * Map.CellSize) continue;
+                if (x < 2000 || y < 2000 || x >= (Map.Wide - 1) * Map.CellSize || y >= (Map.High - 1) * Map.CellSize) continue;
                 int cell = Map.CellAt(x, y);
                 if (cell == here) continue;
                 int length = n == 16 ? Numbers.Sqrt(Distance(i, cell)) : far, travel = length / speed;

@@ -5,8 +5,8 @@ namespace TidebreakWars.Rules.Tests;
 
 public class AirTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Land);
-    private readonly Match _match = new(MatchSetup.Bases(5) with { StartMoney = 20_000 });
+    private static readonly int Home = Today.Home(0, Mover.Land);
+    private readonly Match _match = new(Today.Bases(5) with { StartMoney = 20_000 });
     private World World => _match.World;
     private int Type(string id) => World.Types.Find(id);
     private void Run(double seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _match.Step(); each?.Invoke(); } }
@@ -96,17 +96,17 @@ public class AirTests
     {
         ulong Play()
         {
-            var match = new Match(MatchSetup.Bases(9));
+            var match = new Match(Today.Bases(9));
             World world = match.World;
             for (byte player = 0; player < 2; player++)
             {
-                int home = Map.Home(player, Mover.Land), way = player == 0 ? 1 : -1;
+                int home = Today.Home(player, Mover.Land), way = player == 0 ? 1 : -1;
                 world.Add(world.Types.Find("airfield"), player, home + way * 22 * Map.Width);
                 foreach (string id in new[] { "kestrel", "nightjar", "gull" }) world.Add(world.Types.Find(id), player, home + way * 22 * Map.Width);
             }
             for (int t = 0; t < 1200; t++)
             {
-                if (t % 300 == 10) for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.AttackMove, Map.Home(1 - player, Mover.Land), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] == Mover.Air).Select(world.IdOf)]));
+                if (t % 300 == 10) for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.AttackMove, Today.Home(1 - player, Mover.Land), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] == Mover.Air).Select(world.IdOf)]));
                 match.Step();
             }
             return match.Fingerprint();

@@ -12,7 +12,7 @@ public partial class Battle
     public List<(Vector3 Place, string Text, double Born)> Floats { get; } = [];
     public double MatchClock => _clock;
     /// <summary>The first building of the player, or where a base would be.</summary>
-    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : new Vector3(150, 0, 135);
+    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : StartView;
     /// <summary>The news for the list, the minimap and the Space key.</summary>
     public Alerts Alerts { get; }
     private readonly double[] _hitAt = [.. Enumerable.Repeat(-100.0, Snapshot.Capacity)];
@@ -20,7 +20,7 @@ public partial class Battle
     public double SinceHit(int unit) => _clock - _hitAt[unit];
     private int NearlyWon => Match.PointsToWin * 85 / 100;
     /// <summary>Where the last thing happened.</summary>
-    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? new Vector3(150, 0, 135);
+    public Vector3 LastAlert => Alerts.Newest.FirstOrDefault()?.Place ?? StartView;
 
     private void WatchTide()
     {
@@ -40,6 +40,21 @@ public partial class Battle
         if (phase is TidePhase.Flood or TidePhase.Ebb) _sounds.Voices.Announce(phase == TidePhase.Flood ? "flood" : "ebb");
         if (phase == TidePhase.Flood) Announce("Flood. Your ships can reach every vent", new Color("7fc8ff"));
         if (phase == TidePhase.Ebb) Announce("Ebb. The flats are dry, send the tanks", new Color("f0d28a"));
+    }
+
+    private double _nextPass;
+
+    /// <summary>A word when enemy jets show up, and the sound of jets that cross the view.</summary>
+    private void WatchSky()
+    {
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Air || !Match.World.Types[Now.Type[i]].Jet || Now.Landed[i]) continue;
+            if (Now.Team[i] != Player && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("air_raid");
+            if (_clock < _nextPass || (Now.Place[i] - _focus).Length() > _zoom * 0.5f + 20) continue;
+            _nextPass = _clock + 2.6;
+            _sounds.PlayAt("passby", Now.Place[i], 1500);
+        }
     }
 
     /// <summary>A vent that comes out of the chart is worth a word.</summary>

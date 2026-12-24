@@ -1,0 +1,20 @@
+{
+  "title": "Practice with bases",
+  "about": "Plain ground for tests.",
+  "practice": true,
+  "mirror": true,
+  "starts": [
+    {"land": [101000, 91000], "sea": [345000, 89000], "harbour": [201000, 33000], "front": [135000, 105000], "landReach": 40, "seaReach": 40},
+    {"land": [347000, 309000], "sea": [103000, 311000], "harbour": [247000, 367000], "front": [313000, 295000], "landReach": 40, "seaReach": 40}
+  ],
+  "vents": [
+    {"names": ["North Terrace", "South Terrace"], "places": [[[61000, 121000], [387000, 279000]]]},
+    {"names": ["North Harbour", "South Harbour"], "places": [[[257000, 39000], [191000, 361000]]]},
+    {"names": ["North Shore", "South Shore"], "places": [[[193000, 133000], [255000, 267000]]]},
+    {"names": ["North Flats", "South Flats"], "places": [[[259000, 157000], [189000, 243000]]]}
+  ],
+  "salvage": [
+    [[[137000, 209000], [311000, 191000]]],
+    [[[225000, 177000], [223000, 223000]]]
+  ]
+}

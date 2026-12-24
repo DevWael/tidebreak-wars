@@ -17,7 +17,7 @@ public partial class SelfTest
         BuildMenu menu = main.Hud!.Part<BuildMenu>();
         PointerAdvice advice = main.Hud!.Part<PointerAdvice>();
         Catalogue types = world.Types;
-        int home = world.Map.Region(Mover.Land, 0) >= 0 ? Map.Home(0, Mover.Land) : 0;
+        int home = world.Map.Home(0, Mover.Land);
         int Type(string id) => types.Find(id);
         int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
         Vector2 At(int unit) => battle.Camera.UnprojectPosition(battle.PlaceOf(unit) + Vector3.Up * 1.5f);
@@ -98,5 +98,21 @@ public partial class SelfTest
         await Click(At(tank), MouseButton.Right);
         await Until(() => battle.Now.Health[tank] > 0.45f, 200);
         Check("a right-click on a damaged tank lets engineers repair it", battle.Now.Health[tank] > 0.45f, $"{battle.Now.Health[tank]} {battle.LastOrder?.Kind}");
+
+        // Aircraft: a bomber goes out, drops what it has and comes home.
+        int field = await Put("airfield", 0, home - 26 * Map.Width - 8), bomber = await Put("nightjar", 0, home - 26 * Map.Width - 8), hangar = await Put("war-hangar", 1, home + 40);
+        await Until(() => battle.Now.Landed[bomber] || battle.Now.Alive[bomber], 30);
+        battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f + 40, Map.CentreY(home) / 1000f), 170, 0);
+        await Frames(2);
+        battle.SelectOnly(bomber);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[hangar] + Vector3.Up * 2), MouseButton.Right);
+        await Until(() => battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], 300);
+        Check("a bomber hits what it was sent to", battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], $"{battle.Now.Order[bomber]} {battle.Now.Ammo[bomber]}");
+        Shoot("bomber");
+        for (int n = 0; n < 60 && !battle.Now.Landed[bomber]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+        Check("and comes home to load", battle.Now.Landed[bomber]);
+        await Tap(Key.U);
+        await Frames(3);
+        Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")), $"{menu.Pictures.Count}");
     }
 }

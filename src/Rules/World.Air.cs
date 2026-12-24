@@ -187,10 +187,10 @@ public sealed partial class World
         // After an attack it flies on before it turns, or it would circle around its target for ever.
         bool passed = straight && dx * FaceX[i] + dy * FaceY[i] < 0 && square < (long)Overshoot * Overshoot;
         if (!passed) Bank(i, (int)dx, (int)dy, TypeOf(i).Turn * turn / 1000);
-        X[i] = Math.Clamp(X[i] + FaceX[i] * speed / 1000, 0, Map.Width * Map.CellSize - 1);
-        Y[i] = Math.Clamp(Y[i] + FaceY[i] * speed / 1000, 0, Map.Height * Map.CellSize - 1);
+        X[i] = Math.Clamp(X[i] + FaceX[i] * speed / 1000, 0, Map.Wide * Map.CellSize - 1);
+        Y[i] = Math.Clamp(Y[i] + FaceY[i] * speed / 1000, 0, Map.High * Map.CellSize - 1);
         // At the edge of the map it has to turn.
-        if (passed && (X[i] is 0 or Map.Width * Map.CellSize - 1 || Y[i] is 0 or Map.Height * Map.CellSize - 1)) Bank(i, (int)dx, (int)dy, TypeOf(i).Turn * 2);
+        if (passed && (X[i] == 0 || Y[i] == 0 || X[i] == Map.Wide * Map.CellSize - 1 || Y[i] == Map.High * Map.CellSize - 1)) Bank(i, (int)dx, (int)dy, TypeOf(i).Turn * 2);
         (_wayX[i], _wayY[i], _moved[i]) = (X[i] - oldX, Y[i] - oldY, true);
     }
 

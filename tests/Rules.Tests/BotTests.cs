@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>What the computer player does with its army, and how the levels differ.</summary>
 public class BotTests
 {
-    private static Match Start(ulong seed, BotLevel blue, BotLevel red) => new(MatchSetup.Duel(seed, blue, red));
+    private static Match Start(ulong seed, BotLevel blue, BotLevel red) => new(Today.Duel(seed, blue, red));
 
     private static IEnumerable<(int Tick, Command Command)> Orders(Match match, int player) =>
         match.Log.Where(l => l.Command.Player == player && l.Command.Kind != OrderKind.SetAuto);
@@ -46,7 +46,7 @@ public class BotTests
     {
         int Wave(BotLevel level)
         {
-            var match = new Match(MatchSetup.Duel(1, level), replay: true);
+            var match = new Match(Today.Duel(1, level), replay: true);
             int before = match.ArmySize(0);
             for (int t = 0; t < Match.ReinforceEvery; t++) match.Step();
             return match.ArmySize(0) - before;
@@ -59,19 +59,19 @@ public class BotTests
     [InlineData(BotLevel.Easy, false)]
     public void A_good_commander_sends_hurt_units_home(BotLevel level, bool sends)
     {
-        var match = new Match(MatchSetup.Duel(5, level));
+        var match = new Match(Today.Duel(5, level));
         World world = match.World;
         // It has to find a vent first, and an easy commander takes his time.
         int tank = -1;
         for (int t = 0; t < 6000 && (t < 900 || tank < 0); t++)
         {
             match.Step();
-            tank = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Map.InBase(0, world.CellOf(i)), -1);
+            tank = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Today.InBase(0, world.CellOf(i)), -1);
         }
         world.Health[tank] = Today.Unit(Mover.Tank).Health * 15;
         int from = match.Log.Count;
         for (int t = 0; t < 200; t++) match.Step();
-        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(world.IdOf(tank)) && Map.InBase(0, l.Command.Cell));
+        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(world.IdOf(tank)) && Today.InBase(0, l.Command.Cell));
         Assert.Equal(sends, sent);
     }
 
@@ -84,7 +84,7 @@ public class BotTests
             int lost = 0;
             Parallel.For(1, 17, seed =>
             {
-                var match = new Match(MatchSetup.Duel((ulong)seed, level));
+                var match = new Match(Today.Duel((ulong)seed, level));
                 for (int t = 0; t < Tide.Cycle; t++) match.Step();
                 Interlocked.Add(ref lost, match.World.LostToWater[0]);
             });
@@ -116,7 +116,7 @@ public class BotTests
                     {
                         if (world.SlotOf(id) is not (>= 0 and var i)) continue; // lost in this very tick
                         if (order.Kind == OrderKind.Move) { if (world.Health[i] < world.TypeOf(i).Health * 35) goingHome.Add(id); }
-                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(id) && !Map.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
+                        else if (order.Kind == OrderKind.AttackMove && goingHome.Remove(id) && !Today.InBase(0, world.CellOf(i))) Interlocked.Increment(ref turned);
                     }
                 }
             }

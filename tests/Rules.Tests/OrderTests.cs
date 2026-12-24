@@ -5,7 +5,7 @@ namespace TidebreakWars.Rules.Tests;
 
 public class OrderTests
 {
-    private static readonly int Home = Map.Home(0, Mover.Tank);
+    private static readonly int Home = Today.Home(0, Mover.Tank);
 
     private static (World, int) OneTank()
     {
