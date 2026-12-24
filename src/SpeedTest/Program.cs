@@ -59,10 +59,11 @@ int Crowds(int units, int minutes, int replays)
 int War(int units, int minutes)
 {
     var world = new World(1961, units, WorldSettings.Match);
+    int tank = world.Types.Find("halberd"), skiff = world.Types.Find("skiff-lancer"), ship = world.Types.Find("lamplighter");
     for (int i = 0; i < units; i++)
     {
-        Mover kind = (i / 2 % 5) switch { 3 => Mover.Hover, 4 => Mover.Ship, _ => Mover.Tank };
-        world.Add(kind, (byte)(i % 2), Map.Home(i % 2, kind));
+        int type = (i / 2 % 5) switch { 3 => skiff, 4 => ship, _ => tank };
+        world.Add(type, (byte)(i % 2), Map.Home(i % 2, world.Types[type].Mover));
         world.Give(new Command((byte)(i % 2), OrderKind.SetAuto, 1, -1, [i]));
     }
     var times = new List<double>();
@@ -74,7 +75,7 @@ int War(int units, int minutes)
             for (int team = 0; team < 2; team++)
                 for (int part = 0; part < 3; part++)
                     world.Give(new Command((byte)team, OrderKind.AttackMove, Match.VentCell[(part + t / 800) % 3], -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
-        for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], MoverData.Health[(int)world.Kind[i]] * 50); if (world.Aim[i] >= 0) inFight++; }
+        for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * 50); if (world.Aim[i] >= 0) inFight++; }
         long start = Stopwatch.GetTimestamp();
         world.Step();
         times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
@@ -164,5 +165,7 @@ int Bots(int count, BotLevel blue, BotLevel red)
     Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units");
     Console.WriteLine($"  lost to water      {Each(m => m.World.LostToWater.Sum()):F1} units; caught: tanks {Each(m => 100.0 * m.World.CaughtByKind[0] / m.World.UnitTicks):F2}%, ships {Each(m => 100.0 * m.World.CaughtByKind[2] / m.World.UnitTicks):F2}% of all unit time");
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, hulls overlap {Each(m => m.World.Overlap / (double)m.World.UnitTicks):F0} mm");
+    // Compare this line before and after a change that should not alter the game.
+    Console.WriteLine($"  all matches        fingerprint {results.Aggregate(0UL, (sum, m) => sum * 1099511628211UL ^ m.World.Fingerprint()):X16}");
     return 0;
 }

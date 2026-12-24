@@ -11,7 +11,8 @@ public sealed class Snapshot
     public readonly float[] Heading = new float[Capacity];
     public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Moving = new bool[Capacity];
     public readonly float[] Health = new float[Capacity];
-    public readonly Mover[] Kind = new Mover[Capacity];
+    public readonly int[] Type = new int[Capacity]; // its number in the catalogue
+    public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
     public readonly byte[] Team = new byte[Capacity];
     public readonly int[] Destination = new int[Capacity];
     public readonly int[][] Waypoints = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<int>())];
@@ -38,6 +39,7 @@ public sealed class Snapshot
         for (int i = 0; i < Count; i++)
         {
             Alive[i] = world.Alive[i];
+            Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
             Team[i] = world.Team[i];
             if (!Alive[i]) continue;
@@ -46,7 +48,7 @@ public sealed class Snapshot
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
-            Health[i] = world.Health[i] / (MoverData.Health[(int)Kind[i]] * 100f);
+            Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i);
             Moving[i] = world.IsMoving(i);
             Destination[i] = world.Destination(i);
