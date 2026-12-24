@@ -8,10 +8,29 @@ namespace TidebreakWars.Game;
 public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 {
     private readonly int[] _group = new int[Snapshot.Capacity];
+    /// <summary>Over the building: what is happening to it, whose work it is, and for how long. It can be read from the normal height.</summary>
+    private void PaintHack(Snapshot now, HackView hack)
+    {
+        UnitType type = Battle.Match.World.Types[now.Type[hack.Building]];
+        Vector3 place = now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f);
+        if (Battle.Camera.IsPositionBehind(place)) return;
+        Vector2 at = Battle.Camera.UnprojectPosition(place);
+        if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
+        Color colour = hack.Ours ? Good : Danger;
+        string text = hack.Done ? $"{(hack.Ours ? "Hacked by you" : "Hacked")}  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s" : hack.Ours ? "Breaking in" : "Somebody breaks in";
+        float wide = Wide(text, 16, Strong) + 34;
+        var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
+        Part(this, box, new Color(Dark, 0.88f), hack.Done || Clock % 0.6 < 0.35 ? colour : null);
+        Icon(this, "link", box.Position + new Vector2(14, 12), 17, colour);
+        Plain(this, box.Position + new Vector2(27, 18), text, 16, Ink, font: Strong);
+        DrawRect(new Rect2(box.Position.X + 3, box.End.Y - 5, (wide - 6) * Mathf.Clamp(hack.Part, 0, 1), 3), colour);
+    }
+
     private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
     protected override void Paint(Snapshot now)
     {
+        foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;

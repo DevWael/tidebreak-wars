@@ -53,7 +53,7 @@ public sealed partial class World
     {
         bool under = dived || IsUnder(hidden);
         int reach = near;
-        if (under && !Offline[i]) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Sonar / 2 : TypeOf(i).Sonar);
+        if (under && !IsStopped(i)) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Sonar / 2 : TypeOf(i).Sonar);
         // A ship listens under water, a drone looks everywhere.
         if (IsSweeping(i) && (under || Kind[i] != Mover.Ship || Kind[hidden] is Mover.Ship or Mover.Hover)) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Ability.Radius / 2 : TypeOf(i).Ability.Radius);
         return reach;

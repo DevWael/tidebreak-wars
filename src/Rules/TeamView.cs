@@ -197,7 +197,7 @@ public sealed class TeamView
         Vision.Combine(tick);
         // Whoever jams shines on every radar.
         bool radar = false;
-        for (int i = 0; i < world.Count && !radar; i++) radar = world.Alive[i] && world.Team[i] == Team && world.TypeOf(i).Role == Role.Tech && !world.Offline[i];
+        for (int i = 0; i < world.Count && !radar; i++) radar = world.Alive[i] && world.Team[i] == Team && world.TypeOf(i).Role == Role.Tech && !world.IsStopped(i);
         for (int i = 0; i < world.Count; i++)
         {
             if (world.Team[i] == Team) continue;

@@ -21,6 +21,7 @@ public static class Icons
         ["home"] = $"<path {Line} d='M3 12l9-8 9 8M6 10v10h12V10'/>",
         ["scatter"] = $"<path {Line} d='M9 9L3 3M3 3v5M3 3h5M15 9l6-6M21 3v5M21 3h-5M9 15l-6 6M3 21v-5M3 21h5M15 15l6 6M21 21v-5M21 21h-5'/>",
         ["ability"] = "<path fill='#fff' d='M13.6 1.5L4.5 13.6h6L9 22.5l10-13h-6.4z'/>",
+        ["link"] = $"<circle {Line} cx='5.5' cy='17.5' r='3'/><path {Line} d='M8 15l3-3M13.5 13.5a4 4 0 0 0 0-5.6M16.6 16.6a8.4 8.4 0 0 0 0-11.8M19.8 19.8a13 13 0 0 0 0-18'/>",
         ["stop"] = "<path fill='#fff' d='M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z'/>",
         ["wave"] = $"<path {Line} d='M2 8.5c2-2.6 4.6-2.6 6.6 0s4.6 2.6 6.6 0 4.6-2.6 6.8 0M2 15.5c2-2.6 4.6-2.6 6.6 0s4.6 2.6 6.6 0 4.6-2.6 6.8 0'/>",
         ["anchor"] = $"<circle {Line} cx='12' cy='5' r='2.4'/><path {Line} d='M12 7.4V21M7.5 11h9M3.5 14c.6 4.4 4 7 8.5 7s7.9-2.6 8.5-7'/>",
