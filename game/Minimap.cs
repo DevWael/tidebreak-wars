@@ -157,7 +157,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         corners.Add(corners[0]);
         DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
         // How many there are is no secret: the computer knows it too. Where they are is.
-        if (now.Found.Contains(false)) Text(this, box.Position + new Vector2(10, 22), $"{now.Found.Count(f => f)} of {now.Found.Length} vents found", 17, Ink);
+        if (now.Found.Contains(false)) Plate(this, new Vector2(box.Position.X + 11, box.End.Y - 9), $"{now.Found.Count(f => f)} of {now.Found.Length} vents found", 15, Ink);
         DrawRect(box, Line, false, 2);
     }
 }
