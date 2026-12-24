@@ -51,7 +51,7 @@ A button on the start screen chooses between two kinds of match:
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 
-**Four levels.** The units are equally clever at every level; the commander is not.
+**Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
 | Level | How it leads | Units in each wave | Largest army |
 | --- | --- | --- | --- |
