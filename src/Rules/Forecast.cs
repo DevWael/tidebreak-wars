@@ -99,6 +99,7 @@ public sealed class Forecast(Match match, Roads roads)
     private void Drive(int g, Duty duty, int tick, bool tide)
     {
         ref Group me = ref _now[g];
+        if (me.Kind == Mover.Fixed) return;
         int cell = Map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
         if (me.Health < full && Map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
@@ -193,7 +194,7 @@ public sealed class Forecast(Match match, Roads roads)
             int x = _map.Vents[v].X, y = _map.Vents[v].Y;
             for (int g = 0; g < count; g++)
             {
-                if (_now[g].Health <= 0) continue;
+                if (_now[g].Health <= 0 || _now[g].Kind == Mover.Fixed) continue;
                 long dx = _now[g].X - x, dy = _now[g].Y - y;
                 if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
                 if (_now[g].Team == 0) blue = true; else red = true;

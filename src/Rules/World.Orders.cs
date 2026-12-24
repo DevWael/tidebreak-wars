@@ -6,6 +6,9 @@ public sealed partial class World
     private void Obey(Command command)
     {
         int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player)];
+        if (command.Kind == OrderKind.SetRally) { foreach (int i in units) if (TypeOf(i).IsBuilding) Rally[i] = command.Cell; return; }
+        // A building only turns its weapon.
+        if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
         if (units.Length == 0) return;
         if (command.Kind == OrderKind.SetStance) 
         {
@@ -20,7 +23,7 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
-        if (command.Queue)
+        if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0)];
@@ -81,6 +84,7 @@ public sealed partial class World
         _idle[i] = 0;
         _pace[i] = 0;
         _cautious[i] = cautious;
+        if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
     }
 
     private void Attack(int i, int target)
@@ -94,7 +98,7 @@ public sealed partial class World
 
     private void FireAtPlace(int i, int cell)
     {
-        if (cell < 0 || TypeOf(i).Damage == 0) return;
+        if (cell < 0 || TypeOf(i).Damage == 0 || Kind[i] == Mover.Fixed && !Near(i, cell, RangeOf(i))) return;
         Halt(i);
         Order[i] = OrderKind.ForceFire;
         _fireAt[i] = cell;
@@ -241,6 +245,7 @@ public sealed partial class World
     /// <summary>Heads for a place from which the attack target is in range.</summary>
     private void Follow(int i)
     {
+        if (Kind[i] == Mover.Fixed) { Halt(i); return; }
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
         int place = FiringPlace(i, CellOf(_target[i]));
@@ -283,7 +288,7 @@ public sealed partial class World
 
     private void Release(int i)
     {
-        if (_spot[i] < 0) return;
+        if (_spot[i] < 0 || Kind[i] == Mover.Fixed && Alive[i]) return; // the ground around a building stays free
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = _spot[i] % Map.Width, y = _spot[i] / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
             for (int nx = Math.Max(0, x - reach); nx <= Math.Min(Map.Width - 1, x + reach); nx++)
@@ -335,6 +340,12 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
+        if (_goal[i] >= 0 && _step[i] < 0 && Map.IsBlocked(_goal[i]) && FreePlace(i, team, kind, _goal[i], Map.Region(kind, start)) is >= 0 and var near)
+        {
+            // Somebody has built where it was going, so it goes beside that.
+            if (_march[i] == _goal[i]) _march[i] = near;
+            _goal[i] = near;
+        }
         bool found = Find(_goal[i]);
         _next[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)

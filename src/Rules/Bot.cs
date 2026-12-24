@@ -142,6 +142,7 @@ public sealed class Bot
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_world.Alive[i] || _world.Team[i] != team || team == _team && _world.Player[i] != _player) continue;
+            if (_world.Kind[i] == Mover.Fixed && (team == _team || _world.TypeOf(i).Damage == 0)) continue; // it does not lead buildings, and only counts the enemy's that shoot
             int home = -1;
             long nearest = 28_000L * 28_000;
             bool full = _groups.Count - first == Forecast.Most;
