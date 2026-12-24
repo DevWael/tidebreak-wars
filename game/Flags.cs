@@ -21,10 +21,10 @@ public partial class Flags : Node3D
     private float _turn;
 
     /// <summary>Whether a type of building flies the flag.</summary>
-    public static bool FliesOn(UnitType type) => type.Model == "concord-hq";
+    public static bool FliesOn(UnitType type) => type.Role == Role.Command;
 
-    /// <summary>Where the pole stands on a building, from the middle of its floor.</summary>
-    public static Vector3 PlaceOn(UnitType type) => new(type.Wide * 0.55f, 7.5f, type.Deep * 0.55f);
+    /// <summary>Where the pole stands on a building, from the middle of its floor. The Bastion has a pennant on its roof already, and the flag flies above it.</summary>
+    public static Vector3 PlaceOn(UnitType type) => type.Model == "ironward-bastion" ? new(0, 22, 0) : new(type.Wide * 0.55f, 7.5f, type.Deep * 0.55f);
 
     public void Begin(Camera3D camera, float delta)
     {
