@@ -297,7 +297,7 @@ public partial class SelfTest(Main main) : Node
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null);
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -322,13 +322,14 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         await Click(FindButton(main, "Speed test")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Until(() => tree.CurrentScene is SpeedTest, 10);
-        await Until(() => tree.CurrentScene.GetChildren().OfType<UnitModels>().Any(), 10);
+        await Until(() => tree.CurrentScene.GetChildren().OfType<Battle>().Any(), 40);
         await Frames(3);
-        bool measures = tree.CurrentScene.GetChildren().OfType<UnitModels>().Any() && Graphics.Level == Quality.Low;
+        int units = tree.CurrentScene.GetChildren().OfType<Battle>().Sum(b => b.Match.World.Alive.Count(a => a));
+        bool measures = units >= 300;
         await Tap(Key.Escape);
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
-        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "START") != null, $"{measures} {tree.CurrentScene?.Name}");
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "START") != null, $"{units} units, {tree.CurrentScene?.Name}");
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -941,15 +942,16 @@ public partial class SelfTest(Main main) : Node
             }
         }
         Video.SetPreset((int)Quality.High);
-        Video.LowerResolution(0.72f);
-        bool less = Video.LowerPreset() && Graphics.Level == Quality.Medium;
+        float most = Video.DrawnLines;
+        bool less = Video.LowerTo((int)Quality.Medium, most * 0.6f) == Video.Lowering.Settings && Graphics.Level == Quality.Medium;
         Video.Set(Setting.ShowRate, 1);
         Video.Load();
-        bool still = Graphics.Level == Quality.Medium && Graphics.Scale <= 0.1f + 0.73f;
+        bool still = Graphics.Level == Quality.Medium && Video.DrawnLines < most * 0.61f;
         Video.SetPreset((int)Quality.Low);
         Video.Set(Setting.Scenery, 2);
-        while (Video.LowerPreset()) { }
+        for (int n = 0; n < 50 && Video.LowerTo((int)Quality.Low, Video.FewestLines) != Video.Lowering.Nothing; n++) { }
         Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
+        CheckResolution();
         Video.SetPreset((int)Quality.High);
         Video.Set(Setting.ShowRate, 0);
         Video.Set(Setting.Water, 0);
@@ -960,6 +962,40 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         Check("Esc goes from the settings to the pause screen", FindButton(main, "Resume") != null && !Graphics.Holds);
         Graphics.Set(Quality.Low, 0.1f);
+    }
+
+    /// <summary>The 3D resolution is a number of points, whatever the window has. These are the two windows of the owner's Mac.</summary>
+    private void CheckResolution()
+    {
+        float room = Video.Room;
+        foreach ((Vector2I window, Vector2I high) in (ReadOnlySpan<(Vector2I, Vector2I)>)[(new(6720, 3780), new(2560, 1440)), (new(3456, 2168), new(2424, 1521))])
+        {
+            float lines = Graphics.LinesOf(window);
+            var drawn = new List<float>();
+            for (int level = 0; level < Video.Presets.Length; level++)
+            {
+                Video.SetPreset(level, save: false);
+                Video.Room = Math.Min(lines, Video.Lines[^1]); // instead of that of this small window
+                drawn.Add(Video.DrawnLines / lines);
+            }
+            bool aims = ((Vector2)window * drawn[2] - high).Length() < 4 && drawn.SequenceEqual(drawn.Order()) && drawn.Distinct().Count() == 4 && drawn[3] <= 1;
+            // From High at 24 frames a second it goes to something that is fast enough at once, and that is no lower than needed.
+            (int easier, float fewer) = Graphics.Easier((int)Quality.High, 1440, 24 / 58f);
+            Check($"presets aim at a number of points in a window of {window.X} x {window.Y}", aims && easier <= 1 && fewer is >= 900 and < 1300, $"{string.Join(' ', drawn)}, then {easier} with {fewer} lines");
+        }
+        (int last, float least) = Graphics.Easier((int)Quality.Ultra, 2160, 0.02f);
+        Video.Room = room;
+        // An own mix also gets there, however far it is, and then stays.
+        foreach (int level in (ReadOnlySpan<int>)[1, 0])
+        {
+            Video.SetPreset(level, save: false);
+            Video.Set(Setting.Shade, 0, save: false);
+            Video.Set(Setting.Glow, level == 0 ? 1 : 0, save: false);
+            int steps = 0;
+            while (steps < 60 && Graphics.Easier(Video.Nearest, Video.DrawnLines, 0.9f) is var (next, lower) && Video.LowerTo(next, lower) != Video.Lowering.Nothing) steps++;
+            Check("an own mix can be lowered to the end", steps is > 0 and < 60 && Video.Nearest == 0 && Video.DrawnLines <= Math.Max(Video.FewestLines, 0) + 1, $"{steps} steps, {Video.Nearest}, {Video.DrawnLines} lines");
+        }
+        Check("a very slow computer gets the least at once", last == 0 && least == Video.FewestLines, $"{last} {least}");
     }
 
     private static void HideWorld(Battle battle)
