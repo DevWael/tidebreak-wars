@@ -11,9 +11,12 @@ public enum MassWeapons : byte { All, National, None }
 /// <param name="Side">0 or 1. Players on one side are allies: they win together.</param>
 /// <param name="Computer">The level of the computer that plays, or null for a person.</param>
 /// <param name="Bonus">Instead of that of the country, for tests and experiments.</param>
+/// <param name="Army">The union, when it does not follow from the country: for tests and experiments.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null)
 {
+    /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
+    public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
     /// <summary>What the player does better, in this kind of match.</summary>
     public Bonus BonusIn(MatchMode mode) => Bonus ?? (mode == MatchMode.Bases ? Rules.Country.Find(Country)?.Bonus : null) ?? Rules.Bonus.None;
 }

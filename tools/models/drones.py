@@ -1,4 +1,4 @@
-"""The attack drone, the laser truck and the jammer of NATO."""
+"""The machines of the drone war: attack drone, laser truck and jammer of NATO, one-way drones and jammer of the Soviet Union."""
 import numpy as np
 
 from make_models import Model
@@ -166,5 +166,73 @@ def hush():
     return m
 
 
+def hornets():
+    """A one-way drone of the Soviet Union: a triangle of sheet metal with an explosive nose and a noisy little propeller. Cheap, and never alone."""
+    m = Model(512, 8)
+    wing = [(0.0, 1.05), (-1.02, -0.62), (-1.02, -0.86), (1.02, -0.86), (1.02, -0.62)]
+    m.slab(wing, 0.16, 0.27, "team", "team", inset=0.03)
+    m.slab([(x, z) for x, z in wing][::-1], 0.16, 0.161, "dark")
+    m.tube([0, 0.24, -0.98], [0, 0.24, 1.02], 0.19, "steel", 10)
+    m.tube([0, 0.24, 1.02], [0, 0.24, 1.22], 0.13, "yellow", 10)
+    m.tube([0, 0.24, 1.22], [0, 0.24, 1.34], 0.06, "dark", 8)
+    for sx in (-1, 1):
+        m.box([1.02 * sx, 0.30, -0.70], [0.05, 0.46, 0.46], "yellow", taper=(1, 0.7))
+        m.box([0.52 * sx, 0.285, -0.30], [0.10, 0.02, 0.7], "yellow")
+        m.tube([0.13 * sx, 0.42, -0.80], [0.13 * sx, 0.42, -0.56], 0.08, "dark", 8)
+    m.lathe([0, 0.40, -0.7], [(0.13, 0), (0.12, 0.12), (0.0, 0.16)], "dark", 8)
+    m.part = 3
+    m.box([0, 0.24, -1.05], [0.98, 0.09, 0.035], "black", bottom=True)
+    m.box([0, 0.24, -1.05], [0.09, 0.98, 0.035], "black", bottom=True)
+    m.part = 0
+    return m
+
+
+def static():
+    """The Soviet jammer: an iron truck with a mast full of antennas that turns, and a generator that glows with the effort."""
+    m = Model(1024, 9)
+    for z in (-2.9, -1.55, 1.15, 2.5):
+        for x in (-1.12, 1.12):
+            wheel(m, x, z, 0.62, 0.44)
+    m.box([0, 0.86, -0.2], [1.75, 0.6, 7.2], "dark", bottom=True)
+    m.box([0, 1.38, -0.9], [2.60, 0.44, 5.6], "steel")
+    # A square cab with a bull bar.
+    m.box([0, 2.02, 2.42], [2.44, 1.62, 1.75], "team", taper=(0.93, 0.84))
+    m.box([0, 1.36, 3.38], [2.34, 0.62, 0.34], "yellow")
+    m.box([0, 0.98, 3.60], [2.5, 0.22, 0.16], "dark")
+    m.face([[-0.95, 2.16, 3.262], [0.95, 2.16, 3.262], [0.90, 2.66, 3.185], [-0.90, 2.66, 3.185]], "mirror")
+    for x in (-1, 1):
+        m.face([[1.165 * x, 2.12, 1.95], [1.165 * x, 2.12, 2.85], [1.13 * x, 2.64, 2.78], [1.13 * x, 2.64, 1.95]][::x], "mirror")
+        m.box([0.82 * x, 1.42, 3.57], [0.32, 0.26, 0.06], "white_lamp")
+        m.box([1.28 * x, 1.24, 2.0], [0.30, 0.14, 2.3], "dark")
+        m.box([1.28 * x, 1.24, -2.2], [0.30, 0.14, 2.9], "dark")
+        m.tube([1.05 * x, 1.6, 1.42], [1.05 * x, 3.35, 1.42], 0.12, "dark", 8)
+    # The generator, hot behind its grille, and coils beside it.
+    m.box([0, 2.10, 0.45], [2.2, 1.05, 1.45], "team", "grille", taper=(0.96, 0.96))
+    for x in (-1, 1):
+        m.box([1.09 * x, 2.05, 0.45], [0.05, 0.62, 1.0], "hot")
+        m.lathe([0.72 * x, 1.60, -3.05], [(0.36, 0), (0.36, 1.05), (0.20, 1.2), (0.20, 1.4), (0.0, 1.5)], ["copper", "dark", "steel", "steel"], 14)
+    m.box([0, 1.86, -1.72], [2.0, 0.55, 1.9], "steel", "steel", taper=(0.9, 0.9))
+    for x in (-0.7, 0.7):
+        m.box([x, 1.86, -0.72], [0.35, 0.4, 0.12], "yellow")
+    # The mast.
+    m.lathe([0, 2.10, -1.72], [(0.55, 0), (0.50, 0.3), (0.30, 0.42)], ["yellow", "dark"], 14, "dark")
+    m.part = 3
+    for x, z in ((-0.22, -0.22), (0.22, -0.22), (0.22, 0.22), (-0.22, 0.22)):
+        m.beam([x, 2.45, -1.72 + z], [x * 0.45, 5.3, -1.72 + z * 0.45], 0.06, "team")
+    for y in (3.1, 3.8, 4.5):
+        m.box([0, y, -1.72], [0.42, 0.06, 0.42], "team", bottom=True)
+    for n, (y, long) in enumerate(((3.25, 1.75), (4.05, 1.45), (4.85, 1.15))):
+        for side in (0, 1, 2, 3):
+            m.place(0, y, -1.72, side * np.pi / 2 + n * np.pi / 4)
+            m.beam([0, 0, 0.2], [0, 0.12, long], 0.055, "steel")
+            for k in (0.45, 0.7, 0.98):
+                m.beam([-0.34 * (1.25 - 0.5 * k), 0.12 * k, long * k], [0.34 * (1.25 - 0.5 * k), 0.12 * k, long * k], 0.045, "yellow")
+        m.place()
+    m.lathe([0, 5.3, -1.72], [(0.26, 0), (0.34, 0.16), (0.0, 0.42)], ["dark", "red"], 12)
+    m.part = 0
+    return m
+
+
 # Painted as if they were larger: the panels and the dirt of buildings would be too coarse for them.
-MODELS = {"shrike": (shrike, "units", 6), "lightkeeper": (lightkeeper, "units", 3), "hush": (hush, "units", 3.5)}
+MODELS = {"shrike": (shrike, "units", 6), "lightkeeper": (lightkeeper, "units", 3), "hush": (hush, "units", 3.5),
+          "hornets": (hornets, "units", 6), "static": (static, "units", 3)}

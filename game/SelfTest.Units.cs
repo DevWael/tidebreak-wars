@@ -9,6 +9,8 @@ public partial class SelfTest
     private async Task CheckUnits()
     {
         await Press("Easy");
+        MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
+        MatchChoice.SetEnemy("germany");
         await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
@@ -129,5 +131,10 @@ public partial class SelfTest
         await Until(() => battle.Now.Jammed[drone] || !battle.Now.Alive[drone], 60);
         Check("a jammer stops it", battle.Now.Jammed[drone] || !battle.Now.Alive[drone]);
         Shoot("jammed");
+
+        // The other union: everything it makes is there, and it looks and speaks like itself.
+        int bastion = await Put("bastion", 0, home + 40 * Map.Width + 60), bulwark = await Put("bulwark", 0, home + 12), swarm = await Put("hornets", 0, home + 16);
+        Check("a Soviet base and army can be drawn", battle.Buildings.Has(world.TypeOf(bastion)) && UnitModels.Has("bulwark") && UnitModels.Has("hornets") && battle.Now.Figures[swarm] == 4);
+        Check("Soviet crews have voices of their own", Voices.CrewOf(world.TypeOf(bulwark)) == "redtank" && Voices.CrewOf(types[Type("conscripts")]) == "redfoot" && Voices.CrewOf(types[Type("halberd")]) == "tank");
     }
 }
