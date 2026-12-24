@@ -85,4 +85,67 @@ public class SpecialUnitTests
         Run(match, 200);
         Assert.InRange(match.World.Health[raider], before + 1, Types[Type("desert-raider")].Health * 100);
     }
+
+    /// <summary>A place on the flats, dry at Ebb and under water at Flood, far from everybody.</summary>
+    private static int Flat(World world) => Enumerable.Range(0, Map.Cells).First(c => !world.Map.IsClosed(Mover.Tank, c, 0) && !world.Map.NeverCloses(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c + 5)
+        && Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Tanks_beside_a_floating_rig_ride_out_the_flood(bool rig)
+    {
+        var match = new Match(Today.Bases(1).With("egypt", "usa"));
+        World world = match.World;
+        int cell = Flat(world), tank = world.Add(Type("halberd"), 0, cell);
+        if (rig) world.Add(Type("crossing-rig"), 0, cell + 5);
+        match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldGround, -1, [world.IdOf(tank)]));
+        while (Tide.Phase(world.Tick) != TidePhase.Flood) match.Step();
+        Run(match, 20);
+        Assert.Equal(!rig, world.IsCaught(tank) || !world.Alive[tank]);
+        if (rig) Assert.Equal(Types[Type("halberd")].Health * 100, world.Health[tank]);
+    }
+
+    [Fact]
+    public void A_guard_shoots_down_missiles_at_its_friends_and_needs_time_between_them()
+    {
+        var match = new Match(Today.Bases(1).With("saudi-arabia", "egypt"));
+        World world = match.World;
+        int cell = Enumerable.Range(0, Map.Cells - 30).Where(c => c % Map.Width < Map.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
+            .First(c => Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
+        int tank = world.Add(Type("halberd"), 0, cell), guard = world.Add(Type("desert-shield"), 0, cell + 4 * Map.Width), full = world.Health[tank];
+        world.Add(Type("missile-team"), 1, cell + 20);
+        match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(tank)]));
+        for (int t = 0; t < 60 && world.IsShielded(guard); t++) match.Step();
+        Assert.False(world.IsShielded(guard));
+        Run(match, 20);
+        Assert.Equal(full, world.Health[tank]);
+        Run(match, Types[Type("desert-shield")].Shield);
+        Assert.True(world.IsShielded(guard));
+    }
+
+    [Fact]
+    public void Air_defence_can_stop_the_nuclear_missile_but_never_surely()
+    {
+        int stopped = 0, hits = 0;
+        for (ulong seed = 1; seed <= 24; seed++)
+        {
+            var match = new Match(Today.Bases(seed).With("egypt", "saudi-arabia"));
+            int theirs = Today.Home(1, Mover.Land);
+            foreach (int side in new[] { -1, 1 }) match.World.Add(Type("desert-shield"), 1, theirs + side * 16);
+            for (int n = 0; n < 2; n++) match.World.Add(Type("fusion-plant"), 0, Home - 20 + (n * 14 - 7) * Map.Width);
+            match.World.Add(Type("missile-silo"), 0, Enumerable.Range(0, Map.Cells).Where(c => match.World.CanPlace(Type("missile-silo"), c)).MinBy(c => World.DistanceTo(c, Home)));
+            Run(match, 5);
+            match.Players[0].Charge = Power.FirstCharge;
+            match.Give(new Command(0, OrderKind.Strike, theirs, -1, [], Type: Type("missile-silo")));
+            match.Step();
+            Strike strike = Assert.Single(match.Strikes);
+            while (match.Strikes.Count > 0 && strike.Done == 0) match.Step();
+            if (strike.Done > 0) hits++; else stopped++;
+            Assert.Equal(strike.Done == 0, strike.Stopped.Count == 1);
+        }
+        // Two guards stop about 58 of 100.
+        Assert.InRange(stopped, 7, 20);
+        Assert.Equal(24, stopped + hits);
+    }
 }

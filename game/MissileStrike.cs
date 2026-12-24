@@ -26,8 +26,9 @@ public sealed partial class MissileStrike(Terrain terrain, Effects effects) : Bl
         {
             float hits = warning + (power.Shots > 1 ? Seconds(power.Lasts) * n / (power.Shots - 1) : 0);
             _missiles[n].Visible = false;
-            if (!over || strike.Done > 0) Fly(n, strike, age, hits, at);
+            if ((!over || strike.Done > 0) && !(age > hits - 1 && WasStopped(strike, strike.Places[n]))) Fly(n, strike, age, hits, at);
         }
+        ShowStopped(strike, new Vector3(0.22f, -1, 0.10f).Normalized() * 260, 3, at);
         if (over) _fallout?.Hide();
         else if (power.Fallout > 0 && strike.Done > 0)
         {

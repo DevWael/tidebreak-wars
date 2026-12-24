@@ -73,6 +73,10 @@ public sealed class UnitType
     public readonly int Life;
     /// <summary>It shoots down one guided missile or rocket that would hit it, and then needs so many ticks. 0: it cannot.</summary>
     public readonly int Shield;
+    /// <summary>It does that for everybody around it as well, in this circle, in mm. 0: only for itself.</summary>
+    public readonly int Guards;
+    /// <summary>Tanks and trucks this near to it ride out the Flood, in mm, as long as it stands still.</summary>
+    public readonly int Carries;
     /// <summary>What it repairs of itself in a second when nobody hits it, in 1/10000 of its health.</summary>
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
@@ -133,12 +137,15 @@ public sealed class UnitType
                 case "rearm": RearmTicks = amount * Tide.TicksPerSecond; break;
                 case "pads": Pads = amount; break;
                 case "shield": Shield = amount * Tide.TicksPerSecond; break;
+                case "guards": Guards = amount * 1000; break;
+                case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
+        if (Guards > 0 && Shield == 0) throw row.Wrong("traits", "who guards others needs a time to recharge: shield=SECONDS");
         (Radius, Hull, Reach) = (row.Number("radius_mm", 1), row.Numbers("hull_mm"), row.Number("reach_mm", 1));
         (Wide, Deep, Power) = ((row.Number("width_m") * 1000 + Map.CellSize - 1) / Map.CellSize, (row.Number("depth_m") * 1000 + Map.CellSize - 1) / Map.CellSize, row.Numbers("power")[0]);
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));

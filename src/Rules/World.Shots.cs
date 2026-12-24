@@ -77,10 +77,13 @@ public sealed partial class World
     private void Land()
     {
         int left = 0;
+        _guardians.Clear();
+        if (Shots.Count > 0) for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Guards > 0) _guardians.Add(i);
         for (int n = 0; n < Shots.Count; n++)
         {
             Shot shot = Shots[n];
             Weapon gun = Types.Weapons[shot.Gun];
+            if (_guardians.Count > 0 && gun.CanBeStopped && Tick > shot.Start && IsShotDown(shot)) continue;
             int target = shot.Target >= 0 ? SlotOf(shot.TargetId) : -1;
             if (target >= 0 && shot.Hits && (gun.Follows || gun.Blast == 0 && gun.Speed > 0)) shot = shot with { ToX = X[target], ToY = Y[target] };
             if (shot.Land > Tick) { Shots[left++] = shot; continue; }
@@ -96,7 +99,7 @@ public sealed partial class World
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.Blast == 0 && shot.Target >= 0)
         {
-            if (target >= 0 && shot.Hits && gun.Follows && Intercepts(target))
+            if (target >= 0 && shot.Hits && gun.CanBeStopped && Intercepts(target))
             {
                 if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, target, gun.Index, X[target], Y[target]));
                 return;
@@ -130,6 +133,22 @@ public sealed partial class World
 
     /// <summary>Whether its active protection can shoot down the next missile now.</summary>
     public bool IsShielded(int i) => TypeOf(i).Shield > 0 && Tick >= _shieldFrom[i];
+
+    private readonly List<int> _guardians = [];
+
+    /// <summary>A guard of the other side reaches a shot on its way with its laser.</summary>
+    private bool IsShotDown(Shot shot)
+    {
+        (int x, int y) = shot.At(Tick);
+        foreach (int i in _guardians)
+        {
+            long dx = X[i] - x, dy = Y[i] - y, reach = TypeOf(i).Guards;
+            if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || IsCaught(i) || !Intercepts(i)) continue;
+            if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, shot.Gun, x, y));
+            return true;
+        }
+        return false;
+    }
 
     private bool Intercepts(int i)
     {

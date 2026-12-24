@@ -112,6 +112,7 @@ public partial class Battle
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
+        foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place, 60);
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
         _flash.Color = _flash.Color with { A = Strikes.Flash * most };
         _flash.Visible = Strikes.Flash > 0.004f;

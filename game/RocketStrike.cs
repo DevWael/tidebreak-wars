@@ -49,6 +49,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             }
         }
         _rockets.VisibleInstanceCount = shown;
+        ShowStopped(strike, Vector3.Down * 60, 0.7f, at);
         for (; _landed < strike.Landed.Length; _landed++)
         {
             Hit hit = strike.Landed[_landed];

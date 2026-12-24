@@ -100,9 +100,12 @@ public partial class Battle
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
-                // The protection of a tank has shot a missile down, a few metres before it.
-                _effects.Burst(Now.Place[happened.Unit] + new Vector3(GD.Randf() * 6 - 3, 4.2f, GD.Randf() * 6 - 3));
-                _sounds.PlayAt("flak", Now.Place[happened.Unit], 60);
+                // A tank shoots a missile down close to its turret, a guard with a laser far away from itself.
+                bool guards = Match.World.Types[Now.Type[happened.Unit]].Guards > 0;
+                Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
+                if (guards) _effects.Ray(Now.Place[happened.Unit] + Vector3.Up * 3.4f, stopped);
+                _effects.Burst(guards ? stopped : stopped + new Vector3(GD.Randf() * 6 - 3, 0, GD.Randf() * 6 - 3));
+                _sounds.PlayAt(guards ? "laser" : "flak", stopped, 60);
                 break;
             case EventKind.Impact:
                 Weapon landed = Match.World.Types.Weapons[happened.Unit];

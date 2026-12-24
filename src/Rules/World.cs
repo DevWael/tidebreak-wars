@@ -206,6 +206,7 @@ public sealed partial class World
     /// <param name="quietly">Without an event: it was there before.</param>
     public int Add(int type, byte player, int cell, bool legs = false, bool quietly = false)
     {
+        _hasRigs |= Types[type].Carries > 0;
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -407,7 +408,18 @@ public sealed partial class World
     /// <summary>Where the unit is going, or -1.</summary>
     public int Destination(int i) => IsMoving(i) ? _path[i][^1].Cell : -1;
 
-    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick);
+    public bool IsCaught(int i) => Map.IsClosed(Kind[i], CellOf(i), Tick) && !IsCarried(i);
+
+    /// <summary>Whether a land vehicle stands on what a floating rig of its side has laid on the water.</summary>
+    public bool IsCarried(int i)
+    {
+        if (!_hasRigs || Kind[i] != Mover.Land) return false;
+        for (int rig = 0; rig < Count; rig++)
+            if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && !IsMoving(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+        return false;
+    }
+
+    private bool _hasRigs; // most matches have none, and then nobody has to look for one
 
     /// <summary>Infantry in deep water: it is slow and cannot do anything, but it does not drown.</summary>
     public bool IsSwimming(int i) => Kind[i] == Mover.Foot && Map.IsClosed(Mover.Land, CellOf(i), Tick);
