@@ -14,7 +14,7 @@ SEED = 419
 LOOK = {"sun": [-42, -52], "sun_colour": "ffeed2", "sun_energy": 1.9, "sky_top": "6d8fae", "sky_horizon": "d6dcd8", "exposure": 0.92, "saturation": 0.98, "water": [1.02, 1.0, 0.94]}
 
 # First the west, then the east. Only the ways are equally long.
-BASE = [(106, 322), (534, 306)]
+BASE = [(109, 322), (537, 306)]
 FLEET = [(86, 120), (560, 108)]
 YARD = [(106, 211), (536, 194)]
 FRONT = [(146, 322), (500, 280)]
