@@ -33,15 +33,16 @@ public sealed partial class Match
             if (Fields[f] == 0 || !IsDry(cell, tick) || Finder(Map.CentreX(cell), Map.CentreY(cell), SalvageRadius) is not (>= 0 and var player)) continue;
             int part = Math.Min(CollectPart, Fields[f]);
             Fields[f] -= part;
-            Players[player].Earn(part, tick);
+            Players[player].Earn(part * Players[player].Bonus.Income / 100, tick);
         }
         for (int n = Wrecks.Count - 1; n >= 0; n--)
         {
             Wreck wreck = Wrecks[n];
             if (tick - wreck.From > Tide.Cycle) { Wrecks.RemoveAt(n); continue; } // sand and sea have covered it
             if (tick < wreck.From || !IsDry(Map.CellAt(wreck.X, wreck.Y), tick) || Finder(wreck.X, wreck.Y, WreckRadius) is not (>= 0 and var player)) continue;
-            Players[player].Earn(wreck.Amount, tick);
-            Tell(EventKind.Salvaged, player, wreck.Amount, wreck.X, wreck.Y);
+            int amount = wreck.Amount * Players[player].Bonus.Income / 100;
+            Players[player].Earn(amount, tick);
+            Tell(EventKind.Salvaged, player, amount, wreck.X, wreck.Y);
             Wrecks.RemoveAt(n);
         }
     }

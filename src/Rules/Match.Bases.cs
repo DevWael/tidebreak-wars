@@ -8,18 +8,20 @@ public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready }
 /// <param name="Type">What it will be, in the catalogue.</param>
 /// <param name="Maker">The id of the building that makes it.</param>
 /// <param name="Paid">Brine-fire paid so far. A cancelled job gives it back.</param>
-/// <param name="Work">How much of it is done, in half ticks: with too little power a tick does only one.</param>
+/// <param name="Work">How much of it is done, in 1/100 ticks: with too little power a tick does only 50.</param>
 public readonly record struct Job(int Type, int Maker, int Paid = 0, int Work = 0, JobState State = JobState.Waiting)
 {
     public bool Ready => State == JobState.Ready;
 }
 
 /// <summary>Why a player cannot order a type of unit or building now.</summary>
-public enum Lack : byte { None, NoMaker, NeedsBuilding, QueueFull }
+/// <remarks>Forbidden: the set-up of the match leaves it out.</remarks>
+public enum Lack : byte { None, Forbidden, NoMaker, NeedsBuilding, QueueFull }
 
 /// <summary>What a player has besides units.</summary>
-public sealed class PlayerState(int money)
+public sealed class PlayerState(int money, Bonus? bonus = null)
 {
+    public readonly Bonus Bonus = bonus ?? Bonus.None;
     /// <summary>Brine-fire.</summary>
     public int Money = money;
     /// <summary>Power is a capacity, not a store: what all buildings make and use together. Counted anew each tick.</summary>
@@ -36,7 +38,7 @@ public sealed class PlayerState(int money)
     public readonly List<Job> Queue = [];
 
     private readonly int[] _earned = new int[30]; // in each of the last seconds
-    internal int Owed;                      // parts of a brine-fire that the extractors have pumped, in 1/1200
+    internal int Owed;                      // parts of a brine-fire that the extractors have pumped, in 1/120000
     internal bool WasShort, WasPoor;        // so that an alert comes once
 
     internal void Earn(int amount, int tick)
@@ -102,16 +104,25 @@ public sealed partial class Match
     /// <summary>Why the player cannot order a type now. Too little money is no reason: the job waits for it.</summary>
     public Lack WhyNot(int player, int type)
     {
+        if (IsForbidden(type)) return Lack.Forbidden;
         int maker = MakerFor(player, type);
         if (maker < 0) return Lack.NoMaker;
         if (Missing(player, type) >= 0) return Lack.NeedsBuilding;
         return Jobs(player, maker) >= LongestQueue ? Lack.QueueFull : Lack.None;
     }
 
+    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true;
+
+    /// <summary>What a type of building makes in this match, in the order to show.</summary>
+    public IEnumerable<int> Offers(int maker) => World.Types[maker].Makes.Where(type => !IsForbidden(type));
+
     private int Jobs(int player, int maker) { int count = 0; foreach (Job job in Players[player].Queue) if (job.Maker == maker) count++; return count; }
 
-    /// <summary>What sea legs under a building would cost.</summary>
-    public int LegsCost(int type) => World.Types[type].OnWater ? 0 : World.Types[type].Cost * LegsPercent / 100;
+    /// <summary>What a player pays for a type.</summary>
+    public int PriceOf(int player, int type) => World.Types[type].Cost * Players[player].Bonus.Price / 100;
+
+    /// <summary>What sea legs under a building would cost a player.</summary>
+    public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent / 100;
 
     /// <summary>Whether legs do anything at a place: not on high ground, and not for what floats anyway.</summary>
     public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell) is Footing.Floods or Footing.Deep;
@@ -132,7 +143,7 @@ public sealed partial class Match
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell)) return Site.Taken;
-        return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(type) ? Site.NoMoney : Site.Fine;
+        return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
     }
 
     private bool SeesAll(byte side, UnitType building, int cell)
@@ -187,7 +198,7 @@ public sealed partial class Match
         bool known = order.Type >= 0 && order.Type < World.Types.Count;
         switch (order.Kind)
         {
-            case OrderKind.Build when known:
+            case OrderKind.Build when known && !IsForbidden(order.Type):
                 foreach (int maker in buildings)
                     if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)
                         player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
@@ -209,7 +220,7 @@ public sealed partial class Match
                     Tell(EventKind.Refused, order.Player, order.Type);
                     break;
                 }
-                if (legs) Spend(player, LegsCost(order.Type));
+                if (legs) Spend(player, LegsCost(order.Player, order.Type));
                 player.Queue.RemoveAt(ready);
                 break;
             case OrderKind.Sell:
@@ -217,7 +228,7 @@ public sealed partial class Match
                 {
                     if (!World.Alive[i]) continue; // named twice
                     for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready) GiveBack(player, job);
-                    player.Money += (int)((long)PriceOf(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
+                    player.Money += (int)((long)Worth(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
                     World.Remove(i);
                 }
                 break;
@@ -228,7 +239,7 @@ public sealed partial class Match
     }
 
     /// <summary>What a building has cost, with its legs.</summary>
-    private int PriceOf(int building) => TypeAt(building).Cost + (World.Legs[building] ? LegsCost(World.Type[building]) : 0);
+    private int Worth(int building) => PriceOf(World.Player[building], World.Type[building]) + (World.Legs[building] ? LegsCost(World.Player[building], World.Type[building]) : 0);
 
     private static void GiveBack(PlayerState player, int job)
     {

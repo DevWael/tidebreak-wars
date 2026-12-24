@@ -76,6 +76,12 @@ public partial class Battle : Node3D
         });
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
         foreach (VentModel vent in _vents) AddChild(vent);
+        if (Match.HasBases)
+        {
+            AddChild(_salvage = new SalvageModels(Match.World.Map, _terrain.Land));
+            _fieldSeen = new float[Match.World.Map.Salvage.Length];
+            Array.Fill(_fieldSeen, 1);
+        }
         Now.Read(Match);
         _before.Read(Match);
         Fog?.Read(Now);

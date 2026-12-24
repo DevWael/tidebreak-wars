@@ -43,7 +43,7 @@ public sealed partial class Match
     public Match(MatchSetup setup, bool replay = false, Catalogue? types = null)
     {
         Setup = setup;
-        Players = [.. setup.Players.Select(_ => new PlayerState(setup.StartMoney))];
+        Players = [.. setup.Players.Select(p => new PlayerState(setup.StartMoney, p.Bonus))];
         World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], setup.Map);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);

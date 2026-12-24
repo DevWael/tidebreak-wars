@@ -82,9 +82,9 @@ public sealed partial class Match
             if (!World.Alive[i] || World.TypeOf(i).Income == 0) continue;
             int vent = World.TypeOf(i).OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i)) : -1;
             if (vent >= 0) Extractors[vent] = i;
-            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income;
+            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income * Players[World.Player[i]].Bonus.Income;
         }
-        const int minute = 60 * Tide.TicksPerSecond;
+        const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
         {
             if (player.Owed < minute) continue;
@@ -95,8 +95,8 @@ public sealed partial class Match
 
     // ---- Work ----
 
-    /// <summary>Half ticks of work in a type.</summary>
-    private int WorkIn(int type) => World.Types[type].BuildTicks * 2;
+    /// <summary>The work in a type, in 1/100 ticks.</summary>
+    private int WorkIn(int type) => World.Types[type].BuildTicks * 100;
 
     /// <summary>How far a job is, from 0 to 1000.</summary>
     public int Progress(Job job) => job.Ready ? 1000 : (int)(job.Work * 1000L / Math.Max(1, WorkIn(job.Type)));
@@ -111,7 +111,7 @@ public sealed partial class Match
             if (!other.Ready) work += WorkIn(other.Type) - other.Work;
             if (other == job) break;
         }
-        return work / Pace(player);
+        return (work + Pace(player) - 1) / Pace(player);
     }
 
     /// <summary>Ticks until something would be done that is ordered now, or -1 when nobody makes it.</summary>
@@ -125,10 +125,11 @@ public sealed partial class Match
     {
         int work = 0;
         foreach (Job job in Players[player].Queue) if (job.Maker == maker && !job.Ready && IsDefence(job.Type) == IsDefence(type)) work += WorkIn(job.Type) - job.Work;
-        return work / Pace(player);
+        return (work + Pace(player) - 1) / Pace(player);
     }
 
-    private int Pace(int player) => Players[player].LowPower ? 1 : 2;
+    /// <summary>Work done in a tick. Too little power halves it.</summary>
+    private int Pace(int player) => Players[player].Bonus.Speed / (Players[player].LowPower ? 2 : 1);
 
     private bool IsDefence(int type) => World.Types[type].Tab == Tab.Defences;
 
@@ -145,7 +146,7 @@ public sealed partial class Match
             if (_busy.Contains(line)) continue;
             _busy.Add(line);
             if (job.Ready) continue;
-            int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = World.Types[job.Type].Cost;
+            int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = PriceOf(p, job.Type);
             JobState state = JobState.Working;
             if (World.Offline[maker]) state = JobState.Waiting;
             else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
@@ -191,9 +192,9 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || !World.Repairing[i] || World.Offline[i]) continue;
-            const int share = MendBuildings * MendEvery / Tide.TicksPerSecond;
             PlayerState player = Players[World.Player[i]];
-            int cost = Math.Max(1, (int)((long)PriceOf(i) * MendCost * share / 1_000_000));
+            int share = MendBuildings * MendEvery / Tide.TicksPerSecond * player.Bonus.Repair / 100;
+            int cost = Math.Max(1, (int)((long)Worth(i) * MendCost * share / 1_000_000));
             if (player.Money < cost) continue;
             Spend(player, cost);
             World.Mend(i, share);
@@ -207,7 +208,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Health[i] == World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
-            if (IsAtFactory(i)) World.Mend(i, MendUnits * MendEvery / Tide.TicksPerSecond);
+            if (IsAtFactory(i)) World.Mend(i, MendUnits * MendEvery / Tide.TicksPerSecond * Players[World.Player[i]].Bonus.Repair / 100);
         }
     }
 
