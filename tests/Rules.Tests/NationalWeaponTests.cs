@@ -132,7 +132,7 @@ public class NationalWeaponTests
     }
 
     [Theory]
-    [InlineData("desert-sun")]
+    [InlineData("sunflower")]
     [InlineData("thunder-gun")]
     public void What_is_steered_follows_its_player_but_not_faster_than_it_can(string id)
     {
@@ -192,15 +192,15 @@ public class NationalWeaponTests
     }
 
     [Fact]
-    public void A_sandstorm_blinds()
+    public void A_storm_of_ash_blinds()
     {
-        Match match = Armed("ghibli");
+        Match match = Armed("ash-storm");
         int tank = Add(match, Tank, Theirs + 24), victim = Add(match, Tank, Theirs + 34, 0);
         match.World.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldGround, -1, [match.World.IdOf(tank)]));
         Run(match, 40);
         Assert.Equal(victim, match.World.Aim[tank]);
-        Strike strike = Launch(match, "ghibli", Theirs + 20, Theirs + 60);
-        Run(match, The("ghibli").Warning + 20);
+        Strike strike = Launch(match, "ash-storm", Theirs + 20, Theirs + 60);
+        Run(match, The("ash-storm").Warning + 20);
         Assert.Equal(-1, match.World.Aim[tank]);
         Assert.True(Lost(match, tank) > 0);
         Assert.True(strike.X > strike.Places[0].X);

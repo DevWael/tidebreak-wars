@@ -1,0 +1,71 @@
+#!/bin/sh
+# Takes the pictures of the menus from the game itself: game/assets/menu/*.webp. See game/Stage.cs for the numbers.
+#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units settings; without a part, all of them
+# FOLDER gets the raw pictures. It needs the same programs as tools/look.sh, and python3 with opencv.
+[ $# -ge 1 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd)
+folder=$1; shift
+export ROUGH= LIMIT="${LIMIT:-280}"
+shoot() { "$here/stage.sh" "$folder" "$@" --calm > "$folder/log.txt" 2>&1; }
+save() { python3 "$here/menu_art_save.py" "$folder" "$here/../game/assets/menu" "$@"; }
+mkdir -p "$folder"
+
+for part in ${*:-home victory defeat ebb loading flood tides units settings}; do case $part in
+home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
+    shoot "halberd,0,250,240,1,100,0,50;halberd,0,252,225,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,229,208,1,100,0,20" \
+        "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
+    save home ;;
+victory) # Ships on both sides, above the table with the numbers. A warm horizon would lie on the waves as a yellow net.
+    shoot "lamplighter,0,196,268,1,100,0,12;lamplighter,0,204,226,1,100,0,28;lamplighter,0,170,214,1,100,0,20;lamplighter,0,166,280,1,100,0,5" \
+        "2,200,250,70,victory,1.3,9,40" 1920x1080 --tide=285 --level=3 --aim=-2 --sun=18,-17,ffd9a0,3.7,1d4568,8fa3b0
+    save victory ;;
+defeat)
+    shoot "lamplighter,0,232,244,1,12,0,70;bulwark,0,252,232,1,8,0,160;halberd,0,246,250,1,6,0,30" \
+        "8,246,240,28,defeat,1.1,6,42" 1920x1080 --tide=12 --level=0 --sun=9,-100,c3cfe6,2.4,2b3f57,93a3b0
+    save defeat ;;
+ebb)
+    shoot "bulwark,0,292,298,1,100,0,65;bulwark,0,284,282,1,100,0,65;bulwark,0,276,266,1,100,0,65;bulwark,0,270,250,1,100,0,65;mule,0,308,286,1,100,0,65;lamplighter,0,222,224,1,100,0,20" \
+        "2,288,292,30,ebb,0.75,7,42" 1920x1080 --tide=60 --level=0 --sun=30,-20,fff0d8,3.0,2c5f92,cfe0e6
+    save ebb ;;
+loading) # The same column higher up: the lower half of that screen is full of panels.
+    shoot "bulwark,0,292,298,1,100,0,65;bulwark,0,284,282,1,100,0,65;bulwark,0,276,266,1,100,0,65;bulwark,0,270,250,1,100,0,65;mule,0,308,286,1,100,0,65;lamplighter,0,222,224,1,100,0,20" \
+        "2,288,292,30,loading,0.75,18.4,42" 1920x1080 --tide=60 --level=0 --aim=-2.8 --sun=30,-20,fff0d8,3.0,2c5f92,cfe0e6
+    save loading ;;
+flood)
+    shoot "lamplighter,0,206,258,1,100,0,15;lamplighter,0,196,226,1,100,0,25;lamplighter,0,160,262,1,100,0,10;skiff-lancer,0,218,244,1,100,0,15;skiff-lancer,0,214,230,1,100,0,15" \
+        "2,200,248,56,flood,1.3,16,44" 1920x1080 --tide=285 --level=3 --sun=38,-17,fff0d8,3.0,2c5f92,cfe0e6
+    save flood ;;
+tides) # The same place four times.
+    day="--sun=34,-35,fff0d8,3.0,2c5f92,cfe0e6 --aim=3"
+    shoot "bulwark,0,250,242,1,100,0,150;bulwark,0,242,229,1,100,0,150" "2,246,240,34,tide-ebb,1.1,16,40" 880x420 --tide=40 --level=0 $day
+    shoot "bulwark,0,254,244,1,100,0,30;bulwark,0,249,231,1,100,0,30" "1,246,240,34,tide-rising,1.1,16,40" 880x420 --tide=155 --level=0.9 $day
+    shoot "lamplighter,0,247,238,1,100,0,50" "2,246,240,34,tide-flood,1.1,16,40" 880x420 --tide=285 --level=3 $day
+    shoot "lamplighter,0,247,238,1,100,0,50" "1,246,240,34,tide-falling,1.1,16,40" 880x420 --tide=425 --level=0.45 $day
+    save tide-ebb tide-rising tide-flood tide-falling ;;
+units) # What only one country has. UNITS="COUNTRY,UNIT,DISTANCE[,HEIGHT]" takes only these.
+    for unit in ${UNITS:-egypt,crossing-rig,17 usa,ghost,36,24 france,gun-truck,17 germany,panther,17.5 pakistan,markhor,16.5 ukraine,steppe-raider,12 russia,furnace,17 china,carrier-hunter,17 north-korea,sea-tigers,14 iran,drone-truck,15}; do
+        IFS=, read -r country name far aim <<X
+$unit
+X
+        other=germany; case $country in germany|france|usa|pakistan|ukraine) other=russia ;; esac
+        where="$name,0,250,241,1,100,0,66;$name,0,240,226,1,100,0,50"
+        at=249.1,241.8
+        [ $name = ghost ] && where="$name,0,250,205,1,100,0,60" at=257,226 # it flies on while the picture is taken
+        shoot "$where" "0.5,$at,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
+        save own-$country
+    done ;;
+settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
+    day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
+    scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"
+    shoot "$scene" "3,248,242,22,x,1.1,7,40,Shadows;3.1,236,236,40,x,1.1,14,40,Water" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,250,240,13,x,1.1,9,40,Shade;3.1,250,240,9,x,1.1,8,40,Filtering" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,226,236,44,x,1.1,9,24,Smoothing" 960x540 --level=0.12 --tide=5 $day
+    shoot "$scene" "3,240,232,26,x,1.1,8,40,Glow" 960x540 --level=0.12 --tide=5 $dusk
+    # Smoke that is in the air already does not change, so every value plays its own battle.
+    for value in 0 1 2; do
+        shoot "lamplighter,0,222,238,1,15,0,60;bulwark,0,250,240,1,8,0,60;halberd,0,240,224,1,8,0,30" "9,244,236,30,Effects-$value,1.1,8,40" 960x540 --level=0.12 --tide=5 --set=Effects:$value $day
+    done
+    shoot "halberd,0,150,372,1,100,0,50" "2,150,372,60,x,0.5,16,12,UnitDetail;2.1,120,335,40,x,0.5,14,45,Scenery" 960x540 --level=0 $day
+    shoot "halberd,0,250,240,1,100,0,50;halberd,0,243,226,1,100,0,30;lamplighter,0,220,235,1,100,0,24" "2,246,238,60,above,1.1,54,40" 960x540 --level=0.12 --sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6
+    save above; save settings ;;
+esac; done

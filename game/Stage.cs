@@ -5,9 +5,12 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
-/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
+/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL[,FACE]]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
-/// each other, unless --calm is given. --countries=ID,ID gives them the coats of two countries. --panels shows the screen as in a match, with the units of the player selected.
+/// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
+/// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
+/// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
+/// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -17,15 +20,16 @@ public partial class Stage(Main main, string folder) : Node
     {
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); }
+        if (_eye != null) System.Environment.Exit(0); // it only takes a picture, so nothing has to be put away
         GetTree().Quit();
     }
 
     private async Task Run()
     {
-        // Who stands for a country wears its coat, as in the matches that people play.
-        string countries = Option("countries", "");
-        Battle battle = countries != "" ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries.Split(',')), open: true)
-            : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
+        string[] countries = Option("countries", "").Split(',');
+        // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
+        Battle battle = countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
+            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         battle.SkipTo(start);
@@ -37,6 +41,7 @@ public partial class Stage(Main main, string folder) : Node
                 int unit = world.Add(type, (byte)wanted[1].ToInt(), Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
                 if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
+                if (wanted.Length > 7 && Vector2.FromAngle(Mathf.DegToRad(wanted[7].ToFloat())) is var face) (world.FaceX[unit], world.FaceY[unit]) = ((int)(face.X * 1000), (int)(face.Y * 1000));
                 units.Add(unit);
             }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))
@@ -47,6 +52,8 @@ public partial class Stage(Main main, string folder) : Node
                 int there = Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
+        if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
+        if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else battle.HideHud();
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
@@ -55,11 +62,59 @@ public partial class Stage(Main main, string folder) : Node
             int tick = start + (int)(view[0].ToFloat() * Tide.TicksPerSecond);
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
+            _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
             while (world.Tick < tick) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[4]}.png");
+            if (view.Length <= 8) { GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[4]}.png"); continue; }
+            // The same moment with every value of a graphics setting, for the page that explains them.
+            battle.Paused = true;
+            var setting = Enum.Parse<Setting>(view[8]);
+            int usual = Video.Get(setting);
+            for (int value = 0; value < Video.Of(setting).Values.Length; value++)
+            {
+                Video.Set(setting, value, save: false);
+                for (int n = 0; n < 4; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                GetViewport().GetTexture().GetImage().SavePng($"{folder}/{setting}-{value}.png");
+            }
+            Video.Set(setting, usual, save: false);
+            battle.Paused = false;
         }
+    }
+
+    private (Battle Battle, Vector3 At, float Far, float Yaw, float Steep, float Fov)? _eye;
+
+    // After the battle has placed the camera of the player.
+    public override void _Process(double delta)
+    {
+        ProcessPriority = 100;
+        if (_eye is not { } eye) return;
+        Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
+        foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
+        eye.Battle.Camera.Fov = eye.Fov;
+        eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);
+    }
+
+    private static void SetHour(Battle battle, string[] sun)
+    {
+        var light = battle.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().First();
+        light.RotationDegrees = new Vector3(-sun[0].ToFloat(), sun[1].ToFloat(), 0);
+        (light.LightColor, light.LightEnergy) = (new Color(sun[2]), sun[3].ToFloat());
+        var sky = (ProceduralSkyMaterial)battle.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().First().Environment.Sky.SkyMaterial;
+        (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (new Color(sun[4]), new Color(sun[5]), new Color(sun[5]));
+        // Long thin clouds, brighter towards the horizon.
+        const int wide = 2048, high = 1024;
+        var noise = new FastNoiseLite { Seed = 5, Frequency = 0.0032f, FractalOctaves = 6, FractalGain = 0.55f };
+        var clouds = Image.CreateEmpty(wide, high, false, Image.Format.Rgba8);
+        for (int y = 0; y < high / 2; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                float up = 1 - y / (high / 2f), round = x * Mathf.Tau / wide;
+                float thick = noise.GetNoise3D(Mathf.Cos(round) * 330, Mathf.Sin(round) * 330, y * 4.2f) * 0.5f + 0.5f;
+                float there = Mathf.SmoothStep(0.44f, 0.74f, thick) * Mathf.SmoothStep(0, 0.05f, up) * (1 - Mathf.SmoothStep(0.34f, 0.75f, up));
+                clouds.SetPixel(x, y, new Color(new Color("ffdcb4").Lerp(new Color("e39a86"), Mathf.Clamp(up * 3.2f, 0, 1)), there * 0.8f));
+            }
+        (sky.SkyCover, sky.SkyCoverModulate, sky.SkyCurve) = (ImageTexture.CreateFromImage(clouds), new Color(1, 1, 1, 0.55f), 0.09f);
     }
 }

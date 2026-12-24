@@ -64,8 +64,14 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
 	float trim = step(0.5, paint);
-	if (house == 1) trim = max(trim, smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b))); // the red paint of the Soviet Union takes the colour of the side
-	float worn = 0.16 + 1.15 * min(bright * bright, 0.55);
+	if (house == 1) {
+		// The red paint of the Soviet Union takes the colour of the side: in full on roofs and domes, which are seen from above.
+		// The walls keep the grey and brown of brick with a wash of it, so that windows, doors and pipes stand out.
+		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
+		colour.rgb = mix(colour.rgb, vec3(2.70, 2.36, 1.92) * bright + vec3(0.030, 0.026, 0.020), red_paint * (1.0 - keep));
+		trim = max(trim, red_paint * keep);
+	}
+	float worn = 0.34 + 1.25 * min(bright * bright, 0.55);
 	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
@@ -82,5 +88,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
-	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
+	// The sky lights the walls too: without it every wall that faces the player is black.
+	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
 }

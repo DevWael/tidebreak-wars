@@ -187,7 +187,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
 
-## What a new map must know about places, sight and the chart
+## What a new map must know about places, sight and the clouds
 
 **A map is a file.**
 
@@ -224,15 +224,16 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Only `map.Ground`. It makes cells of 4 m out of it, each the mean of four map cells, rounded down to half metres. So a bump below half a metre never blocks a view, and a wall one map cell thick may vanish: make cliffs, ridges and dunes that should hide something at least 4 m wide.
 - The rule is: ground more than 3 m above the eye is a wall, and the eye is 2 m above the ground, or above the water for what floats. So a step of more than 5 m hides a base from tanks. A ship sees over everything up to 5 m above the water: 8 m at Flood. Hills of 5 to 8 m are the ones that the tide opens and closes, and they make the best scouting. Above 8 m nobody but aircraft looks over.
 - Gentle slopes hide nothing from somebody on them. Forests do not block sight yet; `Land.Smoke` can do that for a place, at the price of looking again through all eyes.
-- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger grid needs `FOG_SIZE` in `game/fog.gdshaderinc`, `CHART_PLACE` in `game/chart.gdshaderinc` and the size in `tools/make_chart.py` as well.
+- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger grid needs `FOG_SIZE` in `game/fog.gdshaderinc` as well. The clouds repeat without a seam, so they fit every size.
 - A look from low ground costs about 5 microseconds, one from high ground much less. Hilly maps cost more than today's; `VisionTests.Looking_is_cheap_with_300_units` measures it.
 
-**How the fog and the chart are drawn.**
+**How the fog and the clouds are drawn.**
 
-- `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen", green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
-- A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the chart: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
-- The chart itself (`chart.gdshaderinc`) is drawn by ground and water alike on one flat sheet 1 m above the zero level (`on_sheet`), so no hill shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The drawings are `chart.webp`, made by `tools/make_chart.py` as a distance field, and it must never show anything real. It covers -320 to 960 m by -320 to 896 m.
-- Paper and ink are colours at the top of `chart.gdshaderinc`. They were chosen to stand apart from today's sand; check them against snow, desert and jungle ground, and against remembered ground.
+- `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen" (it falls off a few cells before the rim, so that wisps of cloud hang over it), green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
+- A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the clouds: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
+- The clouds (`clouds.gdshaderinc`) are drawn by ground and water alike on one flat sheet 14 m above the zero level (`on_sheet`), so no hill, cliff or shore shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The picture is `clouds.webp`, made by `tools/make_clouds.py`: red is how high a cloud stands, green how much light it gives back. Two layers of it drift over each other. They must never show anything real.
+- `cloud_cover` says how much cloud lies over a place: they pull back in round heads, not along a straight line. `under_clouds` puts the ground beside them into their shadow. The minimap has the same clouds, painted by `Fog.PaintClouds`.
+- The colours are at the top of `clouds.gdshaderinc`. Check them against snow, desert and jungle ground, and against remembered ground.
 - `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 960x540 --fog` shows what the blue side would see.
 - `Whereabouts.cs` ("where can he be now?") works out how far a lost enemy can have come. It is tested but not on the screen yet.
 

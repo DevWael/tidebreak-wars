@@ -7,34 +7,34 @@ namespace TidebreakWars.Game;
 /// <summary>Points, vents and army size of both sides.</summary>
 public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 {
-    private const int WideBox = 400, High = 112;
+    private const int WideBox = 430, High = 122;
 
-    public float Bottom => 12 + High + NationPanel.HighIn(Battle);
-    /// <summary>Where the strip with the two flags goes.</summary>
-    public static float Edge => 12 + High;
+    public float Bottom => 12 + High;
 
     protected override void Paint(Snapshot now)
     {
         if (Battle.Base != null) return; // there the base counts, not points
-        var box = new Rect2(16, 12, WideBox, High);
+        var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
         Area(box);
         string[] name = ["YOU", "ENEMY"];
+        float x = box.Position.X + 20, right = box.End.X - 20, vents = x + 74, army = vents + Math.Max(64, now.Owner.Length * 20) + 12;
+        Plain(this, new Vector2(vents, box.Position.Y + 26), "VENTS", 17, Quiet, font: Title);
+        Plain(this, new Vector2(army, box.Position.Y + 26), "ARMY", 17, Quiet, font: Title);
+        Plain(this, new Vector2(right, box.Position.Y + 26), $"POINTS, {Battle.Match.PointsToWin:N0} WIN", 17, Quiet, HorizontalAlignment.Right, Title);
         for (int team = 0; team < 2; team++)
         {
-            float y = box.Position.Y + 35 + team * 45, x = box.Position.X + 20, right = box.End.X - 20;
+            float y = box.Position.Y + 54 + team * 42;
             Plain(this, new Vector2(x, y), name[team], 23, TeamColour[team], font: Title);
             // A flame for each vent on the map, lit for those that this side holds.
             int held = now.Owner.Count(o => o == team);
-            for (int v = 0; v < now.Owner.Length; v++) Icon(this, "vent", new Vector2(x + 86 + v * 21, y - 8), 20, v < held ? TeamColour[team] : new Color(1, 1, 1, 0.13f));
-            Icon(this, "tank", new Vector2(x + 190, y - 7), 20, Quiet);
+            for (int v = 0; v < now.Owner.Length; v++) Icon(this, "vent", new Vector2(vents + 8 + v * 20, y - 8), 20, v < held ? TeamColour[team] : new Color(1, 1, 1, 0.13f));
             // Of the enemy only what is in sight is known.
             bool all = team == Battle.Player || now.Open || now.Winner >= 0;
-            Plain(this, new Vector2(x + 206, y), $"{now.Army[team]}{(all ? "" : " in sight")}", 19, new Color("c9dae2"), font: Strong);
-            Plain(this, new Vector2(right, y), $"{now.Score[team]}", 27, Ink, HorizontalAlignment.Right, Title);
-            var bar = new Rect2(x, y + 7, right - x, 6);
-            Bar(this, bar, now.Score[team] / (float)Battle.Match.PointsToWin, TeamColour[team]);
+            Plain(this, new Vector2(army, y), $"{now.Army[team]}{(all ? "" : " seen")}", 19, new Color("c9dae2"), font: Strong);
+            Plain(this, new Vector2(right, y), $"{now.Score[team]:N0}", 28, Ink, HorizontalAlignment.Right, Title);
+            Bar(this, new Rect2(x, y + 7, right - x, 6), now.Score[team] / (float)Battle.Match.PointsToWin, TeamColour[team]);
         }
-        Button(box, _ => { }, new Tip($"First to {Battle.Match.PointsToWin} points wins", "Each vent that a side holds earns one point a second."));
+        Button(new Rect2(box.Position, box.Size.X, High), _ => { }, new Tip($"First to {Battle.Match.PointsToWin:N0} points wins", "Each vent that a side holds earns one point a second."));
     }
 }

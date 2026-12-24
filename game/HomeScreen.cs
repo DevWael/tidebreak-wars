@@ -1,0 +1,106 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
+public sealed partial class HomeScreen : Control
+{
+    public event Action? Play, Again, Help, Options, Credits, Quit;
+    private const int Wide = 490;
+
+    public override void _Ready()
+    {
+        MatchChoice.Load();
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (Theme, TextureFilter) = (Menu.Theme, TextureFilterEnum.LinearWithMipmaps);
+        AddChild(new Backdrop("home", 0, 560));
+
+        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 72), ("right", 60), ("top", 56), ("bottom", 40)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        AddChild(edges);
+        HBoxContainer both = Menu.Row(edges, 40);
+        VBoxContainer left = Menu.Column(both, 12);
+        left.CustomMinimumSize = new Vector2(Wide, 0);
+
+        HBoxContainer name = Menu.Row(left, 18);
+        name.AddChild(new Emblem { CustomMinimumSize = new Vector2(104, 104) });
+        VBoxContainer words = Menu.Column(name, -14);
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Heading(words, "Tidebreak", 82);
+        Label wars = Menu.Heading(words, "W A R S", 40, Menu.Gold);
+        wars.AddThemeConstantOverride("line_spacing", 0);
+        Menu.Words(left, "2035. The sea comes, the sea goes,\nand two unions want the same shore.", 20, new Color("d3e2ea"));
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
+
+        Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), Menu.Kind.Main, 34, 82);
+        Nation own = Nation.Find(MatchChoice.Country)!;
+        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {MatchChoice.Level}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
+        Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
+        Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
+        Entry(left, "QUIT", "", () => Quit?.Invoke());
+        Menu.Gap(left);
+        Menu.Words(left, $"Version {Main.Version}", 18, new Color("c3d5de"));
+
+        VBoxContainer right = Menu.Column(both, 12, true);
+        Menu.Gap(right);
+        HBoxContainer low = Menu.Row(right);
+        Menu.Gap(low);
+        VBoxContainer panel = Menu.Panel(low, 10, 860, sides: 24, above: 16);
+        panel.AddChild(new TideStrip { CustomMinimumSize = new Vector2(812, 128) });
+    }
+
+    /// <summary>A line of the menu: its name, and in small letters what is behind it.</summary>
+    private static void Entry(VBoxContainer into, string name, string about, Action press, Menu.Kind kind = Menu.Kind.Plain, int size = 25, int high = 52)
+    {
+        Button key = Menu.Key(into, name, press, Wide, high, kind, size);
+        key.Alignment = HorizontalAlignment.Left;
+        if (about == "") return;
+        Label words = Menu.Words(key, about, 18, kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? Look.Strong : null);
+        words.HorizontalAlignment = HorizontalAlignment.Right;
+        words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        words.OffsetRight = -18;
+    }
+}
+
+/// <summary>The four phases of the sea in one picture, with a marker that wanders through them. It says what each one is good for.</summary>
+public sealed partial class TideStrip : Control
+{
+    private static readonly (TidePhase Phase, string Icon, string First, string Second)[] Parts =
+        [(TidePhase.Ebb, "tank", "The seabed is dry.", "Tanks cross it."), (TidePhase.Rising, "rise", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "fall", "The sea leaves.", "Ships run aground.")];
+    private static double _clock = 12 * 0.62;
+
+    public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
+
+    public override void _Process(double delta) { _clock += delta; QueueRedraw(); }
+
+    public override void _Draw()
+    {
+        // One tide takes 24 seconds here instead of eight minutes, and every phase is equally wide.
+        float now = (float)(_clock / 24 % 1) * 4, part = Size.X / 4, low = Size.Y - 8, high = Size.Y - 34;
+        float Height(float x) => Mathf.Lerp(low, high, x < 1 ? 0 : x < 2 ? Mathf.SmoothStep(0, 1, x - 1) : x < 3 ? 1 : 1 - Mathf.SmoothStep(0, 1, x - 3));
+        DrawRect(new Rect2(0, high - 6, Size.X, Size.Y - high + 6), new Color(0, 0, 0, 0.35f));
+        const int steps = 96;
+        var line = new Vector2[steps + 1];
+        for (int n = 0; n <= steps; n++) line[n] = new Vector2(Size.X * n / steps, Height(4f * n / steps) + 1.3f * Mathf.Sin(n * 0.9f + (float)_clock * 2));
+        DrawColoredPolygon([.. line, Size, new Vector2(0, Size.Y)], new Color("2e9be0", 0.55f));
+        DrawPolyline(line, Menu.Sea, 2.5f, true);
+        for (int n = 0; n < 4; n++)
+        {
+            bool on = n == (int)now;
+            float x = part * n;
+            if (on) DrawRect(new Rect2(x, 0, part, Size.Y), new Color(Menu.Sea, 0.10f));
+            if (n > 0) DrawRect(new Rect2(x, 0, 1, Size.Y), new Color(0.55f, 0.75f, 0.84f, 0.25f));
+            Look.Icon(this, Parts[n].Icon, new Vector2(x + 30, 24), 30, on ? Menu.Gold : Menu.Quiet);
+            Look.Plain(this, new Vector2(x + 54, 32), Parts[n].Phase.ToString().ToUpper(), 25, on ? Menu.Gold : Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(x + 14, 58), Parts[n].First, 18, on ? Menu.Ink : new Color("c9dae2"));
+            Look.Plain(this, new Vector2(x + 14, 78), Parts[n].Second, 18, on ? Menu.Ink : new Color("c9dae2"));
+        }
+        var at = new Vector2(now * part, Height(now));
+        DrawCircle(at, 9, Menu.Dark, true, -1, true);
+        DrawCircle(at, 6, Menu.Gold, true, -1, true);
+    }
+}

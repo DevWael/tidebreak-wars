@@ -95,17 +95,17 @@ beware: Too little power stops its countdown. The bomber is slow, and anti-air, 
 [strike-submarine]
 job: France's own weapon. A submarine fires three missiles, and each has its own target. The pen stands in deep water.
 beware: Too little power stops its countdown. Ships can reach it, so guard the water around it.
-[desert-sun]
-job: Saudi Arabia's own weapon. Mirrors in orbit meet in one beam that follows your mouse.
+[sunflower]
+job: Ukraine's own weapon. Mirrors in orbit open like a sunflower and meet in one beam that follows your mouse.
 beware: Too little power stops its countdown. Units that scatter to all sides are hard to catch.
 [monsoon]
-job: Malaysia's own weapon. A storm of lightning over a wide circle, half as strong again over water.
+job: Pakistan's own weapon. A storm of lightning over a wide circle, half as strong again over water.
 beware: Too little power stops its countdown. It hits at random, your own units too.
 [dragon-rain]
 job: China's own weapon. Sixty rockets fall all over a wide circle.
 beware: Too little power stops its countdown. Each rocket is small, and what is left can be repaired.
-[ghibli]
-job: Libya's own weapon. A sandstorm crosses the map. Nobody inside can aim, and light things wear down first.
+[ash-storm]
+job: North Korea's own weapon. A storm of volcanic ash crosses the map. Nobody inside can aim, and light things wear down first.
 beware: Too little power stops its countdown. It is slow, so whoever sees it coming drives out to the side.
 [thousand-wings]
 job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
@@ -115,8 +115,8 @@ job: Germany's own tank, instead of the Halberd. The best in a duel, and the dea
 beware: Two missile teams at once, bombs, and numbers: it costs as much as one and a half other tanks.
 ebb: Holds a ramp against anybody.
 flood: Keep it on high ground. It is too dear to drown.
-[desert-raider]
-job: Libya's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
+[steppe-raider]
+job: Ukraine's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
 beware: Rifles and turrets. It is thin, and it cannot swim.
 ebb: Its time. It races over the flats and is gone before the answer comes.
 flood: Stays on the high ground, or it drowns.
@@ -130,13 +130,13 @@ job: France's own artillery. Drives up, fires three guided shells over 100 metre
 beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
 ebb: Covers the flats from high ground.
 flood: Shells the lowland that nobody can reach.
-[desert-shield]
-job: Saudi Arabia's own launcher. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
+[markhor]
+job: Pakistan's own launcher, named after its wild goat with the great horns. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
 beware: Shells and tanks: it cannot hit anything on the ground. Many rockets at once.
 ebb: Goes with the tanks over the flats.
 flood: Guards the base.
 [sea-tigers]
-job: Malaysia's own boat, instead of the Skiff Lancer. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
+job: North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
 beware: Tanks and turrets in an open fight.
 ebb: Glides over the flats to a base that expects nobody.
 flood: Its time. Every shore is a door.

@@ -28,7 +28,7 @@ public partial class BuildingModels : Node3D
         new("ironward-techworks", 18), new("ironward-mast", 18), new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
         new("missile-silo", 16, 3),
         new("high-dam", 24, 1), new("orbital-uplink", 18), new("thunder-gun", 30) { Recoil = 1.4f }, new("bomber-base", 28),
-        new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ghibli-mast", 18), new("drone-hive", 18, 1),
+        new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ash-mast", 18), new("drone-hive", 18, 1),
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 

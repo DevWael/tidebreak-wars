@@ -16,7 +16,7 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 ## The speed test
 
-"Speed test" on the start screen. It takes about three minutes and copies its report. Nothing waits for the screen while it measures.
+"Speed test" in Settings, Graphics, when no match is running. It takes about three minutes and copies its report. Nothing waits for the screen while it measures.
 
 1. **Tried ...** The best picture that is fast enough while a battle stands still, from High downwards. 14 ms are the limit there, because a battle that goes on needs more.
 2. **PASS, CLOSE or FAIL** for each map: a battle with 300 units that goes on, at that picture. PASS is the goal above.

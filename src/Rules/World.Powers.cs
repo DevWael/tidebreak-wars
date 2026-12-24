@@ -18,7 +18,7 @@ public sealed partial class World
 
     private readonly int[] _blindUntil;     // the tick from which it can aim again
 
-    /// <summary>It sees nothing to shoot at for some ticks: a sandstorm is around it.</summary>
+    /// <summary>It sees nothing to shoot at for some ticks: a storm of ash is around it.</summary>
     internal void Blind(int i, int ticks) => _blindUntil[i] = Math.Max(_blindUntil[i], Tick + ticks);
 
     /// <summary>Whether a unit or a defence can hit what flies, now.</summary>

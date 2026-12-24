@@ -19,10 +19,10 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
         Area(box);
         Plain(this, box.Position + new Vector2(14, 29), Minutes(now.Tick), 23, Ink, font: Title);
         float x = box.End.X - 5 - Side;
-        Key(ref x, "faster", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1);
+        Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1);
         x -= 46;
         Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"{Battle.Speed:0.##}x", 19, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
-        Key(ref x, "slower", Act.Slower, Battle.SpeedStep > 0);
+        Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0);
         x -= 6;
         FreezeBox = new Rect2(x, box.Position.Y + 5, Side, Side);
         Key(ref x, Battle.Frozen ? "play" : "pause", Act.Freeze, true);

@@ -57,7 +57,7 @@ public partial class Battle
         }
     }
 
-    /// <summary>A vent that comes out of the chart is worth a word.</summary>
+    /// <summary>A vent that comes out of the clouds is worth a word.</summary>
     private void Discover()
     {
         if (Now.Winner >= 0) return; // now everything is open

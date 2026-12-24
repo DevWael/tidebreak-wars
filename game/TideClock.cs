@@ -10,7 +10,45 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
     private static readonly int[] Begins = [0, Tide.RisingAt, Tide.FloodAt, Tide.FallingAt, Tide.Cycle];
 
-    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 100);
+    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 114);
+
+    private double _counted = -1;
+    private int _danger;
+
+    /// <summary>How many of the player's units the sea would take or leave behind at the next turn of the tide.</summary>
+    public int Endangered => InDanger(Battle.Now);
+
+    /// <summary>Own tanks on ground that the sea takes next, or own ships where it leaves.</summary>
+    private int InDanger(Snapshot now)
+    {
+        if (Clock - _counted < 0.3 && Clock >= _counted) return _danger;
+        _counted = Clock;
+        Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
+        _danger = 0;
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != mover) continue;
+            if (Takes(now, i, mover)) _danger++;
+        }
+        return _danger;
+    }
+
+    /// <summary>Whether the alarm is on, and this unit is one of those it is about.</summary>
+    public bool Warns(Snapshot now, int i)
+    {
+        if (!_alarmed || now.Player[i] != Battle.Player) return false;
+        Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
+        return now.Kind[i] == mover && Takes(now, i, mover);
+    }
+
+    private bool _alarmed;
+
+    private bool Takes(Snapshot now, int i, Mover mover)
+    {
+        Map map = Battle.Match.World.Map;
+        int cell = Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000));
+        return map.IsClosed(mover, cell, now.Tick) || map.UntilClosed(mover, cell, now.Tick) < 80 * Tide.TicksPerSecond;
+    }
 
     protected override void Paint(Snapshot now)
     {
@@ -19,15 +57,32 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Area(box);
         TidePhase phase = Tide.Phase(now.Tick);
         int left = Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
-        bool urgent = left < 11 * Tide.TicksPerSecond && phase is TidePhase.Ebb or TidePhase.Flood && left < 11 * Tide.TicksPerSecond;
+        // Who would be lost when the sea comes or goes: counted in the last half minute.
+        const int soon = 30 * Tide.TicksPerSecond;
+        int danger = left < soon || phase is TidePhase.Rising or TidePhase.Falling ? InDanger(now) : 0;
+        _alarmed = danger > 0;
+        bool urgent = danger > 0 || left < soon && phase is TidePhase.Ebb or TidePhase.Rising && left < soon;
+        Color alarm = Clock % 1 < 0.5 ? Bad : Danger;
+        if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
         Plain(this, box.Position + new Vector2(20, 41), phase.ToString().ToUpper(), 35, PhaseColour[(int)phase], font: Title);
-        string next = phase switch { TidePhase.Ebb => "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
-        Color colour = urgent && Clock % 0.6 < 0.3 ? Bad : Ink;
+        // What it means for the player, in a few words.
+        string means = phase switch { TidePhase.Ebb => "The flats are dry", TidePhase.Rising => "Get tanks to high ground", TidePhase.Flood => "Ships can cross the flats", _ => "Get ships to deep water" };
+        bool ships = phase is TidePhase.Flood or TidePhase.Falling;
+        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats";
+        Plain(this, box.Position + new Vector2(34 + Wide(phase.ToString().ToUpper(), 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
+        if (danger > 0) {
+            // The key that saves them, and what it does.
+            float x = 44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong);
+            x += Look.Cap(this, box.Position + new Vector2(x, 21), Keys.Name(Act.Retreat));
+            Plain(this, box.Position + new Vector2(x + 6, 40), "to safety", 17, Colors.White);
+        }
+        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
+        Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
         string time = Minutes(left);
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
-        Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, urgent ? Bad : Quiet, HorizontalAlignment.Right);
+        Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
 
-        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 54, 560, 32);
+        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float at = now.Tick % Tide.Cycle / (float)Tide.Cycle;
         // The height of the water: flat, up, flat, down.
@@ -42,12 +97,13 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
             var part = new Rect2(X(Begins[p]), bar.Position.Y, X(Begins[p + 1]) - X(Begins[p]), bar.Size.Y);
             if (on) DrawRect(part, new Color(PhaseColour[p], 0.30f));
             if (p > 0) DrawRect(new Rect2(part.Position.X - 1, part.Position.Y, 2, part.Size.Y), new Color(0, 0, 0, 0.55f));
-            Text(this, new Vector2(part.GetCenter().X, bar.Position.Y + 22), ((TidePhase)p).ToString().ToUpper(), 16, on ? Colors.White : new Color(Ink, 0.62f), HorizontalAlignment.Center, Strong);
+            // The names stand above the water, so that neither the curve nor the marker runs through them.
+            Plain(this, new Vector2(part.GetCenter().X, bar.Position.Y - 11), ((TidePhase)p).ToString().ToUpper(), 16, on ? PhaseColour[p] : Quiet, HorizontalAlignment.Center, Strong);
         }
         DrawRect(bar, new Color(Line, 0.6f), false, 1);
         float marker = bar.Position.X + bar.Size.X * at;
         DrawRect(new Rect2(marker - 4, bar.Position.Y - 3, 8, bar.Size.Y + 6), new Color(Gold, 0.25f));
-        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 5, 3, bar.Size.Y + 9), Gold);
-        DrawColoredPolygon([new(marker - 7, bar.Position.Y - 9), new(marker + 7, bar.Position.Y - 9), new(marker, bar.Position.Y)], Gold);
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 3, 3, bar.Size.Y + 6), Gold);
+        DrawColoredPolygon([new(marker - 6, bar.Position.Y - 7), new(marker + 6, bar.Position.Y - 7), new(marker, bar.Position.Y + 1)], Gold);
     }
 }

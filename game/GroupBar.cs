@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public sealed partial class GroupBar(Hud hud) : HudPart(hud)
 {
     public const int High = 38;
-    private const int WideTab = 92;
+    private const int WideTab = 100;
 
     /// <summary>The tabs as they are drawn now, for the self-test.</summary>
     public IReadOnlyList<(int Number, Rect2 Box)> Tabs => _tabs;
@@ -20,7 +20,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
     {
         _tabs.Clear();
         Rect2 card = Hud.Part<SelectionPanel>().Card;
-        Vector2 at = new(card.Position.X, card.Position.Y - High - 8);
+        Vector2 at = new(card.Position.X, card.Position.Y - High - 1); // tabs on the edge of the unit card
         for (int n = 1; n <= 10; n++)
         {
             int number = n % 10; // as on the keyboard, the 0 comes last
@@ -32,7 +32,10 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             float hit = Mathf.Clamp(1 - (float)units.Min(Battle.SinceHit) / 2, 0, 1);
             Part(this, box, new Color(Hovers(box) ? new Color("1c3543") : Back, 0.92f), chosen ? Good : Line, chosen ? 2 : 1);
             if (hit > 0) DrawRect(box.Grow(-1), new Color(Danger, 0.45f * hit * (0.6f + 0.4f * Mathf.Sin((float)Clock * 16))));
-            Plain(this, box.Position + new Vector2(9, 24), $"{number}", 21, chosen ? Good : Quiet, font: Title);
+            // A group that was just made lights up.
+            float made = Battle.GroupMade.Number == number ? Mathf.Clamp(1 - (float)(Battle.Seconds - Battle.GroupMade.At) / 0.9f, 0, 1) : 0;
+            if (made > 0) { DrawRect(box.Grow(-1), new Color(Good, 0.4f * made)); DrawRect(box.Grow((1 - made) * 9), new Color(Good, made), false, 2); }
+            Plain(this, box.Position + new Vector2(9, 24), $"{number}", 21, chosen ? Good : Gold, font: Title);
             int main = units.GroupBy(i => now.Type[i]).MaxBy(g => g.Count())!.Key;
             Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(37, 16), 23, Ink);
             Plain(this, box.Position + new Vector2(WideTab - 8, 23), $"{units.Length}", 18, Ink, HorizontalAlignment.Right, Strong);
@@ -43,9 +46,13 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 2, 2, 8), OfHealth(least));
             if (Battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk && a.Units.Overlaps(units)))
             {
-                Vector2 corner = box.Position + new Vector2(WideTab - 6, 0);
-                DrawCircle(corner, 11, Dark, true, -1, true);
-                Icon(this, "wave", corner, 15, Clock % 0.6 < 0.3 ? Danger : Sea);
+                Vector2 corner = box.Position + new Vector2(62, 16);
+                Icon(this, "wave", corner, 18, Clock % 0.6 < 0.3 ? Danger : Sea);
+            }
+            else if (hit > 0)
+            {
+                Vector2 corner = box.Position + new Vector2(62, 16);
+                Icon(this, "attack", corner, 18, Danger);
             }
             Button(box, press =>
             {

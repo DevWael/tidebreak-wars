@@ -4,192 +4,277 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// The start screen: who plays for which country, on which map and by which rules. Each player has a seat, a panel with
-/// his country; today there are two. Every choice is saved at once.
+/// The match set-up. Large is what everybody chooses: the own country, the shore, and how well the computer plays. The country
+/// of the computer and the rules of the match show what is set now, and open when somebody wants to change them. Every choice is saved at once.
 /// </summary>
-public sealed partial class SetupScreen : ColorRect
+public sealed partial class SetupScreen : Control
 {
-    public event Action? Start, Help, Options, SpeedTest, Credits, Quit;
+    public event Action? Start, Back;
 
     // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
-    private const int Wide = 1540, SeatWide = 760, FlagWide = 128, FlagHigh = 78;
-    private static readonly Color Steel = new("a9bfca"), Panel = new("0d1c26"), Edge = new("2b4353");
+    private bool _tight;
+    private int PanelEdge => _tight ? 14 : 22;
 
-    private readonly VBoxContainer _box = new();
     private readonly Dictionary<string, FlagKey> _own = [], _other = [];
-    private CountryCard _ownCard = null!, _otherCard = null!;
-    private Label _alliance = null!, _about = null!, _kind = null!, _weapons = null!;
-    private CheckBox _unlimited = null!;
+    private CountryCard _card = null!;
+    private OpponentKey _opponent = null!;
+    private Label _against = null!;
+    private readonly List<Label> _rules = [];
+    private Control? _window;
 
     // What the computer does better at each level. In a match with bases it has the money, prices and army limit of the player.
     private static readonly string[] WithBases =
     [
-        "Builds slowly, with long rests. One factory, small attacks.",
-        "Builds steadily, with two factories and four extractors.",
-        "Builds without a rest and attacks with larger armies.",
-        "Like Hard, with more factories, extractors and scouts.",
+        "Long rests, small attacks",
+        "Two factories, four extractors",
+        "Never rests, larger armies",
+        "Like Hard, with more of everything",
     ];
     private static readonly string[] ForVents =
     [
-        "Slow, forgets the tide. A tank less in each wave, at most 30 units.",
-        "Knows the tide and sends hurt units home. Same units as you.",
-        "Quick, looks far ahead and learns your habits. Same units as you.",
-        "Like Hard, but one extra unit in each wave, at most 42.",
+        "Slow, and forgets the tide",
+        "Knows the tide, same units as you",
+        "Quick, and learns your habits",
+        "Like Hard, one more unit a wave",
     ];
 
     public override void _Ready()
     {
         MatchChoice.Load();
-        Color = new Color("050d14");
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var middle = new CenterContainer();
-        middle.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(middle);
-        _box.CustomMinimumSize = new Vector2(Wide, 0);
-        _box.AddThemeConstantOverride("separation", 14);
-        middle.AddChild(_box);
-        AddHead();
-        AddSeats();
-        AddRules();
+        Build();
+        Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
+    }
+
+    // Again when the window or the size of the text changes so much that everything has to move closer together.
+    private void Build()
+    {
+        foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
+        _window = null;
+        _tight = Menu.Tight;
+        _own.Clear();
+        _shores.Clear();
+        _rules.Clear();
+        _sea = -1;
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", "Match set-up", "2035. The Soviet Union never fell, and both unions want the same shore", dark: 0.52f);
+        AddChild(root);
+        HBoxContainer both = Menu.Row(body, 18);
+        both.SizeFlagsVertical = SizeFlags.ExpandFill;
+        AddCountry(both);
+        VBoxContainer right = Menu.Column(both, _tight ? 10 : 16);
+        right.CustomMinimumSize = new Vector2(_tight ? 660 : 790, 0);
+        AddShore(right);
+        AddOpponent(right);
+        AddRules(body);
+        HBoxContainer foot = Menu.Row(body, 14);
+        Menu.Key(foot, "Back", () => Back?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Gap(foot);
+        _against = Menu.Words(foot, "", 20, Menu.Ink, Look.Strong);
+        foot.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
+        Menu.Key(foot, "START", () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36);
         Refresh();
     }
 
-    private void AddHead()
+    // ---- The own country ----
+
+    private void AddCountry(HBoxContainer into)
     {
-        HBoxContainer head = Row(_box, 12);
-        Label title = Main.Words(head, "TIDEBREAK WARS", 50);
-        title.AddThemeFontOverride("font", Look.Title);
-        Label line = Main.Words(head, "2035. The sea comes, the sea goes, and two unions want the same shore.", 18, new Color("f5b041"));
-        line.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        line.HorizontalAlignment = HorizontalAlignment.Center;
-        foreach ((string text, Action press) in (ReadOnlySpan<(string, Action)>)[("How to play", () => Help?.Invoke()), ("Settings", () => Options?.Invoke()), ("Speed test", () => SpeedTest?.Invoke()), ("Sound credits", () => Credits?.Invoke()), ("Quit", () => Quit?.Invoke())])
-            Small(Main.AddKey(head, text, press));
+        VBoxContainer panel = Menu.Panel(into, _tight ? 8 : 12, 0, true, 24, PanelEdge);
+        HBoxContainer head = Menu.Row(panel, 14);
+        Menu.Heading(head, "Your country", 28, Look.TeamColour[0]);
+        Menu.Words(head, "Each one has its own strength, unit and weapon", 18, new Color("d3e2ea"));
+        AddFlags(panel, _own, id => { MatchChoice.SetCountry(id); Refresh(); }, _tight ? 72 : 84, true);
+        Menu.Line(panel);
+        panel.AddChild(_card = new CountryCard { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 
-    private static void Small(Button key, float wide = 0)
+    /// <summary>All ten countries in two rows, one for each union.</summary>
+    private static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, bool about)
     {
-        key.CustomMinimumSize = new Vector2(wide, 40);
-        key.AddThemeFontSizeOverride("font_size", 17);
-    }
-
-    // ---- The seats ----
-
-    private void AddSeats()
-    {
-        HBoxContainer seats = Row(_box, Wide - 2 * SeatWide);
-        _ownCard = AddSeat(seats, "YOU", _own, MatchChoice.SetCountry, false);
-        _otherCard = AddSeat(seats, "THE COMPUTER", _other, MatchChoice.SetEnemy, true);
-        _alliance = Main.Words(_box, "", 17, Steel);
-        _alliance.HorizontalAlignment = HorizontalAlignment.Center;
-    }
-
-    private CountryCard AddSeat(HBoxContainer into, string who, Dictionary<string, FlagKey> keys, Action<string> choose, bool enemy)
-    {
-        VBoxContainer seat = Framed(into, SeatWide);
-        HBoxContainer head = Row(seat, 12);
-        head.CustomMinimumSize = new Vector2(0, 40);
-        Label title = Main.Words(head, who, 26, enemy ? Look.TeamColour[1] : Look.TeamColour[0]);
-        title.AddThemeFontOverride("font", Look.Title);
-        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        if (enemy) Small(keys[MatchChoice.Any] = AddFlag(head, null), 210);
         foreach (Union union in Enum.GetValues<Union>())
         {
-            HBoxContainer row = Row(seat, 10);
-            Label name = Main.Words(row, union == Union.Nato ? "NATO" : "SOVIET\nUNION", 17, Steel);
-            name.AddThemeFontOverride("font", Look.Title);
-            name.CustomMinimumSize = new Vector2(56, 0);
-            foreach (Nation nation in Nation.All.Where(n => n.Union == union)) keys[nation.Id] = AddFlag(row, nation);
-        }
-        var card = new CountryCard { CustomMinimumSize = new Vector2(SeatWide - 32, 178) };
-        seat.AddChild(card);
-        return card;
-
-        FlagKey AddFlag(Container row, Nation? nation)
-        {
-            var key = new FlagKey(nation) { CustomMinimumSize = new Vector2(FlagWide, FlagHigh + 26), Text = nation == null ? "Any of the other union" : "", TooltipText = nation?.Name ?? "" };
-            key.Pressed += () => { Main.Click(); choose(nation?.Id ?? MatchChoice.Any); Refresh(); };
-            row.AddChild(key);
-            return key;
+            VBoxContainer part = Menu.Column(into, 3);
+            Menu.Named(part, Nation.NameOf(union), !about ? "" : union == Union.Nato ? "Fewer and better: aircraft, sensors, shields" : "More and tougher: armour, rockets, fortresses");
+            HBoxContainer row = Menu.Row(part, 8);
+            foreach (Nation nation in Nation.All.Where(n => n.Union == union))
+            {
+                var key = keys[nation.Id] = new FlagKey(nation) { CustomMinimumSize = new Vector2(120, high), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                key.Pressed += () => { Main.Click(); choose(nation.Id); };
+                row.AddChild(key);
+            }
         }
     }
 
-    /// <summary>The button of a country, for the self-test.</summary>
+    /// <summary>The button of a country, for the self-test. Those of the opponent are only there while their window is open.</summary>
     public Button KeyOf(string country, bool enemy) => (enemy ? _other : _own)[country];
+
+    // ---- The opponent ----
+
+    private void AddOpponent(VBoxContainer into)
+    {
+        VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 10, 0, true, 24, PanelEdge);
+        Menu.Heading(panel, "The computer", 28, Look.TeamColour[1]);
+        _opponent = new OpponentKey { CustomMinimumSize = new Vector2(0, _tight ? 62 : 72), Name = "Opponent" };
+        _opponent.Pressed += () => { Main.Click(); ChooseOpponent(); };
+        panel.AddChild(_opponent);
+        var levels = new GridContainer { Columns = 2 };
+        levels.AddThemeConstantOverride("h_separation", 8);
+        levels.AddThemeConstantOverride("v_separation", 8);
+        panel.AddChild(levels);
+        var group = new ButtonGroup();
+        foreach (BotLevel level in Enum.GetValues<BotLevel>())
+            Menu.Option(levels, level.ToString(), (MatchChoice.Bases ? WithBases : ForVents)[(int)level], level == MatchChoice.Level, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62);
+    }
+
+    public void ChooseOpponent()
+    {
+        _other.Clear();
+        (_window, VBoxContainer body) = Menu.Window(this, "Who plays against you?", "One of these ten, also a friend of your own union. Or let chance decide.", _tight ? 1120 : 1240, Close);
+        AddFlags(body, _other, Choose, 104, false);
+        Union union = Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato;
+        var any = _other[MatchChoice.Any] = new FlagKey(null, $"A random country of {Nation.NameOf(union)}") { CustomMinimumSize = new Vector2(0, 76) };
+        any.Pressed += () => { Main.Click(); Choose(MatchChoice.Any); };
+        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        body.AddChild(any);
+        foreach ((string id, FlagKey key) in _other) key.Mark(id == MatchChoice.Enemy);
+
+        void Choose(string id) { MatchChoice.SetEnemy(id); Close(); }
+    }
+
+    private void Close()
+    {
+        _window?.QueueFree();
+        _window = null;
+        Refresh();
+    }
+
+    // Esc closes the window first, then the screen.
+    public override void _Input(InputEvent input)
+    {
+        if (_window == null || input is not InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape }) return;
+        GetViewport().SetInputAsHandled();
+        Close();
+    }
 
     // ---- The rules of the match ----
 
-    private void AddRules()
+    private void AddRules(VBoxContainer into)
     {
-        VBoxContainer panel = Framed(_box, Wide);
-        HBoxContainer row = Row(panel, 22);
-        AddMap(row);
-        VBoxContainer left = Column(row), middle = Column(row), right = Column(row);
-        middle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Choices(left, "Match", ["With bases", "Vents only"], MatchChoice.Bases ? 0 : 1, n => MatchChoice.SetBases(n == 0));
-        Choices(left, "Land", ["Hidden", "Known"], MatchChoice.MapKnown ? 1 : 0, n => MatchChoice.SetMapKnown(n == 1));
-        _unlimited = new CheckBox { Text = "Unlimited money", TextureFilter = TextureFilterEnum.LinearWithMipmaps, ButtonPressed = MatchChoice.UnlimitedMoney, FocusMode = FocusModeEnum.None };
-        _unlimited.AddThemeFontSizeOverride("font_size", 19);
-        // The boxes of the engine cannot be seen on this dark ground.
-        foreach ((string state, string fill, string line, float share) in (ReadOnlySpan<(string, string, string, float)>)[("unchecked", "1b303d", "a9bfca", 1), ("checked", "3f915c", "ffffff", 1), ("unchecked_disabled", "1b303d", "a9bfca", 0.4f), ("checked_disabled", "3f915c", "ffffff", 0.4f)])
-            _unlimited.AddThemeIconOverride(state, Tick(state.StartsWith("checked"), fill, line, share));
-        _unlimited.Toggled += on => { Main.Click(); MatchChoice.SetUnlimitedMoney(on); Refresh(); };
-        left.AddChild(_unlimited);
-        _kind = Note(left, 300);
-        Choices(middle, "Computer", Enum.GetNames<BotLevel>(), (int)MatchChoice.Level, n => MatchChoice.SetLevel((BotLevel)n));
-        _about = Note(middle, 460);
-        _about.CustomMinimumSize = new Vector2(460, 26);
-        // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
-        bool national = Nation.All.All(n => n.Armed);
-        MassWeapons[] choices = national ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
-        Main.Words(middle, "Weapons of mass destruction", 19);
-        Choices(middle, "", national ? ["All", "No nuclear missiles", "None"] : ["Allowed", "None"], Math.Max(0, Array.IndexOf(choices, MatchChoice.Weapons)), n => MatchChoice.SetWeapons(choices[n]));
-        _weapons = Note(middle, 460);
-        _weapons.CustomMinimumSize = new Vector2(460, 26);
-        Button start = Main.AddKey(right, "START", () => Start?.Invoke(), true);
-        start.CustomMinimumSize = new Vector2(180, 92);
-        start.AddThemeFontSizeOverride("font_size", 38);
-        start.AddThemeFontOverride("font", Look.Title);
+        VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
+        HBoxContainer row = Menu.Row(panel, 20);
+        Menu.Heading(row, "Rules", 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
+        foreach (string icon in (ReadOnlySpan<string>)["base", "vent", "fog", "nuclear"])
+        {
+            row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
+            HBoxContainer rule = Menu.Row(row, 12);
+            rule.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Sign(rule, icon, 26, Menu.Sea);
+            _rules.Add(Menu.Words(rule, "", 20, Menu.Ink, Look.Strong));
+        }
+        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear");
     }
 
-    // ---- The map ----
+    public void OpenRules()
+    {
+        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        bool bases = MatchChoice.Bases;
+        Rule(body, "Kind of match", "",
+            [("With bases", "Build a base and destroy the enemy's. 20 to 25 minutes", bases, () => MatchChoice.SetBases(true)),
+             ("Vents only", "You get free units. Hold vents: 1,000 points win. 8 to 10 minutes", !bases, () => MatchChoice.SetBases(false))]);
+        Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
+            [("Earned", "Extractors on vents and salvage bring it in", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+             ("Unlimited money", "Nobody runs out, the computer included. Building still takes its time", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
+        Rule(body, "The land", "",
+            [("Hidden", "Clouds cover what your units have not seen yet", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
+             ("Known", "You see the whole shore from the start, but not the enemy", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
+        // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
+        bool national = Nation.All.All(n => n.Armed);
+        (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
+        (string, string, bool, Action) all = Weapon(national ? "All" : "Allowed", "Nuclear missiles too. Everyone can see the silo", MassWeapons.All), none = Weapon("None", "Nobody can build any", MassWeapons.None);
+        Rule(body, "Weapons of mass destruction", bases ? "Late in the match. They need a base and much money" : "They need a base, so a match for the vents has none",
+            national ? [all, Weapon("No nuclear missiles", "Only the weapon that each country has for itself", MassWeapons.National), none] : [all, none], bases);
 
-    private const int MapWide = 190, MapHigh = 171;
-    private readonly TextureRect _map = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, CustomMinimumSize = new Vector2(MapWide, MapHigh), TextureFilter = TextureFilterEnum.LinearWithMipmaps };
+        void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
+        {
+            VBoxContainer part = Menu.Column(into, 6);
+            Menu.Named(part, name, about);
+            HBoxContainer row = Menu.Row(part, 10);
+            var group = new ButtonGroup();
+            foreach ((string option, string words, bool chosen, Action choose) in options)
+            {
+                Button key = Menu.Option(row, option, words, chosen && on, group, () =>
+                {
+                    choose();
+                    // The kind of match decides whether there are weapons to choose from.
+                    if (MatchChoice.Bases != bases) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
+                }, options.Length > 2 ? 88 : 68);
+                (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
+            }
+        }
+    }
+
+    // ---- The shore ----
+
+    private TextureRect _map = null!;
+    private MapMarks _marks = null!;
     private readonly ImageTexture _mapPicture = new();
+    private readonly List<ShoreKey> _shores = [];
     private Label _mapName = null!, _mapAbout = null!, _tide = null!;
     private float _sea = -1;
     private double _tideClock;
 
-    /// <summary>The land from above, with a sea that comes and goes, so that the player sees what he will fight over.</summary>
-    private void AddMap(HBoxContainer row)
+    /// <summary>The chosen shore large, with a sea that comes and goes, and all shores small below it.</summary>
+    private void AddShore(VBoxContainer into)
     {
-        var both = new HBoxContainer();
-        both.AddThemeConstantOverride("separation", 14);
-        row.AddChild(both);
-        both.AddChild(_map);
+        VBoxContainer panel = Menu.Panel(into, _tight ? 8 : 12, 0, true, 24, PanelEdge);
+        panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
+        HBoxContainer row = Menu.Row(panel, 20);
+        row.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        row.AddChild(_map);
         _map.Texture = _mapPicture;
-        _tide = Main.Words(_map, "", 15);
-        _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        _tide.AddThemeConstantOverride("outline_size", 6);
-        _tide.Position = new Vector2(8, 4);
-        VBoxContainer words = Column(both);
-        HBoxContainer name = Row(words, 6);
-        if (MatchChoice.Maps.Length > 1) Small(Main.AddKey(name, "<", () => NextMap(-1)), 36);
-        _mapName = Main.Words(name, "", 22);
-        _mapName.AddThemeFontOverride("font", Look.Title);
-        _mapName.CustomMinimumSize = new Vector2(110, 0);
-        _mapName.HorizontalAlignment = HorizontalAlignment.Center;
-        if (MatchChoice.Maps.Length > 1) Small(Main.AddKey(name, ">", () => NextMap(1)), 36);
-        _mapAbout = Note(words, 200);
-        _mapAbout.CustomMinimumSize = new Vector2(200, 110);
+        _map.AddChild(_marks = new MapMarks());
+        var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
+        edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _map.AddChild(edge);
+        _tide = Menu.Words(_map, "", 20, Menu.Ink, Look.Title);
+        _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        _tide.AddThemeConstantOverride("outline_size", 8);
+        _tide.Position = new Vector2(12, 4);
+        VBoxContainer words = Menu.Column(row, _tight ? 2 : 8, true);
+        Menu.Heading(words, "The shore", 28, Menu.Gold);
+        _mapName = Menu.Heading(words, "", 26);
+        _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
+        _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
+        Legend("home", Look.TeamColour[0], "You");
+        Legend("attack", Look.TeamColour[1], "The computer");
+        _vents = Legend("", Menu.Gold, "");
+        HBoxContainer shores = Menu.Row(panel, 8);
+        foreach (MapPlan plan in MatchChoice.Maps)
+        {
+            var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, _tight ? 84 : 106), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); _sea = -1; Refresh(); };
+            shores.AddChild(key);
+            _shores.Add(key);
+        }
+
+        Label Legend(string icon, Color colour, string name)
+        {
+            if (words.GetNodeOrNull<HBoxContainer>("Legend") is not { } line) { line = Menu.Row(words, 8); line.Name = "Legend"; }
+            line.AddChild(new Mark(icon, colour) { CustomMinimumSize = new Vector2(22, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            Label label = Menu.Words(line, name, 18, new Color("d3e2ea"));
+            if (icon != "") line.AddChild(new Control { CustomMinimumSize = new Vector2(4, 0) });
+            return label;
+        }
     }
 
-    private void NextMap(int step)
+    private Label _vents = null!;
+
+    /// <summary>A mark of the map, beside what it means.</summary>
+    private sealed partial class Mark(string icon, Color colour) : Control
     {
-        int now = Array.FindIndex(MatchChoice.Maps, m => m.Title == MatchChoice.Map);
-        MatchChoice.SetMap(MatchChoice.Maps[(now + step + MatchChoice.Maps.Length) % MatchChoice.Maps.Length].Title);
-        _sea = -1;
-        Refresh();
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+        public override void _Draw() => MapMarks.Dot(this, Size / 2, icon, colour, 0.85f);
     }
 
     public override void _Process(double delta)
@@ -199,183 +284,232 @@ public sealed partial class SetupScreen : ColorRect
         float sea = Mathf.Snapped(Tide.Level((int)_tideClock) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
-        _tide.Text = $"{Tide.Phase((int)_tideClock)}";
+        _tide.Text = $"{Tide.Phase((int)_tideClock)}".ToUpper();
         MapPlan? plan = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map);
         if (plan != null) _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
-    }
-
-    private static Label Note(Container into, float wide)
-    {
-        Label note = Main.Words(into, "", 16, Steel);
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        note.CustomMinimumSize = new Vector2(wide, 46);
-        note.VerticalAlignment = VerticalAlignment.Top;
-        return note;
-    }
-
-    /// <summary>A name and the buttons of which one is down.</summary>
-    private void Choices(Container into, string name, string[] options, int chosen, Action<int> choose)
-    {
-        HBoxContainer row = Row(into, 8);
-        if (name != "") Main.Words(row, name, 19).CustomMinimumSize = new Vector2(82, 0);
-        var group = new ButtonGroup();
-        for (int n = 0; n < options.Length; n++)
-        {
-            int option = n;
-            Button key = Main.AddKey(row, options[n], () => { choose(option); Refresh(); });
-            Small(key, 94);
-            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) if (key.GetThemeStylebox(state) is StyleBoxFlat style) (style.ContentMarginLeft, style.ContentMarginRight) = (8, 8);
-            key.ToggleMode = true;
-            key.ButtonGroup = group;
-            key.SetPressedNoSignal(n == chosen);
-        }
     }
 
     // ---- What changes ----
 
     private void Refresh()
     {
-        foreach ((string id, FlagKey key) in _own) key.Mark(id == MatchChoice.Country, Look.TeamColour[0]);
-        foreach ((string id, FlagKey key) in _other) key.Mark(id == MatchChoice.Enemy, Look.TeamColour[1]);
+        foreach ((string id, FlagKey key) in _own) key.Mark(id == MatchChoice.Country);
+        foreach (ShoreKey key in _shores) key.Mark();
         Nation own = Nation.Find(MatchChoice.Country)!;
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        _ownCard.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
-        _otherCard.Show(enemy, MatchChoice.Bases, MatchChoice.Weapons);
-        _alliance.Text = enemy == null || enemy.Union != own.Union ? "Union against union" : enemy == own ? "A country against itself: an exercise at home" : "Two countries of one union: an exercise between friends";
-        _mapName.Text = MatchChoice.Map;
+        _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
+        string union = own.Union == Union.Nato ? "the Soviet Union" : "NATO";
+        _opponent.Show(enemy, enemy?.Specialty ?? $"A random country of {union}");
+        _against.Text = $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
+        _mapName.Text = MatchChoice.Map.ToUpper();
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
-        _about.Text = (MatchChoice.Bases ? WithBases : ForVents)[(int)MatchChoice.Level];
-        _weapons.Text = !MatchChoice.Bases ? "They need a base, so there are none in this kind of match." : MatchChoice.Weapons switch
-        {
-            MassWeapons.All => "Everybody can build a missile silo, the computer too. Everybody sees it and its countdown.",
-            MassWeapons.National => "Only the weapon of each country. Nobody can build a missile silo.",
-            _ => "Nobody can build any, the computer included.",
-        };
-        _unlimited.Disabled = !MatchChoice.Bases;
-        _unlimited.TooltipText = MatchChoice.Bases ? "Nobody runs out of brine-fire, the computer included." : "There is no money in this kind of match.";
-        _kind.Text = (MatchChoice.Bases ? "Build a base and an army, destroy the enemy's. " + (MatchChoice.UnlimitedMoney ? "Money never runs out, for the computer too." : "20 to 25 minutes.") : "Free units, and vents to hold: 1,000 points win. 8 to 10 minutes. Countries only look different.") +
-            (MatchChoice.MapKnown ? " You see the land from the start, but not the enemy." : " You uncover the land with your units.");
+        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
+        _marks.QueueRedraw();
+        _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
+        _rules[1].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
+        _rules[2].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
+        _rules[3].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
     }
 
     // ---- Building blocks ----
 
-    /// <summary>The box of a choice that is on or off, drawn finely enough for the largest text.</summary>
-    private static ImageTexture Tick(bool on, string fill, string line, float share)
+    /// <summary>A tile of which one is chosen: the same frame, light and tick for flags, for chance and for shores.</summary>
+    private abstract partial class Tile : Button
     {
-        var image = new Image();
-        image.LoadSvgFromString(FormattableString.Invariant($"<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' opacity='{share}'><rect x='2' y='2' width='20' height='20' rx='4' fill='#{fill}' stroke='#{line}' stroke-width='1.6'/>{(on ? $"<path d='M7 12.5l3.6 3.6L17.2 8.4' fill='none' stroke='#{line}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>" : "")}</svg>"), 3);
-        image.GenerateMipmaps();
-        ImageTexture box = ImageTexture.CreateFromImage(image);
-        box.SetSizeOverride(new Vector2I(24, 24));
-        return box;
-    }
-
-    private static HBoxContainer Row(Container into, int gap)
-    {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", gap);
-        into.AddChild(row);
-        return row;
-    }
-
-    private static VBoxContainer Column(Container into)
-    {
-        var column = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        column.AddThemeConstantOverride("separation", 10);
-        into.AddChild(column);
-        return column;
-    }
-
-    private static VBoxContainer Framed(Container into, float wide)
-    {
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(wide, 0) };
-        var style = new StyleBoxFlat { BgColor = Panel, BorderColor = Edge, ContentMarginLeft = 16, ContentMarginRight = 16, ContentMarginTop = 12, ContentMarginBottom = 12 };
-        style.SetCornerRadiusAll(8);
-        style.SetBorderWidthAll(1);
-        frame.AddThemeStyleboxOverride("panel", style);
-        into.AddChild(frame);
-        var inside = new VBoxContainer();
-        inside.AddThemeConstantOverride("separation", 10);
-        frame.AddChild(inside);
-        return inside;
-    }
-
-    /// <summary>A button with a flag and the name of the country, or with words for "anybody".</summary>
-    private sealed partial class FlagKey(Nation? nation) : Button
-    {
-        private bool _chosen;
-        private Color _mark;
+        protected bool Chosen { get; set; }
+        protected Tile() => (FocusMode, MouseDefaultCursorShape, TextureFilter) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps);
 
         public override void _Ready()
         {
-            FocusMode = FocusModeEnum.None;
-            TextureFilter = TextureFilterEnum.LinearWithMipmaps;
             foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty());
         }
-
-        public void Mark(bool chosen, Color colour) { (_chosen, _mark) = (chosen, colour); QueueRedraw(); }
 
         public override void _Draw()
         {
             bool hot = IsHovered();
             var box = new Rect2(Vector2.Zero, Size);
-            Look.Part(this, box, _chosen ? new Color(_mark, 0.24f) : new Color(1, 1, 1, hot ? 0.10f : 0.035f), _chosen ? _mark : new Color(Edge, hot ? 1 : 0.6f), _chosen ? 3 : 1);
-            if (nation == null) return;
-            DrawFlag(this, nation.Flag, new Rect2(7, 7, Size.X - 14, Size.Y - 34));
-            int size = 16;
-            while (size > 12 && Look.Wide(nation.Name, size, Look.Strong) > Size.X - 6) size--;
-            Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 9), nation.Name, size, _chosen ? Colors.White : Steel, HorizontalAlignment.Center, Look.Strong);
+            Look.Part(this, box, Chosen ? new Color("1f5f86") : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Menu.Sea : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
+            Paint();
+            if (!Chosen) return;
+            var corner = new Vector2(Size.X - 14, 14);
+            DrawCircle(corner, 11, Menu.Dark, true, -1, true);
+            DrawCircle(corner, 9.5f, Menu.Sea, true, -1, true);
+            Look.Icon(this, "check", corner, 14, Menu.Dark);
+        }
+
+        protected abstract void Paint();
+
+        protected void Title(string name)
+        {
+            int size = 18;
+            while (size > 13 && Look.Wide(name, size, Look.Strong) > Size.X - 14) size--;
+            Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 9), name, size, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
         }
     }
 
-    /// <summary>Draws a flag as large as fits, in its own proportions, with a thin edge so that white and black stripes end somewhere.</summary>
-    public static void DrawFlag(CanvasItem on, Texture2D flag, Rect2 room)
+    /// <summary>A flag and the name of the country, or a die for "anybody" with a line about it.</summary>
+    private sealed partial class FlagKey(Nation? nation, string about = "") : Tile
     {
-        Vector2 size = flag.GetSize();
-        size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
-        var place = new Rect2(room.GetCenter() - size / 2, size);
-        on.DrawTextureRect(flag, place, false);
-        on.DrawRect(place, new Color(0, 0, 0, 0.55f), false, 1);
+        public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
+
+        protected override void Paint()
+        {
+            if (nation != null)
+            {
+                float high = Size.Y - 38;
+                DrawFlag(this, nation.Flag, new Rect2(Size.X / 2 - high * 0.8f, 8, high * 1.6f, high));
+                Title(nation.Name);
+                return;
+            }
+            Look.Icon(this, "chance", new Vector2(48, Size.Y / 2), 52, Chosen ? Colors.White : new Color("c3d5de"));
+            Look.Plain(this, new Vector2(92, Size.Y / 2 - 4), "SURPRISE ME", 26, Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(92, Size.Y / 2 + 22), about, 19, new Color("d3e2ea"));
+        }
     }
 
-    /// <summary>The chosen country: its flag large, and what makes it special.</summary>
-    private sealed partial class CountryCard : Control
+    /// <summary>Who the computer plays for. A click opens the choice.</summary>
+    private sealed partial class OpponentKey : Tile
     {
         private Nation? _nation;
-        private bool _gifts, _armed;
+        private string _about = "";
+        public void Show(Nation? nation, string about) { (_nation, _about) = (nation, about); QueueRedraw(); }
 
-        public override void _Ready() => TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        protected override void Paint()
+        {
+            float middle = Size.Y / 2, high = Size.Y - 16;
+            var frame = new Rect2(10, 8, high * 1.6f, high);
+            if (_nation != null) DrawFlag(this, _nation.Flag, frame);
+            else Look.Icon(this, "chance", frame.GetCenter(), high * 0.95f, new Color("e2edf3"));
+            float x = frame.End.X + 18;
+            Look.Plain(this, new Vector2(x, middle - 3), (_nation?.Name ?? "Surprise").ToUpper(), 26, Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(x, middle + 21), _about, 18, new Color("d3e2ea"));
+            Look.Plain(this, new Vector2(Size.X - 44, middle + 7), "CHANGE", 21, IsHovered() ? Colors.White : Menu.Sea, HorizontalAlignment.Right, Look.Title);
+            Look.Icon(this, "right", new Vector2(Size.X - 24, middle), 24, IsHovered() ? Colors.White : Menu.Sea);
+        }
+    }
 
-        public void Show(Nation? nation, bool gifts, MassWeapons weapons) { (_nation, _gifts, _armed) = (nation, gifts, gifts && weapons != MassWeapons.None && nation?.Armed == true); QueueRedraw(); }
+    /// <summary>A shore, small and at half tide, with its name.</summary>
+    private sealed partial class ShoreKey(MapPlan plan) : Tile
+    {
+        private readonly Texture2D _picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+
+        public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
+
+        protected override void Paint()
+        {
+            var room = new Rect2(6, 6, Size.X - 12, Size.Y - 37);
+            Vector2 size = _picture.GetSize();
+            float high = size.X * room.Size.Y / room.Size.X;
+            DrawTextureRectRegion(_picture, room, new Rect2(0, (size.Y - high) / 2, size.X, high));
+            Title(plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
+        }
+    }
+
+    /// <summary>Where both sides start and where the vents are.</summary>
+    private sealed partial class MapMarks : Control
+    {
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
 
         public override void _Draw()
         {
-            DrawRect(new Rect2(0, 0, Size.X, 1), Edge);
-            if (_nation is not { } nation)
-            {
-                Look.Plain(this, new Vector2(0, 44), "Anybody", 30, Look.Ink, font: Look.Title);
-                Look.Plain(this, new Vector2(0, 76), "Chance picks a country of the other union.", 18, Steel);
-                return;
-            }
-            DrawFlag(this, nation.Flag, new Rect2(0, 14, 236, 158));
-            const float x = 256;
-            Look.Plain(this, new Vector2(x, 42), nation.Name, 32, Look.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(x + Look.Wide(nation.Name, 32, Look.Title) + 14, 42), nation.Specialty, 20, Look.Gold, font: Look.Strong);
-            Look.Plain(this, new Vector2(x, 68), nation.About, 18, Steel);
-            string gift = _gifts ? nation.Gift : "Same units as everybody in this kind of match";
-            Line(gift, 96, _gifts ? Look.Good : Steel);
-            if (_armed) Line(nation.Weapon, 121, new Color("ff8f70"));
-            string[] parts = nation.Shines.Split(". ");
-            Look.Plain(this, new Vector2(x, _armed ? 147 : 130), parts[0].TrimEnd('.'), 17, Look.Sea);
-            if (parts.Length > 1) Look.Plain(this, new Vector2(x, _armed ? 170 : 156), parts[1].TrimEnd('.'), 17, new Color("ffb27a"));
+            if (MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
+            Vector2 On(int[] place) => new Vector2(place[0] / (float)(Map.Width * Map.CellSize), place[1] / (float)(Map.Height * Map.CellSize)) * Size;
+            // In a match for the vents their places are new each time.
+            if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 1);
+            for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);
+        }
 
-            // Smaller letters when it is too long.
-            void Line(string text, float y, Color colour)
+        /// <summary>A place on the map: small for a vent, large and with a sign for a base.</summary>
+        public static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
+        {
+            float wide = icon == "" ? 7 : 14;
+            on.DrawCircle(at, wide * size, Menu.Dark, true, -1, true);
+            on.DrawCircle(at, (wide - 2) * size, colour, true, -1, true);
+            if (icon != "") Look.Icon(on, icon, at, 17 * size, Menu.Dark);
+        }
+    }
+
+    /// <summary>Draws a flag as large as fits, in its own proportions, on a dark ground of one size: flags have many shapes, their frames have one.</summary>
+    public static void DrawFlag(CanvasItem on, Texture2D flag, Rect2 frame)
+    {
+        on.DrawRect(frame, new Color(0.006f, 0.022f, 0.034f));
+        on.DrawRect(frame, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
+        Rect2 room = frame.Grow(-3);
+        Vector2 size = flag.GetSize();
+        size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
+        on.DrawTextureRect(flag, new Rect2(room.GetCenter() - size / 2, size), false);
+    }
+
+    /// <summary>The chosen country: its own unit as a picture, its flag, and what makes it special, each line with a name.</summary>
+    private sealed partial class CountryCard : HBoxContainer
+    {
+        private Nation? _nation;
+        private bool _gifts;
+
+        public override void _Ready()
+        {
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+            AddThemeConstantOverride("separation", 24);
+        }
+
+        public void Show(Nation nation, bool gifts, MassWeapons weapons)
+        {
+            foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
+            (_nation, _gifts) = (nation, gifts);
+            Control picture;
+            if (gifts && nation.Own != null)
             {
-                int letters = 19;
-                while (letters > 13 && Look.Wide(text, letters, Look.Strong) > Size.X - x) letters--;
-                Look.Plain(this, new Vector2(x, y), text, letters, colour, font: Look.Strong);
+                TextureRect unit = Menu.Unit(this, GD.Load<Texture2D>($"res://assets/menu/own-{nation.Id}.webp"));
+                picture = unit;
             }
+            else AddChild(picture = new Banner(nation));
+            // Without words of its own the picture takes what the words leave.
+            picture.CustomMinimumSize = new Vector2(Menu.Tight ? 350 : 450, 0);
+            picture.SizeFlagsVertical = SizeFlags.ExpandFill;
+            picture.AddChild(new Caption(gifts && nation.OwnUnit != "" ? nation.OwnUnit : ""));
+
+            VBoxContainer words = Menu.Column(this, Menu.Tight ? 7 : 12, true);
+            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            VBoxContainer name = Menu.Column(words, 0);
+            Menu.Heading(name, nation.Name, 40);
+            Menu.Words(name, nation.Specialty, 22, Menu.Gold, Look.Strong);
+            Line("shield", "Strength", gifts ? nation.Gift : "Same units as everybody in this kind of match");
+            if (gifts && weapons != MassWeapons.None && nation.Armed) Line("nuclear", "Weapon", nation.Weapon);
+            Line("wave", "Strong at", nation.Strong);
+            Line("warning", "Weak at", nation.Weak);
+
+            void Line(string icon, string name, string text)
+            {
+                HBoxContainer line = Menu.Row(words, 10);
+                Menu.Sign(line, icon, 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+                Label tag = Menu.Tag(line, name, size: 19);
+                (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(88, 0), SizeFlags.ShrinkBegin);
+                Label label = Menu.Words(line, text[..1].ToUpper() + text[1..], 19, wrap: 200);
+                label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            }
+        }
+
+        /// <summary>A frame around the picture, and in it the name of the unit that only this country has.</summary>
+        private sealed partial class Caption(string name) : Control
+        {
+            public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
+
+            public override void _Draw()
+            {
+                if (name != "")
+                {
+                    DrawRect(new Rect2(0, Size.Y - 42, Size.X, 42), new Color(Menu.Dark, 0.82f));
+                    Look.Plain(this, new Vector2(16, Size.Y - 14), "OWN UNIT", 19, Menu.Gold, font: Look.Title);
+                    Look.Plain(this, new Vector2(102, Size.Y - 14), name, 20, Menu.Ink, font: Look.Strong);
+                }
+                DrawRect(new Rect2(Vector2.Zero, Size), new Color(Look.Brass, 0.8f), false, 2);
+            }
+        }
+
+        private sealed partial class Banner(Nation nation) : Control
+        {
+            public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
+            public override void _Draw() => DrawFlag(this, nation.Flag, new Rect2(Vector2.Zero, Size));
         }
     }
 }

@@ -68,9 +68,9 @@ public partial class UnitModels : Node3D
         new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
         // Special units of the countries.
         new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
-        new("desert-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.38f, 2.2f, 1.4f), Recoil = 0.1f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 1.5f, 1.8f), Circle = 4.9f },
+        new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.38f, 2.2f, 1.4f), Recoil = 0.1f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 1.5f, 1.8f), Circle = 4.9f },
         new("gun-truck", 3, 11, 4.4f) { Ring = new(0, 0, -2.7f), Muzzle = new(0, 3.8f, 6.6f), Recoil = 0.7f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, 2.6f), Circle = 6.4f },
-        new("desert-shield", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.3f), Axle = new(0, 0, 0.75f), Muzzle = new(0.98f, 3, 1.4f), Recoil = 0.1f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, 2.6f), Circle = 6.4f },
+        new("markhor", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.3f), Axle = new(0, 0, 0.75f), Muzzle = new(0.98f, 3, 1.4f), Recoil = 0.1f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, 2.6f), Circle = 6.4f },
         new("carrier-hunter", 3, 10.4f, 4) { Muzzle = new(0.58f, 3.2f, 1.6f), Turns = false, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, 2.6f), Circle = 6.8f },
         new("drone-truck", 3, 7.6f, 3.8f) { Muzzle = new(0.5f, 2.6f, 0.8f), Turns = false, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, 2.2f), Circle = 5.4f },
         new("furnace", 0, 7.8f, 3.8f) { Ring = new(0, 0, -0.9f), Muzzle = new(0.6f, 3, 2), Recoil = 0.1f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.2f },

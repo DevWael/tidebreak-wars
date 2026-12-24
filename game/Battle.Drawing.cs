@@ -160,7 +160,7 @@ public partial class Battle
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
         if (age is > 1.3f and < 1.9f && GD.Randf() < delta * 40) _effects.Whirl(place + new Vector3((GD.Randf() - 0.5f) * type.Wide * 2.2f, 0.3f, (GD.Randf() - 0.5f) * type.Deep * 2.2f));
-        if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.3f, new Color(0.62f, 1f, 0.60f));
+        if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
 
     private static readonly Color Gold = new("ffcf6a");
@@ -214,7 +214,7 @@ public partial class Battle
         var turn = new Basis(Vector3.Up, heading);
         _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 1, half + 1)), new Vector3(place.X, level + 0.35f, place.Z)));
         _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
-        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(half, 0.3f, 0, 0));
+        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(half, 0.3f, wide - 1, 0));
     }
 
     /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
@@ -296,11 +296,11 @@ public partial class Battle
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
-            // How far it hears submarines.
-            if (Selected.Contains(i) && type.Sonar > 0) Dots(place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
+            // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.
+            if (Selected.Count == 1 && Selected.Contains(i) && type.Sonar > 0) Dots(place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
             // How far a laser or a jammer protects its friends.
             if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
-            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type));
+            if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
         DrawWrecks(level, delta);
         _units.End();
@@ -323,7 +323,9 @@ public partial class Battle
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
         foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
-        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
+        // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
+        if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
+        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings);
 
         for (int v = 0; v < _vents.Length; v++)
         {
@@ -339,15 +341,15 @@ public partial class Battle
         _effects.Draw(delta);
 
         // The ring of a selected unit is flat, so it goes up to where no bump of the ground hides a part of it.
-        void Choose(Vector3 place, Vector3 up, float radius)
+        void Choose(Vector3 place, Vector3 up, float radius, float heading, float slim)
         {
             float bump = 0;
-            for (int n = 0; n < 8; n++)
+            for (int n = 0; n < 12; n++)
             {
-                float x = radius * Mathf.Sin(n * Mathf.Tau / 8), z = radius * Mathf.Cos(n * Mathf.Tau / 8);
+                float x = radius * Mathf.Sin(n * Mathf.Tau / 12), z = radius * Mathf.Cos(n * Mathf.Tau / 12);
                 bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
-            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 1.2f)), up, radius, 0.22f, new Color(0.62f, 1f, 0.60f));
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f), heading, slim);
         }
 
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
@@ -376,13 +378,14 @@ public partial class Battle
         _missiles.End();
     }
 
-    private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour)
+    /// <param name="slim">How wide the ring is across the heading, as a part of its length.</param>
+    private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour, float heading = 0, float slim = 1)
     {
         if (_rings >= _ringDraw.Multimesh.InstanceCount) return;
         // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
-        Vector3 across = up.Cross(Vector3.Back).Normalized();
-        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius + 1), up, across.Cross(up) * (radius + 1)), place));
+        Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
+        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius * slim + 1), up, across.Cross(up) * (radius + 1)), place));
         _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
-        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(radius, line, 0, 0));
+        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(radius, line, radius * slim, 0));
     }
 }

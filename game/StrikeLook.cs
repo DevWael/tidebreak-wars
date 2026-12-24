@@ -85,7 +85,7 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
         Works.Shells => new GunStrike(terrain, effects),
         Works.Beam => new SunStrike(terrain, effects),
         Works.Bolts => new LightningStrike(terrain, effects),
-        Works.Storm => new SandStrike(terrain, effects),
+        Works.Storm => new AshStrike(terrain, effects),
         Works.Swarm => new SwarmStrike(terrain, effects),
         Works.Wave => new WaveStrike(terrain, effects),
         _ => new MissileStrike(terrain, effects),
