@@ -94,7 +94,7 @@ public sealed class Builder
     /// The same for the place of a building. One with an even number of cells reaches a cell further to the one side of its
     /// middle than to the other, so the second side has to put it a cell further to stand on the same ground.
     /// </summary>
-    private int TurnFor(UnitType building, int cell) => _side == 0 ? cell : Turn(cell) + (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 ? Map.Width : 0);
+    private int TurnFor(UnitType building, int cell) => _side == 0 ? cell : Turn(cell) + (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !_world.Map.Plan.Facing ? Map.Width : 0);
 
     public void Think()
     {

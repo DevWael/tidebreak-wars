@@ -26,9 +26,12 @@ STRAIT = [(-60, -140, 120, 10), (60, -40, 104, 9), (150, 60, 88, 8.4), (228, 150
 REEFS = [[(236, 296, 20), (268, 268, 26), (300, 250, 25), (334, 226, 26), (372, 200, 24), (398, 178, 20)], [(70, 88, 17), (112, 60, 22), (150, 40, 20)], [(276, 420, 20), (308, 400, 23), (330, 372, 15)], [(312, 456, 24), (344, 470, 30), (372, 494, 26), (384, 522, 18)]]
 TOWERS = [(286, 300, 17, 19), (344, 190, 14, 16), (108, 96, 15, 18), (212, 236, 9, 12), (318, 432, 13, 17)]     # x, z, radius, height
 HILLS = [(16, 190, 50, 11), (6, 500, 56, 12), (214, 552, 40, 10)]
-PATHS = [[(150, 344), (184, 326), (214, 312), (252, 300)], [(150, 356), (166, 380), (188, 404), (206, 440), (236, 470), (262, 520), (270, 600)], [(100, 360), (60, 380), (44, 410), (40, 446), (84, 500), (140, 516), (200, 490), (236, 470)], [(40, 446), (-20, 470), (-120, 440)]]
+# The roads and the plantation of palms in rows: first in the west, then in the east. Each shore has its own.
+PATHS = [[[(150, 344), (184, 326), (214, 312), (252, 300)], [(150, 356), (166, 380), (188, 404), (206, 440), (236, 470), (262, 520), (270, 600)], [(100, 360), (60, 380), (44, 410), (40, 446), (84, 500), (140, 516), (200, 490), (236, 470)], [(40, 446), (-20, 470), (-120, 440)]],
+         [[(490, 232), (456, 250), (426, 264), (388, 276)], [(490, 220), (474, 196), (452, 172), (434, 136), (404, 106), (386, 62), (398, 10), (380, -60)],
+          [(540, 216), (580, 196), (596, 166), (602, 128), (612, 88), (596, 44), (606, -20), (590, -90)], [(434, 136), (468, 118), (512, 124), (556, 108), (604, 112)], [(612, 88), (680, 70), (770, 96)]]]
 VENTS = [(72, 344), (222, 474), (62, 132)]
-ESTATE = [(84, 430), (160, 424), (206, 452), (190, 500), (120, 496), (70, 470)]       # a plantation of palms in rows
+ESTATE = [[(84, 430), (160, 424), (206, 452), (190, 500), (120, 496), (70, 470)], [(440, 84), (486, 96), (530, 100), (578, 86), (572, 44), (548, 14), (506, 34), (462, 26), (430, 48)]]
 
 SHORES = [[(-520, -160), (-380, -60), (-240, -20), (-140, 20), *SHORE, (300, 680), (350, 760), (300, 900)],
           [(1160, 760), (1000, 640), (880, 610), (780, 556), *[(WIDE - a, HIGH - b) for a, b in SHORE], (360, -100), (300, -190), (360, -330)]]
@@ -57,8 +60,8 @@ def one_side(w, n):
     r["ramp"], r["fall"] = ramp, fall
     path = np.full(w.shape, 999, np.float32)
     jx, jz = bend(w, s + 35, (60, 8), (20, 2.5))
-    for line in PATHS:
-        path = np.minimum(path, near_line(jx, jz, curve(t([(*p, 0) for p in line]), 3))[0])
+    for line in PATHS[n]:
+        path = np.minimum(path, near_line(jx, jz, curve([(*p, 0) for p in line], 3))[0])
     r["path"] = -path
     sea, deep = np.full(w.shape, -999, np.float32), np.zeros(w.shape, np.float32)
     for m, line in enumerate((RIVER, STRAIT)):
@@ -91,7 +94,7 @@ def one_side(w, n):
         hill = np.maximum(hill, top * step(radius, radius * 0.1, np.hypot(bx - hx, bz - hz)))
     r["hill"] = hill
     bx, bz = bend(w, s + 85, (60, 5))
-    r["estate"] = area(bx, bz, t(ESTATE), soft=False)
+    r["estate"] = area(bx, bz, ESTATE[n], soft=False)
     return r
 
 
@@ -150,7 +153,7 @@ def build():
     height = pads(w, height, VENTS)
     estate = (r["estate"] > 0) & (p < -8) & (r["ramp"] < -3) & (land > fringe + 10)
     clear = (p < -5) & (r["ramp"] < -4) & (r["path"] < -8) & (r["river"] < -9) & (land > fringe + 2) & ~estate & (np.minimum.reduce([np.hypot(x - a, z - b) for a, b in [*VENTS, *w.turn(VENTS)]]) > 24)
-    glade = step(0.46, 0.60, noise(x, z, 52, SEED + 12, 2))
+    glade = step(0.46, 0.60, -shared(w, -noise(x, z, 52, SEED + 12, 2), clear, BASE, -0.53))       # as much jungle around both bases
     r.update(height=height.astype(np.float32), hill=hill, bluff=bluff, ramp_in=ramp, large=large, middle=middle, small=small, cut=cut, heads=heads, cay=cay, beach=beach, fringe=fringe, river_in=river,
              mangrove=(grown * step(0.5, 0.2, cut) * (1 - ramp) * (r["path"] < -6) * (bluff < 0.2)).astype(np.float32), jungle=(clear * (1 - glade)).astype(np.float32), estate_in=estate, on_path=on)
     return w, r

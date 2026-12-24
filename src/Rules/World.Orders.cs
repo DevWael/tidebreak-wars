@@ -334,14 +334,14 @@ public sealed partial class World
     private int FreePlace(int unit, int team, Mover kind, int cell, int region)
     {
         // Team 1 looks in the mirrored order, so neither side gets the better places.
-        if (team == 1) cell = Map.Cells - 1 - cell;
+        if (team == 1) cell = Map.Opposite(cell);
         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
         for (int ring = 0; ring <= 60; ring++)
             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
                 for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
                 {
                     if ((uint)x >= Map.Width) continue;
-                    int place = team == 1 ? Map.Cells - 1 - (y * Map.Width + x) : y * Map.Width + x;
+                    int place = team == 1 ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;
                     if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;

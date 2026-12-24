@@ -11,7 +11,7 @@
   "vents": [
     {"names": ["West Hill Vent", "East Hill Vent"], "places": [[[71000, 345000], [571000, 233000]]]},
     {"names": ["North Strait Vent", "South Strait Vent"], "places": [[[99000, 27000], [543000, 551000]], [[191000, 99000], [461000, 483000]]]},
-    {"names": ["Estate Vent", "Village Vent"], "places": [[[217000, 473000], [455000, 89000]]]},
+    {"names": ["Estate Vent", "Village Vent"], "places": [[[221000, 475000], [453000, 99000]]]},
     {"names": ["West Reef Vent", "East Reef Vent"], "places": [[[273000, 265000], [371000, 315000]], [[321000, 401000], [323000, 181000]]]}
   ],
   "salvage": [
