@@ -30,9 +30,9 @@ public partial class Battle
                 _turning = button.Pressed;
                 if (button.Pressed && button.DoubleClick) ResetCamera();
                 break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true }: Zoom(0.89f); break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true }: Zoom(1.12f); break;
-            case InputEventMagnifyGesture pinch: Zoom(1 / pinch.Factor); break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } wheel: Zoom(0.89f, wheel.Position); break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true } wheel: Zoom(1.12f, wheel.Position); break;
+            case InputEventMagnifyGesture pinch: Zoom(1 / pinch.Factor, pinch.Position); break;
             case InputEventPanGesture swipe: Pan(swipe.Delta * 9); break;
             case InputEventMouseMotion motion: Drag(motion); break;
             case InputEventKey { Pressed: true, Echo: false } key: Press(key); break;
@@ -103,52 +103,53 @@ public partial class Battle
 
     private void Press(InputEventKey key)
     {
-        bool ctrl = key.CtrlPressed || key.MetaPressed, alt = key.AltPressed;
+        bool ctrl = key.CtrlPressed || key.MetaPressed;
         Key code = key.PhysicalKeycode;
         bool again = code == _lastKey && _time - _lastKeyTime < 0.4;
         _lastKey = code;
         _lastKeyTime = _time;
         if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
-        int bookmark = Array.IndexOf([Key.J, Key.K, Key.L, Key.Semicolon], code);
-        if (bookmark >= 0 && !key.ShiftPressed)
+        if (Keys.Find(Combo.Of(key)) is { } act) Do(act, key.ShiftPressed, again);
+        else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say("View saved"); }
+    }
+
+    private void Do(Act act, bool later, bool again)
+    {
+        switch (act)
         {
-            if (ctrl) { _bookmarks[bookmark] = _focus; Say("Camera place saved"); } else if (_bookmarks[bookmark] is { } saved) _focus = saved;
-            return;
-        }
-        if (alt && Array.IndexOf([Key.S, Key.A, Key.D, Key.F], code) is >= 0 and var stance)
-        {
-            Give(OrderKind.SetStance, stance, -1);
-            if (Selected.Count > 0) Say(StanceText[stance]);
-            return;
-        }
-        switch (code)
-        {
-            case Key.Q: Choose(i => true); break;
-            case Key.W: SelectKinds(everywhere: again); break;
-            case Key.Tab: CycleSubgroup(key.ShiftPressed ? -1 : 1); break;
-            case Key.A: Await(OrderKind.AttackMove); break;
-            case Key.D: Await(OrderKind.Reverse); break;
-            case Key.G: Await(OrderKind.Move); break;
-            case Key.S when !key.ShiftPressed: Give(OrderKind.None, -1, -1); break;
-            case Key.B: Give(OrderKind.Retreat, -1, -1, key.ShiftPressed); break; // ours: back to safe ground
-            case Key.X: Give(OrderKind.Scatter, -1, -1, key.ShiftPressed); break;
-            case Key.F when ctrl: ToggleAuto(); break; // ours
-            case Key.F: UseAbility(key.ShiftPressed); break;
-            case Key.V when key.ShiftPressed: AwaitTide(); break; // ours
-            case Key.P or Key.Pause: Freeze(); break;
-            case Key.Comma: ChangeSpeed(-1); break;
-            case Key.Period: ChangeSpeed(1); break;
-            case Key.Z when ctrl: TogglePlanning(); break;
-            case Key.H: LookAt(new Vector2(150, 135)); break;
-            case Key.Space: LookBack(); break;
-            case Key.Kp4 or Key.Bracketleft: _yaw -= 0.26f; break;
-            case Key.Kp6 or Key.Bracketright: _yaw += 0.26f; break;
-            case Key.Kp8 or Key.Equal: Zoom(0.8f); break;
-            case Key.Kp2 or Key.Minus: Zoom(1.25f); break;
-            case Key.Kp5 or Key.Backslash: ResetCamera(); break;
-            case Key.End or Key.Backspace: HudHidden = !HudHidden; break;
-            case Key.F12: SavePicture(); break;
-            case Key.Z or Key.C or Key.E or Key.R or Key.T or Key.Y or Key.U or Key.I or Key.N: Say("That key is for base building, which comes in the next stage"); break;
+            case Act.Army: Choose(i => true); break;
+            case Act.SameType: SelectKinds(everywhere: again); break;
+            case Act.NextType: CycleSubgroup(1); break;
+            case Act.PreviousType: CycleSubgroup(-1); break;
+            case Act.AttackMove: Await(OrderKind.AttackMove); break;
+            case Act.ReverseMove: Await(OrderKind.Reverse); break;
+            case Act.ForceMove: Await(OrderKind.Move); break;
+            case Act.Stop: Give(OrderKind.None, -1, -1); break;
+            case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
+            case Act.Scatter: Give(OrderKind.Scatter, -1, -1, later); break;
+            case Act.OwnAbility: ToggleAuto(); break;
+            case Act.Ability: UseAbility(later); break;
+            case Act.AwaitTide: AwaitTide(); break;
+            case Act.Guard: SetStance(Stance.Guard); break;
+            case Act.Aggressive: SetStance(Stance.Aggressive); break;
+            case Act.HoldGround: SetStance(Stance.HoldGround); break;
+            case Act.HoldFire: SetStance(Stance.HoldFire); break;
+            case Act.Planning: TogglePlanning(); break;
+            case Act.Freeze: Freeze(); break;
+            case Act.Slower: ChangeSpeed(-1); break;
+            case Act.Faster: ChangeSpeed(1); break;
+            case Act.Base: LookAt(new Vector2(150, 135)); break;
+            case Act.LastEvent: LookBack(); break;
+            case Act.TurnLeft: _yaw -= 0.26f; break;
+            case Act.TurnRight: _yaw += 0.26f; break;
+            case Act.ZoomIn: Zoom(0.8f); break;
+            case Act.ZoomOut: Zoom(1.25f); break;
+            case Act.ResetView: ResetCamera(); break;
+            case Act.HealthBars: Settings.Set(Habit.HealthBars, !Settings.Has(Habit.HealthBars)); break;
+            case Act.HideScreen: HudHidden = !HudHidden; break;
+            case Act.Picture: SavePicture(); break;
+            case >= Act.View1 and <= Act.View4: if (_bookmarks[act - Act.View1] is { } saved) LookAt(new Vector2(saved.X, saved.Z)); break;
+            case >= Act.Structures: Say("That key is for base building, which comes in the next stage"); break;
         }
     }
 

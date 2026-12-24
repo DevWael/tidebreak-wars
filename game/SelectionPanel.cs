@@ -27,10 +27,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Vector2 at = box.Position + new Vector2(16, 30);
         if (Battle.Selected.Count == 0)
         {
-            Text(this, at, "Q: select the whole army, or drag a box around units", 21, Ink);
-            Text(this, at + new Vector2(0, 32), "Right-click: move or attack     A then right-click: attack-move     D: reverse     G: force move     Ctrl-click: force attack", 15, Quiet);
-            Text(this, at + new Vector2(0, 56), "S: stop     X: scatter     F: ability     Tab: next unit type     W: same type on screen, twice for all     Shift: queue orders     P: stand still", 15, Quiet);
-            Text(this, at + new Vector2(0, 80), "Ctrl + number: make a group     H: base     Space: last event     B: back to safe ground     Hold V: tide preview     Esc: all keys", 15, Quiet);
+            string N(Act act) => Keys.Name(act);
+            Text(this, at, $"{N(Act.Army)}: select the whole army, or drag a box around units", 21, Ink);
+            Text(this, at + new Vector2(0, 32), $"Right-click: move or attack     {N(Act.AttackMove)}: attack-move     {N(Act.ReverseMove)}: reverse     Ctrl-click: force attack     {N(Act.Stop)}: stop     {N(Act.Scatter)}: scatter", 16, Quiet);
+            Text(this, at + new Vector2(0, 56), $"Shift: queue orders     {N(Act.Freeze)}: stand still     {N(Act.Ability)}: ability     {N(Act.NextType)}: next type     {N(Act.SameType)}: same type, twice for all", 16, Quiet);
+            Text(this, at + new Vector2(0, 80), $"Ctrl + number: make a group     {N(Act.Base)}: base     {N(Act.LastEvent)}: last event     {N(Act.Retreat)}: back to safe ground     Hold {N(Act.TidePreview)}: tide     Esc: all keys", 16, Quiet);
             return;
         }
         string[] ability = ["Lock Down", "Surge Boost", "Flare"];
@@ -38,7 +39,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         string state = first < 0 ? "" : now.Locked[first] ? " (on)" : now.AbilityReady[first] > now.Tick ? $" in {(now.AbilityReady[first] - now.Tick) / Tide.TicksPerSecond + 1} s" : "";
         if (first >= 0 && now.Auto[first]) state += " (by itself)";
         string waiting = Battle.Pending switch { OrderKind.AttackMove => "Attack-move: click a place", OrderKind.Reverse => "Reverse: click a place", OrderKind.Move => "Force move: click a place", _ => "" };
-        Text(this, at, waiting != "" ? waiting : $"{MoverData.Name[(int)Battle.Subgroup]} · F: {ability[(int)Battle.Subgroup]}{state} · {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
+        Text(this, at, waiting != "" ? waiting : $"{MoverData.Name[(int)Battle.Subgroup]} · {Keys.Name(Act.Ability)}: {ability[(int)Battle.Subgroup]}{state} · {(first < 0 ? "" : now.Stances[first] switch { Stance.HoldGround => "Hold Ground", Stance.HoldFire => "Hold Fire", var s => s.ToString() })}", 21, waiting != "" ? Gold : Ink);
         Text(this, at + new Vector2(850, 0), $"{Battle.Selected.Count} selected", 18, Quiet, HorizontalAlignment.Right);
         foreach ((int unit, Rect2 chip) in Chips())
         {

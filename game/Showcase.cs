@@ -56,6 +56,7 @@ public partial class Showcase(Main main, string folder) : Node
             for (int n = 0; n < 4; n++) _battle.Alerts.Add(AlertKind.Attacked, new Vector3(320, 0, 260), n, n % 2);
             await Mouse(200, 300);
         });
+        await Scene("close", 1150, new Vector2(224, 200), 58, async () => { _battle.SelectAll(null); await Mouse(1100, 700); });
         await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
     }
 

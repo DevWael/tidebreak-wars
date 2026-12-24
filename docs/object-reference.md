@@ -289,25 +289,28 @@ Units are equally clever on both sides and at every difficulty level.
 
 **Orders and controls**
 
-| Order | Default key | What the unit does |
+| Order | Standard key | What the unit does |
 | --- | --- | --- |
 | Move | Right-click ground | Paths to the point and ignores enemies on the way. Weapons that fire on the move still fire. |
 | Attack-move | A, then click | Moves and engages whatever it meets under its stance, then carries on to the point. |
 | Attack | Right-click an enemy | Pursues that target until it dies or is lost from sight for 5 s; ignores others unless it cannot reach the target. |
-| Force fire | Ctrl + click | Fires at a unit, an ally or the ground. Splash weapons shell the spot. The only way to fire at a radar contact. |
-| Reverse | Alt + right-click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
-| Guard | G, then click | Follows a unit at 8 m or holds an area, and engages anything that attacks it. |
-| Patrol | P, then click | Loops between points on Aggressive. |
+| Force fire | Ctrl + click | Fires at a unit, an ally or the ground. Splash weapons shell the spot. The only way to fire at a radar contact. Goes on until told otherwise, or for 10 s when more orders wait. |
+| Force move | G, then click | Moves even if an enemy is under the mouse. |
+| Reverse | D, then click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
 | Stop | S | Cancels all orders and keeps the stance. |
 | Scatter | X | The group spreads out 10 m from its centre. |
-| Ability | F | Uses the unit ability. Ctrl + F switches autocast on or off. With Shift it waits in the queue like any other order. |
+| Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |
+| Ability by itself | Ctrl + F | Units use their ability when they see fit, or stop doing so. |
+| Stance | Alt + A, S, D, F | Aggressive, Guard, Hold Ground, Hold Fire. |
+| Formation move | Both buttons and drag | The group forms a line between the two places and moves at the slowest member's speed. |
+| Retreat to safe ground | B | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
 | Wait for the sea | Shift + V | A step in a queue: land units wait until the Ebb begins, ships until the Flood. They wait on safe ground if the sea would catch them. |
-| Stance | Q to cycle | Aggressive, Guard, Hold Position, Hold Fire. |
-| Formation move | Right-drag | The group forms a line facing the drag direction and moves at the slowest member's speed. |
-| Retreat to safe ground | H | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
-| Tide preview | Hold Alt | Hatches the ground that floods or dries next. Gives no order. |
-| Queue | Shift + any order | Adds the order after the current ones. |
-| Rally point | Right-click with a production building selected | New units drive there when they leave the building. |
+| Tide preview | Hold V | Hatches the ground that floods or dries next. Gives no order. |
+| Queue | Shift (or Alt) + any order | Adds the order after the current ones. |
+| Plan | Ctrl + Z | Orders pile up and start together when the key is pressed again. |
+| Rally point (with buildings) | Right-click with a production building selected | New units drive there when they leave the building. |
+
+The keys are those of Red Alert 3, and the player can change every one of them in Settings, Controls. The list there is `game/Keys.cs`.
 
 **Choosing a target.** Each weapon scores every enemy it is allowed to hit and fires at the highest score.
 

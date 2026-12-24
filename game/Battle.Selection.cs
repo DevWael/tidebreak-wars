@@ -23,20 +23,20 @@ public partial class Battle
     {
         if (_groups[number] is not { Count: > 0 } group) return;
         Choose(group.Contains, add);
-        if (jump) _focus = Middle(group);
+        if (jump && Middle(group) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
     /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {
         if (Alerts.StepBack(_time) is not { } alert) { Say("Nothing has happened yet"); return; }
-        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+        LookAt(new Vector2(alert.Place.X, alert.Place.Z));
     }
 
     /// <summary>Shows the place of an event and selects the units it is about.</summary>
     public void LookInto(Alert alert)
     {
-        _focus = new Vector3(alert.Place.X, 0, alert.Place.Z);
+        LookAt(new Vector2(alert.Place.X, alert.Place.Z));
         if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
     }
 

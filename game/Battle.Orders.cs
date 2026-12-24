@@ -43,6 +43,13 @@ public partial class Battle
     private static readonly string[] StanceText =
         ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
 
+    private void SetStance(Stance stance)
+    {
+        if (Selected.Count == 0) return;
+        Give(OrderKind.SetStance, (int)stance, -1);
+        Say(StanceText[(int)stance]);
+    }
+
     private void Say(string text) => Announce(text, new Color("dce7ec"));
 
     private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; }
@@ -98,7 +105,7 @@ public partial class Battle
     private void TogglePlanning()
     {
         Planning = !Planning;
-        Say(Planning ? "Planning mode: give orders, then press Ctrl-Z again to start them all" : "Go!");
+        Say(Planning ? "Planning mode: give orders, then the same key again to start them all" : "Go!");
         if (Planning) return;
         _orders.AddRange(_planned);
         _orderTime = _time;

@@ -13,7 +13,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i]) continue;
             bool chosen = Battle.Selected.Contains(i);
-            if (!chosen && now.Health[i] > 0.995f && i != Battle.HoverUnit && !now.Caught[i]) continue;
+            if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && i != Battle.HoverUnit && !now.Caught[i]) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.Height[(int)now.Kind[i]] + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);

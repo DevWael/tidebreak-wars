@@ -28,7 +28,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
             float fade = (float)Math.Clamp((_messages[m].Until - Clock) / 0.8, 0, 1);
             Text(this, new Vector2(Size.X / 2, 146 + m * 34), _messages[m].Text, 26, new Color(_messages[m].Colour, fade), HorizontalAlignment.Center);
         }
-        if (Battle.Planning) Text(this, new Vector2(Size.X / 2, 292), "PLANNING MODE   Ctrl-Z: start all orders", 22, Gold, HorizontalAlignment.Center);
+        if (Battle.Planning) Text(this, new Vector2(Size.X / 2, 292), $"PLANNING MODE   {Keys.Name(Act.Planning)}: start all orders", 22, Gold, HorizontalAlignment.Center);
         if (Battle.ShowTide) Text(this, new Vector2(Size.X / 2, 260), "Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb.", 20, Ink, HorizontalAlignment.Center);
     }
 }
