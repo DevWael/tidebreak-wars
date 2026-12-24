@@ -101,7 +101,7 @@ public partial class SpeedTest : Node3D
         string own = $"{Named(level)} at {Video.DrawnLines:F0}p";
         Vector2I window = GetWindow().Size;
         float rate = DisplayServer.ScreenGetRefreshRate();
-        Report($"Tidebreak Wars speed test 2 · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()} · {OS.GetName()} · {RenderingServer.GetCurrentRenderingMethod()} with {RenderingServer.GetCurrentRenderingDriverName()}");
+        Report($"Tidebreak Wars {Main.Version}, speed test 2 · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()} · {OS.GetName()} · {RenderingServer.GetCurrentRenderingMethod()} with {RenderingServer.GetCurrentRenderingDriverName()}");
         Report($"Window {window.X} x {window.Y} real pixels · screen {(rate > 0 ? $"{rate:F0}" : "?")} Hz, scale {DisplayServer.ScreenGetScale():0.##} · set to {own}");
         FreeRate();
         if (DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled) Report("This computer cannot switch off waiting for the screen, so no frame rate can be above its rate.");
