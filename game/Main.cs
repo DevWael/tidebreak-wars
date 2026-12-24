@@ -85,9 +85,16 @@ public partial class Main : Node
         Words(box, Keys, 18);
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
-        Button sound = AddKey(row, Sounds.Muted ? "Sound: off" : "Sound: on", () => { });
-        sound.Pressed += () => { Sounds.Muted = !Sounds.Muted; sound.Text = Sounds.Muted ? "Sound: off" : "Sound: on"; };
         AddKey(row, "Give up", ShowStart);
+        HBoxContainer volume = Row(box);
+        for (int channel = 0; channel < Sounds.Channels.Length; channel++)
+        {
+            int which = channel;
+            Words(volume, Sounds.Channels[channel], 18);
+            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Sounds.Volume(channel), CustomMinimumSize = new Vector2(190, 36), FocusMode = Control.FocusModeEnum.None };
+            slider.ValueChanged += value => Sounds.SetVolume(which, (float)value);
+            volume.AddChild(slider);
+        }
     }
 
     private void Resume()
