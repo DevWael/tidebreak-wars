@@ -6,8 +6,8 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
 uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
-uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2DArray waves : filter_linear_mipmap_anisotropic, repeat_enable; // 16 frames: normal, normal, whitecaps
+uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray waves : filter_linear_mipmap, repeat_enable; // 16 frames: normal, normal, whitecaps
 uniform vec4 world;
 uniform vec2 map_size;
 uniform float level;
@@ -19,13 +19,14 @@ uniform bool freezes = false;   // this map has sea ice
 uniform sampler2D ice_map : filter_linear, repeat_disable;   // where the sea freezes
 uniform sampler2D floes : filter_linear_mipmap_anisotropic, repeat_enable; // distance to the edge of a floe, its number, snow on it
 uniform float loose;            // 0: the ice carries tanks, 1: only drifting floes are left
+const float SHARP = -0.3; // the pictures are not filtered at an angle, which would cost twice as much: this keeps them as crisp
 varying vec3 place;
 
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 vec3 wave(vec2 uv, float speed) {
 	float frame = TIME * speed;
-	return mix(texture(waves, vec3(uv, mod(floor(frame), 16.0))), texture(waves, vec3(uv, mod(floor(frame) + 1.0, 16.0))), fract(frame)).rgb;
+	return mix(texture(waves, vec3(uv, mod(floor(frame), 16.0)), SHARP), texture(waves, vec3(uv, mod(floor(frame) + 1.0, 16.0)), SHARP), fract(frame)).rgb;
 }
 
 void fragment() {
@@ -55,8 +56,8 @@ void fragment() {
 	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
-	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4))).r;
-	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r : bubbles;
+	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4)), SHARP).r;
+	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004, SHARP).r : bubbles;
 	float shore = depth / max(shape.g, 0.02); // distance to the beach in m
 	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * uneven + 0.05 * (uv.x - uv.y));
 	float near = smoothstep(0.8 + 1.1 * breath + 1.9 * lace, 0.0, shore) * smoothstep(-0.9, 0.5, uneven + 0.5 * breath); // some shores are quiet
