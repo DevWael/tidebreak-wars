@@ -116,6 +116,7 @@ public sealed class Builder
         SendCrews();
         SendScouts();
         SendBombers();
+        SendSupport();
         Mend();
         SendRunners();
         Defend();
@@ -305,15 +306,17 @@ public sealed class Builder
     {
         (int Type, int Score) best = (-1, 0);
         int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.Type[e.Unit] == _flak).Sum(e => _world.TypeOf(e.Unit).Cost);
+        // What a jammer would spoil: drones, and whoever fires missiles.
+        int flying = _world.Types.All.Where(t => t.IsDrone || t.Guns.Any(g => g.CanBeStopped)).Sum(t => _expects[t.Index]);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0) continue;
             int count = _mine.Count(i => _world.Type[i] == type);
-            // Things that do not fight: a few are enough.
-            if (unit.Damage == 0)
+            // Things that do not fight, or only protect others: a few are enough.
+            if (unit.Damage == 0 || unit.Guards > 0)
             {
-                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, _ => 0 };
+                int want = unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 1500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Min(2, flying / 2500) : 0, _ => 0 };
                 if (count < want) best = Better(best, type, 600);
                 continue;
             }
@@ -477,6 +480,18 @@ public sealed class Builder
         if (best >= 0 && most > 150) _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(best), [.. ready.Select(_world.IdOf)]));
     }
 
+    /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
+    private void SendSupport()
+    {
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
+        if (helpers.Length == 0) return;
+        int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
+        int goal = out_.Length == 0 ? _world.Map.Front(_side) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+        int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
+        foreach (int i in far) _way[i] = goal;
+        if (far.Length > 0) Give(OrderKind.Move, goal, far);
+    }
+
     private void Mend()
     {
         if (!_habits.Thrifty) return;
@@ -625,7 +640,7 @@ public sealed class Builder
             return;
         }
         if (Tide.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.Type[i] == _skiff && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Role is Role.Raider or Role.Drone && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
         Give(OrderKind.AttackMove, first, ready);

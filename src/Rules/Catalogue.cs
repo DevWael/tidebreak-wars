@@ -71,6 +71,12 @@ public sealed class UnitType
     public readonly int Pads;
     /// <summary>It works only for so many ticks, like a drone with a small battery. 0: for ever.</summary>
     public readonly int Life;
+    /// <summary>It shoots missiles, rockets and one-way drones out of the air this near to it, one after another, in mm. 0: it does not.</summary>
+    public readonly int Guards;
+    /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
+    public readonly int Jams;
+    /// <summary>Something without a crew that flies: what jamming brings down.</summary>
+    public bool IsDrone => Mover == Mover.Air && Role is Role.Scout or Role.Drone;
     /// <summary>It can only be made when there is a free place on an airfield.</summary>
     public bool NeedsPad => Ammo > 0 && Mover == Mover.Air;
     // A hull is a row of circles, so a ship is long and narrow instead of round.
@@ -127,6 +133,8 @@ public sealed class UnitType
                 case "rearm": RearmTicks = amount * Tide.TicksPerSecond; break;
                 case "pads": Pads = amount; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
+                case "guards": Guards = amount * 1000; break;
+                case "jams": Jams = amount * 1000; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }

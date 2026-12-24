@@ -28,10 +28,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// For weapons of mass destruction, which everybody hears. PowerBuilt, PowerReady, Launched, CalledOff: Unit is the player,
 /// Other the type of its building. Struck: Unit is the number of the strike, and a strike can hit many times.
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
+/// 
+/// Stopped: Unit is the laser that shot something out of the air, Other the number of the weapon that it came from, and the place is where it was.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Stopped }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -159,7 +161,7 @@ public sealed partial class World
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
-        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _guardReady = Fights<int>();
         Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
@@ -316,7 +318,7 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        if (Settings.Combat) CountPending();
+        if (Settings.Combat) { FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -331,7 +333,7 @@ public sealed partial class World
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
-        if (Settings.Combat) { Land(); RunAbilities(); Resolve(); }
+        if (Settings.Combat) { StopShots(); Land(); RunAbilities(); Resolve(); SinkDrones(); }
         FindPaths();
         Move();
         if (Settings.Combat) Crush();

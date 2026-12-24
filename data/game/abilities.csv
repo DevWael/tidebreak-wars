@@ -7,3 +7,6 @@ field-workshop,Field Workshop,Repairs everything near for 8 seconds,burst,0,8000
 sweep,Full Sweep,Sees half as far again and finds hidden units for 8 seconds,burst,0,8000,35000,0,60,60,100,100,100,100,0,sweep,150,1
 afterburner,Afterburner,60% faster for 5 seconds,burst,0,5000,30000,0,0,160,100,100,100,100,0,none,0,1
 wide-drop,Low Pass,The next bombs hit half as hard again but anti-air hits it more,burst,0,6000,30000,0,0,80,100,150,100,130,10,none,0,0
+jink,Jink,Takes half the damage and flies faster for 5 seconds,burst,0,5000,25000,0,0,130,100,100,100,50,0,none,0,1
+overcharge,Overcharge,The laser works twice as fast for 6 seconds,burst,0,6000,30000,0,0,100,100,100,50,100,0,none,0,1
+full-power,Full Power,Jams half as far again for 8 seconds,burst,0,8000,35000,0,0,60,150,100,100,100,0,none,0,1

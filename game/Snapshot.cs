@@ -72,7 +72,7 @@ public sealed class Snapshot
     public readonly int[] Ammo = new int[Capacity];
     public readonly bool[] Landed = new bool[Capacity];
     public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
-    public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity]; // infantry in deep water; its ability works now
+    public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity], Jammed = new bool[Capacity]; // infantry in deep water; its ability works now; a drone that an enemy jams
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -121,6 +121,7 @@ public sealed class Snapshot
             Caught[i] = world.IsCaught(i);
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
+            Jammed[i] = world.IsJammed(i);
             Figures[i] = world.FiguresOf(i);
             Ammo[i] = world.Ammo[i];
             Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;

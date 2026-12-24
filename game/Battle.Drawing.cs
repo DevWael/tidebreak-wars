@@ -61,7 +61,7 @@ public partial class Battle
         float wanted = Now.Landed[i] ? 0 : jet ? Mathf.Clamp(turned * 9, -0.95f, 0.95f) : Mathf.Clamp(turned * 2, -0.3f, 0.3f);
         _roll[i] = Mathf.Lerp(_roll[i], wanted, 1 - Mathf.Exp(-5 * delta));
         _up[i] = Vector3.Up;
-        float sway = Now.Landed[i] ? 0 : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
+        float sway = Now.Landed[i] ? 0 : Now.Jammed[i] ? 0.35f * Mathf.Sin((float)_clock * 9 + i) : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
         return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, jet ? sway * 0.5f : Now.Moving[i] ? 0.22f + sway : sway) * new Basis(Vector3.Back, -_roll[i] + sway);
     }
 
@@ -217,7 +217,10 @@ public partial class Battle
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Air && !Now.Landed[i])
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
+            if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, 900); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
+            // How far a laser or a jammer protects its friends.
+            if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type));
         }
         DrawWrecks(level, delta);

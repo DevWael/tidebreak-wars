@@ -110,3 +110,18 @@ beware: Too little power stops its countdown. It is slow, so whoever sees it com
 [thousand-wings]
 job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
 beware: Too little power stops its countdown. Anti-air shoots the drones down one by one.
+[shrike]
+job: Attack drone. Its missiles dive on the weak roof of tanks, vehicles and ships, and most of them cannot shoot back.
+beware: Riflemen, laser trucks, fighters, and jammers above all.
+ebb: Hunts tanks on the flats, where nothing hides them.
+flood: The sea does not stop it, so it raids while the tanks stay at home.
+[lightkeeper]
+job: Laser truck. Burns drones, and shoots missiles and rockets out of the air before they hit your units.
+beware: Tanks and guns: it cannot shoot at the ground. Many missiles at once come through, and jets fly too high.
+ebb: Drives with the tanks across the flats and keeps missiles off them.
+flood: Has to leave the flats like every truck. On high ground it guards the base.
+[hush]
+job: Jammer. Enemy drones near it fail and fall, and every second missile at your units misses.
+beware: Everybody with a radar sees where it is. Fighters, Skyguards and rifles bring it down.
+ebb: Flies above the attack on the flats.
+flood: Covers ships near the shore against missile teams.

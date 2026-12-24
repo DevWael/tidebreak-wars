@@ -85,6 +85,7 @@ public partial class Effects : Node3D
                 }
                 Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 1.6f, 0, 0.12f, Warm * 0.4f);
                 return;
+            case Flight.Beam: Beam(from, to, colour); return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
                 // The back blast.
                 Add(Kind.Light, from, Vector3.Zero, 4, 0, 0.16f, Warm * 0.6f);
@@ -100,6 +101,34 @@ public partial class Effects : Node3D
         for (int n = 0; n < 3; n++) Add(Kind.Smoke, from + way * n * 0.7f, way * (3 + 4 * n), (0.55f + 0.25f * n) * size, 1.5f, Any(0.6f, 1.1f), Haze);
     }
 
+    /// <summary>A laser: a thin straight line that is there at once, white hot inside, and a glow where it burns.</summary>
+    public void Beam(Vector3 from, Vector3 to, Color colour)
+    {
+        Color glow = new Color(colour.R * 0.6f, colour.G * 0.9f, colour.B * 1.6f);
+        Add(Kind.Tracer, from, to - from, 0.22f, -1, 0.22f, glow);
+        Add(Kind.Tracer, from, to - from, 0.08f, -1, 0.26f, new Color(1.6f, 1.7f, 1.9f));
+        Add(Kind.Light, from, Vector3.Zero, 2.2f, 0, 0.14f, glow * 0.6f);
+        Add(Kind.Light, to, Vector3.Zero, 2.6f, 0, 0.16f, glow);
+        Sparks(to, 3, 6, new Color(1.2f, 1.1f, 0.8f));
+    }
+
+    /// <summary>A missile that never arrives: it breaks up in the air.</summary>
+    public void Stopped(Vector3 place)
+    {
+        Add(Kind.Light, place, Vector3.Zero, 4.5f, 0, 0.2f, Warm);
+        for (int n = 0; n < 3; n++) Add(Kind.Fire, place + Around(0.3f), Around(3), Any(0.5f, 0.9f), 1.5f, Any(0.2f, 0.4f), Colors.White);
+        Sparks(place, 7, 9, Ember);
+        for (int n = 0; n < 3; n++) Add(Kind.Smoke, place + Around(0.4f), Around(1.6f), 0.5f, 1.4f, Any(0.8f, 1.5f), Soot with { A = 0.5f });
+    }
+
+    /// <summary>Nothing in a jammed drone does what it should. Call it every frame.</summary>
+    public void Jammed(Vector3 place, float delta)
+    {
+        if (_random.NextSingle() > delta * 7) return;
+        Add(Kind.Light, place + Around(0.6f), Vector3.Zero, 1.6f, 0, 0.09f, new Color(0.5f, 0.8f, 1.6f));
+        Sparks(place, 3, 4, new Color(0.7f, 0.9f, 1.5f));
+    }
+
     /// <summary>The smoke behind something that flies with an engine. Call it every frame.</summary>
     public void Trail(Flight flight, Vector3 place, Vector3 way, float delta)
     {
@@ -113,6 +142,7 @@ public partial class Effects : Node3D
     /// <summary>A shot lands.</summary>
     public void Impact(Weapon gun, Vector3 place, bool hit, bool onWater)
     {
+        if (gun.Flight == Flight.Beam) return; // it has shown already where it burns
         if (gun.Flight == Flight.Instant)
         {
             if (hit) { Sparks(place + Around(1), 2, 6, Ember); return; }
@@ -232,6 +262,12 @@ public partial class Effects : Node3D
                         Vector3 speed = puff.Way * Mathf.Exp(-1.6f * age) + Vector3.Down * 14 * age;
                         place += puff.Way * slow + Vector3.Down * 7 * age * age;
                         along = speed * 0.035f;
+                        break;
+                    case Kind.Tracer when puff.Grow < 0:
+                        // A beam is there from end to end at once.
+                        along = puff.Way / 2;
+                        place += along;
+                        size = puff.Size * (1 - part * 0.6f);
                         break;
                     case Kind.Tracer:
                         // It covers the whole way in its short life; a long tail makes it readable at any frame rate.

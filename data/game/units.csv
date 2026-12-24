@@ -29,3 +29,6 @@ dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,
 high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 ghibli,Ghibli Mast,libya,national-weapon,fixed,heavy,,ghibli-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+shrike,Shrike,nato,drone,air,air,jink,shrike,top-attack,,flies=10,650,160,17000,130,90,1700,0,2000,0,0,0,aircraft,11000,1,airfield,,0,0,none
+lightkeeper,Lightkeeper,nato,flak,land,light,overcharge,lightkeeper,defence-laser,,guards=42,850,520,9000,90,90,2500,-1900 1900,4200,0,0,0,vehicles,13000,2,war-hangar,radar-uplink,0,0,none
+hush,Hush,nato,support,air,air,full-power,hush,,,flies=14 jams=48,900,320,16000,120,90,2600,0,3200,0,0,0,aircraft,15000,2,airfield,,0,0,none

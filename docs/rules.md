@@ -25,6 +25,8 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
 | `pads=3` | An airfield with room for three |
 | `lasts=90` | It only works for so many seconds |
+| `guards=42` | A laser that shoots missiles, rockets and one-way drones out of the air within so many m |
+| `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (`tools/pack_models.py` packs it), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -45,6 +47,16 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - `blast_mm` hurts everybody in a circle, in full within 30% of it and a quarter at the edge. **Friends take 25%**, the gunner nothing. A shot that was ordered at a place (force attack) spares nobody but the gunner.
 - `moving` is what the weapon loses in hit chance while its unit moves; 100 means it has to stand still.
 - Ask `world.ReachOf(i, enemy)` for the reach against somebody, `Types.GunFor(type, enemy)` for the weapon, `Blow(i, enemy)` for what a volley does with everything that counts now, and `SpeedOf(i)` for its speed. Never the table: abilities, countries and ranks change these.
+
+## Drones, lasers and jamming
+
+`World.Drones.cs`. They answer each other, so that no army of one kind wins.
+
+- **A drone** is whatever flies with the role `scout` or `drone` (`UnitType.IsDrone`). It moves and thinks like any other unit, only over everything. The sea does not matter to it, so the computer raids with it while the tanks stay at home.
+- **A laser** (`guards`) stops one shot after another, the one that lands first before the others: a new one every 0.4 s. So it covers a tank against one or two missile teams, and many missiles at once come through. Its weapon reaches 15 m high: drones, no jets.
+- **A jammer** (`jams`): `world.IsJammed(i)` says whether a drone obeys. It does not shoot, is slow, and loses 7% of its health a second. The place counts, not the sight, so nobody has to see anybody.
+- Who only protects others (`Guards > 0`) holds back on an attack-move: it goes as far as it is safe, and never at the enemy.
+- `EventKind.Stopped` tells the screen of a shot that never arrives.
 
 ## Abilities
 

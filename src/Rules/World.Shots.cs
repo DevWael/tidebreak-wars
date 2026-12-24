@@ -51,7 +51,7 @@ public sealed partial class World
         }
         for (int n = 0; n < gun.Volley; n++)
         {
-            bool hits = enemy < 0 || !_moved[enemy] && gun.Scatter == 0 || _random.Next(100) < (gun.Scatter > 0 ? gun.HitChance : HitChance(i, enemy));
+            bool hits = enemy < 0 || !_moved[enemy] && gun.Scatter == 0 && !(gun.Follows && SpoilsAim(enemy)) || _random.Next(100) < (gun.Scatter > 0 ? gun.HitChance : HitChance(i, enemy));
             int toX = x, toY = y;
             if (!hits)
             {
