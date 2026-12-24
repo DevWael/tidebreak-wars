@@ -45,6 +45,26 @@ public static class Look
         Plain(on, place, text, size, colour, font: Strong);
     }
 
+    /// <summary>A key of the keyboard with its letters. Says how wide it is.</summary>
+    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16)
+    {
+        var cap = new Rect2(place, Math.Max(size + 10, Wide(key, size, Strong) + 14), size + 9);
+        Part(on, cap, new Color(Dark, 0.7f), new Color(Gold, 0.65f));
+        on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Gold, 0.35f));
+        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1), key, size, Gold, HorizontalAlignment.Center, Strong);
+        return cap.Size.X;
+    }
+
+    /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.45f, float closer = 1)
+    {
+        on.DrawRect(box, new Color("123243"));
+        if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
+        Vector2 size = photo.GetSize();
+        float wide = Math.Min(size.X, size.Y * box.Size.X / box.Size.Y) / closer, high = wide * box.Size.Y / box.Size.X;
+        on.DrawTextureRectRegion(photo, box, new Rect2((size.X - wide) / 2, (size.Y - high) * from, wide, high), tint);
+    }
+
     /// <summary>Text without an edge, for use on a panel.</summary>
     public static void Plain(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
@@ -60,32 +80,42 @@ public static class Look
 
     // The frame of a panel: dark glass in a steel edge with cut corners and a bolt in each. It is drawn once, large, and then put
     // together from nine pieces, so that the corners keep their shape at every size of the panel and of the screen.
-    private const int FrameSide = 72, Corner = 22, Finer = 4;
+    public const int FrameSide = 72, Corner = 22;
+    private const int Finer = 4;
     private static ImageTexture? _frame;
     private const string FrameShape =
         "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a303d'/><stop offset='.35' stop-color='#0b1a23'/><stop offset='1' stop-color='#050d13'/></linearGradient>" +
         "<linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9db4c1'/><stop offset='.4' stop-color='#4d6472'/><stop offset='1' stop-color='#1f2f39'/></linearGradient></defs>" +
-        "<path d='M9 1.5H63L70.5 9V63L63 70.5H9L1.5 63V9z' fill='url(#g)' fill-opacity='.93' stroke='#03080b' stroke-width='3'/>" +
+        "<path d='M9 1.5H63L70.5 9V63L63 70.5H9L1.5 63V9z' fill='url(#g)' fill-opacity='.97' stroke='#03080b' stroke-width='3'/>" +
         "<path d='M9.5 2.5H62.5L69.5 9.5V62.5L62.5 69.5H9.5L2.5 62.5V9.5z' fill='none' stroke='url(#s)' stroke-width='1.6'/>" +
         "<path d='M10.5 5.2H61.5L66.8 10.5V61.5L61.5 66.8H10.5L5.2 61.5V10.5z' fill='none' stroke='#bfe0f0' stroke-opacity='.13' stroke-width='1'/>" +
         "<g fill='#8ba3b1' stroke='#03080b' stroke-width='.7'><circle cx='9.5' cy='9.5' r='1.7'/><circle cx='62.5' cy='9.5' r='1.7'/><circle cx='9.5' cy='62.5' r='1.7'/><circle cx='62.5' cy='62.5' r='1.7'/></g>";
 
-    /// <summary>A panel in a steel frame.</summary>
-    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
+    public static ImageTexture Frame => _frame ??= Drawn(FrameSide, FrameShape);
+
+    /// <summary>Turns the inside of a square SVG picture into a texture, much finer than it will be shown.</summary>
+    public static ImageTexture Drawn(int side, string shapes)
     {
-        if (_frame == null)
-        {
-            var image = new Image();
-            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{FrameSide}' height='{FrameSide}' viewBox='0 0 {FrameSide} {FrameSide}'>{FrameShape}</svg>", Finer);
-            image.GenerateMipmaps();
-            _frame = ImageTexture.CreateFromImage(image);
-        }
-        float corner = Math.Min(Corner, Math.Min(box.Size.X, box.Size.Y) / 2);
-        ReadOnlySpan<float> x = [box.Position.X, box.Position.X + corner, box.End.X - corner, box.End.X], y = [box.Position.Y, box.Position.Y + corner, box.End.Y - corner, box.End.Y], from = [0, Corner, FrameSide - Corner, FrameSide];
+        var image = new Image();
+        image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{side}' height='{side}' viewBox='0 0 {side} {side}'>{shapes}</svg>", Finer);
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>A panel in a steel frame.</summary>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1) => Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
+
+    /// <summary>Cuts a picture into nine pieces and says where each one goes, so that the corners keep their shape at every size.</summary>
+    /// <param name="side">How wide the picture is, in units of the screen.</param>
+    /// <param name="finer">How many points of the picture there are for each of them.</param>
+    public static void Pieces(Rect2 box, float side, float corner, float finer, Action<Rect2, Rect2> put)
+    {
+        float cut = corner;
+        corner = Math.Min(corner, Math.Min(box.Size.X, box.Size.Y) / 2);
+        ReadOnlySpan<float> x = [box.Position.X, box.Position.X + corner, box.End.X - corner, box.End.X], y = [box.Position.Y, box.Position.Y + corner, box.End.Y - corner, box.End.Y], from = [0, cut, side - cut, side];
         for (int row = 0; row < 3; row++)
             for (int column = 0; column < 3; column++)
-                on.DrawTextureRectRegion(_frame, new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]),
-                    new Rect2(from[column] * Finer, from[row] * Finer, (from[column + 1] - from[column]) * Finer, (from[row + 1] - from[row]) * Finer), new Color(1, 1, 1, strength));
+                put(new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]), new Rect2(from[column] * finer, from[row] * finer, (from[column + 1] - from[column]) * finer, (from[row + 1] - from[row]) * finer));
     }
 
     /// <summary>A small button in the colours of the panels.</summary>

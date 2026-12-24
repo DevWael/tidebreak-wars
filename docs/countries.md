@@ -8,7 +8,7 @@ The numbers here are starting points for bot matches and playtests.
 
 | Part | State |
 | --- | --- |
-| Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
+| Choosing a country, for you and the computer | Done. The match set-up has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
 | The army of each union | Done. NATO and the Soviet Union have buildings and units of their own: see [armies.md](armies.md). Without countries NATO and the Soviet Union win equally often |
@@ -18,7 +18,7 @@ The numbers here are starting points for bot matches and playtests.
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
 | Voices | Being made: a crew for the special unit of each country |
 
-The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
+The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the match set-up. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
 ## The world
 
@@ -52,7 +52,7 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
 | **Iran** | Swarms | Drones and small boats cost 15% less | **Drone truck:** launches cheap one-way drones that come in groups | **Thousand Wings:** a sky full of drones that hunt whatever they find in an area |
 
-**Bonus today.** The numbers come from bot matches and stand in `data/game/countries.csv`; the start screen reads them there. Some bonuses in the table above wait for units that are being built. Until then the country has another one that fits it:
+**Bonus today.** The numbers come from bot matches and stand in `data/game/countries.csv`; the match set-up reads them there. Some bonuses in the table above wait for units that are being built. Until then the country has another one that fits it:
 
 | Country | Now | Later as well |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ Rules for both kinds:
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
 - Each has its own counter: scatter, move out of the line, shoot it down, stay out of the lowland, wait inside.
-- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (no silos, only the national weapons, the French and Russian ones included), or **none**. It stands next to "Map: hidden / known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
+- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (no silos, only the national weapons, the French and Russian ones included), or **none**. It stands next to "The land: Hidden / Known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
 
 | Weapon | Shape of the damage | What helps against it |
 | --- | --- | --- |

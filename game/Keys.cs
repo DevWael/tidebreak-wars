@@ -187,20 +187,4 @@ public static class Keys
             if (saved.Length == 2 && Combo.Read(saved[0], out Combo first) && Combo.Read(saved[1], out Combo second)) (_set[act][0], _set[act][1]) = (first, second);
         }
     }
-
-    /// <summary>All keys in a few lines, for the start and the pause screen. It says what the keys do now, not what they once did.</summary>
-    public static string Overview()
-    {
-        string N(Act act) => Name(act);
-        return (AllStandard ? "The keys of Red Alert 3, and a few of our own. Change them in Settings, Controls.\n" : "Your own keys. Change them in Settings, Controls.\n") +
-            $"Select: click or drag a box. Shift-click adds or drops a unit. Double-click or {N(Act.SameType)}: that type on screen, twice {N(Act.SameType)} for all. {N(Act.Army)}: the army. {N(Act.NextType)}: next unit type.\n" +
-            $"Orders: right-click to move or attack. {N(Act.AttackMove)} and a click: attack-move. {N(Act.ReverseMove)}: reverse. {N(Act.ForceMove)}: force move. Ctrl-click: force attack. Both buttons and drag: formation.\n" +
-            $"Shift with any order: it waits behind the others, and the way is drawn. {N(Act.AwaitTide)}: wait for the sea. {N(Act.Planning)}: plan orders, then start them together. {N(Act.Freeze)}: the match stands still.\n" +
-            $"{N(Act.Stop)}: stop. {N(Act.Scatter)}: scatter. {N(Act.Ability)}: ability. {N(Act.OwnAbility)}: units use it by themselves. {N(Act.Retreat)}: back to safe ground. Hold {N(Act.TidePreview)}: what floods and dries.\n" +
-            $"Stances: {N(Act.Aggressive)} aggressive, {N(Act.Guard)} guard, {N(Act.HoldGround)} hold ground, {N(Act.HoldFire)} hold fire. {N(Act.Slower)} and {N(Act.Faster)}: slower and faster.\n" +
-            (MatchChoice.Bases ? $"Base: {N(Act.Structures)} structures, {N(Act.Support)} defences, {N(Act.Vehicles)} vehicles, {N(Act.Ships)} ships. {N(Act.Repair)}: repair. {N(Act.Sell)}: sell. {N(Act.Ability)} while finding a place: sea legs. A right-click cancels.\n" : "") +
-            $"Groups: Ctrl + number makes one, the number selects it, twice goes there. Shift + number adds it to the selection, Ctrl + Shift + number adds units to it.\n" +
-            $"View: arrows, screen edge, or hold the right button and pull. Wheel: zoom. Hold the wheel to turn. {N(Act.ResetView)}: normal view. {N(Act.Base)}: base. {N(Act.LastEvent)}: last event, again for older ones.\n" +
-            $"Ctrl + {N(Act.View1)}, {N(Act.View2)}, {N(Act.View3)} or {N(Act.View4)} saves a view, the key alone returns to it. {N(Act.HealthBars)}: all health bars. {N(Act.HideScreen)}: hide the panels. {N(Act.Picture)}: save a picture.";
-    }
 }

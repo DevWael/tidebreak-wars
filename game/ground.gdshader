@@ -1,6 +1,6 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
-#include "res://chart.gdshaderinc"
+#include "res://clouds.gdshaderinc"
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
 // materials add what the eye sees from near: grains, blades, bumps. The water level makes the ground dark and shiny.
@@ -18,7 +18,7 @@ uniform vec2 map_size;
 uniform float level;     // height of the water in m
 uniform float wet_line;  // the sand is still wet up to here
 uniform float preview;   // 1 while the player looks at the tide preview
-uniform float warning;   // 0 to 1, pulses before the flats flood
+uniform float warning;   // 0 to 1, breathes before the flats flood
 uniform bool full = true; // the Water setting: light on the seabed
 varying vec3 place;
 
@@ -70,13 +70,13 @@ vec3 grains(Soil s, int kind, float close) {
 	}
 
 void fragment() {
-	// Nobody has been here yet: the ground is an old chart, and nothing else of it is worked out.
+	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
-	float covered = fog.x > 0.9 ? 0.0 : chart_cover(fog.x, place.xz);
-	vec3 sheet = covered > 0.0 ? chart(on_sheet(place, CAMERA_POSITION_WORLD)) : vec3(0.0);
+	vec4 sheet = fog.x < 0.9 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	float covered = fog.x < 0.9 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
-		EMISSION = sheet;
+		EMISSION = sheet.rgb;
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 	} else {
@@ -166,15 +166,18 @@ void fragment() {
 	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * inside;
 	float floods = step(height, 1.8) * step(level - 1.2, height) * stripe;
 	colour = mix(colour, vec3(0.01, 0.11, 0.62), floods * preview * 0.88);
-	colour = mix(colour, vec3(0.72, 0.09, 0.01), floods * warning * 0.6);
+	// Before the sea returns, a pale line shows how far it will come, and the ground below it gets a breath of blue.
+	float low = step(height, 1.8) * step(level, height) * inside, reaches = abs(height - 1.8) / max(fwidth(height), 0.0001);
+	colour = mix(colour, vec3(0.02, 0.20, 0.46), low * warning * 0.20);
+	colour = mix(colour, vec3(0.45, 0.86, 1.0), (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning * 0.8);
 	// Outside the map it is a little darker, so the border is clear.
 	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
 	colour *= mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
-	if (fog.x < 0.9) colour = fresh_ink(colour, fog.x, place.xz);
+	colour = under_clouds(colour, fog.x);
 	colour = remembered(colour, fog.y);
 
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = sheet * covered;
+	EMISSION = sheet.rgb * covered;
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), 0.5 * wet), 1.0);
 	NORMAL_MAP_DEPTH = 1.1 * bumps;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);

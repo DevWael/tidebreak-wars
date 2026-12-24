@@ -1,0 +1,31 @@
+// The clouds that lie over everything nobody has seen yet. Ground and sea both draw them, on one flat sheet in the air, so
+// that no hill, cliff or shore shows through. They drift, and they never show anything real.
+global uniform sampler2D cloud_map : filter_linear_mipmap, repeat_enable; // how high, how much light: tools/make_clouds.py
+
+const float CLOUD_HEIGHT = 14.0; // in m. The sheet slides over the ground when the camera moves, as real clouds would
+const vec3 CLOUD_DEEP = vec3(0.030, 0.060, 0.095), CLOUD_SHADE = vec3(0.120, 0.175, 0.240), CLOUD_LIT = vec3(0.560, 0.610, 0.650);
+
+// Where the look through a point of the ground meets the sheet.
+vec2 on_sheet(vec3 place, vec3 eye) { return place.xz + (eye.xz - place.xz) * (CLOUD_HEIGHT - place.y) / (eye.y - place.y); }
+
+// The colour of the clouds at a place of the sheet, and how high they stand there.
+vec4 clouds(vec2 at) {
+	// A large bank below and a smaller one over it. The second has its directions exchanged: the light comes along the
+	// diagonal, so it still fits, and nobody sees that both are the same picture.
+	vec2 wind = TIME * vec2(1.3, 0.5);
+	vec2 low = texture(cloud_map, (at + wind) / 330.0).rg, high = texture(cloud_map, (at.yx + wind.yx * 1.9 + vec2(71.0, 13.0)) / 215.0).rg;
+	float mist = texture(cloud_map, (at + wind * 0.5) / 900.0 + 0.37).r; // some parts are thicker than others
+	// Under the banks lies an even sheet, so that a gap shows only deeper cloud.
+	vec3 colour = mix(CLOUD_DEEP, CLOUD_SHADE, 0.35 + 0.45 * mist);
+	float body = smoothstep(0.02, 0.28, low.y), over = smoothstep(0.05, 0.40, high.y) * (0.35 + 0.65 * mist);
+	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, low.y * low.y) * (0.72 + 0.28 * low.x), body * 0.85);
+	colour *= 1.0 - 0.30 * over; // the upper bank throws a shadow
+	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, high.y * high.y) * (0.80 + 0.35 * high.x), over * 0.90);
+	return vec4(colour, max(low.y * 0.8, high.y * over));
+}
+
+// How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.
+float cloud_cover(float found, float high) { return smoothstep(0.0, 0.34, (1.0 - found / 0.9) * 1.75 - 1.05 * (1.0 - high)); }
+
+// Ground beside the clouds lies in their shadow.
+vec3 under_clouds(vec3 colour, float found) { return colour * mix(0.45, 1.0, smoothstep(0.35, 0.92, found)); }

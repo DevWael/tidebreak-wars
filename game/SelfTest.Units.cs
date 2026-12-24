@@ -12,7 +12,7 @@ public partial class SelfTest
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);

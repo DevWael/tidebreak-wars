@@ -45,7 +45,7 @@ vec4 look() {
 		float edge = ring(far, outer, 0.9);
 		// Broad blocks run round the border, and thin lines point at the middle.
 		float blocks = step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
-		float heart = ring(far, inner, 0.7) + 0.55 * step(0.62, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
+		float heart = ring(far, inner, 0.7) + 0.30 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
 		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.45);
 		if (shape == 1) { heart = 0.6 * ring(far, inner, 0.6); cross_lines = (1.0 - smoothstep(0.3, 0.55, abs(across))) * step(0.35, fract(gone / 8.0)); }
 		if (shape == 2) {
@@ -53,7 +53,7 @@ vec4 look() {
 			heart = 0.0;
 			cross_lines = step(0.0, along) * step(along, size) * step(abs(across), outer * 0.62) * step(fract((along + abs(across) * 0.55) / 26.0 - turn * 0.8), 0.24) * 0.62;
 		}
-		float fill = 0.10 + 0.16 * smoothstep(outer, inner, far);
+		float fill = 0.03 + 0.05 * smoothstep(outer, inner, far);
 		float all = clamp(edge + blocks * 0.8 + heart * 0.55 + cross_lines + fill, 0.0, 1.0) * strength;
 		all *= step(far, outer + 0.6);
 		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / FOG_SIZE, 0.0).r;

@@ -3,31 +3,33 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// All settings on one panel at the left: graphics, video, sound and controls. Every change works at once: during a match the
-/// battle stays visible beside the panel, and the frame rate in the panel tells what a setting costs.
+/// All settings in one panel at the left, and beside it what the one under the mouse does: graphics, video, sound and
+/// controls. Every change works at once: during a match the battle stays visible, and the frame rate tells what a setting costs.
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
     public enum Tab { Graphics, Video, Sound, Controls }
 
-    private static readonly Color Ink = new("eaf4f8"), Quiet = new("a9bfca"), Gold = new("f5b041"), Dark = new(0.03f, 0.07f, 0.10f, 0.97f);
-    private const int Wide = 960;
+    private const int Wide = 1000;
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
     public event Action? Closed;
-    /// <summary>Pressed: measure this computer and choose the best preset.</summary>
-    public event Action? Measure;
+    /// <summary>Measure this computer, and with true only to choose the best preset.</summary>
+    public event Action<bool>? Measure;
     /// <summary>A sound slider moved: let the player hear that channel.</summary>
     public event Action<string>? Sample;
 
     private readonly Dictionary<Setting, Label> _values = [];
+    private readonly Dictionary<Setting, CheckButton> _switches = [];
     private readonly List<Button> _presets = [], _tabs = [];
     private readonly VBoxContainer _page = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Dictionary<(Act Act, int Which), Button> _keys = [];
     private (Act Act, int Which)? _asks; // the button that waits for a key
-    private Label _rate = null!, _note = null!;
+    private Label _rate = null!, _title = null!, _note = null!;
     private Label? _own;
+    private Button[] _sizeKeys = [];
+    private Control _panel = null!;
     private double _time;
     private int _frames;
 
@@ -35,35 +37,31 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        // Without a battle behind it the screen is empty, so the sea-dark background fills it.
-        if (!overBattle)
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Settings", "Changes work at once and are remembered", overBattle, overBattle ? 0.30f : 0.34f);
+        AddChild(root);
+        HBoxContainer tabs = Menu.Row(body, 8);
+        foreach (Tab tab in Enum.GetValues<Tab>())
         {
-            var back = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f), MouseFilter = MouseFilterEnum.Ignore };
-            back.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            AddChild(back);
+            Button key = Menu.Key(tabs, tab.ToString(), () => Open(tab), 180, 44, size: 21);
+            key.ToggleMode = true;
+            _tabs.Add(key);
         }
-        var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Dark, ContentMarginLeft = 36, ContentMarginRight = 36, ContentMarginTop = 24, ContentMarginBottom = 24 });
-        panel.CustomMinimumSize = new Vector2(Wide, 0);
-        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
-        AddChild(panel);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 12);
-        panel.AddChild(box);
-
-        HBoxContainer head = Line(box);
-        Words(head, "SETTINGS", 40, Ink).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _rate = Words(head, "", 22, Gold);
-        HBoxContainer tabs = Line(box);
-        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Key(tabs, tab.ToString(), () => Open(tab), 180));
-        _page.AddThemeConstantOverride("separation", 10);
-        box.AddChild(_page);
-        _note = Words(box, "", 18, Quiet);
-        _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _note.CustomMinimumSize = new Vector2(Wide - 72, 52);
-        HBoxContainer row = Line(box);
-        Key(row, "Back", GoBack, 170, true);
-        Key(row, "Reset to defaults", Reset, 230);
+        HBoxContainer both = Menu.Row(body, 18);
+        both.SizeFlagsVertical = SizeFlags.ExpandFill;
+        VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: 22);
+        _panel = panel.GetParent<Control>();
+        _page.AddThemeConstantOverride("separation", 8);
+        panel.AddChild(_page);
+        VBoxContainer about = Menu.Panel(both, 8, 420, sides: 26, above: 22);
+        about.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        _title = Menu.Heading(about, "", 27, Menu.Gold);
+        _title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _note = Menu.Words(about, "", 19, wrap: 366);
+        _note.AddThemeConstantOverride("line_spacing", 5);
+        _rate = Menu.Words(about, "", 17, Menu.Quiet);
+        HBoxContainer row = Menu.Row(body);
+        Menu.Key(row, "Back", GoBack, 170, 56, size: 22, icon: "back");
+        Menu.Key(row, "Reset to defaults", Reset, 0, 56, size: 22, icon: "again");
         Video.Changed += Refresh;
         Graphics.Holds = true;
         Open(Current);
@@ -77,11 +75,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
         _values.Clear();
+        _switches.Clear();
         _keys.Clear();
         _asks = null;
         _presets.Clear();
         _own = null;
-        for (int n = 0; n < _tabs.Count; n++) Paint(_tabs[n], n == (int)tab);
+        for (int n = 0; n < _tabs.Count; n++) _tabs[n].SetPressedNoSignal(n == (int)tab);
+        _rate.Visible = tab == Tab.Graphics;
         switch (tab)
         {
             case Tab.Graphics: AddGraphics(); break;
@@ -89,7 +89,8 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Sound: AddSound(); break;
             case Tab.Controls: AddControls(); break;
         }
-        Explain(tab == Tab.Controls ? KeyHelp : tab == Tab.Sound ? "Changes work at once and are remembered." : "Point at a setting to see what it does. Changes work at once and are remembered.");
+        _panel.SizeFlagsVertical = tab is Tab.Controls or Tab.Graphics ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
+        Explain(tab == Tab.Controls ? KeyHelp : tab == Tab.Sound ? "Sound: You hear each channel while you move its slider." : tab == Tab.Video ? $"{Video.Of(Setting.Mode).Name}: {Video.Of(Setting.Mode).Note}" : PresetHelp);
         Refresh();
     }
 
@@ -102,24 +103,32 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddGraphics()
     {
-        HBoxContainer row = Line(_page);
+        HBoxContainer row = Menu.Row(_page, 6);
+        Menu.Tag(row, "Quality").CustomMinimumSize = new Vector2(80, 0);
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            _presets.Add(Key(row, Video.Presets[level], () => Video.SetPreset(which), 120));
+            Button key = Menu.Key(row, Video.Presets[level], () => { Video.SetPreset(which); Refresh(); Explain(PresetHelp); }, 104, 40, size: 19);
+            key.ToggleMode = true;
+            _presets.Add(key);
         }
-        if (!overBattle) Key(row, "Find the best for me", () => Measure?.Invoke(), 250); // measuring would end the match
-        _own = Words(row, "", 18, Quiet);
+        _own = Menu.Words(row, "", 18, Menu.Sea);
+        Menu.Gap(row);
+        if (!overBattle) // measuring would end the match
+        {
+            Menu.Key(row, "Find the best for me", () => Measure?.Invoke(true), 0, 40, size: 18);
+            Menu.Key(row, "Speed test", () => Measure?.Invoke(false), 0, 40, size: 18);
+        }
         AddList(Setting.Resolution, Setting.KeepSmooth);
     }
 
     private void AddList(Setting first, Setting last)
     {
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _page.AddChild(scroll);
+        Container around = _page;
+        if (Current == Tab.Graphics) _page.AddChild(around = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }); // the only long list
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
-        scroll.AddChild(list);
+        around.AddChild(list);
         for (Setting setting = first; setting <= last; setting++)
             if (setting != Setting.Monitor || DisplayServer.GetScreenCount() > 1) AddSetting(list, setting);
     }
@@ -129,11 +138,12 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int i = 0; i < Settings.Volumes.Length; i++)
         {
             int which = i;
-            HBoxContainer row = Line(_page);
-            Words(row, Settings.Volumes[i].Name, 22, Ink).CustomMinimumSize = new Vector2(280, 0);
-            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Settings.Volume(i), CustomMinimumSize = new Vector2(420, 40), FocusMode = FocusModeEnum.None };
+            HBoxContainer row = Row(_page, Settings.Volumes[i].Name, "");
+            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Settings.Volume(i), CustomMinimumSize = new Vector2(480, 44), FocusMode = FocusModeEnum.None };
             row.AddChild(slider);
-            Label share = Words(row, Share(which), 22, Gold);
+            Label share = Menu.Words(row, Share(which), 22, Menu.Ink, Look.Strong);
+            share.CustomMinimumSize = new Vector2(76, 0);
+            share.HorizontalAlignment = HorizontalAlignment.Right;
             slider.ValueChanged += value =>
             {
                 Settings.SetVolume(which, (float)value);
@@ -144,16 +154,22 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int i = 0; i < Settings.Switches.Length; i++)
         {
             int which = i;
-            var tick = new CheckButton { Text = Settings.Switches[i].Name, ButtonPressed = Settings.IsOn(i), FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(600, 40), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-            tick.AddThemeFontSizeOverride("font_size", 22);
-            tick.Toggled += on => Settings.Switch(which, on);
-            _page.AddChild(tick);
+            Menu.Switch(Row(_page, Settings.Switches[i].Name, ""), Settings.IsOn(i), on => Settings.Switch(which, on));
         }
     }
 
+    private static string PresetHelp => Video.Preset switch
+    {
+        0 => "Low: For old laptops. Short shadows, calm water, fewer trees.",
+        1 => "Medium: For most laptops. Soft shadows and moving water.",
+        2 => "High: For a graphics card of the last years. Everything on, at a sharp resolution.",
+        3 => "Ultra: For the strongest cards. The finest shadows and edges.",
+        _ => "Your own mix: You changed some settings yourself. Choose a quality to start again from there.",
+    };
+
     // ---- Controls and keys ----
 
-    private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+    private const string KeyHelp = "Keys: Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
 
     private void AddControls()
     {
@@ -166,30 +182,29 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             int which = i;
             HBoxContainer row = Row(list, Settings.Habits[i].Name, Settings.Habits[i].Note);
-            Button key = null!;
-            key = Key(row, OnOff(which), () => { Settings.Set((Habit)which, !Settings.Has((Habit)which)); key.Text = OnOff(which); }, 170);
-            key.Name = $"{(Habit)which}Switch";
+            Menu.Switch(row, Settings.Has((Habit)which), on => Settings.Set((Habit)which, on)).Name = $"{(Habit)which}Switch";
         }
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
             int which = i;
             HBoxContainer row = Row(list, Settings.Paces[i].Name, "From half to double.");
             Label value = null!;
-            Key(row, "<", () => Change(-0.25f), 48);
-            value = Words(row, $"{Settings.Pace(which) * 100:F0}%", 20, Ink);
+            Menu.Key(row, "", () => Change(-0.25f), 44, 36, icon: "left");
+            value = Menu.Words(row, $"{Settings.Pace(which) * 100:F0}%", 20, font: Look.Strong);
             value.HorizontalAlignment = HorizontalAlignment.Center;
             value.CustomMinimumSize = new Vector2(80, 0);
-            Key(row, ">", () => Change(0.25f), 48);
+            Menu.Key(row, "", () => Change(0.25f), 44, 36, icon: "right");
             void Change(float step) { Settings.SetPace(which, Settings.Pace(which) + step); value.Text = $"{Settings.Pace(which) * 100:F0}%"; }
         }
         foreach (Act act in Enum.GetValues<Act>())
         {
-            if (Array.Find(Keys.Parts, p => p.First == act) is { Name: not null } part) Words(list, part.Name.ToUpper(), 17, Gold).CustomMinimumSize = new Vector2(0, 40);
+            if (Array.Find(Keys.Parts, p => p.First == act) is { Name: not null } part) AddKeyHead(list, part.Name);
             HBoxContainer row = Row(list, Keys.Of(act).Name, Keys.Of(act).Note);
             for (int which = 0; which < 2; which++)
             {
                 (Act, int) place = (act, which);
-                Button key = _keys[place] = Key(row, "", () => Ask(place), 170);
+                Button key = _keys[place] = Menu.Key(row, "", () => Ask(place), 176, 36, size: 18);
+                key.ToggleMode = true;
                 key.Name = $"{act}{which}";
                 key.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { _asks = null; Keys.Set(act, place.Item2, default); ShowKeys(); Explain($"{Keys.Of(act).Name} has {(Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? "no key now" : "one key less")}."); } };
             }
@@ -197,16 +212,28 @@ public partial class SettingsScreen(bool overBattle) : Control
         ShowKeys();
     }
 
-    private static string OnOff(int habit) => Settings.Has((Habit)habit) ? "On" : "Off";
+    /// <summary>The name of a group, and what the two columns of keys are.</summary>
+    private static void AddKeyHead(VBoxContainer list, string name)
+    {
+        HBoxContainer head = Menu.Row(list, 10);
+        head.CustomMinimumSize = new Vector2(0, 42);
+        Menu.Heading(head, name, 24, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        foreach (string column in (ReadOnlySpan<string>)["Key", "Second key"])
+        {
+            Label label = Menu.Tag(head, column);
+            label.CustomMinimumSize = new Vector2(176, 0);
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+        head.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
+    }
 
     private HBoxContainer Row(VBoxContainer list, string name, string note)
     {
-        var back = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
-        back.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(1, 1, 1, 0.05f), ContentMarginLeft = 16, ContentMarginRight = 8, ContentMarginTop = 2, ContentMarginBottom = 2 });
-        list.AddChild(back);
-        HBoxContainer row = Line(back);
+        PanelContainer back = Menu.Field(list, 14, 3);
+        HBoxContainer row = Menu.Row(back);
         row.MouseFilter = MouseFilterEnum.Pass;
-        Words(row, name, 20, Ink).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.CustomMinimumSize = new Vector2(0, 40);
+        Menu.Words(row, name, 20).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (note != "") back.MouseEntered += () => { if (_asks == null) Explain($"{name}: {note}"); };
         return row;
     }
@@ -216,7 +243,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         _asks = place;
         ShowKeys();
         _keys[place].Text = "Press a key";
-        Paint(_keys[place], true);
+        _keys[place].SetPressedNoSignal(true);
         Explain($"{Keys.Of(place.Act).Name}: press the new key. Esc leaves it as it is.");
     }
 
@@ -225,8 +252,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach (((Act act, int which), Button key) in _keys)
         {
             Combo combo = Keys.Get(act, which);
-            key.Text = combo.Code == Godot.Key.None ? "-" : combo.ToString();
-            Paint(key, false);
+            key.Text = combo.Code == Godot.Key.None ? "+" : combo.ToString();
+            key.SetPressedNoSignal(false);
+            key.AddThemeColorOverride("font_color", combo.Code == Godot.Key.None ? new Color(Menu.Quiet, 0.5f) : Menu.Ink);
             // An action without any key stands out, unless it is one of the few that never had one.
             if (Keys.Get(act, 0) == default && Keys.Get(act, 1) == default) key.AddThemeColorOverride("font_color", new Color("ff7a66"));
         }
@@ -260,24 +288,34 @@ public partial class SettingsScreen(bool overBattle) : Control
         _time += delta;
         _frames++;
         if (_time < 0.5) return;
-        _rate.Text = $"{_frames / _time:F0} frames a second";
+        _rate.Text = $"Now: {_frames / _time:F0} frames a second";
         _time = _frames = 0;
     }
 
     private void AddSetting(VBoxContainer list, Setting setting)
     {
         SettingInfo info = Video.Of(setting);
-        var back = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
-        back.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(1, 1, 1, 0.05f), ContentMarginLeft = 16, ContentMarginRight = 8, ContentMarginTop = 3, ContentMarginBottom = 3 });
-        list.AddChild(back);
-        HBoxContainer row = Line(back);
+        PanelContainer back = Menu.Field(list, 14, 3);
+        HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
-        Words(row, info.Name, 20, Ink).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Key(row, "<", () => Step(setting, -1), 48).Name = $"{setting}Less";
-        Label value = _values[setting] = Words(row, "", 20, Ink);
-        value.HorizontalAlignment = HorizontalAlignment.Center;
-        value.CustomMinimumSize = new Vector2(190, 0);
-        Key(row, ">", () => Step(setting, 1), 48).Name = $"{setting}More";
+        row.CustomMinimumSize = new Vector2(0, 38);
+        Menu.Words(row, info.Name, 20).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (info.Values is ["Off", "On"]) // one switch instead of two arrows
+        {
+            CheckButton turn = _switches[setting] = Menu.Switch(row, Video.Has(setting), on => Video.Set(setting, on ? 1 : 0));
+            turn.Name = $"{setting}More";
+        }
+        else
+        {
+            Button less = Menu.Key(row, "", () => Step(setting, -1), 44, 36, icon: "left");
+            less.Name = $"{setting}Less";
+            Label value = _values[setting] = Menu.Words(row, "", 20, font: Look.Strong);
+            value.HorizontalAlignment = HorizontalAlignment.Center;
+            value.CustomMinimumSize = new Vector2(170, 0);
+            Button more = Menu.Key(row, "", () => Step(setting, 1), 44, 36, icon: "right");
+            more.Name = $"{setting}More";
+            if (setting == Setting.WindowSize) _sizeKeys = [less, more];
+        }
         back.MouseEntered += () => Explain($"{info.Name}: {info.Note}");
     }
 
@@ -289,57 +327,26 @@ public partial class SettingsScreen(bool overBattle) : Control
         Explain($"{Video.Of(setting).Name}: {Video.Of(setting).Note}");
     }
 
-    private void Explain(string text) => _note.Text = text;
+    /// <param name="text">What it is about, a colon, and what there is to say.</param>
+    private void Explain(string text)
+    {
+        int end = text.IndexOf(": ", StringComparison.Ordinal);
+        (_title.Text, _note.Text) = end < 0 ? ("KEYS", text) : (text[..end].ToUpper(), text[(end + 2)..][..1].ToUpper() + text[(end + 3)..]);
+    }
 
     private void Refresh()
     {
         foreach ((Setting setting, Label value) in _values) value.Text = Video.Of(setting).Values[Video.Get(setting)];
+        foreach ((Setting setting, CheckButton turn) in _switches) turn.SetPressedNoSignal(Video.Has(setting));
         // The size of a window means nothing on a full screen.
-        if (_values.TryGetValue(Setting.WindowSize, out Label? size)) size.Modulate = new Color(1, 1, 1, Video.Get(Setting.Mode) == 2 ? 1 : 0.35f);
-        int preset = Video.Preset;
-        for (int level = 0; level < _presets.Count; level++) Paint(_presets[level], level == preset);
-        if (_own != null) _own.Text = preset < 0 ? "Your own mix" : "";
-    }
-
-    // ---- Building blocks ----
-
-    private static HBoxContainer Line(Container into)
-    {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 12);
-        into.AddChild(row);
-        return row;
-    }
-
-    private static Label Words(Container into, string text, int size, Color colour)
-    {
-        var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", colour);
-        into.AddChild(label);
-        return label;
-    }
-
-    private static Button Key(Container into, string text, Action press, int wide, bool main = false)
-    {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(wide, 38), FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass };
-        button.AddThemeFontSizeOverride("font_size", 20);
-        Paint(button, main);
-        button.Pressed += press;
-        into.AddChild(button);
-        return button;
-    }
-
-    private static void Paint(Button button, bool bright)
-    {
-        foreach ((string state, Color colour) in (ReadOnlySpan<(string, Color)>)[
-            ("normal", bright ? Gold : new Color("1b2f3c")), ("hover", bright ? new Color("ffc766") : new Color("2a4658")), ("pressed", new Color("3f8f5a"))])
+        if (_values.TryGetValue(Setting.WindowSize, out Label? size))
         {
-            var style = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 12, ContentMarginRight = 12 };
-            style.SetCornerRadiusAll(5);
-            button.AddThemeStyleboxOverride(state, style);
+            bool window = Video.Get(Setting.Mode) == 2;
+            size.Modulate = new Color(1, 1, 1, window ? 1 : 0.35f);
+            foreach (Button key in _sizeKeys) key.Disabled = !window;
         }
-        button.AddThemeColorOverride("font_color", bright ? new Color("1a1200") : Ink);
-        button.AddThemeColorOverride("font_hover_color", bright ? new Color("1a1200") : Colors.White);
+        int preset = Video.Preset;
+        for (int level = 0; level < _presets.Count; level++) _presets[level].SetPressedNoSignal(level == preset);
+        if (_own != null) _own.Text = preset < 0 ? "Your own mix" : "";
     }
 }

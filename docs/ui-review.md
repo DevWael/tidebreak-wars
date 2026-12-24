@@ -1,0 +1,86 @@
+# How the screens are judged
+
+The menus and the battle screen get points from strict judges. This page says what they look at, how a round goes, and what came out.
+
+## The judges
+
+- Three for each area, new ones in every round. An area is the menus, or the battle screen.
+- They are Claude subagents. Each one starts empty and gets one folder: numbered pictures, a list of what each shows, and the brief with the rules below.
+- They do not know who made the game, that it was changed, what others said, or which score is hoped for.
+- They compare with StarCraft II, Company of Heroes 3, Command & Conquer Remastered, Age of Empires IV and Anno 1800.
+
+## The rules for the points
+
+Each criterion gets 0 to 100. The score of a judge is the mean by weight, and the score of a round is the mean of its three judges.
+
+| Points | What it means |
+| --- | --- |
+| 90 to 100 | As good as the best of those games. No real defect can be named |
+| 80 to 89 | Would ship in a commercial strategy game. Only polish is missing |
+| 70 to 79 | A good independent game. A careful player notices several defects |
+| 55 to 69 | Works, but plainly unfinished or generic |
+| 40 to 54 | A prototype |
+| 0 to 39 | Broken, or defeats its purpose |
+
+1. Everybody starts at 50. It goes up only for something that can be pointed at in a picture.
+2. One open defect of high severity keeps a criterion at 65 or below, one of medium severity at 84 or below. High: a player is misled or blocked, or the game looks amateur. Medium: plainly noticed and annoying. Low: polish.
+3. Every criterion below 90 needs findings, and they must explain the whole distance to 90.
+4. The weakest screen counts.
+5. Each finding names the picture, the place in it, the defect and a change that would remove it.
+
+The rules stay the same in all rounds. Otherwise the numbers could not be compared.
+
+### Menus
+
+| Criterion | Weight | The question |
+| --- | --- | --- |
+| Identity | 20 | Do the screens say "a war for a shore that floods" at once? Is there art and a face of its own? |
+| Hierarchy | 20 | Does the eye find the main action first? No dead areas, no crowding? |
+| Navigation | 15 | Is it clear where one is, what is chosen, what can be clicked and how to get back? |
+| Type | 15 | Does everything read easily? Nothing clipped, squeezed, or a wall of text? |
+| Craft | 20 | Do all menus belong to one finished family? Nothing that looks like a default widget? |
+| Content | 10 | Do the words help a new player to choose? Short, right, and without developer talk? |
+
+### Battle screen
+
+| Criterion | Weight | The question |
+| --- | --- | --- |
+| Field | 15 | How much of the battle stays visible? Do marks in the world help, or are they noise? |
+| Glance | 20 | Can money, power, army, tide, health, threats and work be read in half a second? |
+| Hierarchy | 15 | Is there a clear order, with even margins and nothing that collides? |
+| Legibility | 15 | Do letters, icons and marks hold up over bright sand, dark sea and fire? |
+| Commands | 15 | Is it clear what each button does, and what is ready, locked, too dear or in progress? |
+| Craft | 20 | Is it one finished product with a character of its own, clouds included? |
+
+## A round
+
+1. Make the pictures: `tools/screens.sh FOLDER`. It always shows the same moments, so two versions can be compared. `PARTS="home,start army"` makes only some of them; the first word group and the second run side by side. It needs what `tools/look.sh` needs, and the battle parts take some minutes without a graphics card.
+2. Give three new judges the pictures and the brief.
+3. Check each finding against the pictures. What is not there is not worked on.
+4. Change the game, and make the pictures again.
+5. A round stays only when it is better and no criterion falls by more than the judges differ among each other. Otherwise the change is taken back.
+
+Whoever changes the screens never gives the points.
+
+## What came out
+
+Menus. Each number is the mean of three judges.
+
+| Round | Identity | Hierarchy | Navigation | Type | Craft | Content | Score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 33 | 41 | 56 | 45 | 38 | 40 | **41.5** |
+<!-- MENUS: add later rounds here -->
+
+Battle screen.
+
+| Round | Field | Glance | Hierarchy | Legibility | Commands | Craft | Score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 63 | 72 | 72 | 67 | 70 | 73 | **69.6** |
+<!-- BATTLE: add later rounds here -->
+
+## What these numbers cannot say
+
+- The judges are all of one kind. They may share a taste and a blind spot. People who play the game know better.
+- They see still pictures. How a button feels, how something moves and how it sounds is not judged. The self-test checks that the buttons and keys work.
+- The first set of pictures of the battle screen was unfair: the script ordered a building that Egypt does not have, and showed old messages. Its three scores (mean 69.9) do not count. The script was put right, the version before the changes was photographed again, and three new judges scored it. That is the row "Before".
+- There is no picture of a defeat from before the changes. It uses the same screen as the victory.

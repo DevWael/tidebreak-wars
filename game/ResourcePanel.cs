@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>What the player owns in a match with bases: brine-fire and income, power, and how large the army is.</summary>
 public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
 {
-    private const int WideBox = 430, High = 70;
+    private const int WideBox = 430, High = 82;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
     public float Bottom => 12 + High + NationPanel.HighIn(Battle);
@@ -23,31 +23,30 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         if (Battle.Base is not { } own) return;
-        var box = new Rect2(16, 12, WideBox, High);
+        var box = new Rect2(16, 12, WideBox, Bottom - 12); // the flags stand in the same frame
         Box(this, box);
         Area(box);
-        Vector2 at = box.Position + new Vector2(18, 0);
-        bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney);
-        Icon(this, "vent", at + new Vector2(12, 34), 32, Gold);
-        Plain(this, at + new Vector2(32, 37), $"{Mathf.RoundToInt(_shown):N0}", 29, poor && Clock % 0.8 < 0.4 ? Bad : Gold, font: Title);
-        Plain(this, at + new Vector2(32, 56), $"+{own.Income:N0} / min", 15, own.Income > 0 ? Good : Quiet, font: Strong);
-        Button(new Rect2(box.Position, 148, High), _ => { }, new Tip("Brine-fire", poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
-        DrawRect(new Rect2(box.Position.X + 148, box.Position.Y + 14, 1, High - 28), new Color(Line, 0.6f));
+        bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower, full = own.Supply >= own.SupplyLimit;
+        bool beat = Clock % 0.8 < 0.4;
 
-        at.X = box.Position.X + 162;
-        bool low = own.LowPower;
-        Color power = low ? Clock % 0.8 < 0.4 ? Danger : Bad : new Color("8fd6ff");
-        Icon(this, "ability", at + new Vector2(10, 31), 26, power);
-        Plain(this, at + new Vector2(28, 37), $"{own.PowerUsed} / {own.PowerMade}", 24, power, font: Title);
-        Bar(this, new Rect2(at.X + 28, box.Position.Y + 47, 96, 6), own.PowerUsed / (float)Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed)), power);
-        Button(new Rect2(at.X - 12, box.Position.Y, 148, High), _ => { }, new Tip(low ? "Too little power" : "Power", low ? "Everything is built at half speed and turrets do not fire. Build a Fusion Plant." : "What the buildings use, and what they make together."));
-        DrawRect(new Rect2(box.Position.X + 304, box.Position.Y + 14, 1, High - 28), new Color(Line, 0.6f));
+        Part(0, 150, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 31, poor ? beat ? Bad : Danger : Gold, poor ? "Work has stopped" : $"+{own.Income:N0} / min", poor ? Bad : own.Income > 0 ? Good : Quiet, -1,
+            new Tip("Brine-fire", poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
+        Color power = low ? beat ? Danger : Bad : new Color("8fd6ff");
+        Part(150, 146, "ability", power, $"{own.PowerUsed} / {own.PowerMade}", 25, power, low ? "Half speed" : "Power", low ? Bad : Quiet, own.PowerUsed / (float)Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed)),
+            new Tip(low ? "Too little power" : "Power", low ? "Everything is built at half speed and turrets do not fire. Build another power plant." : "What the buildings use, and what they make together."));
+        Color army = full ? Gold : new Color("c9dae2");
+        Part(296, 134, "tank", army, $"{own.Supply} / {own.SupplyLimit}", 25, full ? Gold : Ink, full ? "Army is full" : "Army", full ? Gold : Quiet, own.Supply / (float)Math.Max(1, own.SupplyLimit),
+            new Tip("Army", "What the units count for, and the most that a player may have. Larger units count for more."));
 
-        at.X = box.Position.X + 318;
-        bool full = own.Supply >= own.SupplyLimit;
-        Icon(this, "tank", at + new Vector2(10, 32), 25, full ? Gold : new Color("c9dae2"));
-        Plain(this, at + new Vector2(28, 37), $"{own.Supply} / {own.SupplyLimit}", 22, full ? Gold : Ink, font: Title);
-        Plain(this, at + new Vector2(28, 56), full ? "army full" : "army", 15, Quiet, font: Strong);
-        Button(new Rect2(at.X - 12, box.Position.Y, 124, High), _ => { }, new Tip("Army", "What the units count for, and the most that a player may have. Larger units count for more."));
+        void Part(float left, float wide, string icon, Color light, string value, int size, Color colour, string about, Color quiet, float share, Tip tip)
+        {
+            Vector2 at = box.Position + new Vector2(left + 16, 0);
+            if (left > 0) DrawRect(new Rect2(box.Position.X + left, box.Position.Y + 14, 1, High - 26), new Color(Line, 0.6f));
+            Icon(this, icon, at + new Vector2(11, 30), 28, light);
+            Plain(this, at + new Vector2(30, 40), value, size, colour, font: Title);
+            Plain(this, at + new Vector2(30, 60), about, 15, quiet, font: Strong);
+            if (share >= 0) Bar(this, new Rect2(at.X, box.Position.Y + 69, wide - 30, 5), share, light);
+            Button(new Rect2(box.Position.X + left, box.Position.Y, wide, High), _ => { }, tip);
+        }
     }
 }

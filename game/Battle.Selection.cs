@@ -10,6 +10,9 @@ public partial class Battle
     /// <summary>The type of the selected units that the ability key is for, as its number in the catalogue.</summary>
     public int Subgroup { get; private set; }
     public UnitType SubgroupType => Match.World.Types[Subgroup];
+    /// <summary>The group that was made last, and when. Its tab lights up.</summary>
+    public (int Number, double At) GroupMade { get; private set; } = (-1, -10);
+    public double Seconds => _time;
     private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
 
     /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
@@ -18,7 +21,7 @@ public partial class Battle
         if (!save) { PickGroup(number, add, jump && !add); return; } // adding a group right after making one is no double press
         if (Selected.Count == 0) return;
         if (add && _groups[number] is { } old) old.UnionWith(Selected); else _groups[number] = [.. Selected];
-        Say($"Group {number}: {_groups[number]!.Count} units");
+        GroupMade = (number, _time);
     }
 
     public void PickGroup(int number, bool add, bool jump)

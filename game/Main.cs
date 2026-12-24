@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The start screen, the pause screen and the results.</summary>
+/// <summary>Leads from one screen to the next: the first screen, the set-up, the match, the pause and the results.</summary>
 public partial class Main : Node
 {
     // How the computer led its army, in the order of Temper.
@@ -15,6 +15,7 @@ public partial class Main : Node
     private Battle? _battle;
     private CanvasLayer _layer = null!;
     private Control? _screen;
+    private Action? _back; // what Esc does on this screen
     private int _matches;
     private bool _loading;
     private const string SpeedTestScene = "res://SpeedTest.tscn";
@@ -69,7 +70,7 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
-        else ShowStart();
+        else ShowHome();
     }
 
     public Music Music => _music;
@@ -117,7 +118,7 @@ public partial class Main : Node
     public override void _UnhandledInput(InputEvent input)
     {
         if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
-        if (_screen is SettingsScreen settings) { settings.GoBack(); GetViewport().SetInputAsHandled(); return; }
+        if (_back is { } back && !_loading) { back(); GetViewport().SetInputAsHandled(); return; }
         if (_battle == null || _battle.Now.Winner >= 0 || _loading) return;
         if (_battle.Paused) Resume(); else ShowPause();
         GetViewport().SetInputAsHandled();
@@ -141,56 +142,65 @@ public partial class Main : Node
     {
         Close();
         EndBattle();
+        Create(setup, open);
+        Enter();
+        return _battle!;
+    }
+
+    private void Create(MatchSetup setup, bool open)
+    {
         _matches++;
         (_played, _drawn) = (0, 0);
         _battle = new Battle(setup, open);
+    }
+
+    private void Enter()
+    {
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
-        _battle.AddChild(layer);
+        _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
-        return _battle;
     }
 
-    /// <summary>Building the world takes a moment. The loading screen stays until the first pictures are drawn.</summary>
+    /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
     private async void LoadMatch()
     {
-        MatchSetup setup = MatchChoice.Setup(NewSeed());
-        ShowLoading(setup);
-        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (!IsInstanceValid(this) || !IsInsideTree()) return;
-        StartMatch(setup);
-        Battle battle = _battle!;
+        if (_loading) return;
         _loading = true;
-        ShowLoading(setup);
+        MatchSetup setup = MatchChoice.Setup(NewSeed());
+        var screen = new LoadingScreen(setup);
+        Show(screen);
+        if (!await Step("Drawing the shore", 0.35f)) return;
+        // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
+        Task land = Task.Run(() => Landscape.Of(new Map(setup.Map)));
+        while (!land.IsCompleted) if (!await Frame()) return;
+        if (!await Step("Calling both armies", 0.55f)) return;
+        EndBattle();
+        Create(setup, false);
+        Battle battle = _battle!;
+        if (!await Step("Planting trees and houses", 0.8f)) { battle.Free(); return; }
+        Enter();
         battle.Paused = true;
-        for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!await Step("Letting the water in", 1)) return;
+        for (int n = 0; n < 3; n++) if (!await Frame()) return;
         _loading = false;
-        if (!IsInstanceValid(this) || !IsInsideTree() || _battle != battle) return;
+        if (_battle != battle) return;
         Close();
         battle.Paused = false;
-    }
 
-    /// <summary>Who plays against whom, while the world is built.</summary>
-    private void ShowLoading(MatchSetup setup)
-    {
-        VBoxContainer box = Open("LOADING", "The tide is coming in", solid: true);
-        if (Nation.Find(setup.Players[Battle.Player].Country) is not { } own || Nation.Find(setup.Players[1].Country) is not { } enemy) return;
-        HBoxContainer row = Row(box);
-        row.AddThemeConstantOverride("separation", 40);
-        AddFlag(row, own);
-        Words(row, "against", 24, new Color("a9bfca"));
-        AddFlag(row, enemy);
-    }
+        async Task<bool> Frame()
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return IsInstanceValid(this) && IsInsideTree();
+        }
 
-    private static void AddFlag(Container into, Nation nation)
-    {
-        var column = new VBoxContainer();
-        into.AddChild(column);
-        column.AddChild(new TextureRect { Texture = nation.Flag, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(330, 220), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps });
-        Label name = Words(column, nation.Name, 30);
-        name.HorizontalAlignment = HorizontalAlignment.Center;
-        name.AddThemeFontOverride("font", Look.Title);
+        // Two pictures, so that the words are on the screen before the work begins.
+        async Task<bool> Step(string text, float share)
+        {
+            screen.Show(text, share);
+            return await Frame() && await Frame();
+        }
     }
 
     private void EndBattle()
@@ -199,86 +209,83 @@ public partial class Main : Node
         _battle = null;
     }
 
+    /// <summary>The first screen.</summary>
+    public void ShowHome()
+    {
+        EndBattle();
+        _music.Set(Music.Mood.Menu);
+        var home = new HomeScreen();
+        home.Play += ShowStart;
+        home.Again += LoadMatch;
+        home.Help += () => ShowHelp(false, ShowHome);
+        home.Options += () => ShowSettings(ShowHome);
+        home.Credits += ShowCredits;
+        home.Quit += () => GetTree().Quit();
+        Show(home);
+        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map))); // so that the first match starts sooner
+    }
+
+    /// <summary>The choice of countries, map and rules.</summary>
     public void ShowStart()
     {
         EndBattle();
         _music.Set(Music.Mood.Menu);
-        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map))); // so that the first match starts sooner
-        Close();
         var setup = new SetupScreen();
         setup.Start += LoadMatch;
-        setup.Help += ShowHelp;
-        setup.Options += () => ShowSettings(ShowStart);
-        setup.SpeedTest += () => GetTree().ChangeSceneToFile(SpeedTestScene);
-        setup.Credits += ShowCredits;
-        setup.Quit += () => GetTree().Quit();
-        _layer.AddChild(setup);
-        _screen = setup;
+        setup.Back += ShowHome;
+        Show(setup, ShowHome);
+        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map)));
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["start", "help", "credits", "graphics", "video", "sound", "controls", "loading"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "graphics", "video", "sound", "controls", "loading"];
 
     internal void Preview(string name)
     {
         switch (name)
         {
-            case "help": ShowHelp(); break;
+            case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
+            case "start": ShowStart(); break;
             case "credits": ShowCredits(); break;
-            case "loading": MatchChoice.Load(); ShowLoading(MatchChoice.Setup(1)); break;
+            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
-            case "graphics" or "video" or "sound" or "controls": ShowSettings(_battle != null ? ShowPause : ShowStart); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
-            default: ShowStart(); break;
+            case "graphics" or "video" or "sound" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
+            default: ShowHome(); break;
         }
     }
 
-    private void ShowHelp()
+    private void ShowHelp(bool keys, Action back)
     {
-        VBoxContainer box = Open("HOW TO PLAY", MatchChoice.Bases ? "Build a base, use the tide, destroy the enemy" : "Hold the vents, use the tide, get 1,000 points");
-        Words(box, MatchChoice.Bases ? BasesText : VentsText, 20);
-        Words(box, Keys.Overview(), 16, new Color("a9bfca"));
-        AddKey(Row(box), "Back", ShowStart, true);
+        var help = new HelpScreen(keys, _battle != null);
+        help.Closed += back;
+        Show(help, back);
     }
-
-    private const string VentsText =
-        "The map is hidden. Send units out to find the enemy and the vents on the seabed, which lie elsewhere in every match. A vent you hold earns a point a second, 1,000 win.\n" +
-        "At Ebb the seabed is dry and tanks take the vents. At Flood ships take them, and see over the cliffs. Tanks left on the flats then will drown.\n" +
-        "Hovercraft go anywhere and see far, but they are fragile. From a cliff you see down, from below you do not see up.\n" +
-        "The computer sees only what its units see, too. Fresh units arrive every 30 seconds, damaged ones repair at your base. A match takes 8 to 10 minutes.";
-
-    private const string BasesText =
-        "Your Harbour Command makes buildings. Power first (Fusion Plant), then brine extractors on vents you hold: they pay for everything. War Hangar and Naval Yard make units.\n" +
-        "Destroy every enemy building that makes something, and you win. A ready building waits until you find a place for it.\n" +
-        "On the flats a building stops at Flood, unless it stands on sea legs. Tanks left there drown. At Flood ships pass where tanks drove before.\n" +
-        "The map is hidden, and the computer sees only what its units see. Wrecks hold brine-fire for whoever gets there first.";
 
     private void ShowCredits()
     {
-        VBoxContainer box = Open("SOUND CREDITS", "The people behind the sounds");
-        Words(box, Godot.FileAccess.GetFileAsString("res://sounds/credits.txt"), 18);
-        AddKey(Row(box), "Back", ShowStart, true);
+        var credits = new CreditsScreen();
+        credits.Closed += ShowHome;
+        Show(credits, ShowHome);
     }
 
     private void ShowPause()
     {
         _battle!.Paused = true;
-        VBoxContainer box = Open("PAUSED", "The tide is waiting for you");
-        Words(box, Keys.Overview(), 17);
-        HBoxContainer row = Row(box);
-        AddKey(row, "Resume", Resume, true);
-        AddKey(row, "Settings", () => ShowSettings(ShowPause));
-        AddKey(row, "Give up", ShowStart);
+        var pause = new PauseScreen(_battle);
+        pause.Resume += Resume;
+        pause.Options += () => ShowSettings(ShowPause);
+        pause.Keys += () => ShowHelp(true, ShowPause);
+        pause.Leave += ShowHome;
+        Show(pause, Resume);
     }
 
     private void ShowSettings(Action back)
     {
-        Close();
         var settings = new SettingsScreen(_battle != null);
         settings.Closed += back;
         settings.Sample += Sample;
-        settings.Measure += () => { SpeedTest.Chooses = true; GetTree().ChangeSceneToFile(SpeedTestScene); };
-        _layer.AddChild(settings);
-        _screen = settings;
+        settings.Measure += only => { SpeedTest.Chooses = only; GetTree().ChangeSceneToFile(SpeedTestScene); };
+        Show(settings, back);
     }
 
     // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
@@ -319,39 +326,21 @@ public partial class Main : Node
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
-        VBoxContainer box = Open(won ? "VICTORY" : "DEFEAT", won ? "You used the sea better" : "The sea was on their side");
-        Words(box, facts, 20);
-        Words(box, "Three quick questions, then paste the answers to Claude:", 20, new Color("f5b041"));
-        Ask(box, "Was the moving sea fun?", ["1 annoying", "2", "3", "4", "5 great"]);
-        Ask(box, "Were you ever just waiting?", ["Often", "Sometimes", "Rarely", "Never"]);
-        Ask(box, "Do you want to play again now?", ["Yes", "Maybe later", "No"]);
-        HBoxContainer row = Row(box);
-        Button copy = AddKey(row, "Copy for Claude", () => { }, true);
-        copy.Pressed += () =>
-        {
-            DisplayServer.ClipboardSet($"Tidebreak Wars tide test, match {_matches}\n{facts}\n{Answers()}");
-            copy.Text = "Copied";
-        };
-        AddKey(row, "Play again", LoadMatch);
-        AddKey(row, "Menu", ShowStart);
-    }
+        string mood = battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}" : "";
+        ShowTable();
 
-    private readonly Dictionary<string, string> _chosen = [];
-    private string Answers() => string.Join("\n", _chosen.Select(a => $"{a.Key} {a.Value}"));
-
-    private void Ask(VBoxContainer box, string question, string[] answers)
-    {
-        _chosen[question] = "(no answer)";
-        HBoxContainer row = Row(box);
-        row.AddThemeConstantOverride("separation", 10);
-        Words(row, question, 20).CustomMinimumSize = new Vector2(360, 0);
-        var group = new ButtonGroup();
-        foreach (string answer in answers)
+        void ShowTable()
         {
-            Button button = AddKey(row, answer, () => _chosen[question] = answer);
-            button.ToggleMode = true;
-            button.ButtonGroup = group;
-            button.CustomMinimumSize = new Vector2(120, 44);
+            var result = new ResultScreen(battle, mood);
+            result.Again += LoadMatch;
+            result.Home += ShowHome;
+            result.Notes += () =>
+            {
+                var notes = new NotesScreen(facts, _matches);
+                notes.Closed += ShowTable;
+                Show(notes, ShowTable);
+            };
+            Show(result);
         }
     }
 
@@ -368,29 +357,21 @@ public partial class Main : Node
 
     // ---- Building blocks ----
 
-    private VBoxContainer Open(string title, string line, bool solid = false)
+    /// <param name="back">What Esc does there.</param>
+    private void Show(Control screen, Action? back = null)
     {
         Close();
-        var shade = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f, _battle == null || solid ? 1 : 0.78f) };
-        shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        _layer.AddChild(shade);
-        _screen = shade;
-        var centre = new CenterContainer();
-        centre.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        shade.AddChild(centre);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 22);
-        centre.AddChild(box);
-        Words(box, title, 64);
-        Words(box, line, 24, new Color("f5b041"));
-        return box;
+        _layer.AddChild(_screen = screen);
+        _back = back;
+        if (_battle != null && Hud != null && IsInstanceValid(Hud)) Hud.Visible = false; // a menu and the panels of the battle do not mix
     }
 
     private void Close()
     {
         StopTelling();
         _screen?.QueueFree();
-        _screen = null;
+        (_screen, _back) = (null, null);
+        if (_battle != null && Hud != null && IsInstanceValid(Hud)) Hud.Visible = true;
     }
 
     internal static Label Words(Node into, string text, int size, Color? colour = null)
@@ -403,33 +384,6 @@ public partial class Main : Node
         return label;
     }
 
-    private static HBoxContainer Row(VBoxContainer box)
-    {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 16);
-        box.AddChild(row);
-        return row;
-    }
-
     /// <summary>The sound of a button.</summary>
     internal static void Click() => _click?.Play();
-
-    internal static Button AddKey(Container into, string text, Action press, bool main = false)
-    {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(190, 56), FocusMode = Control.FocusModeEnum.None };
-        button.AddThemeFontSizeOverride("font_size", 20);
-        foreach ((string state, Color colour) in (ReadOnlySpan<(string, Color)>)[
-            ("normal", main ? new Color("f5b041") : new Color("1b2f3c")), ("hover", main ? new Color("ffc766") : new Color("2a4658")), ("pressed", new Color("3f8f5a"))])
-        {
-            var style = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 16, ContentMarginRight = 16 };
-            style.SetCornerRadiusAll(6);
-            button.AddThemeStyleboxOverride(state, style);
-        }
-        button.AddThemeColorOverride("font_color", main ? new Color("1a1200") : new Color("eaf4f8"));
-        button.AddThemeColorOverride("font_hover_color", main ? new Color("1a1200") : Colors.White);
-        button.Pressed += () => _click?.Play();
-        button.Pressed += press;
-        into.AddChild(button);
-        return button;
-    }
 }

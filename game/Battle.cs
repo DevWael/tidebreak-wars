@@ -121,7 +121,7 @@ public partial class Battle : Node3D
         if (!Paused) _time += delta;
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
-        if (!_started) { _started = true; Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
+        if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
         _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);

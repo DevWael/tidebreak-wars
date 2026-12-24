@@ -13,7 +13,7 @@ public static class Paint
     public static void Choose(MatchSetup setup)
     {
         Array.Fill(_country, Plain);
-        Fog.LayPaper();
+        Fog.LayGrain();
         for (int n = 0; n < setup.Players.Length; n++) _country[n] = Country.Find(setup.Players[n].Country)?.Index ?? Plain;
     }
 

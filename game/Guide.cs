@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class Guide(Hud hud) : HudPart(hud)
 {
-    private const int WideCard = 430, High = 114;
+    private const int WideCard = 430;
     private const double TideStays = 14, ByeStays = 7;
 
     /// <param name="Picture">The type whose picture in the build menu is meant, or -1.</param>
@@ -35,13 +35,14 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint) return;
-        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, High);
+        float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
+        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);
-        DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, High - 28), Gold);
-        Plain(this, box.Position + new Vector2(22, 30), hint.Title.ToUpper(), 21, Gold, font: Title);
-        DrawMultilineString(Letters, box.Position + new Vector2(22, 53), hint.Text, HorizontalAlignment.Left, WideCard - 40, 17, 3, Ink);
+        DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
+        Plain(this, box.Position + new Vector2(22, 31), hint.Title.ToUpper(), 21, Gold, font: Title);
+        DrawMultilineString(Letters, box.Position + new Vector2(22, 54), hint.Text, HorizontalAlignment.Left, WideCard - 44, 18, -1, Ink);
         var end = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Controls."));

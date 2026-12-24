@@ -23,6 +23,8 @@ public sealed partial class Hud : Control
 
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
+    /// <summary>Whether a panel of the last frame lies there, so that labels of the battlefield can keep out of its way.</summary>
+    public bool IsUnderPanel(Rect2 box) => _parts.Any(p => p.Touches(box));
     public T Part<T>() where T : HudPart => _parts.OfType<T>().First();
 
     public Hud(Battle battle)
@@ -95,6 +97,8 @@ public abstract partial class HudPart(Hud hud) : Control
 
     /// <summary>Whether a point lies on a panel of this part, so that the battlefield behind it gets no click.</summary>
     public bool Covers(Vector2 point) => _areas.Any(a => a.HasPoint(point));
+
+    public bool Touches(Rect2 box) => _areas.Any(a => a.Intersects(box));
 
     /// <summary>A panel: clicks on it never reach the battlefield.</summary>
     protected void Area(Rect2 box) => _areas.Add(box);

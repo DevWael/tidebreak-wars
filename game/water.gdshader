@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://fog.gdshaderinc"
-#include "res://chart.gdshaderinc"
+#include "res://clouds.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
@@ -35,11 +35,11 @@ void fragment() {
 	float depth = level - shape.r;
 	if (depth < 0.0) discard;
 	vec2 fog = fog_at(place.xz);
-	float covered = fog.x > 0.9 ? 0.0 : chart_cover(fog.x, place.xz);
-	vec3 sheet = covered > 0.0 ? chart(on_sheet(place, CAMERA_POSITION_WORLD)) : vec3(0.0);
+	vec4 sheet = fog.x < 0.9 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	float covered = fog.x < 0.9 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
-		EMISSION = sheet;
+		EMISSION = sheet.rgb;
 	} else {
 	vec2 uv = place.xz;
 	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
@@ -108,10 +108,10 @@ void fragment() {
 	colour = mix(mix(colour, vec3(0.80, 0.84, 0.83), foam), ice, iced) * dim;
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
-	if (fog.x < 0.9) colour = fresh_ink(colour, fog.x, place.xz);
+	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(covered, iced));
-	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) + sheet * covered;
+	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) + sheet.rgb * covered;
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
 	}

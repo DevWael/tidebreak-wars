@@ -50,13 +50,13 @@ public partial class Screens(Main main, string folder) : Node
         {
             Open(MatchSetup.Bases(2, red: BotLevel.Easy));
             await Settle();
-            _battle.Build(Type("fusion-plant"));
+            _battle.Build(Type("heat-plant"));
             await Settle();
             _battle.SkipTo(330);
-            await Settle();
-            _battle.StartPlacing(Type("fusion-plant"));
+            await Pass(1);
+            _battle.StartPlacing(Type("heat-plant"));
             Vector2 home = Home;
-            Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(home.X + 34, 4, home.Y - 18));
+            Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(home.X + 30, 4, home.Y - 24));
             await Mouse(at.X, at.Y);
             await Save("place");
         }
@@ -69,13 +69,14 @@ public partial class Screens(Main main, string folder) : Node
         Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
         _battle.SkipTo(8400);
         _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
-        await Settle();
+        await Pass(7);
+        _battle.Match.Players[Battle.Player].Money = 900;
         BuildMenu menu = main.Hud!.Part<BuildMenu>();
-        int hangar = Mine(i => TypeName(i) == "war-hangar");
+        int hangar = Mine(i => TypeName(i) == "foundry");
         if (hangar >= 0) _battle.SelectOnly(hangar);
         _battle.OpenPage(Tab.Vehicles);
-        foreach (string id in (string[])["halberd", "skiff-lancer", "halberd"]) _battle.Build(Type(id));
-        for (int n = 0; n < 30; n++) await Frames(2);
+        foreach (string id in (string[])["bulwark", "mule", "bulwark"]) _battle.Build(Type(id));
+        await Pass(2);
         if (Wants("base"))
         {
             Rect2 picture = menu.Pictures.GetValueOrDefault(menu.Pictures.Keys.Order().Skip(1).FirstOrDefault());
@@ -86,12 +87,14 @@ public partial class Screens(Main main, string folder) : Node
         if (Wants("structures"))
         {
             _battle.Selected.Clear();
+            _battle.Match.Players[Battle.Player].Money = 4200;
             _battle.OpenPage(Tab.Structures);
             await Mouse(960, 560);
+            await Pass(1);
             await Save("structures");
         }
         if (!Wants("unit")) return;
-        int tank = Mine(i => TypeName(i) == "halberd");
+        int tank = Mine(i => TypeName(i) == "bulwark");
         if (tank < 0) tank = Mine(i => !_battle.Match.World.Types[_battle.Now.Type[i]].IsBuilding);
         _battle.SelectOnly(tank);
         _battle.LookFrom(new Vector2(_battle.Now.Place[tank].X, _battle.Now.Place[tank].Z), 110, 0);
@@ -107,7 +110,7 @@ public partial class Screens(Main main, string folder) : Node
     {
         if (!Wants("army")) return;
         Open(MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium));
-        _battle.SkipTo(1500);
+        _battle.SkipTo(1360);
         await Settle();
         _battle.SelectAll(Mover.Land);
         await Tap(Key.Key1);
@@ -116,12 +119,10 @@ public partial class Screens(Main main, string folder) : Node
         _battle.SelectAll(Mover.Ship);
         await Tap(Key.Key3);
         _battle.SelectAll(null);
+        await Pass(7);
         LookAtFight(165);
-        _battle.Alerts.Add(AlertKind.Arrived, _battle.StartView, 1, 0);
-        _battle.Alerts.Add(AlertKind.VentLost, _battle.VentPlace(1), vent: 1);
-        for (int n = 0; n < 3; n++) _battle.Alerts.Add(AlertKind.Attacked, _battle.VentPlace(0), n, n % 2);
         await Mouse(960, 470);
-        for (int n = 0; n < 30; n++) await Frames(2);
+        await Pass(1);
         await Save("army");
     }
 
@@ -131,12 +132,12 @@ public partial class Screens(Main main, string folder) : Node
         if (!Wants("fleet")) return;
         Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Medium));
         _battle.SkipTo(9600);
-        await Settle();
+        await Pass(7);
         _battle.SelectAll(Mover.Ship);
         if (_battle.Selected.Count == 0) _battle.SelectAll(Mover.Hover);
         LookAtFight(180);
         await Mouse(960, 470);
-        for (int n = 0; n < 20; n++) await Frames(2);
+        await Pass(1);
         await Save("fleet");
     }
 
@@ -147,7 +148,7 @@ public partial class Screens(Main main, string folder) : Node
         Open(MatchSetup.Bases(2), open: true);
         Match match = _battle.Match;
         Map map = match.World.Map;
-        foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (0, "war-hangar"), (0, "fusion-plant"), (0, "fusion-plant"), (0, "missile-silo") })
+        foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (0, "foundry"), (0, "heat-plant"), (0, "heat-plant"), (0, "missile-silo") })
             for (int ring = 10, placed = -1; ring < 60 && placed < 0; ring++)
                 for (int turn = 0; turn < 24 && placed < 0; turn++)
                 {
@@ -157,7 +158,7 @@ public partial class Screens(Main main, string folder) : Node
         _battle.SkipTo(Power.FirstCharge + 100);
         int to = map.Home(1, Mover.Land);
         _battle.LookFrom(new Vector2(Map.CentreX(to) / 1000f, Map.CentreY(to) / 1000f), 200, 0);
-        await Settle();
+        await Pass(7);
         _battle.AimStrike(Type("missile-silo"));
         await Mouse(960, 520);
         for (int n = 0; n < 10; n++) await Frames(2);
@@ -171,12 +172,12 @@ public partial class Screens(Main main, string folder) : Node
         {
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
             _battle.SkipTo(8400);
-            await Settle();
+            await Pass(7);
             main.Preview("pause");
             await Save("pause");
             if (Wants("options")) { main.Preview("graphics"); await Save("options"); }
         }
-        foreach ((string name, BotLevel own, BotLevel other) in ((string, BotLevel, BotLevel)[])[("victory", BotLevel.Hard, BotLevel.Easy), ("defeat", BotLevel.Easy, BotLevel.Hard)])
+        foreach ((string name, BotLevel own, BotLevel other) in ((string, BotLevel, BotLevel)[])[("victory", BotLevel.Medium, BotLevel.Easy), ("defeat", BotLevel.Easy, BotLevel.Medium)])
         {
             if (Wants(name)) await End(name, own, other);
         }
@@ -212,6 +213,8 @@ public partial class Screens(Main main, string folder) : Node
     private string TypeName(int i) => _battle.Match.World.Types[_battle.Now.Type[i]].Id;
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private Task Settle() => Frames(4);
+    /// <summary>Lets the match run, so that the words of the start are gone and the news of the moment have come.</summary>
+    private Task Pass(int seconds) => Frames(seconds * 15);
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
 
     private async Task Tap(Key key)
@@ -233,7 +236,7 @@ public partial class Screens(Main main, string folder) : Node
         GetViewport().Disable3D = false;
         await Frames(frames);
         GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
-        GD.Print($"{Time.GetTicksMsec() / 1000f:F0} s {name}");
+        GD.PrintErr($"{Time.GetTicksMsec() / 1000f:F0} s {name}");
         GetViewport().Disable3D = true;
     }
 }

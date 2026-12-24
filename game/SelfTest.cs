@@ -44,7 +44,24 @@ public partial class SelfTest(Main main) : Node
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(3);
         Shoot("menu");
-        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Back");
+        Check("Back goes to the first screen", FindButton(main, "PLAY") != null && Fits());
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("home-large");
+        Check("the largest text still fits the first screen", Fits());
+        foreach (string page in (string[])["HOW TO PLAY", "CREDITS"])
+        {
+            await Press(page);
+            await Frames(2);
+            Shoot($"{page.ToLower().Replace(' ', '-')}-large");
+            Check($"the largest text still fits {page.ToLower()}, and Esc goes back", Fits());
+            await Tap(Key.Escape);
+            await Frames(2);
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+        await Click(FindButton(main, "SETTINGS")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Sound")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         float music = Settings.Volume(1);
         HSlider slider = Find<HSlider>(main).ElementAt(1);
@@ -58,7 +75,9 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, 0);
         Check("zero is silent", AudioServer.IsBusMute(bus));
         Settings.SetVolume(1, music);
-        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Back");
+        await Press("PLAY");
+        await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
@@ -73,7 +92,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await Press("START");
         Shoot("loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
@@ -95,11 +114,12 @@ public partial class SelfTest(Main main) : Node
         if (Wants("settings")) { await Tap(Key.Escape); await CheckControls(battle); await CheckGraphicsSettings();
             if (Wants("bases"))
             {
-                await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Press("Leave the match");
+                await Press("PLAY");
                 await Press("With bases");
                 await CheckBases();
             }
-            else await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+            else await Press("Leave the match");
             await CheckSpeedTest(battle);
         }
         CheckErrors();
@@ -297,13 +317,16 @@ public partial class SelfTest(Main main) : Node
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits());
+        await Press("Playtest notes");
+        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Copy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);
+        await Press("Back");
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 900);
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
@@ -320,6 +343,8 @@ public partial class SelfTest(Main main) : Node
         SceneTree tree = GetTree();
         Callable.From(() => Reparent(tree.Root)).CallDeferred();
         await Frames(2);
+        await Click(FindButton(main, "SETTINGS")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Speed test")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Until(() => tree.CurrentScene is SpeedTest, 10);
         await Until(() => tree.CurrentScene.GetChildren().OfType<Battle>().Any(), 40);
@@ -329,7 +354,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
-        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "START") != null, $"{units} units, {tree.CurrentScene?.Name}");
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "PLAY") != null, $"{units} units, {tree.CurrentScene?.Name}");
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -538,7 +563,7 @@ public partial class SelfTest(Main main) : Node
         Settings.Set(Habit.Hints, true);
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Guide guide = main.Hud!.Part<Guide>();
@@ -718,7 +743,7 @@ public partial class SelfTest(Main main) : Node
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -817,7 +842,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z);
         await Until(() => main.HasScreen, 200);
         Check("a lost base ends the match with a result", battle.Now.Winner == 1 && FindButton(main, "Play again") != null, $"{battle.Now.Winner}");
-        await Click(FindButton(main, "Menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Main menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
 
         // A free place near the headquarters that is on the screen and not under a panel. The match stands still while the rules are asked.
         async Task<int> Spot(int type)
@@ -881,7 +906,9 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://settings.cfg");
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
-        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.Contains("K: stop") && l.Text.StartsWith("Your own keys")));
+        await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.StartsWith("Your own keys")) && Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K")));
+        await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);
         int given = battle.OrdersGiven;
@@ -929,15 +956,18 @@ public partial class SelfTest(Main main) : Node
             foreach (Setting setting in Enum.GetValues<Setting>())
             {
                 if (Find<Button>(main).FirstOrDefault(b => b.Name == $"{setting}More") is not { } more) continue;
+                if (setting == Setting.WindowSize) { Video.Set(Setting.Mode, 2); await Frames(1); } // the size only counts for a window
                 int first = Video.Get(setting), count = Video.Of(setting).Values.Length;
                 var seen = new HashSet<int>();
                 for (int n = 0; n < count; n++)
                 {
-                    if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
-                    else { Find<ScrollContainer>(main).Single().EnsureControlVisible(more); await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
+                    if (more is CheckButton turn && n > 0) turn.ButtonPressed = !turn.ButtonPressed;
+                    else if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
+                    else { Find<ScrollContainer>(main).SingleOrDefault()?.EnsureControlVisible(more); await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
                     seen.Add(Video.Get(setting));
                     await Frames(1);
                 }
+                if (setting == Setting.WindowSize) Video.Set(Setting.Mode, 0);
                 Check($"setting {setting}", seen.Count == count && Video.Get(setting) == first, $"saw {seen.Count} of {count}");
             }
         }

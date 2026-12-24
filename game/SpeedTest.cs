@@ -33,7 +33,9 @@ public partial class SpeedTest : Node3D
     private readonly List<string> _summary = [];
     private readonly Stopwatch _all = Stopwatch.StartNew();
     private CanvasLayer? _panels;
-    private Label _label = null!;
+    private Label _label = null!, _leave = null!;
+    private VBoxContainer _sheet = null!;
+    private Spinner _turns = null!;
     private Battle? _battle;
     private Terrain _terrain = null!;
     private Vector2 _place;
@@ -47,10 +49,16 @@ public partial class SpeedTest : Node3D
     {
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
-        layer.AddChild(_label = new Label { Position = new Vector2(28, 330), Text = "Speed test: loading..." });
-        _label.AddThemeFontSizeOverride("font_size", 26);
-        _label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _label.AddThemeConstantOverride("outline_size", 8);
+        _sheet = new VBoxContainer { Theme = Menu.Theme, Position = new Vector2(28, 330) };
+        layer.AddChild(_sheet);
+        VBoxContainer panel = Menu.Panel(_sheet, 10, sides: 26, above: 18);
+        HBoxContainer head = Menu.Row(panel, 16);
+        head.AddChild(_turns = new Spinner { CustomMinimumSize = new Vector2(44, 44) });
+        Menu.Heading(head, Chooses ? "Finding your best settings" : "Speed test", 30);
+        _label = Menu.Words(panel, "Building the shore ...", 20, wrap: 460);
+        HBoxContainer foot = Menu.Row(panel, 10);
+        Menu.Cap(foot, "Esc", 15);
+        _leave = Menu.Words(foot, "Stop and go back", 17, Menu.Quiet);
         // How long the game works before the drawing begins. The rest of the work of the processor is measured by Godot.
         RenderingServer.FramePreDraw += Began;
         _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: two pictures of everything, to see that it works
@@ -153,10 +161,11 @@ public partial class SpeedTest : Node3D
         if (_battle != null) _battle.Paused = true;
         FreeRate(false);
         if (_panels != null && IsInstanceValid(_panels)) _panels.Visible = false;
-        _label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _label.Position = new Vector2(28, 60);
-        _label.Size = new Vector2(1500, 0);
-        _label.Text = string.Join("\n", _summary) + "\n\nThe whole report is copied. Paste it to Claude, then press Esc.";
+        _turns.Visible = false;
+        _sheet.Position = new Vector2(60, 60);
+        _label.CustomMinimumSize = new Vector2(1400, 0);
+        _label.Text = string.Join("\n", _summary) + (Chooses ? "" : "\n\nThe whole report is copied. Paste it to Claude.");
+        _leave.Text = "Back to the menu";
         if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
     }
 
@@ -168,7 +177,7 @@ public partial class SpeedTest : Node3D
     // Printed at once, in case the run is stopped.
     private void Report(string line) { _report.AppendLine(line); GD.Print(line); }
 
-    private void Tell(string what) => _label.Text = $"Speed test: {what}\nEsc to stop";
+    private void Tell(string what) => _label.Text = $"{what[..1].ToUpper()}{what[1..]} ...";
 
     /// <summary>The screen and the frame limit would hide every frame rate above their own.</summary>
     private static void FreeRate(bool free = true)
@@ -194,7 +203,7 @@ public partial class SpeedTest : Node3D
 
     private async Task Load(string map)
     {
-        Tell($"{map}, loading...");
+        Tell($"loading {map}");
         if (_battle != null)
         {
             _panels!.QueueFree();
