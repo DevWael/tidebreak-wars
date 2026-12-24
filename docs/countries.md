@@ -75,17 +75,22 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** 200 matches for each country on December 24, 2026, Medium against Medium on Wadden Sea, with the eight-minute tide and without weapons of mass destruction, each against its own union without a country. One result can be 4 points off.
+**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after.
 
-| Country | Wins | Country | Wins |
+| Country | No such weapons | National weapons only | All weapons |
 | --- | --- | --- | --- |
-| United States | 55% | Russia | 60% |
-| France | 60% | China | 59% |
-| Germany | 55% | Egypt | 56% |
-| Saudi Arabia | 58% | Libya | 50% |
-| Malaysia | 54% | Iran | 48% |
+| United States | 55% | 52% | 54% |
+| France | 60% | 58% | 60% |
+| Germany | 55% | 52% | 56% |
+| Saudi Arabia | 58% | 56% | 57% |
+| Malaysia | 54% | 53% | 57% |
+| Russia | 60% | 56% | 56% |
+| China | 59% | 56% | 56% |
+| Egypt | 56% | 51% | 50% |
+| Libya | 50% | 54% | 52% |
+| Iran | 48% | 61% | 58% |
 
-Not measured yet: with weapons of mass destruction, on the other maps, and with players instead of computers.
+The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
@@ -181,7 +186,7 @@ The self-test aims and launches every one of them with the mouse (`--only=weapon
 
 **How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A beam and the shells of the Thunder Gun follow your mouse until they end; a right-click or Esc lets them go, and the key for the weapon takes them up again. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
 
-**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 94% and 110% of their average, the Desert Sun at 84% (a person steers it better than the computer; it has become a little stronger since), and the nuclear missile at about 125%, which is fine, because everybody has it.
+**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026, with the eight-minute tide and the Soviet army, all ten national weapons lay between 91% and 110% of their average (24 matches), and the nuclear missile at 119%, which is fine, because everybody has it.
 
 Rules for both kinds:
 
