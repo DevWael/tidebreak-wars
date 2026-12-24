@@ -87,6 +87,7 @@ public sealed partial class World
     {
         if (_reload[i] > 0) _reload[i]--;
         if (TypeOf(i).Repairs) { Serve(i); return; }
+        if (TypeOf(i).Hacks > 0) { Hack(i); return; }
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }

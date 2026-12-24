@@ -32,10 +32,10 @@ public sealed partial class Match
     public int Countdown(int player) => PowersOf(player).Any() ? ChargeNeeded(player) - Players[player].Charge : -1;
 
     /// <summary>The countdown stands still: too little power, or the sea has stopped the building.</summary>
-    public bool IsHeld(int player) => Players[player].LowPower || PowersOf(player).All(i => World.Offline[i]);
+    public bool IsHeld(int player) => Players[player].LowPower || PowersOf(player).All(i => World.IsStopped(i));
 
     /// <summary>Whether a player can strike with a type of building now.</summary>
-    public bool CanStrike(int player, int type) => Countdown(player) == 0 && !IsHeld(player) && PowersOf(player).Any(i => World.Type[i] == type && !World.Offline[i]);
+    public bool CanStrike(int player, int type) => Countdown(player) == 0 && !IsHeld(player) && PowersOf(player).Any(i => World.Type[i] == type && !World.IsStopped(i));
 
     /// <summary>A player has one of each weapon of mass destruction at most, those in his queue included.</summary>
     private bool HasTheOne(int player, int type)
@@ -103,7 +103,7 @@ public sealed partial class Match
         int[] cells = power.Aim == Aim.Places ? order.Units : [order.Cell, order.CellEnd];
         if (AimAt(power, [.. cells.Take(power.Clicks)]) is not { } places) return;
         PlayerState player = Players[order.Player];
-        int source = PowersOf(order.Player).First(i => World.Type[i] == order.Type && !World.Offline[i]);
+        int source = PowersOf(order.Player).First(i => World.Type[i] == order.Type && !World.IsStopped(i));
         player.Charge = 0;
         player.Strikes++;
         var strike = new Strike

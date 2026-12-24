@@ -165,6 +165,27 @@ public partial class Battle
 
     private static readonly Color Gold = new("ffcf6a");
 
+    /// <summary>The link of a hacker: sparks of light that run from his dish to the building, in the colour of his side. A building that he holds flickers.</summary>
+    private void DrawLink(HackView hack, float level, float delta)
+    {
+        Vector3 to = Now.Place[hack.Building];
+        UnitType type = Match.World.Types[Now.Type[hack.Building]];
+        to.Y = Math.Max(to.Y, level) + 5;
+        if (hack.Hacker >= 0)
+        {
+            Vector3 from = Now.Place[hack.Hacker] + Vector3.Up * 3.4f;
+            Color colour = UnitModels.SideLight[hack.Ours ? 0 : 1];
+            int count = Math.Clamp((int)(from.DistanceTo(to) / 3.5f), 4, 26);
+            for (int n = 0; n < count; n++)
+            {
+                float part = (n + (float)(_clock * (hack.Done ? 3.2 : 1.6) % 1)) / count;
+                if (!hack.Done && part > hack.Part) break;          // it grows towards the building while he is breaking in
+                Ring(from.Lerp(to, part) + Vector3.Up * 2.5f * Mathf.Sin(part * Mathf.Pi), Vector3.Up, 0.34f, 0.55f, colour with { A = 0.95f });
+            }
+        }
+        if (hack.Done) _effects.Jammed(to + new Vector3((GD.Randf() - 0.5f) * type.Wide * 1.6f, GD.Randf() * 3 - 1, (GD.Randf() - 0.5f) * type.Deep * 1.6f), delta * 2.5f);
+    }
+
     // ---- Under water ----
 
     private const float HiddenDepth = 3.0f, SilentDepth = 5.6f;     // m: only the tower looks out, or only its tip
@@ -301,6 +322,7 @@ public partial class Battle
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
+        foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < _vents.Length; v++)

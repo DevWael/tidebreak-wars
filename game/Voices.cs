@@ -44,8 +44,8 @@ public partial class Voices : Node
 
     /// <summary>Whose voice a type of unit has.</summary>
     public static string CrewOf(UnitType type) => type.Army == "soviet" && !type.IsDrone
-        ? type.Mover switch { Mover.Foot => type.Repairs ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
-        : type.Mover switch { Mover.Foot => type.Repairs ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
+        ? type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
+        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
 
     /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
     public void Answer(UnitType type, string action)

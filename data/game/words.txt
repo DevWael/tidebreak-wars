@@ -260,3 +260,13 @@ job: Armoured airship. Slow, and it drops three heavy bombs on whatever is below
 beware: Fighters, Skyguards and frigates. It cannot run.
 ebb: Leads an attack over the flats.
 flood: The sea does not matter to it. It goes for the base.
+[hacker]
+job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
+ebb: Walks over the flats and opens the way through turrets for the tanks.
+flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+[codebreaker]
+job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
+ebb: Walks over the flats and opens the way through turrets for the tanks.
+flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.

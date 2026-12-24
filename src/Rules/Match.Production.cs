@@ -43,7 +43,7 @@ public sealed partial class Match
             if (!World.Alive[i]) continue;
             PlayerState player = Players[World.Player[i]];
             player.Supply += World.TypeOf(i).Supply;
-            if (World.Offline[i]) continue;
+            if (World.IsStopped(i)) continue;
             int power = World.TypeOf(i).Power;
             if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
         }
@@ -84,7 +84,9 @@ public sealed partial class Match
             if (!World.Alive[i] || World.TypeOf(i).Income == 0) continue;
             int vent = World.TypeOf(i).OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == World.CellOf(i)) : -1;
             if (vent >= 0) Extractors[vent] = i;
-            if (!World.Offline[i]) Players[World.Player[i]].Owed += World.TypeOf(i).Income * Players[World.Player[i]].Bonus.Income / 100 * (vent >= 0 ? Players[World.Player[i]].Bonus.Vents : 100);
+            // What a hacked extractor pumps goes to whoever has hacked it.
+            int owner = World.HackerOf(i) is >= 0 and var hacker ? World.Player[hacker] : World.Player[i];
+            if (!World.Offline[i]) Players[owner].Owed += World.TypeOf(i).Income * Players[owner].Bonus.Income / 100 * (vent >= 0 ? Players[owner].Bonus.Vents : 100);
         }
         const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
@@ -172,7 +174,7 @@ public sealed partial class Match
             if (job.Ready) continue;
             int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = PriceOf(p, job.Type);
             JobState state = JobState.Working;
-            if (World.Offline[maker]) state = JobState.Waiting;
+            if (World.IsStopped(maker)) state = JobState.Waiting;
             else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
             else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
             else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
@@ -218,7 +220,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || !World.Repairing[i] || World.Offline[i]) continue;
+            if (!World.Alive[i] || !World.Repairing[i] || World.IsStopped(i)) continue;
             PlayerState player = Players[World.Player[i]];
             int share = MendBuildings * MendEvery / Tide.TicksPerSecond * player.Bonus.Repair / 100;
             // What is less than one brine-fire waits for the next time.
@@ -247,7 +249,7 @@ public sealed partial class Match
     {
         for (int f = 0; f < World.Count; f++)
         {
-            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.Offline[f] || !World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
+            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.IsStopped(f) || !World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
             UnitType factory = World.TypeOf(f);
             if (Math.Abs(World.X[f] - World.X[unit]) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
         }

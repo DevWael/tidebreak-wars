@@ -25,6 +25,7 @@ public sealed partial class World
     private readonly int[] _theirReach = new int[NearLimit], _myReach = new int[NearLimit];
     private readonly int[] _hears = new int[NearLimit]; // for a submarine: from how far each of them would find it
     private bool _dives, _silent;                   // the unit that is thinking can hide under water, and does its best to
+    private bool _hacks;                            // it is a hacker
     private int _seenCount, _crusher;                // _crusher: a tank that is about to drive over the infantry that is thinking
     private long _caution;                          // weight of a loss against a gain, in 1/1000
 
@@ -72,7 +73,13 @@ public sealed partial class World
         if (!free) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
-        if (contact && order == OrderKind.AttackMove && !Locked[i] && TypeOf(i).Guards == 0 && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        // A hacker at work stays where he is, and that is his post now, unless somebody comes who can hurt him.
+        if (_hacks && Aim[i] >= 0 && _step[i] < 0)
+        {
+            _guard[i] = -1;
+            if (!contact || Judge(X[i], Y[i]).Loss == 0) return;
+        }
         if (!contact) { CarryOn(i); return; }
         if (Locked[i] && !_ownLock[i]) return;      // the player wants it here
         if (_crusher >= 0 && Dodge(i, _crusher) || _step[i] >= 0 && _dodged[i] - Tick > 3 * Tide.TicksPerSecond) return;
@@ -85,6 +92,7 @@ public sealed partial class World
         _seenCount = 0;
         _crusher = -1;
         _silent = IsSilent(i);
+        _hacks = TypeOf(i).Hacks > 0;
         _dives = TypeOf(i).Dives > 0 && !(Tick < _upUntil[i] && IsDeep(CellOf(i), Tick)); // while its gun works everybody sees it
         int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = TypeOf(i).Cost;
         int post = Order[i] != OrderKind.None ? -1 : _guard[i] >= 0 ? _guard[i] : CellOf(i);
@@ -111,7 +119,7 @@ public sealed partial class World
                     int n = _seenCount++;
                     _seen[n] = other;
                     if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
-                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) ? 0 : range; // swamped tanks and swimmers cannot fire
+                    _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) || IsHacked(other) ? 0 : range; // swamped tanks, swimmers and hacked turrets cannot fire
                     _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
@@ -151,8 +159,10 @@ public sealed partial class World
             long far = distance - _myReach[n] * stretch / 100 + 1000, value = far <= 0 ? _prize[n] : far < 40_000 ? _prize[n] * 2 * (40_000 - far) / 200_000 : 0;
             if (value > gain) { gain = value; target = far <= 0 ? _seen[n] : -1; }
             // A few metres of doubt: the enemy moves too.
-            long inside = _theirReach[n] + 6000 - distance;
-            if (inside > 0 && _theirReach[n] > 0) loss += _threat[n] * Math.Min(inside, 6000) / 6000;
+            // But a turret stays where it is, and a hacker works right at the edge of its reach.
+            int doubt = _hacks && Kind[_seen[n]] == Mover.Fixed ? 1000 : 6000;
+            long inside = _theirReach[n] + doubt - distance;
+            if (inside > 0 && _theirReach[n] > 0) loss += _threat[n] * Math.Min(inside, doubt) / doubt;
             if (hides && distance < _hears[n] + 4000) hides = false;
         }
         // Nobody shoots at what he cannot find. But whoever fires a torpedo shows himself for a moment.
@@ -206,11 +216,11 @@ public sealed partial class World
             if (_step[i] >= 0) StopStep(i);
             // Nothing in range and nothing better near it: an attack-move goes on.
             // Who protects others goes no further than he is safe.
-            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (TypeOf(i).Guards > 0 && WouldSuffer(i)) Wait(i); else CarryOn(i); }
+            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
             return;
         }
         if (place == _step[i]) return;
-        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && TypeOf(i).Guards == 0 && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
+        if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && !KeepsBack(i) && _march[i] >= 0 && Distance(i, _march[i]) > DistanceTo(_march[i], place)) { CarryOn(i); return; }
         if (Order[i] == OrderKind.None && _guard[i] < 0) _guard[i] = here;
         Step(i, place);
     }
@@ -221,7 +231,7 @@ public sealed partial class World
         (long x, long y) = (X[i], Y[i]);
         if (_march[i] >= 0)
         {
-            long dx = Map.CentreX(_march[i]) - x, dy = Map.CentreY(_march[i]) - y, far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), ahead = Math.Min(far, 12_000);
+            long dx = Map.CentreX(_march[i]) - x, dy = Map.CentreY(_march[i]) - y, far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), ahead = Math.Min(far, _hacks ? 2000 : 12_000);
             (x, y) = (x + dx * ahead / far, y + dy * ahead / far);
         }
         return Judge(x, y).Loss > 0;
@@ -245,7 +255,7 @@ public sealed partial class World
         long dx = Map.CentreX(goal) - x, dy = Map.CentreY(goal) - y;
         int distance = Numbers.Sqrt(dx * dx + dy * dy);
         // An attack that hangs back grows more impatient.
-        int zeal = Order[i] == OrderKind.AttackMove && TypeOf(i).Guards > 0 ? 100 : Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
+        int zeal = Order[i] == OrderKind.AttackMove && KeepsBack(i) ? 100 : Order[i] == OrderKind.AttackMove ? 400 + Math.Min(1200, (Tick - _contact[i]) * 3) : Stances[i] == Stance.Aggressive ? 300 : 900;
         return -(long)distance * zeal / 1_000_000;
     }
 
@@ -354,6 +364,7 @@ public sealed partial class World
         if (ability.Effect == Effect.Mend) { if (WorthMending(i, ability.Radius) > 250) UseAbility(i); return; }
         if (TypeOf(i).Jams > 0) { if (WouldCatch(i)) UseAbility(i); return; }
         if (ability.Effect == Effect.Sweep) { if (Suspects(i, ability.Radius)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
         if (ability.Speed > 100)

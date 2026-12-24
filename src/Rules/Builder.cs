@@ -116,9 +116,11 @@ public sealed partial class Builder
         SendBombers();
         SendSupport();
         HuntSubmarines();
+        SendHackers();
         Mend();
         SendRunners();
         Defend();
+        CatchHackers();
         if (_habits.Thrifty) Raid();
         Prowl();
         Attack();
@@ -275,6 +277,7 @@ public sealed partial class Builder
             if (_busyAt[factory] > _world.Tick || Me.Queue.Any(j => j.Maker == id)) continue;
             if (Me.Money < 1500 && score < most * (_growing && Guarding ? 10 : 7) / 10) continue;
             Give(OrderKind.Build, -1, [factory], type);
+            if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }
@@ -317,7 +320,7 @@ public sealed partial class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.OnlyProtects)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0)) best = Better(best, type, 600);
                 continue;
             }

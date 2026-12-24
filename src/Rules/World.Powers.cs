@@ -22,7 +22,7 @@ public sealed partial class World
     internal void Blind(int i, int ticks) => _blindUntil[i] = Math.Max(_blindUntil[i], Tick + ticks);
 
     /// <summary>Whether a unit or a defence can hit what flies, now.</summary>
-    internal bool ShootsAtAircraft(int i) => TypeOf(i).Damage > 0 && TypeOf(i).Prefers[(int)Armour.Air] > 0 && !Offline[i] && !NoPower[i] && Tick >= _blindUntil[i] && !(Kind[i] == Mover.Land && IsCaught(i));
+    internal bool ShootsAtAircraft(int i) => TypeOf(i).Damage > 0 && TypeOf(i).Prefers[(int)Armour.Air] > 0 && !IsStopped(i) && !NoPower[i] && Tick >= _blindUntil[i] && !(Kind[i] == Mover.Land && IsCaught(i));
 
     /// <summary>The distance from a place to a unit, or to the walls of a building, in mm.</summary>
     public int DistanceTo(int i, int x, int y)

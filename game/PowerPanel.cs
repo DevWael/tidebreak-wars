@@ -59,8 +59,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         string time = ready ? "READY" : power.Held ? "HELD" : Minutes(power.Left + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
         string about = own
-            ? ready ? $"Click or press {Keys.Name(Act.Power)}, then choose a target. Everybody sees it and has {Rules.Power.Of(Battle.Match.World.Types[type])!.Warning / Tide.TicksPerSecond} seconds to leave." : power.Held ? "The countdown stands still. It needs power, and dry feet." : "The enemy sees this countdown too, and where the building stands."
-            : ready ? "The enemy can strike at any moment. Spread out, and destroy the building." : power.Held ? "The enemy's countdown stands still: he has too little power." : "The enemy can strike when this is over. Destroy the building, or his power plants, before that.";
+            ? ready ? $"Click or press {Keys.Name(Act.Power)}, then choose a target. Everybody sees it and has {Rules.Power.Of(Battle.Match.World.Types[type])!.Warning / Tide.TicksPerSecond} seconds to leave." : power.Hacked ? "A hacker has stopped it. One hit on him ends that." : power.Held ? "The countdown stands still. It needs power, and dry feet." : "The enemy sees this countdown too, and where the building stands."
+            : ready ? "The enemy can strike at any moment. Spread out, and destroy the building." : power.Hacked ? "A hacker holds the enemy's countdown." : power.Held ? "The enemy's countdown stands still: he has too little power." : "The enemy can strike when this is over. Destroy the building, or his power plants, before that.";
         Button(box, _ => { if (own) Battle.AimStrike(type); else LookAt(now, type, power.Player); }, new Tip(NameOf(type), about, own ? Act.Power : null));
         if (own) Own = box;
     }
