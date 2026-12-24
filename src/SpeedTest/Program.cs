@@ -267,7 +267,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map }, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] }, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
