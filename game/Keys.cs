@@ -129,6 +129,7 @@ public static class Keys
     /// <summary>What a pressed key means. Shift means "later" for orders and changes nothing for the rest, unless the key has a use of its own with Shift.</summary>
     public static Act? Find(Combo pressed)
     {
+        if (pressed.Code == Key.None) return null; // some keyboards have keys without a name
         foreach ((Act act, Combo[] keys) in _set) if (keys.Contains(pressed)) return act;
         if (!pressed.Shift) return null;
         // Shift with Stop opens the save menu in Red Alert 3, so it must not stop anybody.
@@ -136,7 +137,17 @@ public static class Keys
     }
 
     /// <summary>For keys that work as long as they are held.</summary>
-    public static bool Holds(Act act) => _set[act].Any(c => c.Code != Key.None && Input.IsPhysicalKeyPressed(c.Code));
+    public static bool Holds(Act act)
+    {
+        foreach (Combo keys in _set[act])
+        {
+            if (keys.Code == Key.None || !Input.IsPhysicalKeyPressed(keys.Code)) continue;
+            // With Alt or Ctrl the same key can mean something else.
+            var held = new Combo(keys.Code, Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta), Input.IsKeyPressed(Key.Alt), Input.IsKeyPressed(Key.Shift));
+            if (Find(held) == act) return true;
+        }
+        return false;
+    }
 
     /// <summary>Numbers are for groups, Esc is for the menu, and keys that are held with others cannot stand alone.</summary>
     public static bool CanUse(Key code) => code is not (Key.None or Key.Escape or Key.Shift or Key.Ctrl or Key.Alt or Key.Meta or Key.Capslock or >= Key.Key0 and <= Key.Key9);

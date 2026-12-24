@@ -43,6 +43,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 
     public override void _Process(double delta)
     {
+        if (Battle.Paused) _onMap = false;
         if (Clock > _nextMap) { _nextMap = Clock + 0.25; PaintMap(); }
         base._Process(delta);
     }

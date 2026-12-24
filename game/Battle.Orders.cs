@@ -31,14 +31,31 @@ public partial class Battle
         if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold)) return;
         foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
         Alerts.Forget(i => !Now.Alive[i]);
+        TakeFromPlan(i => !Now.Alive[i]);
+        foreach (Command order in _planned.ToArray())
+        {
+            if (order.Target < 0 || _notes.GetValueOrDefault(order) is not { TargetId: >= 0 } step || step.TargetId == Now.Id[order.Target]) continue;
+            Book.Drop(step);
+            _planned.Remove(order);
+        }
+    }
+
+    /// <summary>Takes units out of all orders that wait for the end of the planning.</summary>
+    private void TakeFromPlan(Func<int, bool> gone)
+    {
         for (int n = 0; n < _planned.Count; n++)
         {
             Command old = _planned[n];
-            _planned[n] = old with { Units = [.. old.Units.Where(i => Now.Alive[i])] };
+            if (!old.Units.Any(gone)) continue;
+            _planned[n] = old with { Units = [.. old.Units.Where(i => !gone(i))] };
             if (_notes.Remove(old, out Step? step)) _notes[_planned[n]] = step;
         }
-        _planned.RemoveAll(order => order.Target >= 0 && _notes.GetValueOrDefault(order) is { TargetId: >= 0 } step && step.TargetId != Now.Id[order.Target]);
+        _planned.RemoveAll(order => order.Units.Length == 0);
     }
+
+    // While the match stands still its answer to a switch is not back yet, so the last order counts.
+    public bool AutoOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetAuto && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Auto[unit];
+    public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
         ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
@@ -62,7 +79,7 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Pointer is not { } place) return (OrderKind.None, -1, false);
         bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
-        if (Input.IsKeyPressed(Key.Ctrl)) return (OrderKind.ForceFire, CellAt(place), later);
+        if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
         if (Pending != null) return (Pending.Value, CellAt(place), later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         return Now.Team[HoverUnit] == Player ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
@@ -84,7 +101,7 @@ public partial class Battle
     {
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length == 0 || SubgroupType.Ability == Ability.None) return;
-        bool on = !Now.Auto[units[0]];
+        bool on = !AutoOf(units[0]);
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
         Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
     }
@@ -151,6 +168,7 @@ public partial class Battle
         if (_demo) return;
         (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
+        if (Planning && order.Kind == OrderKind.None) TakeFromPlan(order.Units.Contains); // Stop takes back the plan too
         if (Book.Note(order) is { } step) _notes[order] = step;
         _orderTime = _time;
         _lastOrder = Now.Tick * TickLength;

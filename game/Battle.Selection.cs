@@ -42,6 +42,7 @@ public partial class Battle
         if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
     }
 
+    public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
     public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).Order().ToArray();
 
     private Vector3 Middle(IEnumerable<int> units)
@@ -85,6 +86,7 @@ public partial class Battle
 
     private void FixSubgroup()
     {
+        if (Selected.Count == 0) Pending = null; // nobody is left to carry it out
         if (Selected.Count > 0 && !Selected.Any(i => Now.Type[i] == Subgroup)) Subgroup = Selected.Select(i => Now.Type[i]).Min();
     }
 

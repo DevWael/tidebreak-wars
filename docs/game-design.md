@@ -52,6 +52,8 @@ Tidebreak Wars is a fast, colourful real-time strategy game where the sea is a s
 
 ## World and tone
 
+> **Changed on December 24, 2026:** the year is 2035 and the Soviet Union never fell. See [countries.md](countries.md). The sea, the vents and the tone stay.
+
 It is 1961, and the oceans have been rising and falling by tens of metres since the Halcyon Event of 1908 knocked the Moon into a tighter, lopsided orbit. Coastlines are temporary. Nations that once fought over borders now fight over high ground, deep harbours and the thermal vents the new tides uncovered.
 
 - **Fuel of the era:** *brine-fire*, a dense energy salt that crystallises around seabed vents. It powers everything from toasters to walking battleships.

@@ -361,6 +361,31 @@ public partial class SelfTest(Main main) : Node
         }
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
         await Point(new Vector3(186, 1, 112), "floods");
+        // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
+        await Tap(Key.Z, ctrl: true);
+        await Click(at(vent), MouseButton.Right);
+        await Tap(Key.S);
+        await Tap(Key.Z, ctrl: true);
+        await Until(() => steps.Count == 0, 60);
+        await Frames(5);
+        Check("Stop takes back what was planned", steps.Count == 0 && battle.Selected.All(i => battle.Now.Order[i] == OrderKind.None), $"{steps.Count}");
+
+        // A button that is let go while the menu is open must not stay down.
+        await Click(at(vent), MouseButton.Right);
+        Button(Window(new Vector2(700, 400)), MouseButton.Right, true);
+        await Frames(1);
+        await Tap(Key.Escape);
+        Button(Window(new Vector2(700, 400)), MouseButton.Right, false);
+        await Tap(Key.Escape);
+        int before = battle.OrdersGiven;
+        await Click(new Vector2(900, 500), MouseButton.Left);
+        Check("a mouse button let go in the menu is not held after it", battle.OrdersGiven == before && battle.ScrollFrom == null, $"{battle.OrdersGiven - before}");
+        await Tap(Key.Key5);
+        await Tap(Key.A);
+        battle.SelectOnly(-1);
+        Check("an order without anybody to carry it out is dropped", battle.Pending == null && battle.Selected.Count == 0);
+        await Tap(Key.Key5);
+        await Click(at(vent), MouseButton.Right);
         await Tap(Key.S);
         await Until(() => steps.Count == 0, 60);
         Check("S clears the list", steps.Count == 0 && battle.Now.Plan[unit].Length == 0);
@@ -451,8 +476,12 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         Shoot("risk");
         if (risk == null) return;
+        int warned = risk.Count;
         await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);
         Check("a click on the warning selects exactly those tanks", battle.Selected.Count > 0 && battle.Selected.SetEquals(risk.Units), $"{battle.Selected.Count} of {risk.Count}");
+        await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Right);
+        await Frames(40);
+        Check("a warning that was taken away stays away", !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk) && warned > 0);
         await Tap(Key.B);
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 0, 100);
         Check("B sends them home", battle.LastOrder?.Kind == OrderKind.Retreat && battle.Selected.Any(i => battle.Now.Moving[i]));

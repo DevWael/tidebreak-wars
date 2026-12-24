@@ -40,6 +40,19 @@ public partial class Battle
         }
     }
 
+    /// <summary>A button or key can be let go while a menu lies over the battle, and then nobody tells. So nothing is held after it.</summary>
+    private void LetGo()
+    {
+        _leftDown = _rightDown = null;
+        _formation = _formationEnd = null;
+        _dragging = _turning = _bothDown = _swallow = false;
+        DragBox = null;
+        if (_pendingStays) (Pending, _pendingStays) = (null, false);
+    }
+
+    /// <summary>Ctrl, or Command on a Mac.</summary>
+    public static bool HoldsCtrl(InputEventWithModifiers input) => input.CtrlPressed || input.MetaPressed;
+
     private void Click(InputEventMouseButton button)
     {
         bool left = button.ButtonIndex == MouseButton.Left;
@@ -56,7 +69,7 @@ public partial class Battle
                 return;
             }
             // Waiting for a place: A, D, G, Ctrl or Alt and then a click of either button.
-            if (left && Selected.Count > 0 && (Pending != null || button.CtrlPressed || button.AltPressed)) { OrderTo(button.Position, button.CtrlPressed, button.AltPressed || button.ShiftPressed); _swallow = true; return; }
+            if (left && Selected.Count > 0 && (Pending != null || HoldsCtrl(button) || button.AltPressed)) { OrderTo(button.Position, HoldsCtrl(button), button.AltPressed || button.ShiftPressed); _swallow = true; return; }
             if (left) { _leftDown = button.Position; if (button.DoubleClick) { SelectKindAt(button.Position); _swallow = true; } }
             else _rightDown = button.Position;
             return;
@@ -80,7 +93,7 @@ public partial class Battle
         else if (!left && _rightDown != null)
         {
             _rightDown = null;
-            if (!_dragging) OrderTo(button.Position, button.CtrlPressed, button.AltPressed || button.ShiftPressed);
+            if (!_dragging) OrderTo(button.Position, HoldsCtrl(button), button.AltPressed || button.ShiftPressed);
         }
         _dragging = false;
     }

@@ -23,7 +23,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         bool details = Battle.ShowsPlans;
         float fresh = Mathf.Clamp((Fresh - (float)Battle.SinceOrder) / 0.6f, 0, 1);
         var signs = new List<(Step Step, int Number, RouteLeg? Leg)>();
-        foreach (IGrouping<string, int> group in Battle.Selected.Where(i => Battle.Book.Of(i).Count > 0).GroupBy(i => string.Join(",", Battle.Book.Of(i).Select(s => s.Id))))
+        foreach (IGrouping<long, int> group in Battle.Selected.Where(i => Battle.Book.Of(i).Count > 0).GroupBy(Battle.Book.KeyOf))
         {
             Step[] steps = [.. Battle.Book.Of(group.First())];
             GroupRoute[] routes = [.. Battle.Routes.Groups.Where(r => r.Steps.Length > 0 && group.Contains(r.Units[0]))];
@@ -38,7 +38,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
                 RouteLeg? leg = routes.Where(r => r.Steps.Contains(steps[n])).Select(r => r.Legs[Array.IndexOf(r.Steps, steps[n])]).MaxBy(l => l.Arrive);
                 if (signs.All(s => s.Step != steps[n])) signs.Add((steps[n], n + 1, leg));
             }
-            foreach ((Step step, int number, RouteLeg? leg) in signs) DrawSign(now, step, number, leg, steps.Length > 1, details, strength);
+            foreach ((Step step, int number, RouteLeg? leg) in signs) DrawSign(now, step, number, leg, steps.Take(number - 1).LastOrDefault(s => !s.OnTheSpot)?.Cell ?? -1, steps.Length > 1, details, strength);
             StepsShown += signs.Count;
             signs.Clear();
         }
@@ -131,10 +131,10 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         }
     }
 
-    private void DrawSign(Snapshot now, Step step, int number, RouteLeg? leg, bool many, bool details, float strength)
+    private void DrawSign(Snapshot now, Step step, int number, RouteLeg? leg, int before, bool many, bool details, float strength)
     {
         // Some steps have no place of their own: they happen where the one before ends.
-        int cell = step.OnTheSpot || step.Order.Kind == OrderKind.Retreat ? leg is { Found: true } ? leg.Goal : -1 : step.Cell;
+        int cell = step.OnTheSpot ? leg is { Blind: false } ? leg.Goal : before : step.Order.Kind == OrderKind.Retreat ? leg is { Found: true, Blind: false } ? leg.Goal : -1 : step.Cell;
         if (cell < 0) return;
         Color colour = leg is { Found: false } || leg?.Risk is Risk.SeaFirst or Risk.NoWayBack ? Danger : Of(step.Order.Kind);
         if (step.Order.CellEnd >= 0 && OnScreen(Battle.GroundOf(step.Order.Cell)) is { } a && OnScreen(Battle.GroundOf(step.Order.CellEnd)) is { } b)
@@ -154,8 +154,15 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             Plain(this, corner + new Vector2(0, 5.5f), $"{number}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
         bool sea = step.Order.Kind == OrderKind.AwaitTide; // that time is known to everybody
-        if (leg == null || leg.Blind && !sea || !details && leg.Risk == Risk.None && leg.Found) return;
-        Plate(this, at + new Vector2(30, 1), sea ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
+        if (sea)
+        {
+            // Counted from now, because the time of arrival would tell how far an unknown way is.
+            int turns = Tide.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
+            if (turns > 0) Plate(this, at + new Vector2(30, 1), $"{(TidePhase)step.Order.Cell} in {Minutes(turns)}", 17, new Color(Ink, strength));
+            return;
+        }
+        if (leg == null || leg.Blind || !details && leg.Risk == Risk.None && leg.Found) return;
+        Plate(this, at + new Vector2(30, 1), leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
         if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, 16, new Color(Bad, strength));
     }
 
