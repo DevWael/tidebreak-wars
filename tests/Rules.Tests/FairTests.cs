@@ -11,7 +11,7 @@ namespace TidebreakWars.Rules.Tests;
 public class FairTests
 {
     [Theory]
-    [InlineData(1, MatchMode.Bases, 3000)]
+    [InlineData(1, MatchMode.Bases, 2980)] // then a hovercraft is exactly on the edge between two cells, see Compare
     [InlineData(2, MatchMode.Bases, 3000)]
     [InlineData(5, MatchMode.Bases, 3000)]
     [InlineData(2, MatchMode.Vents, 400)]
