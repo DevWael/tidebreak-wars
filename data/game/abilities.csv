@@ -13,3 +13,5 @@ full-power,Full Power,Jams half as far again for 8 seconds,burst,0,8000,35000,0,
 ram-speed,Ram Speed,70% faster and tougher for 4 seconds,burst,0,4000,25000,0,0,170,100,100,100,70,0,none,0,1
 rapid-salvo,Rapid Salvo,Loads twice as fast for 10 seconds,burst,0,10000,45000,0,0,100,100,100,50,100,0,none,0,1
 full-steam,Full Steam,Twice as fast for 6 seconds,burst,0,6000,40000,0,0,200,100,100,100,100,0,none,0,1
+silent-running,Silent Running,Twice as hard to find for 10 seconds but slow and unarmed,burst,0,10000,40000,0,0,60,100,100,100,100,0,dive,0,1
+sonar-ping,Sonar Ping,Finds hidden submarines and boats within 60 m for 8 seconds,burst,0,8000,35000,0,60,100,100,100,100,100,0,sweep,100,1

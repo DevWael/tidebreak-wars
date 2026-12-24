@@ -10,12 +10,12 @@ public class RulesTests
 
     [Theory]
     [InlineData(0, TidePhase.Ebb)]
-    [InlineData(89, TidePhase.Ebb)]
-    [InlineData(90, TidePhase.Rising)]
-    [InlineData(150, TidePhase.Flood)]
-    [InlineData(240, TidePhase.Falling)]
-    [InlineData(300, TidePhase.Ebb)]
-    public void Tide_follows_the_five_minute_clock(int second, TidePhase phase) =>
+    [InlineData(149, TidePhase.Ebb)]
+    [InlineData(150, TidePhase.Rising)]
+    [InlineData(240, TidePhase.Flood)]
+    [InlineData(390, TidePhase.Falling)]
+    [InlineData(480, TidePhase.Ebb)]
+    public void Tide_follows_the_eight_minute_clock(int second, TidePhase phase) =>
         Assert.Equal(phase, Tide.Phase(second * Tide.TicksPerSecond));
 
     [Fact]

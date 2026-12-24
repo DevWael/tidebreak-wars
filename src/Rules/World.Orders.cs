@@ -138,7 +138,8 @@ public sealed partial class World
         }
         else if (ability.Use == AbilityUse.Burst)
         {
-            if (IsSwimming(i)) return;
+            if (IsSwimming(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
+            if (ability.Effect == Effect.Dive) _upUntil[i] = Math.Min(_upUntil[i], Tick + DiveTicks); // the gun is silent from now on
             // For example Surge Boost: 60% faster for 4 seconds.
             _boostUntil[i] = Tick + ability.Lasts;
             AbilityReady[i] = Tick + ability.Rest;
@@ -255,7 +256,8 @@ public sealed partial class World
         Order[i] = order;
         _step[i] = _march[i] = _guard[i] = -1;
         _pace[i] = 0;
-        _goal[i] = PathFinder.Safety;
+        // A submarine is safe where it can hide, and not where it lies in the shallows for everybody to see.
+        _goal[i] = TypeOf(i).Dives > 0 && DeepPlace(i) is >= 0 and var deep ? deep : PathFinder.Safety;
         Request(i);
     }
 
@@ -446,6 +448,7 @@ public sealed partial class World
             _goal[i] = -1;
             return;
         }
+        if (!found && Order[i] == OrderKind.Retreat && _goal[i] >= 0 && _step[i] < 0) { _goal[i] = PathFinder.Safety; Request(i); return; } // it does not get to deep water in time
         if (_goal[i] == PathFinder.Safety)
         {
             if (found && path.Count > 0) Reserve(i, path[^1].Cell, 60 * Tide.TicksPerSecond);

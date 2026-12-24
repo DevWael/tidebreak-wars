@@ -12,7 +12,7 @@ import pacing
 
 ROOT = Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "design/screens"
-PHASES = [("ebb", 90), ("rising", 60), ("flood", 90), ("falling", 60)]
+PHASES = [("ebb", 150), ("rising", 90), ("flood", 150), ("falling", 90)]
 problems = []
 
 
@@ -28,7 +28,7 @@ def table(name):
 
 def tide_at(clock):
     minutes, seconds = map(int, clock.split(":"))
-    left = (minutes * 60 + seconds) % 300
+    left = (minutes * 60 + seconds) % sum(length for _, length in PHASES)
     for phase, length in PHASES:
         if left < length:
             return phase, length - left

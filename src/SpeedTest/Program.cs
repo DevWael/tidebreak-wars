@@ -11,7 +11,7 @@ using TidebreakWars.Rules;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
-//   dotnet run -c Release --project src/SpeedTest -- duels [money] [names ...]            every armed unit against every other for the same money, on open ground.
+//   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
@@ -27,7 +27,7 @@ var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Enviro
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
-if (mode == "duels") return Duels(Number(1, 4000), args.Skip(2).ToArray());
+if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
@@ -77,7 +77,7 @@ int Crowds(int units, int minutes, int replays, int buildings)
     }
 }
 
-int Duels(int money, string[] only)
+int Duels(int money, string[] only, bool eyes)
 {
     Catalogue types = Catalogue.Standard;
     UnitType[] all = [.. types.All.Where(t => !t.IsBuilding && t.Damage > 0 && (only.Length == 0 || only.Contains(t.Id)))];
@@ -112,6 +112,7 @@ int Duels(int money, string[] only)
             }
         for (int i = 0; i < world.Count; i++) world.Auto[i] = true;
         int[] start = [Worth(0), Worth(1)];
+        if (eyes) world.OpenEyes(mapKnown: true, light: false); // each side only shoots at what it sees, which matters for whoever hides
         for (int t = 0; t < 90 * Tide.TicksPerSecond && Worth(0) > 0 && Worth(1) > 0; t++)
         {
             if (t % 100 == 0)
