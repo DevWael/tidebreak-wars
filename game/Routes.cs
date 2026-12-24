@@ -42,7 +42,7 @@ public sealed class Routes(Battle battle)
         }
         Snapshot now = battle.Now;
         var groups = battle.Selected.Where(i => battle.Book.Of(i).Count > 0)
-            .GroupBy(i => (now.Type[i], string.Join(",", battle.Book.Of(i).Select(s => s.Id))))
+            .GroupBy(i => (now.Type[i], battle.Book.KeyOf(i)))
             .OrderByDescending(g => g.Count()).Take(MostGroups).Select(g => (Units: g.ToArray(), Steps: battle.Book.Of(g.First()).ToArray(), Key: g.Key.ToString())).ToList();
         (OrderKind kind, int cell, bool later) = battle.Intent();
         int[] kinds = cell < 0 ? [] : [.. battle.Selected.Select(i => now.Type[i]).Distinct().Order().Take(3)];

@@ -33,7 +33,7 @@ public sealed partial class World
                 int[] all = [.. group];
                 for (int n = 0; n < all.Length; n++)
                 {
-                    bool place = command.Cell >= 0 && command.Kind != OrderKind.AwaitTide;
+                    bool place = command.Cell >= 0 && command.Kind is not (OrderKind.AwaitTide or OrderKind.ForceFire); // all shells go to one spot
                     _plan[all[n]].Add((command.Kind, !place ? command.Cell : command.CellEnd < 0 ? Slot(all, n, command.Cell) : OnLine(all.Length, n, command.Cell, command.CellEnd), command.Target, pace));
                 }
             }
@@ -148,6 +148,7 @@ public sealed partial class World
     /// <summary>Starts the next waypoint. Returns false when there is none.</summary>
     private bool NextWaypoint(int i)
     {
+        _later[i] = -1; // what waited for the tide is over
         if (_plan[i].Count == 0) return false;
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
@@ -255,7 +256,8 @@ public sealed partial class World
         Request(i);
     }
 
-    private int FiringPlace(int i, int goal)
+    /// <param name="ever">Also places that the sea has closed now.</param>
+    private int FiringPlace(int i, int goal, bool ever = false)
     {
         Mover kind = Kind[i];
         int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
@@ -266,7 +268,7 @@ public sealed partial class World
             {
                 int cell = y * Map.Width + x;
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach || Map.Region(kind, cell) != region) continue;
-                if (Map.IsClosed(kind, cell, Tick) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
+                if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(kind, cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
                 nearest = Distance(i, cell);
                 best = cell;
             }
