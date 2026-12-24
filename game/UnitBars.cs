@@ -7,10 +7,14 @@ namespace TidebreakWars.Game;
 /// <summary>Health bars, group numbers and warnings above the units.</summary>
 public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 {
+    private readonly int[] _group = new int[Snapshot.Capacity];
     private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
     protected override void Paint(Snapshot now)
     {
+        // The number of the group of each selected unit. The smallest one counts.
+        Array.Fill(_group, -1);
+        for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i]) continue;
@@ -30,7 +34,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             DrawRect(bar with { Size = new Vector2(wide * health, high) }, colour);
             DrawRect(bar with { Size = new Vector2(wide * health, 1.5f) }, new Color(1, 1, 1, 0.35f));
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
-            for (int g = 0; g < 10 && chosen; g++) if (Battle.GroupMembers(g)?.Contains(i) == true) { Text(this, at + new Vector2(-wide / 2 - 11, 8), $"{g}", 15, Ink, font: Strong); break; }
+            if (chosen && _group[i] >= 0) Text(this, at + new Vector2(-wide / 2 - 11, 8), $"{_group[i]}", 15, Ink, font: Strong);
             if (pointed) Text(this, at + new Vector2(0, -7), $"{(now.Team[i] == Battle.Player ? "" : "Enemy ")}{type.Name}", 16, now.Team[i] == Battle.Player ? Ink : TeamColour[1].Lightened(0.25f), HorizontalAlignment.Center, Strong);
             if (now.Caught[i] && now.Team[i] == Battle.Player && Clock % 0.8 < 0.55)
                 Text(this, at + new Vector2(0, pointed ? -26 : -6), now.Kind[i] == Mover.Ship ? "Aground" : "Drowning", 16, Bad, HorizontalAlignment.Center, Strong);

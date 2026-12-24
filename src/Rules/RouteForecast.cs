@@ -25,6 +25,8 @@ public sealed record RouteLeg(OrderKind Kind, int Goal, bool Found, IReadOnlyLis
 {
     /// <summary>The way leads over ground that the player has not explored. What comes after that point is left out: only the goal is there.</summary>
     public bool Blind { get; init; }
+    /// <summary>The cell from which it sets off.</summary>
+    public int From { get; init; } = -1;
     public Risk Risk => Points.Count == 0 ? Risk.None : Points.Any(p => p.Risk == Risk.SeaFirst) ? Risk.SeaFirst : Points[^1].Risk;
 }
 
@@ -49,7 +51,7 @@ public sealed class RouteForecast(World world)
         var legs = new List<RouteLeg>();
         foreach ((OrderKind kind, int cell) in steps)
         {
-            RouteLeg leg = Step(team, type, start, tick, kind, cell);
+            RouteLeg leg = Step(team, type, start, tick, kind, cell) with { From = start };
             legs.Add(leg);
             if (leg.Points.Count > 0) start = leg.Points[^1].Cell;
             tick = leg.Done;
@@ -68,12 +70,22 @@ public sealed class RouteForecast(World world)
             RouteLeg veiled = Veil(leg, knows);
             return veiled with { Blind = true, Wait = 0, WaitAt = -1, Points = [.. veiled.Points.Select(p => p with { Risk = Risk.None })] };
         }
-        if (!leg.Found) return leg.Goal < 0 || knows(leg.Goal) ? leg : leg with { Found = true, Blind = true, Points = [new RoutePoint(leg.Goal, leg.Arrive, Risk.None)] };
+        // That there is no way is only certain when the player knows the ground between.
+        if (!leg.Found) return leg.Goal < 0 || KnowsBetween(leg.From, leg.Goal, knows) ? leg : leg with { Found = true, Blind = true, Points = [new RoutePoint(leg.Goal, leg.Arrive, Risk.None)] };
         int known = 0;
         while (known < leg.Points.Count && knows(leg.Points[known].Cell)) known++;
-        if (known == leg.Points.Count) return leg;
+        if (known == leg.Points.Count && (leg.Goal < 0 || knows(leg.Goal))) return leg;
         RoutePoint end = new(leg.Goal >= 0 ? leg.Goal : leg.Points[^1].Cell, leg.Arrive, Risk.None);
         return leg with { Blind = true, Points = [.. leg.Points.Take(known).Select(p => p with { Risk = p.Risk == Risk.NoWayBack ? Risk.None : p.Risk }), end], Wait = 0, WaitAt = -1 };
+    }
+
+    private static bool KnowsBetween(int from, int to, Func<int, bool> knows)
+    {
+        if (from < 0) return knows(to);
+        int steps = Math.Max(1, Math.Max(Math.Abs(from % Map.Width - to % Map.Width), Math.Abs(from / Map.Width - to / Map.Width)));
+        for (int n = 0; n <= steps; n++)
+            if (!knows((from / Map.Width * (steps - n) + to / Map.Width * n) / steps * Map.Width + (from % Map.Width * (steps - n) + to % Map.Width * n) / steps)) return false;
+        return true;
     }
 
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)

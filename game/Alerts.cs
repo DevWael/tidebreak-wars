@@ -54,7 +54,7 @@ public sealed class Alerts(Battle battle)
         if (alert == null)
         {
             _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent });
-            if (_all.Count > Remembered) _all.RemoveAt(0);
+            MakeRoom();
         }
         alert.Place = place;
         alert.Last = Clock;
@@ -68,7 +68,17 @@ public sealed class Alerts(Battle battle)
     /// <summary>Units that are gone: soon others can have their numbers.</summary>
     public void Forget(Predicate<int> gone) { foreach (Alert alert in _all) alert.Units.RemoveWhere(gone); }
 
-    public void Drop(Alert alert) => _all.Remove(alert);
+    /// <summary>The player has seen it. A warning about the sea then stays away until that danger is over.</summary>
+    public void Drop(Alert alert)
+    {
+        _all.Remove(alert);
+        if (alert.Kind == AlertKind.TideRisk) _seen.Add(battle.Match.World.Types[alert.Types.Keys.First()].Mover);
+    }
+
+    private readonly HashSet<Mover> _seen = [];
+
+    // The oldest news goes first, but never a danger that is still there.
+    private void MakeRoom() { if (_all.Count > Remembered) _all.RemoveAt(Math.Max(0, _all.FindIndex(a => a.Kind != AlertKind.TideRisk))); }
 
     /// <summary>Called after every tick.</summary>
     public void Update(double clock)
@@ -97,11 +107,12 @@ public sealed class Alerts(Battle battle)
         {
             int[] units = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] == mover && !now.Moving[i] && Left(i) < RiskTicks)];
             Alert? alert = _all.Find(a => a.Kind == AlertKind.TideRisk && battle.Match.World.Types[a.Types.Keys.First()].Mover == mover);
-            if (units.Length == 0) { if (alert != null) _all.Remove(alert); continue; }
+            if (units.Length == 0) { if (alert != null) _all.Remove(alert); _seen.Remove(mover); continue; }
+            if (_seen.Contains(mover)) continue;
             if (alert == null)
             {
                 _all.Add(alert = new Alert(AlertKind.TideRisk, now.Place[units[0]], Clock));
-                if (_all.Count > Remembered) _all.RemoveAt(0);
+                MakeRoom();
                 battle.Sounds.Play("alert");
             }
             alert.Units.Clear();

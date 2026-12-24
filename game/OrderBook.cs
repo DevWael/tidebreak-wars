@@ -41,10 +41,22 @@ public sealed class OrderBook
         var step = new Step(order);
         foreach (int unit in order.Units)
         {
-            if (!order.Queue) _steps[unit].Clear();
+            // An ability used at once ends no order by itself. When the rules drop the plan for it, Follow sees that.
+            if (!order.Queue && order.Kind != OrderKind.Ability) _steps[unit].Clear();
             if (order.Kind != OrderKind.None && (order.Kind != OrderKind.Ability || order.Queue)) _steps[unit].Add(step);
         }
         return step;
+    }
+
+    /// <summary>An order that never reaches the match.</summary>
+    public void Drop(Step step) { foreach (List<Step> steps in _steps) steps.Remove(step); }
+
+    /// <summary>Tells apart what units still have to do: the same number means the same steps.</summary>
+    public long KeyOf(int unit)
+    {
+        long key = 0;
+        foreach (Step step in _steps[unit]) key = key * 1_000_003 + step.Id;
+        return key;
     }
 
     /// <summary>Drops the steps that are done. Called between two ticks, when the rules stand still.</summary>
