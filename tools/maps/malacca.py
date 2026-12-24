@@ -17,7 +17,7 @@ BASE = (136, 330)
 FLEET = (152, 214)
 YARD = (160, 246)
 FRONT = (182, 340)
-PLATEAU = [(40, 292), (88, 276), (140, 284), (186, 298), (204, 334), (192, 376), (150, 398), (92, 404), (44, 388), (10, 346)]
+PLATEAU = [(20, 290), (80, 272), (140, 280), (190, 294), (210, 334), (198, 380), (152, 404), (92, 412), (30, 400), (-14, 350)]
 RAMPS = [[(184, 326), (214, 312), (252, 300)], [(166, 380), (188, 404), (206, 440)], [(60, 380), (44, 410), (40, 446)]]
 SHORE = [(-60, 40), (-10, 76), (44, 100), (78, 142), (96, 196), (132, 272), (186, 280), (222, 262), (252, 282), (262, 330), (248, 384), (262, 436), (296, 478), (318, 530), (330, 586)]
 RIVER = [(-120, 250, 15, 2.6), (-40, 262, 17, 3.2), (24, 244, 20, 4.0), (76, 226, 27, 4.8), (128, 240, 36, 5.2), (166, 238, 40, 5.6), (204, 214, 44, 6), (236, 180, 50, 6.6)]
@@ -25,7 +25,7 @@ STRAIT = [(-60, -140, 120, 10), (60, -40, 104, 9), (150, 60, 88, 8.4), (228, 150
 # Reefs that close the strait at Ebb: middle, half width.
 REEFS = [[(236, 296, 20), (268, 268, 26), (300, 250, 25), (334, 226, 26), (372, 200, 24), (398, 178, 20)], [(70, 88, 17), (112, 60, 22), (150, 40, 20)], [(276, 420, 20), (308, 400, 23), (330, 372, 15)]]
 TOWERS = [(286, 300, 17, 19), (344, 190, 14, 16), (108, 96, 15, 18), (212, 236, 9, 12), (318, 432, 13, 17)]     # x, z, radius, height
-HILLS = [(16, 200, 46, 11), (8, 470, 50, 12), (150, 470, 34, 9), (214, 540, 40, 10)]
+HILLS = [(16, 190, 50, 11), (6, 500, 56, 12), (214, 552, 40, 10)]
 PATHS = [[(150, 344), (184, 326), (214, 312), (252, 300)], [(150, 356), (166, 380), (188, 404), (206, 440), (236, 470), (262, 520), (270, 600)], [(100, 360), (60, 380), (44, 410), (40, 446), (84, 500), (140, 516), (200, 490), (236, 470)], [(40, 446), (-20, 470), (-120, 440)]]
 VENTS = [(72, 344), (222, 474), (62, 132)]
 ESTATE = [(84, 430), (160, 424), (206, 452), (190, 500), (120, 496), (70, 470)]       # a plantation of palms in rows
@@ -105,7 +105,7 @@ def build():
     land, reef, p = r["land"], r["reef"], r["plateau"]
     # ---- The seabed: sand that falls away to the strait, coral heads in the shallows ----
     away = -land
-    height = np.interp(away, [-10, 0, 14, 40, 90, 200], [1.2, 0.35, -0.5, -1.5, -2.6, -4.5]) + 0.45 * middle * step(6, 30, away) + 0.3 * large
+    height = np.interp(away, [-10, 0, 14, 60, 140, 280], [1.2, 0.35, -0.5, -1.2, -2.1, -4.6]) + 0.45 * middle * step(6, 30, away) + 0.3 * large
     height -= r["deep"] * (1 + 0.10 * large) * step(-40, 0, r["sea"])
     heads = step(0.30, 0.62, noise(x, z, 19, SEED + 4, 3)) * step(8, 24, away) * step(-6, -1, height + 3.2) * step(-5.5, -3.4, height)
     height = np.maximum(height, mix(height, -0.7 + 0.3 * small, heads))
@@ -117,7 +117,7 @@ def build():
     height = np.maximum(height, mix(height, 0.95 + 0.2 * small, cay))
 
     # ---- Mangrove: mud between the lines of Ebb and Flood, cut by creeks ----
-    fringe = 30 + 16 * large + 9 * middle
+    fringe = np.clip(34 + 44 * noise(x, z, 105, SEED + 13, 2) + 10 * middle, 12, 92)
     beach = step(0.20, 0.42, noise(x, z, 90, SEED + 7, 2)) * step(0, 6, -r["river"] + 26)       # open sand here and there
     grown = step(-3, 3, land) * step(fringe + 4, fringe - 4, land) * (1 - beach)
     mud = 0.62 + 0.55 * step(0, 26, land) + 0.10 * small
@@ -131,7 +131,7 @@ def build():
     # ---- Hills, river, towers ----
     hill = r["hill"] * step(fringe, fringe + 26, land) * step(-2, -16, p)
     ribs = ridges(x, z, 26, SEED + 9, octaves=3)
-    hill = hill * (0.72 + 0.42 * ribs)
+    hill = hill * (0.78 + 0.30 * blur(ribs, 2.5))
     height = height + hill
     river = step(-7, 5, r["river"] + 2.5 * middle)
     height = mix(height, np.minimum(height, -np.maximum(r["deep"], 1.6)), river)
@@ -195,7 +195,7 @@ def paint(w, r):
     pic = lerp(pic, lerp(c3("a8653f") * np.ones_like(pic), c3("bf8a5c"), 0.5 + small), 0.88 * red)
     # Limestone: grey and white with ochre streaks; laterite on the bluffs.
     lean = slope(blur(h, 0.8))
-    steep = step(0.55, 1.0, lean + 0.15 * fine) * step(0.4, 1.2, h)
+    steep = step(0.55, 1.0, lean + 0.15 * fine) * step(0.4, 1.2, h) * (1 - 0.94 * r["jungle"])
     lime = step(0.4, 1.5, r["tower"])
     rock = lerp(c3("9c958a") * np.ones_like(pic), c3("c9c2b2"), 0.5 + 0.8 * noise(x, z, 5, SEED + 28, 3))
     rock = lerp(rock, c3("9a7048"), 0.5 * step(0.2, 0.6, noise(x, z, 9, SEED + 29, 2)))

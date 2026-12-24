@@ -38,7 +38,10 @@ def write_land(name, height, kind):
 
 
 def write_plan(name, plan):
-    """One line for each thing, so that people can read it."""
+    """One line for each thing, so that people can read it. A sketch writes nothing: a plan without its land would break the game."""
+    import land
+    if land.GRID != 1:
+        return
     line = lambda v: json.dumps(v, ensure_ascii=False)
     rows = [f"  {line(k)}: " + ("[\n" + ",\n".join("    " + line(e) for e in v) + "\n  ]" if isinstance(v, list) and v else line(v)) for k, v in plan.items()]
     (ROOT / "data/maps" / f"{name}.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")
