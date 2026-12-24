@@ -88,7 +88,7 @@ public sealed partial class World
         _lastHit[enemy] = Tick;
         _attacker[enemy] = i;
         Nerve[enemy] = Math.Max(100, Nerve[enemy] - TypeOf(i).Damage * 60 / TypeOf(enemy).Health);
-        if (Health[enemy] <= 0) { LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
+        if (Health[enemy] <= 0) { if (Kind[enemy] != Mover.Fixed) LostInBattle[Team[enemy]]++; Shake(enemy); Destroy(enemy, EventKind.Destroyed); return; }
     }
 
     /// <summary>Force attack: shells land on a place and hurt anyone there, friends too.</summary>
@@ -109,6 +109,7 @@ public sealed partial class World
     {
         Alive[i] = false;
         Aim[i] = -1;
+        if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
         Release(i);
         Halt(i);
         _plan[i].Clear();
@@ -128,7 +129,7 @@ public sealed partial class World
                 Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
             }
-            else if (Health[i] < full && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
+            else if (Health[i] < full && Kind[i] != Mover.Fixed && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second
         }
     }

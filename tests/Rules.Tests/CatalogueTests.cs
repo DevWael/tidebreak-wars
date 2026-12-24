@@ -7,8 +7,8 @@ public class CatalogueTests
 {
     private static readonly string Units = Catalogue.BuiltIn("units.csv"), Damage = Catalogue.BuiltIn("damage.csv");
     // A cheap, quick tank with a weak gun, and a hauler without any weapon.
-    private const string Scout = "scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400";
-    private const string Hauler = "hauler,Hauler,concord,land,light,none,halberd,600,700,9000,70,40,bullet,0,0,0,0,0,0,0,0,0,2900,-2300 2300,5200";
+    private const string Scout = "scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0";
+    private const string Hauler = "hauler,Hauler,concord,land,light,none,halberd,600,700,9000,70,40,bullet,0,0,0,0,0,0,0,0,0,2900,-2300 2300,5200,0,0,0";
 
     [Fact]
     public void Damage_follows_the_type_of_the_weapon_and_the_armour()
@@ -27,9 +27,9 @@ public class CatalogueTests
 
     [Theory]
     [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400", "cells")]
-    [InlineData("scout-car,Scout Car,concord,wheels,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400", "mover")]
-    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,6.5,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400", "speed_mm_s")]
-    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,530,45,85,150,100,50,50,0,2100,-1300 1300,3400", "reload_ms")]
+    [InlineData("scout-car,Scout Car,concord,wheels,light,none,halberd,400,300,10000,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0", "mover")]
+    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,6.5,90,140,bullet,10,500,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0", "speed_mm_s")]
+    [InlineData("scout-car,Scout Car,concord,land,light,none,halberd,400,300,10000,90,140,bullet,10,530,45,85,150,100,50,50,0,2100,-1300 1300,3400,0,0,0", "reload_ms")]
     public void A_mistake_in_the_table_is_named(string row, string column) =>
         Assert.Contains(column, Assert.Throws<FormatException>(() => new Catalogue(Units + row, Damage)).Message);
 

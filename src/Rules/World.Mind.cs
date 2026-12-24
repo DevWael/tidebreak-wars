@@ -91,7 +91,7 @@ public sealed partial class World
                     if (other == i) continue;
                     long square = DistanceBetween(i, other);
                     if (square > 100_000L * 100_000) continue;
-                    if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000) comrades++; continue; }
+                    if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000 && Kind[other] != Mover.Fixed) comrades++; continue; }
                     int range = RangeOf(other);
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
@@ -120,7 +120,7 @@ public sealed partial class World
     }
 
     /// <summary>What a unit counts for in a fight: its price times the health it has left.</summary>
-    private long Strength(int i) => (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
+    private long Strength(int i) => TypeOf(i).Damage == 0 ? 0 : (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100);
 
     /// <summary>The gain and the loss each second at a place. A target just out of range still pulls a little.</summary>
     private (long Gain, long Loss, int Target) Judge(int i, long x, long y, long range)

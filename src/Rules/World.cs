@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, SetRally, Build, Cancel, Place, Sell }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -11,14 +11,15 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
+/// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
 /// <param name="Cautious">Refuse to go where the unit would be trapped. Bots use this; a player's order always wins.</param>
-public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false);
+public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, int[] Units, bool Cautious = false, int CellEnd = -1, bool Queue = false, int Type = -1);
 
 /// <summary>Something the drawing side shows or plays a sound for. Unit and Other are slots, or a vent and a side for VentTaken.</summary>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat)
@@ -134,14 +135,17 @@ public sealed partial class World
 
     public int Random(int limit) => _random.Next(limit);
 
-    /// <summary>Adds a unit at the free place nearest to a cell. Returns its slot, or -1 when the match is full.</summary>
+    /// <summary>
+    /// Adds a unit at the free place nearest to a cell, or a building with its middle right there: ask CanPlace first.
+    /// Returns its slot, or -1 when the match is full.
+    /// </summary>
     public int Add(int type, byte player, int cell)
     {
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         X[i] = _checkX[i] = Map.CentreX(cell);
@@ -153,10 +157,22 @@ public sealed partial class World
         Auto[i] = unit.Ability == Ability.SurgeBoost; // it never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
-        Reserve(i, cell, 60 * Tide.TicksPerSecond);
+        Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
+        if (unit.IsBuilding) Map.Block(unit, cell, true);
         Note(EventKind.Arrived, i, player);
         return i;
     }
+
+    /// <summary>Whether the ground is level and free for a building with its middle at a cell. Units on it do not count: they drive out.</summary>
+    public bool CanPlace(int type, int cell)
+    {
+        int covered = 0;
+        foreach (int under in Map.Under(Types[type], cell)) { if (!Map.CanPark(Mover.Land, under)) return false; covered++; }
+        return covered == Types[type].Wide * Types[type].Deep;
+    }
+
+    /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
+    internal void Remove(int i) => Destroy(i, EventKind.Sold);
 
     /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
     private bool TakeSlot(out int i)
@@ -208,9 +224,10 @@ public sealed partial class World
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
-            if ((Tick + i) % 40 == 0) Think(i);
+            bool moves = Kind[i] != Mover.Fixed;
+            if (moves && (Tick + i) % 40 == 0) Think(i);
             if (!Settings.Combat) continue;
-            if ((Tick + i / 2) % MindEvery == 0) Mind(i);
+            if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
             Fight(i);
         }
         if (Settings.Combat) Resolve();

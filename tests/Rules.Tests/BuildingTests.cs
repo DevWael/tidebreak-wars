@@ -1,0 +1,203 @@
+using TidebreakWars.Rules;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>A building is a unit with speed 0. The rows here are only for the tests: bases come with their own.</summary>
+public class BuildingTests
+{
+    private const string Rows =
+        "plant,Fusion Plant,concord,fixed,heavy,none,plant,700,1600,0,0,60,energy,0,0,0,0,0,0,0,0,0,1,,7000,12,9,50\n" +
+        "turret,Sentinel Turret,concord,fixed,heavy,none,turret,800,1600,0,0,95,energy,180,2000,70,90,60,100,150,120,0,1,,4000,6,6,-10\n" +
+        "hall,Harbour Command,concord,fixed,heavy,none,hall,3500,5000,0,0,150,energy,0,0,0,0,0,0,0,0,0,1,,13000,26,26,20\n";
+    private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv") + Rows, Catalogue.BuiltIn("damage.csv"));
+    private static readonly int Tank = Types.Find("halberd"), Plant = Types.Find("plant"), Turret = Types.Find("turret"), Hall = Types.Find("hall");
+    private static readonly int Home = Map.Home(0, Mover.Land);
+
+    private readonly World _world = new(1, 40, WorldSettings.Match, Types);
+    private void Run(int seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _world.Step(); each?.Invoke(); } }
+
+    [Fact]
+    public void A_turret_shoots_what_comes_near_and_stays_where_it_is()
+    {
+        int turret = _world.Add(Turret, 0, Home), enemy = _world.Add(Tank, 1, Home + 25);
+        int x = _world.X[turret];
+        Assert.Equal(Map.CentreX(Home), x);
+        _world.Give(new Command(0, OrderKind.Move, Home - 20, -1, [turret]));
+        _world.Give(new Command(0, OrderKind.Retreat, -1, -1, [turret]));
+        Run(20);
+        Assert.False(_world.Alive[enemy]);
+        Assert.Equal((x, OrderKind.None), (_world.X[turret], _world.Order[turret]));
+        Assert.True(_world.Health[turret] < Types[Turret].Health * 100); // and nobody repairs it for nothing
+    }
+
+    [Fact]
+    public void Idle_units_attack_a_building_in_reach_and_its_loss_is_no_lost_unit()
+    {
+        int plant = _world.Add(Plant, 1, Home + 20);
+        for (int n = 0; n < 4; n++) _world.Add(Tank, 0, Home + (n - 2) * 6 * Map.Width);
+        Run(30);
+        Assert.False(_world.Alive[plant]);
+        Assert.Equal(0, _world.LostInBattle[1]);
+        Assert.True(_world.CanPlace(Plant, Home + 20));
+    }
+
+    [Theory]
+    [InlineData("bullet", 25 * 25 / 100)]
+    [InlineData("he", 50 * 150 / 100)]
+    [InlineData("energy", 125)]
+    public void Damage_to_a_building_counts_its_armour_and_that_it_is_a_building(string damage, int percent)
+    {
+        string row = $"gun,Gun,concord,land,light,none,halberd,400,300,10000,90,140,{damage},10,500,45,85,100,100,100,100,0,2100,0,3400,0,0,0\n";
+        var types = new Catalogue(Catalogue.BuiltIn("units.csv") + Rows + row, Catalogue.BuiltIn("damage.csv"));
+        Assert.Equal(percent, types.Against(types.Find("gun"), types.Find("plant")));
+    }
+
+    [Fact]
+    public void Units_drive_around_a_building_even_when_it_is_put_in_their_way()
+    {
+        int tank = _world.Add(Tank, 0, Home - 30), goal = Home + 30;
+        _world.Give(new Command(0, OrderKind.Move, goal, -1, [tank]));
+        Run(2);
+        int hall = _world.Add(Hall, 0, Home);
+        var ground = Map.Under(Types[Hall], Home).ToHashSet();
+        Assert.Equal(13 * 13, ground.Count);
+        Run(25, () => Assert.DoesNotContain(_world.CellOf(tank), ground));
+        Assert.True(Math.Abs(_world.X[tank] - Map.CentreX(goal)) < 5000);
+        Assert.True(_world.Alive[hall]);
+    }
+
+    [Fact]
+    public void A_unit_under_a_new_building_drives_out()
+    {
+        int tank = _world.Add(Tank, 0, Home);
+        _world.Add(Hall, 0, Home);
+        _world.Give(new Command(0, OrderKind.Move, Home - 20, -1, [tank]));
+        Run(15);
+        Assert.False(_world.Map.IsBlocked(_world.CellOf(tank)));
+    }
+
+    [Fact]
+    public void A_building_needs_level_free_ground_and_gives_it_back()
+    {
+        Assert.True(_world.CanPlace(Hall, Home));
+        Assert.False(_world.CanPlace(Hall, 90 * Map.Width + 50)); // on the ramp
+        Assert.False(_world.CanPlace(Hall, 0));                   // half off the map
+        int hall = _world.Add(Hall, 0, Home);
+        Assert.False(_world.CanPlace(Plant, Home + 7));
+        Assert.True(_world.CanPlace(Plant, Home + 12));
+        _world.Health[hall] = 1;
+        _world.Add(Tank, 1, Home + 20);
+        Run(5);
+        Assert.False(_world.Alive[hall]);
+        Assert.True(_world.CanPlace(Hall, Home));
+    }
+
+    [Fact]
+    public void A_new_match_knows_nothing_of_the_buildings_of_the_last_one()
+    {
+        _world.Add(Hall, 0, Home);
+        Assert.True(new World(1, 10, WorldSettings.Match, Types).CanPlace(Hall, Home));
+    }
+
+    // ---- Orders for a base ----
+
+    private static (Match Match, int Hall) Base()
+    {
+        var match = new Match(MatchSetup.Duel(1), types: Types);
+        return (match, match.World.Add(Hall, 0, Home + 20 * Map.Width));
+    }
+
+    [Fact]
+    public void Build_and_cancel_change_the_queue_and_give_the_money_back()
+    {
+        (Match match, int hall) = Base();
+        PlayerState me = match.Players[0];
+        Assert.Equal(6000, me.Money);
+        foreach (int type in new[] { Plant, Turret, Plant }) match.Give(new Command(0, OrderKind.Build, -1, -1, [hall], Type: type));
+        match.Give(new Command(1, OrderKind.Build, -1, -1, [hall], Type: Plant)); // not his building
+        match.Give(new Command(0, OrderKind.Build, -1, -1, [hall], Type: 99));
+        match.Step();
+        Assert.Equal([Plant, Turret, Plant], me.Queue.Select(j => j.Type));
+        Assert.Empty(match.Players[1].Queue);
+        me.Queue[2] = me.Queue[2] with { Paid = 250 };
+        match.Give(new Command(0, OrderKind.Cancel, -1, -1, [hall], Type: Plant));
+        match.Step();
+        Assert.Equal([Plant, Turret], me.Queue.Select(j => j.Type));
+        Assert.Equal(6250, me.Money);
+    }
+
+    [Fact]
+    public void Only_a_finished_building_can_be_placed_and_only_once()
+    {
+        (Match match, int hall) = Base();
+        PlayerState me = match.Players[0];
+        var place = new Command(0, OrderKind.Place, Home - 20 * Map.Width, -1, [], Type: Plant);
+        me.Queue.Add(new Job(Plant, hall));
+        match.Give(place);
+        match.Step();
+        Assert.Single(me.Queue);
+        me.Queue[0] = me.Queue[0] with { Ready = true };
+        match.Give(place with { Cell = 90 * Map.Width + 50 }); // on the ramp
+        match.Step();
+        Assert.Single(me.Queue);
+        match.Give(place);
+        match.Give(place);
+        match.Step();
+        Assert.Empty(me.Queue);
+        Assert.Equal((70, 0, false), (me.PowerMade, me.PowerUsed, me.LowPower));
+        Assert.Equal(21, match.ArmySize(0)); // buildings are no army
+    }
+
+    [Fact]
+    public void A_sold_building_pays_half_of_what_is_left_and_ends_its_jobs()
+    {
+        (Match match, int hall) = Base();
+        match.World.Health[hall] /= 2;
+        match.Give(new Command(0, OrderKind.Build, -1, -1, [hall], Type: Tank));
+        match.Step();
+        match.Give(new Command(1, OrderKind.Sell, -1, -1, [hall]));
+        match.Step();
+        Assert.True(match.World.Alive[hall]);
+        match.Give(new Command(0, OrderKind.Sell, -1, -1, [hall, hall]));
+        match.Step();
+        Assert.False(match.World.Alive[hall]);
+        Assert.Equal(6000 + 3500 / 4, match.Players[0].Money);
+        Assert.Empty(match.Players[0].Queue);
+    }
+
+    [Fact]
+    public void A_rally_point_belongs_to_a_building()
+    {
+        (Match match, int hall) = Base();
+        match.Give(new Command(0, OrderKind.SetRally, Home, -1, [hall, 0]));
+        match.Step();
+        Assert.Equal((Home, -1), (match.World.Rally[hall], match.World.Rally[0]));
+    }
+
+    [Fact]
+    public void Money_and_queues_count_in_the_fingerprint_and_a_base_can_be_played_again()
+    {
+        ulong Play(Action<Match, int>? change = null)
+        {
+            (Match match, int hall) = Base();
+            match.Give(new Command(0, OrderKind.Build, -1, -1, [hall], Type: Plant));
+            match.Step();
+            change?.Invoke(match, hall);
+            return match.Fingerprint();
+        }
+        Assert.Equal(Play(), Play());
+        Assert.NotEqual(Play(), Play((match, _) => match.Players[1].Money++));
+        Assert.NotEqual(Play(), Play((match, hall) => match.Players[0].Queue.Add(new Job(Turret, hall))));
+        Assert.NotEqual(Play(), Play((match, _) => match.Players[0].Queue[0] = match.Players[0].Queue[0] with { Paid = 1 }));
+    }
+
+    [Fact]
+    public void The_computer_fights_on_when_the_enemy_has_turrets()
+    {
+        var match = new Match(MatchSetup.Duel(4, BotLevel.Hard, BotLevel.Hard) with { PointsToWin = 150 }, types: Types);
+        for (int n = 0; n < 4; n++) foreach (byte side in new byte[] { 0, 1 }) match.World.Add(n == 3 ? Hall : Turret, side, side == 0 ? Home + (n * 12 - 20) * Map.Width : Map.Cells - 1 - (Home + (n * 12 - 20) * Map.Width));
+        while (match.Winner < 0) { match.Step(); Assert.True(match.World.Tick < 20_000); }
+        Assert.DoesNotContain(match.Log, l => l.Command.Units.Any(id => match.World.SlotOf(id) is >= 0 and var i && match.World.TypeOf(i).IsBuilding));
+    }
+}
