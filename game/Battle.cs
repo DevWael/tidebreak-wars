@@ -126,6 +126,7 @@ public partial class Battle : Node3D
         if (!_started) { _started = true; Announce("Take the vents while the sea is out", new Color("f5b041")); _lastOrder = 0; }
         if (!Paused) AdvanceMatch(delta);
         MoveCamera((float)delta);
+        _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || _done, (float)delta);
         ReadPointer();
         ShowTide = Input.IsKeyPressed(Key.V);
         Draw();
@@ -153,7 +154,8 @@ public partial class Battle : Node3D
         foreach (Event happened in Now.Events) React(happened);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
-        if (Now.Winner >= 0) { _done = true; Finished?.Invoke(); return; }
+        if (Enumerable.Range(_before.Count, Math.Max(0, Now.Count - _before.Count)).Any(i => Now.Team[i] == Player)) _sounds.Play("arrive", -10);
+        if (Now.Winner >= 0) { _done = true; _sounds.Play(Now.Winner == Player ? "victory" : "defeat", -4); Finished?.Invoke(); return; }
         foreach (Command order in _orders) Match.Give(order);
         _orders.Clear();
         _step = Task.Run(Match.Step);
@@ -168,7 +170,7 @@ public partial class Battle : Node3D
         if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
         {
             _warned = true;
-            _sounds.Play("siren", -4);
+            _sounds.Play("siren", -3);
             Announce(phase == TidePhase.Ebb ? "The sea returns in 10 seconds. Get your tanks to high ground" : "The sea leaves in 10 seconds. Get your ships to deep water", new Color("ff9a4d"));
         }
         if (phase == _phase) return;
@@ -181,7 +183,6 @@ public partial class Battle : Node3D
     private void React(Event happened)
     {
         var place = new Vector3(happened.X / 1000f, 0, happened.Y / 1000f);
-        float far = -Mathf.Clamp((place - new Vector3(_focus.X, 0, _focus.Z)).Length() / 14f, 0, 26);
         switch (happened.Kind)
         {
             case EventKind.Shot or EventKind.Miss:
@@ -193,27 +194,32 @@ public partial class Battle : Node3D
                 _tracers.Add((from, to, _clock, colour));
                 _flashes.Add((from, _clock, 1.1f, 0.09f, colour));
                 _flashes.Add((to, _clock, happened.Kind == EventKind.Shot ? 1.7f : 0.9f, 0.16f, new Color("ffe2a8")));
-                _sounds.Play(kind == Mover.Hover ? "shot" : "cannon", far - 7, 0.92f + happened.Unit % 5 * 0.04f, 45);
+                _sounds.PlayAt(kind switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, from, kind == Mover.Hover ? -7 : -3);
+                _sounds.PlayAt(happened.Kind == EventKind.Shot ? "hit" : "splash", to, -9, 70);
+                if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 if (Now.Team[happened.Other] == Player && _clock - _lastAttackAlert > 12) { _lastAttackAlert = _clock; LastAlert = Now.Place[happened.Other]; }
                 break;
             case EventKind.GroundShot:
                 Vector3 muzzle = Now.Place[happened.Unit] + Vector3.Up * 3, ground = place + Vector3.Up * Math.Max(Tide.Level(Now.Tick) / 1000f, Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y));
                 _tracers.Add((muzzle, ground, _clock, new Color("8fd8ff")));
                 _flashes.Add((ground, _clock, 3, 0.25f, new Color("ffd08a")));
-                _sounds.Play("cannon", far - 7, 1, 45);
+                _sounds.PlayAt(Now.Kind[happened.Unit] switch { Mover.Tank => "lance", Mover.Hover => "bolt", _ => "naval" }, muzzle, -3);
+                _sounds.PlayAt("splash", ground, -5, 70);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
                 _flashes.Add((spot + Vector3.Up * 2, _clock, 8, 0.45f, water ? new Color("cfeeff") : new Color("ff9d45")));
                 _flashes.Add((spot + Vector3.Up * 3, _clock, 5, 0.25f, new Color("fff3cf")));
-                _sounds.Play("boom", far - 2, water ? 0.7f : 1, 60);
+                _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 1, 60);
+                _sounds.Excite(0.12f);
                 if (water && Now.Team[happened.Unit] == Player) Announce("The sea took one of your tanks", new Color("ff7a66"));
                 break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;
                 LastAlert = place;
-                _sounds.Play(ours ? "vent" : "bad", -5);
+                _sounds.Play(ours ? "taken" : "lost", -5);
+                _sounds.Excite(0.15f);
                 Announce(ours ? $"You hold the {Match.VentName[happened.Unit]}" : $"The enemy took the {Match.VentName[happened.Unit]}", ours ? new Color("8ff0a8") : new Color("ff7a66"));
                 break;
         }
@@ -492,7 +498,7 @@ public partial class Battle : Node3D
         if (!add) Selected.Clear();
         for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Team[i] == Player && wanted(i)) Selected.Add(i);
         FixSubgroup();
-        if (Selected.Count > 0) _sounds.Play("click", -8);
+        if (Selected.Count > 0) _sounds.Play("select", -9);
     }
 
     private void FixSubgroup()
@@ -569,7 +575,8 @@ public partial class Battle : Node3D
         LastOrder = order;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
-        _sounds.Play("click", -5, 1.3f);
+        _sounds.Play(order.Kind is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire ? "attack" : "order", -9);
+        if (order.Kind == OrderKind.Ability && order.Units.Any(i => Now.AbilityReady[i] <= Now.Tick)) _sounds.PlayAt(Subgroup == Mover.Tank ? "lock" : "boost", Now.Place[order.Units[0]], 0);
     }
 
     private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _clock; }

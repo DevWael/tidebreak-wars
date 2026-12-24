@@ -4,7 +4,7 @@ A real-time strategy game where the sea floods and drains the map every five min
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
-**Status:** stage 2, the tide toy. One small match against the computer is playable, with simple shapes and placeholder sounds.
+**Status:** stage 2, the tide toy. One small match against the computer is playable, with simple shapes.
 
 ## Start here
 
@@ -53,6 +53,8 @@ godot --path game -- --speedtest                                        # frame 
 ```
 
 A match is fully described by its seed and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
+
+All sounds are made by `node tools/make_sounds.mjs`, so none of them needs a licence. Change that file and run it again to change a sound.
 
 If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 

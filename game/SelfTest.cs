@@ -150,6 +150,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(20);
         Check("Esc resumes", !battle.Paused && !main.HasScreen && battle.Now.Tick > tick + 1);
 
+        AudioStreamPlayer[] loops = [.. battle.GetChildren().OfType<Sounds>().Single().GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamWav { LoopMode: AudioStreamWav.LoopModeEnum.Forward })];
+        Check("nine sound loops run", loops.Length == 9 && loops.All(p => p.Playing), $"{loops.Length}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
         Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null);
