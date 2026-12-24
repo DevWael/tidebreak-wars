@@ -33,7 +33,7 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
 
-The start screen has a **graphics** choice (High, Medium, Low) and a **speed test**. The pause screen (Esc) has the graphics choice too.
+**Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 
 **Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Two keys are ours: **B** sends units to safe ground and holding **V** shows what floods and dries.
 
@@ -75,13 +75,16 @@ If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `
 
 ### Graphics and speed
 
-| Level | Smooth edges | 3D picture | Extras |
+| Preset | Smooth edges | 3D picture | Extras |
 | --- | --- | --- | --- |
-| High | 4x | every pixel of the window | soft shadows, shade in corners, glow, the finest unit models |
-| Medium | 2x | 85% along each side | glow |
-| Low | a cheap filter | 70% along each side | none, smaller shadows |
+| Ultra | 8x | every pixel of the window | as High, with finer shadows, shade and unit models |
+| High (default) | 4x | every pixel of the window | soft shadows, shade in corners, glow, the finest unit models |
+| Medium | 4x | 90% along each side | glow, full water, fewer plants and less smoke |
+| Low | a cheap filter | 70% along each side | none, smaller shadows, simple water |
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game goes down one step at a time and says so when it reaches a lower level. It never goes up by itself. If the player sets it back up, the game leaves it alone until the next start.
+Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
+
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game goes down one step at a time and says so when it reaches a lower preset. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
 
 The speed test flies over the whole map with 300 and then 600 units, moving turrets, trails, smoke and vents, and shows one whole tide. If 300 units are below 60 frames a second, it also measures the lower levels and names the one to use. It takes one and a half to three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one.
 
@@ -107,6 +110,7 @@ The script joins the parts of a model into one mesh for each level of detail, so
 ### Release
 
 ```sh
+mkdir -p build/windows
 godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip
 godot --headless --path game --export-release Windows ../build/windows/TidebreakWars.exe
 ```

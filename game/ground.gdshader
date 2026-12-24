@@ -48,6 +48,7 @@ void fragment() {
 	vec4 share = texture(layer_map, at), shape = texture(shape_map, at);
 	float patches = share.x * 6.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
 	share.x = max(0.0, 1.0 - share.y - share.z - share.w);
+	if (level - place.y > 4.3) share = vec4(0.0); // the sea is opaque here, so nobody sees this ground
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float height = place.y;
 

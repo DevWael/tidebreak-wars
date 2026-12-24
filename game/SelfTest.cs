@@ -56,6 +56,8 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Shoot("loading");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
@@ -207,6 +209,7 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 20);
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
@@ -282,6 +285,18 @@ public partial class SelfTest(Main main) : Node
                 Check($"setting {setting}", seen.Count == count && Video.Get(setting) == first, $"saw {seen.Count} of {count}");
             }
         }
+        Video.SetPreset((int)Quality.High);
+        Video.LowerResolution(0.72f);
+        bool less = Video.LowerPreset() && Graphics.Level == Quality.Medium;
+        Video.Set(Setting.ShowRate, 1);
+        Video.Load();
+        bool still = Graphics.Level == Quality.Medium && Graphics.Scale <= 0.1f + 0.73f;
+        Video.SetPreset((int)Quality.Low);
+        Video.Set(Setting.Scenery, 2);
+        while (Video.LowerPreset()) { }
+        Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
+        Video.SetPreset((int)Quality.High);
+        Video.Set(Setting.ShowRate, 0);
         Video.Set(Setting.Water, 0);
         Check("one changed setting makes an own mix", Video.Preset == -1);
         await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);

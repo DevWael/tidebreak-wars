@@ -12,7 +12,7 @@ void fragment() {
 	float middle = pow(clamp(dot(wall, eye), 0.0, 1.0), 1.8);
 	float height = 1.0 - 2.0 * UV.y; // the wall of the engine's cylinder has the upper half of the picture
 	float climb = 0.8 + 0.2 * sin(height * 34.0 - TIME * 4.0);
-	float light = strength * middle * climb * pow(1.0 - height, 1.7) * smoothstep(0.0, 0.05, height);
+	float light = strength * middle * climb * pow(clamp(1.0 - height, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.05, height);
 	ALBEDO = mix(colour, vec3(1.0), 0.18 * pow(middle, 6.0)) * light * 1.6;
 	ALPHA = light * 0.9;
 }

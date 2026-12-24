@@ -123,7 +123,7 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
-        _clock += delta;
+        if (!Paused) _clock += delta;
         if (!_started) { _started = true; Announce("Take the vents while the sea is out", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (!Paused) AdvanceMatch(delta);
         MoveCamera((float)delta);
@@ -463,7 +463,7 @@ public partial class Battle : Node3D
             if (Input.IsKeyPressed(Key.Up)) way.Y--;
             if (Input.IsKeyPressed(Key.Down)) way.Y++;
             Vector2 mouse = GetViewport().GetMousePosition(), size = GetViewport().GetVisibleRect().Size;
-            if (way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse))
+            if (way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && (GetWindow().Mode == Window.ModeEnum.Fullscreen || new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse)))
             {
                 if (mouse.X < 6) way.X--;
                 if (mouse.X > size.X - 6) way.X++;
@@ -637,9 +637,9 @@ public partial class Battle : Node3D
     /// <summary>How a unit stands: tanks and hovercraft follow the ground, ships and floating hovercraft rock on the waves.</summary>
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
-        bool floats = Now.Kind[i] == Mover.Ship || (Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f);
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f; // a stranded ship lies still
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
-        if (!floats)
+        if (!floats && !ship)
         {
             ahead.Y = Lean(place, ahead, 3.4f);
             side.Y = Lean(place, side, 2.2f);
@@ -708,7 +708,7 @@ public partial class Battle : Node3D
             Vector3 place = PlaceOf(i);
             float heading = i < _before.Count ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
-            if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             _units.Draw(i, kind, Now.Team[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0);
@@ -725,8 +725,8 @@ public partial class Battle : Node3D
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         foreach (int cell in Selected.SelectMany(i => Now.Waypoints[i]).Distinct().Take(50))
-            Mark(new Vector3(Map.CentreX(cell) / 1000f, Math.Max(level, Match.World.Map.Ground[cell] / 1000f), Map.CentreY(cell) / 1000f), 1.8f, new Color("ffe08a"));
-        _ringDraw.Multimesh.VisibleInstanceCount = _rings;
+            Mark(Snapshot.OnGround(Match.World.Map, cell) is var spot && spot.Y < level ? spot with { Y = level } : spot, 1.8f, new Color("ffe08a"));
+        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < 3; v++)
         {

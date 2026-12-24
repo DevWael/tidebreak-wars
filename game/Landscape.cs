@@ -24,9 +24,10 @@ public sealed class Landscape
         (92, -84, 26, 1.7f), (356, -92, 24, 1.4f), (536, 280, 24, 1.6f), (74, 478, 26, 1.5f), (-40, 322, 20, 1.3f),
     ];
 
+    private static readonly object _door = new();
     private static Landscape? _shared;
     /// <summary>Every match uses the same map, so one landscape is enough.</summary>
-    public static Landscape Of(Map map) => _shared ??= new Landscape(map);
+    public static Landscape Of(Map map) { lock (_door) return _shared ??= new Landscape(map); }
 
     private readonly float[] _height = new float[Wide * High];
     public readonly byte[] Layers = new byte[Wide * High * 4]; // texture patches; how much grass, rock and reef; the rest is sand

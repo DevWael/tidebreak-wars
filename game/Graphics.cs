@@ -19,7 +19,7 @@ public partial class Graphics : Node
     /// <summary>True while the player is choosing settings: nothing changes by itself then.</summary>
     public static bool Holds { get; set; }
     /// <summary>How many of the pixels of the window the 3D picture has, along each side. The panels are always sharp.</summary>
-    public static float Scale => _fixed ?? Video.ResolutionScale * _ease;
+    public static float Scale => _fixed ?? Video.ResolutionScale * Video.Ease;
     /// <summary>False leaves out the smoothing of edges. Development only.</summary>
     public static bool Smooth { get; set; } = true;
     /// <summary>The level went down by itself; the text tells the player.</summary>
@@ -28,11 +28,11 @@ public partial class Graphics : Node
     private const int MostPixels = 3840 * 2160; // a Mac set to "More Space" draws more than its screen can show
     private const double Measure = 2;           // seconds
     private const float Step = 0.85f;           // one step down in resolution
-    private static bool _wentDown, _keep, _byItself;
-    private static float _ease = 1;             // how far the game itself lowered the resolution
+    private static bool _keep;
     private static float? _fixed;               // the scale from --scale, for every level
     private static readonly Setting[] _window = [Setting.Mode, Setting.WindowSize, Setting.Monitor];
-    private int[] _shown = [];
+    private static int[] _shown = [];           // the window as it was last set; the same for every scene
+    private int _change;
 
     private readonly double[] _frames = new double[1000];
     private int _count, _slow;
@@ -58,20 +58,19 @@ public partial class Graphics : Node
     public static void Set(Quality level, float? scale = null)
     {
         _fixed = scale;
-        _ease = 1;
-        ByItself(() => Video.SetPreset((int)level, save: false));
+        Video.SetPreset((int)level, save: false);
     }
 
-    private static void ByItself(Action change)
+    // Setting it back up after the game went down means "leave it like this", at least until the next start.
+    private static void Listen(Setting? setting, bool wasLowered)
     {
-        _byItself = true;
-        change();
-        _byItself = false;
+        if (setting == Setting.KeepSmooth) _keep = false; else _keep |= wasLowered;
     }
 
     public override void _EnterTree()
     {
         Video.Changed += Apply;
+        Video.Chose += Listen;
         GetViewport().SizeChanged += FitScreen;
         Apply();
     }
@@ -79,17 +78,12 @@ public partial class Graphics : Node
     public override void _ExitTree()
     {
         Video.Changed -= Apply;
+        Video.Chose -= Listen;
         GetViewport().SizeChanged -= FitScreen;
     }
 
     private void Apply()
     {
-        if (!_byItself)
-        {
-            // Setting it back up after the game went down means "leave it like this", at least until the next start.
-            if (_wentDown) _keep = true;
-            _ease = 1;
-        }
         Rest(3); // the change itself takes a moment
         Viewport view = GetViewport();
         bool modern = RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
@@ -119,21 +113,32 @@ public partial class Graphics : Node
         SetWindow();
     }
 
-    private void SetWindow()
+    private async void SetWindow()
     {
+        int change = ++_change;
         Window window = GetWindow();
+        Window.ModeEnum mode = Video.Get(Setting.Mode) switch { 0 => Window.ModeEnum.Fullscreen, 1 => Window.ModeEnum.Maximized, _ => Window.ModeEnum.Windowed };
         int screen = Math.Min(Video.Get(Setting.Monitor), DisplayServer.GetScreenCount() - 1);
-        if (DisplayServer.GetScreenCount() > 1 && window.CurrentScreen != screen)
+        bool moves = DisplayServer.GetScreenCount() > 1 && window.CurrentScreen != screen;
+        if (window.Mode == Window.ModeEnum.Fullscreen && (moves || mode != Window.ModeEnum.Fullscreen))
+        {
+            window.Mode = Window.ModeEnum.Windowed;
+            // A Mac shows an animation while it leaves full screen, and puts the old window back at its end.
+            if (OS.GetName() == "macOS") await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+            if (!IsInstanceValid(this) || !IsInsideTree() || change != _change) return; // a newer choice does the rest
+        }
+        if (moves)
         {
             window.Mode = Window.ModeEnum.Windowed;
             window.CurrentScreen = screen;
         }
-        Window.ModeEnum mode = Video.Get(Setting.Mode) switch { 0 => Window.ModeEnum.Fullscreen, 1 => Window.ModeEnum.Maximized, _ => Window.ModeEnum.Windowed };
         if (window.Mode != mode) window.Mode = mode;
         if (mode != Window.ModeEnum.Windowed) return;
+        // Leave room for the title bar, or nobody could move the window.
         Rect2I room = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
-        window.Size = Video.WindowSize.Min(room.Size);
-        window.Position = room.Position + (room.Size - window.Size) / 2;
+        Vector2I border = (window.GetSizeWithDecorations() - window.Size).Max(Vector2I.Zero);
+        window.Size = Video.WindowSize.Min(room.Size - border);
+        window.Position = room.Position + (room.Size - window.Size - border) / 2 + new Vector2I(border.X / 2, border.Y);
     }
 
     /// <summary>
@@ -190,24 +195,17 @@ public partial class Graphics : Node
         return Video.FrameLimit > 0 ? Math.Min(wanted, 0.87 * Video.FrameLimit) : wanted;
     }
 
-    // First a smaller picture, then a lower preset with as many pixels as before. So no step makes it slower.
-    private void GoDown(int steps)
+    // First a smaller picture, then a lower preset with as many points as before. So no step makes it slower.
+    private static void GoDown(int steps)
     {
-        int level = Video.Preset >= 0 ? Video.Preset : (int)Quality.High;
         bool lower = false;
         for (; steps > 0; steps--)
         {
-            if (_ease > Step * Step + 0.01f && Scale * Step > 0.45f) { _ease *= Step; continue; }
-            if (level == 0) break;
-            float scale = Scale;
-            level--;
-            lower = true;
-            ByItself(() => Video.SetPreset(level, save: false));
-            _ease = Math.Min(1, scale / Video.ResolutionScale);
+            if (Video.Ease > Step * Step + 0.01f) Video.LowerResolution(Video.Ease * Step);
+            else if (Video.LowerPreset()) lower = true;
+            else break;
         }
-        FitScreen();
         if (!lower) return;
-        _wentDown = true;
-        Lowered?.Invoke($"Graphics are now {(Quality)level}, to keep the game smooth. Press Esc and open Settings to change them");
+        Lowered?.Invoke($"{(Level is { } level ? $"Graphics are now {level}" : "Some graphics settings are now lower")}, to keep the game smooth. Press Esc and open Settings to change them");
     }
 }

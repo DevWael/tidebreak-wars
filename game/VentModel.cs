@@ -12,12 +12,13 @@ public partial class VentModel : Node3D
     private readonly ShaderMaterial _beam = new() { Shader = GD.Load<Shader>("res://beam.gdshader"), RenderPriority = 2 };
     private readonly OmniLight3D _light;
 
+    // The large cull margin draws ring and beam from the first frame on, so their shaders are built while loading.
     public VentModel(Vector3 place, Landscape land)
     {
         Position = place;
         AddChild(new MeshInstance3D { Mesh = UnitModels.LoadLevels("res://assets/scenery/vent.glb")[1], MaterialOverride = Scenery.Paint("vent"), Scale = Vector3.One * 1.35f });
-        AddChild(new MeshInstance3D { Mesh = Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-Radius, -5, -Radius), new Vector3(2 * Radius, 15, 2 * Radius)) });
-        AddChild(new MeshInstance3D { Position = Vector3.Up * 15, Mesh = new CylinderMesh { TopRadius = 3f, BottomRadius = 2f, Height = 28, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(new MeshInstance3D { Mesh = Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000, CustomAabb = new Aabb(new Vector3(-Radius, -5, -Radius), new Vector3(2 * Radius, 15, 2 * Radius)) });
+        AddChild(new MeshInstance3D { Position = Vector3.Up * 15, Mesh = new CylinderMesh { TopRadius = 3f, BottomRadius = 2f, Height = 28, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000 });
         AddChild(_light = new OmniLight3D { Position = Vector3.Up * 6, OmniRange = 20, LightEnergy = 3 });
     }
 

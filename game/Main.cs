@@ -21,6 +21,7 @@ public partial class Main : Node
     private CanvasLayer _layer = null!;
     private Control? _screen;
     private int _matches;
+    private bool _loading;
     private const string SpeedTestScene = "res://SpeedTest.tscn";
     private Label? _told;
     private Label _rate = null!;
@@ -104,7 +105,7 @@ public partial class Main : Node
     {
         if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
         if (_screen is SettingsScreen settings) { settings.GoBack(); GetViewport().SetInputAsHandled(); return; }
-        if (_battle == null || _battle.Now.Winner >= 0) return;
+        if (_battle == null || _battle.Now.Winner >= 0 || _loading) return;
         if (_battle.Paused) Resume(); else ShowPause();
         GetViewport().SetInputAsHandled();
     }
@@ -126,6 +127,24 @@ public partial class Main : Node
         return _battle;
     }
 
+    /// <summary>Building the world takes a moment. The loading screen stays until the first pictures are drawn.</summary>
+    private async void LoadMatch(BotLevel level)
+    {
+        Open("LOADING", "The tide is coming in");
+        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        StartMatch(level);
+        Battle battle = _battle!;
+        _loading = true;
+        Open("LOADING", "The tide is coming in", solid: true);
+        battle.Paused = true;
+        for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        _loading = false;
+        if (!IsInstanceValid(this) || !IsInsideTree() || _battle != battle) return;
+        Close();
+        battle.Paused = false;
+    }
+
     private void EndBattle()
     {
         _battle?.QueueFree();
@@ -136,6 +155,7 @@ public partial class Main : Node
     {
         EndBattle();
         _music.Set(Music.Mood.Menu);
+        Task.Run(() => Landscape.Of(new Map())); // so that the first match starts sooner
         VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
         Words(box, "Three vents lie on the seabed. Each one you hold earns a point a second. First to 1,000 points wins.\n\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
@@ -143,8 +163,8 @@ public partial class Main : Node
             "Fresh units arrive every 30 seconds. Damaged units repair at your base. A match takes about 10 minutes.", 21);
         Words(box, Keys, 16, new Color("a9bfca"));
         HBoxContainer row = Row(box);
-        AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
-        AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Start: Easy", () => LoadMatch(BotLevel.Easy), true);
+        AddKey(row, "Start: Medium", () => LoadMatch(BotLevel.Medium));
         AddKey(row, "Settings", () => ShowSettings(ShowStart));
         AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
         AddKey(row, "Sound credits", ShowCredits);
@@ -229,7 +249,7 @@ public partial class Main : Node
             DisplayServer.ClipboardSet($"Tidebreak Wars tide test, match {_matches}\n{facts}\n{Answers()}");
             copy.Text = "Copied";
         };
-        AddKey(row, "Play again", () => StartMatch(battle.Level));
+        AddKey(row, "Play again", () => LoadMatch(battle.Level));
         AddKey(row, "Menu", ShowStart);
     }
 
@@ -265,10 +285,10 @@ public partial class Main : Node
 
     // ---- Building blocks ----
 
-    private VBoxContainer Open(string title, string line)
+    private VBoxContainer Open(string title, string line, bool solid = false)
     {
         Close();
-        var shade = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f, _battle == null ? 1 : 0.78f) };
+        var shade = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f, _battle == null || solid ? 1 : 0.78f) };
         shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _layer.AddChild(shade);
         _screen = shade;
