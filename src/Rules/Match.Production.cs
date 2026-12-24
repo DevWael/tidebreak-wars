@@ -107,14 +107,8 @@ public sealed partial class Match
     /// <param name="index">The place of the job in the queue of the player.</param>
     public int TicksLeft(int player, int index)
     {
-        int work = 0;
         Job job = Players[player].Queue[index];
-        for (int n = 0; n <= index; n++)
-        {
-            Job other = Players[player].Queue[n];
-            if (other.Maker != job.Maker || IsDefence(other.Type) != IsDefence(job.Type)) continue;
-            if (!other.Ready) work += WorkIn(other.Type) - other.Work;
-        }
+        int work = WorkBefore(player, job.Maker, IsDefence(job.Type), index + 1).Last;
         return (work + Pace(player, job.Type) - 1) / Pace(player, job.Type);
     }
 
@@ -127,9 +121,29 @@ public sealed partial class Match
 
     private int QueueTicks(int player, int maker, int type)
     {
-        int work = 0;
-        foreach (Job job in Players[player].Queue) if (job.Maker == maker && !job.Ready && IsDefence(job.Type) == IsDefence(type)) work += WorkIn(job.Type) - job.Work;
+        int work = WorkBefore(player, maker, IsDefence(type), Players[player].Queue.Count).Free;
         return (work + Pace(player, type) - 1) / Pace(player, type);
+    }
+
+    /// <summary>Goes through the first jobs of a queue as the building will: whatever is next starts where something is done first.</summary>
+    /// <returns>The work until the building can start one more, and until the last of these jobs is done.</returns>
+    private (int Free, int Last) WorkBefore(int player, int maker, bool defence, int jobs)
+    {
+        Span<int> places = stackalloc int[Players[player].AtOnce];
+        places.Clear();
+        int last = 0;
+        for (int n = 0; n < jobs; n++)
+        {
+            Job job = Players[player].Queue[n];
+            if (job.Maker != maker || IsDefence(job.Type) != defence) continue;
+            int next = 0;
+            for (int p = 1; p < places.Length; p++) if (places[p] < places[next]) next = p;
+            if (!job.Ready) places[next] += WorkIn(job.Type) - job.Work;
+            last = places[next];
+        }
+        int free = int.MaxValue;
+        foreach (int place in places) free = Math.Min(free, place);
+        return (free, last);
     }
 
     /// <summary>Work done in a tick on something of a type. Too little power halves it.</summary>
@@ -137,7 +151,7 @@ public sealed partial class Match
 
     private bool IsDefence(int type) => World.Types[type].Tab == Tab.Defences;
 
-    /// <summary>Every building works on its first job, and the one that makes buildings also on its first defence. The price is taken bit by bit.</summary>
+    /// <summary>Every building works on its first job, or on the first few (PlayerState.AtOnce), and the one that makes buildings also on its first defences. The price is taken bit by bit.</summary>
     private void Work(int p)
     {
         PlayerState player = Players[p];
@@ -147,7 +161,13 @@ public sealed partial class Match
         {
             Job job = player.Queue[n];
             (int, bool) line = (job.Maker, IsDefence(job.Type));
-            if (_busy.Contains(line)) continue;
+            int before = 0;
+            foreach ((int, bool) other in _busy) if (other == line) before++;
+            if (before >= player.AtOnce)
+            {
+                if (job.State == JobState.Working) player.Queue[n] = job with { State = JobState.Waiting }; // the player has just asked for fewer at once
+                continue;
+            }
             _busy.Add(line);
             if (job.Ready) continue;
             int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = PriceOf(p, job.Type);
