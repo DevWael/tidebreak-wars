@@ -200,8 +200,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var key = new Rect2(x, y, side, high);
             KeyBox(this, key, Hovers(key), lit);
             Relief(this, icon, new Vector2(key.GetCenter().X, y + 16), 24, lit ? new Color("241400") : Brass.Lightened(0.25f));
-            Plain(this, new Vector2(key.GetCenter().X, y + 43), name, 17, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
-            Plain(this, new Vector2(key.GetCenter().X, y + 59), Keys.Name(act).Replace("Shift + ", "Sh+").Replace("Ctrl + ", "Ct+").Replace(" + ", "+"), 16, lit ? Dark : Gold, HorizontalAlignment.Center, Strong);
+            Plain(this, new Vector2(key.GetCenter().X, y + 42), name, 17, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(key.GetCenter().X, y + 57), Keys.Name(act).Replace("Shift + ", "Sh+").Replace("Ctrl + ", "Ct+").Replace(" + ", "+"), 16, lit ? Dark : Gold, HorizontalAlignment.Center, Strong);
             Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = key;
             x += side + 4;

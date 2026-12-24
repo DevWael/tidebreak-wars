@@ -17,7 +17,7 @@ public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
 {
-    private const float Rest = 0.35f, Most = 340, Side = 16;
+    private const float Rest = 0.35f, Most = 358, Side = 16;
     private static readonly Color Soft = new("c9dae2");
 
     /// <summary>The text shown now, for the self-test.</summary>
@@ -36,10 +36,16 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
         var box = new Rect2(Mathf.Clamp(shown.Box.GetCenter().X - wide / 2, 8, Size.X - wide - 8), y, wide, high);
-        // Beside the build menu, level with the picture that it explains.
-        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
+        bool column = shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300;
+        if (column)
+        {
+            // Under the build menu when there is room, as a part of the same column, so that it hides nothing that matters.
+            // Otherwise beside it, level with the picture that it explains.
+            if (shown.Panel.End.Y + 6 + high < Size.Y - 8) box = new Rect2(shown.Panel.End.X - wide, shown.Panel.End.Y + 6, wide, high);
+            else box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
+        }
         Box(this, box);
-        if (box.End.X < shown.Box.Position.X && shown.Panel.Size.Y > 300)
+        if (column && box.End.X < shown.Box.Position.X)
         {
             // It points at what it is about.
             float tip = Mathf.Clamp(shown.Box.GetCenter().Y, box.Position.Y + 24, box.End.Y - 24);
