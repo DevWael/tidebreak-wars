@@ -20,17 +20,17 @@ public partial class Main : Node
     // The order of BotLevel. Extra or missing units are always mentioned here.
     private static readonly string[] LevelText =
     [
-        "Slow, short-sighted and forgets the tide. Gets a tank less in each wave.",
-        "Knows the tide and sends hurt units home. Same units as you.",
+        "Slow, forgets the tide and sends few units at a time. A tank less in each wave, at most 30 units.",
+        "Knows the tide and sends hurt units home. Same units as you, at most 36.",
         "Quick, looks far ahead and learns your habits. Same units as you.",
-        "Hard, but quicker still, and it gets one extra unit in each wave.",
+        "Like Hard, but it compares more plans. One extra unit in each wave, at most 42.",
     ];
 
     // How the computer led its army, in the order of Temper.
     private static readonly string[] TemperText = ["carefully, sparing its units", "boldly, trading units for ground", "patiently, playing for the next tide"];
 
     /// <summary>What the computer made of the player. Only Hard and Admiral learn.</summary>
-    private static string Opinion(Bot bot) => bot.Respect == 100 ? "" : $" It learned that your army fights {Math.Abs(bot.Respect - 100)}% {(bot.Respect > 100 ? "better" : "worse")} than it had expected.";
+    private static string Opinion(Bot bot) => bot.Lessons < 4 || Math.Abs(bot.Respect - 100) < 15 ? "" : $" It found that your army fights {(bot.Respect > 100 ? "better" : "worse")} than it had expected.";
 
     private Battle? _battle;
     private CanvasLayer _layer = null!;

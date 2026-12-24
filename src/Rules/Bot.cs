@@ -14,16 +14,17 @@ public enum Temper { Turtle, Rusher, TideTimer }
 /// <param name="Tide">Whether it remembers that the sea moves.</param>
 /// <param name="Replies">Whether it thinks of the enemy's best answer, and learns the enemy's habits.</param>
 /// <param name="Blunder">How far it can misjudge a plan, in points.</param>
+/// <param name="Away">How many units it dares to have away from home at once.</param>
 /// <param name="Extra">Units more, or fewer, in each wave.</param>
-public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int Horizon, int HurtBelow, bool Tide, bool Replies, int Blunder, int Extra)
+public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int Horizon, int HurtBelow, bool Tide, bool Replies, int Blunder, int Away, int Extra)
 {
     private const int Second = Rules.Tide.TicksPerSecond;
     public static Skill Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(30, 6 * Second, 10, 40 * Second, 0, false, false, 30, -1),
-        BotLevel.Medium => new(70, 3 * Second, 30, 60 * Second, 25, true, false, 10, 0),
-        BotLevel.Hard => new(140, 1 * Second, 60, 90 * Second, 40, true, true, 0, 0),
-        _ => new(200, 1 * Second, 80, 100 * Second, 40, true, true, 0, 1),
+        BotLevel.Easy => new(30, 6 * Second, 10, 40 * Second, 0, false, false, 30, 10, -1),
+        BotLevel.Medium => new(70, 2 * Second, 40, 60 * Second, 35, true, false, 5, 100, 0),
+        BotLevel.Hard => new(140, 1 * Second, 60, 90 * Second, 40, true, true, 0, 100, 0),
+        _ => new(200, 1 * Second, 80, 100 * Second, 40, true, true, 0, 100, 1),
     };
 }
 
@@ -43,6 +44,9 @@ public sealed class Bot
     public Temper Temper { get; private set; }
     /// <summary>How hard the enemy hits compared with what the commander expected, in percent.</summary>
     public int Respect => _forecast.Punch[1 - _team];
+    /// <summary>How many fights that opinion comes from.</summary>
+    public int Lessons { get; private set; }
+    private int _lostInFights, _fearedInFights;
     private readonly Match _match;
     private readonly World _world;
     private readonly byte _team;
@@ -90,6 +94,7 @@ public sealed class Bot
         if (_mine == 0) return;
         Learn();
         Plan();
+        if (_skill.Tide) LeaveTheFlats();
         Act();
     }
 
@@ -104,6 +109,9 @@ public sealed class Bot
         Gather(_team);
         _mine = _groups.Count;
         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
+        int tanks = 0;
+        for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Tank && !Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
+        _forecast.InHand[_team] = tanks * 15;
         Gather((byte)(1 - _team));
         _enemyHabit.Clear();
         for (int g = _mine; g < _groups.Count; g++) _enemyHabit.Add(Foresee(g));
@@ -129,7 +137,7 @@ public sealed class Bot
             for (int g = first; g < _groups.Count; g++)
             {
                 int leader = _members[g][0];
-                if (_world.Kind[leader] != _world.Kind[i] || !full && (_members[g].Count >= 6 || team == _team && IsHurt(leader) != IsHurt(i))) continue;
+                if (_world.Kind[leader] != _world.Kind[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && _members[g].Count >= 6) continue;
                 long far = _world.DistanceBetween(i, leader);
                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
                 nearest = far;
@@ -244,10 +252,13 @@ public sealed class Bot
         {
             int lost = _expected.Before - mine, feared = _expected.Before - _expected.After;
             bool reinforced = _world.Tick / Match.ReinforceEvery != (_expected.Tick - CheckAfter) / Match.ReinforceEvery;
-            if (!reinforced && Math.Max(lost, feared) > 600)
+            if (!reinforced && feared > 0 && Math.Max(lost, feared) > 600)
             {
-                int ratio = Math.Clamp((Math.Max(0, lost) + 400) * 100 / (Math.Max(0, feared) + 400), 40, 250);
-                _forecast.Punch[1 - _team] = Math.Clamp(_forecast.Punch[1 - _team] * (700 + 3 * ratio) / 1000, 60, 180);
+                // It judges by all its fights, the last ones most, because one fight says little.
+                _lostInFights = _lostInFights * 9 / 10 + Math.Max(0, lost);
+                _fearedInFights = _fearedInFights * 9 / 10 + feared * 100 / Respect;
+                _forecast.Punch[1 - _team] = Math.Clamp((_lostInFights + 4000) * 100 / (_fearedInFights + 4000), 60, 180);
+                Lessons++;
             }
             _expected.Tick = -1;
         }
@@ -360,7 +371,7 @@ public sealed class Bot
         _all.AddRange(theirs);
         _forecast.Play(_groups, _all, _skill.Horizon, _skill.Tide);
         int me = _team, other = 1 - _team;
-        (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (75, 110, 15), _ => (100, 100, 40) };
+        (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (85, 100, 30), _ => (100, 100, 40) };
         int points = (_forecast.Points[me] - _forecast.Points[other]) / Tide.TicksPerSecond;
         int kept = 0;
         for (int v = 0; v < 3; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
@@ -368,6 +379,19 @@ public sealed class Bot
         int left = Math.Min(250, _match.PointsToWin - Math.Max(_match.Score(0), _match.Score(1)));
         return points + (kept + (_forecast.Worth[me] * own - _forecast.Worth[other] * kill) / 10_000) * left / 250;
     }
+
+    /// <summary>Tanks leave the flats before the sea returns, and earlier when there are many of them.</summary>
+    private void LeaveTheFlats()
+    {
+        for (int g = 0; g < _mine; g++)
+        {
+            int cell = CellOf(g);
+            if (_groups[g].Kind != Mover.Tank || !_world.Map.EverOpen(Mover.Tank, cell) || _world.Map.NeverCloses(Mover.Tank, cell)) continue;
+            if (_world.IsTrap(_team, Mover.Tank, cell, _world.Tick + _forecast.InHand[_team])) _plan[g] = new Duty(Goal.Home);
+        }
+    }
+
+    private int CellOf(int g) => Map.CellAt(_groups[g].X, _groups[g].Y);
 
     // ---- What it orders ----
 
@@ -382,19 +406,26 @@ public sealed class Bot
             _expected = (_world.Tick + CheckAfter, Total(0, _mine), _forecast.Worth[_team]);
         }
         PermitAbilities();
+        CallOff();
+        int away = 0;
+        for (int g = 0; g < _mine; g++) if (!Map.InBase(_team, CellOf(g))) away += _groups[g].Count;
         for (int g = 0; g < _mine; g++)
         {
-            if (_plan[g].Goal == Goal.Stand || _plan[g].Delay > 0) { foreach (int i in _members[g]) if (_plan[g].Goal == Goal.Stand) _duty[i] = default; continue; }
+            if (_plan[g].Goal == Goal.Stand || _plan[g].Delay > 0) continue;
             // Groups with the same duty are sent with one order, as a player would.
             var units = new List<int>();
             for (int other = g; other < _mine; other++)
             {
                 if (_plan[other] != _plan[g] || !IsTime(other)) continue;
+                if (_plan[g].Goal != Goal.Home && Map.InBase(_team, CellOf(other)))
+                {
+                    if (away + _groups[other].Count > _skill.Away) continue; // the rest guards the base
+                    away += _groups[other].Count;
+                }
                 foreach (int i in _members[other]) if (NeedsOrder(i, _plan[g])) units.Add(i);
             }
             if (units.Count == 0) continue;
-            if (_credit < 60 * Tide.TicksPerSecond) return;
-            _credit -= 60 * Tide.TicksPerSecond;
+            if (!Pay()) return;
             Duty duty = _plan[g];
             foreach (int i in units)
             {
@@ -402,13 +433,46 @@ public sealed class Bot
                 _orderedAt[i] = _world.Tick;
             }
             if (duty.Goal == Goal.Home)
+            {
+                // Healthy tanks only need dry ground, the nearest will do. The others go all the way, to be repaired.
+                bool NearestWillDo(int i) => _world.Kind[i] == Mover.Tank && !IsHurt(i);
+                int[] healthy = [.. units.Where(NearestWillDo)];
+                if (healthy.Length > 0) Send(OrderKind.Retreat, -1, healthy);
                 foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
                 {
-                    int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships)];
+                    int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships && !NearestWillDo(i))];
                     if (part.Length > 0) Send(OrderKind.Move, Map.Home(_team, _world.Kind[part[0]]), part);
                 }
+            }
             else Send(OrderKind.AttackMove, duty.Goal == Goal.Vent ? VentCell(duty.Index) : Map.CellAt(_groups[duty.Index].X, _groups[duty.Index].Y), [.. units]);
         }
+    }
+
+    /// <summary>Stops the groups that are on their way to something it no longer wants, or not yet.</summary>
+    private void CallOff()
+    {
+        var units = new List<int>();
+        for (int g = 0; g < _mine; g++)
+        {
+            if (_plan[g].Goal == Goal.Home || _plan[g].Goal != Goal.Stand && _plan[g].Delay == 0 && IsTime(g)) continue;
+            foreach (int i in _members[g])
+            {
+                bool drives = _world.Order[i] is OrderKind.Move or OrderKind.AttackMove;
+                if (!drives && _plan[g].Goal == Goal.Stand) _duty[i] = default;
+                if (drives && _duty[i].Goal != Goal.Stand && _duty[i] != Lasting(_plan[g]) && !Map.InBase(_team, _world.CellOf(i))) units.Add(i);
+            }
+        }
+        if (units.Count == 0 || !Pay()) return;
+        foreach (int i in units) _duty[i] = default;
+        Send(OrderKind.None, -1, [.. units]);
+    }
+
+    /// <summary>Takes one order from what it may still give. False when it has to wait.</summary>
+    private bool Pay()
+    {
+        if (_credit < 60 * Tide.TicksPerSecond) return false;
+        _credit -= 60 * Tide.TicksPerSecond;
+        return true;
     }
 
     /// <summary>Sets off so that the group arrives when the sea lets it, not before.</summary>
@@ -416,7 +480,7 @@ public sealed class Bot
     {
         Duty duty = _plan[g];
         if (duty.Goal != Goal.Vent || !_skill.Tide) return true;
-        int length = _roads.ToVent(_groups[g].Kind, duty.Index, Map.CellAt(_groups[g].X, _groups[g].Y));
+        int length = _roads.ToVent(_groups[g].Kind, duty.Index, CellOf(g));
         return _forecast.MayArrive(_team, _groups[g].Kind, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / MoverData.Speed[(int)_groups[g].Kind]);
     }
 
@@ -433,7 +497,7 @@ public sealed class Bot
         }
         if (_duty[i] != duty) return true;
         if (_world.Order[i] != OrderKind.None || _world.Tick - _orderedAt[i] < 4 * Tide.TicksPerSecond) return false;
-        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i));
+        if (duty.Goal == Goal.Home) return !Map.InBase(_team, _world.CellOf(i)) && (IsHurt(i) || _world.Kind[i] != Mover.Tank || !_world.Map.IsSafe(_team, Mover.Tank, _world.CellOf(i)));
         long dx = Match.VentX(duty.Index) - _world.X[i], dy = Match.VentY(duty.Index) - _world.Y[i];
         return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
     }

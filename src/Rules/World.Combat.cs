@@ -26,7 +26,9 @@ public sealed partial class World
         if (_reload[i] > 0) _reload[i]--;
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Alive[_target[i]])) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { ShootPlace(i); return; }
-        if (Order[i] == OrderKind.Attack && !IsMoving(i) && !_queued[i] && !InRange(i, _target[i]) && (Tick + i) % 20 == 0) Follow(i);
+        // Pursue the target, also when it has left the place this unit is driving to.
+        if (Order[i] == OrderKind.Attack && (Tick + i) % 20 == 0 && !_queued[i] && !InRange(i, _target[i]) &&
+            (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], X[_target[i]], Y[_target[i]], RangeOf(i)))) Follow(i);
         if (Aim[i] >= 0 && (!Alive[Aim[i]] || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + i) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
         // Swamped tanks cannot fire. Beached ships can.

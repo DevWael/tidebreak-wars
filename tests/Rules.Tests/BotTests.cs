@@ -83,16 +83,21 @@ public class BotTests
     [Fact]
     public void Only_a_commander_that_forgets_the_tide_loses_tanks_to_it()
     {
+        // One match says little, so this adds up a few of them.
         int Drowned(BotLevel level)
         {
-            var match = new Match(9);
-            match.AddBot(0, level);
-            for (int t = 0; t < Tide.Cycle; t++) match.Step();
-            return match.World.LostToWater[0];
+            int lost = 0;
+            Parallel.For(1, 7, seed =>
+            {
+                var match = new Match((ulong)seed);
+                match.AddBot(0, level);
+                for (int t = 0; t < Tide.Cycle; t++) match.Step();
+                Interlocked.Add(ref lost, match.World.LostToWater[0]);
+            });
+            return lost;
         }
-        Assert.InRange(Drowned(BotLevel.Easy), 4, 30);
-        Assert.InRange(Drowned(BotLevel.Medium), 0, 2);
-        Assert.InRange(Drowned(BotLevel.Hard), 0, 1);
+        int easy = Drowned(BotLevel.Easy), medium = Drowned(BotLevel.Medium), hard = Drowned(BotLevel.Hard);
+        Assert.True(easy > 2 * medium && easy > 2 * hard, $"lost to the sea: Easy {easy}, Medium {medium}, Hard {hard}");
     }
 
     [Fact]

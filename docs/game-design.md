@@ -322,7 +322,7 @@ Build the riskiest thing first and stop at each gate. A stage that fails its gat
 
 **Stage 1 status, December 24, 2026.** The rules pass: a 20-minute match with 300 units gave the same result in 10 of 10 replays and used about 1% of its time limit. Units spent 1.3% of their time caught by the water. On an Apple M1 Pro at 6720 x 3542 it averaged 99 frames a second with 300 units and 103 with 600, and the slowest 1% stayed above 80. The Mac also reached exactly the same match result as the Linux development computer. The gate is passed with grey boxes; measure again with real models and on the slowest PC we choose to support. Carry into stage 2: units overlap in crowds, and long ships need a hull-shaped collision.
 
-**Stage 2 status, December 24, 2026.** The tide toy is ready to play: three vents on the seabed, tanks at Ebb, ships at Flood, hovercraft in between, against an Easy or Medium computer. When two Medium computers play each other, a match lasts about 10 minutes, the lead changes twice and vents change hands 12 times. Whether it is fun is still open: people have to play it.
+**Stage 2 status, December 24, 2026.** The tide toy is ready to play: three vents on the seabed, tanks at Ebb, ships at Flood, hovercraft in between, against a computer with four levels. When two Medium computers play each other, a match lasts about 10 minutes, the lead changes twice and vents change hands 12 times. Whether it is fun is still open: people have to play it.
 
 **First playable roster**
 

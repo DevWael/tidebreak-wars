@@ -65,6 +65,7 @@ public sealed partial class World
 
     private readonly PathFinder _finder;
     private readonly List<PathFinder.Stop>[] _path;
+    private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
     private readonly int[] _reload, _lastHit, _target, _reservedBy = new int[Map.Cells];
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
@@ -94,6 +95,7 @@ public sealed partial class World
         _queued = new bool[capacity]; _cautious = new bool[capacity]; _moved = new bool[capacity];
         Auto = new bool[capacity]; Nerve = new int[capacity]; _ownLock = new bool[capacity];
         _march = new int[capacity]; _step = new int[capacity]; _contact = new int[capacity]; _lastSeen = new int[capacity];
+        _fought = new int[capacity]; _noLock = new int[capacity]; _laterOrder = new OrderKind[capacity];
         _attacker = new int[capacity]; _pending = new int[capacity]; _landing = new int[capacity]; _inReach = new int[capacity];
         Array.Fill(_reservedBy, -1);
     }
@@ -116,7 +118,7 @@ public sealed partial class World
         _path[i] = [];
         _plan[i] = [];
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
-        _lastSeen[i] = -10_000;
+        _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = Character(i);
         Auto[i] = kind == Mover.Hover; // Surge Boost never holds a unit back. Lock Down does, so tanks wait for permission.
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = -1;
