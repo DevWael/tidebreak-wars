@@ -127,6 +127,17 @@ public class EconomyTests
     }
 
     [Fact]
+    public void A_match_can_leave_something_out()
+    {
+        var match = new Match(MatchSetup.Bases(1) with { Forbidden = ["fusion-plant"] });
+        int maker = match.MakerFor(0, Plant);
+        match.Give(new Command(0, OrderKind.Build, -1, -1, [maker], Type: Plant));
+        match.Step();
+        Assert.Equal((Lack.Forbidden, 0), (match.WhyNot(0, Plant), match.Players[0].Queue.Count));
+        Assert.DoesNotContain(Plant, match.Offers(Command));
+    }
+
+    [Fact]
     public void Too_little_power_halves_the_work_and_silences_turrets_and_that_is_told_once()
     {
         Alone();
@@ -137,7 +148,7 @@ public class EconomyTests
         Assert.Equal((20, 25, true), (Me.PowerMade, Me.PowerUsed, Me.LowPower));
         int work = Me.Queue[0].Work;
         Run(100);
-        Assert.Equal(100, Me.Queue[0].Work - work);
+        Assert.Equal(5000, Me.Queue[0].Work - work);
         int enemy = Add(Tank, World.CellOf(turret) + 10, player: 1);
         World.Stances[enemy] = Stance.HoldFire;
         Run(60);
@@ -145,7 +156,7 @@ public class EconomyTests
         Add(Plant, Home - 20);
         work = Me.Queue[0].Work;
         Run(50);
-        Assert.InRange(Me.Queue[0].Work - work, 98, 100);
+        Assert.InRange(Me.Queue[0].Work - work, 4900, 5000);
         Assert.True(World.Health[enemy] < Types[Tank].Health * 100);
         Assert.Equal((1, 1), (World.Events.Count(e => e.Kind == EventKind.LowPower), World.Events.Count(e => e.Kind == EventKind.PowerBack)));
     }
@@ -198,6 +209,18 @@ public class EconomyTests
         Build(Skiff, hangar);
         Run(5);
         Assert.Equal((120, JobState.ArmyFull, 6000), (Me.Supply, Me.Queue[0].State, Me.Money));
+    }
+
+    [Fact]
+    public void A_country_can_be_better_at_something()
+    {
+        var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Speed: 110, Price: 85, Income: 120)), new(1)], Map: Map.Harbour, Mode: MatchMode.Bases), types: Catalogue.Standard);
+        for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.Build, -1, -1, [match.MakerFor(player, Plant)], Type: Plant));
+        match.Step();
+        Assert.Equal((595, 700), (match.PriceOf(0, Plant), match.PriceOf(1, Plant)));
+        Assert.Equal((272, 299), (match.TicksLeft(match.Players[0].Queue[0], 0), match.TicksLeft(match.Players[1].Queue[0], 1)));
+        for (int t = 0; t < 60 * Second - 1; t++) match.Step();
+        Assert.Equal((6000 - 595 + 180, 6000 - 700 + 150), (match.Players[0].Money, match.Players[1].Money));
     }
 
     // ---- The sea ----
@@ -255,9 +278,9 @@ public class EconomyTests
     [Fact]
     public void Legs_cost_a_quarter_more_when_the_building_is_placed()
     {
-        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 600, JobState.Ready));
+        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
         Me.Money = 174;
-        Assert.Equal((175, Site.NoMoney), (_match.LegsCost(Plant), _match.CheckPlace(0, Plant, Lowland, true)));
+        Assert.Equal((175, Site.NoMoney), (_match.LegsCost(0, Plant), _match.CheckPlace(0, Plant, Lowland, true)));
         World.KeepEvents = true;
         Give(OrderKind.Place, Plant, Lowland, legs: true);
         Run(1);
@@ -275,7 +298,7 @@ public class EconomyTests
     [Fact]
     public void On_high_ground_legs_cost_nothing_because_they_do_nothing()
     {
-        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 600, JobState.Ready));
+        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
         Give(OrderKind.Place, Plant, Place(Plant), legs: true);
         Run(1);
         Assert.Equal((6000, false), (Me.Money, World.Legs[World.Count - 1]));

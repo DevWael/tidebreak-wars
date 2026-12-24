@@ -91,6 +91,8 @@ public partial class Battle
         }
     }
 
+    private SalvageModels? _salvage;
+    private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
     private readonly BuildingModels _buildings = new();
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
@@ -113,6 +115,26 @@ public partial class Battle
         }
         if (age is > 1.3f and < 1.9f && GD.Randf() < delta * 40) _effects.Whirl(place + new Vector3((GD.Randf() - 0.5f) * type.Wide * 2.2f, 0.3f, (GD.Randf() - 0.5f) * type.Deep * 2.2f));
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.3f, new Color(0.62f, 1f, 0.60f));
+    }
+
+    private static readonly Color Gold = new("ffcf6a");
+
+    /// <summary>The salvage on the seabed. A thin golden ring says that it lies dry and can be collected.</summary>
+    private void ShowSalvage(float level)
+    {
+        if (_salvage == null) return;
+        for (int f = 0; f < _fieldSeen.Length; f++)
+        {
+            if (Now.Fields[f] >= 0) _fieldSeen[f] = Now.Fields[f];
+            Vector3 place = _salvage.PlaceOf(f);
+            if (_fieldSeen[f] > 0 && level - place.Y < Map.WadeDepth / 1000f && Now.Knows(place)) Ring(place + Vector3.Up * 0.7f, Vector3.Up, Match.SalvageRadius / 1000f, 0.25f, Gold with { A = 0.55f });
+        }
+        foreach (Vector3 wreck in Now.Wrecks)
+        {
+            float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
+            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
+        }
+        _salvage.Show(_fieldSeen, Now.Wrecks);
     }
 
     private static float Stays(Mover kind, bool drowned) => drowned ? 14 : kind == Mover.Ship ? 9 : 13;
@@ -153,6 +175,7 @@ public partial class Battle
         if (_formation is { } lineStart && _formationEnd is { } lineEnd)
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
+        ShowSalvage(level);
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings); // always one, or the first ring would hold up a frame
 
         for (int v = 0; v < _vents.Length; v++)

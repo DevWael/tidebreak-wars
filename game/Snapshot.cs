@@ -31,6 +31,9 @@ public sealed class Snapshot
     // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
     public readonly bool[] Legs = new bool[Capacity], Floats = new bool[Capacity], Asleep = new bool[Capacity], Works = new bool[Capacity];
     public readonly int[] Born = new int[Capacity];
+    /// <summary>What is left in each salvage field, from 0 to 1, or -1 when the player does not see it now.</summary>
+    public float[] Fields = [];
+    public readonly List<Vector3> Wrecks = []; // those in sight that can be collected, now or when the water goes
     public int[] Owner = [];                // of each vent of the map
     public float[] Capture = [];
     public bool[] Contested = [];
@@ -103,6 +106,11 @@ public sealed class Snapshot
             Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : Owner[v] * 2 - 1;
             Contested[v] = watched && match.Contested[v];
         }
+        if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
+        for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
+        Wrecks.Clear();
+        foreach (Match.Wreck wreck in match.Wrecks)
+            if (Tick >= wreck.From && (all || view.Sees(Map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
         for (int team = 0; team < 2; team++)
         {
             Score[team] = match.Score(team);

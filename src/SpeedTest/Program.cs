@@ -7,7 +7,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story]   whole matches with bases; story prints the first one minute by minute
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change]   whole matches with bases;
+//                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
@@ -173,6 +174,8 @@ int Bots(int count, BotLevel blue, BotLevel red)
 
 int Bases(int count, BotLevel blue, BotLevel red, bool story)
 {
+    string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
+    var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
     var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Attack)[count];
     var lines = new List<string>();
     Parallel.For(0, count, parallel, n => played[n] = PlayBases((ulong)n + 1, n == 0 && story ? lines : null));
@@ -180,6 +183,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
     double Each(Func<Match, double> value) => played.Average(p => value(p.Match));
     Console.WriteLine($"{count} matches with bases, {blue} against {red}");
+    if (args.Contains("change")) Console.WriteLine($"  {blue} wins against {red} {played.Where((p, n) => p.Match.Winner == n % 2).Count()} of {count}");
     Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
     Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
     Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
@@ -193,7 +197,8 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
 
     (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
     {
-        var match = new Match(MatchSetup.Bases(seed, blue, red));
+        bool turned = args.Contains("change") && seed % 2 == 0;
+        var match = new Match(turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red), types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;

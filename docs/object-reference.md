@@ -524,7 +524,9 @@ It corrects itself during the match. When a fight costs more than expected it tr
 
 Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It is the only level where the AI gets bonus income, and the menu says so.
 
-**In the present test match** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
+**In matches with bases** a simpler opponent plays for now. It pays for everything, earns like a player, sees only what its units and buildings see, and gets no help at any level. It builds from a fixed list, replaces what it loses, takes the vents of its own half with two hovercraft, collects salvage at Ebb, sends its army to whatever is attacked, and attacks with tanks when the flats fall dry and with ships when they are covered. The levels differ in how often it looks (every 8, 4, 2 or 1 s), how long it rests between buildings (40, 15, 4 or 0 s), how many extractors it wants (2, 4, 6 or 6), and how small an army it dares to attack with. A computer that plans takes its place in wave 3.
+
+**In the race for vents** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 
 ## Factions and countries
 
