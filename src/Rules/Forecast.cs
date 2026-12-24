@@ -6,17 +6,19 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class Roads
 {
-    private readonly int[][] _land, _sea;   // metres, for each vent
+    private readonly int[][] _land, _tank, _sea; // metres, for each vent
 
     public Roads(Map map)
     {
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
         _land = [.. map.Vents.Select((_, v) => Measure(map, Mover.Hover, map.VentCell(0, v), map.VentCell(1, v)))];
+        // Hovercraft cross a river, and tanks go round by the ford or the bridge.
+        _tank = [.. map.Vents.Select((_, v) => Measure(map, Mover.Land, map.VentCell(0, v), map.VentCell(1, v)))];
         _sea = [.. map.Vents.Select((_, v) => Measure(map, Mover.Ship, map.VentCell(0, v), map.VentCell(1, v)))];
     }
 
     /// <summary>Metres from a place to a vent, or -1 when there is no way.</summary>
-    public int ToVent(Mover kind, int vent, int cell) => (kind == Mover.Ship ? _sea : _land)[vent][cell];
+    public int ToVent(Mover kind, int vent, int cell) => (kind switch { Mover.Ship => _sea, Mover.Land => _tank, _ => _land })[vent][cell];
 
     private static int[] Measure(Map map, Mover kind, params int[] goals)
     {
@@ -111,7 +113,9 @@ public sealed class Forecast(Match match, Roads roads)
         if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
         {
-            if (_map.IsClosed(me.Kind, cell, tick))
+            // A group moves in a straight line here, and the real one goes round what lies in between. So only water that comes
+            // and goes counts. Otherwise tanks drowned in every river on the line, and the side with the river stayed at home.
+            if (_map.IsClosed(me.Kind, cell, tick) && _map.EverOpen(me.Kind, cell))
             {
                 if (me.Kind == Mover.Ship) return; // beached
                 me.Health -= full * 3 * Beat / (100 * Tide.TicksPerSecond);

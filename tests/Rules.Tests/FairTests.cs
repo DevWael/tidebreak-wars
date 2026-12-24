@@ -61,6 +61,80 @@ public class FairTests
         }
     }
 
+    // On the natural maps no match is the same the other way round. So here each cause that made one side win is tested for itself.
+
+    public static TheoryData<string> Maps => MapTests.Maps;
+
+    [Theory, MemberData(nameof(Maps))]
+    public void The_commander_does_not_think_that_tanks_drown_on_their_way_to_a_vent(string title)
+    {
+        // A group drives in a straight line in his head. On the Nile Delta that line crossed the river of the second side, so
+        // its tanks stayed at home, and the first side won 80 of 100 races.
+        var match = new Match(MatchSetup.Duel(1) with { Map = title });
+        Map map = match.World.Map;
+        var forecast = new Forecast(match, new Roads(map));
+        UnitType tank = Today.Unit(Mover.Land);
+        for (int side = 0; side < 2; side++)
+        {
+            int home = map.Home(side, Mover.Land);
+            var group = new Group { Team = side, Type = tank, Count = 6, X = Map.CentreX(home), Y = Map.CentreY(home), Health = 6 * tank.Health };
+            for (int vent = 0; vent < map.Vents.Length; vent++)
+            {
+                forecast.Play([group], [new Duty(Goal.Vent, vent)], 60 * Tide.TicksPerSecond, true);
+                Assert.Equal((title, side, vent, 6 * tank.Cost), (title, side, vent, forecast.Worth[side]));
+            }
+        }
+    }
+
+    [Fact]
+    public void A_vent_that_the_sea_cuts_off_earlier_for_one_side_is_not_fair()
+    {
+        // These two were a pair in most races on the Bay of the Mount. At Ebb the ways are equally long, but when the sea
+        // comes the second side can no longer drive to its own vent, and the first side won 86 of 100.
+        var map = new Map("Bay of the Mount");
+        var places = new Places(map, 1);
+        Assert.True(places.Difference(Map.CellAt(297_000, 361_000), Map.CellAt(355_000, 365_000)) > 6);
+    }
+
+    [Theory, MemberData(nameof(Maps))]
+    public void Both_sides_find_their_first_vent_equally_early(string title)
+    {
+        // On the White Sea the second side needed 17 seconds more in nearly every race: its scouts went the wrong way first.
+        const int matches = 6, limit = 60 * Tide.TicksPerSecond;
+        int[] ticks = new int[2];
+        for (ulong seed = 1; seed <= matches; seed++)
+        {
+            var match = new Match(MatchSetup.Duel(seed, BotLevel.Medium, BotLevel.Medium) with { Map = title });
+            Map map = match.World.Map;
+            int[] found = [limit, limit];
+            while (match.World.Tick < limit && found.Contains(limit))
+            {
+                match.Step();
+                for (int side = 0; side < 2; side++)
+                    for (int n = 0; n < map.Vents.Length / 2; n++)
+                        if (found[side] == limit && match.World.Views[side].Knows(map.VentCell(side, side == 0 ? n : map.Vents.Length - 1 - n))) found[side] = match.World.Tick;
+            }
+            for (int side = 0; side < 2; side++) ticks[side] += found[side];
+        }
+        Assert.InRange(ticks[0] - ticks[1], -8 * matches * Tide.TicksPerSecond, 8 * matches * Tide.TicksPerSecond);
+    }
+
+    [Fact]
+    public void Both_sides_line_up_the_same_way_where_left_and_right_are_exchanged()
+    {
+        var world = new World(1, 20, WorldSettings.Match, map: new Map("Nile Delta"));
+        Map map = world.Map;
+        bool Free(int cell) => Enumerable.Range(-8, 17).All(y => Enumerable.Range(-8, 17).All(x => map.CanPark(Mover.Land, cell + y * Map.Width + x) && map.Region(Mover.Land, cell + y * Map.Width + x) == map.Region(Mover.Land, map.Home(0, Mover.Land))));
+        int goal = Enumerable.Range(40, 200).SelectMany(y => Enumerable.Range(20, 120).Select(x => y * Map.Width + x)).First(c => Free(c) && Free(map.Mirror(c)));
+        for (byte side = 0; side < 2; side++)
+        {
+            int[] units = [.. Enumerable.Range(0, 5).Select(_ => world.Add(Mover.Land, side, map.Home(side, Mover.Land)))]; // five: the last row is not full
+            world.Give(new Command(side, OrderKind.Move, side == 0 ? goal : map.Mirror(goal), -1, units));
+        }
+        world.Step();
+        Assert.Equal(Enumerable.Range(0, 5).Select(world.GoalOf).Select(map.Mirror), Enumerable.Range(5, 5).Select(world.GoalOf));
+    }
+
     [Theory]
     [InlineData(Mover.Hover)]
     [InlineData(Mover.Land)]

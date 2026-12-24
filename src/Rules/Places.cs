@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 /// Chooses where things lie on a map, by the seed of the match, so that nobody knows it before somebody has looked.
 /// Everything comes in pairs, one for each side. On a map that is exactly the same when turned they are mirror images. On
 /// natural land the partner of a place is the one near the mirror image that takes the other side just as long to reach,
-/// for tanks at Ebb and for ships at Flood. Use it for vents, salvage fields and whatever else a match wants to hide.
+/// for tanks at Ebb and when the sea comes, and for ships at Flood. Use it for vents, salvage fields and whatever else a match wants to hide.
 /// </summary>
 public sealed class Places(Map map, ulong seed)
 {
@@ -22,17 +22,26 @@ public sealed class Places(Map map, ulong seed)
     public int Next(int limit) => _dice.Next(limit);
 
     private const int Unfair = 5;               // percent by which the ways of the two sides may differ
-    private readonly int[][] _time = new int[4][];  // in 1/16 ticks: for each side the way of a tank at Ebb and of a ship at Flood
+    private readonly int[][] _time = new int[6][];  // in 1/16 ticks: for each side its three ways, see Way
+
+    /// <summary>
+    /// The ways that have to be equal. A tank at Ebb and a ship at Flood are not enough: when the sea has risen by a third,
+    /// the short way of one side can be under water while the other still drives. That side then loses its own vent.
+    /// </summary>
+    private enum Way { TankAtEbb, TankAtRising, ShipAtFlood }
 
     /// <summary>What a side needs to get to a place: a tank at Ebb, or a ship at Flood.</summary>
-    public int TimeTo(int side, bool ship, int cell) => (_time[side * 2 + (ship ? 1 : 0)] ??= Measure(side, ship))[cell];
+    public int TimeTo(int side, bool ship, int cell) => TimeTo(side, ship ? Way.ShipAtFlood : Way.TankAtEbb, cell);
 
-    private int[] Measure(int side, bool ship)
+    private int TimeTo(int side, Way way, int cell) => (_time[side * 3 + (int)way] ??= Measure(side, way))[cell];
+
+    private int[] Measure(int side, Way kind)
     {
+        bool ship = kind == Way.ShipAtFlood;
         const int tank = 325, boat = 400; // mm per tick, today's Halberd and Lamplighter
         Tread tread = ship ? Tread.Keel : Tread.Tracks;
         Mover mover = ship ? Mover.Ship : Mover.Land;
-        int tick = ship ? Tide.FloodAt : 0, start = map.Home(side, mover);
+        int tick = ship ? Tide.FloodAt : kind == Way.TankAtRising ? (Tide.RisingAt * 2 + Tide.FloodAt) / 3 : 0, start = map.Home(side, mover);
         var time = new int[Map.Cells];
         Array.Fill(time, int.MaxValue);
         var queue = new PriorityQueue<int, (int, int)>();
@@ -57,10 +66,11 @@ public sealed class Places(Map map, ulong seed)
     public int Difference(int mine, int theirs)
     {
         int worst = 0;
-        foreach (bool ship in (ReadOnlySpan<bool>)[false, true])
+        foreach (Way way in (ReadOnlySpan<Way>)[Way.TankAtEbb, Way.ShipAtFlood, Way.TankAtRising])
             foreach ((int a, int b) in (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)])
             {
-                long one = TimeTo(0, ship, a), other = TimeTo(1, ship, b);
+                long one = TimeTo(0, way, a), other = TimeTo(1, way, b);
+                if (way == Way.TankAtRising && one == int.MaxValue && other == int.MaxValue) continue; // the sea stops both
                 if (one == int.MaxValue || other == int.MaxValue) return int.MaxValue;
                 worst = Math.Max(worst, (int)(Math.Abs(one - other) * 100 / Math.Max(1, Math.Min(one, other))));
             }
