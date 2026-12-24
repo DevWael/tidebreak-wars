@@ -415,9 +415,12 @@ public sealed partial class World
     {
         if (!_hasRigs || Kind[i] != Mover.Land) return false;
         for (int rig = 0; rig < Count; rig++)
-            if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && !IsMoving(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+            if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
         return false;
     }
+
+    /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
+    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && (!IsMoving(rig) || Order[rig] == OrderKind.None);
 
     private bool _hasRigs; // most matches have none, and then nobody has to look for one
 

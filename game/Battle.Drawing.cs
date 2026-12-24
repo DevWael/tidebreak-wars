@@ -230,7 +230,7 @@ public partial class Battle
             UnitType rig = Match.World.Types[Now.Type[i]];
             if (!Now.Alive[i] || rig.Carries == 0) continue;
             bool deep = _terrain.Land.HeightAt(Now.Place[i].X, Now.Place[i].Z) < level - 0.35f;
-            _pontoons.Draw(i, Now.Id[i], Now.Place[i], Now.Heading[i], rig.Carries / 1000f, !Now.Moving[i] && deep, level, Paint.Of(Now.Team[i], Now.Player[i]), delta, p => _terrain.Land.HeightAt(p.X, p.Z));
+            _pontoons.Draw(i, Now.Id[i], Now.Place[i], Now.Heading[i], rig.Carries / 1000f, Now.Floats[i] && deep, level, Paint.Of(Now.Team[i], Now.Player[i]), delta, p => _terrain.Land.HeightAt(p.X, p.Z));
         }
         _pontoons.End();
         _flags.End();

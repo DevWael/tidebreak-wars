@@ -90,6 +90,22 @@ public class SpecialUnitTests
     private static int Flat(World world) => Enumerable.Range(0, Map.Cells).First(c => !world.Map.IsClosed(Mover.Tank, c, 0) && !world.Map.NeverCloses(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c + 5)
         && Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
 
+    [Fact]
+    public void Tanks_beside_a_floating_rig_stay_there_by_themselves()
+    {
+        var match = new Match(Today.Bases(1).With("egypt", "usa"));
+        World world = match.World;
+        int cell = Flat(world), tank = world.Add(Type("halberd"), 0, cell), rig = world.Add(Type("crossing-rig"), 0, cell + 5), at = world.CellOf(tank);
+        var log = new List<string>();
+        while (Tide.Phase(world.Tick) != TidePhase.Flood)
+        {
+            match.Step();
+            if (world.IsMoving(tank) || world.IsMoving(rig)) log.Add($"{world.Tick}: tank {world.IsMoving(tank)} {world.Order[tank]} rig {world.IsMoving(rig)} {world.Order[rig]} far {Math.Sqrt(world.DistanceBetween(tank, rig)) / 1000:F1} carried {world.IsCarried(tank)}");
+        }
+        Assert.True(World.DistanceTo(world.CellOf(tank), at) < 8000L * 8000, string.Join(" | ", log.Take(12)));
+        Assert.False(world.IsCaught(tank));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -121,6 +121,7 @@ public sealed class Snapshot
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i);
+            if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Figures[i] = world.FiguresOf(i);

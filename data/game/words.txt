@@ -147,7 +147,7 @@ ebb: Breaks a line on the flats.
 flood: Keep it on high ground, near a ramp.
 [carrier-hunter]
 job: China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
-beware: It needs somebody who sees the target, 15 seconds to load, and guards: from near it is helpless.
+beware: It needs somebody who sees the target, 12 seconds to load, and guards: from near it is helpless.
 ebb: Beached ships cannot run.
 flood: Its time. It holds a fleet away from the shore.
 [crossing-rig]
