@@ -24,10 +24,11 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// sea stopped or let go. Salvaged: Unit is the player, Other the brine-fire he got.
 /// For weapons of mass destruction, which everybody hears. PowerBuilt, PowerReady, Launched, CalledOff: Unit is the player,
 /// Other the type of its building. Struck: Unit is the number of the strike, and a strike can hit many times.
+/// ShotAtStrike: Unit is who shoots, Other the number of the strike.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, ShotAtStrike }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -144,7 +145,7 @@ public sealed partial class World
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>();
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = Each<int>();
         // These three outlive a unit.
         Generation = new int[capacity];
         _queued = new bool[capacity];
@@ -294,7 +295,7 @@ public sealed partial class World
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (!Settings.Combat) continue;
             if (moves && (Tick + i / 2) % MindEvery == 0) Mind(i);
-            if (Offline[i] || NoPower[i]) Aim[i] = -1; else Fight(i);
+            if (Offline[i] || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) Resolve();
         FindPaths();

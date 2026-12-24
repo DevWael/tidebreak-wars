@@ -89,60 +89,167 @@ public sealed class PowerMind
 
     private void Strike()
     {
+        if (Steers()) return;
         if (_match.Countdown(_player) != 0 || _match.IsHeld(_player)) { _ready = -1; return; }
         if (_ready < 0) _ready = _world.Tick + _habits.Rest + _dice.Next(1 + _habits.Rest / 2);
         if (_world.Tick < _ready) return;
-        int bestCell = -1, bestType = -1;
+        Look();
+        Plan? best = null;
         long most = _world.Tick - _ready > Patience ? Enough / 4 : Enough;
         foreach (int building in _match.PowersOf(_player))
         {
             Power power = Power.Of(_world.TypeOf(building))!;
-            foreach (int cell in Targets())
-            {
-                long worth = Worth(power, cell);
-                if (worth > most) (most, bestCell, bestType) = (worth, cell, _world.Type[building]);
-            }
+            foreach (int[] cells in Ideas(power))
+                if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
         }
-        if (bestCell >= 0) _match.Give(new Command(_player, OrderKind.Strike, bestCell, -1, [], Type: bestType));
+        if (best is not { } plan) return;
+        _match.Give(new Command(_player, OrderKind.Strike, plan.Cells[0], -1, plan.Power.Aim == Aim.Places ? plan.Cells : [], CellEnd: plan.Cells.Length > 1 ? plan.Cells[1] : -1, Type: plan.Type));
     }
 
-    /// <summary>The enemies it sees, and the buildings it remembers.</summary>
-    private IEnumerable<(int Unit, int X, int Y)> Known()
+    private sealed record Plan(int Type, Power Power, int[] Cells);
+
+    // What this side knows of the enemy, and what it has itself: filled once for each decision.
+    private readonly List<(int Unit, int X, int Y)> _known = [], _own = [];
+
+    /// <summary>The enemies it sees and the buildings it remembers, and its own.</summary>
+    private void Look()
     {
+        _known.Clear();
+        _own.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (_world.Team[i] == _side) continue;
-            if (View.CanSee(i)) yield return (i, _world.X[i], _world.Y[i]);
-            else if (View.Remembers(i) && _world.TypeOf(i).IsBuilding) yield return (i, View.LastSeen(i).X, View.LastSeen(i).Y);
+            if (_world.Team[i] == _side) { if (_world.Alive[i]) _own.Add((i, _world.X[i], _world.Y[i])); }
+            else if (View.CanSee(i)) _known.Add((i, _world.X[i], _world.Y[i]));
+            else if (View.Remembers(i) && _world.TypeOf(i).IsBuilding) _known.Add((i, View.LastSeen(i).X, View.LastSeen(i).Y));
         }
     }
 
     /// <summary>Places worth a thought: each building it knows, and the middle between any two that stand near each other.</summary>
-    private IEnumerable<int> Targets()
+    private List<int> Targets()
     {
-        (int Unit, int X, int Y)[] known = [.. Known().Where(k => _world.TypeOf(k.Unit).IsBuilding)];
+        var targets = new List<int>();
+        (int Unit, int X, int Y)[] known = [.. _known.Where(k => _world.TypeOf(k.Unit).IsBuilding)];
         for (int a = 0; a < known.Length; a++)
             for (int b = a; b < known.Length; b++)
-                if (Math.Abs((long)known[a].X - known[b].X) < 70_000 && Math.Abs((long)known[a].Y - known[b].Y) < 70_000) yield return Map.CellAt((known[a].X + known[b].X) / 2, (known[a].Y + known[b].Y) / 2);
+                if (Math.Abs((long)known[a].X - known[b].X) < 70_000 && Math.Abs((long)known[a].Y - known[b].Y) < 70_000 && Map.CellAt((known[a].X + known[b].X) / 2, (known[a].Y + known[b].Y) / 2) is var cell && !targets.Contains(cell)) targets.Add(cell);
+        return targets;
     }
 
-    /// <summary>What a strike there would destroy, in brine-fire, as far as this side knows. Own losses count double.</summary>
-    private long Worth(Power power, int cell)
+    /// <summary>The clicks a player could try with this weapon.</summary>
+    private IEnumerable<int[]> Ideas(Power power)
+    {
+        List<int> targets = Targets();
+        switch (power.Aim)
+        {
+            case Aim.Places:
+                // The best places one after the other, and not two in the same one.
+                var chosen = new List<int>();
+                foreach (int cell in targets.OrderByDescending(t => Worth(power, [(Map.CentreX(t), Map.CentreY(t))], _world.Tick)).ThenBy(t => t))
+                    if (chosen.Count < power.Shots && chosen.All(c => World.DistanceTo(c, cell) > (long)power.Outer * power.Outer)) chosen.Add(cell);
+                while (chosen.Count is > 0 && chosen.Count < power.Shots) chosen.Add(chosen[0]);
+                if (chosen.Count > 0) yield return [.. chosen];
+                break;
+            case Aim.Line or Aim.Way:
+                foreach (int target in targets)
+                    for (int way = 0; way < 16; way += power.Aim == Aim.Line ? 1 : 2)
+                    {
+                        if (power.Aim == Aim.Line && way >= 8) break; // the other half is the same line
+                        // A way runs over its target in the first third, where it is strongest.
+                        int back = power.Aim == Aim.Line ? 0 : power.Length / 3, from = Shift(target, way + 8, back), to = Shift(target, way, 40_000);
+                        if (from >= 0 && to >= 0) yield return [from, to];
+                    }
+                break;
+            default:
+                foreach (int target in targets) yield return [target];
+                break;
+        }
+    }
+
+    /// <summary>The cell this far from another, in one of sixteen directions, or -1 when it lies off the map.</summary>
+    private static int Shift(int cell, int way, int far)
+    {
+        long x = Map.CentreX(cell) + (long)_ways[way % 16].X * far / 1000, y = Map.CentreY(cell) + (long)_ways[way % 16].Y * far / 1000;
+        return x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize ? -1 : Map.CellAt((int)x, (int)y);
+    }
+
+    /// <summary>What a strike there would destroy, in brine-fire, as far as this side knows. Own losses count double, and units run away.</summary>
+    private long Worth(Power power, (int X, int Y)[] places, int tick)
     {
         long sum = 0;
-        int x = Map.CentreX(cell), y = Map.CentreY(cell);
-        foreach ((int unit, int ux, int uy) in Known()) sum += Loss(unit, ux, uy) * (_world.TypeOf(unit).IsBuilding ? 100 : 40) / 100; // units run away
-        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == _side) sum -= 2 * Loss(i, _world.X[i], _world.Y[i]) * (_world.TypeOf(i).IsBuilding ? 100 : 40) / 100;
+        foreach ((int unit, int x, int y) in _known) sum += Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
+        if (power.Works != Works.Swarm) foreach ((int unit, int x, int y) in _own) sum -= 2 * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
         return sum;
+    }
 
-        long Loss(int unit, int ux, int uy)
+    /// <summary>What one unit or building would lose, in brine-fire.</summary>
+    private long Loss(Power power, (int X, int Y)[] places, int unit, int x, int y, int tick)
+    {
+        UnitType type = _world.TypeOf(unit);
+        long harm = 0, full = type.IsBuilding ? power.Structures : power.Units, seconds = power.Lasts / Tide.TicksPerSecond;
+        switch (power.Works)
         {
-            UnitType type = _world.TypeOf(unit);
-            long dx = Math.Max(0, Math.Abs((long)ux - x) - type.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs((long)uy - y) - type.Deep * Map.CellSize / 2);
-            if (dx > power.Outer || dy > power.Outer) return 0;
-            int harm = power.HarmAt(Numbers.Sqrt(dx * dx + dy * dy), type.IsBuilding);
-            return harm == 0 ? 0 : (long)type.Cost * Math.Min(harm, type.Health) / type.Health;
+            case Works.Hits when power.Aim == Aim.Line:
+                for (int n = 0; n < power.Shots; n++) harm += At(places[0].X + (int)((long)(places[1].X - places[0].X) * n / (power.Shots - 1)), places[0].Y + (int)((long)(places[1].Y - places[0].Y) * n / (power.Shots - 1)));
+                break;
+            case Works.Hits when power.Spread == 0:
+                foreach ((int px, int py) in places) harm += At(px, py);
+                break;
+            case Works.Hits or Works.Bolts or Works.Swarm:
+                // Many small ones: as many as fall on a place on average, with more for what is large.
+                if (Near(places[0].X, places[0].Y) >= power.Spread) return 0;
+                long wide = power.Outer * 7L / 10 + type.Wide * Map.CellSize / 2;
+                harm = power.Works == Works.Swarm ? full * power.Shots / 8 : full * 6 / 10 * power.Shots * wide * wide / ((long)power.Spread * power.Spread);
+                break;
+            case Works.Shells: harm = Near(places[0].X, places[0].Y) < 30_000 ? full * power.Shots / 5 : 0; break;
+            case Works.Beam: harm = Near(places[0].X, places[0].Y) < 45_000 ? full * seconds / 4 : 0; break;
+            case Works.Storm: harm = FromLine(places, x, y) < power.Outer * 7 / 10 ? full * 2 * power.Outer * Tide.TicksPerSecond / Math.Max(1, power.Speed) / Tide.TicksPerSecond / Tide.TicksPerSecond * 7 / 10 : 0; break;
+            case Works.Wave:
+                int run = Along(places, x, y, power.Length);
+                if (FromLine(places, x, y) < power.Outer && _world.Map.Ground[Map.CellAt(x, y)] <= Match.TopOfWave(power, tick + run / Math.Max(1, power.Speed), run)) harm = _world.Legs[unit] ? full * 4 / 10 : full;
+                break;
         }
+        return harm <= 0 ? 0 : type.Cost * Math.Min(harm, type.Health) / type.Health;
+
+        int Near(int px, int py)
+        {
+            long dx = Math.Max(0, Math.Abs((long)x - px) - type.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs((long)y - py) - type.Deep * Map.CellSize / 2);
+            return Numbers.Sqrt(dx * dx + dy * dy);
+        }
+        int At(int px, int py) => power.HarmAt(Near(px, py), type.IsBuilding);
+    }
+
+    private static int Along((int X, int Y)[] line, int x, int y, int length)
+    {
+        long dx = line[1].X - line[0].X, dy = line[1].Y - line[0].Y;
+        return (int)Math.Clamp(((x - line[0].X) * (dx / 100) + (y - line[0].Y) * (dy / 100)) / Math.Max(1, length / 100), 0, length);
+    }
+
+    private static int FromLine((int X, int Y)[] line, int x, int y)
+    {
+        long dx = line[1].X - line[0].X, dy = line[1].Y - line[0].Y, along = Math.Clamp(((x - line[0].X) / 100 * (dx / 100) + (y - line[0].Y) / 100 * (dy / 100)) * 1000 / Math.Max(1, dx / 100 * (dx / 100) + dy / 100 * (dy / 100)), 0, 1000);
+        long ox = x - (line[0].X + dx * along / 1000), oy = y - (line[0].Y + dy * along / 1000);
+        return Numbers.Sqrt(ox * ox + oy * oy);
+    }
+
+    /// <summary>While a beam or shells are at work it leads them to what is worth most nearby. Returns whether it is busy with that.</summary>
+    private bool Steers()
+    {
+        Strike? strike = _match.Strikes.FirstOrDefault(s => s.Player == _player && s.Power.Aim == Aim.Steered && _world.Tick < s.Ends);
+        if (strike == null) return false;
+        Look();
+        int best = -1;
+        long most = 0;
+        foreach ((int unit, int x, int y) in _known)
+        {
+            long dx = x - strike.X, dy = y - strike.Y, far = Numbers.Sqrt(dx * dx + dy * dy);
+            UnitType type = _world.TypeOf(unit);
+            if (far > 90_000 || _own.Any(o => Math.Abs(o.X - x) < strike.Power.Outer && Math.Abs(o.Y - y) < strike.Power.Outer)) continue;
+            // What is nearly gone first, then what is dear and near.
+            long worth = type.Cost * 100_000L / (15_000 + far) * (150 - Math.Min(100, _world.Health[unit] / type.Health)) / 100;
+            if (worth > most) (most, best) = (worth, Map.CellAt(x, y));
+        }
+        if (best >= 0) _match.Give(new Command(_player, OrderKind.Steer, best, -1, []));
+        return true;
     }
 
     // ---- Getting away ----
@@ -152,42 +259,36 @@ public sealed class PowerMind
     {
         foreach (Strike strike in _match.Strikes)
         {
-            if (strike.Done > 0) continue;
-            (int x, int y) = strike.Places[0];
-            int safe = strike.Power.Outer + Margin;
+            if (strike.Player == _player && strike.Power.Works == Works.Swarm || _world.Tick >= strike.Ends) continue;
             for (int i = 0; i < _world.Count; i++)
             {
-                if (!_world.Alive[i] || _world.Player[i] != _player || _world.Kind[i] == Mover.Fixed || _world.DistanceTo(i, x, y) >= safe) continue;
-                if (_world.Order[i] == OrderKind.Move && _world.GoalOf(i) is >= 0 and var goal && Far(goal, x, y) >= safe - 2000) continue; // on its way
-                int way = WayOut(i, x, y, safe + 4000);
+                if (!_world.Alive[i] || _world.Player[i] != _player || _world.Kind[i] == Mover.Fixed || Match.FromDanger(strike, _world.X[i], _world.Y[i]) >= Margin) continue;
+                if (_world.Order[i] == OrderKind.Move && _world.GoalOf(i) is >= 0 and var goal && Match.FromDanger(strike, Map.CentreX(goal), Map.CentreY(goal)) >= Margin - 2000) continue; // on its way
+                int way = WayOut(i, strike);
                 if (way >= 0) _match.Give(new Command(_player, OrderKind.Move, way, -1, [_world.IdOf(i)]));
             }
         }
     }
 
-    private static int Far(int cell, int x, int y)
-    {
-        long dx = Map.CentreX(cell) - x, dy = Map.CentreY(cell) - y;
-        return Numbers.Sqrt(dx * dx + dy * dy);
-    }
-
     // The sixteen directions, 1000 long.
     private static readonly (int X, int Y)[] _ways = [(1000, 0), (924, 383), (707, 707), (383, 924), (0, 1000), (-383, 924), (-707, 707), (-924, 383), (-1000, 0), (-924, -383), (-707, -707), (-383, -924), (0, -1000), (383, -924), (707, -707), (924, -383)];
 
-    private int WayOut(int unit, int x, int y, int reach)
+    private int WayOut(int unit, Strike strike)
     {
         Mover mover = _world.Kind[unit];
-        int here = _world.CellOf(unit), best = -1;
-        long nearest = long.MaxValue;
-        foreach ((int wx, int wy) in _ways)
+        int here = _world.CellOf(unit);
+        for (int far = 12_000; far <= 160_000; far += 12_000)
         {
-            long gx = x + (long)wx * reach / 1000, gy = y + (long)wy * reach / 1000;
-            if (gx < 4000 || gy < 4000 || gx >= Map.Width * Map.CellSize - 4000 || gy >= Map.Height * Map.CellSize - 4000) continue;
-            int cell = Map.CellAt((int)gx, (int)gy);
-            if (_world.Map.IsClosed(mover, cell, _world.Tick) || _world.Map.Region(mover, cell) != _world.Map.Region(mover, here) || !_world.Map.CanPark(mover, cell)) continue;
-            long far = World.DistanceTo(here, cell);
-            if (far < nearest) (nearest, best) = (far, cell);
+            int best = -1, most = Margin;
+            for (int way = 0; way < 16; way++)
+            {
+                int cell = Shift(here, way, far);
+                if (cell < 0 || Match.FromDanger(strike, Map.CentreX(cell), Map.CentreY(cell)) is var safe && safe <= most) continue;
+                if (_world.Map.IsClosed(mover, cell, _world.Tick) || _world.Map.Region(mover, cell) != _world.Map.Region(mover, here) || !_world.Map.CanPark(mover, cell)) continue;
+                (most, best) = (safe, cell);
+            }
+            if (best >= 0) return best;
         }
-        return best;
+        return -1;
     }
 }
