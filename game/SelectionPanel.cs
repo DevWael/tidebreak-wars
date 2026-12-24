@@ -63,7 +63,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(box.Size.X, 19), text, 17, tide ? Sea : Quiet, HorizontalAlignment.Right);
     }
 
-    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Locked down" : now.Order[i] switch
+    private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
         OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : "Ready",
@@ -113,16 +113,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Color text = new("c9dae2");
         Vector2 at = box.Position + new Vector2(0, 45);
         Bar(this, new Rect2(at.X, at.Y - 12, 190, 10), now.Health[unit], OfHealth(now.Health[unit]));
-        Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(now.Health[unit] * type.Health)} of {type.Health}", 17, Ink, font: Strong);
+        Plain(this, at + new Vector2(202, -1), $"{Math.Ceiling(now.Health[unit] * type.Health)} of {type.Health}" + (type.Ammo > 0 ? $"      {now.Ammo[unit]} of {type.Ammo} shots" : ""), 17, Ink, font: Strong);
         if (type.Damage > 0)
         {
             int[] against = [.. Enum.GetValues<Armour>().Select(a => type.Prefers[(int)a])];
             string best = ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "infantry", Armour.Light => "light vehicles", Armour.Heavy => "tanks", Armour.Hull => "ships", _ => "aircraft" };
             Plain(this, at + new Vector2(0, 24), $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m. Best against {best}", 16, text);
         }
-        string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", _ => "" };
+        string sea = type.Mover switch { Mover.Land => "Drowns on the flats at Flood", Mover.Ship => "Runs aground at Ebb", Mover.Hover => "Goes over land and sea", Mover.Foot => "Swims, but cannot fight then", Mover.Air => "Flies over land and sea", _ => "" };
         Icon(this, type.Mover == Mover.Ship ? "anchor" : "wave", at + new Vector2(8, 41), 17, Sea);
-        Plain(this, at + new Vector2(24, 46), $"{sea}.  {Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m a second, sees {Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m", 16, text);
+        Plain(this, at + new Vector2(24, 46), $"{sea}.  {Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s, sees {Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m", 16, text);
     }
 
     private static readonly (Act Act, string Icon, OrderKind Waits)[] Orders =
@@ -152,10 +152,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private void PaintAbility(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
-        (string name, string text) = type.Ability switch
-        {
-            Ability.LockDown => ("LOCK DOWN", "+40% range, no movement"), Ability.SurgeBoost => ("SURGE BOOST", "60% faster for 4 seconds"), _ => ("", ""),
-        };
+        (string name, string text) = (type.Ability.Name.ToUpper(), type.Ability.Text);
         if (name == "")
         {
             Part(this, box, new Color(1, 1, 1, 0.03f), new Color(Line, 0.25f));
@@ -169,7 +166,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (ready == 0 && soonest > 0)
         {
             // It fills up again from the bottom.
-            float share = 1 - Math.Min(1, soonest / (float)((type.Ability == Ability.SurgeBoost ? 20 : 2) * Tide.TicksPerSecond));
+            float share = 1 - Math.Min(1, soonest / (float)Math.Max(1, type.Ability.Rest));
             DrawRect(new Rect2(box.Position.X + 2, box.End.Y - 2 - (box.Size.Y - 4) * share, box.Size.X - 4, (box.Size.Y - 4) * share), new Color(Gold, 0.28f));
         }
         Icon(this, "ability", box.Position + new Vector2(24, 26), 28, ink);
@@ -178,10 +175,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         var cap = new Rect2(box.End.X - room - 10, box.Position.Y + 12, room, 26);
         Part(this, cap, new Color(Dark, 0.85f));
         Plain(this, new Vector2(cap.GetCenter().X, cap.Position.Y + 20), key, 18, Gold, HorizontalAlignment.Center, Strong);
-        Plain(this, box.Position + new Vector2(12, 72), on ? "LET GO" : name, 27, ink, font: Title);
-        Plain(this, box.Position + new Vector2(12, 92), on ? "Tanks are locked down" : text, 15, new Color(ink, 0.85f));
+        Plain(this, box.Position + new Vector2(12, 72), on ? "LET GO" : name, name.Length > 12 ? 22 : 27, ink, font: Title);
+        Plain(this, box.Position + new Vector2(12, 92), on ? $"{type.Ability.Name} is on" : text, Wide(text, 15) > box.Size.X - 20 ? 12 : 15, new Color(ink, 0.85f));
         string state = on ? "" : ready == 0 ? $"In {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : "";
-        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go of the ground" : name[..1] + name[1..].ToLower(), text + ". With Shift it waits its turn.", Act.Ability));
+        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, text + ". With Shift it waits its turn.", Act.Ability));
         _shown[Act.Ability] = box;
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 8, box.End.Y - 33, box.Size.X - 16, 26);
@@ -219,7 +216,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             DrawRect(tile, job.State == JobState.Ready ? Good : new Color(Line, 0.6f), false, 1.2f);
             Button(tile, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type); else if (job.State == JobState.Ready) Battle.StartPlacing(job.Type); }, new Tip(made.Name, job.State switch
             {
-                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+                JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.NoPad => "Needs a free place on an airfield.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
             }));
             x += 51;
         }

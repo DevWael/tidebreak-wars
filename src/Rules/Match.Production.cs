@@ -157,6 +157,7 @@ public sealed partial class Match
             if (World.Offline[maker]) state = JobState.Waiting;
             else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
             else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
+            else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
             else
             {
                 int work = Math.Min(all, job.Work + Pace(p, job.Type)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;

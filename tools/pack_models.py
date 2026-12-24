@@ -8,6 +8,9 @@ Models: one .glb per object with its levels of detail as the meshes level0 (fine
 replaced by a part number in the second UV set, so that hundreds of units can be drawn in one go and still turn
 their turrets: UV2.x is the part (0 hull, 1 turret, 2 barrel, 3 fan or radar), UV2.y is 1 on team-coloured paint.
 
+Soldiers have legs that walk (4 and 5 the left thigh and shin, 6 and 7 the right ones), and what has several rotors or
+wheels counts them from 8 on. The joints are printed, for the list in game/UnitModels.cs.
+
 Textures: two per object instead of four.
     colour  RGB base colour, A how much it glows
     detail  R and G normal, B roughness, A metal
@@ -23,10 +26,19 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 UNITS = ["halberd", "skiff-lancer", "lamplighter"]
+# Later units: name in the game, folder in the pack, first level of detail to keep, texture size, what is added to it.
+# Soldiers are small on the screen and there are many of them, so they start with a coarser level.
+MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024, None), ("missile-team", "concord/units/warden", 2, 1024, "launcher"),
+              ("engineers", "meridian/units/tinker", 2, 1024, None),
+              ("gull", "concord/units/gull", 0, 1024, None), ("kestrel", "concord/units/kestrel", 0, 1024, None)]
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
 BUILDINGS = [("concord-hq", 2048), ("concord-power", 1024), ("concord-extractor", 1024), ("concord-hangar", 1024),
-             ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024)]
-PART = {"turret": 1, "gun": 1, "barrel": 2, "fan": 3, "radar": 3, "dish": 3, "door": 1, "gantry": 1}
+             ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024),
+             ("concord-barracks", 1024), ("concord-airfield", 1024), ("concord-skyguard", 1024)]
+LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
+FIRST = {"concord-airfield": 1}  # these have more small parts than anybody can see
+ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}
+PART = LEGS | ROTORS | {"turret": 1, "gun": 1, "barrel": 2, "fan": 3, "radar": 3, "dish": 3, "door": 1, "gantry": 1}
 # Object, first level of detail to keep, texture size.
 SCENERY = [
     ("env-vent", 0, 1024), ("env-lighthouse", 0, 1024), ("env-shipwreck", 0, 1024), ("env-tide-station", 1, 1024),
@@ -113,6 +125,80 @@ def write_glb(path, levels, with_parts):
                      struct.pack("<I4s", len(blob), b"BIN\0") + blob)
 
 
+def tube(start, end, radius, sides=10, taper=1.0):
+    """A closed tube as places, normals and triangles."""
+    start, end = np.array(start, "f4"), np.array(end, "f4")
+    way = (end - start) / np.linalg.norm(end - start)
+    side = np.cross(way, [0, 1, 0] if abs(way[1]) < 0.9 else [1, 0, 0])
+    side /= np.linalg.norm(side)
+    up = np.cross(side, way)
+    angle = np.arange(sides + 1) * 2 * np.pi / sides
+    ring = np.cos(angle)[:, None] * side + np.sin(angle)[:, None] * up
+    place = np.concatenate([start + ring * radius, end + ring * radius * taper, start + ring * radius, end + ring * radius * taper, [start], [end]])
+    normal = np.concatenate([ring, ring, np.tile(-way, (sides + 1, 1)), np.tile(way, (sides + 1, 1)), [-way], [way]])
+    n, faces = sides + 1, []
+    for k in range(sides):
+        faces += [k, k + 1, n + k, k + 1, n + k + 1, n + k, 4 * n, 2 * n + k + 1, 2 * n + k, 4 * n + 1, 3 * n + k, 3 * n + k + 1]
+    return place, normal, faces
+
+
+def box(middle, size, turn=None):
+    """A box as places, normals and triangles."""
+    place, normal, faces = [], [], []
+    for axis in range(3):
+        for sign in (-1, 1):
+            a, b = (axis + 1) % 3, (axis + 2) % 3
+            for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                corner = np.zeros(3)
+                corner[axis], corner[a], corner[b] = sign, u, v
+                place.append(corner * np.array(size) / 2)
+                way = np.zeros(3)
+                way[axis] = sign
+                normal.append(way)
+            first = len(place) - 4
+            faces += [first, first + 1, first + 2, first, first + 2, first + 3] if sign > 0 else [first, first + 2, first + 1, first, first + 3, first + 2]
+    place, normal = np.array(place, "f4"), np.array(normal, "f4")
+    if turn is not None:
+        place, normal = place @ turn.T, normal @ turn.T
+    return place + np.array(middle, "f4"), normal, faces
+
+
+def add_piece(mesh, piece, uv, part=0, paint=0):
+    """Adds a shape to a mesh. All of it gets the colour that the texture has at one place."""
+    place, normal, faces = piece
+    # Every triangle looks to the side where its normals point.
+    corners = np.array(faces).reshape(-1, 3)
+    a, b, c = (place[corners[:, n]] for n in range(3))
+    wrong = (np.cross(b - a, c - a) * normal[corners].sum(1)).sum(1) < 0
+    corners[wrong] = corners[wrong][:, ::-1]
+    faces = corners.reshape(-1)
+    old = mesh[0]
+    extra = np.tile(np.array([[part, paint]], "<f4"), (len(place), 1))
+    spot = np.tile(np.array([uv], "<f4"), (len(place), 1))
+    added = (place.astype("<f4"), normal.astype("<f4"), spot, extra, (np.array(faces) + len(old)).astype("<u4"))
+    return [np.concatenate(pair) for pair in zip(mesh, added)]
+
+
+def find_colour(folder, name, wanted):
+    """The place in the texture whose surroundings are nearest to a colour, for pieces that are added."""
+    small = np.asarray(Image.open(folder / "textures" / f"{name}_BaseColor.jpg").convert("RGB").resize((64, 64), Image.BOX)).astype(float)
+    at = np.abs(small - np.array(wanted)).sum(2).argmin()
+    return (at % 64 + 0.5) / 64, (at // 64 + 0.5) / 64
+
+
+def add_launcher(mesh, folder, name):
+    """A missile tube on the shoulder of a soldier, with its sight."""
+    dark, pale = find_colour(folder, name, (40, 42, 46)), find_colour(folder, name, (225, 230, 235))
+    mesh = add_piece(mesh, tube((-0.24, 1.52, -0.62), (-0.24, 1.62, 0.78), 0.085), find_colour(folder, name, (92, 96, 88)))
+    mesh = add_piece(mesh, tube((-0.24, 1.585, 0.30), (-0.24, 1.595, 0.44), 0.091), pale, paint=1)
+    mesh = add_piece(mesh, tube((-0.24, 1.505, -0.80), (-0.24, 1.525, -0.60), 0.125, taper=0.75), dark)
+    mesh = add_piece(mesh, tube((-0.24, 1.61, 0.72), (-0.24, 1.63, 0.95), 0.105), dark)
+    return add_piece(mesh, box((-0.36, 1.66, 0.22), (0.12, 0.16, 0.26)), dark)
+
+
+ADD = {"launcher": add_launcher}
+
+
 def thin_out(mesh, keep, grow):
     """An extra coarse level for plants: drops most leaves and enlarges the rest, so the outline stays full."""
     place, normal, uv, extra, faces = mesh
@@ -167,9 +253,11 @@ def pack_textures(folder, name, out, size):
     save(out.with_name(out.name + "_detail.webp"), np.dstack([normal[..., :2], orm[..., 1:]]), 95)
 
 
-def pack_object(folder, name, out, first, size, unit):
+def pack_object(folder, name, out, first, size, unit, add=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     levels = [(n, load_level(folder / (name + (f"_LOD{n}" if n else "") + ".glb"))) for n in range(first, 4)]
+    if add:
+        levels = [(n, ADD[add](mesh, folder, name)) for n, mesh in levels]
     if name in PLANTS:
         levels.append((4, thin_out(levels[-1][1], 0.38, 1.55)))
     write_glb(out.with_suffix(".glb"), levels, unit)
@@ -228,7 +316,8 @@ def main():
     pack = Path(sys.argv[1])
     only = set(sys.argv[2:])
     jobs = [(pack_object, pack / "concord/units" / u, u, OUT / "units" / u, 0, 2048, True) for u in UNITS]
-    jobs += [(pack_object, pack / "concord/structures" / b, b, OUT / "buildings" / b, 0, size, True) for b, size in BUILDINGS]
+    jobs += [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True, add) for n, place, first, size, add in MORE_UNITS]
+    jobs += [(pack_object, pack / "concord/structures" / b, b, OUT / "buildings" / b, FIRST.get(b, 0), size, True) for b, size in BUILDINGS]
     jobs += [(pack_object, pack / "environment" / n, n, OUT / "scenery" / n[4:], first, size, False) for n, first, size in SCENERY]
     jobs += [(pack_ground, pack / "terrain", OUT / "terrain"), (pack_water, pack / "terrain", OUT / "terrain")]
     with ThreadPoolExecutor(3) as pool:

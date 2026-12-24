@@ -1,0 +1,169 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>A shot on its way.</summary>
+/// <param name="Gun">The number of the weapon.</param>
+/// <param name="Shooter">The id of the unit that fired it.</param>
+/// <param name="Power">The strength of the fire when it left, in percent.</param>
+/// <param name="Target">The slot of the unit it was aimed at, or -1 for a place.</param>
+/// <param name="TargetId">Its id, because somebody else may have the slot when the shot lands.</param>
+/// <param name="ToX">Where it lands, in mm. A shot that follows its target corrects this on its way.</param>
+/// <param name="Start">The tick in which it leaves, and the tick in which it lands.</param>
+/// <param name="Hits">Decided when it is fired, so that a match can be played again.</param>
+public readonly record struct Shot(int Gun, int Shooter, byte Team, int Power, int Target, int TargetId, int FromX, int FromY, int ToX, int ToY, int Start, int Land, bool Hits)
+{
+    /// <summary>Where it is at a tick.</summary>
+    public (int X, int Y) At(int tick)
+    {
+        int all = Math.Max(1, Land - Start), gone = Math.Clamp(tick - Start, 0, all);
+        return (FromX + (int)((long)(ToX - FromX) * gone / all), FromY + (int)((long)(ToY - FromY) * gone / all));
+    }
+}
+
+// Shots that take time to fly, and what they do where they land.
+public sealed partial class World
+{
+    /// <summary>Everything that is in the air now.</summary>
+    public readonly List<Shot> Shots = [];
+    /// <summary>What a blast does to friends, in percent. A shot that was ordered at a place spares nobody.</summary>
+    public const int FriendlyHarm = 25;
+    private const int Contact = 5000;               // mm: a shot without a blast hurts whoever stands this near to the place it was ordered at
+
+    private void Fire(int i, int enemy)
+    {
+        Weapon gun = Types.GunFor(Type[i], Type[enemy])!;
+        Note(EventKind.Shot, i, enemy);
+        Launch(i, gun, enemy, X[enemy], Y[enemy]);
+    }
+
+    /// <summary>A volley leaves for a unit, or for a place.</summary>
+    private void Launch(int i, Weapon gun, int enemy, int x, int y)
+    {
+        _reload[i] = ReloadOf(i, gun);
+        if (TypeOf(i).Ammo > 0) Ammo[i]--;
+        int id = IdOf(i), power = PowerOf(i);
+        long dx = x - X[i], dy = y - Y[i];
+        int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
+        if (enemy >= 0 && !gun.Follows)
+        {
+            // Aim at where it will be.
+            x += _wayX[enemy] * time;
+            y += _wayY[enemy] * time;
+        }
+        for (int n = 0; n < gun.Volley; n++)
+        {
+            bool hits = enemy < 0 || !_moved[enemy] && gun.Scatter == 0 || _random.Next(100) < (gun.Scatter > 0 ? gun.HitChance : HitChance(i, enemy));
+            int toX = x, toY = y;
+            if (!hits)
+            {
+                // It lands beside the target, artillery further away than guns.
+                int way = _random.Next(16), far = gun.Scatter > 0 ? 2000 + _random.Next(gun.Scatter) : 2500 + _random.Next(2000);
+                toX += WayX[way] * far / 1000;
+                toY += WayY[way] * far / 1000;
+            }
+            int start = Tick + n * gun.Spacing;
+            Shots.Add(new Shot(gun.Index, id, Team[i], power, enemy, enemy < 0 ? -1 : IdOf(enemy), X[i], Y[i], Math.Clamp(toX, 0, Map.Width * Map.CellSize - 1), Math.Clamp(toY, 0, Map.Height * Map.CellSize - 1), start, start + time, hits));
+            if (hits && enemy >= 0) _landing[enemy] += Blow(i, enemy) / gun.Volley;
+        }
+    }
+
+    /// <summary>What is on its way to each unit, so that nobody wastes a shot on something that is lost already.</summary>
+    private void CountLanding()
+    {
+        Array.Clear(_landing, 0, Count);
+        foreach (Shot shot in Shots) if (shot.Hits && shot.Target >= 0 && SlotOf(shot.TargetId) >= 0) _landing[shot.Target] += Taken(shot.Target, Types.Harm(Types.Weapons[shot.Gun], Type[shot.Target]) * shot.Power / 100);
+    }
+
+    /// <summary>Shots that are there now do their harm, and those that follow somebody turn towards him.</summary>
+    private void Land()
+    {
+        int left = 0;
+        for (int n = 0; n < Shots.Count; n++)
+        {
+            Shot shot = Shots[n];
+            Weapon gun = Types.Weapons[shot.Gun];
+            int target = shot.Target >= 0 ? SlotOf(shot.TargetId) : -1;
+            if (target >= 0 && shot.Hits && (gun.Follows || gun.Blast == 0 && gun.Speed > 0)) shot = shot with { ToX = X[target], ToY = Y[target] };
+            if (shot.Land > Tick) { Shots[left++] = shot; continue; }
+            Strike(shot, gun, target);
+        }
+        Shots.RemoveRange(left, Shots.Count - left);
+    }
+
+    private void Strike(Shot shot, Weapon gun, int target)
+    {
+        int harmed = -1;
+        if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
+        if (gun.Blast == 0 && shot.Target >= 0)
+        {
+            if (target >= 0 && shot.Hits)
+            {
+                harmed = target;
+                _hits.Add((shot.Shooter, target, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100)));
+            }
+        }
+        else
+        {
+            int reach = gun.Blast > 0 ? gun.Blast : Contact;
+            for (int i = 0; i < Count; i++)
+            {
+                if (!Alive[i] || IdOf(i) == shot.Shooter) continue;
+                int harm = Types.Harm(gun, Type[i]);
+                if (harm == 0) continue;
+                int far = FarFrom(i, shot.ToX, shot.ToY, reach);
+                if (far >= reach) continue;
+                // Full in the middle, a quarter at the edge.
+                if (gun.Blast > 0 && far > reach * 3 / 10) harm = (int)((long)harm * (1000 - 750L * (far - reach * 3 / 10) / (reach * 7 / 10)) / 1000);
+                if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
+                _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100)));
+            }
+        }
+        if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));
+    }
+
+    /// <summary>The distance from a place to the hull of a unit or to the walls of a building, in mm. Only right when it is below a limit.</summary>
+    private int FarFrom(int i, int x, int y, int limit)
+    {
+        long dx = Math.Abs((long)X[i] - x), dy = Math.Abs((long)Y[i] - y);
+        UnitType type = TypeOf(i);
+        if (dx > limit + type.Reach + 2000 || dy > limit + type.Reach + 2000) return int.MaxValue;
+        if (type.IsBuilding)
+        {
+            dx = Math.Max(0, dx - type.Wide * Map.CellSize / 2);
+            dy = Math.Max(0, dy - type.Deep * Map.CellSize / 2);
+            return Numbers.Sqrt(dx * dx + dy * dy);
+        }
+        int best = int.MaxValue;
+        foreach (int part in type.Hull)
+        {
+            long hx = X[i] + FaceX[i] * part / 1000 - x, hy = Y[i] + FaceY[i] * part / 1000 - y;
+            best = Math.Min(best, Math.Max(0, Numbers.Sqrt(hx * hx + hy * hy) - type.Radius));
+        }
+        return best;
+    }
+
+    /// <summary>Nobody can shoot at a side without showing it where he stands.</summary>
+    private void ShowsHimself(int i, int enemy) { if (Views.Count > 0 && Team[enemy] != Team[i]) Views[Team[enemy]].ShotBy(i); }
+
+    private const int CrushTicks = 14;              // how long a whole squad lasts under the tracks
+
+    /// <summary>Tanks drive over enemy infantry, ships over swimmers.</summary>
+    private void Crush()
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i] || !_moved[i] || !TypeOf(i).Crushes) continue;
+            UnitType me = TypeOf(i);
+            int bx = X[i] / BucketSize, by = Y[i] / BucketSize;
+            for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
+                for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
+                    for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
+                    {
+                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other]) continue;
+                        long dx = X[other] - X[i], dy = Y[other] - Y[i];
+                        long along = (dx * FaceX[i] + dy * FaceY[i]) / 1000, across = (dx * FaceY[i] - dy * FaceX[i]) / 1000;
+                        if (Math.Abs(along) < me.Reach && Math.Abs(across) < me.Radius) _hits.Add((IdOf(i), other, TypeOf(other).Health * 100 / CrushTicks));
+                    }
+        }
+        Resolve();
+    }
+}

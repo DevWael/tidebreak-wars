@@ -4,57 +4,104 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Draws all units in a few calls: one MultiMesh for each kind and level of detail. The unit shader turns turrets,
-/// moves barrels and spins fans, and paints the team colour. Units off the screen are left out.
+/// Draws all units in a few calls: one MultiMesh for each model and level of detail. The unit shader turns turrets,
+/// moves barrels, spins fans and walks the legs of soldiers, and paints the team colour. Units off the screen are left
+/// out. A squad is one unit in the rules and is drawn as several figures here.
 /// </summary>
 public partial class UnitModels : Node3D
 {
     public static readonly Color[] TeamColour = [new("1c56b4"), new("b02a1a")];
     /// <summary>The team colours as light: for beams and rings, which must also show on dark water.</summary>
     public static readonly Color[] SideLight = [new("2480ff"), new("ff3a1e")];
-    public static readonly float[] Height = [3.8f, 3.4f, 10f];
-    // The models. A type of unit names its model in the catalogue, and several types may share one.
-    public static float HeightOf(Mover mover) => (int)mover < Height.Length ? Height[(int)mover] : 9;
-    private static readonly string[] File = ["halberd", "skiff-lancer", "lamplighter"];
-    private readonly Dictionary<string, int> _models = File.Select((name, n) => (name, n)).ToDictionary(m => m.name, m => m.n);
-    // The joints of the models, in m. A turret turns around its ring; the third part spins around its axle.
-    private static readonly Vector3[] Ring = [new(0, 1.7f, -0.3f), Vector3.Zero, new(0, 3.3f, 7)];
-    private static readonly Vector3[] Axle = [Vector3.Zero, new(0, 2.1f, -2.4f), new(0, 10.6f, -0.9f)];
-    private static readonly Vector3[] Muzzle = [new(0, 0.4f, 6.1f), new(0.9f, 1.5f, 3), new(0.3f, 0.65f, 3.9f)];
-    private static readonly float[] Recoil = [0.55f, 0, 0.4f], Long = [10.2f, 7.1f, 25.1f];
-    private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
-    private const int Levels = 4;
-    // The finer models are used while a unit is longer than this on the screen, in real points of the screen. The
-    // coarsest ship and hovercraft are little more than boxes, so they are only for very small ones.
-    private static readonly float[][] FinerAbove = [[500, 220, 90], [450, 200, 24], [700, 330, 60]];
-    private static readonly float[] CoarseShadow = [260, 40, 60];
 
-    private readonly MultiMesh[] _groups = new MultiMesh[3 * Levels], _shadows = new MultiMesh[6];
-    private readonly int[] _next = new int[3 * Levels], _nextShadow = new int[6];
+    /// <summary>A model and its joints, in m. They come from the files of the asset pack: tools/pack_models.py prints them.</summary>
+    /// <param name="Paint">How the shader paints it: 0 tank, 1 hovercraft, 2 ship, 3 anything else.</param>
+    /// <param name="Long">Its length, for the level of detail.</param>
+    private sealed record Model(string File, int Paint, float Long, float High)
+    {
+        public Vector3 Ring;                // a turret turns around it
+        public Vector3 Axle;                // the third part spins around it
+        public Vector3[] Joints = [];       // the hips and knees of a soldier, or the masts of the rotors
+        public Vector3 Muzzle;              // from the ring
+        public float Recoil;
+        public bool SpinForward, Turns = true, Walks;
+        public int House;                   // the colour it comes with: 0 blue, 1 red, 2 teal
+        public float Scale = 1;
+        public float Spin = 1.6f;           // how fast the third part turns at rest
+        // The finer models are used while a unit is longer than this on the screen, in real points of the screen. The
+        // coarsest ship and hovercraft are little more than boxes, so they are only for very small ones.
+        public float[] FinerAbove = [450, 220, 90];
+        public float CoarseShadow = 200;
+        public Vector3 Smoke = new(0, 2.2f, -2); // where smoke comes out when it is damaged
+        public Vector3[] Jets = [];         // where the engines of an aircraft blow
+        public float Circle = 5;            // the ring around a selected one
+    }
+
+    private static readonly Vector3[] Legs = [new(0.1f, 0.9f, 0), new(0.1f, 0.5f, 0.05f), new(-0.1f, 0.9f, 0), new(-0.1f, 0.5f, 0)];
+    private const float ManScale = 1.65f;   // soldiers are drawn larger than life, or nobody would see them from up here
+
+    private static Model Soldier(string file, Vector3 muzzle, float recoil = 0.08f) =>
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Joints = Legs, Muzzle = muzzle, Walks = true, Recoil = recoil, Scale = ManScale, FinerAbove = [1000, 1000, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+
+    private static readonly Model[] Models =
+    [
+        new("halberd", 0, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
+        new("skiff-lancer", 1, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
+        new("lamplighter", 2, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
+        Soldier("riflemen", new(0, 1.1f, 0.9f)), Soldier("missile-team", new(-0.24f, 1.6f, 0.95f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
+        // Drones are drawn larger than life too.
+        new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
+        new("kestrel", 3, 10.8f, 3) { Muzzle = new(2.6f, -0.3f, 1.5f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.5f, -4), Circle = 6.5f, Jets = [new(0.62f, 0.05f, -4.6f), new(-0.62f, 0.05f, -4.6f)] },
+        new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
+    ];
+    private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
+    /// <summary>The pictures for the build menu are made of these.</summary>
+    public static bool Has(string model) => _models.ContainsKey(model);
+    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : 9;
+    /// <summary>How high something is: health bars float above it.</summary>
+    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : 9;
+    public static float CircleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Circle : 5;
+    public static Vector3[] JetsOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Jets : [];
+    public static Vector3 SmokeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Smoke : Vector3.Up * 2;
+
+    private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
+    private const int Levels = 4, MostFigures = 8;
+
+    private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length * 2];
+    private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length * 2];
     private readonly float[] _turret = new float[1000], _spin = new float[1000], _shotWay = new float[1000];
     private readonly Transform3D[] _pose = new Transform3D[1000];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, 1000)];
+    private readonly int[] _figures = new int[1000], _squad = [.. Enumerable.Repeat(-1, 1000)];
     private readonly Godot.Collections.Array<Plane> _noPlanes = [];
     private Godot.Collections.Array<Plane> _edges = [];
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;
+    // Soldiers who have fallen lie there for a while.
+    private readonly List<(int Model, Color Colour, Transform3D Place, float Way, double Born)> _fallen = [];
+    private const float FallenStay = 9;
 
     public UnitModels(int capacity)
     {
-        for (int kind = 0; kind < 3; kind++)
+        for (int m = 0; m < Models.Length; m++)
         {
-            Mesh[] meshes = LoadLevels($"res://assets/units/{File[kind]}.glb");
+            Model model = Models[m];
+            Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{File[kind]}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{File[kind]}_detail.webp"));
-            paint.SetShaderParameter("kind", kind);
-            paint.SetShaderParameter("ring", Ring[kind]);
-            paint.SetShaderParameter("axle", Axle[kind]);
-            paint.SetShaderParameter("recoil", Recoil[kind]);
-            paint.SetShaderParameter("spin_forward", kind == (int)Mover.Hover ? 1f : 0f);
-            for (int level = 0; level < Levels; level++) _groups[kind * Levels + level] = Add(meshes[level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
-            for (int far = 0; far < 2; far++) _shadows[kind * 2 + far] = Add(meshes[2 + far], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_colour.webp"));
+            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_detail.webp"));
+            paint.SetShaderParameter("kind", model.Paint);
+            paint.SetShaderParameter("house", model.House);
+            paint.SetShaderParameter("ring", model.Ring);
+            paint.SetShaderParameter("axle", model.Axle);
+            paint.SetShaderParameter("recoil", model.Recoil);
+            paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
+            paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
+            paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
+            int most = model.Walks ? capacity * 3 : Math.Min(capacity, 500);
+            for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
+            for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, most, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
     }
 
@@ -94,60 +141,119 @@ public partial class UnitModels : Node3D
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
     /// <param name="burnt">0 for a healthy unit, 1 for a wreck.</param>
-    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt)
+    /// <param name="figures">How many of a squad are left.</param>
+    /// <param name="ground">For a squad: the height under each of its figures.</param>
+    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null)
     {
-        int kind = _models[type.Model];
-        _pose[unit] = new Transform3D(turn, place);
+        if (!_models.TryGetValue(type.Model, out int m)) return;
+        Model model = Models[m];
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0;
-        _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : 3.5f) * _delta);
+        _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : model.Walks ? 8 : 3.5f) * _delta);
         _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
-        _spin[unit] = (_spin[unit] + _delta * (type.Mover == Mover.Hover ? 9 + 16 * speed : 1.6f) * (1 - burnt)) % Mathf.Tau;
-        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > Long[kind] + 6) return;
-
-        float size = Long[kind] * _points / (place - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
-        int level = 0;
-        while (level < Levels - 1 && size < FinerAbove[kind][level]) level++;
-        if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
-        float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var where = new Transform3D(turn, place);
-        var pose = new Color(_turret[unit], kick, _spin[unit], burnt);
         Color colour = Paint.Of(team, player);
-        Put(_groups[kind * Levels + level], _next[kind * Levels + level]++, where, colour, pose);
+        KeepSquad();
+        _pose[unit] = new Transform3D(turn, place);
+        float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        if (model.Walks) _spin[unit] = (_spin[unit] + _delta * 9.5f * speed) % Mathf.Tau;
+        else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
+        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
+
+        if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit], burnt)); return; }
+        for (int n = 0; n < Math.Min(figures, MostFigures); n++)
+        {
+            // Everybody has his own step and looks a little elsewhere.
+            float own = 0.25f * Mathf.Sin(unit * 2.3f + n * 4.1f), stride = speed > 0 ? (_spin[unit] + n * 2.4f) % Mathf.Tau : -1;
+            Vector3 stands = PlaceInSquad(unit, n, type.Figures, place, heading, ground);
+            var body = new Basis(Vector3.Up, heading + own * (speed > 0 ? 0.3f : 1));
+            Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(_turret[unit] - own * (aim != null ? 1 : 0), Mathf.PosMod(kick * (1 + n), 1.01f), stride, burnt));
+        }
+
+        void KeepSquad()
+        {
+            if (!model.Walks) return;
+            // Another squad may have the slot of a lost one.
+            if (_squad[unit] != type.Index || _pose[unit].Origin.DistanceTo(place) > 25) (_squad[unit], _figures[unit]) = (type.Index, figures);
+            if (_figures[unit] < figures) _figures[unit] = figures;
+            // Those who are missing since the last picture have just fallen.
+            for (; _figures[unit] > figures; _figures[unit]--)
+                if (_fallen.Count < 200) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
+        }
+    }
+
+    /// <summary>Where one of a squad stands: a loose group around the middle, everybody at the same place all the time.</summary>
+    private static Vector3 PlaceInSquad(int unit, int n, int of, Vector3 place, float heading, Func<float, float, float>? ground)
+    {
+        float angle = heading + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = of < 2 ? 0 : 1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0);
+        var at = new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
+        if (ground != null) at.Y = ground(at.X, at.Z);
+        return at;
+    }
+
+    private void Put(int m, Transform3D where, Color colour, Color pose)
+    {
+        Model model = Models[m];
+        float size = model.Long * _points / (where.Origin - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
+        int level = 0;
+        while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
+        if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
+        Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
-        int shade = kind * 2 + (size < CoarseShadow[kind] ? 1 : 0);
+        int shade = m * 2 + (size < model.CoarseShadow ? 1 : 0);
         Put(_shadows[shade], _nextShadow[shade]++, where, colour, pose);
     }
 
     public void End()
     {
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        _fallen.RemoveAll(f => _clock - f.Born > FallenStay);
+        foreach ((int m, Color colour, Transform3D place, float way, double born) in _fallen)
+        {
+            // They fall over and later sink into the sand.
+            float age = (float)(_clock - born), fall = Mathf.SmoothStep(0, 0.45f, age) * 1.5f, gone = Mathf.SmoothStep(FallenStay - 2, FallenStay, age);
+            var body = new Basis(Vector3.Up, way) * new Basis(Vector3.Right, -fall) * Basis.FromScale(Vector3.One * Models[m].Scale);
+            Put(m, new Transform3D(body, place.Origin + Vector3.Up * (0.25f - gone)), colour, new Color(0, 0, -1, 0.25f));
+        }
+        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = Math.Min(_next[n], _groups[n].InstanceCount);
+        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = Math.Min(_nextShadow[n], _shadows[n].InstanceCount);
+    }
+
+    /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
+    public void Fall(int unit, UnitType type, int team, int player, Vector3 place, float heading, Func<float, float, float>? ground)
+    {
+        Draw(unit, type, team, player, place, new Basis(Vector3.Up, heading), heading, null, 0, 0, 0, ground);
+        _figures[unit] = 0;
     }
 
     private static void Put(MultiMesh group, int index, Transform3D where, Color colour, Color pose)
     {
+        if (index >= group.InstanceCount) return;
         group.SetInstanceTransform(index, where);
         group.SetInstanceColor(index, colour);
         group.SetInstanceCustomData(index, pose);
     }
 
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>
-    /// <param name="other">Ships and hovercraft have two barrels: this picks the other one.</param>
+    /// <param name="other">Some have two barrels: this picks the other one. In a squad another man fires.</param>
     public Vector3 Fire(int unit, UnitType type, Vector3 place, float heading, Vector3 target, bool other)
     {
-        int kind = _models[type.Model];
+        if (!_models.TryGetValue(type.Model, out int m)) return place + Vector3.Up * 2;
+        Model model = Models[m];
         if (_pose[unit].Origin.DistanceTo(place) > 5) _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place); // never drawn yet
         Transform3D pose = _pose[unit];
-        Vector3 ring = pose * Ring[kind], end = Muzzle[kind];
+        Vector3 ring = pose * model.Ring, end = model.Muzzle;
         if (other) end.X = -end.X;
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
-        if (type.Mover == Mover.Hover) return pose * (Ring[kind] + end);
+        if (model.Walks)
+        {
+            Vector3 man = PlaceInSquad(unit, GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], type.Figures) - 1)), type.Figures, pose.Origin, heading, null);
+            return man + new Basis(Vector3.Up, _shotWay[unit]) * model.Muzzle * model.Scale;
+        }
+        if (!model.Turns) return pose * (model.Ring + end);
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
         _turret[unit] = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
-        return pose * (Ring[kind] + new Basis(Vector3.Up, _turret[unit]) * end);
+        return pose * (model.Ring + new Basis(Vector3.Up, _turret[unit]) * end);
     }
 
     /// <summary>A place on a unit as it was last drawn.</summary>

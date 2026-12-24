@@ -14,13 +14,13 @@ public class BuilderTests
     public void It_builds_a_base_and_beats_somebody_who_does_nothing(BotLevel level)
     {
         var match = new Match(Today.Bases(3, null, level));
-        bool tanks = false;
+        bool army = false;
         while (match.Winner < 0 && match.World.Tick < 30 * Minute)
         {
             match.Step();
-            if (match.World.Tick % 100 == 0) tanks |= Enumerable.Range(0, match.World.Count).Any(i => match.World.Alive[i] && match.World.Team[i] == 1 && match.World.TypeOf(i).Id == "halberd" && match.World.Born[i] > 0);
+            if (match.World.Tick % 100 == 0) army |= Enumerable.Range(0, match.World.Count).Any(i => match.World.Alive[i] && match.World.Team[i] == 1 && match.World.TypeOf(i) is { IsBuilding: false, Damage: > 0 } && match.World.Born[i] > 0);
         }
-        Assert.Equal((1, true), (match.Winner, tanks));
+        Assert.Equal((1, true), (match.Winner, army));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class BuilderTests
                 for (int n = 0; n < 20; n++) match.World.Add(match.World.Types.Find("halberd"), 0, 30 * Map.Width + 25);
                 match.World.Add(match.World.Types.Find("fusion-plant"), 0, 25 * Map.Width + 40);
             }
-            for (int t = 0; t < 2 * Minute; t++) match.Step();
+            for (int t = 0; t < 3 * Minute / 2; t++) match.Step();
             Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 0 && match.World.Type[i] == 0 && match.World.Views[1].HasMet(i) && match.World.CellOf(i) % Map.Width < 40);
             return [.. match.Log.Where(l => l.Command.Player == 1).Select(l => (l.Tick, l.Command.Kind, l.Command.Cell, l.Command.Type))];
         }

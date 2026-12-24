@@ -2,14 +2,18 @@ shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
-// One material for a whole kind of unit. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar. UV2.y: 1 on team paint.
+// One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a soldier (left
+// thigh and shin, right thigh and shin), 8 and more rotors that turn around their own mast. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
-uniform int kind; // 0 tank, 1 hovercraft, 2 ship
+uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
+uniform int house; // the paint that the model comes with and that becomes the team colour: 0 blue, 1 red, 2 teal
+uniform vec3 joints[8]; // the hip and knee of each leg, or the masts of the rotors
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
+uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand
 
 varying flat vec3 team;
 varying flat float enemy;
@@ -26,6 +30,12 @@ vec2 turned(vec2 v, float angle) {
 	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
 }
 
+vec3 bent(vec3 v, vec3 joint, float angle) {
+	v -= joint;
+	v.yz = turned(v.yz, angle);
+	return v + joint;
+}
+
 void vertex() {
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
@@ -37,7 +47,27 @@ void vertex() {
 	burnt = INSTANCE_CUSTOM.a;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
-	if (part == 1.0 || part == 2.0) {
+	if (walks > 0.5) {
+		// The legs swing against each other, the knee bends while its leg comes forward, and the body turns to the target.
+		float stride = INSTANCE_CUSTOM.z, go = step(0.0, stride);
+		if (part >= 4.0 && part < 8.0) {
+			float leg = part < 6.0 ? 0.0 : PI;
+			vec3 hip = part < 6.0 ? joints[0] : joints[2], knee = part < 6.0 ? joints[1] : joints[3];
+			float swing = go * 0.62 * sin(stride + leg), bend = go * 0.85 * max(0.0, cos(stride + leg));
+			if (part == 5.0 || part == 7.0) { VERTEX = bent(VERTEX, knee, bend); NORMAL.yz = turned(NORMAL.yz, bend); }
+			VERTEX = bent(VERTEX, hip, -swing);
+			NORMAL.yz = turned(NORMAL.yz, -swing);
+		} else {
+			float aim = clamp(INSTANCE_CUSTOM.x, -1.2, 1.2);
+			VERTEX.xz = turned(VERTEX.xz, aim);
+			NORMAL.xz = turned(NORMAL.xz, aim);
+			VERTEX.z -= recoil * INSTANCE_CUSTOM.y * smoothstep(0.9, 1.5, VERTEX.y);
+		}
+		VERTEX.y += go * 0.045 * abs(sin(stride));
+	} else if (part >= 8.0) {
+		vec3 mast = joints[int(part) - 8];
+		VERTEX.xz = turned(VERTEX.xz - mast.xz, INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0)) + mast.xz;
+	} else if (part == 1.0 || part == 2.0) {
 		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
 		VERTEX -= ring;
 		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
@@ -75,6 +105,7 @@ float stripes(vec3 at, vec3 way) {
 		float stern = step(at.z, -1.9);
 		return max(pods, stern);
 	}
+	if (kind == 3) return 0.0;
 	float roofs = up * step(4.6, at.y);
 	float sheer = step(0.5, abs(way.x)) * within(at.y, 2.3, 3.5) * step(1.6, wide);
 	return max(roofs, sheer);
@@ -88,7 +119,9 @@ void fragment() {
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
-	float trim = max(step(0.5, paint), pale * stripes(body, facing));
+	// Paint in the colour of the army that the model was made for.
+	float own = house == 0 ? colour.b - 1.35 * max(colour.r, colour.g * 0.8) : house == 1 ? colour.r - 1.7 * max(colour.g, colour.b) : (colour.g - 1.25 * colour.r) * 2.0;
+	float trim = max(max(step(0.5, paint), pale * stripes(body, facing)), kind == 3 ? smoothstep(0.015, 0.06, own) : 0.0);
 	// Both sides use the same models. Blue keeps a white hull; red paints the whole hull, so nobody mixes them up.
 	vec3 white = colour.rgb * mix(vec3(0.68, 0.71, 0.76), vec3(0.48, 0.59, 0.82), kind == 2 ? 0.3 * far : far);
 	// The square brings out panel lines and wear, which plain colour would hide.
@@ -100,6 +133,16 @@ void fragment() {
 		white *= mix(1.5, 1.0, pale);
 		dark *= mix(1.7, 1.0, max(pale, step(0.5, paint)));
 	}
+	if (kind == 3) {
+		if (house == 0) dark = mix(red, team * worn + 0.02, trim);
+		else {
+			// These hulls have dark, strong colours of their own. Only the paint of the army changes.
+			white = colour.rgb;
+			blue = team * (0.30 + 1.6 * min(bright, 0.5));
+			dark = mix(colour.rgb, team * (0.30 + 1.9 * min(bright, 0.5)), trim);
+		}
+	}
+	if (walks > 0.5) { white *= 1.35; blue = mix(blue, team, 0.35) * 1.5; dark *= 1.25; } // small figures need stronger colours
 	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
 	if (country < 9.5) {
 		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.

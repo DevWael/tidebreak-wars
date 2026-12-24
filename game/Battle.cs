@@ -73,6 +73,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_buildings);
+        AddChild(_missiles);
         AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
@@ -162,6 +163,7 @@ public partial class Battle : Node3D
         foreach (Event happened in Now.Events) React(happened);
         Discover();
         LeaveTrails();
+        WatchSky();
         for (int team = 0; team < 2; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {

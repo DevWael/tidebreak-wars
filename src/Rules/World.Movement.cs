@@ -6,6 +6,7 @@ public sealed partial class World
     /// <summary>Every two seconds a unit checks that its route still works, that it is moving and that it is safe.</summary>
     private void Think(int i)
     {
+        if (Kind[i] == Mover.Air) return; // the sea and the ground do not matter up there
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
@@ -29,8 +30,10 @@ public sealed partial class World
             if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
+            // A soldier who is on his way somewhere swims. Only the others get out of the water.
+            if (kind == Mover.Foot && (_queued[i] || Order[i] is not (OrderKind.None or OrderKind.AwaitTide or OrderKind.Retreat))) return;
             // The water is here already: it is late, but not too late to crawl out.
-            bool caught = Settings.Combat && kind == Mover.Land && Map.IsClosed(kind, cell, Tick); // in the crowd test nobody drowns
+            bool caught = Settings.Combat && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick); // in the crowd test nobody drowns
             if (!caught && !IsTrap(Team[i], Type[i], cell, Tick))
             {
                 int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
@@ -125,10 +128,11 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed) Push(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet) Push(i);
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
+            if (TypeOf(i).Jet) { Fly(i); continue; }
             UnitTicks++;
             Mover kind = Kind[i];
             int cell = CellOf(i), moveX = 0, moveY = 0, oldX = X[i], oldY = Y[i];
@@ -149,7 +153,7 @@ public sealed partial class World
                 {
                     int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
-                    if (Tick < _boostUntil[i]) speed = speed * 8 / 5;
+                    if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
@@ -161,6 +165,7 @@ public sealed partial class World
             if (kind == Mover.Ship && Map.IsClosed(kind, cell, Tick)) moveX = moveY = 0; // beached
             if (moveX != 0 || moveY != 0)
                 if (!TryMove(i, cell, moveX, moveY) && !TryMove(i, cell, moveX, 0)) TryMove(i, cell, 0, moveY);
+            (_wayX[i], _wayY[i]) = (X[i] - oldX, Y[i] - oldY);
             _moved[i] = Math.Abs(X[i] - oldX) + Math.Abs(Y[i] - oldY) > 100;
         }
     }
@@ -239,7 +244,10 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed) continue; // the ground under a building is closed
+                    if ((Kind[i] == Mover.Air) != (Kind[other] == Mover.Air) || TypeOf(other).Jet) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
+                    // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
+                    if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;
@@ -288,6 +296,7 @@ public sealed partial class World
         if (to != from)
         {
             Mover kind = Kind[i];
+            if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
             if (!Map.CanStep(kind, from, to)) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
