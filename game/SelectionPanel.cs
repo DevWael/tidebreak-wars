@@ -223,7 +223,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Icon(this, icon, key.Position + new Vector2(28, high / 2), 28, new Color(Ink, works ? 1 : 0.3f));
             Plain(this, key.Position + new Vector2(52, high / 2 + 8), name, 22, new Color(Ink, works ? 1 : 0.3f), font: Title);
             Plain(this, new Vector2(key.End.X - 12, key.GetCenter().Y + 6), Keys.Name(act), 16, new Color(Gold, works ? 1 : 0.3f), HorizontalAlignment.Right, Strong);
-            Button(key, _ => { if (works) Battle.TakeTool(tool); }, new Tip(Keys.Of(act).Name, tool == Tool.Sell ? $"Pays {type.Cost * health / 2:N0} brine-fire." : "Costs a quarter of the price for a repair from nothing to whole.", act));
+            Button(key, _ => { if (works) Battle.TakeTool(tool); }, new Tip(Keys.Of(act).Name, tool == Tool.Sell ? $"Pays {same.Average(i => (own.Price[type.Index] + (own.Legs[i] ? Battle.Match.LegsCost(Battle.Player, type.Index) : 0)) * now.Health[i]) / 2:N0} brine-fire{(same.Length > 1 ? " each" : "")}." : "Costs a quarter of the price for a repair from nothing to whole.", act));
             _shown[act] = key;
         }
     }

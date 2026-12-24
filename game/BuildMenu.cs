@@ -107,12 +107,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         // Name and price.
         int letters = 15;
-        string price = $"{type.Cost:N0}";
+        string price = $"{own.Price[index]:N0}";
         while (letters > 11 && Wide(type.Name, letters, Strong) > box.Size.X - 8) letters--;
         Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), type.Name, letters, can ? Ink : Quiet, HorizontalAlignment.Center, Strong);
         var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 14, Strong) + 10, 19);
         Part(this, tag, new Color(Dark, 0.78f));
-        Plain(this, tag.Position + new Vector2(5, 15), price, 14, can ? own.Money < type.Cost ? Bad : Gold : Quiet, font: Strong);
+        Plain(this, tag.Position + new Vector2(5, 15), price, 14, can ? own.Money < own.Price[index] ? Bad : Gold : Quiet, font: Strong);
         if (count > 1 || count == 1 && !type.IsBuilding)
         {
             var badge = new Rect2(box.End.X - 27, box.Position.Y + 3, 24, 20);
@@ -186,7 +186,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private string Describe(BaseView own, UnitType type, int tick)
     {
-        var lines = new List<string> { $"{type.Cost:N0} brine-fire, {Minutes(type.BuildTicks)}" + (type.Supply > 0 ? $", counts {type.Supply} for the army" : "") + (type.Power > 0 ? $", makes {type.Power} power" : type.Power < 0 ? $", uses {-type.Power} power" : "") };
+        var lines = new List<string> { $"{own.Price[type.Index]:N0} brine-fire, {Minutes(type.BuildTicks)}" + (type.Supply > 0 ? $", counts {type.Supply} for the army" : "") + (type.Power > 0 ? $", makes {type.Power} power" : type.Power < 0 ? $", uses {-type.Power} power" : "") };
         if (type.Damage > 0)
         {
             string[] names = ["infantry", "light vehicles", "tanks", "ships", "aircraft"];
@@ -194,8 +194,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             string not = string.Join(" and ", Enumerable.Range(0, 5).Where(a => type.Prefers[a] == 0).Select(a => names[a]));
             lines.Add($"Best against {names[best]}{(not == "" ? "" : $", cannot hit {not}")}. Range {type.Range / 1000} m.");
         }
-        if (type.Income > 0) lines.Add($"Stands on a vent that you hold and earns {type.Income:N0} a minute.");
-        if (type.Makes.Length > 0) lines.Add("Makes " + string.Join(", ", type.Makes.Select(t => Battle.Match.World.Types[t].Name)) + ".");
+        if (type.Income > 0) lines.Add(type.OnVent ? $"Stands on a vent that you hold and earns {type.Income:N0} a minute." : $"Earns {type.Income:N0} a minute.");
+        if (own.Makes(type) is { Length: > 0 } makes) lines.Add("Makes " + string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)) + ".");
         if (type.IsBuilding) lines.Add(type.OnWater ? "Floats: it needs water that is deep at every tide." : "On ground that floods it needs sea legs, or the Flood stops it.");
         string why = own.Why(type.Index);
         if (why != "") lines.Add(why + ".");
