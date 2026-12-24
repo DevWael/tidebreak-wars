@@ -131,7 +131,7 @@ beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs
 ebb: Covers the flats from high ground.
 flood: Shells the lowland that nobody can reach.
 [desert-shield]
-job: Saudi Arabia's own launcher. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 3 seconds. It can also stop a falling nuclear missile, but not always.
+job: Saudi Arabia's own launcher. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
 beware: Shells and tanks: it cannot hit anything on the ground. Many rockets at once.
 ebb: Goes with the tanks over the flats.
 flood: Guards the base.

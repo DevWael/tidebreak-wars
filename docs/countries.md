@@ -86,7 +86,7 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **United States** | **Ghost Bomber,** instead of the Nightjar | Seen only from 38 m, or when it has just dropped its bombs. Two drones fly beside it | Anti-air right beside the target |
 | **France** | **Gun Truck** | Three guided shells over 100 m | Whoever gets close. It has to stand to fire and needs somebody who sees for it |
 | **Germany** | **Panther,** instead of the Halberd | The best tank in a duel. Shoots down the first missile or rocket that would hit it, the next one 9 seconds later | Two missile teams at once, and numbers |
-| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 3 seconds | Tanks and shells: it cannot hit the ground |
+| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 4 seconds | Tanks and shells: it cannot hit the ground |
 | **Malaysia** | **Sea Tigers,** instead of the Skiff Lancer | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
 | **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
