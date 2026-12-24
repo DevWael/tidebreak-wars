@@ -77,7 +77,7 @@ public sealed partial class World
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
-            if (Map.IsBlocked(cell)) return false; // somebody has built there
+            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell)) return false; // somebody has built there, or the bridge is gone
             time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);

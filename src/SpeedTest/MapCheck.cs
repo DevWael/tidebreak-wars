@@ -67,7 +67,7 @@ internal static class MapCheck
         }
         Say(fewest >= 3 && worst <= 6 && where.Count > 40, $"race for vents: at least {fewest} of them at {where.Count} different places, ways differ by {worst}% at most");
         double alike = Alike(map);
-        Say(alike < 0.8, $"looks {100 * alike:F0}% like itself turned half around (ground kinds and heights)");
+        Say(alike < 0.8, $"looks {100 * alike:F0}% like itself from the other side (ground kinds and heights)");
         return wrong;
     }
 

@@ -1,0 +1,33 @@
+{
+  "title": "Nile Delta",
+  "about": "Egypt. Two arms of the river between desert and sea, with villages on mounds in black earth. Every Flood covers the fields. Then only three bridges and the roads on the dykes carry tanks.",
+  "practice": false,
+  "mirror": false,
+  "facing": true,
+  "starts": [
+    {"land": [100000, 330000], "sea": [96000, 134000], "harbour": [112000, 216000], "front": [146000, 332000], "landReach": 42, "seaReach": 24},
+    {"land": [540000, 330000], "sea": [544000, 134000], "harbour": [528000, 216000], "front": [494000, 332000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["West Desert Vent", "East Desert Vent"], "places": [[[43000, 361000], [599000, 361000]]]},
+    {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[137000, 75000], [505000, 75000]], [[91000, 61000], [551000, 61000]]]},
+    {"names": ["West Field Vent", "East Field Vent"], "places": [[[153000, 549000], [483000, 549000]]]},
+    {"names": ["West Lagoon Vent", "East Lagoon Vent"], "places": [[[291000, 251000], [347000, 249000]]]}
+  ],
+  "salvage": [
+    [[[267000, 229000], [371000, 229000]], [[297000, 267000], [343000, 267000]]],
+    [[[181000, 301000], [459000, 301000]], [[201000, 471000], [443000, 467000]]]
+  ],
+  "bridges": [
+    {"name": "West Bridge", "from": [214000, 330000], "to": [266000, 330000], "wide": 16000, "deck": 3720},
+    {"name": "East Bridge", "from": [374000, 330000], "to": [426000, 330000], "wide": 16000, "deck": 3720},
+    {"name": "Great Nile Bridge", "from": [290000, 524000], "to": [350000, 524000], "wide": 16000, "deck": 3720}
+  ],
+  "lands": [
+    ["Bridges", "They carry tanks at every tide and stop ships. Fire breaks them, engineers build them up again."],
+    ["Farmland", "Fast while it is dry. The Flood covers it and leaves mud for a minute."],
+    ["Town and villages", "Only soldiers get into the houses. On the roofs they see far and suffer half the damage."],
+    ["Lagoon and reeds", "Soldiers and hovercraft hide in the reeds."],
+    ["Desert", "High and dry. Wheels fly over it, dunes slow everybody."]
+  ]
+}

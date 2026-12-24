@@ -30,6 +30,14 @@ public static class Tide
         return FloodLevel - (t - FallingAt) * FloodLevel / (Cycle - FallingAt);
     }
 
+    /// <summary>Ticks since the sea left ground of a height, or int.MaxValue when it never came. Before the first Flood of a match everything is dry.</summary>
+    public static int SinceLeft(int ground, int tick)
+    {
+        if (ground >= FloodLevel || tick < FallingAt) return int.MaxValue;
+        int left = FallingAt + (FloodLevel - Math.Max(0, ground)) * (Cycle - FallingAt) / FloodLevel;
+        return (tick % Cycle - left + Cycle) % Cycle;
+    }
+
     /// <summary>Ticks until a phase begins; 0 while it lasts.</summary>
     public static int TicksUntil(TidePhase phase, int tick)
     {

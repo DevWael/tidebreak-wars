@@ -178,8 +178,10 @@ public sealed class PathFinder(Map map)
     {
         if (tread == Tread.Keel) return speed;
         if (map.IsFrozen(cell, tick)) return speed * map.SpeedAt(tread, cell) / 100;
+        if (map.IsDeck(cell)) return speed;
         int depth = Tide.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
+        if (depth <= 0 && map.KindAt(cell) is { Dries: > 0 } soft && Tide.SinceLeft(map.Ground[cell], tick) < soft.Dries) speed = speed * soft.Wet / 100;
         if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
         return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }

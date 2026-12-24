@@ -17,6 +17,7 @@ public partial class Battle
     private Vector3 _mark;
     private Color _markColour;
     private Terrain _terrain = null!;
+    private BridgeView? _bridges;
 
     public float WaterLevel => Tide.Level(Now.Tick) / 1000f;
 
@@ -74,9 +75,8 @@ public partial class Battle
     /// can stand on, and it is never more than 18 degrees.</summary>
     private float Lean(Vector3 place, Vector3 way, float reach)
     {
-        Landscape land = _terrain.Land;
-        float here = land.HeightAt(place.X, place.Z);
-        float front = (land.HeightAt(place.X + way.X * reach, place.Z + way.Z * reach) - here) / reach, back = (here - land.HeightAt(place.X - way.X * reach, place.Z - way.Z * reach)) / reach;
+        float here = HeightAt(place.X, place.Z);
+        float front = (HeightAt(place.X + way.X * reach, place.Z + way.Z * reach) - here) / reach, back = (here - HeightAt(place.X - way.X * reach, place.Z - way.Z * reach)) / reach;
         const float cliff = 0.42f;
         float slope = Math.Max(Math.Abs(front), Math.Abs(back)) < cliff ? (front + back) / 2 : Math.Abs(front) < Math.Abs(back) ? front : back;
         return Mathf.Clamp(slope, -0.26f, 0.26f);
@@ -241,6 +241,7 @@ public partial class Battle
             _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
+        _bridges?.Show(Now, level, _clock, delta, _effects);
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         _effects.Draw(delta);
@@ -252,7 +253,7 @@ public partial class Battle
             for (int n = 0; n < 8; n++)
             {
                 float x = radius * Mathf.Sin(n * Mathf.Tau / 8), z = radius * Mathf.Cos(n * Mathf.Tau / 8);
-                bump = Math.Max(bump, _terrain.Land.HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
+                bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
             Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 1.2f)), up, radius, 0.22f, new Color(0.62f, 1f, 0.60f));
         }
@@ -261,7 +262,10 @@ public partial class Battle
     }
 
     /// <summary>The height at which a soldier stands, or swims.</summary>
-    private float FootAt(float x, float z) => Math.Max(_terrain.Land.HeightAt(x, z), WaterLevel - 1.9f);
+    private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))), WaterLevel - 1.9f);
+
+    /// <summary>The ground or the road of a bridge, in m.</summary>
+    private float HeightAt(float x, float z) => Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
 
     /// <summary>Shots that take their time: missiles and rockets with their smoke. Quick ones are streaks: see Effects.Shot.</summary>
     private void DrawShots(float tick, float delta)

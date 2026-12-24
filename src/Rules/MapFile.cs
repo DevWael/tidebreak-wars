@@ -7,10 +7,13 @@ namespace TidebreakWars.Rules;
 /// <summary>One kind of ground: a row of data/game/ground.csv. Speeds are in percent of what the unit can do at best.</summary>
 /// <param name="Speed">For feet, wheels, tracks, hovercraft and keels. 0: it cannot go there at all.</param>
 /// <param name="Tall">How high the trees stand, in mm. Nobody sees through them, and who stands between them is only seen from near.</param>
+/// <param name="Cover">How much less soldiers suffer here, in percent.</param>
+/// <param name="Wet">Speed for a while after the sea has left it, in percent of the speed on dry ground. Hovercraft do not mind.</param>
+/// <param name="Dries">How long that takes, in ticks.</param>
 /// <param name="Rule">What it does, in the words that the player reads. Empty when it does nothing special.</param>
-public sealed record GroundKind(string Id, string Name, int[] Speed, int Tall, string Rule)
+public sealed record GroundKind(string Id, string Name, int[] Speed, int Tall, int Cover, int Wet, int Dries, string Rule)
 {
-    public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover"), r.Number("keel")], r.Number("tall_m") * 1000, r.Text("rule")))];
+    public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover"), r.Number("keel")], r.Number("tall_m") * 1000, r.Number("cover"), r.Number("wet"), r.Number("dries_s") * Tide.TicksPerSecond, r.Text("rule")))];
 }
 
 /// <summary>Where one side starts. All places are in mm.</summary>
@@ -33,8 +36,9 @@ public sealed record VentPlan(string[] Names, int[][][] Places, int[]? Cell = nu
 /// <param name="Vents">For matches with bases. In the race for vents they are drawn anew on the seabed; see Places.</param>
 /// <param name="Salvage">Pairs of fields, one for each side; each with one or more places to choose from.</param>
 /// <param name="Wet">More sea or more land than usual, on purpose.</param>
+/// <param name="Facing">The sides are like left and right hand, with the sea along one edge for both. Otherwise the map is about the same turned half around.</param>
 /// <param name="Lands">The environments, for the map card: a name and one line each.</param>
-public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false)
+public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false, bool Facing = false, BridgePlan[]? Bridges = null)
 {
     public string Id { get; init; } = "";
 }
