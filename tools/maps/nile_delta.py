@@ -32,7 +32,7 @@ LAGOON = [(286, 146), (312, 126), (358, 122), (388, 142), (392, 172), (366, 194)
 INLET = [(350, 160), (360, 130), (352, 100), (358, 66)]
 TOWN = [(268, 304), (298, 284), (342, 294), (368, 316), (376, 350), (352, 380), (308, 388), (276, 368), (262, 334)]
 STREET = [(258, 331), (290, 326), (330, 334), (378, 338)]
-VILLAGES = [(166, 516, 26), (203, 276, 22), (62, 494, 20), (328, 426, 20), (468, 524, 30), (566, 474, 22), (392, 556, 19)]        # x, z, radius
+VILLAGES = [(166, 516, 26, 3), (203, 276, 22, 2), (62, 494, 20, 1), (328, 426, 20, 2), (468, 524, 30, 4), (566, 474, 22, 2), (392, 556, 19, 1)]        # x, z, radius and houses
 DYKES = [[[(196, 335), (207, 338)], [(130, 442), (166, 452), (216, 430)], [(203, 339), (204, 384), (216, 430), (234, 474), (258, 510), (289, 531)]],
          [[(446, 343), (436, 351)], [(510, 428), (506, 454), (480, 480), (436, 488), (396, 502), (362, 516)], [(445, 346), (454, 382), (449, 420), (432, 452), (420, 490)]]]
 TRACKS = [[[(178, 226), (202, 246), (203, 276), (201, 330)], [(166, 516), (170, 456)], [(62, 494), (110, 470), (142, 460)], [(312, 386), (328, 426)], [(318, 288), (330, 250), (300, 222)]],
@@ -80,7 +80,7 @@ def one_side(w, n):
     r["ford"] = ford
     mound = np.full(w.shape, -999, np.float32)
     bx, bz = bend(w, s + 60, (40, 10), (14, 3.5))
-    for vx, vz, radius in (VILLAGES + FAR_VILLAGES if n == 0 else []):
+    for vx, vz, radius, *_ in (VILLAGES + FAR_VILLAGES if n == 0 else []):
         mound = np.maximum(mound, radius - np.hypot(bx - vx, bz - vz))
     r["mound"] = mound
     return r
@@ -213,12 +213,14 @@ def settle(w, r):
         out.append((name, hx, hz, turned))
     # The town: rows of houses along the main street and behind it.
     for gx in (274, 289, 304, 340, 355, 369):
-        for row in (-15, -31, 15, 31, 46):
+        for row in (-16, -33, 16, 33, 50):
             name = dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.34, .26, .30, .10])
-            put(name, gx + dice.uniform(-1, 1), middle(gx) + row + dice.uniform(-1, 1), dice.random() < 0.3 and name == "house-b", 4, r["town"])
-    for vx, vz, radius in VILLAGES:
-        for _ in range(70):
-            put(dice.choice(["house-a", "house-b", "house-c", "dovecote"], p=[.42, .22, .26, .10]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
+            put(name, gx + dice.uniform(-.8, .8), middle(gx) + row + dice.uniform(-.8, .8), dice.random() < 0.3 and name == "house-b", 3.5, r["town"])
+    for vx, vz, radius, most in VILLAGES:
+        before = len(out)
+        for _ in range(400):
+            if len(out) - before < most:
+                put(dice.choice(["house-a", "house-b", "house-c"], p=[.46, .25, .29]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
     for vx, vz, radius in FAR_VILLAGES:
         for _ in range(60):
             put(dice.choice(["house-a", "house-b", "house-c", "apartments"], p=[.4, .25, .25, .1]), vx + dice.uniform(-radius, radius), vz + dice.uniform(-radius, radius), dice.random() < 0.5, 3, r["mound"])
