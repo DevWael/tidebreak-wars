@@ -12,6 +12,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 {
     private const int High = 46, Gap = 8;
 
+    /// <summary>How much room it takes now. The messages go below it.</summary>
+    public float Bottom => (Battle.Now.Powers.Count > 0 ? High + 8 : 0) + 58 * Battle.Now.Strikes.Count(s => s.Done == 0);
+
     /// <summary>The plate of the player, for the self-test.</summary>
     public Rect2? Own { get; private set; }
     /// <summary>The last lines at the mouse, for the self-test.</summary>
