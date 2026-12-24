@@ -1,11 +1,11 @@
 id,union,bonus
-usa,nato,sight=125
-france,nato,reach=108
-germany,nato,field_repair=30
-saudi-arabia,nato,vents=105
+usa,nato,sight=130
+france,nato,reach=106
+germany,nato,field_repair=20
+saudi-arabia,nato,vents=103
 malaysia,nato,boat_pace=112
-russia,soviet,heavy_damage=115
-china,soviet,factories=115
+russia,soviet,heavy_damage=118
+china,soviet,factories=122
 egypt,soviet,wading=1 legs=50
 libya,soviet,light_pace=106
-iran,soviet,boat_price=92
+iran,soviet,boat_price=95

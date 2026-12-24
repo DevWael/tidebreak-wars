@@ -55,6 +55,8 @@ public partial class SelfTest
             if (lacks.Count > 0) Check($"{type.Name} has a model, a picture and words", false, string.Join(", ", lacks));
         }
         Check("every unit has a model, a picture and words", true);
+        // A special unit answers with the crew of its own country, everybody else with the crew of his kind.
+        Check("special units have crews of their own", types.All.Where(t => !t.IsBuilding).All(t => (Voices.SpeakerOf(t, "select") == $"v_{t.Army}_select") == (Country.Find(t.Army) != null)) && Voices.SpeakerOf(types[types.Find("halberd")], "select") == "v_tank_select");
 
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f), 120, 0);
         await Put("barracks", 0, home + 22 * Map.Width);

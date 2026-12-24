@@ -14,7 +14,7 @@ The numbers here are starting points for bot matches and playtests.
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Heavy air defence near the target can shoot it down, but never surely |
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
-| Voices | Being made: a crew for the special unit of each country |
+| Voices | Done: the special unit of each country has a crew of its own, with 12 lines |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
@@ -203,5 +203,5 @@ Real countries deserve care, also in a game with a wink.
 
 ## What is still open
 
-- Crew voices for ten countries. The computer voices we have speak English well; real languages need a test.
+- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test.
 - Bridges that Egypt's engineers lay, ramps that they cut into cliffs, and commandos that board ships: ideas for later.
