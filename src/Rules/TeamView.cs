@@ -63,7 +63,7 @@ public sealed class TeamView
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff => true,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
-        EventKind.ShotAtStrike => Witnessed(happened.Unit),
+        EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
         EventKind.Capturing or EventKind.Captured => _world.Team[happened.Unit] == Team || Witnessed(happened.Unit),
@@ -139,6 +139,7 @@ public sealed class TeamView
     private bool Shows(int unit)
     {
         int x = _world.X[unit], y = _world.Y[unit];
+        if (_world.TypeOf(unit).Stealth is > 0 and var stealth && !IsNear(unit, stealth)) return false;
         if (Vision.Sees(x, y)) return _world.Kind[unit] == Mover.Fixed || !_world.Map.Hides(_world.CellOf(unit)) || IsNear(unit);
         if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
         if (_world.Kind[unit] != Mover.Fixed) return false;
@@ -150,11 +151,11 @@ public sealed class TeamView
     /// <summary>How near one has to be to see who stands in a wood.</summary>
     public const int WoodSight = 16_000;
 
-    /// <summary>Whether a unit in a wood is seen: somebody is close to it, or it has just fired.</summary>
-    private bool IsNear(int unit)
+    /// <summary>Whether a hidden unit is seen: somebody is close to it, or it has just fired.</summary>
+    private bool IsNear(int unit, long reach = WoodSight)
     {
         foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)WoodSight * WoodSight) return true;
+        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < reach * reach) return true;
         return false;
     }
 

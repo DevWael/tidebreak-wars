@@ -110,3 +110,18 @@ beware: Too little power stops its countdown. It is slow, so whoever sees it com
 [thousand-wings]
 job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
 beware: Too little power stops its countdown. Anti-air shoots the drones down one by one.
+[panther]
+job: Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
+beware: Two missile teams at once, bombs, and numbers: it costs as much as one and a half other tanks.
+ebb: Holds a ramp against anybody.
+flood: Keep it on high ground. It is too dear to drown.
+[desert-raider]
+job: Libya's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
+beware: Rifles and turrets. It is thin, and it cannot swim.
+ebb: Its time. It races over the flats and is gone before the answer comes.
+flood: Stays on the high ground, or it drowns.
+[ghost]
+job: The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
+beware: Anti-air right beside its target: after the first bomb everybody sees it for a moment.
+ebb: Hits what guards a crossing before it knows.
+flood: Hits power plants and radar, far from the coast.

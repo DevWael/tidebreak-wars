@@ -95,6 +95,11 @@ public sealed partial class World
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.Blast == 0 && shot.Target >= 0)
         {
+            if (target >= 0 && shot.Hits && gun.Follows && Intercepts(target))
+            {
+                if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, target, gun.Index, X[target], Y[target]));
+                return;
+            }
             if (target >= 0 && shot.Hits)
             {
                 harmed = target;
@@ -118,6 +123,18 @@ public sealed partial class World
             }
         }
         if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));
+    }
+
+    private readonly int[] _shieldFrom;     // the tick from which its protection works again
+
+    /// <summary>Whether its active protection can shoot down the next missile now.</summary>
+    public bool IsShielded(int i) => TypeOf(i).Shield > 0 && Tick >= _shieldFrom[i];
+
+    private bool Intercepts(int i)
+    {
+        if (!IsShielded(i)) return false;
+        _shieldFrom[i] = Tick + TypeOf(i).Shield;
+        return true;
     }
 
     /// <summary>The distance from a place to the hull of a unit or to the walls of a building, in mm. Only right when it is below a limit.</summary>

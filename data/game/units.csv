@@ -29,3 +29,6 @@ dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,
 high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 ghibli,Ghibli Mast,libya,national-weapon,fixed,heavy,,ghibli-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
 thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+panther,Panther,germany,tank,land,heavy,lock-down,panther,panther-cannon,,crushes shield=9,1500,1500,6500,55,90,2900,-2300 2300,5300,0,0,0,vehicles,21000,3,war-hangar,radar-uplink,0,0,none
+desert-raider,Desert Raider,libya,raider,land,light,surge-boost,desert-raider,raider-missiles,,mends=120,700,360,14500,130,105,2000,-900 900,2900,0,0,0,vehicles,9000,1,war-hangar,,0,0,none
+ghost,Ghost Bomber,usa,bomber,air,air,wide-drop,ghost,guided-bombs,,flies=22 jet ammo=2 rearm=15 stealth=38,1750,600,36000,90,90,5600,0,8000,0,0,0,aircraft,27000,2,airfield,,0,0,none
