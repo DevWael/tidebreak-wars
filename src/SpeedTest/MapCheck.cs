@@ -5,10 +5,11 @@ internal static class MapCheck
 {
     private static readonly (string Name, int Tick)[] _phases = [("Ebb", 600), ("Rising", (Tide.RisingAt + Tide.FloodAt) / 2), ("Flood", Tide.FloodAt + 600), ("Falling", (Tide.FallingAt + Tide.Cycle) / 2)];
 
-    public static int All(string? only)
+    /// <param name="matches">Matches of each kind to play on each map, or 0.</param>
+    public static int All(string? only, int matches = 0)
     {
         int wrong = 0;
-        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += One(plan);
+        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += One(plan) + (matches > 0 ? Play(plan, matches) : 0);
         Console.WriteLine(wrong == 0 ? "All maps keep the rules" : $"{wrong} rules broken");
         return wrong == 0 ? 0 : 1;
     }
@@ -66,6 +67,35 @@ internal static class MapCheck
         Say(fewest >= 3 && worst <= 6 && where.Count > 40, $"race for vents: at least {fewest} of them at {where.Count} different places, ways differ by {worst}% at most");
         double alike = Alike(map);
         Say(alike < 0.8, $"looks {100 * alike:F0}% like itself turned half around (ground kinds and heights)");
+        return wrong;
+    }
+
+    /// <summary>
+    /// Equal computers play each other. A map where both sides live well from safe vents never comes to an end, and only
+    /// playing shows that.
+    /// </summary>
+    private static int Play(MapPlan plan, int count)
+    {
+        int wrong = 0;
+        void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
+        foreach (MatchMode mode in (ReadOnlySpan<MatchMode>)[MatchMode.Bases, MatchMode.Vents])
+        {
+            bool bases = mode == MatchMode.Bases;
+            var played = new Match[count];
+            Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, n =>
+            {
+                ulong seed = (ulong)n + 1;
+                Match match = played[n] = new Match((bases ? MatchSetup.Bases(seed, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(seed, BotLevel.Hard, BotLevel.Hard)) with { Map = plan.Title });
+                while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
+            });
+            double length = played.Average(m => m.World.Tick / 60.0 / Tide.TicksPerSecond), stuck = played.Average(m => 100.0 * m.World.Stuck / m.World.UnitTicks), drowned = played.Average(m => m.World.LostToWater.Sum());
+            int open = played.Count(m => m.Winner < 0), first = played.Count(m => m.Winner == 0), done = count - open;
+            // So many more wins than half are still chance in 19 of 20 cases.
+            double most = done / 2.0 + Math.Sqrt(done);
+            Say((bases ? length is >= 15 and <= 25 : length is >= 6 and <= 14) && open <= Math.Max(1, count / 20), $"{(bases ? "matches with bases" : "races for vents")}: {length:F0} minutes on average, {open} of {count} without an end");
+            Say(Math.Max(first, done - first) <= most, $"  first side wins {first}, second side {done - first}");
+            Say(stuck < 4 && drowned < 3, $"  units are stuck {stuck:F1}% of the time, {drowned:F1} drown in each match");
+        }
         return wrong;
     }
 
