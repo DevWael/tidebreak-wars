@@ -26,6 +26,18 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         DrawRect(new Rect2(box.Position.X + 3, box.End.Y - 5, (wide - 6) * Mathf.Clamp(hack.Part, 0, 1), 3), colour);
     }
 
+    /// <summary>The level of a crew: one, two or three golden chevrons, one above the other, with a dark edge so that they stand out from everything.</summary>
+    public static void Chevrons(CanvasItem on, Vector2 middle, int rank, float scale)
+    {
+        float half = 5.5f * scale, step = 4.4f * scale;
+        for (int pass = 0; pass < 2; pass++)
+            for (int n = 0; n < rank; n++)
+            {
+                float y = middle.Y + step * ((rank - 1) / 2f - n) + 2 * scale;
+                on.DrawPolyline([new(middle.X - half, y), new(middle.X, y - 3.4f * scale), new(middle.X + half, y)], pass == 0 ? new Color(0, 0.02f, 0.03f, 0.9f) : new Color("ffd35c"), (pass == 0 ? 4.6f : 2.1f) * scale, true);
+            }
+    }
+
     private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
     protected override void Paint(Snapshot now)
@@ -38,12 +50,15 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i]) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit;
-            if (!Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && !pointed && !now.Caught[i] && !now.Exposed[i]) continue;
+            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > 0.995f && !pointed && !now.Caught[i] && !now.Exposed[i];
+            if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place);
             if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
+            if (now.Rank[i] > 0) Chevrons(this, plain ? at + new Vector2(0, 3) : at + new Vector2(Math.Clamp(24 + type.Health / 60f, 30, 90) / 2 + 12, 3), now.Rank[i], 1.55f);
+            if (plain) continue;
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : Math.Clamp(type.Health / Notch, 3, 14); // of a squad one part for each man
             float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed ? 6 : 5;

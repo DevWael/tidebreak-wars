@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
-/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
+/// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
 /// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
 /// </summary>
@@ -33,6 +33,7 @@ public partial class Stage(Main main, string folder) : Node
                 int type = world.Types.Find(wanted[0]);
                 int unit = world.Add(type, (byte)wanted[1].ToInt(), Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
+                if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
                 units.Add(unit);
             }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))

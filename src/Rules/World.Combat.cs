@@ -29,7 +29,7 @@ public sealed partial class World
     private int PowerOf(int i)
     {
         UnitType type = TypeOf(i);
-        int power = _edge[Player[i]].Damage[Type[i]];
+        int power = _edge[Player[i]].Damage[Type[i]] * _skill[Rank[i]] / 100;
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
@@ -38,6 +38,7 @@ public sealed partial class World
     private int Taken(int i, int harm)
     {
         if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
+        if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
@@ -143,6 +144,7 @@ public sealed partial class World
     {
         if (!Alive[victim]) return;
         int i = SlotOf(from); // it may have fallen while its shot was in the air
+        if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
         _lastHit[victim] = Tick;
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
@@ -240,6 +242,7 @@ public sealed partial class World
             int full = TypeOf(i).Health * 100;
             // Some countries repair their vehicles in the field.
             if (Tick % Tide.TicksPerSecond == 0 && Health[i] < full && _edge[Player[i]].Mends[Type[i]] is > 0 and var share && Quiet(i) > FieldRepairAfter && !IsCaught(i)) Mend(i, share);
+            if (Rank[i] == Ranks && Tick % Tide.TicksPerSecond == 0 && Health[i] < full && Quiet(i) > FieldRepairAfter && !IsCaught(i)) Mend(i, EliteMends);
             if (Kind[i] == Mover.Fixed)
             {
                 bool wet = IsFlooded(i, Tick);
