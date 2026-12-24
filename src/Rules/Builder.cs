@@ -10,26 +10,27 @@ public sealed class Builder
     /// <param name="Reaction">Ticks between two looks at everything.</param>
     /// <param name="Rest">Ticks it waits after it has placed a building, before it orders the next.</param>
     /// <param name="Extractors">How many it wants.</param>
-    /// <param name="Factories">How many War Hangars it wants in the end.</param>
+    /// <param name="Guards">Supply of the army it wants for each extractor before it builds on.</param>
     /// <param name="Attack">Supply of the first army it sends out. Each later one is a quarter larger.</param>
-    /// <param name="Runners">Hovercraft that take vents, collect salvage and explore.</param>
-    private sealed record Habits(int Reaction, int Rest, int Extractors, int Factories, int Attack, int Runners);
+    private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack);
 
-    private const int Second = Tide.TicksPerSecond;
+    private const int Second = Tide.TicksPerSecond, Runners = 2;
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(5 * Second, 25 * Second, 3, 1, 10, 1),
-        BotLevel.Medium => new(3 * Second, 8 * Second, 4, 2, 14, 2),
-        BotLevel.Hard => new(2 * Second, 2 * Second, 5, 3, 18, 2),
-        _ => new(1 * Second, 0, 6, 4, 20, 3),
+        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 12),
+        BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12),
+        BotLevel.Hard => new(2 * Second, 4 * Second, 6, 3, 9),
+        _ => new(1 * Second, 0, 6, 4, 8),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
+    // One War Hangar spends what six extractors earn, so a second one only comes when money is left over.
     private static readonly string[] _order =
     [
-        "fusion-plant", "brine-extractor", "war-hangar", "brine-extractor", "radar-uplink", "fusion-plant", "brine-extractor", "war-hangar",
-        "naval-yard", "brine-extractor", "fusion-plant", "war-hangar", "brine-extractor", "fusion-plant", "brine-extractor", "war-hangar",
+        "fusion-plant", "brine-extractor", "war-hangar", "brine-extractor", "radar-uplink", "fusion-plant", "brine-extractor",
+        "brine-extractor", "naval-yard", "fusion-plant", "brine-extractor", "brine-extractor", "fusion-plant", "brine-extractor", "brine-extractor",
     ];
+    private const int Rich = 2500, MostHangars = 3;
     private const int Turrets = 4;
 
     private enum Role : byte { Army, Runner, Attacker }
@@ -164,18 +165,20 @@ public sealed class Builder
         foreach (int type in _plan)
         {
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
-            if (Count(type) >= so || type == _extractor && (so > _habits.Extractors || FreeVent() < 0) || type == _hangar && so > _habits.Factories) continue;
+            if (Count(type) >= so || type == _extractor && (so > _habits.Extractors || FreeVent() < 0) ) continue;
             if (_match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
             return;
         }
-        if (Me.LowPower) Order(_plant);
+        if (Me.LowPower || Me.Money > Rich && Me.PowerMade - Me.PowerUsed < 15) Order(_plant);
+        else if (Me.Money > Rich && hangars < MostHangars) Order(_hangar);
 
         void Order(int type) => _match.Give(new Command(_player, OrderKind.Build, -1, -1, [maker], Type: type));
     }
 
-    private bool Guarding => Me.Supply >= Math.Min(24, 3 * Count(_extractor) - 2);
+    /// <summary>Whether the army is large enough for what it has to guard.</summary>
+    private bool Guarding => Me.Supply >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
 
     private void OrderUnits()
     {
@@ -188,6 +191,8 @@ public sealed class Builder
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (_world.Type[factory] == _yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
             if (saving || Me.Queue.Any(j => j.Maker == id)) continue;
             int skiffs = _mine.Count(i => _world.Type[i] == _skiff), tanks = _mine.Count(i => _world.Type[i] == _tank);
+            // Ships rule the harbour and the shore, but only land units finish a base on high ground.
+            if (_world.Type[factory] == _yard && _mine.Count(i => _world.Type[i] == _ship) * 2 > tanks + 3) continue;
             int type = _world.Type[factory] == _yard ? _ship : skiffs < 4 || skiffs * 3 < tanks ? _skiff : _tank;
             if (_match.Missing(_player, type) >= 0) type = _skiff;
             if (type == _skiff && skiffs > 8) continue; // it waits for its uplink
@@ -222,7 +227,7 @@ public sealed class Builder
         foreach (int i in _mine) if (_role[i] == Role.Runner) runners++;
         foreach (int i in _mine)
         {
-            if (runners >= _habits.Runners) break;
+            if (runners >= Runners) break;
             if (_world.Type[i] != _skiff || _role[i] != Role.Army) continue;
             _role[i] = Role.Runner;
             runners++;
@@ -347,7 +352,7 @@ public sealed class Builder
         if (target < 0) return;
         foreach (int i in ready) _role[i] = Role.Attacker;
         Give(OrderKind.AttackMove, target, ready, cautious: true);
-        if (land) _army = Math.Min(60, _army * 5 / 4);
+        if (land) _army = Math.Min(32, _army * 5 / 4);
         _attacks++;
     }
 

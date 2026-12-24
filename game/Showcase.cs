@@ -65,6 +65,29 @@ public partial class Showcase(Main main, string folder) : Node
             await Mouse(main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().X, main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().Y);
             await Frames(2);
         });
+        await Scene("bases", 20, new Vector2(150, 125), 150, async () =>
+        {
+            Make("fusion-plant");
+            await Frames(4);
+            _battle.SkipTo(330);
+            await Frames(4);
+            _battle.StartPlacing(Type("fusion-plant"));
+            Vector2 at = _battle.Camera.UnprojectPosition(_battle.GroundOf(69 * Map.Width + 92)); // the flats beside the plateau
+            await Mouse(at.X, at.Y);
+            await Frames(4);
+        }, bases: true);
+        await Scene("hangar", 20, new Vector2(105, 100), 150, async () =>
+        {
+            int hangar = Put("war-hangar", 62, 60), plant = Put("fusion-plant", 40, 62);
+            await Frames(4);
+            _battle.SelectOnly(hangar);
+            await Frames(2);
+            _battle.Build(Type("skiff-lancer"), 5);
+            Make("fusion-plant");
+            for (int n = 0; n < 60; n++) await Frames(2);
+            Rect2 picture = main.Hud!.Part<BuildMenu>().Pictures.GetValueOrDefault(Type("skiff-lancer"));
+            await Mouse(picture.GetCenter().X, picture.GetCenter().Y);
+        }, bases: true);
         await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
     }
 
@@ -79,22 +102,30 @@ public partial class Showcase(Main main, string folder) : Node
         sheet.SavePng($"{folder}/signs.png");
     }
 
-    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act)
+    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false)
     {
         if (_only != null && !_only.Contains(name)) return;
-        _battle = main.StartMatch(BotLevel.Easy);
+        _battle = main.StartMatch(BotLevel.Easy, bases: bases);
         if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
         _battle.SkipTo(tick);
         _battle.LookFrom(place, zoom, 0);
-        await Frames(3);
+        await Frames(1);
+        GetViewport().Disable3D = true; // the world is only drawn for the picture itself
+        await Frames(2);
         await act();
         ulong until = Time.GetTicksMsec() + 400; // the ways are worked out beside the drawing
         do await Frames(3); while (Time.GetTicksMsec() < until);
+        GetViewport().Disable3D = false;
+        await Frames(3);
         GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
         Hold(Key.Shift, false);
         await Frames(1);
     }
 
+    private int Type(string id) => _battle.Match.World.Types.Find(id);
+    private void Make(string id) => _battle.Build(Type(id));
+    /// <summary>A building that is simply there. Only for pictures: a match that did this could not be played again.</summary>
+    private int Put(string id, int x, int y) { _battle.SkipTo(0); return _battle.Match.World.Add(Type(id), 0, y * Map.Width + x); }
     private void Pick(Mover kind) => _battle.SelectAll(kind);
     private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(x * 1000), (int)(z * 1000)), -1, queue);
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }

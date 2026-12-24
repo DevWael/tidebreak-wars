@@ -27,6 +27,8 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         // Above the whole panel when it is low on the screen, below the button when it is high, and never over the edge.
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
         var box = new Rect2(Mathf.Clamp(shown.Box.GetCenter().X - wide / 2, 8, Size.X - wide - 8), y, wide, high);
+        // Beside the build menu, so that the other pictures stay in sight.
+        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.Position.Y, 8, Size.Y - high - 8));
         Part(this, box, new Color("081720"), new Color(Line, 0.9f));
         Plain(this, box.Position + new Vector2(14, 27), title, 20, Ink, font: Strong);
         if (key != "")

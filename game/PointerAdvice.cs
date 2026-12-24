@@ -35,6 +35,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         Cursors.Shape shape = Cursors.Shape.Arrow;
         if (Battle.Paused || Battle.PointerOnScreen || Battle.DragBox != null) { }
         else if (Battle.Turning) shape = Cursors.Shape.Turn;
+        else if (Battle.Tool != Tool.None) shape = Battle.Tool == Tool.Sell ? Cursors.Shape.Sell : Cursors.Shape.Repair;
+        else if (Battle.Placing >= 0) shape = Battle.PlaceState == Site.Fine ? Cursors.Shape.Place : Cursors.Shape.Blocked;
         else if (cell < 0) shape = Battle.HoverUnit >= 0 && now.Team[Battle.HoverUnit] == Battle.Player ? Cursors.Shape.Unit : Cursors.Shape.Arrow;
         else
         {

@@ -39,7 +39,8 @@ public partial class Battle
     public void LookInto(Alert alert)
     {
         LookAt(new Vector2(alert.Place.X, alert.Place.Z));
-        if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
+        if (alert.Kind == AlertKind.Ready && alert.Types.Count > 0) StartPlacing(alert.Types.Keys.Last());
+        else if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
     }
 
     public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
@@ -60,10 +61,20 @@ public partial class Battle
     private int UnitAt(Vector2 screen, int? team)
     {
         int best = -1;
+        int building = -1;
         float nearest = float.MaxValue;
+        Vector3? ground = GroundUnder(screen);
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i] && !Now.Remembered[i] || team != null && Now.Team[i] != team) continue;
+            // A building is where its walls are. A unit in front of it goes first.
+            if (Now.Kind[i] == Mover.Fixed)
+            {
+                UnitType type = Match.World.Types[Now.Type[i]];
+                if (best >= 0 || ground is not { } spot || Math.Abs(spot.X - Now.Place[i].X) > type.Wide + 1 || Math.Abs(spot.Z - Now.Place[i].Z) > type.Deep + 1) continue;
+                building = i;
+                continue;
+            }
             Vector3 place = PlaceOf(i) + Vector3.Up * 1.5f;
             if (Camera.IsPositionBehind(place)) continue;
             float distance = (Camera.UnprojectPosition(place) - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
@@ -71,14 +82,17 @@ public partial class Battle
             nearest = distance;
             best = i;
         }
-        return best;
+        return best >= 0 ? best : building;
     }
 
     private void Choose(Func<int, bool> wanted, bool add = false)
     {
         if (!add) Selected.Clear();
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Team[i] == Player && wanted(i)) Selected.Add(i);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Player[i] == Player && wanted(i)) Selected.Add(i);
         FixSubgroup();
+        // A factory shows what it makes.
+        if (Base != null && Selected.Count > 0 && Selected.All(i => Now.Kind[i] == Mover.Fixed) && SubgroupType.Makes.Length > 0 && !Match.World.Types[SubgroupType.Makes[0]].IsBuilding && Match.World.Types[SubgroupType.Makes[0]].Tab != OpenTab)
+            OpenTab = Match.World.Types[SubgroupType.Makes[^1]].Tab;
         if (Selected.Count == 0) return;
         _sounds.Play("select");
         _sounds.Voices.Answer(SubgroupType.Mover, "select");
@@ -115,6 +129,11 @@ public partial class Battle
         if (kinds.Count > 0) Choose(i => kinds.Contains(Now.Kind[i]) && (everywhere || OnScreen(i)));
     }
 
-    private void SelectBox(Rect2 box, bool add) =>
-        Choose(i => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i))), add);
+    /// <summary>A box takes units. Buildings only come along when there is nothing else in it.</summary>
+    private void SelectBox(Rect2 box, bool add)
+    {
+        bool Inside(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
+        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && Inside(i));
+        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && Inside(i), add);
+    }
 }

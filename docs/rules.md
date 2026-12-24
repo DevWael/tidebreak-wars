@@ -52,9 +52,24 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
-A tick does two half ticks of work on a job, or one when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
+**Countries.** `PlayerSetup.Bonus` holds what a player does better than others: work speed, prices, income and repairs, in percent. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
+
+A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute.
+
+## What a map for bases needs
+
+A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.
+
+- **Home ground** for each player: high ground that never floods, room for the Harbour Command and at least 12 more buildings with their streets of 6 m (about 15,000 m²), level enough that two cells side by side differ by less than 0.45 m.
+- **Two ways up**, each at least 34 m wide. Nobody can build within 8 m of them.
+- **A harbour**: water that stays at least 1.1 m deep at Ebb, with room for a 30 x 26 m yard and ships around it, joined to the open sea at every tide. The yard must fit within 90 m of the walls of the Harbour Command, and the command must see it.
+- **Four natural vents for each player**: one on the home ground, one in deep water, one on the lowland and one on the flats. The first is in sight at the start. An extractor needs 10 x 10 m of one kind of ground right at the vent, with 6 m free around it.
+- **Two salvage fields for each player**, on flats that are dry at Ebb and flooded at Flood, nearer to the middle than the vents.
+- **Way between the bases** at Ebb: 45 to 70 seconds for a tank.
+- Ground on which something stands counts with its bumps: `FootingOf` answers "uneven" where slopes begin. A map with too little even lowland takes the choice of sea legs away.
+- Vents and salvage in mirrored order: thing n of one side is thing Length - 1 - n of the other.
 
 ## Orders
 

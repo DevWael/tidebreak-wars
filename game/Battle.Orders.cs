@@ -77,7 +77,7 @@ public partial class Battle
     /// <summary>The order that a click at the mouse would give, its place, and whether it would wait behind the others.</summary>
     public (OrderKind Kind, int Cell, bool Later) Intent()
     {
-        if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Pointer is not { } place) return (OrderKind.None, -1, false);
+        if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Placing >= 0 || Tool != Tool.None || Selected.All(i => Now.Kind[i] == Mover.Fixed) || Pointer is not { } place) return (OrderKind.None, -1, false);
         bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
         if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
         if (Pending != null) return (Pending.Value, CellAt(place), later);
@@ -137,6 +137,7 @@ public partial class Battle
         int unit = UnitAt(screen, force ? null : 1 - Player);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (GroundUnder(screen) is not { } place) return;
+        if (pending == null && !force && SetRally(CellAt(place))) return;
         OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
         Give(kind, CellAt(place), -1, queue);
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
@@ -147,7 +148,7 @@ public partial class Battle
     /// <summary>An order given on the minimap.</summary>
     public void OrderToPlace(Vector3 place, bool queue)
     {
-        if (Selected.Count == 0) return;
+        if (Selected.Count == 0 || Pending == null && SetRally(CellAt(place))) return;
         Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
     }
