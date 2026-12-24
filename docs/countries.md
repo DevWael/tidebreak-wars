@@ -4,11 +4,13 @@ The owner's decision of December 24, 2026: teams are real countries, each with i
 
 The numbers here are starting points for bot matches and playtests.
 
+Later the same day the owner replaced three countries: Pakistan came for Saudi Arabia, North Korea for Malaysia and Ukraine for Libya. Ukraine stands with NATO and North Korea with the Soviet Union, so both unions still have five. Their weapons and units were chosen again to fit them.
+
 ## What is in the game
 
 | Part | State |
 | --- | --- |
-| Choosing a country, for you and the computer | Done. The start screen has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
+| Choosing a country, for you and the computer | Done. The match set-up has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
 | The army of each union | Done. NATO and the Soviet Union have buildings and units of their own: see [armies.md](armies.md). Without countries NATO and the Soviet Union win equally often |
@@ -18,7 +20,7 @@ The numbers here are starting points for bot matches and playtests.
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
 | Voices | Done: the special unit of each country has a crew of its own, with 12 lines |
 
-The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
+The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the match set-up. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 
 ## The world
 
@@ -28,10 +30,10 @@ The armies mix three ages: proven classics that everybody knows, the weapons of 
 
 | Union | How it fights | Its shared army | Countries |
 | --- | --- | --- | --- |
-| **NATO and partners** | Fewer, better, further: aircraft, sensors, shields | Today's Concord units and buildings | United States, France, Germany, Saudi Arabia, Malaysia |
-| **Soviet Union and allies** | More, tougher, closer: armour, rockets, fortresses | Today's Ironward units and buildings | Russia, China, Egypt, Libya, Iran |
+| **NATO and partners** | Fewer, better, further: aircraft, sensors, shields | Today's Concord units and buildings | United States, France, Germany, Pakistan, Ukraine |
+| **Soviet Union and allies** | More, tougher, closer: armour, rockets, fortresses | Today's Ironward units and buildings | Russia, China, Egypt, North Korea, Iran |
 
-- Saudi Arabia and Malaysia were never NATO members, so they are partners. Egypt bought Soviet arms from 1955 and turned to the United States in the 1970s; Libya bought Soviet arms after 1969. In a world where the Soviet Union lived on, both stayed on its side.
+- Pakistan and Ukraine are not NATO members, so they are partners. Pakistan joined two Western alliances, SEATO and CENTO, in the 1950s. Ukraine is its own master here: in this world, too, it left the Soviet Union, long before the game begins. North Korea signed a treaty with the Soviet Union in 1961. Egypt bought Soviet arms from 1955 and turned to the United States in the 1970s; in a world where the Soviet Union lived on, it stayed on its side.
 - The usual match is union against union. A match option, "free alliances", lets any country join either side or fight its own union.
 - The third faction of the old design (Meridian) is not a side any more. Its finished models become special units of the countries.
 
@@ -44,30 +46,30 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | **United States** | Air power | Aircraft rearm twice as fast | **Ghost bomber:** a stealth aircraft with two drone wingmen, unseen until it drops its bombs | **Hammer from Orbit:** heavy rods fall from space along a line you draw |
 | **France** | Artillery | Artillery reaches 10% further | **Shoot-and-scoot gun truck:** fires three guided shells and is gone before the answer lands | **Force de Frappe:** three missiles from a submarine, each with its own target. The submarine needs deep water |
 | **Germany** | Armour and engineering | Vehicles out of battle repair themselves slowly | **Panther-class tank:** the best tank in a duel, and the most expensive. Its active protection shoots down the first rocket that comes near | **Thunder Gun:** a giant electric railgun walks twelve shots across an area you steer |
-| **Saudi Arabia** | Air defence and wealth | Held vents pay 10% more | **Desert Shield launcher:** missiles and a laser shoot down aircraft, drones, rockets and part of a mass-destruction strike | **Desert Sun:** mirrors in orbit burn a moving beam that you steer |
-| **Malaysia** | Jungle and coast | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast stealth boat who board ships and blow up buildings on the shore | **Monsoon:** a storm of lightning over an area. Stronger over water |
+| **Pakistan** | Air defence and brine | Held vents pay 10% more | **Markhor launcher:** missiles and a laser shoot down aircraft, drones, rockets and part of a mass-destruction strike. Named after the national animal, a wild goat with great horns | **Monsoon:** a storm of lightning over an area. Stronger over water |
+| **Ukraine** | Steppe raiders | Light vehicles are 15% faster | **Steppe Raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Sunflower:** mirrors in orbit open like the petals of the national flower and burn a moving beam that you steer |
 | **Russia** | Heavy firepower | Rocket and heavy tank shots do 10% more damage | **Furnace launcher:** short range, burns out everything in cover | **Tsar Bomb:** a giant aircraft carries one huge bomb. The slowest to arrive, and it can be shot down |
 | **China** | Mass production | Units cost less and are made faster | **Carrier hunter:** a hypersonic missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
 | **Egypt** | Crossings and engineers | Buildings cost less, and land vehicles do not slow down in shallow water | **Crossing engineers:** a crew with bridge-laying robots. Their bridges stay through a Flood, and their water cannon cut a new ramp into a cliff | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
-| **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
+| **North Korea** | Raids from the sea | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast stealth boat who board ships and blow up buildings on the shore | **Ash Storm:** a cloud of volcanic ash crosses the map, blinds and grinds down everything in it |
 | **Iran** | Swarms | Drones and small boats cost 15% less | **Drone truck:** launches cheap one-way drones that come in groups | **Thousand Wings:** a sky full of drones that hunt whatever they find in an area |
 
-**Bonus today.** The numbers come from bot matches and stand in `data/game/countries.csv`; the start screen reads them there. Some bonuses in the table above wait for units that are being built. Until then the country has another one that fits it:
+**Bonus today.** The numbers come from bot matches and stand in `data/game/countries.csv`; the match set-up reads them there. Some bonuses in the table above wait for units that are being built. Until then the country has another one that fits it:
 
 | Country | Now | Later as well |
 | --- | --- | --- |
 | United States | Aircraft cost less, and units see further | Aircraft rearm twice as fast |
 | France | Everything that reaches 70 m or more reaches further: ships and turrets | Artillery |
 | Germany | Vehicles repair themselves after 10 seconds without a hit | |
-| Saudi Arabia | Extractors pay more | |
-| Malaysia | Ships and hovercraft are faster | Infantry among trees is hidden |
+| Pakistan | Extractors pay more | |
+| Ukraine | Light vehicles are faster | |
 | Russia | Tanks and other heavy vehicles do more damage | Rockets |
 | China | Every unit costs a little less, and factories make them faster | |
 | Egypt | Buildings cost a little less, shallow water does not slow tanks down, and sea legs cost half | |
-| Libya | Light vehicles are faster | |
+| North Korea | Ships and hovercraft are faster | Infantry among trees is hidden |
 | Iran | Hovercraft cost less | Drones |
 
-**What the first 2,000 matches taught.** Speed was a disadvantage: Malaysia and Libya won only 28% and 35%. A fast hovercraft came to the salvage first, stopped, and a unit that stands still is always hit, while the second one was still moving. So now whoever is faster than normal is also harder to hit while moving. And money decides more than guns: 10% more from the extractors won 68%, 10% more damage only 54%.
+**What the first 2,000 matches taught.** Speed was a disadvantage: the two fast countries of that time, Malaysia and Libya, won only 28% and 35%. A fast hovercraft came to the salvage first, stopped, and a unit that stands still is always hit, while the second one was still moving. So now whoever is faster than normal is also harder to hit while moving. And money decides more than guns: 10% more from the extractors won 68%, 10% more damage only 54%.
 
 **What it takes to keep them equal.** After every change to the units the countries drift apart, and the reason is seldom the bonus. On December 24, 2026 France, Russia and China never built their special units, because these were not worth their price, and Saudi Arabia won 75% with a launcher that the computer never bought: it did not know what the launcher was for. So look first at what is built, then at the numbers. Everything that is tuned stands in `countries.csv`, `units.csv` and `weapons.csv`, and the match tool reads other tables without a new build:
 
@@ -75,24 +77,24 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after.
+**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after. Pakistan, Ukraine and North Korea were measured later that day, all three columns with veterans. The Sea Tigers went from 700 to 650 then, because North Korea won only 44% before.
 
 | Country | No such weapons | National weapons only | All weapons |
 | --- | --- | --- | --- |
 | United States | 55% | 52% | 54% |
 | France | 60% | 58% | 60% |
 | Germany | 55% | 52% | 56% |
-| Saudi Arabia | 58% | 56% | 57% |
-| Malaysia | 54% | 53% | 57% |
+| Pakistan | 52% | 52% | 54% |
+| Ukraine | 55% | 51% | 52% |
 | Russia | 60% | 56% | 56% |
 | China | 59% | 56% | 56% |
 | Egypt | 56% | 51% | 50% |
-| Libya | 50% | 54% | 52% |
+| North Korea | 55% | 56% | 55% |
 | Iran | 48% | 61% | 58% |
 
 The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
 
-Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
+Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Pakistan has one of the oldest salt mines in the world, at Khewra, so its engineers know brine, and its summer brings the monsoon; the markhor is its national animal. Ukraine's steppe was always a land of fast riders, and the sunflower is its flower. North Korea guards two long coasts with many small, fast boats; the Siberian tiger is a symbol of all Korea, and Paektu, the volcano on its northern border, threw out one of the largest ash clouds of the last two thousand years around the year 946. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
 ## Special units
 
@@ -103,17 +105,17 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **United States** | **Ghost Bomber,** instead of the Nightjar | Seen only from 38 m, or when it has just dropped its bombs. Two drones fly beside it | Anti-air right beside the target |
 | **France** | **Gun Truck** | Three guided shells over 100 m | Whoever gets close. It has to stand to fire and needs somebody who sees for it |
 | **Germany** | **Panther,** instead of the Halberd | The best tank in a duel. Shoots down the first missile or rocket that would hit it, the next one 9 seconds later | Two missile teams at once, and numbers |
-| **Saudi Arabia** | **Desert Shield** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 4 seconds | Tanks and shells: it cannot hit the ground |
-| **Malaysia** | **Sea Tigers,** instead of the Skiff Lancer | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
+| **Pakistan** | **Markhor** | Missiles against aircraft, and a laser that stops one missile, rocket or drone near it every 4 seconds | Tanks and shells: it cannot hit the ground |
+| **Ukraine** | **Steppe Raider** | A pickup with two guided missiles over 58 m that repairs itself | Rifles, turrets, and the sea |
 | **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
 | **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
 | **Egypt** | **Crossing Rig** | Floating engineers. Tanks within 17 m of it ride out the Flood on its floats while nobody orders it away | Destroy the rig: the tanks beside it drown |
-| **Libya** | **Desert Raider** | A pickup with two guided missiles over 58 m that repairs itself | Rifles, turrets, and the sea |
+| **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
 
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py` and `tools/make_aircraft.py`.
 
-**Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Desert Shield 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
+**Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Markhor 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
 
 ## Weapons of today and tomorrow
 
@@ -146,7 +148,7 @@ What is real today: drones, jamming and active protection are in daily use. Lase
 
 - **The same budget.** Bonus and special unit together are worth 7 points, as in the old country design. If a country wins more than 53% or less than 47% of 200 bot matches against the average of its union, it is changed.
 - **Lesson from Red Alert 2,** which gave each country one special thing: some were always taken and some never, because they repeated what the shared army could do. So each special must open a plan nobody else has, and each must have a clear counter.
-- **The tide is part of it.** Egypt loves Rising, France needs deep water, the Monsoon wants Flood, and the desert raiders want Ebb. Every country has one phase in which it shines and one in which it must be careful.
+- **The tide is part of it.** Egypt loves Rising, France needs deep water, the Monsoon wants Flood, and the steppe raiders want Ebb. Every country has one phase in which it shines and one in which it must be careful.
 
 ## Weapons of mass destruction
 
@@ -162,12 +164,12 @@ There are two kinds:
 - One very hot blast: everything near the middle is destroyed, except that a healthy command structure survives, badly damaged. The damage falls off towards the edge.
 - **Fallout** stays on the ground for a minute. It hurts infantry most and vehicles less, and shows as a glowing area that everybody can see.
 - **The sea washes it away.** When a Flood covers the place, the fallout is gone at once. On high ground it stays the full time. So a strike just before Rising is short, and one at the start of Ebb closes the flats for most of it.
-- **What helps against it:** leave when the siren sounds, spread the base out, shoot the missile down on its way (the Desert Shield launcher and heavy air defence can, but not always), or destroy or black out the silo before it is ready.
+- **What helps against it:** leave when the siren sounds, spread the base out, shoot the missile down on its way (the Markhor and heavy air defence can, but not always), or destroy or black out the silo before it is ready.
 - It must not make the national weapons pointless: the missile is the strongest against buildings that stand close together, and weaker against armies that can move.
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
 
-**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py`, except the Desert Sun Array, which is in the asset pack.
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py`, except the Sunflower Array, which is in the asset pack.
 
 | Look | Weapon | What you see |
 | --- | --- | --- |
@@ -175,11 +177,11 @@ There are two kinds:
 | `BomberStrike.cs` | Tsar Bomb | A bomber with eight airscrews crosses the map, and a bomb sinks on its parachute. Shot down, it burns and falls |
 | `RodStrike.cs` | Hammer from Orbit | A blue pointer draws the line, then rods white with heat fall and stick in the ground |
 | `GunStrike.cs` | Thunder Gun | The gun turns after your mouse, kicks back, and each shot is a blue line across the sky |
-| `SunStrike.cs` | Desert Sun | Seven thin rays meet, then one beam burns a trail. Over water there is steam |
+| `SunStrike.cs` | Sunflower | Thin rays stand in a ring like petals and close, then one beam burns a trail. Over water there is steam |
 | `LightningStrike.cs` | Monsoon | Black clouds gather and turn, rain falls, lightning forks to the ground |
 | `RocketStrike.cs` | Dragon Rain | Four racks empty themselves, and sixty rockets come down |
 | `WaveStrike.cs` | High Dam | The gates open, the sea swells, a wall of water runs over the lowland |
-| `SandStrike.cs` | Ghibli | A turning wall of sand, as high as a tower |
+| `AshStrike.cs` | Ash Storm | A turning wall of dark ash, as high as a tower |
 | `SwarmStrike.cs` | Thousand Wings | A flock of drones flies over, circles, and dives |
 
 The self-test aims and launches every one of them with the mouse (`--only=weapons-nato`, `--only=weapons-soviet`, or `--only=high-dam` for one). `--showcase=FOLDER --only=strike --weapon=ID --ages=14.5,18` takes pictures.
@@ -195,7 +197,7 @@ Rules for both kinds:
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
 - Each has its own counter: scatter, move out of the line, shoot it down, stay out of the lowland, wait inside.
-- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (no silos, only the national weapons, the French and Russian ones included), or **none**. It stands next to "Map: hidden / known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
+- **The player decides before each match.** The match set-up has a choice, "Weapons of mass destruction": **all**, **no nuclear missiles** (no silos, only the national weapons, the French and Russian ones included), or **none**. It stands next to "The land: Hidden / Known" and remembers the last choice. What is not allowed cannot be built by anybody, the computer included, and does not show in the build menu. Every country stays equally strong in all three, and bot matches test all three.
 
 | Weapon | Shape of the damage | What helps against it |
 | --- | --- | --- |
@@ -203,12 +205,12 @@ Rules for both kinds:
 | Hammer from Orbit | A thin line | Do not build in rows |
 | Force de Frappe | Three smaller nuclear blasts, no fallout | Hunt the submarine |
 | Thunder Gun | Twelve small hits over 20 seconds | Keep moving, or destroy the gun: it has to stand until its last shot |
-| Desert Sun | A beam that follows your hand | Scatter to all sides |
+| Sunflower | A beam that follows your hand | Scatter to all sides |
 | Monsoon | Random strikes in a wide circle | Few, sturdy things; stay on land |
 | Tsar Bomb | A bomb dropped by a slow, giant aircraft: the biggest circle of all | The longest warning: evacuate, or shoot the aircraft down |
 | Dragon Rain | Many small hits, very wide | Shields and repairs |
 | High Dam | A wave over all lowland in its path | High ground |
-| Ghibli | A slow moving storm | Drive out sideways |
+| Ash Storm | A slow moving storm | Drive out sideways |
 | Thousand Wings | Many small hunters | Air defence |
 
 ## Respect
@@ -220,13 +222,15 @@ Real countries deserve care, also in a game with a wink.
 - Nuclear weapons look terrible and end in silence, not in cheers. No chemical or biological weapons.
 - Flags, building styles, paint and place names are done correctly. Voices have a light touch, not a caricature.
 
-**Flags.** All ten are the flags of today, so that everybody recognises them. The drawings are in the public domain, from [country-flags](https://github.com/hampusborgos/country-flags), which takes them from Wikimedia Commons and checks them against the law of each country. `tools/flags.gd` makes the files. A flag is always whole and in its own proportions, never mirrored, turned or cropped, and it reads correctly from both sides. The Saudi and the Iranian flag carry sacred words. So flags fly on poles only: they are never painted on vehicles, on the ground or on anything that burns, and a flag is gone before its building falls.
+**Flags.** All ten are the flags of today, so that everybody recognises them. The drawings are in the public domain, from [country-flags](https://github.com/hampusborgos/country-flags), which takes them from Wikimedia Commons and checks them against the law of each country. `tools/flags.gd` makes the files. A flag is always whole and in its own proportions, never mirrored, turned or cropped, and it reads correctly from both sides. The Iranian flag carries sacred words. So flags fly on poles only: they are never painted on vehicles, on the ground or on anything that burns, and a flag is gone before its building falls.
 
-**Paint.** Each country has a coat of its own on hulls and walls: greys for the United States, green, brown and black for France, grey-green with rust-red dabs for Germany, pale sand for Saudi Arabia, tiger stripes for Malaysia, snow and splinters for Russia, olive squares for China, sand with broad brown bands for Egypt, ochre for Libya, and grey-green squares for Iran. The marks on top of it say whose side it is on, not which country: plain blue is yours, red with dark bars is the enemy's. The bars are the second sign for players who do not tell red from blue, and on the small map enemies are diamonds.
+**Paint.** Each country has a coat of its own on hulls and walls: greys for the United States, green, brown and black for France, grey-green with rust-red dabs for Germany, stone with brown and green for Pakistan, small squares of green and straw for Ukraine, snow and splinters for Russia, olive squares for China, sand with broad brown bands for Egypt, olive-brown with tiger stripes for North Korea, and grey-green squares for Iran. The marks on top of it say whose side it is on, not which country: plain blue is yours, red with dark bars is the enemy's. The bars are the second sign for players who do not tell red from blue, and on the small map enemies are diamonds.
 
 **Russia and the Soviet Union.** Russia leads the Soviet Union in this world, but it plays under its own white, blue and red flag, as the other nine play under theirs. The hammer and sickle does not appear: several countries forbid it by law, many people in them suffered under it, and four of the five countries on that side never had it on their flag. The union shows itself as an alliance, by the words "Soviet Union" and a plain red badge with a gold star, as NATO does by its name and a blue badge. NATO's own emblem is protected, so we do not copy it either.
 
+**Ukraine, Russia and North Korea** are at war in our world today. The game never speaks of that war: no map, unit, weapon or spoken line points to it. Some countries limit showing the North Korean flag, South Korea among them, so ask a lawyer before the game is sold there.
+
 ## What is still open
 
-- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test.
+- Whether the crew voices fit their countries: only a person who listens can say that. They speak English; real languages need a test. Pakistan, North Korea and Ukraine have the crews of the countries that they replaced, with five new lines.
 - Bridges that Egypt's engineers lay, ramps that they cut into cliffs, and commandos that board ships: ideas for later.

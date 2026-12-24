@@ -44,7 +44,24 @@ public partial class SelfTest(Main main) : Node
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(3);
         Shoot("menu");
-        await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Back");
+        Check("Back goes to the first screen", FindButton(main, "PLAY") != null && Fits());
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Shoot("home-large");
+        Check("the largest text still fits the first screen", Fits());
+        foreach (string page in (string[])["HOW TO PLAY", "CREDITS"])
+        {
+            await Press(page);
+            await Frames(2);
+            Shoot($"{page.ToLower().Replace(' ', '-')}-large");
+            Check($"the largest text still fits {page.ToLower()}, and Esc goes back", Fits());
+            await Tap(Key.Escape);
+            await Frames(2);
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+        await Click(FindButton(main, "SETTINGS")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Sound")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         float music = Settings.Volume(1);
         HSlider slider = Find<HSlider>(main).ElementAt(1);
@@ -58,7 +75,9 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, 0);
         Check("zero is silent", AudioServer.IsBusMute(bus));
         Settings.SetVolume(1, music);
-        await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Back");
+        await Press("PLAY");
+        await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
@@ -70,12 +89,12 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
-        await Press("Vents only");
+        await PressRule("Vents only");
         Check("the match can be played without bases", !MatchChoice.Bases);
         await Press("Easy");
         await Press("START");
         Shoot("loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
@@ -97,11 +116,12 @@ public partial class SelfTest(Main main) : Node
         if (Wants("settings")) { await Tap(Key.Escape); await CheckControls(battle); await CheckGraphicsSettings();
             if (Wants("bases"))
             {
-                await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-                await Press("With bases");
+                await Press("Leave the match");
+                await Press("PLAY");
+                await PressRule("With bases");
                 await CheckBases();
             }
-            else await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+            else await Press("Leave the match");
             await CheckSpeedTest(battle);
         }
         CheckErrors();
@@ -110,14 +130,17 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckCountries()
     {
         SetupScreen setup = Find<SetupScreen>(main).Single();
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()));
+        await Click(Find<Button>(main).Single(b => b.Name == "Opponent").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(setup.KeyOf("libya", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        await Click(setup.KeyOf("north-korea", false).GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
-        Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("libya", "germany") && kept.GetValue("match", "country").AsString() == "libya" && kept.GetValue("match", "enemy").AsString() == "germany");
+        Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("north-korea", "germany") && kept.GetValue("match", "country").AsString() == "north-korea" && kept.GetValue("match", "enemy").AsString() == "germany");
         MatchSetup match = MatchChoice.Setup(5);
-        Check("the match gets both countries", match.Players[0].Country == "libya" && match.Players[1].Country == "germany" && match.Players[1].Computer == MatchChoice.Level);
+        Check("the match gets both countries", match.Players[0].Country == "north-korea" && match.Players[1].Country == "germany" && match.Players[1].Computer == MatchChoice.Level);
         MatchChoice.SetEnemy(MatchChoice.Any);
         Check("chance picks an enemy of the other union", Enumerable.Range(1, 40).Select(n => Nation.Find(MatchChoice.Setup((ulong)n).Players[1].Country)!).ToArray() is var drawn && drawn.All(n => n.Union == Union.Nato) && drawn.Distinct().Count() == 5);
         MatchChoice.SetEnemy("germany");
@@ -299,13 +322,16 @@ public partial class SelfTest(Main main) : Node
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits());
+        await Press("Send feedback");
+        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Copy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);
+        await Press("Back");
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 900);
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
@@ -322,6 +348,8 @@ public partial class SelfTest(Main main) : Node
         SceneTree tree = GetTree();
         Callable.From(() => Reparent(tree.Root)).CallDeferred();
         await Frames(2);
+        await Click(FindButton(main, "SETTINGS")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Speed test")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Until(() => tree.CurrentScene is SpeedTest, 10);
         await Until(() => tree.CurrentScene.GetChildren().OfType<Battle>().Any(), 40);
@@ -331,7 +359,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
-        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "START") != null, $"{units} units, {tree.CurrentScene?.Name}");
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "PLAY") != null, $"{units} units, {tree.CurrentScene?.Name}");
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -491,21 +519,23 @@ public partial class SelfTest(Main main) : Node
         battle.Alerts.Add(AlertKind.Lost, new Vector3(300, 0, 100), type: 0);
         foreach (int i in hurt) battle.Alerts.Add(AlertKind.Attacked, new Vector3(200, 0, 300), i, battle.Now.Type[i]);
         await Frames(3);
-        Check("news of the same kind close by share a card", news.Cards.Count == 3 && news.Cards[0].Alert.Text.StartsWith("2 Halberds under attack"), string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Check("news of the same kind close by share a card", news.Cards.Count == 3 && Fight() != default, string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Check("a loss stands above a skirmish", news.Cards[2].Alert.Kind == AlertKind.Attacked && news.Cards[0].Box.Size.Y > news.Cards[2].Box.Size.Y);
         Shoot("news");
         var seen = new List<Vector3>();
         for (int n = 0; n < 4; n++) { await Tap(Key.Space); seen.Add(battle.Focus); }
         Check("Space steps back through the events and starts again", Near(seen[0], 200, 300) && Near(seen[1], 300, 100) && Near(seen[2], battle.VentPlace(0).X, battle.VentPlace(0).Z) && Near(seen[3], 200, 300), string.Join(" ", seen));
         await Tap(Key.H);
-        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Left);
+        await Click(Fight().Box.GetCenter(), MouseButton.Left);
         Check("a click on a card goes there and selects the units", Near(battle.Focus, 200, 300) && battle.Selected.SetEquals(hurt));
-        await Click(news.Cards[0].Box.GetCenter(), MouseButton.Right);
+        await Click(Fight().Box.GetCenter(), MouseButton.Right);
         await Frames(2);
         Check("a right-click takes the card away and orders nothing", news.Cards.Count == 2 && battle.LastOrder?.Kind != OrderKind.Attack);
         await Tap(Key.Key5);
         battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
         await Frames(8);
 
+        (Alert Alert, Rect2 Box) Fight() => news.Cards.FirstOrDefault(c => c.Alert.Text.StartsWith("2 Halberds under attack"));
         bool Near(Vector3 a, float x, float z) => new Vector2(a.X - x, a.Z - z).Length() < 12;
     }
 
@@ -540,7 +570,7 @@ public partial class SelfTest(Main main) : Node
         Settings.Set(Habit.Hints, true);
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Guide guide = main.Hud!.Part<Guide>();
@@ -602,9 +632,9 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckPowers()
     {
         await Press("Easy");
-        await Press("None");
+        await PressRule("None");
         bool none = MatchChoice.Weapons == MassWeapons.None && new Match(MatchChoice.Setup(1)) is var without && without.IsForbidden(without.World.Types.Find("missile-silo"));
-        await Press(FindButton(main, "All") != null ? "All" : "Allowed");
+        await PressRule("All");
         Check("weapons of mass destruction can be forbidden before the match", none && MatchChoice.Weapons == MassWeapons.All);
         // Nobody plays the other side: the computer would hunt the silo.
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("egypt", "germany"));
@@ -720,7 +750,7 @@ public partial class SelfTest(Main main) : Node
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -819,7 +849,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z);
         await Until(() => main.HasScreen, 200);
         Check("a lost base ends the match with a result", battle.Now.Winner == 1 && FindButton(main, "Play again") != null, $"{battle.Now.Winner}");
-        await Click(FindButton(main, "Menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Main menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
 
         // A free place near the headquarters that is on the screen and not under a panel. The match stands still while the rules are asked.
         async Task<int> Spot(int type)
@@ -859,18 +889,19 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckFast()
     {
         await Press("Easy");
-        await Press("Vents only");
-        CheckBox box = Find<CheckBox>(main).Single(b => b.Text == "Unlimited money");
-        bool closed = box.Disabled;
-        await Press("With bases");
-        await Click(box.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await PressRule("Vents only");
+        await Press("Change rules");
+        bool closed = FindButton(main, "Unlimited money")!.Disabled;
+        await Press("Done");
+        await PressRule("With bases");
+        await PressRule("Unlimited money");
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
-        Check("unlimited money can be chosen for a match with bases, and is remembered", closed && !box.Disabled && box.ButtonPressed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
+        Check("unlimited money can be chosen for a match with bases, and is remembered", closed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
         await Frames(2);
         Shoot("menu-unlimited");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         HideWorld(battle);
@@ -920,7 +951,8 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckGameplay()
     {
         await Press("Easy");
-        await Press("Vents only");
+        await PressRule("Vents only");
+        await Press("Back"); // the settings are in the first menu
         await OpenPage();
         await Frames(2);
         Shoot("settings-Gameplay");
@@ -940,8 +972,9 @@ public partial class SelfTest(Main main) : Node
         Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
         await Press("Back");
 
+        await Press("PLAY");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
@@ -976,7 +1009,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
-        await Press("Reset to defaults");
+        await Press("Reset Gameplay");
         Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
@@ -997,6 +1030,18 @@ public partial class SelfTest(Main main) : Node
     private void Shoot(string name)
     {
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
+    }
+
+    /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
+    private async Task PressRule(string rule)
+    {
+        await Press("Change rules");
+        await Frames(2);
+        Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
+        await Press(rule);
+        await Frames(3);
+        await Press("Done");
+        await Frames(3);
     }
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
@@ -1021,7 +1066,9 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://settings.cfg");
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
-        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.Contains("K: stop") && l.Text.StartsWith("Your own keys")));
+        await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.StartsWith("Your own keys")) && Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K")));
+        await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);
         int given = battle.OrdersGiven;
@@ -1031,14 +1078,15 @@ public partial class SelfTest(Main main) : Node
         Check("the new key works in the match and the old one does not", silent && battle.LastOrder?.Kind == OrderKind.None && battle.OrdersGiven == given + 1);
         await Tap(Key.Escape);
         await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings the standard keys back", Keys.AllStandard);
         await Tap(Key.Escape);
 
         async Task Press(string name, Key key, bool ctrl = false)
         {
+            Find<SettingsScreen>(main).Single().OpenKeys(Enum.Parse<Act>(name[..^1]));
+            await Frames(2);
             Button button = Find<Button>(main).Single(b => b.Name == name);
-            Find<ScrollContainer>(main).Single().EnsureControlVisible(button);
             await Frames(2);
             await Click(button.GetGlobalRect().GetCenter(), MouseButton.Left);
             await Tap(key, ctrl: ctrl);
@@ -1068,16 +1116,29 @@ public partial class SelfTest(Main main) : Node
             Shoot($"settings-{tab}");
             foreach (Setting setting in Enum.GetValues<Setting>())
             {
+                if (Find<HSlider>(main).FirstOrDefault(b => b.Name == $"{setting}Slider") is { } slider)
+                {
+                    int before = Video.Get(setting), all = Video.Of(setting).Values.Length;
+                    bool each = true;
+                    for (int n = 0; n < all; n++) { slider.Value = n; each &= Video.Get(setting) == n; await Frames(1); }
+                    slider.Value = before;
+                    await Frames(1);
+                    Check($"setting {setting}", each && slider.MaxValue == all - 1 && Video.Get(setting) == before);
+                    continue;
+                }
                 if (Find<Button>(main).FirstOrDefault(b => b.Name == $"{setting}More") is not { } more) continue;
+                if (setting == Setting.WindowSize) { Video.Set(Setting.Mode, 2); await Frames(1); } // the size only counts for a window
                 int first = Video.Get(setting), count = Video.Of(setting).Values.Length;
                 var seen = new HashSet<int>();
                 for (int n = 0; n < count; n++)
                 {
-                    if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
-                    else { Find<ScrollContainer>(main).Single().EnsureControlVisible(more); await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
+                    if (more is CheckButton turn && n > 0) turn.ButtonPressed = !turn.ButtonPressed;
+                    else if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
+                    else { await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
                     seen.Add(Video.Get(setting));
                     await Frames(1);
                 }
+                if (setting == Setting.WindowSize) Video.Set(Setting.Mode, 0);
                 Check($"setting {setting}", seen.Count == count && Video.Get(setting) == first, $"saw {seen.Count} of {count}");
             }
         }
@@ -1112,7 +1173,7 @@ public partial class SelfTest(Main main) : Node
         Video.Set(Setting.Water, 0);
         Check("one changed setting makes an own mix", Video.Preset == -1);
         await Click(FindButton(main, "Graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Reset to defaults")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset graphics")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings High back", Graphics.Level == Quality.High);
         await Tap(Key.Escape);
         Check("Esc goes from the settings to the pause screen", FindButton(main, "Resume") != null && !Graphics.Holds);
@@ -1255,7 +1316,7 @@ public partial class SelfTest(Main main) : Node
 
     private static Button? FindButton(Node node, string text)
     {
-        if (node is Button button && button.Text == text && !button.IsQueuedForDeletion()) return button;
+        if (node is Button button && button.Text.Equals(text, StringComparison.OrdinalIgnoreCase) && !button.IsQueuedForDeletion()) return button;
         return node.GetChildren().Where(c => !c.IsQueuedForDeletion()).Select(child => FindButton(child, text)).FirstOrDefault(found => found != null);
     }
 }

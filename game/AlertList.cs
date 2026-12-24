@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The latest news at the left. A click shows the place and selects the units it is about, a right-click takes it away. An arrow at the edge of the screen points to what just happened out of sight.</summary>
 public sealed partial class AlertList(Hud hud) : HudPart(hud)
 {
-    private const int Most = 5, High = 40, WideCard = 400;
+    private const int Most = 4, High = 38, WideCard = 430;
     private const double Stays = 14;
 
     /// <summary>The cards as they are drawn now, for the self-test.</summary>
@@ -19,43 +19,62 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
         _cards.Clear();
         double clock = Battle.Alerts.Clock;
         float y = Hud.LeftBottom + 12;
-        foreach (Alert alert in Battle.Alerts.Newest.Where(a => clock - a.Last < Stays || a == Battle.Alerts.Shown).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : 1).Take(Most))
+        foreach (Alert alert in Battle.Alerts.Newest.Where(a => a == Battle.Alerts.Shown || clock - a.Last < (a.Good ? Stays / 2 : Stays) && !IsOver(a)).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : a.Good ? 3 : Heavy(a) ? 1 : 2).Take(Most))
         {
             float age = (float)(clock - alert.Born), old = (float)(clock - alert.Last);
-            float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)(Stays - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
-            var box = new Rect2(16 - slide * 60, y, WideCard, High);
-            y += High + 6;
+            float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)((alert.Good ? Stays / 2 : Stays) - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
+            // The gravest news is the largest, and it stands first.
+            bool heavy = Heavy(alert), first = heavy && _cards.Count == 0;
+            float high = first ? High + 10 : High;
+            var box = new Rect2(16 - slide * 60, y, WideCard, high);
+            y += high + 6;
             _cards.Add((alert, box));
             bool hot = Hovers(box);
-            Part(this, box, new Color(Back, (hot ? 0.96f : 0.84f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : Line, (hot ? 0.6f : 0.35f) * strength));
+            // Bad news has a coloured card, good news a quiet one.
+            // A loss is filled with red, a skirmish only has a red edge.
+            Color back = heavy ? Dark.Lerp(alert.Colour, 0.42f) : Back;
+            Part(this, box, new Color(back, (hot ? 0.98f : alert.Good ? 0.72f : 0.94f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : alert.Good ? Line : alert.Colour, (hot ? 0.8f : alert.Good ? 0.25f : heavy ? 1 : 0.35f) * strength), heavy ? 2 : 1);
             // New bad news flashes for a moment.
             if (!alert.Good && age < 1.6f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
-            DrawRect(new Rect2(box.Position, 4, High), new Color(alert.Colour, strength));
-            Icon(this, alert.Icon, box.Position + new Vector2(24, High / 2f), 21, new Color(alert.Colour, strength));
-            float room = WideCard - 96;
-            int size = 18;
-            while (size > 13 && Wide(alert.Text, size) > room) size--;
-            Plain(this, box.Position + new Vector2(44, 26), alert.Text, size, new Color(Ink, strength));
+            DrawRect(new Rect2(box.Position, 4, high), new Color(alert.Colour, strength));
+            if (heavy) Corners(this, box, strength);
+            Icon(this, alert.Icon, box.Position + new Vector2(24, high / 2f), first ? 27 : 21, new Color(alert.Colour, strength));
             string ago = old < 2 ? "now" : $"{(int)old} s";
-            Plain(this, box.Position + new Vector2(WideCard - 12, 26), ago, 15, new Color(Quiet, strength), HorizontalAlignment.Right);
+            bool jumps = alert == Battle.Alerts.Next(Battle.Seconds);
+            string key = Keys.Name(Act.LastEvent);
+            float side = jumps ? Wide(key, 14, Strong) + 14 : Wide(ago, 16), room = WideCard - 64 - side;
+            int size = first ? 21 : 18;
+            while (size > 14 && Wide(alert.Text, size, Strong) > room) size--;
+            Plain(this, box.Position + new Vector2(46, high / 2 + size * 0.34f), alert.Text, size, new Color(heavy ? Colors.White : new Color("d6e4ea"), strength), font: heavy ? Strong : Letters);
+            // The key that goes there, or how old it is.
+            if (jumps) Cap(this, new Vector2(box.End.X - side - 9, box.GetCenter().Y - 11.5f), key, 14);
+            else Plain(this, new Vector2(box.End.X - 12, box.GetCenter().Y + 5), ago, 16, new Color(Quiet, strength), HorizontalAlignment.Right);
             Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Alerts.Drop(alert); else Battle.LookInto(alert); });
         }
         PointTheWay(clock);
     }
 
+    /// <summary>Something is gone or will be: more than a skirmish.</summary>
+    private static bool Heavy(Alert alert) => alert.Kind is AlertKind.Lost or AlertKind.BuildingLost or AlertKind.Drowned or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing;
+
+    /// <summary>A shortage that is over is no news any more.</summary>
+    private bool IsOver(Alert alert) => alert.Kind == AlertKind.NoMoney && Battle.Base?.Jobs.Any(j => j.State == JobState.NoMoney) != true || alert.Kind == AlertKind.NoPower && Battle.Base?.LowPower != true;
+
     /// <summary>An arrow at the edge for the newest bad news that is not on the screen.</summary>
     private void PointTheWay(double clock)
     {
-        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && clock - a.Last < 6);
+        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && a.Kind is not (AlertKind.NoMoney or AlertKind.NoPower) && clock - a.Last < 6); // a shortage has no place
         if (alert == null) return;
         Vector3 place = alert.Place;
         bool behind = Battle.Camera.IsPositionBehind(place);
         Vector2 middle = Size / 2, at = Battle.Camera.UnprojectPosition(place);
         if (!behind && new Rect2(Vector2.Zero, Size).HasPoint(at)) return;
         Vector2 way = (behind ? middle - at : at - middle).Normalized();
-        // On an oval, clear of the panels in the corners.
-        Vector2 edge = middle + way * new Vector2(middle.X - 390, middle.Y - 210);
-        float beat = 0.6f + 0.4f * Mathf.Sin((float)Clock * 7);
+        // At the edge of the view, or of the panel that stands there.
+        float reach = Math.Min((middle.X - 52) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - 52) / Math.Max(0.001f, Math.Abs(way.Y)));
+        while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - Vector2.One * 46, Vector2.One * 92))) reach -= 14;
+        Vector2 edge = middle + way * reach;
+        float beat = 0.85f + 0.15f * Mathf.Sin((float)Clock * 7);
         Vector2 side = way.Orthogonal();
         Vector2[] arrow = [edge + way * 34, edge + side * 14, edge + way * 8, edge - side * 14];
         DrawPolyline([.. arrow, arrow[0]], new Color(0, 0, 0, 0.6f), 6, true);

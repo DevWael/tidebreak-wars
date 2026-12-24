@@ -20,11 +20,19 @@ uniform float washed;   // fallout: the sea has been up to here
 varying vec3 place;
 varying float ground;
 
+// A target area lies over the ground like a cloth that is pulled tight, so that its lines do not break on a ledge.
+float ground_near(vec2 at) {
+	float sum = 0.0;
+	for (int n = 0; n < 12; n++) { float a = float(n) * TAU / 6.0 + float(n / 6) * 0.5, r = n < 6 ? 5.0 : 11.0; sum += textureLod(shape_map, (at + vec2(cos(a), sin(a)) * r - world.xy) / world.zw, 0.0).r; }
+	return sum / 12.0;
+}
+
 float ground_at(vec2 at) { return textureLod(shape_map, (at - world.xy) / world.zw, 0.0).r; }
 
 // How high the area lies at a place.
 float lies_at(vec2 at, float ground_there) {
 	float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, at / FOG_SIZE, 0.0).r;
+	if (mode == 0) ground_there = ground_near(at);
 	return mix(1.0, max(ground_there, level), smoothstep(0.35, 0.65, known)) + 0.45;
 }
 
@@ -42,23 +50,27 @@ vec4 look() {
 	float far = length(off), angle = atan(off.y, off.x) / TAU + 0.5;
 	if (far > outer + 2.0) discard;
 	if (mode == 0) {
-		float edge = ring(far, outer, 0.9);
+		float edge = ring(far, outer, 0.7) * 0.8;
 		// Broad blocks run round the border, and thin lines point at the middle.
-		float blocks = step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
-		float heart = ring(far, inner, 0.7) + 0.55 * step(0.62, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
-		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.45);
+		float blocks = (shape == 0 ? 0.0 : 1.0) * step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
+		float heart = 1.8 * ring(far, inner, 0.7) + 0.07 * step(0.70, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
+		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.22);
 		if (shape == 1) { heart = 0.6 * ring(far, inner, 0.6); cross_lines = (1.0 - smoothstep(0.3, 0.55, abs(across))) * step(0.35, fract(gone / 8.0)); }
 		if (shape == 2) {
 			// Broad arrows run the way that it takes.
 			heart = 0.0;
 			cross_lines = step(0.0, along) * step(along, size) * step(abs(across), outer * 0.62) * step(fract((along + abs(across) * 0.55) / 26.0 - turn * 0.8), 0.24) * 0.62;
 		}
-		float fill = 0.10 + 0.16 * smoothstep(outer, inner, far);
+		float fill = 0.03 + 0.05 * smoothstep(outer, inner, far);
 		float all = clamp(edge + blocks * 0.8 + heart * 0.55 + cross_lines + fill, 0.0, 1.0) * strength;
 		all *= step(far, outer + 0.6);
 		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / FOG_SIZE, 0.0).r;
 		all *= 1.0 - 0.78 * smoothstep(-0.1, 0.1, ground - mix(top.x, top.y, size > 0.0 ? gone / size : 0.0)) * known;
-		return vec4(colour * all, all * 0.75);
+		// The heart, where nothing is spared, burns redder than the rest, and a dark seam holds the edge on pale sand.
+		vec3 paint = shape == 0 ? mix(colour, vec3(1.0, 0.10, 0.04), 0.85 * (1.0 - smoothstep(inner - 0.7, inner - 0.5, far))) : colour;
+		if (shape == 0) paint = mix(mix(paint, vec3(1.0, 0.13, 0.05), ring(far, inner, 0.9)), vec3(1.0, 0.95, 0.90), cross_lines);
+		float seam = max(ring(far, outer, 2.0), shape == 0 ? 1.4 * ring(far, inner, 3.0) : 0.0) * strength * 0.45;
+		return vec4(paint * all, max(all * 0.75, seam));
 	}
 	if (mode == 1) {
 		vec2 at = place.xz / 90.0;

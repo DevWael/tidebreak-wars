@@ -143,16 +143,16 @@ void fragment() {
 			dark = mix(colour.rgb, team * (0.30 + 1.9 * min(bright, 0.5)), trim);
 		}
 	}
-	if (walks > 0.5) { white *= 1.35; blue = mix(blue, team, 0.35) * 1.5; dark *= 1.25; } // small figures need stronger colours
+	if (walks > 0.5) { white *= 1.8; blue = mix(blue, team, 0.45) * 2.0; dark *= 1.7; } // small figures need stronger colours
 	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
 	if (country < 9.5) {
 		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.
 		float coarse = kind == 2 ? 2.6 : 1.0;
 		vec3 coat = coat_of(country, body, facing, coarse, far) * (0.30 + 1.25 * min(bright, 0.75));
-		coat = mix(colour.rgb * vec3(0.62, 0.62, 0.60), coat, pale);
+		coat = mix(colour.rgb * (walks > 0.5 ? vec3(1.25) : vec3(0.62, 0.62, 0.60)), coat, pale);
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
-		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.25 + 1.15 * min(bright * bright, 0.55)) + 0.015;
-		painted = mix(coat, mark, trim);
+		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.46 + 1.25 * min(bright * bright, 0.55)) + 0.02;
+		painted = mix(coat, mark, trim) * (walks > 0.5 ? 2.3 : 1.15);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	ALBEDO = remembered(painted, max(sight, 0.25));

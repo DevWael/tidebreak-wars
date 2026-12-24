@@ -65,19 +65,29 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Plain(this, at, taking.Text, 17, taking.Colour, font: Strong);
             return;
         }
-        foreach (PointerRoute route in Battle.Routes.Pointers)
+        (UnitType Type, string Text, Color Colour)[] lines = [.. Battle.Routes.Pointers.Select(r => (r.Type, Said: Advice(r, now, later || Battle.ShowsPlans))).Where(l => l.Said.Item1 != "").Select(l => (l.Type, l.Said.Item1, l.Said.Item2))];
+        if (lines.Length > 0)
         {
-            (string text, Color colour) = Advice(route, now, later || Battle.ShowsPlans);
-            if (text == "") continue;
+            // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
+            Vector2 mouse = GetViewport().GetMousePosition(), room = new(lines.Max(l => Wide(l.Text, 18, Strong)) + 50, lines.Length * 32);
+            Rect2[] taken = [.. Hud.Part<VentLabels>().Boxes.Select(b => b.Grow(8)), .. Hud.Part<UnitBars>().Boxes];
+            Vector2[] places = [mouse + new Vector2(24, 20), mouse + new Vector2(24, -room.Y - 16), mouse + new Vector2(-room.X - 20, 20), mouse + new Vector2(-room.X - 20, -room.Y - 16), mouse + new Vector2(24, 56), mouse + new Vector2(-room.X / 2, -room.Y - 60), mouse + new Vector2(-room.X / 2, 84)];
+            at = places.MinBy(p => taken.Sum(t => t.Intersection(new Rect2(p, room)).Area) + (Hud.IsUnderPanel(new Rect2(p, room)) ? 1e6f : 0));
+        }
+        foreach ((UnitType type, string text, Color colour) in lines)
+        {
             Said += text + "\n";
-            Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(text, 17, Strong) + 38, 24)), new Color(Dark, 0.86f));
-            Icon(this, Icons.Of(route.Type), at + new Vector2(8, -5), 18, colour);
-            Plain(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
-            at.Y += 26;
+            // A loss to come is a red plate with white letters, everything else a quiet line.
+            bool bad = colour == Bad;
+            var plate = new Rect2(at, new Vector2(Wide(text, 18, Strong) + 46, 29));
+            Part(this, plate, bad ? new Color("a81f14") : new Color(Dark, 0.88f), bad ? new Color("ffb3a6") : null, 1.5f);
+            Icon(this, bad && type.Mover == Mover.Land ? "drowns" : bad && type.Mover == Mover.Ship ? "anchor" : Icons.Of(type), at + new Vector2(18, 14.5f), 21, bad ? Colors.White : colour);
+            Plain(this, at + new Vector2(35, 21), text, 18, bad ? Colors.White : colour, font: Strong);
+            at.Y += 32;
         }
         // What this kind of ground does to units, once the mouse rests on it for a moment.
         if (cell != _restsOn) (_restsOn, _since) = (cell, Clock);
-        if (Clock - _since < 0.6 || !now.Knows(cell)) return;
+        if (Clock - _since < 1.4 || Said != "" || !now.Knows(cell)) return;
         Map map = Battle.Match.World.Map;
         int bridge = map.BridgeAt(cell);
         string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? map.KindAt(cell).Rule : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
@@ -109,6 +119,15 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
     }
 
+    /// <summary>The selected units that move in one way: "9 Halberds", or "12 vehicles" when they are mixed.</summary>
+    private string Who(Snapshot now, Mover mover)
+    {
+        int[] units = [.. Battle.Selected.Where(i => now.Kind[i] == mover)];
+        if (units.Select(i => now.Type[i]).Distinct().Count() != 1) return $"{units.Length} {(mover == Mover.Ship ? "ships" : "vehicles")}";
+        string name = Battle.Match.World.Types[now.Type[units[0]]].Name;
+        return units.Length == 1 ? name : $"{units.Length} {(name.EndsWith('s') ? name : name + "s")}";
+    }
+
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
     {
         RouteLeg leg = route.Leg;
@@ -131,8 +150,9 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
         return leg.Risk switch
         {
-            Risk.SeaFirst when leg.Wait > 0 => ($"{(map.IsIce(end) ? mover == Mover.Ship ? "ice" : "broken ice" : mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
-            Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Bad),
+            Risk.SeaFirst when leg.Wait > 0 => ($"{Who(now, mover)} would wait for {(map.IsIce(end) ? mover == Mover.Ship ? "open water" : "firm ice" : mover == Mover.Ship ? "deep water" : "dry ground")}, {arrives}", Bad),
+            Risk.SeaFirst => ($"{Who(now, mover)} would come too late here", Bad),
+            Risk.NoWayBack => ($"{Who(now, mover)} would {(mover == Mover.Ship ? "run aground" : "drown")} here", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };
     }

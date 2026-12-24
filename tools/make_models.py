@@ -202,6 +202,12 @@ class Paint:
         return colour * (1 - 0.4 * joint)[..., None], 0.95, 0.0, 0, -0.05 * joint + 0.02 * noise(s.P, 0.3, 52)
 
     @staticmethod
+    def basalt(s):
+        """The same blocks, of dark stone from a volcano."""
+        colour, rough, metal, glow, height = Paint.stone(s)
+        return (colour @ np.array([0.30, 0.59, 0.11]))[..., None] * np.array([0.63, 0.61, 0.62]), rough, metal, glow, height
+
+    @staticmethod
     def asphalt(s):
         colour = np.array([0.17, 0.175, 0.18]) * (0.85 + 0.3 * noise(s.P, 1.5, 61, 4))[..., None] * (0.9 + 0.2 * noise(s.P, 0.09, 62, 1))[..., None]
         return colour, 0.95, 0.0, 0, 0.004 * noise(s.P, 0.09, 62, 1)

@@ -18,8 +18,8 @@ public class CountryTests
     [Fact]
     public void There_are_five_countries_in_each_union()
     {
-        Assert.Equal(["usa", "france", "germany", "saudi-arabia", "malaysia"], Country.Of(Union.Nato).Select(c => c.Id));
-        Assert.Equal(["russia", "china", "egypt", "libya", "iran"], Country.Of(Union.Soviet).Select(c => c.Id));
+        Assert.Equal(["usa", "france", "germany", "pakistan", "ukraine"], Country.Of(Union.Nato).Select(c => c.Id));
+        Assert.Equal(["russia", "china", "egypt", "north-korea", "iran"], Country.Of(Union.Soviet).Select(c => c.Id));
         Assert.Null(Country.Find("atlantis"));
         Assert.Null(Country.Find(null));
     }
@@ -42,7 +42,7 @@ public class CountryTests
     [Fact]
     public void Without_bases_a_country_changes_nothing()
     {
-        Match plain = With(null, null, MatchMode.Vents), named = With("libya", "germany", MatchMode.Vents);
+        Match plain = With(null, null, MatchMode.Vents), named = With("ukraine", "russia", MatchMode.Vents);
         for (int t = 0; t < 600; t++) { plain.Step(); named.Step(); }
         Assert.Equal(plain.Fingerprint(), named.Fingerprint());
     }
@@ -50,15 +50,15 @@ public class CountryTests
     [Fact]
     public void Countries_differ_in_the_numbers_of_their_units()
     {
-        World world = With("libya", "france").World;
-        Assert.Equal(Types[Skiff].Speed * Of("libya").LightPace / 100, world.SpeedOf(0, Skiff));
+        World world = With("ukraine", "france").World;
+        Assert.Equal(Types[Skiff].Speed * Of("ukraine").LightPace / 100, world.SpeedOf(0, Skiff));
         Assert.Equal(Types[Tank].Speed, world.SpeedOf(0, Tank));
         Assert.Equal((Types[Turret].Range * Of("france").Reach / 100, Types[Ship].Range * Of("france").Reach / 100, Types[Tank].Range), (world.RangeOf(1, Turret), world.RangeOf(1, Ship), world.RangeOf(1, Tank)));
         Assert.Equal((Types[Turret].Range, Types[Skiff].Speed), (world.RangeOf(0, Turret), world.SpeedOf(1, Skiff)));
 
-        world = With("usa", "malaysia").World;
+        world = With("usa", "north-korea").World;
         Assert.Equal((Types[Skiff].Sight * Of("usa").Sight / 100, Types[Plant].Sight), (world.EdgeOf(0).Sight[Skiff], world.EdgeOf(0).Sight[Plant]));
-        Assert.Equal((Types[Ship].Speed * Of("malaysia").BoatPace / 100, Types[Skiff].Speed * Of("malaysia").BoatPace / 100, Types[Tank].Speed), (world.SpeedOf(1, Ship), world.SpeedOf(1, Skiff), world.SpeedOf(1, Tank)));
+        Assert.Equal((Types[Ship].Speed * Of("north-korea").BoatPace / 100, Types[Skiff].Speed * Of("north-korea").BoatPace / 100, Types[Tank].Speed), (world.SpeedOf(1, Ship), world.SpeedOf(1, Skiff), world.SpeedOf(1, Tank)));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class CountryTests
     }
 
     [Fact]
-    public void Saudi_vents_pay_more()
+    public void Pakistani_vents_pay_more()
     {
         int Earned(string? country)
         {
@@ -133,7 +133,7 @@ public class CountryTests
             for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) match.Step();
             return match.Players[0].Earned;
         }
-        Assert.Equal(720 * (Of("saudi-arabia").Vents - 100) / 100, Earned("saudi-arabia") - Earned(null), 2.0);
+        Assert.Equal(720 * (Of("pakistan").Vents - 100) / 100, Earned("pakistan") - Earned(null), 2.0);
     }
 
     [Fact]

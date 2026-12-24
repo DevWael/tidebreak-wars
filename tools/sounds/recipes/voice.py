@@ -121,16 +121,16 @@ LINES |= {
   'move': ["Exactly there. Exactly now.", "Forward, on schedule.", "The engine likes this."],
   'attack': ["Target measured. Fire!", "One shot. That is the plan.", "Correct. And gone."],
   'retreat': ["Back, in the right order.", "To the workshop, briefly."]},
- 'saudi-arabia': {
-  'select': ["Desert Shield. The sky is closed.", "Radar is turning. Nothing gets by.", "We watch. You sleep.", "The laser is cool. So are we."],
+ 'pakistan': {
+  'select': ["Markhor. The sky is closed.", "Radar is turning. Nothing gets by.", "We watch. You sleep.", "The laser is cool. So are we."],
   'move': ["Moving the umbrella.", "The shield goes with you.", "Eight wheels, one horizon."],
   'attack': ["Tracking. Not for long.", "Return it to the sender!", "That was expensive. For them."],
   'retreat': ["Covering the way back.", "The shield is moving home."]},
- 'malaysia': {
-  'select': ["Sea Tigers. Lights off.", "Quiet as the mangroves.", "We are closer than you think.", "Boat ready. Knives, too."],
+ 'north-korea': {
+  'select': ["Sea Tigers. Lights off.", "Quiet as the winter sea.", "We are closer than you think.", "Boat ready. Knives, too."],
   'move': ["In with the tide.", "No wake, no sound.", "Along the shore, slowly fast."],
   'attack': ["Board them!", "Charges set. Mind your ears!", "Now they see us!"],
-  'retreat': ["Back into the green!", "Like we were never there."]},
+  'retreat': ["Back into the fog!", "Like we were never there."]},
  'russia': {
   'select': ["Furnace. It is lit.", "Eight rockets. One opinion.", "Short range. Long memory.", "We bring the warm weather."],
   'move': ["Closer. Always closer.", "Patience. We are heavy.", "The road is long. The tubes are longer."],
@@ -146,10 +146,10 @@ LINES |= {
   'move': ["Afloat, and on the way.", "The river taught us.", "Straight across, of course."],
   'attack': ["It stands again in a moment.", "Tools out. Patience.", "We build. Others complain."],
   'retreat': ["Fold the floats! We go!", "Everybody off, then home."]},
- 'libya': {
-  'select': ["Raider here. Already behind them.", "Full tank, two missiles, no map.", "There is sand in everything. It works anyway.", "Did you call? We were passing."],
+ 'ukraine': {
+  'select': ["Raider here. Already behind them.", "Full tank, two missiles, no map.", "There is straw in everything. It works anyway.", "Did you call? We were passing."],
   'move': ["Look for the dust!", "Shortcut!", "First to arrive, first to leave."],
-  'attack': ["Two gifts, and goodbye!", "Hit it from the dune!", "Their armour is slow!"],
+  'attack': ["Two gifts, and goodbye!", "Hit it from the tall grass!", "Their armour is slow!"],
   'retreat': ["Gone with the wind!", "Catch us tomorrow!"]},
  'iran': {
   'select': ["Drone Truck. The birds are awake.", "Four wings, waiting.", "Small, many, and patient.", "A clear sky is an invitation."],
@@ -179,16 +179,17 @@ WHO = {
  'redboat':  dict(lang='en-gb', timbre={'bm_daniel': .5, 'am_adam': .5}, manner={'bm_daniel': .5, 'bm_fable': .5}, push=1., shift=-1.1, speed=.98, lively=5, pitch=100, tries=(1.0, 1.07)),
  'redpilot': dict(lang='en-gb', timbre={'bf_alice': .6, 'bf_isabella': .4}, manner={'bf_alice': .6, 'af_bella': .4}, push=1.15, shift=-1.5, speed=1.06, lively=8, pitch=180, tries=(1.0, 1.07)),
  'control': dict(lang='en-gb', timbre={'bf_emma': .6, 'bf_isabella': .4}, manner={'bf_emma': .7, 'bf_isabella': .3}, push=1.1, shift=-.4, speed=1.06, lively=9, pitch=195)}
+# Pakistan, North Korea and Ukraine have the crews of the countries that were there before them, with a few new lines.
 COUNTRIES = {
  'usa':          dict(lang='en-us', timbre={'af_nova': .6, 'af_heart': .4}, manner={'af_nova': .7, 'am_puck': .3}, push=.95, shift=-1.2, speed=1.04, lively=6, pitch=185),
  'france':       dict(lang='en-gb', timbre={'ff_siwis': .6, 'bf_alice': .4}, manner={'bf_isabella': .6, 'bf_alice': .4}, push=1.05, shift=-.8, speed=1.04, lively=8, pitch=200),
  'germany':      dict(lang='en-gb', timbre={'bm_lewis': .5, 'am_michael': .5}, manner={'bm_daniel': .7, 'bm_lewis': .3}, push=.95, shift=-.6, speed=1.04, lively=5, pitch=105),
- 'saudi-arabia': dict(lang='en-gb', timbre={'am_onyx': .5, 'bm_george': .5}, manner={'bm_george': .6, 'am_michael': .4}, push=.95, shift=-.4, speed=1.0, lively=6, pitch=105),
- 'malaysia':     dict(lang='en-gb', timbre={'af_kore': .6, 'bf_lily': .4}, manner={'af_kore': .7, 'af_bella': .3}, push=1.05, shift=-.4, speed=1.06, lively=7, pitch=205),
+ 'pakistan': dict(lang='en-gb', timbre={'am_onyx': .5, 'bm_george': .5}, manner={'bm_george': .6, 'am_michael': .4}, push=.95, shift=-.4, speed=1.0, lively=6, pitch=105),
+ 'north-korea':     dict(lang='en-gb', timbre={'af_kore': .6, 'bf_lily': .4}, manner={'af_kore': .7, 'af_bella': .3}, push=1.05, shift=-.4, speed=1.06, lively=7, pitch=205),
  'russia':       dict(lang='en-gb', timbre={'am_onyx': .6, 'am_fenrir': .4}, manner={'bm_lewis': .5, 'am_onyx': .5}, push=1.1, shift=-1.8, speed=1.0, lively=5, pitch=78),
  'china':        dict(lang='en-us', timbre={'zf_xiaoxiao': .5, 'af_sarah': .5}, manner={'af_sarah': .7, 'af_kore': .3}, push=.95, shift=-.6, speed=1.02, lively=6, pitch=200),
  'egypt':        dict(lang='en-gb', timbre={'bm_george': .5, 'am_adam': .5}, manner={'bm_fable': .6, 'am_michael': .4}, push=1.05, shift=.1, speed=1.03, lively=8, pitch=120),
- 'libya':        dict(lang='en-us', timbre={'am_liam': .6, 'am_eric': .4}, manner={'am_puck': .6, 'am_liam': .4}, push=1.15, shift=.3, speed=1.1, lively=9, pitch=140),
+ 'ukraine':        dict(lang='en-us', timbre={'am_liam': .6, 'am_eric': .4}, manner={'am_puck': .6, 'am_liam': .4}, push=1.15, shift=.3, speed=1.1, lively=9, pitch=140),
  'iran':         dict(lang='en-gb', timbre={'bf_isabella': .5, 'af_aoede': .5}, manner={'bf_emma': .6, 'af_aoede': .4}, push=1.0, shift=-.5, speed=1.03, lively=7, pitch=195)}
 WHO |= {who: c | dict(tries=(1.0, 1.07)) for who, c in COUNTRIES.items()}
 # Orders to shoot are quicker and higher; the emergency lines of the announcer too.
@@ -207,7 +208,7 @@ def say(who, act, words, speed, row):
     s = np.concatenate([a[..., :128], every[..., 128:] + w['push'] * (b[..., 128:] - every[..., 128:])], -1).astype(np.float32)
     if row is not None: s = np.repeat(s[row:row + 1], len(s), 0)
     quick, up = MOOD.get(act, (1, 0)); ratio = 2 ** ((w['shift'] + up) / 12)
-    x, r = k.create(words, voice=s, speed=w['speed'] * quick * speed / ratio, lang=w['lang'], sentence_pause=.16 if who != 'control' else .24, clause_pause=.06)
+    x, r = k.create(words.replace('Markhor', 'Mar-core'), voice=s, speed=w['speed'] * quick * speed / ratio, lang=w['lang'], sentence_pause=.16 if who != 'control' else .24, clause_pause=.06)
     return librosa.resample(x.astype(np.float64), orig_sr=r * ratio, target_sr=R, res_type='soxr_vhq')
 
 # ---------------------------------------------------------------- tools
@@ -288,8 +289,8 @@ RADIO |= {'infantry': dict(RADIO['hover'], low=300, high=4400, amount=2.4), 'eng
           'drone': dict(RADIO['hover'], low=260, high=5600, amount=1.5, wet=-26), 'redfoot': dict(RADIO['tank'], low=280, high=3900, amount=2.8), 'redtank': dict(RADIO['tank'], low=190, high=3900, amount=2.8),
           'redboat': dict(RADIO['ship'], low=220, high=3700, wet=-15), 'redpilot': dict(RADIO['hover'], low=360, high=3900, amount=2.9, wet=-24)}
 
-RADIO |= {'usa': dict(RADIO['pilot'], amount=1.7, wet=-26), 'france': dict(RADIO['engineer'], amount=2.0), 'germany': dict(RADIO['tank'], amount=1.9, high=4900), 'saudi-arabia': dict(RADIO['drone'], amount=1.6, high=5000),
-          'malaysia': dict(RADIO['hover'], amount=1.7), 'russia': dict(RADIO['redtank'], amount=2.6), 'china': dict(RADIO['drone'], high=5200), 'egypt': dict(RADIO['engineer'], low=230), 'libya': dict(RADIO['hover'], amount=2.5, high=4400), 'iran': dict(RADIO['drone'], amount=1.7)}
+RADIO |= {'usa': dict(RADIO['pilot'], amount=1.7, wet=-26), 'france': dict(RADIO['engineer'], amount=2.0), 'germany': dict(RADIO['tank'], amount=1.9, high=4900), 'pakistan': dict(RADIO['drone'], amount=1.6, high=5000),
+          'north-korea': dict(RADIO['hover'], amount=1.7), 'russia': dict(RADIO['redtank'], amount=2.6), 'china': dict(RADIO['drone'], high=5200), 'egypt': dict(RADIO['engineer'], low=230), 'ukraine': dict(RADIO['hover'], amount=2.5, high=4400), 'iran': dict(RADIO['drone'], amount=1.7)}
 
 def radio(who, x, number, act):
     c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
@@ -347,7 +348,7 @@ def write(name, y):
 def whisper():
     from faster_whisper import WhisperModel
     return WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=1)
-SAME = {'flair': 'flare', 'sync': 'sink', 'breaks': 'brakes', 'board': 'bored', 'harbor': 'harbour', '60': 'sixty', '10': 'ten', "i'm": 'im', 'whereto': 'where to', 'halbert': 'halberd', 'teatime': 'tea time', '1': 'one', 'okay': 'ok', 'colour': 'color', 'sea bed': 'seabed', 'skiffs': 'skiff is', "skiff's": 'skiff is', "where to": 'where to'}
+SAME = {'flair': 'flare', 'sync': 'sink', 'breaks': 'brakes', 'board': 'bored', 'harbor': 'harbour', '60': 'sixty', '10': 'ten', "i'm": 'im', 'whereto': 'where to', 'halbert': 'halberd', 'markor': 'markhor', 'marcor': 'markhor', 'marcore': 'markhor', 'marco': 'markhor', 'teatime': 'tea time', '1': 'one', 'okay': 'ok', 'colour': 'color', 'sea bed': 'seabed', 'skiffs': 'skiff is', "skiff's": 'skiff is', "where to": 'where to'}
 def plain(t):
     t = re.sub(r"[^a-z0-9' ]", ' ', t.lower().replace('-', ' ')); t = ' '.join(SAME.get(w, w) for w in t.split()); return t.replace("'", '').replace('sea bed', 'seabed').replace(' ', '')
 def hear(y):

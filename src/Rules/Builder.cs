@@ -576,7 +576,7 @@ public sealed partial class Builder
             for (int x = 6; x < _world.Map.Wide; x += 12)
             {
                 int cell = Turn(y * Map.Width + x);
-                if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && !Guarded(cell)) Consider(cell, 0);
+                if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && !Guarded(cell)) Consider(cell, Far(here, cell) * Whim(y * Map.Width + x) / 100);
             }
         return best;
 
@@ -590,8 +590,18 @@ public sealed partial class Builder
         }
     }
 
-    /// <summary>Its own half of the map. The other half is for the army.</summary>
-    private bool IsNear(int cell) => Far(Base, cell) <= Far(_world.Map.Home(1 - _side, Mover.Land), cell);
+    /// <summary>
+    /// How little it cares to look at a piece of the map first, from 0 to 119 and other in every match. Without it the same
+    /// computer explores the same land on the same way in every match, and the side whose way leads past salvage earlier
+    /// leads in all of them.
+    /// </summary>
+    private int Whim(int place) => (int)(((ulong)(place + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(_taste + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 120;
+
+    /// <summary>
+    /// Its own half of the map. The other half is for the army. What lies in the middle belongs to both: on natural land it is
+    /// never equally far, and with a sharp line only one side would ever go there. Far is a square, so this is 5% of the way.
+    /// </summary>
+    private bool IsNear(int cell) => Far(Base, cell) * 9 / 10 <= Far(_world.Map.Home(1 - _side, Mover.Land), cell);
 
     /// <summary>Whether it knows of enemies at a place that a lone hovercraft should not meet.</summary>
     private bool Guarded(int cell)

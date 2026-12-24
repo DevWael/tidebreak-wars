@@ -16,7 +16,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
-  - F, Dig In: Half the damage but no movement.
+  - F, Dig In: Takes half the damage and cannot move.
   - Beware: Tanks that drive over them, and shells.
   - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
 - **Missile Team.** Beats tanks and ships from a little further than they can shoot.
@@ -161,7 +161,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
-  - F, Dig In: Half the damage but no movement.
+  - F, Dig In: Takes half the damage and cannot move.
   - Beware: Tanks that drive over them, and shells.
   - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons.
 - **Grenadiers.** Rocket grenades against tanks and buildings. Cheaper than missile teams, but the shots fly to a place and miss who drives on.
@@ -182,7 +182,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Mule** | 740 | 11 s | 700 light | 11.2 m/s | 90 m | Foundry or Dry Dock | — |
+| **Mule** | 760 | 11 s | 700 light | 11.2 m/s | 90 m | Foundry or Dry Dock | — |
 | **Bulwark** | 1,250 | 18 s | 1,850 heavy | 5.6 m/s | 80 m | Foundry | Tech Works |
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
@@ -212,7 +212,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sparrow Drone** | 120 | 4 s | 90 air | 22 m/s | 115 m | Drill Hall | — |
-| **Hornets** | 340 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
+| **Hornets** | 380 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
 | **Iron Zeppelin** | 2,400 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
 
 - **Sparrow Drone.** The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.

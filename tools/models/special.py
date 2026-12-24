@@ -69,8 +69,8 @@ def panther():
     return m
 
 
-def desert_raider():
-    """Libya's pickup: an open bed with two guided missiles on a turntable, cans, a spare wheel and a small drone on the roof."""
+def steppe_raider():
+    """Ukraine's pickup: an open bed with two guided missiles on a turntable, cans, a spare wheel and a small drone on the roof."""
     m = Model(1024, 22)
     for side in (-1, 1):
         for z in (1.65, -1.55):
@@ -181,8 +181,8 @@ def gun_truck():
     return m
 
 
-def desert_shield():
-    """Saudi Arabia: eight wheels, a radar that turns, eight missiles in two boxes and a laser between them."""
+def markhor():
+    """Pakistan: eight wheels, a radar that turns, eight missiles in two boxes and a laser between them."""
     m = Model(1024, 24)
     top = truck(m, 9.4, 2.6, 4, 0.56)
     m.box([0, top + 0.10, -1.7], [2.4, 0.18, 5.6], "enamel", "steel", bottom=True)
@@ -313,7 +313,7 @@ def furnace():
 
 
 def sea_tigers():
-    """Malaysia: a flat boat with slanted sides that no radar sees, a gun in the bow, and commandos behind their shields."""
+    """North Korea: a flat boat with slanted sides that no radar sees, a gun in the bow, and commandos behind their shields."""
     m = Model(1024, 28)
     # The hull: a long knife, wide at the back. It rides on the water, so it is flat below.
     low, edge = [(0.0, 5.0), (1.05, 1.2), (1.2, -4.2), (-1.2, -4.2), (-1.05, 1.2)], [(0.0, 5.9), (1.75, 1.4), (1.75, -4.6), (-1.75, -4.6), (-1.75, 1.4)]
@@ -380,5 +380,5 @@ def crossing_rig():
 
 
 MODELS = {name.replace("_", "-"): (make, "units") for name, make in dict(
-    panther=panther, desert_raider=desert_raider, gun_truck=gun_truck, desert_shield=desert_shield, carrier_hunter=carrier_hunter, drone_truck=drone_truck,
+    panther=panther, steppe_raider=steppe_raider, gun_truck=gun_truck, markhor=markhor, carrier_hunter=carrier_hunter, drone_truck=drone_truck,
     furnace=furnace, sea_tigers=sea_tigers, crossing_rig=crossing_rig).items()}

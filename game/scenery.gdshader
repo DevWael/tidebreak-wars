@@ -14,9 +14,9 @@ varying flat float sight;
 
 void vertex() {
 	shade = COLOR.r;
-	// It rises out of the chart when somebody first sees its place, a little too far and back again.
+	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
-	float grown = smoothstep(0.50, 0.98, fog.x);
+	float grown = smoothstep(0.30, 0.65, fog.x);
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	sight = fog.y;
 	if (sway > 0.0) {

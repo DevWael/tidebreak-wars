@@ -12,19 +12,19 @@ public static class Settings
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
-        [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silence when another window is in front", "background", false)];
+        [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silent in the background", "background", false)];
 
     /// <summary>How the view and the match behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>: first those of the view, on the page Controls, then those of the page Gameplay.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
-        ("Scroll at the edge of the screen", "edge", "The view moves while the mouse is at the edge.", true),
-        ("Zoom towards the mouse", "zoom_to_mouse", "The wheel goes towards the place under the mouse, not the middle of the screen.", true),
-        ("Look from lower down when close", "low_view", "Close to the ground the view tips up, so that you see faces, waves and the horizon.", true),
+        ("Scroll at the edge of the screen", "edge", "The view moves when the mouse is there.", true),
+        ("Zoom towards the mouse", "zoom_to_mouse", "Off: towards the middle of the screen.", true),
+        ("Lower the camera when you zoom in", "low_view", "So that you see the horizon.", true),
         ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
-        ("Hints in the match", "hints", "Shows the way from the first power plant to the first tank. After that it switches itself off.", true),
-        ("Bright flashes", "bright_flashes", "A nuclear blast makes the whole screen white for a moment. Without it the flash is faint.", true),
-        ("Pause when another window is in front", "pause_away", "The match waits on the pause screen until you come back.", false),
-        ("Units use every ability by themselves", "all_abilities", "From the start, also those that hold them back, such as Lock Down of the tanks. Without it they only use what never does. Counts for new units.", false),
+        ("Hints in the match", "hints", "They show the way to your first tank. After that they stop by themselves.", true),
+        ("Bright flashes", "bright_flashes", "A nuclear blast fills the screen with white. Off makes it faint.", true),
+        ("Pause when another window is in front", "pause_away", "The match waits until you come back.", false),
+        ("Units use every ability by themselves", "all_abilities", "Also those that hold them back, such as Lock Down of the tanks. For new units.", false),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -58,7 +58,7 @@ public static class Settings
     public static float Turn { get; private set; }
     public static void SetTurn(float turn) { Turn = turn; Save(); }
     /// <summary>How many things each building of the player makes at the same time.</summary>
-    public static readonly (string Name, int Count)[] Makes = [("One by one", 1), ("Two", 2), ("Three", 3), ("All", Match.LongestQueue)];
+    public static readonly (string Name, int Count)[] Makes = [("One at a time", 1), ("Two at once", 2), ("Three at once", 3), ("All at once", Match.LongestQueue)];
     public static int AtOnce { get; private set; } = 1;
     public static void SetAtOnce(int count) { AtOnce = count; Save(); }
     public static void SetZoom(float zoom) { Zoom = zoom; Save(); }

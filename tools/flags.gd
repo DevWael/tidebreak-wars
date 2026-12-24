@@ -1,13 +1,13 @@
 # Makes the flags of the countries in game/assets/flags. The drawings are in the public domain.
 #
-#     for c in us fr de sa my ru cn eg ly ir; do curl -fo SVG/$c.svg https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/$c.svg; done
+#     for c in us fr de pk ua ru cn eg kp ir; do curl -fo SVG/$c.svg https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/$c.svg; done
 #     godot --headless --script tools/flags.gd -- SVG game/assets/flags
 #
 # Source: https://github.com/hampusborgos/country-flags, which takes them from Wikimedia Commons and checks them against
 # the laws of each country. Every flag keeps its own proportions, colours and script. Do not turn, mirror or crop them.
 extends SceneTree
 
-const FLAGS := {"usa": "us", "france": "fr", "germany": "de", "saudi-arabia": "sa", "malaysia": "my", "russia": "ru", "china": "cn", "egypt": "eg", "libya": "ly", "iran": "ir"}
+const FLAGS := {"usa": "us", "france": "fr", "germany": "de", "pakistan": "pk", "ukraine": "ua", "russia": "ru", "china": "cn", "egypt": "eg", "north-korea": "kp", "iran": "ir"}
 const WIDTH := 512
 const FINER := 4 # drawn larger and then made smaller, for clean edges
 

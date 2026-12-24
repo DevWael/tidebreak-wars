@@ -102,6 +102,9 @@ public sealed class Alerts(Battle battle)
         return Shown = _all[_step];
     }
 
+    /// <summary>What the Space key would show now.</summary>
+    public Alert? Next(double time) => _all.Count == 0 ? null : time - _stepped > StepPause || Shown == null || !_all.Contains(Shown) ? _all[^1] : _all[(_all.IndexOf(Shown) + _all.Count - 1) % _all.Count];
+
     public void Rest(double time) { if (time - _stepped > StepPause) Shown = null; }
 
     // Units that stand still where the sea will catch them. Those that nobody holds back leave by themselves in time.

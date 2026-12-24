@@ -334,7 +334,7 @@ def plan(w, h, kind):
     mm = lambda p: [int(p[0] * 1000), int(p[1] * 1000)]
     start = lambda t: {"land": mm(t(BASE)), "sea": mm(t(FLEET)), "harbour": mm(t(YARD)), "front": mm(t(FRONT)), "landReach": 42, "seaReach": 24}
     write_plan(NAME, {
-        "title": "Wadden Sea", "about": "The North Sea coast. The mainland with its fields behind the dyke in the south-west, a dune island in the north-east, and between them a sea that comes and goes.",
+        "title": "Wadden Sea", "about": "The North Sea coast. Fields behind dykes in the south-west and the north-east, sand dunes in the other two corners, and between them a sea that comes and goes.",
         "practice": False, "mirror": False, "starts": [start(lambda p: p), start(turned)], "vents": vents, "salvage": salvage,
         "lands": [["Tidal flats", "Sand is fast, mud is slow for tanks. All of it is sea at Flood."], ["Salt meadow", "Never deep, but soft: tanks slow down."], ["Fields behind the dyke", "The dyke hides you from the flats. A gate leads through."],
                   ["Dune islands", "Loose sand is slow. The crests hide you and see far."], ["Deep channels", "Ships sail at every tide, up to the harbours."]]})

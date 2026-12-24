@@ -304,30 +304,30 @@ v_germany_attack1.wav	Germany	One shot. That is the plan.
 v_germany_attack2.wav	Germany	Correct. And gone.
 v_germany_retreat0.wav	Germany	Back, in the right order.
 v_germany_retreat1.wav	Germany	To the workshop, briefly.
-v_saudi-arabia_select0.wav	Saudi-Arabia	Desert Shield. The sky is closed.
-v_saudi-arabia_select1.wav	Saudi-Arabia	Radar is turning. Nothing gets by.
-v_saudi-arabia_select2.wav	Saudi-Arabia	We watch. You sleep.
-v_saudi-arabia_select3.wav	Saudi-Arabia	The laser is cool. So are we.
-v_saudi-arabia_move0.wav	Saudi-Arabia	Moving the umbrella.
-v_saudi-arabia_move1.wav	Saudi-Arabia	The shield goes with you.
-v_saudi-arabia_move2.wav	Saudi-Arabia	Eight wheels, one horizon.
-v_saudi-arabia_attack0.wav	Saudi-Arabia	Tracking. Not for long.
-v_saudi-arabia_attack1.wav	Saudi-Arabia	Return it to the sender!
-v_saudi-arabia_attack2.wav	Saudi-Arabia	That was expensive. For them.
-v_saudi-arabia_retreat0.wav	Saudi-Arabia	Covering the way back.
-v_saudi-arabia_retreat1.wav	Saudi-Arabia	The shield is moving home.
-v_malaysia_select0.wav	Malaysia	Sea Tigers. Lights off.
-v_malaysia_select1.wav	Malaysia	Quiet as the mangroves.
-v_malaysia_select2.wav	Malaysia	We are closer than you think.
-v_malaysia_select3.wav	Malaysia	Boat ready. Knives, too.
-v_malaysia_move0.wav	Malaysia	In with the tide.
-v_malaysia_move1.wav	Malaysia	No wake, no sound.
-v_malaysia_move2.wav	Malaysia	Along the shore, slowly fast.
-v_malaysia_attack0.wav	Malaysia	Board them!
-v_malaysia_attack1.wav	Malaysia	Charges set. Mind your ears!
-v_malaysia_attack2.wav	Malaysia	Now they see us!
-v_malaysia_retreat0.wav	Malaysia	Back into the green!
-v_malaysia_retreat1.wav	Malaysia	Like we were never there.
+v_pakistan_select0.wav	Pakistan	Markhor. The sky is closed.
+v_pakistan_select1.wav	Pakistan	Radar is turning. Nothing gets by.
+v_pakistan_select2.wav	Pakistan	We watch. You sleep.
+v_pakistan_select3.wav	Pakistan	The laser is cool. So are we.
+v_pakistan_move0.wav	Pakistan	Moving the umbrella.
+v_pakistan_move1.wav	Pakistan	The shield goes with you.
+v_pakistan_move2.wav	Pakistan	Eight wheels, one horizon.
+v_pakistan_attack0.wav	Pakistan	Tracking. Not for long.
+v_pakistan_attack1.wav	Pakistan	Return it to the sender!
+v_pakistan_attack2.wav	Pakistan	That was expensive. For them.
+v_pakistan_retreat0.wav	Pakistan	Covering the way back.
+v_pakistan_retreat1.wav	Pakistan	The shield is moving home.
+v_north-korea_select0.wav	North-Korea	Sea Tigers. Lights off.
+v_north-korea_select1.wav	North-Korea	Quiet as the winter sea.
+v_north-korea_select2.wav	North-Korea	We are closer than you think.
+v_north-korea_select3.wav	North-Korea	Boat ready. Knives, too.
+v_north-korea_move0.wav	North-Korea	In with the tide.
+v_north-korea_move1.wav	North-Korea	No wake, no sound.
+v_north-korea_move2.wav	North-Korea	Along the shore, slowly fast.
+v_north-korea_attack0.wav	North-Korea	Board them!
+v_north-korea_attack1.wav	North-Korea	Charges set. Mind your ears!
+v_north-korea_attack2.wav	North-Korea	Now they see us!
+v_north-korea_retreat0.wav	North-Korea	Back into the fog!
+v_north-korea_retreat1.wav	North-Korea	Like we were never there.
 v_russia_select0.wav	Russia	Furnace. It is lit.
 v_russia_select1.wav	Russia	Eight rockets. One opinion.
 v_russia_select2.wav	Russia	Short range. Long memory.
@@ -364,18 +364,18 @@ v_egypt_attack1.wav	Egypt	Tools out. Patience.
 v_egypt_attack2.wav	Egypt	We build. Others complain.
 v_egypt_retreat0.wav	Egypt	Fold the floats! We go!
 v_egypt_retreat1.wav	Egypt	Everybody off, then home.
-v_libya_select0.wav	Libya	Raider here. Already behind them.
-v_libya_select1.wav	Libya	Full tank, two missiles, no map.
-v_libya_select2.wav	Libya	There is sand in everything. It works anyway.
-v_libya_select3.wav	Libya	Did you call? We were passing.
-v_libya_move0.wav	Libya	Look for the dust!
-v_libya_move1.wav	Libya	Shortcut!
-v_libya_move2.wav	Libya	First to arrive, first to leave.
-v_libya_attack0.wav	Libya	Two gifts, and goodbye!
-v_libya_attack1.wav	Libya	Hit it from the dune!
-v_libya_attack2.wav	Libya	Their armour is slow!
-v_libya_retreat0.wav	Libya	Gone with the wind!
-v_libya_retreat1.wav	Libya	Catch us tomorrow!
+v_ukraine_select0.wav	Ukraine	Raider here. Already behind them.
+v_ukraine_select1.wav	Ukraine	Full tank, two missiles, no map.
+v_ukraine_select2.wav	Ukraine	There is straw in everything. It works anyway.
+v_ukraine_select3.wav	Ukraine	Did you call? We were passing.
+v_ukraine_move0.wav	Ukraine	Look for the dust!
+v_ukraine_move1.wav	Ukraine	Shortcut!
+v_ukraine_move2.wav	Ukraine	First to arrive, first to leave.
+v_ukraine_attack0.wav	Ukraine	Two gifts, and goodbye!
+v_ukraine_attack1.wav	Ukraine	Hit it from the tall grass!
+v_ukraine_attack2.wav	Ukraine	Their armour is slow!
+v_ukraine_retreat0.wav	Ukraine	Gone with the wind!
+v_ukraine_retreat1.wav	Ukraine	Catch us tomorrow!
 v_iran_select0.wav	Iran	Drone Truck. The birds are awake.
 v_iran_select1.wav	Iran	Four wings, waiting.
 v_iran_select2.wav	Iran	Small, many, and patient.

@@ -40,12 +40,18 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         PaintAdvice(type);
     }
 
-    private Vector2? OnScreen(float x, float z)
+    /// <param name="calm">For a long line: the height of the ground around it, so that it does not jump at each ledge.</param>
+    private Vector2? OnScreen(float x, float z, bool calm = false)
     {
-        var place = new Vector3(x, Snapshot.GroundAt(Battle.Match.World.Map, (int)(x * 1000), (int)(z * 1000)), z);
+        float high = 0;
+        if (calm) for (int n = 0; n < 12; n++) high += Height(x + 9 * Mathf.Sin(n * Mathf.Tau / 12), z + 9 * Mathf.Cos(n * Mathf.Tau / 12)) / 12;
+        else high = Height(x, z);
+        var place = new Vector3(x, high, z);
         place.Y = Math.Max(place.Y, Battle.WaterLevel) + 0.3f;
         return Battle.Camera.IsPositionBehind(place) ? null : Battle.Camera.UnprojectPosition(place);
     }
+
+    private float Height(float x, float z) => Snapshot.GroundAt(Battle.Match.World.Map, (int)(x * 1000), (int)(z * 1000));
 
     /// <summary>Every cell under the building: green stays dry, amber floods, blue is always deep. Red says no.</summary>
     private void PaintCells(Snapshot now, UnitType type)
@@ -83,22 +89,38 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (line.Count > 2) DrawPolyline([.. line], colour, 2, true);
     }
 
-    /// <summary>The edge of the ground where the middle of this building may stand, around each building of the player.</summary>
+    /// <summary>The edge of the ground where the middle of this building may stand: one line around all buildings of the player.</summary>
     private void PaintReach(Snapshot now, UnitType type)
     {
+        var homes = new List<(Vector2 At, Vector2 Half, float Round)>();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed) continue;
             UnitType from = Battle.Match.World.Types[now.Type[i]];
-            float round = from.BuildRange / 1000f, x = from.Wide + type.Wide, z = from.Deep + type.Deep;
+            if (from.BuildRange > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), new Vector2(from.Wide + type.Wide, from.Deep + type.Deep), from.BuildRange / 1000f));
+        }
+        Vector2? top = null;
+        foreach ((Vector2 middle, Vector2 half, float round) in homes)
+        {
             var line = new List<Vector2>();
-            for (int n = 0; n <= 64; n++)
+            const int parts = 160;
+            for (int n = 0; n <= parts; n++)
             {
-                float turn = n % 64 * Mathf.Tau / 64, sx = Mathf.Sin(turn), sz = Mathf.Cos(turn);
-                if (OnScreen(now.Place[i].X + sx * round + (sx >= 0 ? x : -x), now.Place[i].Z + sz * round + (sz >= 0 ? z : -z)) is { } at) line.Add(at);
-                else { if (line.Count > 1) DrawPolyline([.. line], new Color(Sea, 0.35f), 2, true); line.Clear(); }
+                float turn = n % parts * Mathf.Tau / parts, sx = Mathf.Sin(turn), sz = Mathf.Cos(turn);
+                Vector2 place = middle + new Vector2(sx * round + (sx >= 0 ? half.X : -half.X), sz * round + (sz >= 0 ? half.Y : -half.Y));
+                // What lies within the reach of another building is no edge.
+                bool inside = homes.Any(h => h.At != middle && ((place - h.At).Abs() - h.Half).Max(Vector2.Zero).Length() < h.Round - 0.2f);
+                if (!inside && OnScreen(place.X, place.Y, calm: true) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (top == null || at.Y < top.Value.Y)) top = at; }
+                else Finish(line);
             }
-            if (line.Count > 1) DrawPolyline([.. line], new Color(Sea, 0.35f), 2, true);
+            Finish(line);
+        }
+        if (top is { } label) Plate(this, label - new Vector2(Wide("BUILD RANGE", 15, Strong) / 2, -5), "BUILD RANGE", 15, Sea);
+
+        void Finish(List<Vector2> line)
+        {
+            if (line.Count > 1) { DrawPolyline([.. line], new Color(0, 0.05f, 0.08f, 0.45f), 6, true); DrawPolyline([.. line], new Color(Sea, 0.95f), 2.5f, true); }
+            line.Clear();
         }
     }
 
@@ -120,7 +142,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             case Footing.Dry: Say("Stays dry at every tide", Dry); break;
             case Footing.Floods when Battle.PlaceOnLegs: Say($"Sea legs: works at Flood too, {cost:N0} more, less sturdy", Sea); Say($"{key}: without legs", Ink); break;
-            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every 5:00", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
+            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every {Minutes(Tide.Cycle)}", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
             case Footing.Deep when type.OnWater: Say("Deep at every tide", Deep); break;
             case Footing.Deep: Say($"Floats on sea legs, {cost:N0} more", Sea); break;
         }

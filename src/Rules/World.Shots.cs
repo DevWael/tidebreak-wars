@@ -56,7 +56,7 @@ public sealed partial class World
             if (!hits)
             {
                 // It lands beside the target, artillery further away than guns.
-                int way = _random.Next(16), far = gun.Scatter > 0 ? 2000 + _random.Next(gun.Scatter) : 2500 + _random.Next(2000);
+                int way = Turned(i, _random.Next(16)), far = gun.Scatter > 0 ? 2000 + _random.Next(gun.Scatter) : 2500 + _random.Next(2000);
                 toX += WayX[way] * far / 1000;
                 toY += WayY[way] * far / 1000;
             }
@@ -66,6 +66,9 @@ public sealed partial class World
         }
         if (TypeOf(i).OneWay) _spent.Add(i);
     }
+
+    /// <summary>One of the 16 directions as the second side sees it, so that the same dice mean the same for both.</summary>
+    private int Turned(int i, int way) => Team[i] == 0 ? way : Map.Plan.Facing ? 8 - way & 15 : way + 8 & 15;
 
     private readonly List<int> _spent = [];         // groups of one-way drones that have sent one off in this tick
 

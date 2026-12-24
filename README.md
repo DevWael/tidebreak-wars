@@ -14,9 +14,9 @@ You build a base and your own army. Naval yards stand in the harbour, and sea le
 | --- | --- |
 | ![A base on high ground, ships at the naval yard, an extractor on legs on the dry shore](design/shots/base-ebb.jpg) | ![The same base when the sea has come in](design/shots/base-flood.jpg) |
 
-The map is hidden at first. You uncover it with your units:
+Clouds lie over the map at first. They pull back where your units go:
 
-![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
+![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
 **Status:** stage 2, the tide toy, version 0.13.2. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
@@ -30,6 +30,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
+| [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
 If they disagree, the object reference wins on numbers and the game design wins on intent.
@@ -48,17 +49,17 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-The start screen has everything for a match: your country and the computer's, the kind of match, hidden or known map, and how well the computer plays. It remembers what you chose. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
+**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
-![The start screen: ten flags for you, ten for the computer, and the rules of the match](design/shots/start.jpg)
+![The match set-up: ten countries, five shores, the computer and the rules of the match](design/shots/start.jpg)
 
 Every country has its own paint, and its flag flies over its base. Your marks are plain blue; those of the enemy are red with dark bars, and diamonds on the small map.
 
 ![Sand-coloured tanks of Egypt against dark French ones](design/shots/countries.jpg)
 
-**Weapons of mass destruction.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The start screen can forbid all of it.
+**Weapons of mass destruction.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
-Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a sandstorm, and a swarm of drones. All ten are measured to be about equally strong. [How they work](docs/countries.md#weapons-of-mass-destruction).
+Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a storm of volcanic ash, and a swarm of drones. All ten are measured to be about equally strong. [How they work](docs/countries.md#weapons-of-mass-destruction).
 
 ![The ten national weapons at work](design/shots/weapons.jpg)
 
@@ -71,7 +72,7 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
-**Unlimited money** is a box on the start screen for a match with bases. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
+**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
@@ -79,13 +80,19 @@ There are two kinds of match:
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
-![A base with the build menu, and a War Hangar making five Skiff Lancers](design/shots/base.jpg)
+![A base with the build menu, and a Foundry making a Thunderhead](design/shots/base.jpg)
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Gameplay.
 
-**The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for five units, right-click to take one back. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
+**The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for five units, right-click to take one back. Rest the mouse on a picture for its price, time, strong and weak sides. What is missing for a locked one stands on its picture. A strip below the pictures shows everything that is being made, on all pages, with the time it still takes. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
-**Settings**, on the start screen and the pause screen (Esc), hold the graphics, video, sound, gameplay and controls. **Gameplay** has the speed at which a match starts, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, and a pause when another window is in front. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
+**The unit card** at the bottom shows a tile for each type you selected, with a small bar for every single unit. Click a tile to keep only that type. The buttons for orders and stances have their keys on them. A selected factory shows what it makes now and what waits behind it.
+
+**News** come in at the left. Bad news are red and come first; a click goes there and selects the units.
+
+**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, and a pause when another window is in front. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+
+**After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
@@ -96,7 +103,7 @@ The first match with a base shows hints from the first power plant to the first 
 | Hard | Looks every second, thinks of your best answer, learns where you go and how well you fight | 4, like you | 36, like you |
 | Admiral | Like Hard, with more orders and more plans | 5 | 42 |
 
-**Controls** are the keys of Red Alert 3. The start screen and the pause screen list them all, and every key can be changed in Settings, Controls. The camera options are there too: zoom towards the mouse, scroll at the edge, speed. Its manual leaves some keys free, and those are ours:
+**Controls** are the keys of Red Alert 3. HOW TO PLAY and the pause screen list them all, and every key can be changed in Settings, Controls. The camera options are there too: zoom towards the mouse, scroll at the edge, speed. Its manual leaves some keys free, and those are ours:
 
 | Key | What it does |
 | --- | --- |
@@ -118,7 +125,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`, and the old sea chart by `tools/make_chart.py`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
@@ -135,6 +142,7 @@ godot --path game -- --selftest                                         # plays 
 tools/selftest.sh                                                       # the same in parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate of a battle on every map, and what costs the time
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
+tools/screens.sh pictures                                               # a picture of every menu and of the battle screen, see docs/ui-review.md
 ```
 
 A match is fully described by its set-up (seed, players, options) and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
@@ -172,7 +180,7 @@ Each part can also be set on its own in Settings. `game/Video.cs` lists all sett
 
 The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game works out what the computer can draw in time, goes there and says so when it reaches a lower preset. When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
 
-"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** on the start screen does the same without keeping it, plays a battle on every map, and measures what each part of the picture costs. It takes about three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
+"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, plays a battle on every map, and measures what each part of the picture costs. It takes about three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
 On a Mac with a Retina screen Godot counts real pixels, so a full-screen window on a 16-inch MacBook Pro is about 3456 x 2160.
 
@@ -209,7 +217,7 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 
 A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves.
 
-**The hidden map:** you see what your units see. The rest is an old sea chart until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "Map: hidden" on the start screen switches to a known map; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
+**The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
 **Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
