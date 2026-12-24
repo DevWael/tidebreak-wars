@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -13,7 +14,7 @@ public static class Settings
     public static readonly (string Name, string Key, bool First)[] Switches =
         [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silence when another window is in front", "background", false)];
 
-    /// <summary>How the screen and the view behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>.</summary>
+    /// <summary>How the view and the match behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>: first those of the view, on the page Controls, then those of the page Gameplay.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
         ("Scroll at the edge of the screen", "edge", "The view moves while the mouse is at the edge.", true),
@@ -22,6 +23,8 @@ public static class Settings
         ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
         ("Hints in the match", "hints", "Shows the way from the first power plant to the first tank. After that it switches itself off.", true),
         ("Bright flashes", "bright_flashes", "A nuclear blast makes the whole screen white for a moment. Without it the flash is faint.", true),
+        ("Pause when another window is in front", "pause_away", "The match waits on the pause screen until you come back.", false),
+        ("Units use every ability by themselves", "all_abilities", "From the start, also those that hold them back, such as Lock Down of the tanks. Without it they only use what never does. Counts for new units.", false),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -35,9 +38,27 @@ public static class Settings
     public static float Pace(int which) => _pace[which];
     public static void SetPace(int which, float pace) { _pace[which] = Math.Clamp(pace, 0.5f, 2); Save(); }
 
+    /// <summary>The first habit on the page Gameplay.</summary>
+    public const Habit FirstOfPlay = Habit.HealthBars;
+    /// <summary>How fast a new match starts: one of <see cref="Battle.Speeds"/>.</summary>
+    public static double GameSpeed { get; private set; } = 1;
+    public static void SetGameSpeed(double speed) { GameSpeed = Battle.Speeds.MinBy(s => Math.Abs(s - speed)); Save(); }
+    /// <summary>What new units of the player do when they have no orders.</summary>
+    public static Stance NewStance { get; private set; } = Stance.Guard;
+    /// <summary>The stances to choose from. Units that never shoot are no use as a habit.</summary>
+    public static readonly (string Name, Stance Stance)[] Stances = [("Guard", Stance.Guard), ("Aggressive", Stance.Aggressive), ("Hold ground", Stance.HoldGround)];
+    public static void SetNewStance(Stance stance) { NewStance = stance; Save(); }
+
+    public static void ResetGameplay()
+    {
+        for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
+        (GameSpeed, NewStance) = (1, Stance.Guard);
+        Save();
+    }
+
     public static void ResetControls()
     {
-        for (int i = 0; i < _habit.Length; i++) _habit[i] = Habits[i].First;
+        for (int i = 0; i < (int)FirstOfPlay; i++) _habit[i] = Habits[i].First;
         Array.Fill(_pace, 1);
         Keys.Reset();
     }
@@ -69,6 +90,8 @@ public static class Settings
             }
             for (int i = 0; i < _habit.Length; i++) _habit[i] = file.GetValue("controls", Habits[i].Key, _habit[i]).AsBool();
             for (int i = 0; i < _pace.Length; i++) if (file.GetValue("controls", Paces[i].Key, 1f).AsSingle() is var pace && float.IsFinite(pace)) _pace[i] = Math.Clamp(pace, 0.5f, 2);
+            if (file.GetValue("gameplay", "speed", 1.0).AsDouble() is var speed && Battle.Speeds.Contains(speed)) GameSpeed = speed;
+            if (Enum.TryParse(file.GetValue("gameplay", "stance", "").AsString(), out Stance stance) && Stances.Any(s => s.Stance == stance)) NewStance = stance;
             Keys.Read(file);
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
         }
@@ -109,9 +132,11 @@ public static class Settings
         for (int i = 0; i < _on.Length; i++) file.SetValue("sound", Switches[i].Key, _on[i]);
         for (int i = 0; i < _habit.Length; i++) file.SetValue("controls", Habits[i].Key, _habit[i]);
         for (int i = 0; i < _pace.Length; i++) file.SetValue("controls", Paces[i].Key, _pace[i]);
+        file.SetValue("gameplay", "speed", GameSpeed);
+        file.SetValue("gameplay", "stance", NewStance.ToString());
         Keys.Write(file);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }
 }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities }

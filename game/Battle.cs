@@ -33,7 +33,7 @@ public partial class Battle : Node3D
     public event Action<string, Color>? Announced;
 
     private readonly bool _demo;
-    private bool _started, _done;
+    private bool _started, _done, _follows, _greeted;
     private Snapshot _before = new(), _spare = new();
     private Task _step = Task.CompletedTask;
     // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
@@ -200,6 +200,7 @@ public partial class Battle : Node3D
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
+        Greet();
         foreach (Command order in _orders)
         {
             _notes.Remove(order, out Step? step);
@@ -210,6 +211,21 @@ public partial class Battle : Node3D
         }
         _orders.Clear();
         _step = Task.Run(Match.Step);
+    }
+
+    /// <summary>A match that the player starts from the menu begins as he wants it: see the page Gameplay of the settings.</summary>
+    public void FollowSettings() => (_follows, SpeedStep) = (true, Array.IndexOf(Speeds, Settings.GameSpeed));
+
+    /// <summary>Gives new units the stance and the freedom that the player has chosen. These are orders like all others, so the match can be played again.</summary>
+    private void Greet()
+    {
+        if (!_follows) return;
+        int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
+        _greeted = true;
+        units = [.. units.Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Fixed)];
+        int[] able = Settings.Has(Habit.AllAbilities) ? [.. units.Where(i => Match.World.Types[Now.Type[i]].Ability != Ability.None && !Now.Auto[i])] : [];
+        if (Settings.NewStance != Stance.Guard && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetStance, (int)Settings.NewStance, -1, units)));
+        if (able.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetAuto, 1, -1, able)));
     }
 
     /// <summary>Stops the match so that the player can think and give orders, or lets it go on.</summary>

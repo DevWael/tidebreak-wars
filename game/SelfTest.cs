@@ -62,6 +62,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
         foreach (Power power in national) await CheckNational(power);
@@ -903,6 +904,64 @@ public partial class SelfTest(Main main) : Node
         Check("a frame plays several ticks at the highest speed", battle.Now.Tick - tick > 45, $"{battle.Now.Tick - tick} ticks in 30 frames");
         for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
         Check("the key for slower goes all the way back", battle.Speed == 0.5, $"{battle.Speed}");
+    }
+
+    /// <summary>The page Gameplay of the settings, and a match that begins as it says.</summary>
+    private async Task CheckGameplay()
+    {
+        await Press("Easy");
+        await Press("Vents only");
+        await OpenPage();
+        await Frames(2);
+        Shoot("settings-Gameplay");
+        bool first = Settings.GameSpeed == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities);
+        for (int n = 0; n < 3; n++) await Choose("GameSpeedMore");
+        await Choose("NewStanceLess");
+        await Choose("AllAbilitiesSwitch");
+        await Choose("PauseAwaySwitch");
+        await Frames(2);
+        Shoot("settings-Gameplay-changed");
+        var kept = new ConfigFile();
+        kept.Load("user://settings.cfg");
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        await Press("Back");
+
+        await Press("START");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
+        await Until(() => Mine().Length > 0 && Mine().All(Greeted), 60);
+        int before = Mine().Length;
+        Check("the first units have the chosen stance and use every ability by themselves", before > 0 && Mine().All(Greeted) && Theirs().All(i => battle.Match.World.Stances[i] == Stance.Guard));
+        battle.SkipTo(Match.ReinforceEvery - 5);
+        await Until(() => Mine().Length > before && Mine().All(Greeted), 60);
+        Check("units that come later have them too", Mine().Length > before && Mine().All(Greeted), $"{before} {Mine().Length}");
+        Check("the orders for them are kept with the match", battle.Match.Log.Count(l => l.Command is { Player: Battle.Player, Kind: OrderKind.SetStance }) == 2);
+
+        main.Notification((int)NotificationApplicationFocusOut);
+        int tick = battle.Now.Tick;
+        await Frames(5);
+        bool stops = battle.Paused && FindButton(main, "Resume") != null && battle.Now.Tick == tick;
+        main.Notification((int)NotificationApplicationFocusIn);
+        await Frames(2);
+        Check("the match waits while another window is in front, and until the player goes on", stops && battle.Paused);
+        await OpenPage();
+        Settings.SetPace(0, 1.5f);
+        await Press("Reset to defaults");
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && Settings.ScrollSpeed == 1.5f);
+        await Press("Back");
+        await Press("Resume");
+        main.Notification((int)NotificationApplicationFocusOut);
+        await Frames(2);
+        Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
+        main.Notification((int)NotificationApplicationFocusIn);
+
+        int[] Mine() => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player)];
+        IEnumerable<int> Theirs() => Enumerable.Range(0, battle.Match.World.Count).Where(i => battle.Match.World.Player[i] != Battle.Player);
+        bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);
+        async Task OpenPage() { await Press("Settings"); await Press("Gameplay"); }
+        Task Choose(string name) => Click(Find<Button>(main).Single(b => b.Name == name).GetGlobalRect().GetCenter(), MouseButton.Left);
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
