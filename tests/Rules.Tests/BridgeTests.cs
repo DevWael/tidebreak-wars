@@ -140,4 +140,15 @@ public class BridgeTests
         Assert.Equal(Map.CellAt(539_000, 331_000), Land.Mirror(cell));
         Assert.Equal(cell, Land.Mirror(Land.Mirror(cell)));
     }
+
+    [Fact]
+    public void Stray_fire_does_little_and_enough_harm_breaks_a_bridge()
+    {
+        _world.HurtBridge(1, World.BridgeHealth * 60);
+        Assert.True(Land.Bridges[1].Stands);
+        _world.HurtBridge(1, World.BridgeHealth * 40);
+        Assert.False(Land.Bridges[1].Stands);
+        _world.HurtBridge(1, 100); // nothing is left to break
+        Assert.Equal(0, _world.Bridges[1]);
+    }
 }

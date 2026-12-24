@@ -22,7 +22,15 @@ public sealed partial class World
         return best;
     }
 
-    /// <summary>Does harm to every bridge that a blast reaches. All that can break a bridge comes through here.</summary>
+    /// <summary>Takes health from a bridge, in 1/100 of a hit point. All that can break a bridge comes through here.</summary>
+    public void HurtBridge(int bridge, long harm)
+    {
+        if (Bridges[bridge] <= 0 || harm <= 0) return;
+        Bridges[bridge] = (int)Math.Max(0, Bridges[bridge] - harm);
+        if (Bridges[bridge] == 0 && Map.Bridges[bridge].Stands) Break(bridge);
+    }
+
+    /// <summary>Does harm to every bridge that the blast of a shot reaches.</summary>
     /// <param name="reach">Of the blast, in mm. Its harm falls to a quarter at the edge.</param>
     /// <param name="harm">In 1/100 of a hit point.</param>
     public void HurtBridges(int x, int y, int reach, long harm)
@@ -30,9 +38,7 @@ public sealed partial class World
         for (int n = 0; n < Bridges.Length; n++)
         {
             int far = Map.Bridges[n].FarFrom(x, y);
-            if (Bridges[n] <= 0 || far > reach) continue;
-            Bridges[n] = (int)Math.Max(0, Bridges[n] - harm * (1000 - 750L * far / Math.Max(1, reach)) / 1000);
-            if (Bridges[n] == 0 && Map.Bridges[n].Stands) Break(n);
+            if (far <= reach) HurtBridge(n, harm * (1000 - 750L * far / Math.Max(1, reach)) / 1000);
         }
     }
 
