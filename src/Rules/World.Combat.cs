@@ -78,7 +78,7 @@ public sealed partial class World
     }
 
     /// <summary>A unit on attack-move, or with its attack target in range, stands still while it shoots.</summary>
-    private bool StopsToFight(int i) => Aim[i] >= 0 && !IsCaught(i) &&
+    private bool StopsToFight(int i) => Aim[i] >= 0 && !IsCaught(i) && !OnQuicksand(i) &&
         !TypeOf(i).Jet && (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
 
     private void Fight(int i)
@@ -205,12 +205,33 @@ public sealed partial class World
     /// <summary>Ticks since the last hit.</summary>
     internal int Quiet(int i) => Tick - _lastHit[i];
 
+    /// <summary>Who stands still on quicksand for this long begins to sink.</summary>
+    public const int QuicksandHolds = 3 * Tide.TicksPerSecond;
+    private const int QuicksandHarm = 8;            // percent of the full health in a second
+
+    private bool OnQuicksand(int i) => Kind[i] is Mover.Land or Mover.Foot && Map.IsQuicksand(CellOf(i));
+
+    /// <summary>How far a unit has sunk into quicksand, from 0 to 1000.</summary>
+    public int SinkingOf(int i) => Math.Clamp((_stood[i] - QuicksandHolds) * 1000 / (100 / QuicksandHarm * Tide.TicksPerSecond), 0, 1000);
+
+    /// <summary>Whoever keeps moving stays on top. Who stands still goes down, and comes up again when he gets going.</summary>
+    private void Sink(int i)
+    {
+        _stood[i] = !OnQuicksand(i) ? 0 : _moved[i] ? Math.Max(0, _stood[i] - 4) : _stood[i] + 1;
+        if (_stood[i] <= QuicksandHolds || _moved[i]) return;
+        Health[i] -= TypeOf(i).Health * QuicksandHarm / Tide.TicksPerSecond;
+        if (Health[i] > 0) return;
+        LostToWater[Team[i]]++;
+        Destroy(i, EventKind.Drowned);
+    }
+
     /// <summary>Water damage for swamped tanks and repairs at home.</summary>
     private void Weather()
     {
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i]) continue;
+            if (Map.HasQuicksand) { Sink(i); if (!Alive[i]) continue; }
             int full = TypeOf(i).Health * 100;
             // Some countries repair their vehicles in the field.
             if (Tick % Tide.TicksPerSecond == 0 && Health[i] < full && _edge[Player[i]].Mends[Type[i]] is > 0 and var share && Quiet(i) > FieldRepairAfter && !IsCaught(i)) Mend(i, share);

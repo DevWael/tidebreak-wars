@@ -112,13 +112,14 @@ public sealed class Snapshot
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
+            if (world.SinkingOf(i) is > 0 and var sunk) ground -= sunk / 1000f * (Kind[i] == Mover.Foot ? 1.5f : 2.4f); // quicksand
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
-            Caught[i] = world.IsCaught(i);
+            Caught[i] = world.IsCaught(i) || world.SinkingOf(i) > 0;
             Swims[i] = world.IsSwimming(i);
             Active[i] = world.IsActive(i);
             Figures[i] = world.FiguresOf(i);
@@ -254,7 +255,7 @@ public sealed class Snapshot
     public static float GroundAt(Map map, int x, int y) => map.BridgeAt(Map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
-    public static float RoofOf(Map map, int cell) => map.KindAt(cell).Id == "house" ? 6.5f : 0;
+    public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>

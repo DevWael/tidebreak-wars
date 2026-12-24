@@ -22,3 +22,6 @@ desert,Desert,80,100,85,100,100,0,0,100,0,Desert: wheels fly over it. Tanks and 
 reeds,Reeds,75,0,40,80,0,3,0,60,60,Reeds: no wheels and no ships. Soldiers and hovercraft are hard to see here
 grove,Palm grove,95,75,75,70,100,4,20,60,60,Palm grove: shade that hides everybody. Vehicles drive slowly between the trees
 house,Houses,55,0,0,0,0,7,50,100,0,Houses: only soldiers get in. On the roofs they see far and suffer half the damage. They are seen from near or when they fire
+quicksand,Quicksand,65,50,60,100,100,0,0,100,0,Quicksand: never stop here. Who stands still for three seconds sinks. Hovercraft do not mind
+hedge,Hedges,70,0,45,0,0,3,30,100,0,Hedges: no wheels and no hovercraft. Tanks crawl through and soldiers find cover
+wall,Town wall,60,0,0,0,0,7,60,100,0,Town wall: only soldiers get up. They see far and suffer less than half the damage. They are seen from near or when they fire

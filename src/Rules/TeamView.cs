@@ -106,7 +106,7 @@ public sealed class TeamView
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
         int ground = world.Map.Floor[world.CellOf(unit)];
-        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { Cover: > 0, Speed: [_, _, 0, ..] } house) return ground + house.Tall + EyeHeight; // on the roof
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
     }

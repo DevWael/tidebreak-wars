@@ -62,12 +62,14 @@ public sealed partial class Map
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
         Bridges = [.. (Plan.Bridges ?? []).Select(Bridge.Lay)];
         for (int n = 0; n < Bridges.Length; n++) foreach (int cell in Bridges[n].Cells) _deck[cell] = (byte)(n + 1);
-        int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice");
+        int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice"), quick = Array.FindIndex(GroundKind.All, g => g.Id == "quicksand");
         for (int cell = 0; cell < Cells; cell++)
         {
             _ice[cell] = Has(cell) && Kind[cell] == ice;
+            _quick[cell] = Has(cell) && Kind[cell] == quick;
             Floor[cell] = FloorOf(cell);
             HasIce |= _ice[cell];
+            HasQuicksand |= _quick[cell];
         }
         for (int tread = 0; tread < 5; tread++) _speed[tread] = [.. GroundKind.All.Select(g => Math.Max(20, g.Speed[tread]))];
         foreach ((int lane, Tread tread) in (ReadOnlySpan<(int, Tread)>)[(0, Tread.Tracks), (1, Tread.Hover), (2, Tread.Keel), (3, Tread.Foot)])
@@ -92,8 +94,12 @@ public sealed partial class Map
     }
 
     private readonly bool[] _ice = new bool[Cells];
+    private readonly bool[] _quick = new bool[Cells];
+    /// <summary>Quicksand: who stands still on it sinks.</summary>
+    public bool IsQuicksand(int cell) => _quick[cell];
     /// <summary>Whether the sea freezes on this map.</summary>
     public bool HasIce { get; private set; }
+    public bool HasQuicksand { get; private set; }
     /// <summary>Sea that freezes at every Ebb.</summary>
     public bool IsIce(int cell) => _ice[cell];
     /// <summary>The ice carries everybody now, and holds ships fast.</summary>
@@ -196,6 +202,7 @@ public sealed partial class Map
     public bool CanPark(Mover mover, int cell)
     {
         if (_blocked[cell] || _barred[Lane(mover)][cell] || _deck[cell] > 0 && mover != Mover.Ship) return false; // bridges stay clear
+        if (_quick[cell] && (mover is Mover.Land or Mover.Foot)) return false;
         return mover == Mover.Ship || IsLevel(cell);
     }
 
