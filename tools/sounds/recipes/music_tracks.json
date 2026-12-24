@@ -1,0 +1,11 @@
+{
+ "music_menu":   ["Surf Shimmy", null, 0, "twangy surf guitar and organ with a clear tune: the game's front door"],
+ "music_calm0":  ["Happy Bee - Surf", [[8.332, 302.2]], 0, "early surf rock with organ, steady level, little energy where speech sits"],
+ "music_calm1":  ["Surf Inspector", null, 0, "surf guitar and vibraphone, spy flavour"],
+ "music_calm2":  ["Kool Kats", null, 0, "lounge spy groove with piano and organ"],
+ "music_fight0": ["Hotrock", null, 0, "power guitars with a four-piece horn section"],
+ "music_fight1": ["Ready Aim Fire", [[2.35, null]], 0, "fast secret-agent rock with a wall of sound"],
+ "music_fight2": ["Volatile Reaction", [[27.8, null]], 0, "orchestral brass and drums, the war-film track"],
+ "music_win":    ["NewsSting", [[0, 6.838], [13.238, null]], 0, "brass and drum fanfare in C major; the quiet middle part is cut out on the beat"],
+ "music_loss":   ["Hero Down", [[2.2, 16.2]], 3.5, "slow orchestral swell, faded on its held chord"]
+}

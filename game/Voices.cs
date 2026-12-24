@@ -1,0 +1,85 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Unit crews answer clicks and orders, and Harbour Control announces what matters. A crew never talks over itself, and
+/// announcements wait for each other; one that waited too long is dropped, because old news is wrong news.
+/// </summary>
+public partial class Voices : Node
+{
+    private static readonly string[] Crews = ["tank", "hover", "ship"];
+    private static readonly (string Action, int Count)[] Actions = [("select", 5), ("move", 5), ("attack", 5), ("ability", 3), ("retreat", 3)];
+    /// <summary>Announcements: how many versions there are, and how many seconds must pass before the same one is said again.</summary>
+    private static readonly Dictionary<string, (int Count, double Pause)> News = new()
+    {
+        ["welcome"] = (1, 0), ["flood_soon"] = (1, 0), ["ebb_soon"] = (1, 0), ["flood"] = (1, 0), ["ebb"] = (1, 0), ["vent_taken"] = (3, 4), ["vent_lost"] = (3, 4),
+        ["attacked"] = (3, 25), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
+    };
+    private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat"];
+    private const double StaleAfter = 5;
+
+    private readonly Dictionary<string, AudioStream[]> _lines = [];
+    private readonly Dictionary<string, int> _lastPick = [];
+    private readonly Dictionary<string, double> _lastNews = [];
+    private readonly List<(string Name, double Asked)> _waiting = [];
+    private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 };
+    private double _clock, _crewStarted = -10;
+    private string _crewSaid = "";
+
+    /// <summary>How many lines were spoken, for the self-test.</summary>
+    public int CrewLines { get; private set; }
+    public int NewsLines { get; private set; }
+
+    public override void _Ready()
+    {
+        foreach (string crew in Crews)
+            foreach ((string action, int count) in Actions) _lines[$"v_{crew}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{crew}_{action}{n}"))];
+        foreach ((string name, (int count, _)) in News) _lines["a_" + name] = count == 1 ? [Sounds.Load("a_" + name)] : [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"a_{name}{n}"))];
+        AddChild(_crew);
+        AddChild(_control);
+    }
+
+    /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
+    public void Answer(Mover crew, string action)
+    {
+        string name = $"v_{Crews[(int)crew]}_{action}";
+        if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
+        _crewSaid = name;
+        _crewStarted = _clock;
+        _crew.Stream = Pick(name);
+        _crew.Play();
+        CrewLines++;
+    }
+
+    public void Announce(string name)
+    {
+        double rest = News[name].Pause;
+        if (_lastNews.TryGetValue(name, out double last) && _clock - last < rest || _waiting.Any(w => w.Name == name)) return;
+        if (Urgent.Contains(name)) { _waiting.Clear(); _waiting.Add((name, _clock)); _control.Stop(); return; }
+        _waiting.Add((name, _clock));
+    }
+
+    public override void _Process(double delta)
+    {
+        _clock += delta;
+        _waiting.RemoveAll(w => _clock - w.Asked > StaleAfter);
+        if (_control.Playing || _waiting.Count == 0) return;
+        string name = _waiting[0].Name;
+        _waiting.RemoveAt(0);
+        _lastNews[name] = _clock;
+        _control.Stream = Pick("a_" + name);
+        _control.Play();
+        NewsLines++;
+    }
+
+    private AudioStream Pick(string name)
+    {
+        AudioStream[] lines = _lines[name];
+        int pick = GD.RandRange(0, lines.Length - 1);
+        if (_lastPick.TryGetValue(name, out int last) && pick == last) pick = (pick + 1) % lines.Length;
+        _lastPick[name] = pick;
+        return lines[pick];
+    }
+}

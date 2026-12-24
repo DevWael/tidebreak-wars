@@ -21,16 +21,28 @@ public partial class Main : Node
     private CanvasLayer _layer = null!;
     private Control? _screen;
     private int _matches;
+    private readonly Music _music = new();
+    private static AudioStreamPlayer? _click;
 
     public override void _Ready()
     {
+        AddChild(_music);
+        AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 });
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
+        else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
         else ShowStart();
+    }
+
+    public Music Music => _music;
+
+    public override void _Process(double delta)
+    {
+        if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -66,6 +78,7 @@ public partial class Main : Node
     public void ShowStart()
     {
         EndBattle();
+        _music.Set(Music.Mood.Menu);
         VBoxContainer box = Open("TIDEBREAK WARS", "Tide test: is the moving sea fun?");
         Words(box, "Three vents lie on the seabed. Each one you hold earns a point a second. First to 1,000 points wins.\n\n" +
             "At Ebb the seabed is dry and tanks take the vents. At Flood it is under water and ships take them.\n" +
@@ -75,7 +88,15 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Sound credits", ShowCredits);
         AddKey(row, "Quit", () => GetTree().Quit());
+    }
+
+    private void ShowCredits()
+    {
+        VBoxContainer box = Open("SOUND CREDITS", "The people behind the sounds");
+        Words(box, Godot.FileAccess.GetFileAsString("res://sounds/credits.txt"), 18);
+        AddKey(Row(box), "Back", ShowStart, true);
     }
 
     private void ShowPause()
@@ -91,7 +112,7 @@ public partial class Main : Node
         {
             int which = channel;
             Words(volume, Sounds.Channels[channel], 18);
-            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Sounds.Volume(channel), CustomMinimumSize = new Vector2(190, 36), FocusMode = Control.FocusModeEnum.None };
+            var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Sounds.Volume(channel), CustomMinimumSize = new Vector2(150, 36), FocusMode = Control.FocusModeEnum.None };
             slider.ValueChanged += value => Sounds.SetVolume(which, (float)value);
             volume.AddChild(slider);
         }
@@ -108,6 +129,7 @@ public partial class Main : Node
         Battle battle = _battle!;
         Snapshot now = battle.Now;
         bool won = now.Winner == Battle.Player;
+        _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
         string facts =
             $"{(won ? "Won" : "Lost")} {now.Score[0]} to {now.Score[1]} against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
@@ -219,6 +241,7 @@ public partial class Main : Node
         }
         button.AddThemeColorOverride("font_color", main ? new Color("1a1200") : new Color("eaf4f8"));
         button.AddThemeColorOverride("font_hover_color", main ? new Color("1a1200") : Colors.White);
+        button.Pressed += () => _click?.Play();
         button.Pressed += press;
         into.AddChild(button);
         return button;

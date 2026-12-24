@@ -22,6 +22,8 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         Check("menu is open", main.HasScreen);
+        Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
+        Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
         await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(10);
@@ -150,11 +152,19 @@ public partial class SelfTest(Main main) : Node
         await Frames(20);
         Check("Esc resumes", !battle.Paused && !main.HasScreen && battle.Now.Tick > tick + 1);
 
-        AudioStreamPlayer[] loops = [.. battle.GetChildren().OfType<Sounds>().Single().GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamWav { LoopMode: AudioStreamWav.LoopModeEnum.Forward })];
-        Check("nine sound loops run", loops.Length == 9 && loops.All(p => p.Playing), $"{loops.Length}");
+        Sounds sounds = battle.Sounds;
+        AudioStreamPlayer[] loops = [.. sounds.GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamOggVorbis { Loop: true })];
+        Check("every background loop runs", loops.Length == Sounds.LoopNames.Length && loops.All(p => p.Playing), $"{loops.Length}");
+        sounds.Play("siren");
+        for (int i = 0; i < 12; i++) sounds.Play(i % 2 == 0 ? "select" : "order");
+        Check("quick clicking does not cut the siren", sounds.SirenPlaying);
+        Check("the crews answered", sounds.Voices.CrewLines > 3, $"{sounds.Voices.CrewLines}");
+        Check("the announcer spoke", sounds.Voices.NewsLines > 0);
+        Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
         Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Copy for Claude") != null);
+        Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy for Claude")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the answers are copied", FindButton(main, "Copied") != null);

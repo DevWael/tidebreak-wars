@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dlfyh6tipqu1x"
+uid="uid://8dfmxgvkvyx5"
 path="res://.godot/imported/hit3.wav-0c3052c9e8232879a836dbe0d240d1e8.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0

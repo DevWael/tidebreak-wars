@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://tqtodlm217qq"
+uid="uid://bmf5t3v3ckubr"
 path="res://.godot/imported/lance2.wav-ebd228bd7978164bce20a98a19895d25.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0
