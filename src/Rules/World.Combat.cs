@@ -38,6 +38,7 @@ public sealed partial class World
     private int Taken(int i, int harm)
     {
         if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
+        if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
 

@@ -61,6 +61,10 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
+        Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
+        foreach (Power power in national) await CheckNational(power);
+        if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
@@ -646,7 +650,6 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Count == 0, 60);
         await Frames(4);
         Check("nothing is left of it after a minute", battle.Now.Strikes.Count == 0 && battle.Strikes.Flash < 0.01f && battle.Strikes.Shake < 0.01f);
-        foreach (Power power in Power.All.Where(p => !p.Nuclear && world.Types[world.Types.Find(p.Id)].MadeBy.Length > 0)) await CheckNational(power);
     }
 
     /// <summary>The weapon of one country, aimed with the mouse in the way it asks for, until nothing is left of it.</summary>

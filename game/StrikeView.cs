@@ -27,6 +27,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
 
     /// <summary>Buildings whose doors are open now, by slot.</summary>
     public HashSet<int> Open { get; } = [];
+    /// <summary>What a building at work turns to, and whether it has just fired, by slot.</summary>
+    public Dictionary<int, (Vector3 Target, bool Fired)> Turned { get; } = [];
 
     /// <param name="tick">The tick of the picture, with its part.</param>
     /// <param name="focus">What the camera looks at.</param>
@@ -34,6 +36,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     {
         Flash = Shake = Hush = 0;
         Open.Clear();
+        Turned.Clear();
         foreach (StrikeState strike in now.Strikes)
         {
             if (_all.Find(s => s.Last.Number == strike.Number) is { } known) { known.Last = strike; continue; }
@@ -53,6 +56,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             Shake = Math.Max(Shake, seen.Look.Shake);
             Hush = Math.Max(Hush, seen.Look.Hush);
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
+            if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
             if (!over || left) continue;
             seen.Look.QueueFree();
             seen.Target.QueueFree();
@@ -66,7 +70,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
         StrikeState strike = seen.Last;
         float age = (tick - strike.Start) / Tide.TicksPerSecond, left = Math.Max(0, strike.Power.Warning / (float)Tide.TicksPerSecond - age);
         float beat = 0.5f + 0.5f * Mathf.Cos(age * Mathf.Tau * (0.8f + 2.2f * Mathf.Clamp(1 - left / 8, 0, 1)));
-        float strength = strike.Done == 0 ? (0.55f + 0.45f * beat) * Mathf.Clamp(age * 3, 0, 1) : strike.Power.Works == Works.Wave ? 0.14f : 0.30f;
+        float strength = strike.Done == 0 ? (0.55f + 0.45f * beat) * Mathf.Clamp(age * 3, 0, 1) : strike.Power.Works is Works.Wave or Works.Storm ? 0.14f : strike.Power.Aim == Aim.Steered ? 0.6f : 0.30f;
         seen.Target.Show(strike.Power, strike.Places, strike.Start + strike.Power.Warning, level, strength, age * 0.7f, strike.Power.Aim == Aim.Steered ? strike.At : null);
     }
 }

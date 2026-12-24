@@ -68,6 +68,7 @@ public partial class Battle : Node3D
     public override void _Ready()
     {
         AddChild(_terrain = new Terrain(Match.World.Map));
+        AddChild(_bridges = new BridgeView(this, _terrain.Land));
         AddChild(_sounds = new Sounds());
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);

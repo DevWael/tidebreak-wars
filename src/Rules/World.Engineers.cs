@@ -53,7 +53,7 @@ public sealed partial class World
         if (Order[i] != OrderKind.None || Stances[i] is Stance.HoldFire or Stance.HoldGround || IsSwimming(i)) return;
         if ((Tick + _beat[i]) % 20 == 0) _work[i] = 1 + Neediest(i);  // the slot it looks after, plus one
         int friend = _work[i] - 1;
-        if (friend < 0 || !IsMendable(i, friend)) return;
+        if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
         if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
         if ((Tick + _beat[i]) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
         int place = FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);

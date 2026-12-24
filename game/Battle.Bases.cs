@@ -156,7 +156,13 @@ public partial class Battle
     /// <summary>Whether a click belongs to the base: a building is put down, sold or repaired. A right-click ends it.</summary>
     private bool ClickBase(InputEventMouseButton button)
     {
-        if (Placing < 0 && Tool == Tool.None && Aiming < 0) return false;
+        if (Placing < 0 && Tool == Tool.None && Aiming < 0)
+        {
+            // While the mouse leads a beam, clicks do nothing else. The right one lets it go.
+            if (!Steering) return false;
+            if (button.Pressed && button.ButtonIndex == MouseButton.Right) _letGo = true;
+            return true;
+        }
         if (Aiming >= 0)
         {
             if (button.ButtonIndex == MouseButton.Right) { if (button.Pressed) AimBack(); }
@@ -182,7 +188,11 @@ public partial class Battle
     /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
     private bool EndMode()
     {
-        if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0) return false;
+        if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)
+        {
+            if (!Steering) return false;
+            return _letGo = true;
+        }
         StopPlacing();
         StopAiming();
         (Tool, Pending) = (Tool.None, null);

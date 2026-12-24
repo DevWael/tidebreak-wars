@@ -14,7 +14,7 @@ for file in "$from"/*.wav "$from"/*.ogg; do [ ! -e "$file" ] || cp "$file" "$lev
 for file in "$level"/*; do
   name=$(basename "$file"); name=${name%.*}
   case $name in
-    music_*|surf|wind|rush|gulls|tanks|hovers|ships|nuke|wave|gates*|alarm|launch*|v_*|a_*) kind=ogg; other=wav ;;
+    music_*|surf|wind|rush|gulls|tanks|hovers|ships|nuke|wave|gates*|sunbeam|sandstorm|rain|bomber|thunder*|alarm|launch*|v_*|a_*) kind=ogg; other=wav ;;
     *) kind=wav; other=ogg ;;
   esac
   rm -f "$to/$name.$other" "$to/$name.$other.import"

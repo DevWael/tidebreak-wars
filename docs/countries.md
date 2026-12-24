@@ -12,7 +12,7 @@ The numbers here are starting points for bot matches and playtests.
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Air defence cannot stop the missile yet |
-| National weapons | The rules of all ten are done, tested and measured, and the computer can use them. They get their buildings and their looks one after the other. Playable: Egypt's High Dam. The choice "no nuclear missiles" appears on the start screen when all ten are |
+| National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units, voices | To come, in this order |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the start screen. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
@@ -120,11 +120,26 @@ There are two kinds:
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
 
-**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`: `MissileStrike.cs` for the nuclear missile, `WaveStrike.cs` for the High Dam. A new weapon needs a look, a building in `tools/models/national.py`, a line in `BuildingModels.cs`, words, a picture for the build menu, and `made_by` in `units.csv`. The self-test then aims and launches it by itself. `--showcase=FOLDER --only=strike --weapon=ID --ages=14.5,18` takes pictures.
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py`, except the Desert Sun Array, which is in the asset pack.
 
-**How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
+| Look | Weapon | What you see |
+| --- | --- | --- |
+| `MissileStrike.cs` | Nuclear missile, Force de Frappe | Missiles climb out of the silo or the sea, fall, and light nuclear blasts |
+| `BomberStrike.cs` | Tsar Bomb | A bomber with eight airscrews crosses the map, and a bomb sinks on its parachute. Shot down, it burns and falls |
+| `RodStrike.cs` | Hammer from Orbit | A blue pointer draws the line, then rods white with heat fall and stick in the ground |
+| `GunStrike.cs` | Thunder Gun | The gun turns after your mouse, kicks back, and each shot is a blue line across the sky |
+| `SunStrike.cs` | Desert Sun | Seven thin rays meet, then one beam burns a trail. Over water there is steam |
+| `LightningStrike.cs` | Monsoon | Black clouds gather and turn, rain falls, lightning forks to the ground |
+| `RocketStrike.cs` | Dragon Rain | Four racks empty themselves, and sixty rockets come down |
+| `WaveStrike.cs` | High Dam | The gates open, the sea swells, a wall of water runs over the lowland |
+| `SandStrike.cs` | Ghibli | A turning wall of sand, as high as a tower |
+| `SwarmStrike.cs` | Thousand Wings | A flock of drones flies over, circles, and dives |
 
-**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 95% and 112% of their average, the Desert Sun at 83% (a person steers it better than the computer), and the nuclear missile at about 125%, which is fine, because everybody has it.
+The self-test aims and launches every one of them with the mouse (`--only=weapons-nato`, `--only=weapons-soviet`, or `--only=high-dam` for one). `--showcase=FOLDER --only=strike --weapon=ID --ages=14.5,18` takes pictures.
+
+**How you aim.** One click for a place. A line or a way is drawn: press at the beginning and let go at the end, or click twice. A right-click takes the last click back. The small map takes clicks too. A beam and the shells of the Thunder Gun follow your mouse until they end; a right-click or Esc lets them go, and the key for the weapon takes them up again. A wave always begins in the sea nearest to the first click, and ground that is too high for it is pale in the red area.
+
+**How strong they are.** `powers 16` of the match tool lets each weapon strike real bases that two computers have grown in 14 minutes, and counts what the enemy loses. On December 24, 2026 nine of the ten national weapons lay between 94% and 110% of their average, the Desert Sun at 84% (a person steers it better than the computer; it has become a little stronger since), and the nuclear missile at about 125%, which is fine, because everybody has it.
 
 Rules for both kinds:
 
@@ -140,7 +155,7 @@ Rules for both kinds:
 | **Nuclear missile** (every country) | One big circle, and fallout until the sea washes it away | Evacuate, spread out, shoot it down |
 | Hammer from Orbit | A thin line | Do not build in rows |
 | Force de Frappe | Three smaller nuclear blasts, no fallout | Hunt the submarine |
-| Thunder Gun | Twelve small hits over 20 seconds | Keep moving |
+| Thunder Gun | Twelve small hits over 20 seconds | Keep moving, or destroy the gun: it has to stand until its last shot |
 | Desert Sun | A beam that follows your hand | Scatter to all sides |
 | Monsoon | Random strikes in a wide circle | Few, sturdy things; stay on land |
 | Tsar Bomb | A bomb dropped by a slow, giant aircraft: the biggest circle of all | The longest warning: evacuate, or shoot the aircraft down |

@@ -77,7 +77,58 @@ def gates():
     deep = level(fade(cut(raw(2002, 5, 9, 0.7), 'lp', 240), 1.0, 4), -14)
     return bus(shape(lay(11, (0, clank), (1.4, level(clank, -19)), (0.9, water), (0.9, deep)), [(0, 1), (6, 0.9), (11, 0)]), 1.5).mean(1, keepdims=True)
 
-MAKE = {'wave': wave, 'gates0': gates, 'nuke': nuke, 'alarm': alarm, 'launch0': launch}
+def ring(x, over=1.5):
+    """A loop: its end melts into its beginning."""
+    n = int(over * R); r = np.linspace(0, 1, n)[:, None]
+    y = x[:-n].copy(); y[:n] = y[:n] * np.sqrt(r) + x[-n:] * np.sqrt(1 - r); return y
+
+def hammer(which):
+    # A pillar of metal goes into the ground: a crack, a deep blow, and stones that fall back.
+    crack = level(fade(cut(raw(520, 0, 0.9, (1.15, 1.0)[which]), 'hp', 700), 0.001, 0.6), -17)
+    blow = level(fade(raw(5458, 0, 3, (0.95, 0.85)[which]), 0.002, 1.6), -7)
+    kick = level(fade(raw(765, 0, 2.5, (0.9, 1.05)[which]), 0.002, 1.4), -10)
+    stones = level(fade(raw(258, 0, 1.9, (0.8, 0.7)[which]), 0.05, 0.8), -21)
+    return bus(shape(lay(4, (0, crack), (0.02, blow), (0.03, kick), (0.6, stones)), [(0, 1), (1.5, 0.7), (4, 0)]), 1.7).mean(1, keepdims=True)
+
+def thunder(which):
+    source, start, speed = ((520, 0, 1.0), (519, 0, 1.1), (522, 0, 1.0))[which]
+    first = level(fade(raw(source, start, 5, speed), 0.001, 3), -8)
+    snap = level(fade(cut(raw(1140, 3 + which * 4, 0.35, 1.3), 'hp', 1500), 0.001, 0.25), -19)
+    return bus(shape(lay(5, (0, first), (0, snap)), [(0, 1), (2, 0.6), (5, 0)]), 1.5).mean(1, keepdims=True)
+
+def rail():
+    # The charge whines up for a moment, then the air tears.
+    t = np.arange(int(0.45 * R)) / R; whine = np.sin(2 * np.pi * np.cumsum(300 + 5200 * (t / 0.45) ** 2) / R) * (t / 0.45) ** 2
+    whine = level(np.stack([whine, whine], 1), -27)
+    crack = level(fade(cut(raw(520, 0, 2.6, 1.25), 'hp', 250), 0.001, 2), -7)
+    kick = level(fade(raw(765, 0, 2.5, 0.8), 0.002, 1.5), -8)
+    buzz = level(fade(cut(raw(1140, 6, 1.6, 0.8), 'hp', 500), 0.002, 1.3), -22)
+    return bus(lay(3.6, (0, whine), (0.42, crack), (0.42, kick), (0.45, buzz)), 1.7).mean(1, keepdims=True)
+
+def sunbeam():
+    hum = level(cut(raw(6534, 2, 10, 0.8), 'lp', 900), -13)
+    fire = level(cut(raw(2156, 2.2, 8, 0.8), 'bp', [120, 3500]), -14)
+    roar = level(cut(raw(5637, 24, 10, 0.6), 'lp', 500), -13)
+    fizz = level(cut(raw(1140, 5, 10, 0.7), 'hp', 1800), -29)
+    n = min(map(len, (hum, fire, roar, fizz)))
+    return bus(ring(hum[:n] + fire[:n] + roar[:n] + fizz[:n]), 1.4).mean(1, keepdims=True)
+
+def sandstorm():
+    wind, low, dust = level(raw(2350, 20, 12), -10), level(cut(raw(2350, 34, 12, 0.6), 'lp', 420), -12), level(cut(raw(3951, 10, 14, 0.8), 'hp', 2500), -26)
+    n = min(map(len, (wind, low, dust)))
+    return bus(ring(wind[:n] + low[:n] + dust[:n], 2), 1.4).mean(1, keepdims=True)
+
+def rain():
+    return bus(ring(level(cut(raw(3951, 10, 12), 'hp', 160), -14) + level(cut(raw(521, 5, 12)[: 12 * R], 'lp', 260), -20), 2), 1.2).mean(1, keepdims=True)
+
+def bomber():
+    # Four engines of an old bomber, slowed down until they are as large as this one's.
+    near, deep = level(raw(3779, 12, 9, 0.8), -10), level(cut(raw(3779, 12, 9, 0.62), 'lp', 380), -11)
+    n = min(len(near), len(deep))
+    return bus(ring(near[:n] + deep[:n], 2), 1.3).mean(1, keepdims=True)
+
+MAKE = {'hammer0': lambda: hammer(0), 'hammer1': lambda: hammer(1), 'thunder0': lambda: thunder(0), 'thunder1': lambda: thunder(1), 'thunder2': lambda: thunder(2), 'rail0': rail,
+        'sunbeam': sunbeam, 'sandstorm': sandstorm, 'rain': rain, 'bomber': bomber, 'wave': wave, 'gates0': gates, 'nuke': nuke, 'alarm': alarm, 'launch0': launch}
 if __name__ == '__main__':
     want = sys.argv[1:] or list(MAKE)
     for NOW in want: sf.write(f'{B}/out/{NOW}.wav', MAKE[NOW](), R, subtype='PCM_16'); print(NOW)

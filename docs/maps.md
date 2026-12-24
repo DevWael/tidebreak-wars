@@ -25,11 +25,11 @@ Speeds are starting points for tests. "Heavy" means tanks and rocket trucks.
 | **Sea ice** | At Ebb it carries everybody, also tanks over deep water. Whoever is on it when it breaks sinks in 8 seconds | Open | It breaks 10 seconds into Rising. At Ebb it holds ships fast; fjords and leads never freeze | Tank raids across the strait, back in time |
 | **Mangrove and swamp** | No tanks and no ships, light vehicles at 40%, hovercraft at 60%, infantry a little slower | Who stands in it is seen from 16 m only | At Flood hovercraft slip through over deep water | Ambushes, infantry, boats |
 | **Jungle and forest** | Tanks at half speed or less, no hovercraft; soldiers and paths are quick | Blocks sight. Who stands in it is seen from 16 m only, or when he fires | Dry | Infantry war, surprise, holding crossings |
-| **River delta and farmland** | Fields are fast when dry and muddy after a Flood. Ditches and canals need bridges | Reeds hide infantry | River arms fill, fields flood | Bridges, engineers, hovercraft |
+| **River delta and farmland** | Fields are fast when dry and mud for a minute after a Flood: half speed. Bridges carry tanks at every tide and stop ships, until fire breaks them | Reeds and palm groves hide soldiers | Fields flood one by one, roads on dykes stay dry | Bridges, engineers, hovercraft |
 | **Desert dunes** | Wheels and light vehicles fast, heavy 15% slower | Moving vehicles raise dust that shows from far away. Crests hide you from the other side | Dry; a dry river bed fills once in each cycle | Raids, flanking, long shots |
 | **Salt flat** | The fastest ground of all while dry, sticky mud when wet | Shimmering heat: long range shots hit less often | Wet at Rising, dries slowly | Timing: race over it or be stuck |
 | **Mountains and cliffs** | Few passes, slow climbs | High ground sees far, and shells reach further from it | Coves open and close at its foot | Artillery, aircraft, defending passes |
-| **Coast town and harbour** | Streets are fast but narrow. Buildings can be held by infantry | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
+| **Coast town and harbour** | Streets are fast but narrow. Soldiers hold the houses: on the roofs they see far and suffer half the damage | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
 | **Reefs and islands** | Rough: tanks at two thirds. Limestone towers that nobody climbs | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
 | **Open sea and deep channels** | — | Submarines hide in deep water | Deep at every phase | Fleets and naval bases |
 
@@ -52,7 +52,7 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
-**State:** Wadden Sea, White Sea and the Strait of Malacca are in the game. ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
+**State:** Wadden Sea, White Sea, the Strait of Malacca and the Nile Delta are in the game. ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 100 matches between two Hard computers ended 52 to 48.
 
@@ -68,7 +68,7 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 
 Measured by a checker in all four phases, before anyone plays it (`dotnet run -c Release --project src/SpeedTest -- check`):
 
-- Natural shapes: no circles, no straight coast without a reason, no visible mirror. It may be fair by turning it half around, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
+- Natural shapes: no circles, no straight coast without a reason, no visible mirror. It may be fair by turning it half around or by exchanging left and right, as long as the player does not notice. A map that is not symmetric has to win 47% to 53% of 200 bot matches from each side.
 - 25% to 40% dry at Flood and 60% to 75% dry at Ebb. Sea maps and land maps may leave this range on purpose, and say so on the map card.
 - Each base has high ground for the big buildings, deep water beside it, and two ramps at least 34 m wide.
 - At least two ways into every base in every phase, one of them out of sight. No single defence covers both.

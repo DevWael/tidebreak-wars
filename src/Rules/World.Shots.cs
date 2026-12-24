@@ -92,6 +92,7 @@ public sealed partial class World
     private void Strike(Shot shot, Weapon gun, int target)
     {
         int harmed = -1;
+        StrikeBridges(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.Blast == 0 && shot.Target >= 0)
         {

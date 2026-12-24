@@ -20,16 +20,17 @@ GRID = 1                # metres between two points: 2 makes a quick sketch, the
 class World:
     """The grid. Fields of it are arrays [z, x]."""
 
-    def __init__(self, wide, high):
-        self.wide, self.high = wide, high
+    def __init__(self, wide, high, facing=False):
+        """facing: the sides are like left and right hand, with the sea along one edge for both. Otherwise the map is turned half around."""
+        self.wide, self.high, self.facing = wide, high, facing
         self.shape = ((high + 2 * BEYOND) // GRID, (wide + 2 * BEYOND) // GRID)
         z, x = np.mgrid[0:self.shape[0], 0:self.shape[1]].astype(np.float32) * GRID
         self.x, self.z = x - BEYOND, z - BEYOND
         self.outside = np.maximum(np.maximum(-self.x, self.x - wide), np.maximum(-self.z, self.z - high))
 
     def turn(self, points):
-        """The same points as the other side sees them: the map turned half around."""
-        return [(self.wide - p[0], self.high - p[1], *p[2:]) for p in points]
+        """The same points as the other side sees them."""
+        return [(self.wide - p[0], p[1] if self.facing else self.high - p[1], *p[2:]) for p in points]
 
 
 # ---- Numbers ----
@@ -188,6 +189,19 @@ def pads(w, height, places, reach=24.0):
         near = far < reach
         height = mix(height, float(np.median(height[near])) if near.any() else height[row, column], step(reach + 12, reach, far))
     return height.astype(np.float32)
+
+
+def shared(w, field, clear, home, level, reach=260):
+    """
+    Shifts a field of noise a little on each side, so that around both bases the same area lies above a level. Use it for
+    woods and groves: who has more of them around his base wins less often.
+    """
+    far = [np.hypot(w.x - p[0], w.z - p[1]) for p in (home, w.turn([home])[0])]
+    here = [np.sort(field[clear & (f < reach) & (w.outside < 0) & (f == np.minimum(*far))])[::-1] for f in far]
+    most = [int((v > level).sum()) for v in here]
+    want = min(sum(most) // 2, len(here[0]) - 1, len(here[1]) - 1)
+    first, second = [level - v[want] for v in here]
+    return field + mix(second, first, step(-50, 50, far[1] - far[0]))
 
 
 def slope(height):
@@ -356,8 +370,11 @@ def _travel(height, speed, start, least, most, step_):
     return time.reshape(height.shape)
 
 
-def travel(height, percent, place, ship=False, ice=None):
-    """Seconds from a place (in m) to every cell: for a tank at Ebb, or for a ship at Flood."""
+def travel(height, percent, place, ship=False, ice=None, decks=None):
+    """Seconds from a place (in m) to every cell: for a tank at Ebb, or for a ship at Flood. decks: how high the roads of bridges lie, nan elsewhere."""
+    if decks is not None:
+        over = ~np.isnan(decks)
+        height, percent = np.where(over, 99.0 if ship else decks, height), np.where(over, 100, percent)
     if ice is not None and not ship:
         height = np.where(ice, 0.05, height)        # it lies on the water
     height, percent = np.where(np.asarray(percent) == 0, 999.0, height), np.maximum(percent, 1)      # nobody gets in there
@@ -371,8 +388,9 @@ def travel(height, percent, place, ship=False, ice=None):
 class Fair:
     """Finds places for both sides that take each of them equally long to reach."""
 
-    def __init__(self, height, percent, lands, seas, ice=None):
-        self.height, self.ways = height, [[travel(height, percent, lands[s], ice=ice), travel(height, percent, seas[s], True)] for s in (0, 1)]
+    def __init__(self, height, percent, lands, seas, ice=None, decks=None, facing=False):
+        self.facing = facing
+        self.height, self.ways = height, [[travel(height, percent, lands[s], ice=ice, decks=decks), travel(height, percent, seas[s], True, decks=decks)] for s in (0, 1)]
         gx, gz = np.gradient(height, axis=1) * 2, np.gradient(height, axis=0) * 2
         self.level = (np.abs(gx) < 0.42) & (np.abs(gz) < 0.42)
 
@@ -392,7 +410,7 @@ class Fair:
         for n in order:
             if near[n] > reach:
                 break
-            far = np.hypot(c - (wide - 1 - c[n]), r - (high - 1 - r[n])) * 2
+            far = np.hypot(c - (wide - 1 - c[n]), r - (r[n] if self.facing else high - 1 - r[n])) * 2
             there = np.nonzero((far < reach) & (np.hypot(c - c[n], r - r[n]) * 2 > 34))[0]   # not the same place for both
             if not len(there):
                 continue

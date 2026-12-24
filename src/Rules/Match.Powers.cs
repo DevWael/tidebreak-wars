@@ -9,6 +9,7 @@ public sealed partial class Match
     private const int DoseEvery = 5;            // ticks between two doses of a beam, a storm and fallout
     private const int DoseInfantry = 400, DoseOthers = 130; // fallout: of the full health in a second, in 1/10000
     private const int WaveTop = 6200, WaveSinks = 2200; // mm above the sea: a wave at its beginning, and what it loses on its way
+    private const int BridgeHarm = 150;         // percent of the harm to a building that a bridge takes, so that one missile breaks it
     private const int WaveThick = 12_000;       // mm
     private const int SeaBegins = 130_000;       // mm: how far from the click the sea may be from which a wave comes
 
@@ -127,7 +128,7 @@ public sealed partial class Match
             if (power.Works == Works.Swarm)
             {
                 (x, y) = Somewhere(strike, power.Spread);
-                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000)));
+                strike.Hunters.Add(new Hunter(x, y, -1, power.Health, World.Random(1000), n));
                 continue;
             }
             if (power.Aim == Aim.Line)
@@ -196,6 +197,12 @@ public sealed partial class Match
             Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.Places[0].X, strike.Places[0].Y);
             return false;
         }
+        // The gun has to stand until its last shot.
+        if (power.Works == Works.Shells && strike.Plan.Count > 0 && World.SlotOf(strike.Source) < 0)
+        {
+            Tell(EventKind.CalledOff, strike.Player, World.Types.Find(power.Id), strike.X, strike.Y);
+            return false;
+        }
         if (flies && tick < strike.Hits) ShootDown(strike);
         if (power.Aim == Aim.Steered && tick >= strike.Start) Follow(strike);
         if (tick < strike.Hits) return true;
@@ -207,7 +214,7 @@ public sealed partial class Match
             case Works.Beam: Begin(strike); if (tick % DoseEvery == 0) Dose(strike); break;
             case Works.Storm: Begin(strike); Advance(strike); if (tick % DoseEvery == 0) Dose(strike); break;
             case Works.Wave: Begin(strike); Advance(strike); Wash(strike); break;
-            case Works.Swarm: Begin(strike); Hunt(strike); break;
+            case Works.Swarm when tick < strike.Ends: Begin(strike); Hunt(strike); break;
         }
         if (strike.HasFallout(tick))
         {
@@ -215,6 +222,8 @@ public sealed partial class Match
             if (tick % DoseEvery == 0) Poison(strike);
             return true;
         }
+        // It stays a moment longer than its last hit, so that everybody hears of that one too.
+        if (strike.Landed.Count > 0 && tick < strike.Landed[^1].Tick + Lingers) return true;
         return power.Works switch { Works.Hits or Works.Shells or Works.Bolts => strike.Plan.Count > 0, Works.Swarm => tick < strike.Ends && strike.Hunters.Count > 0, _ => tick < strike.Ends };
     }
 
@@ -250,7 +259,9 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
             if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(i, harm * (long)percent);
+        for (int n = 0; n < World.Bridges.Length; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(x, y), true) * BridgeHarm * (long)percent / 100);
         strike.Done++;
+        strike.Landed.Add(new Hit(World.Tick, x, y));
         if (World.KeepEvents) World.Events.Add(new Event(EventKind.Struck, strike.Number, World.Types.Find(strike.Power.Id), x, y));
     }
 
@@ -311,6 +322,7 @@ public sealed partial class Match
         return (int)least;
     }
 
+    private const int Lingers = Tide.TicksPerSecond;    // ticks
     private const int Steered = 24_000;         // mm around a steered weapon that count as dangerous
 
     /// <summary>Lightning. Half of it finds something that stands there, and over water it is stronger.</summary>
@@ -343,6 +355,7 @@ public sealed partial class Match
             if (storm) { World.Blind(i, DoseEvery + 1); if (World.TypeOf(i).Armour is Armour.Infantry or Armour.Light or Armour.Air) harm *= 2; }
             Hurt(i, harm * 100L * DoseEvery / Tide.TicksPerSecond);
         }
+        for (int n = 0; n < World.Bridges.Length && !storm; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(strike.X, strike.Y), true) * (long)BridgeHarm * DoseEvery / Tide.TicksPerSecond);
     }
 
     /// <summary>The wave takes everybody once who stands lower than its top, unless higher ground lies between him and the sea.</summary>
@@ -362,10 +375,19 @@ public sealed partial class Match
             int percent = World.Kind[i] switch { Mover.Ship => 35, Mover.Hover => 60, Mover.Fixed when World.Legs[i] => 40, Mover.Fixed when World.TypeOf(i).OnWater => 50, _ => 100 };
             Hurt(i, (long)(World.Kind[i] == Mover.Fixed ? power.Structures : power.Units) * percent);
         }
+        // A bridge breaks when the wave stands higher than its road. Bridges have no ids, so they are remembered below 0.
+        for (int n = 0; n < World.Bridges.Length; n++)
+        {
+            BridgePlan plan = World.Map.Bridges[n].Plan;
+            long dx = (plan.From[0] + plan.To[0]) / 2 - x, dy = (plan.From[1] + plan.To[1]) / 2 - y, along = (dx * wx + dy * wy) / 1000, across = Math.Abs(dx * wy - dy * wx) / 1000;
+            if (along < 0 || along > run || along < run - WaveThick || across > power.Outer || plan.Deck > top || strike.Caught.Contains(-2 - n)) continue;
+            strike.Caught.Add(-2 - n);
+            World.HurtBridge(n, power.Structures * 500L); // it pushes against the whole length
+        }
 
         bool Reaches(int i, long along, int high)
         {
-            if (World.Map.Ground[World.CellOf(i)] > high) return false;
+            if (World.Map.Floor[World.CellOf(i)] > high) return false; // on a bridge he stands on its road
             for (long at = 0; at < along; at += 8000)
             {
                 int cell = Map.CellAt((int)(World.X[i] - wx * at / 1000), (int)(World.Y[i] - wy * at / 1000));

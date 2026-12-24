@@ -14,10 +14,13 @@ public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 
 public sealed record PowerState(int Player, int Team, int[] Types, int Left, int Needed, bool Held);
 
 /// <param name="From">The slot of the building it came from, or -1 when it is gone.</param>
-/// <param name="Source">Where that building stands.</param>
+/// <param name="Home">Where that building stood when it launched.</param>
+/// <param name="Source">Where it stands, or nothing when it is gone.</param>
+/// <param name="Health">What is left of a bomber on its way.</param>
 /// <param name="At">Where something that moves is now: a beam, a wave or a storm.</param>
+/// <param name="Coming">The hits of the next seconds, for what can be seen falling. Landed has all so far.</param>
 /// <param name="Washed">How high the sea has been since it hit, in m.</param>
-public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3? Source, Vector3[] Places, Vector3 At);
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hunter[] Hunters, int Health);
 
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
@@ -50,6 +53,9 @@ public sealed class Snapshot
     /// <summary>What is left in each salvage field, from 0 to 1, or -1 when the player does not see it now.</summary>
     public float[] Fields = [];
     public readonly List<Vector3> Wrecks = []; // those in sight that can be collected, now or when the water goes
+    /// <summary>What is left of each bridge, from 0 to 1, and whether it carries. Everybody hears when one falls.</summary>
+    public float[] BridgeHealth = [];
+    public bool[] BridgeStands = [];
     public int[] Owner = [];                // of each vent of the map
     public float[] Capture = [];
     public bool[] Contested = [];
@@ -108,7 +114,7 @@ public sealed class Snapshot
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground, water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
@@ -144,6 +150,8 @@ public sealed class Snapshot
         }
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
+        if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);
+        for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
         foreach (Match.Wreck wreck in match.Wrecks)
             if (Tick >= wreck.From && (all || view.Sees(Map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
@@ -171,9 +179,9 @@ public sealed class Snapshot
         foreach (Strike strike in match.Strikes)
         {
             int from = world.SlotOf(strike.Source);
-            Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from,
+            Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from, new Vector3(strike.From.X / 1000f, 0, strike.From.Y / 1000f),
                 from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
-                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f)));
+                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Hunters], strike.Health));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
@@ -242,8 +250,11 @@ public sealed class Snapshot
         return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
-    /// <summary>Height of the ground as it is drawn, in m.</summary>
-    public static float GroundAt(Map map, int x, int y) => Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+    /// <summary>Height of what is under a unit as it is drawn, in m: the ground, or the road of a bridge.</summary>
+    public static float GroundAt(Map map, int x, int y) => map.BridgeAt(Map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+
+    /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
+    public static float RoofOf(Map map, int cell) => map.KindAt(cell).Id == "house" ? 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>

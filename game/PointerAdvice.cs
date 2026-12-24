@@ -78,7 +78,10 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         // What this kind of ground does to units, once the mouse rests on it for a moment.
         if (cell != _restsOn) (_restsOn, _since) = (cell, Clock);
         if (Clock - _since < 0.6 || !now.Knows(cell)) return;
-        string rule = Battle.Match.World.Map.KindAt(cell).Rule;
+        Map map = Battle.Match.World.Map;
+        int bridge = map.BridgeAt(cell);
+        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? map.KindAt(cell).Rule : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
+            : $"{map.Bridges[bridge].Name} is broken: ships get through. Engineers beside it build it up again";
         if (rule == "") return;
         Said += rule + "\n";
         Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, 15) + 14, 21)), new Color(Dark, 0.80f));
