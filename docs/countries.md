@@ -53,7 +53,7 @@ Rules for all ten:
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
 - Each has its own counter: scatter, move out of the line, shoot it down, stay out of the lowland, wait inside.
-- They can be switched off before a match.
+- **The player decides before each match.** The match set-up has a switch, "Weapons of mass destruction: allowed / not allowed", next to "Map: hidden / known", and remembers the last choice. When they are not allowed, nobody can build them, the computer included, and the build menu does not show them. The rest of each country stays as strong, so matches without them are fair too, and bot matches test both ways.
 
 | Weapon | Shape of the damage | What helps against it |
 | --- | --- | --- |

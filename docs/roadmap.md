@@ -18,7 +18,7 @@ Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, t
 5. **Keep today's damage numbers.** The report that asked for 60% more was wrong.
 6. **A building is a unit with speed 0** in the rules, and an infantry squad is one unit drawn as three figures.
 7. **Our own looks, sounds and stories.** We copy how things work in Red Alert 3, never what they are.
-8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The design is in [countries.md](countries.md). It replaces the invented factions.
+8. **Real countries in two unions,** NATO and the Soviet Union, ten to begin with, each with its own bonus, special unit and weapon of mass destruction. The design is in [countries.md](countries.md). It replaces the invented factions. Before each match the player allows or forbids weapons of mass destruction.
 9. **Maps look like real land, never like circles.** Coastlines, river mouths, islands, ridges and sandbanks as nature makes them. The best models are places with a real sea that comes and goes: the Wadden Sea, the bay of Mont-Saint-Michel, the Nile delta, the Gulf, the Strait of Malacca. Today's maps are made of circle shapes in `Map.cs`; that ends.
 
 ## How we go beyond it
