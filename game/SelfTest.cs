@@ -521,7 +521,7 @@ public partial class SelfTest(Main main) : Node
         for (int step = 0; step < 60 && Settings.Has(Habit.Hints); step++)
         {
             string said = guide.Said.Split(':')[0];
-            if (way.Count == 0 || way[^1] != said) way.Add(said);
+            if (way.Count == 0 || way[^1] != said) { way.Add(said); GD.Print($"     {Time.GetTicksMsec() / 1000.0:F0} s, tick {battle.Now.Tick}, hint: {said}"); }
             if (battle.Placing >= 0)
             {
                 // The guide says green ground, or a vent that the player holds.
