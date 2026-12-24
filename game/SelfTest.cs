@@ -61,6 +61,7 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
         foreach (Power power in national) await CheckNational(power);
@@ -848,6 +849,57 @@ public partial class SelfTest(Main main) : Node
             Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(place), GlobalPosition = Window(place) });
             await Frames(3);
         }
+    }
+
+    /// <summary>Unlimited money from the start screen, and a base that is built at the highest speed.</summary>
+    private async Task CheckFast()
+    {
+        await Press("Easy");
+        await Press("Vents only");
+        CheckBox box = Find<CheckBox>(main).Single(b => b.Text == "Unlimited money");
+        bool closed = box.Disabled;
+        await Press("With bases");
+        await Click(box.GetGlobalRect().GetCenter(), MouseButton.Left);
+        var kept = new ConfigFile();
+        kept.Load("user://match.cfg");
+        Check("unlimited money can be chosen for a match with bases, and is remembered", closed && !box.Disabled && box.ButtonPressed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
+        await Frames(2);
+        Shoot("menu-unlimited");
+        await Press("START");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        await Frames(4);
+        HideWorld(battle);
+        BaseView own = battle.Base!;
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Period);
+        await Frames(3);
+        Shoot("fast");
+        Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
+
+        int plant = battle.Match.World.Types.Find("fusion-plant");
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
+        Check("a building is made and the money does not get less", own.Jobs.Any(j => j.State == JobState.Ready) && own is { Unlimited: true, Money: Match.Plenty }, $"{own.Money}");
+
+        // The rules never rest at this speed, and still they have to say where the building may stand.
+        await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
+        Vector2 home = battle.Camera.UnprojectPosition(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)));
+        for (int n = 0; n < 32 && !(battle.Placing == plant && battle.PlaceState == Site.Fine && battle.PlaceCell >= 0); n++)
+        {
+            Vector2 place = home + Vector2.FromAngle(n * 2.4f) * (130 + 5 * n);
+            Input.WarpMouse(Window(place));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(place), GlobalPosition = Window(place) });
+            await Frames(3);
+        }
+        Check("a place for a building is found at the highest speed", battle.Placing == plant && battle.PlaceState == Site.Fine && battle.PlaceCell >= 0, $"{battle.PlaceState}");
+        await Tap(Key.Escape);
+
+        // Counted in frames and not in seconds, so that a busy computer does not fail it. At normal speed a frame never has more than one tick.
+        int tick = battle.Now.Tick;
+        await Frames(30);
+        Check("a frame plays several ticks at the highest speed", battle.Now.Tick - tick > 45, $"{battle.Now.Tick - tick} ticks in 30 frames");
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
+        Check("the key for slower goes all the way back", battle.Speed == 0.5, $"{battle.Speed}");
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>

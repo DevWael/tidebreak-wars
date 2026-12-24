@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Godot;
 using TidebreakWars.Rules;
 
@@ -10,6 +11,7 @@ namespace TidebreakWars.Game;
 public partial class Battle : Node3D
 {
     private const double TickLength = 1.0 / Tide.TicksPerSecond;
+    private static readonly TimeSpan MostWork = TimeSpan.FromMilliseconds(14); // for the ticks of one frame
     public const int Player = 0;
 
     public readonly Match Match;
@@ -21,7 +23,7 @@ public partial class Battle : Node3D
     private bool _paused;
     /// <summary>The match stands still, but the player can look around and give orders. They start when it goes on.</summary>
     public bool Frozen { get; private set; }
-    public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2];
+    public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2, 4, 8, 16];
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     public double Speed => Speeds[SpeedStep];
@@ -146,16 +148,34 @@ public partial class Battle : Node3D
         Fog.Settle();
     }
 
-    // The rules run beside the drawing, so a slow tick never holds up a frame.
+    // The rules run beside the drawing, so a slow tick never holds up a frame. Only when a frame has to show more than one
+    // tick, at the high speeds, the drawing waits for the rules, and no longer than MostWork: a computer that cannot keep up
+    // plays more slowly, but it still draws.
     private void AdvanceMatch(double delta)
     {
         _sinceTick += delta;
-        if (_sinceTick < TickLength || !_step.IsCompleted || _done) return;
+        long start = Stopwatch.GetTimestamp();
+        while (_sinceTick >= TickLength && !_done)
+        {
+            if (!_step.IsCompleted)
+            {
+                TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
+                if (delta < TickLength || rest <= TimeSpan.Zero || !_step.Wait(rest)) break;
+            }
+            NextTick();
+            if (Stopwatch.GetElapsedTime(start) > MostWork) break;
+        }
+        _sinceTick = Math.Min(_sinceTick, 2 * TickLength); // what is missed by more than this is not caught up
+    }
+
+    /// <summary>Shows what the last tick has brought and starts the next one.</summary>
+    private void NextTick()
+    {
         if (_step.IsFaulted) throw _step.Exception!;
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Now.Read(Match, _before);
-        _sinceTick = Math.Min(_sinceTick - TickLength, TickLength);
+        _sinceTick -= TickLength;
         Base?.Read();
         Book.Follow(Now);
         Selected.RemoveWhere(i => !Now.Alive[i]);

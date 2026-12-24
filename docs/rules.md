@@ -103,6 +103,8 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
 
+**Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
+
 **Countries.** `PlayerSetup.Country` is the id of a row in `data/game/countries.csv`, and `Bonus` (Country.cs) lists what a country can do better. The world works it out once for each player and type, so always ask `world.SpeedOf`, `RangeOf` and `SightOf`, never `UnitType.Speed`, `Range` and `Sight`, and `Blow(i, enemy)` for damage. Ask `match.PriceOf(player, type)` and `match.LegsCost(player, type)`, never `UnitType.Cost`. `MatchSetup.Forbidden` lists what nobody can make in a match; `match.Offers(maker)` leaves it out.
 
 **Weapons of mass destruction.** `match.PowersOf(player)`, `Countdown`, `IsHeld` and `CanStrike` say what a player has; `match.Strikes` what is in the air. Order `Strike` with the type of the building and a cell; a line and a way take `CellEnd` as well, several places take cells in `Units`. Order `Steer` moves what is steered. `Match.FromDanger(strike, x, y)` is the distance to the red area. All of this is public: everybody may read it, also about the enemy.
@@ -192,7 +194,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 ## Match
 
-- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
+- `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money or unlimited money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
 - **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
 - Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
