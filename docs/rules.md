@@ -86,7 +86,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 `World.Hackers.cs`. The order `Attack` on an enemy building means "break into it".
 
 - Breaking in takes 4 s within `hacks`; then the building stands still for 15 s (`IsHacked`, `HackerOf`, `HackLeft`): no weapon, power, income, work, sonar, radar or countdown. What an extractor earns meanwhile goes to the hacker's player. After that it has new passwords for 25 s (`PasswordsLeft`), so nobody can hold a building down for ever.
-- **What stops them:** every hit on the hacker ends the link or the breaking in, and so does walking or swimming. A jammer beside the building seals it (`IsSealed`).
+- **What stops them:** every hit on the hacker ends the link or the breaking in, and so does walking. A friend who pushes him aside does not. In the water he cannot work, so he goes on to dry land. A jammer beside the building seals it (`IsSealed`).
 - While the link is up the other side sees where the hacker stands. Cover Tracks (`Effect.Hide`) stops that for 10 s.
 - On an attack-move they keep back like all who cannot shoot (`KeepsBack`) and take what is worth most within reach (`HackValue`). The reach is longer than that of every turret.
 - `Snapshot.Hacks` has what the player may know: links to his own buildings, of his own hackers, and what he sees.
