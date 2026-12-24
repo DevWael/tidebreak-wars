@@ -140,13 +140,8 @@ public sealed class TeamView
     private bool Shows(int unit)
     {
         int x = _world.X[unit], y = _world.Y[unit];
-<<<<<<< HEAD
-        if (_world.TypeOf(unit).Stealth is > 0 and var stealth && !IsNear(unit, stealth)) return false;
-        if (Vision.Sees(x, y)) return _world.Kind[unit] == Mover.Fixed || !_world.Map.Hides(_world.CellOf(unit)) || IsNear(unit);
-=======
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
->>>>>>> origin/countries
-        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y);
+        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
@@ -156,25 +151,19 @@ public sealed class TeamView
     /// <summary>How near one has to be to see who stands in a wood.</summary>
     public const int WoodSight = 16_000;
 
-<<<<<<< HEAD
-    /// <summary>Whether a hidden unit is seen: somebody is close to it, or it has just fired.</summary>
-    private bool IsNear(int unit, long reach = WoodSight)
-    {
-        foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < reach * reach) return true;
-=======
     /// <summary>
     /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
     /// place that knows who is hard to see.
     /// </summary>
-    public int FoundWithin(int unit) => _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
+    public int FoundWithin(int unit) =>
+        _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
+        _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)
     {
         foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
         for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Team[i] == Team && _world.DistanceBetween(i, unit) < (long)near * near) return true;
->>>>>>> origin/countries
         return false;
     }
 

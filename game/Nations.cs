@@ -36,6 +36,7 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Add(bonus.Legs, "sea legs cost {0}% less");
             Add(bonus.LightPace, "Light vehicles are {0}% faster");
             Add(bonus.BoatPrice, "Hovercraft cost {0}% less");
+            foreach (UnitType own in Catalogue.Standard.All) if (own.Army == Id && !own.IsBuilding && own.MadeBy.Length > 0) gifts.Insert(0, "Own unit: " + own.Name);
             return string.Join(", ", gifts);
         }
     }

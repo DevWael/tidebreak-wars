@@ -99,6 +99,11 @@ public partial class Battle
                 Launch(gun, from, to, Now.Team[happened.Unit]);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
+            case EventKind.Intercepted:
+                // The protection of a tank has shot a missile down, a few metres before it.
+                _effects.Burst(Now.Place[happened.Unit] + new Vector3(GD.Randf() * 6 - 3, 4.2f, GD.Randf() * 6 - 3));
+                _sounds.PlayAt("flak", Now.Place[happened.Unit], 60);
+                break;
             case EventKind.Impact:
                 Weapon landed = Match.World.Types.Weapons[happened.Unit];
                 float bed = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
