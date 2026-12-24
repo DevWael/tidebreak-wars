@@ -5,23 +5,23 @@
   "mirror": false,
   "facing": true,
   "starts": [
-    {"land": [100000, 330000], "sea": [96000, 134000], "harbour": [112000, 216000], "front": [146000, 332000], "landReach": 42, "seaReach": 24},
-    {"land": [540000, 330000], "sea": [544000, 134000], "harbour": [528000, 216000], "front": [494000, 332000], "landReach": 42, "seaReach": 24}
+    {"land": [100000, 332000], "sea": [96000, 134000], "harbour": [112000, 220000], "front": [146000, 336000], "landReach": 42, "seaReach": 24},
+    {"land": [538000, 308000], "sea": [556000, 122000], "harbour": [532000, 196000], "front": [498000, 314000], "landReach": 42, "seaReach": 24}
   ],
   "vents": [
-    {"names": ["West Desert Vent", "East Desert Vent"], "places": [[[43000, 361000], [599000, 361000]]]},
-    {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[137000, 75000], [505000, 75000]], [[91000, 61000], [551000, 61000]]]},
-    {"names": ["West Field Vent", "East Field Vent"], "places": [[[153000, 549000], [483000, 549000]]]},
-    {"names": ["West Lagoon Vent", "East Lagoon Vent"], "places": [[[291000, 251000], [347000, 249000]]]}
+    {"names": ["West Desert Vent", "East Desert Vent"], "places": [[[43000, 355000], [601000, 321000]]]},
+    {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[173000, 89000], [475000, 91000]], [[91000, 59000], [551000, 47000]]]},
+    {"names": ["West Field Vent", "East Field Vent"], "places": [[[113000, 555000], [537000, 541000]]]},
+    {"names": ["West Lagoon Vent", "East Lagoon Vent"], "places": [[[269000, 245000], [375000, 231000]]]}
   ],
   "salvage": [
-    [[[267000, 229000], [371000, 229000]], [[297000, 267000], [343000, 267000]]],
-    [[[181000, 301000], [459000, 301000]], [[201000, 471000], [443000, 467000]]]
+    [[[275000, 225000], [369000, 207000]], [[299000, 267000], [363000, 279000]]],
+    [[[177000, 297000], [455000, 281000]], [[203000, 475000], [453000, 457000]]]
   ],
   "bridges": [
-    {"name": "West Bridge", "from": [214000, 330000], "to": [266000, 330000], "wide": 16000, "deck": 3720},
-    {"name": "East Bridge", "from": [374000, 330000], "to": [426000, 330000], "wide": 16000, "deck": 3720},
-    {"name": "Great Nile Bridge", "from": [290000, 524000], "to": [350000, 524000], "wide": 16000, "deck": 3720}
+    {"name": "West Bridge", "from": [213000, 338000], "to": [264400, 330000], "wide": 16000, "deck": 3720},
+    {"name": "East Bridge", "from": [372000, 336000], "to": [430400, 349800], "wide": 16000, "deck": 3720},
+    {"name": "Great Nile Bridge", "from": [296600, 530000], "to": [355400, 518000], "wide": 16000, "deck": 3720}
   ],
   "lands": [
     ["Bridges", "They carry tanks at every tide and stop ships. Fire breaks them, engineers build them up again."],
