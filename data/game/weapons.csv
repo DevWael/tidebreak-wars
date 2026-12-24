@@ -19,3 +19,14 @@ hypersonic-missile,Hypersonic missile,ap,620,1,0,12000,135,35,95,100,missile,420
 attack-drones,Attack drones,he,108,4,350,7000,88,14,88,40,drone,30000,0,0,70,120,130,100,0,0
 top-attack,Top-attack missile,ap,130,1,0,4000,45,0,90,0,missile,90000,0,0,30,130,170,100,0,0
 defence-laser,Defence laser,energy,22,1,0,250,50,0,96,0,beam,0,0,0,0,0,0,0,150,15
+bolt-rifle,Assault rifles,bullet,10,1,0,600,42,0,80,100,instant,0,0,0,150,120,40,20,70,12
+rpg,Rocket grenades,ap,115,1,0,3400,50,0,72,100,rocket,90000,1800,2500,30,120,150,110,0,0
+twin-cannon,Twin 125 mm guns,ap,92,2,200,3200,52,0,80,0,shell,420000,0,0,60,100,150,110,0,0
+autocannon,30 mm autocannon,he,25,1,0,500,46,0,78,0,bolt,360000,0,0,140,120,60,60,60,12
+rocket-rack,Rocket battery,he,46,12,150,10000,115,38,100,100,rocket,90000,5000,7000,110,110,90,90,0,0
+torpedoes,Torpedoes,ap,210,1,0,4000,62,0,90,0,torpedo,40000,0,0,0,0,0,150,0,0
+sub-gun,Deck gun,ap,62,1,0,1500,64,0,82,0,shell,440000,0,0,70,110,120,120,0,0
+flak-guns,Flak guns,he,30,4,100,1200,90,0,80,0,shell,300000,0,0,0,0,0,0,150,100
+fortress-gun,88 mm gun,ap,150,1,0,2200,62,0,85,0,shell,440000,0,0,60,100,150,120,0,0
+bomb-bay,Bomb bay,he,230,3,300,6000,14,0,90,0,bomb,30000,8000,3500,110,110,110,90,0,0
+dive-charge,Explosive charge,ap,170,1,0,1200,28,0,88,0,drone,45000,2500,1000,50,130,170,110,0,0
