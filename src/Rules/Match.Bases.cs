@@ -4,9 +4,9 @@ namespace TidebreakWars.Rules;
 /// <remarks>
 /// Waiting: another job of the same building comes first, or the sea stops the building. NeedsBuilding: a building it
 /// needs was lost since it was ordered. WaitsForEbb: a finished tank stays inside, because the water stands around the
-/// factory. Ready: a building that waits for its place on the map.
+/// factory. NoPad: an aircraft needs a free place on an airfield. Ready: a building that waits for its place on the map.
 /// </remarks>
-public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready, NeedsBuilding, WaitsForEbb }
+public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready, NeedsBuilding, WaitsForEbb, NoPad }
 
 /// <summary>One thing a player has ordered to be made.</summary>
 /// <param name="Type">What it will be, in the catalogue.</param>
@@ -124,7 +124,7 @@ public sealed partial class Match
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
     /// <summary>Whether a player can ever make a type in this match: it is allowed, and it is not the special thing of another country.</summary>
-    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Faction) is not { } owner || owner.Id == Setup.Players[player].Country);
+    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country);
 
     /// <summary>What a type of building makes for a player in this match, in the order to show.</summary>
     public IEnumerable<int> Offers(int player, int maker) => World.Types[maker].Makes.Where(type => IsFor(player, type));
@@ -187,7 +187,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
             if (Math.Abs(World.X[i] - Map.CentreX(cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.CentreY(cell)) < building.Deep * Map.CellSize / 2) return true;
         }
         return false;
@@ -264,6 +264,20 @@ public sealed partial class Match
                 foreach (int i in buildings) (World.Repairing[i], _debt[i]) = (order.Cell > 0 && World.Health[i] < World.TypeOf(i).Health * 100, 0);
                 break;
         }
+    }
+
+    /// <summary>Engineers have taken a building: it stands there for its new owner, as it is. What it was making is paid back to the old one.</summary>
+    private void HandOver(int building, byte player)
+    {
+        if (!World.Alive[building]) return;
+        PlayerState old = Players[World.Player[building]];
+        for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready) GiveBack(old, job);
+        (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
+        World.Remove(building, EventKind.Captured, player);
+        int now = World.Add(type, player, cell, legs, quietly: true);
+        if (now < 0) return;
+        (World.Health[now], World.Born[now]) = (health, born);
+        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Capture[vent]) = (World.Team[now], World.Team[now] == 0 ? -CaptureTime : CaptureTime);
     }
 
     /// <summary>What a building has cost, with its legs.</summary>

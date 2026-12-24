@@ -82,8 +82,13 @@ public partial class Battle
         if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
         if (Pending != null) return (Pending.Value, CellAt(place), later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
+        if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         return Now.Team[HoverUnit] == Player ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }
+
+    /// <summary>The selected engineers, when something under the mouse is theirs to repair.</summary>
+    private int[] Helpers(int unit) => unit < 0 || Now.Team[unit] != Player || !Now.Alive[unit] || Now.Kind[unit] == Mover.Foot || Now.Health[unit] >= 0.999f ? []
+        : [.. Selected.Where(i => i != unit && Match.World.Types[Now.Type[i]].Repairs).Order()];
 
     /// <summary>The middle of a cell, on the ground as it is drawn.</summary>
     public Vector3 GroundOf(int cell) => Snapshot.OnGround(Match.World.Map, cell);
@@ -136,6 +141,12 @@ public partial class Battle
         EndPending(queue);
         int unit = UnitAt(screen, force ? null : 1 - Player);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
+        if (pending == null && !force && UnitAt(screen, Player) is >= 0 and var friend && Helpers(friend) is { Length: > 0 } crews)
+        {
+            Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));
+            Mark(Now.Place[friend], new Color("7fd0ff"));
+            return;
+        }
         if (GroundUnder(screen) is not { } place) return;
         if (pending == null && !force && SetRally(CellAt(place))) return;
         OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
@@ -186,8 +197,8 @@ public partial class Battle
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",
             _ => null,
         };
-        if (answer != null) _sounds.Voices.Answer(SubgroupType.Mover, answer);
-        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(SubgroupType.Ability == Ability.LockDown ? "lock" : "boost", Now.Place[order.Units[0]]);
+        if (answer != null) _sounds.Voices.Answer(SubgroupType, answer);
+        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(SubgroupType.Ability.Holds ? "lock" : "boost", Now.Place[order.Units[0]]);
     }
 
     private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _time; }

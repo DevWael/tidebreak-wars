@@ -84,7 +84,7 @@ public class HiddenTests(ITestOutputHelper output)
         world.Health[building] = 1;
         for (int t = 0; t < 40; t++) world.Step();
         Assert.Equal(health, blue.LastSeen(building).Health);
-        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(world, [building, EventKind.Destroyed]);
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(world, [building, EventKind.Destroyed, -1]);
         for (int t = 0; t < 20 * Tide.TicksPerSecond; t++) world.Step();
         Assert.True(blue.Remembers(building) && blue.LastSeen(building).Health == health);
         Send(site + 20);
@@ -114,7 +114,7 @@ public class HiddenTests(ITestOutputHelper output)
             if (!orderedAfterwards) world.Give(new Command(0, OrderKind.Attack, -1, 1, [0]));
             while (world.Views[0].CanSee(1)) world.Step();
         }
-        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(worlds[1], [1, EventKind.Drowned]);
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(worlds[1], [1, EventKind.Drowned, -1]);
         for (int t = 0; t < 400; t++)
         {
             foreach (World world in worlds)

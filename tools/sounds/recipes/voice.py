@@ -1,6 +1,6 @@
-"""Builds all speech of Tidebreak Wars: three vehicle crews on the radio and the announcer Harbour Control.
+"""Builds all speech of Tidebreak Wars: eleven crews on the radio and the announcer Harbour Control.
 
-  voice.py pick <tank|hover|ship|control|file name ...>   makes several takes of each line, transcribes them after processing, keeps the best in voice_takes.json
+  voice.py pick <tank|hover|ship|infantry|...|control|file name ...>   makes several takes of each line, transcribes them after processing, keeps the best in voice_takes.json
   voice.py build [names ...]                              rebuilds the .wav files in ../out from voice_takes.json, plus voice_lines.tsv and voice_sources.tsv
   voice.py levels [names ...]                             measures squelch against speech, and how sharp the announcer's s and t are
   voice.py check [names ...]                              transcribes and measures the finished files
@@ -36,7 +36,57 @@ LINES = {
   'attack': ["Open fire, if you please.", "Spoil their whole day.", "One broadside. Politely.", "Guns, introduce yourselves.", "Sink it and log it."],
   'ability': ["Flare away. Mind your eyes.", "Lighting the lamp.", "Signal sent. Rather bright."],
   'retreat': ["Full astern, with dignity.", "Making for deep water.", "We were leaving anyway."]},
+ 'infantry': {
+  'select': ["Riflemen. Boots laced.", "The squad is all here.", "Need somebody on foot?", "We walk. You point.", "Ready when you are."],
+  'move': ["Double time!", "Marching. Again.", "On foot, as always.", "Moving up, quietly.", "Keep your socks dry."],
+  'attack': ["Light them up!", "Pick your targets!", "Give them the whole magazine!", "Contact! Engage!", "Short bursts, long faces!"],
+  'ability': ["Heads down, hold here!", "Quick hands, sharp eyes!", "This ground is ours now."],
+  'retreat': ["Fall back! Fall back!", "Live to march again!", "Back to dry land!"]},
+ 'engineer': {
+  'select': ["Toolbox is open.", "Engineers. What broke?", "Measure twice, shoot never.", "Wrench at the ready.", "Nothing we cannot fix."],
+  'move': ["Mind the toolbox.", "Carrying the heavy stuff.", "On the way. Slowly.", "Watch the wires.", "Keep the shooting away from us."],
+  'attack': ["We will change the locks.", "New owner, coming through!", "On it. Stand back.", "That can be mended.", "Hand me the big wrench."],
+  'ability': ["The workshop is open!", "Free repairs, eight seconds!", "Everybody form a line!"],
+  'retreat': ["Pack it up! Go, go!", "We are not paid for this!", "Save the tools!"]},
+ 'pilot': {
+  'select': ["Flight lead, listening.", "Nice view from up here.", "Fuel is fine. Go ahead.", "Tower, make it good.", "Wings level, coffee level."],
+  'move': ["Turning in now.", "On course, on time.", "Throttle up!", "See you over there.", "Straight over the weather."],
+  'attack': ["Locked on!", "Diving in!", "Say goodnight!", "Target is in the glass!", "Special delivery!"],
+  'ability': ["Burners on!", "Hold on to something!", "Too fast to catch!"],
+  'retreat': ["Heading home.", "I need a pit stop!", "Back to the field!"]},
+ 'drone': {
+  'select': ["Drone online.", "The signal is good.", "I have eyes in the sky.", "Battery, eighty percent.", "Watching everything."],
+  'move': ["Gliding over.", "Repositioning.", "Quiet as a moth.", "Following the coast.", "Looking for a better angle."],
+  'attack': ["Target is marked.", "Going in.", "Smile for the camera.", "Tracking it now.", "I never miss a party."],
+  'ability': ["Scanning the area.", "Nothing hides from this.", "Full power, all sensors."],
+  'retreat': ["Losing the signal!", "Coming home.", "Not worth the battery."]},
+ 'redfoot': {
+  'select': ["Comrades, assembled.", "We have tea, and rifles.", "The line is ready.", "Orders from the Union?", "All present. Almost."],
+  'move': ["Forward, together!", "The whole line moves.", "We march, and we sing.", "We have walked further.", "One valley at a time."],
+  'attack': ["Fire, comrades!", "Send them swimming!", "All together now!", "Show them the door!", "Loud and proud!"],
+  'ability': ["Shovels out!", "We live here now.", "Deeper, comrades!"],
+  'retreat': ["Back! In good order!", "Regroup at the kettle!", "We will return!"]},
+ 'redtank': {
+  'select': ["Heavy armour, awake.", "The engine is old. The engine is good.", "Steel is listening.", "What shall we flatten?", "Bulwark. It is heavy."],
+  'move': ["The ground will shake.", "Forward. Slowly. Forever.", "Nothing is in the way.", "Rolling thunder.", "The road is where we drive."],
+  'attack': ["Both barrels!", "Crush it!", "Fire, and again!", "Make a hole!", "Knock, knock."],
+  'ability': ["Full ramming speed!", "Hold the tea!", "Brace yourselves!"],
+  'retreat': ["Backwards is also a direction.", "We go. For now.", "Save the steel!"]},
+ 'redboat': {
+  'select': ["Silent running.", "Periscope is up.", "Depth is our friend.", "Quiet. Yes?", "The deep is listening."],
+  'move': ["Down and forward.", "No bubbles, please.", "Through the dark water.", "Like a cold fish.", "Following the current."],
+  'attack': ["Torpedoes away!", "They never look down.", "Flood the tubes!", "Goodbye, little boat.", "A present, from below."],
+  'ability': ["Dive! Dive!", "Change of depth.", "Up we go!"],
+  'retreat': ["To the deep!", "We were never here.", "Before the tide leaves!"]},
+ 'redpilot': {
+  'select': ["Red wing, ready.", "Cold air, warm engine.", "The sky is also ours.", "Speak, tower.", "Full tank. The aircraft, too."],
+  'move': ["Fast and low.", "The wind is with us.", "Climbing.", "Over the top.", "Shortest way is straight."],
+  'attack': ["Missiles, go!", "Down comes the hammer!", "Greetings from above!", "I have him!", "Open the doors!"],
+  'ability': ["More fire!", "Faster than the news!", "Everything she has!"],
+  'retreat': ["Turning home.", "Enough for today!", "To the airfield!"]},
  'control': {
+  'capturing': "Enemy engineers are inside our building!", 'captured': "The building is ours. Change the flags.", 'building_lost': "We have lost a building!",
+  'air_raid': "Enemy aircraft! Look up, everybody!", 'hacked': "Somebody is inside our computers!", 'submarine': "Something is moving under the water!", 'promoted': "One of our crews has earned a stripe.",
   'flood_soon': "The sea returns in ten seconds! Tanks, to high ground!", 'ebb_soon': "The sea leaves in ten seconds! Ships, to deep water!",
   'flood': "High water. The fleet can sail anywhere.", 'ebb': "Low water. The seabed is open to tanks.",
   'vent_taken': ["Vent secured.", "That vent is ours.", "New vent on the line. Good work."],
@@ -67,6 +117,14 @@ WHO = {
  'tank':    dict(lang='en-us', timbre={'bm_lewis': .6, 'am_onyx': .3, 'am_fenrir': .1}, manner={'bm_lewis': .9, 'am_fenrir': .1}, push=1.35, shift=-.8, speed=1.06, lively=8, pitch=85),
  'hover':   dict(lang='en-us', timbre={'af_bella': .7, 'am_puck': .3}, manner={'am_santa': .8, 'af_bella': .2}, push=1.05, shift=-.7, speed=1.1, lively=10, pitch=240, rows=(None, 20)),
  'ship':    dict(lang='en-gb', timbre={'bm_fable': .65, 'bm_george': .35}, manner={'bm_george': .7, 'bm_daniel': .3}, push=.9, shift=-.7, speed=1.02, lively=7, pitch=138),
+ 'infantry': dict(lang='en-us', timbre={'am_michael': .6, 'am_eric': .4}, manner={'am_michael': .6, 'am_liam': .4}, push=1.2, shift=-.2, speed=1.1, lively=9, pitch=125, tries=(1.0, 1.07)),
+ 'engineer': dict(lang='en-gb', timbre={'bf_lily': .6, 'af_sarah': .4}, manner={'bf_lily': .7, 'af_kore': .3}, push=1.15, shift=-.9, speed=1.06, lively=8, pitch=200, tries=(1.0, 1.07)),
+ 'pilot':    dict(lang='en-us', timbre={'af_jessica': .55, 'af_nova': .45}, manner={'af_nova': .6, 'am_puck': .4}, push=1.05, shift=-1.4, speed=1.1, lively=8, pitch=195, tries=(1.0, 1.07)),
+ 'drone':    dict(lang='en-us', timbre={'am_echo': .6, 'am_liam': .4}, manner={'am_echo': 1.}, push=.8, shift=.5, speed=1.04, lively=5, pitch=130, tries=(1.0, 1.07)),
+ 'redfoot':  dict(lang='en-gb', timbre={'am_fenrir': .6, 'bm_daniel': .4}, manner={'bm_daniel': .6, 'am_fenrir': .4}, push=1.25, shift=-.5, speed=1.04, lively=8, pitch=115, tries=(1.0, 1.07)),
+ 'redtank':  dict(lang='en-gb', timbre={'am_onyx': .7, 'bm_george': .3}, manner={'bm_lewis': .6, 'am_onyx': .4}, push=1.2, shift=-1.6, speed=1.0, lively=6, pitch=80, tries=(1.0, 1.07)),
+ 'redboat':  dict(lang='en-gb', timbre={'bm_daniel': .5, 'am_adam': .5}, manner={'bm_daniel': .5, 'bm_fable': .5}, push=1., shift=-1.1, speed=.98, lively=5, pitch=100, tries=(1.0, 1.07)),
+ 'redpilot': dict(lang='en-gb', timbre={'bf_alice': .6, 'bf_isabella': .4}, manner={'bf_alice': .6, 'af_bella': .4}, push=1.15, shift=-1.5, speed=1.06, lively=8, pitch=180, tries=(1.0, 1.07)),
  'control': dict(lang='en-gb', timbre={'bf_emma': .6, 'bf_isabella': .4}, manner={'bf_emma': .7, 'bf_isabella': .3}, push=1.1, shift=-.4, speed=1.06, lively=9, pitch=195)}
 # Orders to shoot are quicker and higher; the emergency lines of the announcer too.
 MOOD = {'attack': (1.05, .6), 'retreat': (1.04, .3), 'ability': (1, .1), 'flood_soon': (1.08, .5), 'ebb_soon': (1.08, .5), 'attacked': (1.06, .5), 'losing': (1.06, .4), 'strike': (1.08, .5), 'launched': (.97, -.3), 'enemy_ready': (1.02, .2), 'victory': (.98, .5), 'defeat': (.95, -.5)}
@@ -160,6 +218,10 @@ RADIO = {  # three keys (press) and three squelch ends (release) for each crew, 
                low=320, high=5200, amount=2.0, room=6967, wet=-19, noise=(4247, 4., 20), noise_db=-36, tone=[(300, -2, .7), (3000, 3., .8)]),
  'ship':  dict(key=[(668, .055, .06), (7413, .02, .06), (7413, .85, .06)], end=[(496, 4., .16), (496, 12., .14), (497, 9., .16)], key_db=-14, end_db=-14,
                low=250, high=4600, amount=1.7, room=6966, wet=-21, noise=(3887, 60., 40), noise_db=-35, tone=[(700, 2., .8), (2400, 2.5, .9)])}
+# The later crews have the same sets, some better and some worse.
+RADIO |= {'infantry': dict(RADIO['hover'], low=300, high=4400, amount=2.4), 'engineer': dict(RADIO['ship'], low=240, high=5000), 'pilot': dict(RADIO['hover'], low=380, high=4200, amount=2.6, wet=-24, tone=[(500, 2, .8), (2600, 3., .8)]),
+          'drone': dict(RADIO['hover'], low=260, high=5600, amount=1.5, wet=-26), 'redfoot': dict(RADIO['tank'], low=280, high=3900, amount=2.8), 'redtank': dict(RADIO['tank'], low=190, high=3900, amount=2.8),
+          'redboat': dict(RADIO['ship'], low=220, high=3700, wet=-15), 'redpilot': dict(RADIO['hover'], low=360, high=3900, amount=2.9, wet=-24)}
 
 def radio(who, x, number, act):
     c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
@@ -241,20 +303,20 @@ if __name__ == '__main__':
             t = takes()
             if t.get(n, {}).get('words') == words and '--again' not in names: continue
             tried = []; w = WHO[who]
-            for row in w.get('rows', (None, 45, 110, 200)):
-                for speed in (.95, 1.06) if 'rows' not in w else (.92, .98, 1.04, 1.1):
+            for row in (None, 60) if 'tries' in w else w.get('rows', (None, 45, 110, 200)):  # tries: only a few takes, for the many later crews
+                for speed in w['tries'] if 'tries' in w else (.95, 1.06) if 'rows' not in w else (.92, .98, 1.04, 1.1):
                     x = say(who, act, words, speed, row); hz, move = melody(trim(x)); tried.append((-abs(move - w['lively']) * .6 - (abs(12 * np.log2(hz / w['pitch'])) if hz else 3) - abs(len(trim(x)) / R - .3 - .3 * len(words.split())) * .5, speed, row, x, hz, move))
             tried.sort(key=lambda q: -q[0]); best = None
-            for score, speed, row, x, hz, move in tried[:5]:
+            for score, speed, row, x, hz, move in tried[:3 if 'tries' in w else 5]:
                 got, sure = hear(finish(who, x, i, act)); right = plain(got) == plain(words); s = score * .35 + sure * 6 + (100 if right else 0)
                 if best is None or s > best[0]: best = (s, dict(words=words, speed=speed, row=row, heard=got, right=right, sure=round(sure, 2), hz=round(hz), move=round(move, 1)))
-                if right and sure > -.45: break
+                if right and sure > (-.7 if 'tries' in w else -.45): break
             t = takes(); t[n] = best[1]; json.dump(t, open(TAKES, 'w'), indent=1); print(n, best[1], flush=True)
     elif job == 'build':
         t = takes()
         for i, n, who, act, words in chosen(names): write(n, finish(who, say(who, act, words, t[n]['speed'], t[n]['row']), i, act))
         with open(HERE + '/voice_lines.tsv', 'w') as f:
-            f.write('file\tspeaker\twords\n'); [f.write(f"{n}.wav\t{dict(tank='Halberd', hover='Skiff', ship='Lamplighter', control='Harbour Control')[who]}\t{words}\n") for n, who, _, words in lines()]
+            f.write('file\tspeaker\twords\n'); [f.write(f"{n}.wav\t{dict(tank='Halberd', hover='Skiff', ship='Lamplighter', control='Harbour Control').get(who, who.title())}\t{words}\n") for n, who, _, words in lines()]
         index = [l.rstrip('\n').split('\t') for l in open(BASE + '/index/orig.tsv')]
         with open(HERE + '/voice_sources.tsv', 'w') as f:
             f.write('sound\tsource year\tsource path\tlicence\n')

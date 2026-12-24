@@ -87,8 +87,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && ready == 0)
         {
             Sweep(picture, job.Share);
-            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
-            Color colour = job.State is JobState.NoMoney or JobState.ArmyFull ? Gold : Ink;
+            string text = job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.NoPad => "NO FREE PAD", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+            Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
             Text(this, picture.GetCenter() + new Vector2(0, 8), text, job.State == JobState.Working || text.Contains(':') ? 24 : 17, colour, HorizontalAlignment.Center, Title);
         }
         else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 8), "ORDERED", 17, Ink, HorizontalAlignment.Center, Title);
@@ -181,6 +181,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Mover.Ship when phase == TidePhase.Flood => $"Then the flats carry ships for {Minutes(Tide.TicksUntil(TidePhase.Falling, ready))}.",
             Mover.Ship => $"The flats carry ships from {Minutes(ready + Tide.TicksUntil(TidePhase.Flood, ready) - tick)} on.",
             Mover.Hover => "It goes over land and sea.",
+            Mover.Foot when phase is TidePhase.Flood or TidePhase.Rising => "The flats are under water then. Infantry can swim, but slowly and without its weapons.",
+            Mover.Foot => "Then it can walk over the flats.",
+            Mover.Air => "The sea does not matter to it.",
             _ => "",
         };
     }
@@ -188,13 +191,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private string Describe(BaseView own, UnitType type, int tick)
     {
         var lines = new List<string> { $"{own.Price[type.Index]:N0} brine-fire, {Minutes(type.BuildTicks)}" + (type.Supply > 0 ? $", counts {type.Supply} for the army" : "") + (type.Power > 0 ? $", makes {type.Power} power" : type.Power < 0 ? $", uses {-type.Power} power" : "") };
+        if (type.Job != "") lines.Add(type.Job);
         if (type.Damage > 0)
         {
             string[] names = ["infantry", "light vehicles", "tanks", "ships", "aircraft"];
-            int best = Array.IndexOf(type.Prefers, type.Prefers.Max());
             string not = string.Join(" and ", Enumerable.Range(0, 5).Where(a => type.Prefers[a] == 0).Select(a => names[a]));
-            lines.Add($"Best against {names[best]}{(not == "" ? "" : $", cannot hit {not}")}. Range {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m.");
+            lines.Add($"Range {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m{(not == "" ? "" : $", cannot hit {not}")}.");
         }
+        if (type.Beware != "") lines.Add($"Beware: {type.Beware}");
+        if (type.Ability.Name != "") lines.Add($"{type.Ability.Name}: {type.Ability.Text}.");
+        if (type.AtFlood != "") lines.Add($"Flood: {type.AtFlood}");
         if (type.Income > 0) lines.Add(type.OnVent ? $"Stands on a vent that you hold and earns {Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute." : $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute.");
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add("Makes " + string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)) + ".");
         if (type.IsBuilding) lines.Add(type.OnWater ? "Floats: it needs water that is deep at every tide." : "On ground that floods it needs sea legs, or the Flood stops it.");

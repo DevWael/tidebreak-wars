@@ -18,7 +18,7 @@ The map is hidden at first. You uncover it with your units:
 
 ![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.10.2. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.11. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -58,8 +58,12 @@ Every country has its own paint, and its flag flies over its base. Your marks ar
 
 There are two kinds of match:
 
-- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
+- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
+
+**Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
+
+**Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 

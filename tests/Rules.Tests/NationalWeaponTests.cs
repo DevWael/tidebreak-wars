@@ -51,7 +51,7 @@ public class NationalWeaponTests
     {
         Assert.Equal(Country.All.Select(c => c.Id).Order(), Power.All.Where(p => !p.Nuclear).Select(p => p.Country).Order());
         Assert.Single(Power.All, p => p.Nuclear);
-        foreach (Power power in Power.All) Assert.Equal(power.Nuclear ? "all" : power.Country, Types[Types.Find(power.Id)].Faction);
+        foreach (Power power in Power.All) Assert.Equal(power.Nuclear ? "all" : power.Country, Types[Types.Find(power.Id)].Army);
     }
 
     [Theory, MemberData(nameof(National))]

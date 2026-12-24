@@ -131,7 +131,7 @@ public sealed partial class SetupScreen : ColorRect
         _about = Note(middle, 460);
         _about.CustomMinimumSize = new Vector2(460, 26);
         // Only what exists can be chosen: "no nuclear missiles" makes sense when there are other weapons.
-        bool national = Power.All.Any(p => !p.Nuclear);
+        bool national = Power.All.Any(p => !p.Nuclear && Catalogue.Standard[Catalogue.Standard.Find(p.Id)].MadeBy.Length > 0);
         MassWeapons[] choices = national ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
         Main.Words(middle, "Weapons of mass destruction", 19);
         Choices(middle, "", national ? ["All", "No nuclear missiles", "None"] : ["Allowed", "None"], Math.Max(0, Array.IndexOf(choices, MatchChoice.Weapons)), n => MatchChoice.SetWeapons(choices[n]));

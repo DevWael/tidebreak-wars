@@ -64,7 +64,7 @@ public sealed class PowerMind
         if (choices.Length == 0) return;
         int type = choices[_dice.Next(choices.Length)], price = _match.PriceOf(_player, type);
         // It takes the income of a minute or two, so there must be an army that holds out that long.
-        if (Me.Money < price / 6 || Me.Income < 1500 || Me.Supply < Army) return;
+        if (Me.Income < 1500 || Me.Supply < Army || Me.Money < price / 6 && Me.Supply < 2 * Army) return;
         if (Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0)
         {
             int plant = Plant();

@@ -99,7 +99,7 @@ public sealed partial class World
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0) return;
+        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target)) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -115,6 +115,7 @@ public sealed partial class World
         _firing[i] = 0;
         if (Near(i, cell, RangeOf(i))) return;
         if (_ownLock[i]) Unlock(i);
+        if (TypeOf(i).Jet) { Become(i, Air[i] == AirState.Landed ? AirState.Landed : AirState.Flying); return; }
         int place = FiringPlace(i, cell);
         if (place < 0) return;
         _goal[i] = place;
@@ -124,21 +125,24 @@ public sealed partial class World
     private void UseAbility(int i)
     {
         if (Tick < AbilityReady[i]) return;
-        if (TypeOf(i).Ability == Ability.LockDown)
+        Ability ability = TypeOf(i).Ability;
+        if (ability.Holds)
         {
-            // Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
-            if (IsCaught(i)) return;
+            // For example Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
+            if (IsCaught(i) || IsSwimming(i)) return;
             Halt(i);
             _later[i] = -1;
             // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
             if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); LockDown(i); }
             _ownLock[i] = false;
         }
-        else if (TypeOf(i).Ability == Ability.SurgeBoost)
+        else if (ability.Use == AbilityUse.Burst)
         {
-            // Surge Boost: 60% faster for 4 seconds.
-            _boostUntil[i] = Tick + 4 * Tide.TicksPerSecond;
-            AbilityReady[i] = Tick + 20 * Tide.TicksPerSecond;
+            if (IsSwimming(i)) return;
+            // For example Surge Boost: 60% faster for 4 seconds.
+            _boostUntil[i] = Tick + ability.Lasts;
+            AbilityReady[i] = Tick + ability.Rest;
+            Note(EventKind.Used, i, -1);
         }
     }
 
@@ -146,14 +150,16 @@ public sealed partial class World
     {
         StopStep(i);
         Locked[i] = true;
-        _busyUntil[i] = AbilityReady[i] = Tick + 2 * Tide.TicksPerSecond;
+        _busyUntil[i] = Tick + TypeOf(i).Ability.Setup;
+        AbilityReady[i] = Tick + TypeOf(i).Ability.Rest;
     }
 
     private void Unlock(int i)
     {
         if (!Locked[i]) return;
         Locked[i] = false;
-        _busyUntil[i] = AbilityReady[i] = Tick + 2 * Tide.TicksPerSecond;
+        _busyUntil[i] = Tick + TypeOf(i).Ability.Setup;
+        AbilityReady[i] = Tick + TypeOf(i).Ability.Rest;
     }
 
     /// <summary>Starts the next waypoint. Returns false when there is none.</summary>
@@ -181,7 +187,7 @@ public sealed partial class World
         {
             if (Tide.Phase(Tick) != (TidePhase)_until[i]) return;
         }
-        else if (TypeOf(i).Ability == Ability.LockDown && !Locked[i] && !IsCaught(i))
+        else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
         {
             if (Tick < AbilityReady[i]) return; // it has just let go of the ground
             LockDown(i);
@@ -189,7 +195,7 @@ public sealed partial class World
             Order[i] = OrderKind.None;
             return; // what comes after it waits until the player lets the tank go
         }
-        else if (TypeOf(i).Ability == Ability.SurgeBoost) UseAbility(i);
+        else if (TypeOf(i).Ability.Use == AbilityUse.Burst) UseAbility(i);
         Order[i] = OrderKind.None;
         NextWaypoint(i);
     }
@@ -203,7 +209,7 @@ public sealed partial class World
 
     private void Go(int i, OrderKind order, int cell)
     {
-        int place = FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         Unlock(i);
         Reserve(i, place, 60 * Tide.TicksPerSecond);
@@ -260,26 +266,37 @@ public sealed partial class World
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
         bool seen = Shows(i, _target[i]);
-        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;
         Request(i);
     }
 
+    /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
+    private int ReachAt(int i, int target) => HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+
     /// <param name="ever">Also places that the sea has closed now.</param>
-    private int FiringPlace(int i, int goal, bool ever = false)
+    /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>
+    private int FiringPlace(int i, int goal, bool ever = false, int reach = 0)
     {
         Mover kind = Kind[i];
         int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
-        int reach = RangeOf(i) * 8 / 10 / Map.CellSize, best = -1;
+        if (kind == Mover.Air)
+        {
+            // Straight towards it until it is near enough.
+            long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i], far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), way = Math.Max(0, far - (reach > 0 ? reach : RangeOf(i) * 8 / 10));
+            return Map.CellAt((int)(X[i] + dx * way / far), (int)(Y[i] + dy * way / far));
+        }
+        int best = -1;
+        reach = Math.Max(2, (reach > 0 ? reach : RangeOf(i) * 8 / 10) / Map.CellSize);
         long nearest = long.MaxValue;
         for (int y = Math.Max(0, cy - reach); y <= Math.Min(Map.Height - 1, cy + reach); y += 2)
             for (int x = Math.Max(0, cx - reach); x <= Math.Min(Map.Width - 1, cx + reach); x += 2)
             {
                 int cell = y * Map.Width + x;
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach || Map.Region(kind, cell) != region) continue;
-                if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(kind, cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
+                if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(Map.Shore(kind), cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
                 nearest = Distance(i, cell);
                 best = cell;
             }
@@ -288,6 +305,7 @@ public sealed partial class World
 
     private void Reserve(int i, int cell, int ticks)
     {
+        if (Kind[i] == Mover.Air) return;
         _spot[i] = cell;
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
         for (int ny = Math.Max(0, y - reach); ny <= Math.Min(Map.Height - 1, y + reach); ny++)
@@ -331,6 +349,14 @@ public sealed partial class World
 
     private void Request(int unit)
     {
+        if (Kind[unit] == Mover.Air)
+        {
+            // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.
+            _path[unit].Clear();
+            _next[unit] = 0;
+            _path[unit].Add(new PathFinder.Stop(_goal[unit] == PathFinder.Safety ? HomeOf(unit) : _goal[unit], 0));
+            return;
+        }
         if (_queued[unit] || _searching[Team[unit]] == (IdOf(unit), _goal[unit])) return;
         _queued[unit] = true;
         _requests[Team[unit]].Enqueue(unit);

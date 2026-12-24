@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+import army_page
 import pacing
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,56 +51,24 @@ def data_checks():
     return units, structures
 
 
-# The game keeps its own numbers here on purpose, with the reason. Everything else must match the reference.
-GAME_DIFFERS = {
-    ("Halberd", "sight_m"): "docs/roadmap.md, decision 4",
-    ("Skiff Lancer", "sight_m"): "docs/roadmap.md, decision 4",
-    ("Lamplighter", "sight_m"): "docs/roadmap.md, decision 4",
-    ("War Hangar", "needs"): "needs a Fusion Plant until there is a Garrison",
-    ("Naval Yard", "needs"): "needs a Fusion Plant, so that power comes first",
-    ("Sentinel Turret", "needs"): "needs a Fusion Plant until there is a Garrison",
-    ("Harbour Command", "needs"): "a second one needs a War Hangar",
-    ("Halberd", "needs"): "Tier 2, which the Radar Uplink opens",
-    ("Lamplighter", "needs"): "Tier 2, which the Radar Uplink opens",
-}
-
-
 def amount(text):
     """The first number of a cell written for people: '1,100 BF' is 1100, '55 m (77 m locked down)' is 55, '32 x 2' is 64."""
     first, times = re.match(r"([\d.,]+)(?: x (\d+))?", text).groups()
     return float(first.replace(",", "")) * int(times or 1)
 
 
-def game_checks(units, structures):
-    """data/game/units.csv is what the game loads. It must say the same as the reference."""
-    reference = {u["Unit"]: u for u in units} | {s["Structure"]: s for s in structures}
-    weapons = {}
-    for w in table("unit_weapons") + table("structure_weapons"):
-        weapons.setdefault(w.get("Unit") or w["Structure"], w)
+def game_checks():
+    """data/game is what the game loads, and docs/armies.md says it. Only the damage table must still be the one of the reference: all balance rests on it."""
+    says = army_page.words()
     for row in table("game/units"):
-        name, unit, weapon = row["name"], reference.get(row["name"]), weapons.get(row["name"])
-        check(unit, f"game/units.csv: {name} is not in the reference")
-        if not unit:
-            continue
-        want = {"cost": amount(unit["Cost"].removeprefix("Start; ")), "health": amount(unit["Health"]), "armour": unit["Armour"].lower(), "faction": unit["Faction"]}
-        if "Speed" in unit:
-            want |= {"speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"]), "supply": amount(unit["Supply"]), "needs": "",
-                     "made_by": unit["Built at"].lower().replace(" or ", ",").replace(" ", "-").replace(",", " ")}
-        else:
-            wide, deep = re.match(r"(\d+) x (\d+) m", unit["Footprint"]).groups()
-            want |= {"width_m": float(wide), "depth_m": float(deep), "power": float(unit["Power"]), "made_by": "harbour-command",
-                     "needs": unit["Requires"].split(";")[0].lower().replace(" ", "-").replace("harbour-command", ""), "stands_on": "water" if "on water" in unit["Footprint"] else "vent" if "a vent" in unit["Requires"] else "ground"}
-        want["build_ms"] = amount(unit["Build"]) * 1000
-        if weapon:
-            want |= {"damage_type": weapon["Type"].lower(), "damage": amount(weapon["Damage"]), "reload_ms": amount(weapon["Reload"]) * 1000,
-                     "range_m": amount(weapon["Range"]), "hit_percent": amount(weapon["Hit chance"])}
-        for column, value in want.items():
-            value = value if isinstance(value, str) else f"{value:.0f}"
-            check(row[column] == value or (name, column) in GAME_DIFFERS, f"game/units.csv: {name} has {column} {row[column]}, the reference says {value}")
+        say, name = says.get(row["id"], {}), row["name"]
+        check(say.get("job"), f"game/words.txt: nobody says what {name} is for")
+        check(row["tab"] in ("structures", "defences", "none") or all(say.get(k) for k in ("beware", "ebb", "flood")), f"game/words.txt: {name} needs beware, ebb and flood")
     for game, people in zip(table("game/damage"), table("damage_types")):
         for column in ("Infantry", "Light", "Heavy", "Hull", "Air"):
             check(int(game[column.lower()]) == amount(people[column]), f"game/damage.csv: {game['type']} against {column} differs from the reference")
         check(game["type"] == people["Damage type"].lower() and int(game["structure"]) == amount(people["vs structures"]), f"game/damage.csv: {game['type']} differs from the reference")
+    check((ROOT / "docs/armies.md").read_text(encoding="utf8") == army_page.page(), "docs/armies.md is old: run tools/army_page.py")
 
 
 def wreck_checks(units):
@@ -141,7 +110,7 @@ def pacing_checks():
 
 if __name__ == "__main__":
     units, structures = data_checks()
-    game_checks(units, structures)
+    game_checks()
     wreck_checks(units)
     screen_checks(units, structures)
     pacing_checks()

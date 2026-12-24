@@ -1,0 +1,87 @@
+namespace TidebreakWars.Rules;
+
+// Engineers capture enemy buildings that are half destroyed, and repair what is theirs.
+public sealed partial class World
+{
+    public const int CaptureTicks = 5 * Tide.TicksPerSecond;
+    /// <summary>A building can be captured below this share of its health, in percent. A command structure has to be nearly lost.</summary>
+    public const int CaptureBelow = 50, CaptureCommandBelow = 25;
+    private const int CrewRepairs = 40;             // hit points a second
+    private const int CrewLooks = 28_000;           // mm: how far an idle crew goes to repair something
+
+    /// <summary>Buildings that were captured in this step, and by whom. The match hands them over.</summary>
+    internal readonly List<(int Building, byte Player)> Handovers = [];
+
+    /// <summary>Whether a unit does something else than shooting to another: capture it or repair it.</summary>
+    public bool HasWorkAt(int i, int target) => TypeOf(i).Repairs && (Team[target] == Team[i] ? IsMendable(i, target) : Kind[target] == Mover.Fixed);
+
+    /// <summary>Whether a building is weak enough to be captured.</summary>
+    public bool CanBeCaptured(int building) => Health[building] < (long)TypeOf(building).Health * (TypeOf(building).Role == Role.Command ? CaptureCommandBelow : CaptureBelow);
+
+    /// <summary>How far a capture is, from 0 to 1000.</summary>
+    public int CaptureOf(int engineer) => Order[engineer] == OrderKind.Attack && _target[engineer] >= 0 && Team[_target[engineer]] != Team[engineer] ? Math.Min(1000, _work[engineer] * 1000 / CaptureTicks) : 0;
+
+    private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 8000) < 7000;
+
+    /// <summary>The work of a crew: what it was ordered to do, or what needs it near by.</summary>
+    private void Serve(int i)
+    {
+        if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i);
+        if (Order[i] == OrderKind.Attack)
+        {
+            int target = _target[i];
+            if (target < 0 || !Knows(i, target) || !HasWorkAt(i, target)) { _target[i] = -1; _work[i] = 0; Halt(i); NextWaypoint(i); return; }
+            if (Shows(i, target) && IsAtWork(i, target))
+            {
+                if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
+                if (IsSwimming(i) && !TypeOf(target).OnWater && !Legs[target]) return; // what stands in the water they reach from the water
+                FaceTowards(i, X[target] - X[i], Y[target] - Y[i]);
+                if (Team[target] == Team[i]) Repair(i, target);
+                else if (!CanBeCaptured(target) || Tick - _lastHit[i] < 2) _work[i] = 0; // a hit makes it start again
+                else
+                {
+                    if (_work[i]++ == 0) Note(EventKind.Capturing, target, i);
+                    if (_work[i] >= CaptureTicks) Handovers.Add((target, Player[i]));
+                    if (_work[i] >= CaptureTicks) Destroy(i, EventKind.Used); // the crew stays inside
+                }
+                return;
+            }
+            _work[i] = 0;
+            if ((Tick + i) % 20 == 0 && !_queued[i] && !IsMoving(i)) Follow(i);
+            return;
+        }
+        if (Order[i] != OrderKind.None || Stances[i] is Stance.HoldFire or Stance.HoldGround || IsSwimming(i)) return;
+        if ((Tick + i) % 20 == 0) _work[i] = 1 + Neediest(i);  // the slot it looks after, plus one
+        int friend = _work[i] - 1;
+        if (friend < 0 || !IsMendable(i, friend)) return;
+        if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
+        if ((Tick + i) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
+        int place = FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
+        if (place < 0 || !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
+        if (_guard[i] < 0) _guard[i] = CellOf(i);
+        _lastSeen[i] = Tick; // it goes back to its post when nothing has needed it for a while
+        Step(i, place);
+    }
+
+    private void Repair(int i, int target)
+    {
+        _lastSeen[i] = Tick;
+        if (Tick % WorkEvery == 0) Health[target] = Math.Min(TypeOf(target).Health * 100, Health[target] + CrewRepairs * 100 * WorkEvery / Tide.TicksPerSecond * FiguresOf(i) / TypeOf(i).Figures);
+    }
+
+    /// <summary>What needs a crew most near its post: the dearest damage for the way to it.</summary>
+    private int Neediest(int i)
+    {
+        int post = _guard[i] >= 0 ? _guard[i] : CellOf(i), best = -1;
+        long most = 0;
+        for (int other = 0; other < Count; other++)
+        {
+            if (!IsMendable(i, other) || _moved[other]) continue;
+            long square = Distance(other, post);
+            if (square > (long)CrewLooks * CrewLooks) continue;
+            long need = (long)TypeOf(other).Cost * (TypeOf(other).Health * 100 - Health[other]) / (TypeOf(other).Health * 100) * 1000 / (10 + Numbers.Sqrt(square) / 1000);
+            if (need > most) (most, best) = (need, other);
+        }
+        return best;
+    }
+}

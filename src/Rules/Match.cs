@@ -88,6 +88,8 @@ public sealed partial class Match
         RunBases();
         RunPowers();
         World.Step();
+        foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
+        World.Handovers.Clear();
         HoldVents();
         if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
@@ -147,7 +149,7 @@ public sealed partial class Match
             int blue = 0, red = 0;
             for (int i = 0; i < World.Count; i++)
             {
-                if (!World.Alive[i] || World.Kind[i] == Mover.Fixed) continue;
+                if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsSwimming(i)) continue;
                 long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
                 if (World.Team[i] == 0) blue++; else red++;

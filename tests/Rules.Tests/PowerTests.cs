@@ -132,7 +132,7 @@ public class PowerTests
     [Fact]
     public void The_blast_grows_weaker_towards_its_edge()
     {
-        Assert.Equal((6000, 4600), (Nuke.HarmAt(0, false), Nuke.HarmAt(Nuke.Inner, true)));
+        Assert.Equal((Nuke.Units, Nuke.Structures), (Nuke.HarmAt(0, false), Nuke.HarmAt(Nuke.Inner, true)));
         Assert.Equal((Nuke.Units * Nuke.Edge / 100, 0), (Nuke.HarmAt(Nuke.Outer - 1, false), Nuke.HarmAt(Nuke.Outer, false)));
         int[] harm = [.. Enumerable.Range(0, 70).Select(m => Nuke.HarmAt(m * 1000, true))];
         Assert.Equal(harm.OrderDescending(), harm);

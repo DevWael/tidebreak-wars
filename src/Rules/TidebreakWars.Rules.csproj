@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/game/*.csv" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/maps/*.*" LogicalName="maps/%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/game/*.csv;../../data/game/*.txt" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/maps/*.*" LogicalName="maps/%(Filename)%(Extension)" /></ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TidebreakWars.Rules.Tests" />
     <InternalsVisibleTo Include="TidebreakWars.SpeedTest" />

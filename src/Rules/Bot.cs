@@ -538,9 +538,9 @@ public sealed partial class Bot
     /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better commanders let tanks lock down too.</summary>
     private void PermitAbilities()
     {
-        foreach (Ability ability in (ReadOnlySpan<Ability>)[Ability.LockDown, Ability.SurgeBoost])
+        foreach (Ability ability in _world.Types.Abilities)
         {
-            bool wanted = ability == Ability.LockDown ? Level >= BotLevel.Hard : Level > BotLevel.Easy;
+            bool wanted = ability.Auto ? Level > BotLevel.Easy : Level >= BotLevel.Hard;
             var units = new List<int>();
             for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if (_world.TypeOf(i).Ability == ability && _world.Auto[i] != wanted) units.Add(i);
             if (units.Count > 0) Send(OrderKind.SetAuto, wanted ? 1 : 0, [.. units]);

@@ -3,6 +3,11 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
+/// <summary>A shot in the air as the screen shows it.</summary>
+/// <param name="Gun">The number of the weapon in the catalogue.</param>
+/// <param name="Start">The tick in which it left, and the one in which it lands.</param>
+public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 To, int Start, int Land);
+
 /// <param name="Types">Of the buildings, one for each weapon.</param>
 /// <param name="Left">Ticks until he can strike.</param>
 /// <param name="Held">Too little power, or the sea, has stopped the countdown.</param>
@@ -54,6 +59,13 @@ public sealed class Snapshot
     public readonly bool[] Remembered = new bool[Capacity];
     /// <summary>Shows everything: development pictures, and the end of a match.</summary>
     public bool Open;
+    /// <summary>Shots in the air that the player sees. Their places are on the ground, in m; the drawing side gives them their height.</summary>
+    public readonly List<ShotView> Shots = [];
+    // Of aircraft: volleys left, whether it stands on its field, and how it leans in a turn.
+    public readonly int[] Ammo = new int[Capacity];
+    public readonly bool[] Landed = new bool[Capacity];
+    public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
+    public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity]; // infantry in deep water; its ability works now
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -91,12 +103,17 @@ public sealed class Snapshot
             if (!Alive[i]) continue;
             if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Fixed => ReadBuilding(match, i, ground, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground, water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i);
-            Moving[i] = world.IsMoving(i);
+            Swims[i] = world.IsSwimming(i);
+            Active[i] = world.IsActive(i);
+            Figures[i] = world.FiguresOf(i);
+            Ammo[i] = world.Ammo[i];
+            Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;
+            Moving[i] = world.TypeOf(i).Jet ? !Landed[i] : world.IsMoving(i);
             Destination[i] = world.Destination(i);
             bool mine = Player[i] == Battle.Player;
             Order[i] = mine ? world.Order[i] : OrderKind.None;
@@ -132,6 +149,13 @@ public sealed class Snapshot
             LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
         }
+        Shots.Clear();
+        foreach (Shot shot in world.Shots)
+        {
+            (int x, int y) = shot.At(Tick);
+            if (!all && shot.Team != Battle.Player && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == Battle.Player)) continue;
+            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water), shot.Start, shot.Land));
+        }
         Powers.Clear();
         for (int p = 0; p < match.Players.Length; p++)
         {
@@ -147,6 +171,27 @@ public sealed class Snapshot
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
+    }
+
+    private static Vector3 OnGroundAt(Map map, int x, int y, float water) => new(x / 1000f, Math.Max(GroundAt(map, x, y), water), y / 1000f);
+
+    /// <summary>How high an aircraft is now. It climbs when it leaves its field and comes down on the way to it.</summary>
+    private static float AltitudeOf(World world, int i, float water)
+    {
+        UnitType type = world.TypeOf(i);
+        float height = type.Height + 5;     // above the sea at Ebb, so that it does not jump over every bump
+        if (!type.Jet) return height * Mathf.SmoothStep(0, 1, Math.Min(1, 0.35f + (world.Tick - world.Born[i]) / 40f));
+        (int x, int y)? pad = world.PadPlace(i);
+        float floor = pad is { } p ? Math.Max(GroundAt(world.Map, p.x, p.y), water) + 1.3f : height;
+        if (world.Air[i] == AirState.Landed) return floor;
+        float up = Mathf.SmoothStep(0, 1, Math.Min(1, (world.Tick - world.AirSince[i]) / 50f));
+        if (world.Air[i] == AirState.Returning && pad is { } place)
+        {
+            float far = new Vector2(world.X[i] - place.x, world.Y[i] - place.y).Length() / 1000;
+            return Mathf.Lerp(floor, height, Mathf.SmoothStep(2, 75, far));
+        }
+        // Only a start from the field begins on the ground.
+        return pad is { } from && new Vector2(world.X[i] - from.x, world.Y[i] - from.y).Length() < 90_000 && world.AirSince[i] > world.Born[i] ? Mathf.Lerp(floor, height, up) : height;
     }
 
     /// <summary>What is special about a building. Returns the height of its floor.</summary>
