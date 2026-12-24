@@ -11,12 +11,12 @@
   "vents": [
     {"names": ["North Terrace Vent", "South Terrace Vent"], "places": [[[167000, 111000], [469000, 469000]]]},
     {"names": ["North Lead Vent", "South Lead Vent"], "places": [[[29000, 451000], [633000, 135000]]]},
-    {"names": ["Sawmill Vent", "Camp Vent"], "places": [[[39000, 325000], [591000, 241000]]]},
-    {"names": ["North Bank Vent", "South Bank Vent"], "places": [[[463000, 119000], [181000, 463000]], [[403000, 115000], [241000, 457000]]]}
+    {"names": ["East Skerry Vent", "West Skerry Vent"], "places": [[[427000, 213000], [219000, 369000]]]},
+    {"names": ["North Bank Vent", "South Bank Vent"], "places": [[[465000, 119000], [179000, 465000]], [[403000, 115000], [241000, 457000]]]}
   ],
   "salvage": [
     [[[291000, 245000], [359000, 319000]]],
-    [[[497000, 141000], [145000, 435000]], [[373000, 97000], [273000, 473000]]]
+    [[[497000, 139000], [143000, 433000]], [[373000, 97000], [273000, 473000]]]
   ],
   "lands": [
     ["Sea ice", "At Ebb it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and who is on it sinks."],
