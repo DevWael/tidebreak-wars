@@ -1,4 +1,4 @@
-# Tidebreak — Game Object Reference
+# Tidebreak Wars — Game Object Reference
 
 Nov 27, 2026
 
@@ -349,7 +349,7 @@ S = \frac{M \times P \times (1 + T + F) \times K \times O}{1 + d / R}
 - **Avoidance**: Units steer around each other by size: infantry give way to light vehicles, light to heavy and heavy to Tier 3. Idle units step aside for moving ones. No unit stops on a production exit, a build site or a bridge section.
 - **Crushing**: On Aggressive, crushers path through enemy infantry, fences and walls on purpose. They never crush their own team: they slow to 30% and nudge through, and friendly infantry step aside.
 - **Stuck**: After 3 s without progress a unit side-steps, then re-plans, then reports Cannot reach.
-- **Tide evacuation**: At the Rising siren, idle non-amphibious ground units in cells that will flood within 30 s move to the nearest cell that stays dry until the next Ebb. At the Falling refloat warning, idle ships in water that will drain below their draft move to deeper water. Units on Hold Position stay where the player put them.
+- **Tide evacuation**: Each idle non-amphibious ground unit leaves in time for its own trip: it goes when the water is closer than twice its travel time to safe ground plus 30 s. It reserves a free place there and never stops on a ramp. An order to ground that the unit could not leave again before the flood shows a warning. At the Falling refloat warning, idle ships in water that will drain below their draft move to deeper water. Units on Hold Position stay where the player put them.
 - **Aircraft**: Each type flies in its own height band: Gull 12 m, Lantern 20 m, Skylift 25 m, Skimmer 30 m, Kestrel 35 m and Zeppelin Forge 38 m. Aircraft keep 6 m apart. Jets cannot hover, so they circle their guard point (60 m radius) when idle. Rotors hover, and the airship holds station.
 
 ### Stealth and detection

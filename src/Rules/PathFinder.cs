@@ -1,0 +1,192 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>
+/// Finds the route with the earliest arrival, with the tide as part of the search. A cell counts once for
+/// each stretch of time it is open ("window"), because reaching a cell before a flood and after it are
+/// different things: a unit may wait inside a window, but never through the time the cell is closed.
+/// </summary>
+public sealed class PathFinder(Map map)
+{
+    /// <summary>A cell of a route. The unit must not enter it before the given tick (0: go when ready).</summary>
+    public readonly record struct Stop(int Cell, int NotBefore);
+
+    public const int Safety = -1;           // goal: the nearest free place that is safe all cycle
+    private const int Sub = 16;             // search time is in 1/16 ticks
+    private const int Margin = 400;         // ticks a cell must stay open after arrival: room for traffic jams
+    private const int Windows = 3;
+    private const int Longest = 2 * Tide.Cycle - 1; // ticks
+
+    // One entry for each cell and window.
+    private readonly int[] _time = new int[Map.Cells * Windows];
+    private readonly int[] _parent = new int[Map.Cells * Windows];
+    private readonly int[] _seen = new int[Map.Cells * Windows];
+    private readonly int[] _done = new int[Map.Cells * Windows];
+    private readonly bool[] _waited = new bool[Map.Cells * Windows];
+    private long[] _heap = new long[4096];
+    private int _heapSize, _search;
+
+    /// <summary>For each cell, the tick until which a unit has reserved it as a place to stand.</summary>
+    public readonly int[] ReservedUntil = new int[Map.Cells];
+
+    /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
+    public int Opened { get; private set; }
+
+    /// <summary>Ticks the last route takes, waiting included.</summary>
+    public int Duration { get; private set; }
+
+    /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
+    public bool WaitsInTheOpen { get; private set; }
+
+    public bool Find(Mover mover, int speed, int start, int goal, int tick, List<Stop> path)
+    {
+        path.Clear();
+        Opened = 0;
+        if (goal != Safety && map.Region(mover, start) != map.Region(mover, goal)) return false;
+        _search++;
+        _heapSize = 0;
+        int margin = goal == Safety ? 0 : Margin;
+        // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
+        bool crawl = mover == Mover.Tank && (goal == Safety || map.IsClosed(mover, start, tick));
+        _time[start] = 0;
+        _parent[start] = start;
+        _seen[start] = _search;
+        Push(Guess(start, goal, speed), start);
+
+        while (_heapSize > 0)
+        {
+            int state = Pop();
+            if (_done[state] == _search) continue;
+            _done[state] = _search;
+            Opened++;
+            int cell = state % Map.Cells, now = _time[state] / Sub;
+            if (goal == Safety ? map.IsSafe(mover, cell) && ReservedUntil[cell] <= tick : cell == goal)
+            {
+                Duration = now;
+                for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
+                path.Reverse();
+                WaitOnSafeGround(mover, start, tick, path);
+                return true;
+            }
+            bool caught = map.IsClosed(mover, cell, tick + now);
+            if (caught && mover == Mover.Ship) continue;
+            int mustLeave = caught ? 0 : map.UntilClosed(mover, cell, tick + now); // ticks the unit may still wait here
+            int x = cell % Map.Width, y = cell / Map.Width;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int nx = x + dx, ny = y + dy;
+                    if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
+                    int next = ny * Map.Width + nx;
+                    if (!map.EverOpen(mover, next) || !map.CanStep(mover, cell, next)) continue;
+                    if (dx != 0 && dy != 0)
+                    {
+                        // No cutting across the corner of a cliff.
+                        int sideA = y * Map.Width + nx, sideB = ny * Map.Width + x;
+                        if (!map.CanStep(mover, cell, sideA) || !map.CanStep(mover, cell, sideB)) continue;
+                    }
+                    int length = dx != 0 && dy != 0 ? 2828 : 2000;
+                    int arrive = _time[state] + length * Sub / SpeedOn(map, mover, speed, next, tick + now);
+                    int at = tick + arrive / Sub;
+                    bool closed = map.IsClosed(mover, next, at);
+                    if ((!closed && map.UntilClosed(mover, next, at) >= margin) || (closed && crawl))
+                        Reach(mover, state, next, arrive, false, goal, speed, tick);
+                    if (map.NeverCloses(mover, next)) continue;
+                    // Or stay here and enter when the neighbour next opens.
+                    int wait = map.UntilOpen(mover, next, at) + 1;
+                    if (mustLeave == int.MaxValue || mustLeave >= wait + margin)
+                        Reach(mover, state, next, arrive + wait * Sub, true, goal, speed, tick);
+                }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The search waits right at the water's edge. Units wait further back, on level safe ground,
+    /// so a queue never blocks a ramp or gets pushed into the sea.
+    /// </summary>
+    private void WaitOnSafeGround(Mover mover, int start, int tick, List<Stop> path)
+    {
+        WaitsInTheOpen = false;
+        for (int gate = path.Count - 1; gate >= 0; gate--)
+        {
+            if (path[gate].NotBefore == 0) continue;
+            int leave = gate, travel = 0;
+            while (leave > 0 && !map.IsSafe(mover, path[leave - 1].Cell) && map.NeverCloses(mover, path[leave - 1].Cell) && path[leave - 1].NotBefore == 0)
+            {
+                leave--;
+                travel += 2400 / (MoverData.Speed[(int)mover] * 9 / 10);
+            }
+            if (!map.IsSafe(mover, leave > 0 ? path[leave - 1].Cell : start))
+            {
+                WaitsInTheOpen |= path[gate].NotBefore - tick > 30 * Tide.TicksPerSecond;
+                continue;
+            }
+            if (leave == gate) continue;
+            path[leave] = path[leave] with { NotBefore = path[gate].NotBefore - travel };
+            path[gate] = path[gate] with { NotBefore = 0 };
+        }
+    }
+
+    private void Reach(Mover mover, int from, int cell, int arrive, bool waited, int goal, int speed, int tick)
+    {
+        int ticks = arrive / Sub;
+        if (ticks > Longest) return;
+        int window = 0;
+        if (!map.NeverCloses(mover, cell))
+        {
+            int opens = map.UntilOpen(mover, cell, tick);
+            if (opens == 0) opens = Tide.Cycle;
+            if (ticks >= opens) window = 1 + (ticks - opens) / Tide.Cycle;
+        }
+        int state = window * Map.Cells + cell;
+        if (_done[state] == _search || (_seen[state] == _search && _time[state] <= arrive)) return;
+        _seen[state] = _search;
+        _time[state] = arrive;
+        _parent[state] = from;
+        _waited[state] = waited;
+        Push(arrive + Guess(cell, goal, speed), state);
+    }
+
+    /// <summary>Speed in mm per tick on a cell, from the terrain table in the object reference.</summary>
+    public static int SpeedOn(Map map, Mover mover, int speed, int cell, int tick)
+    {
+        if (mover != Mover.Tank) return speed;
+        int depth = Tide.Level(tick) - map.Ground[cell];
+        return depth <= 0 ? speed * 9 / 10 : depth <= Map.WadeDepth ? speed * 7 / 10 : speed / 4;
+    }
+
+    private static int Guess(int cell, int goal, int speed)
+    {
+        if (goal == Safety) return 0;
+        int dx = Math.Abs(cell % Map.Width - goal % Map.Width), dy = Math.Abs(cell / Map.Width - goal / Map.Width);
+        return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
+    }
+
+    // A binary heap of (cost, state). The state number breaks ties, so the order never varies.
+    private void Push(int cost, int state)
+    {
+        if (_heapSize == _heap.Length) Array.Resize(ref _heap, _heapSize * 2);
+        long item = (long)cost << 32 | (uint)state;
+        int i = _heapSize++;
+        while (i > 0 && _heap[(i - 1) / 2] > item) { _heap[i] = _heap[(i - 1) / 2]; i = (i - 1) / 2; }
+        _heap[i] = item;
+    }
+
+    private int Pop()
+    {
+        int state = (int)(_heap[0] & 0xFFFFFFFF);
+        long last = _heap[--_heapSize];
+        int i = 0;
+        while (true)
+        {
+            int child = i * 2 + 1;
+            if (child >= _heapSize) break;
+            if (child + 1 < _heapSize && _heap[child + 1] < _heap[child]) child++;
+            if (_heap[child] >= last) break;
+            _heap[i] = _heap[child];
+            i = child;
+        }
+        _heap[i] = last;
+        return state;
+    }
+}

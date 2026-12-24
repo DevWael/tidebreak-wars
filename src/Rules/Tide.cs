@@ -1,0 +1,40 @@
+namespace TidebreakWars.Rules;
+
+public enum TidePhase { Ebb, Rising, Flood, Falling }
+
+/// <summary>The shared five-minute tide. Every value follows from the tick number alone.</summary>
+public static class Tide
+{
+    public const int TicksPerSecond = 20;
+    public const int Cycle = 300 * TicksPerSecond;
+    public const int RisingAt = 90 * TicksPerSecond;
+    public const int FloodAt = 150 * TicksPerSecond;
+    public const int FallingAt = 240 * TicksPerSecond;
+    public const int FloodLevel = 3000; // mm above the Ebb waterline
+
+    public static TidePhase Phase(int tick) => (tick % Cycle) switch
+    {
+        < RisingAt => TidePhase.Ebb,
+        < FloodAt => TidePhase.Rising,
+        < FallingAt => TidePhase.Flood,
+        _ => TidePhase.Falling,
+    };
+
+    /// <summary>Height of the water in mm at a tick.</summary>
+    public static int Level(int tick)
+    {
+        int t = tick % Cycle;
+        if (t < RisingAt) return 0;
+        if (t < FloodAt) return (t - RisingAt) * FloodLevel / (FloodAt - RisingAt);
+        if (t < FallingAt) return FloodLevel;
+        return FloodLevel - (t - FallingAt) * FloodLevel / (Cycle - FallingAt);
+    }
+
+    public static int TicksToNextPhase(int tick) => Phase(tick) switch
+    {
+        TidePhase.Ebb => RisingAt - tick % Cycle,
+        TidePhase.Rising => FloodAt - tick % Cycle,
+        TidePhase.Flood => FallingAt - tick % Cycle,
+        _ => Cycle - tick % Cycle,
+    };
+}

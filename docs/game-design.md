@@ -1,10 +1,10 @@
-# Tidebreak — Game Design Document
+# Tidebreak Wars — Game Design Document
 
 Dec 24, 2026
 
 ## At a glance
 
-Tidebreak is a real-time strategy game where the sea floods and drains the map every five minutes, so the best time and place to attack keeps moving.
+Tidebreak Wars is a real-time strategy game where the sea floods and drains the map every five minutes, so the best time and place to attack keeps moving.
 
 | Question | Answer |
 | --- | --- |
@@ -21,7 +21,7 @@ Three documents describe the game. This one says what the game is and why. The [
 
 ## Vision
 
-Tidebreak is a fast, colourful real-time strategy game where the sea is a second battlefield and the shoreline moves every few minutes. It takes the spirit of Red Alert 3 (pulp alternate history, land–sea–air combat, a secondary ability on every unit, co-op campaign) and builds an original world, factions and signature mechanic on top.
+Tidebreak Wars is a fast, colourful real-time strategy game where the sea is a second battlefield and the shoreline moves every few minutes. It takes the spirit of Red Alert 3 (pulp alternate history, land–sea–air combat, a secondary ability on every unit, co-op campaign) and builds an original world, factions and signature mechanic on top.
 
 **Pillars**
 
@@ -222,6 +222,7 @@ The map decides whether the tide is fun, so every map has to pass these rules be
 - **Vents pull players apart.** One or two safe vents per player, the rest contested. At least one contested vent is on the flats and one is in water.
 - **Deep water for each side.** Every map with water starts gives each side a basin where ships and submarines stay afloat at Ebb.
 - **Fair by symmetry.** Ranked maps are mirrored or rotated.
+- **Two wide ramps for each base.** Each is at least 34 m wide. In the speed test a single 24 m ramp jammed, and tanks drowned in the queue.
 - **Travel time.** A tank needs 45 to 70 seconds from base to base at Ebb, so an attack started at the beginning of Ebb can finish before the water returns.
 
 Saltmarsh Crossing (450 x 400 m, 6 vents, 31% dry at Flood, 68% dry at Ebb) is the test map until the first playable is finished.
@@ -317,6 +318,8 @@ Build the riskiest thing first and stop at each gate. A stage that fails its gat
 | 6. Multiplayer | 1 against 1 online, then 2 against 2 | 50 matches in a row without the two computers disagreeing |
 | 7. Content | More maps, countries, the first campaign | Set after stage 4 |
 
+**Stage 1 status, December 24, 2026.** The rules pass: a 20-minute match with 300 units gave the same result in 10 of 10 replays and used about 1% of its time limit. Units spent 1.3% of their time caught by the water. The frame rate still has to be measured on a PC with a graphics card, so the gate is not passed yet.
+
 **First playable roster**
 
 | Side | Units | Structures |
@@ -349,7 +352,7 @@ Every test answers one question. Testers get no help, and we watch where they lo
 | Online matches fall out of step | Very hard to fix late | Whole-number rules and replay checks from day one |
 | A weak computer opponent | Most players never play online | Bots are built at stage 3, not at the end |
 | Too close to Red Alert 3 | Legal trouble and poor reviews | Own names, looks and music; compare each unit before final art |
-| The name is taken | A game called [TIDEBREAK](https://store.steampowered.com/app/1864940/TIDEBREAK/), also about flooding, is already on Steam | Treat Tidebreak as a working title and rename before any public page |
+| The name is close to another game's | A game called [TIDEBREAK](https://store.steampowered.com/app/1864940/TIDEBREAK/), also about flooding, is already on Steam | The game is now Tidebreak Wars. No game with that exact name turned up in a web search, but it still shares a word with the Steam game, so get a trademark check before any public page |
 
 ## Decisions made
 
@@ -369,7 +372,7 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 
 ## Questions only the owner can answer
 
-- [ ] What is the final name? It needs a trademark check, not only a web search.
+- [ ] Has Tidebreak Wars passed a trademark check? A web search is not enough.
 - [ ] Who is building this, and how many hours a week?
 - [ ] What is the budget for art, music and voices?
 - [ ] Is it a one-time purchase? Recommended: yes, with Early Access after stage 4 and no paid advantages.
