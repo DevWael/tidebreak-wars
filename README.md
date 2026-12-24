@@ -19,7 +19,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Game design](docs/game-design.md) | What the game is, why, the build plan, risks and decisions |
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
-| `data/` | The reference's tables as CSV files |
+| `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
 If they disagree, the object reference wins on numbers and the game design wins on intent.
 
@@ -57,6 +57,7 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | Folder | What it is |
 | --- | --- |
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines |
+| `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
 | `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`. Do not edit them by hand |
@@ -89,7 +90,7 @@ A match is fully described by its seed and its orders. After each match the game
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`. To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
-If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 
 ### Graphics and speed
 
@@ -149,7 +150,7 @@ These need Python 3 and nothing else.
 
 ```sh
 python3 tools/extract_data.py   # rebuild data/ after changing the object reference
-python3 tools/check.py          # check that docs, data and screens agree
+python3 tools/check.py          # check that docs, data, the numbers of the game and the screens agree
 python3 tools/pacing.py         # estimate when each faction reaches each tier
 ```
 

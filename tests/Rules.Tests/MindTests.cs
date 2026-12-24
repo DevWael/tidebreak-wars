@@ -18,7 +18,7 @@ public class MindTests
     private int Add(Mover kind, int team, int cell, int healthPercent = 100, Stance stance = Stance.Guard)
     {
         int unit = _world.Add(kind, (byte)team, cell);
-        _world.Health[unit] = MoverData.Health[(int)kind] * healthPercent;
+        _world.Health[unit] = Today.Unit(kind).Health * healthPercent;
         _world.Stances[unit] = stance;
         return unit;
     }
@@ -47,7 +47,7 @@ public class MindTests
         int dying = Add(Mover.Tank, 1, Home + 18, 8), healthy = Add(Mover.Tank, 1, Home + 18 + 12 * Map.Width);
         Run(1);
         Assert.False(_world.Alive[dying]);
-        Assert.True(_world.Health[healthy] <= MoverData.Health[0] * 100 - 3 * MoverData.Damage[0] * 125, "most of the first shots should go to the other tank");
+        Assert.True(_world.Health[healthy] <= Today.Unit(Mover.Tank).Health * 100 - 3 * Today.Unit(Mover.Tank).Damage * 125, "most of the first shots should go to the other tank");
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class MindTests
         for (int t = 0; t < 60 * Tide.TicksPerSecond && _world.Alive[tank]; t++) { _world.Step(); nearest = Math.Min(nearest, Metres(ship, tank)); }
         Assert.False(_world.Alive[tank]);
         Assert.True(nearest > 52, $"it came as near as {nearest} m");
-        Assert.True(_world.Health[ship] > MoverData.Health[2] * 80);
+        Assert.True(_world.Health[ship] > Today.Unit(Mover.Ship).Health * 80);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class MindTests
         int full = _world.Health[tank];
         Run(8);
         Assert.True(Metres(alone, tank) > 50, $"{Metres(alone, tank)} {_world.Health[alone]} {_world.Health[tank]}");
-        Assert.True( _world.Health[alone] == MoverData.Health[1] * 100, "alone it keeps away");
+        Assert.True( _world.Health[alone] == Today.Unit(Mover.Hover).Health * 100, "alone it keeps away");
         Assert.Equal(full, _world.Health[tank]);
         for (int n = 0; n < 5; n++) Add(Mover.Hover, 0, Home + (n - 2) * 5 * Map.Width);
         Run(12);
@@ -175,7 +175,7 @@ public class MindTests
         Run(20, () => { _world.X[enemy] = Math.Max(_world.X[enemy], _world.X[tank] + 68_000); locked |= _world.Locked[tank]; });
         Assert.Equal(allowed, locked);
         if (!allowed) return;
-        Assert.True(_world.Health[enemy] < MoverData.Health[2] * 100);
+        Assert.True(_world.Health[enemy] < Today.Unit(Mover.Ship).Health * 100);
         // With nothing left to shoot at it packs up by itself.
         _world.Health[enemy] = 1;
         Run(12);

@@ -51,7 +51,7 @@ public sealed class PathFinder(Map map)
         int side = _mirror ? -1 : 1;
         int margin = goal == Safety ? 0 : Margin;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
-        bool crawl = mover == Mover.Tank && (goal == Safety || map.IsClosed(mover, start, tick));
+        bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
         _time[start] = 0;
         _parent[start] = start;
         _seen[start] = _search;
@@ -69,7 +69,7 @@ public sealed class PathFinder(Map map)
                 Duration = now;
                 for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
                 path.Reverse();
-                WaitOnSafeGround(team, mover, start, tick, path);
+                WaitOnSafeGround(team, mover, speed, start, tick, path);
                 return true;
             }
             bool caught = map.IsClosed(mover, cell, tick + now);
@@ -109,7 +109,7 @@ public sealed class PathFinder(Map map)
     /// The search waits right at the water's edge. Units wait further back, on level safe ground,
     /// so a queue never blocks a ramp or gets pushed into the sea.
     /// </summary>
-    private void WaitOnSafeGround(int team, Mover mover, int start, int tick, List<Stop> path)
+    private void WaitOnSafeGround(int team, Mover mover, int speed, int start, int tick, List<Stop> path)
     {
         WaitsInTheOpen = false;
         for (int gate = path.Count - 1; gate >= 0; gate--)
@@ -119,7 +119,7 @@ public sealed class PathFinder(Map map)
             while (leave > 0 && !map.IsSafe(team, mover, path[leave - 1].Cell) && map.NeverCloses(mover, path[leave - 1].Cell) && path[leave - 1].NotBefore == 0)
             {
                 leave--;
-                travel += 2400 / (MoverData.Speed[(int)mover] * 9 / 10);
+                travel += 2400 / (speed * 9 / 10);
             }
             if (!map.IsSafe(team, mover, leave > 0 ? path[leave - 1].Cell : start))
             {
@@ -155,7 +155,7 @@ public sealed class PathFinder(Map map)
     /// <summary>Speed in mm per tick on a cell, from the terrain table in the object reference.</summary>
     public static int SpeedOn(Map map, Mover mover, int speed, int cell, int tick)
     {
-        if (mover != Mover.Tank) return speed;
+        if (mover != Mover.Land) return speed;
         int depth = Tide.Level(tick) - map.Ground[cell];
         return depth <= 0 ? speed * 9 / 10 : depth <= Map.WadeDepth ? speed * 7 / 10 : speed / 4;
     }
