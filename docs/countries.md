@@ -6,14 +6,16 @@ The numbers here are starting points for bot matches and playtests.
 
 ## The world
 
-It stays 1961, in the pulp world where the sea rises and falls by tens of metres. NATO and the Soviet Union race for high ground, deep harbours and the vents on the seabed.
+It is 2035, and the Soviet Union never fell. The Moon still pulls the sea up and down by tens of metres, and NATO and the Soviet Union race for high ground, deep harbours and the vents on the seabed. (Until December 24, 2026 the game was set in 1961. The owner wants weapons of today and of the 2030s, not only old ones.)
+
+The armies mix three ages: proven classics that everybody knows, the weapons of today, and what laboratories test now for the 2030s. The tone keeps its wink, with bright colours and hammy commanders.
 
 | Union | How it fights | Its shared army | Countries |
 | --- | --- | --- | --- |
 | **NATO and partners** | Fewer, better, further: aircraft, sensors, shields | Today's Concord units and buildings | United States, France, Germany, Saudi Arabia, Malaysia |
 | **Soviet Union and allies** | More, tougher, closer: armour, rockets, fortresses | Today's Ironward units and buildings | Russia, China, Egypt, Libya, Iran |
 
-- Saudi Arabia and Malaysia were never NATO members, so they are partners. Egypt bought Soviet arms from 1955 and turned to the United States in the 1970s; Libya bought Soviet arms after 1969. In 1961 both fit the Soviet side.
+- Saudi Arabia and Malaysia were never NATO members, so they are partners. Egypt bought Soviet arms from 1955 and turned to the United States in the 1970s; Libya bought Soviet arms after 1969. In a world where the Soviet Union lived on, both stayed on its side.
 - The usual match is union against union. A match option, "free alliances", lets any country join either side or fight its own union.
 - The third faction of the old design (Meridian) is not a side any more. Its finished models become special units of the countries.
 
@@ -23,18 +25,45 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 | Country | Specialty | Bonus | Special unit | Mass destruction |
 | --- | --- | --- | --- | --- |
-| **United States** | Air power | Aircraft rearm twice as fast | **Ghost bomber:** unseen until it drops its bombs | **Hammer from Orbit:** heavy rods fall from space along a line you draw |
-| **France** | Artillery | Artillery reaches 10% further | **Shoot-and-scoot gun truck:** fires three shells and is gone before the answer lands | **Force de Frappe:** three missiles from a submarine, each with its own target. The submarine needs deep water |
-| **Germany** | Armour and engineering | Vehicles out of battle repair themselves slowly | **Panther-class tank:** the best tank in a duel, and the most expensive | **Thunder Gun:** a giant railway gun walks twelve shells across an area you steer |
-| **Saudi Arabia** | Air defence and wealth | Held vents pay 10% more | **Desert Shield launcher:** shoots down aircraft, rockets and part of a mass-destruction strike | **Desert Sun:** mirrors in orbit burn a moving beam that you steer |
-| **Malaysia** | Jungle and coast | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast boat who board ships and blow up buildings on the shore | **Monsoon:** a storm of lightning over an area. Stronger over water |
+| **United States** | Air power | Aircraft rearm twice as fast | **Ghost bomber:** a stealth aircraft with two drone wingmen, unseen until it drops its bombs | **Hammer from Orbit:** heavy rods fall from space along a line you draw |
+| **France** | Artillery | Artillery reaches 10% further | **Shoot-and-scoot gun truck:** fires three guided shells and is gone before the answer lands | **Force de Frappe:** three missiles from a submarine, each with its own target. The submarine needs deep water |
+| **Germany** | Armour and engineering | Vehicles out of battle repair themselves slowly | **Panther-class tank:** the best tank in a duel, and the most expensive. Its active protection shoots down the first rocket that comes near | **Thunder Gun:** a giant electric railgun walks twelve shots across an area you steer |
+| **Saudi Arabia** | Air defence and wealth | Held vents pay 10% more | **Desert Shield launcher:** missiles and a laser shoot down aircraft, drones, rockets and part of a mass-destruction strike | **Desert Sun:** mirrors in orbit burn a moving beam that you steer |
+| **Malaysia** | Jungle and coast | Infantry standing still among trees is hidden | **Sea Tigers:** commandos in a fast stealth boat who board ships and blow up buildings on the shore | **Monsoon:** a storm of lightning over an area. Stronger over water |
 | **Russia** | Heavy firepower | Rocket and heavy tank shots do 10% more damage | **Furnace launcher:** short range, burns out everything in cover | **Tsar Bomb:** a giant aircraft carries one huge bomb. The slowest to arrive, and it can be shot down |
-| **China** | Mass production | Factories work 10% faster | **Carrier hunter:** a missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
-| **Egypt** | Crossings and engineers | Land vehicles do not slow down in shallow water | **Crossing engineers:** lay bridges that stay through a Flood, and cut a new ramp into a cliff with water cannon | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
-| **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast armed pickup that repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
+| **China** | Mass production | Factories work 10% faster | **Carrier hunter:** a hypersonic missile truck that strikes ships from very far, if someone can see them | **Dragon Rain:** dozens of rockets over a wide area |
+| **Egypt** | Crossings and engineers | Land vehicles do not slow down in shallow water | **Crossing engineers:** a crew with bridge-laying robots. Their bridges stay through a Flood, and their water cannon cut a new ramp into a cliff | **High Dam:** a wall of water rolls in from the sea and sweeps the lowland |
+| **Libya** | Desert raiders | Light vehicles are 15% faster | **Desert raider:** a fast pickup with guided missiles and a small scout drone. It repairs itself in the field and shoots while driving | **Ghibli:** a sandstorm crosses the map, blinds and grinds down everything in it |
 | **Iran** | Swarms | Drones and small boats cost 15% less | **Drone truck:** launches cheap one-way drones that come in groups | **Thousand Wings:** a sky full of drones that hunt whatever they find in an area |
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Libya and its neighbours fought a war in the desert with fast pickups in 1987, and *ghibli* is the Libyan name for the desert wind. Malaysia's troops learned jungle war between 1948 and 1966 and guard a long coast with fast boats. Saudi Arabia built one of the largest air defence networks of its time. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
+
+## Weapons of today and tomorrow
+
+Every new kind of weapon needs an answer, or it only makes the rest useless. Both unions get each kind, in their own style, and the tide and the environments touch them as well.
+
+| Kind | What it does in the game | What helps against it | NATO style | Soviet style |
+| --- | --- | --- | --- | --- |
+| **Scout drones** | Cheap eyes on a hidden map | Jamming, any gun that can shoot up | Quiet, see far | Many, short-lived |
+| **Attack drones** | Fly around cover and hit the weak roof of a tank | Lasers, microwaves, jamming, trees and houses | Few, clever, reusable | Swarms, one way |
+| **Drone wingmen** | Fly beside a jet and take the hit for it | Shoot the jet first | Standard on fighters | Bombers launch them |
+| **Lasers** | Shoot down drones and rockets, one after another, for almost nothing | Fog, dust and rain weaken them, and swarms overwhelm them | Mounted on many units | Few, large, on buildings |
+| **Microwave guns** | Switch off a whole swarm at once, for a moment also tanks | Short range, slow to charge | Vehicle | Building |
+| **Active protection** | A tank shoots down the first missile that comes | Two quick shots, or plain old shells | Best tanks | Heavy tanks, as armour that explodes outwards |
+| **Jamming** | Drones fall, radar goes blind, missiles miss | Find the jammer: it shines on every radar | Aircraft | Trucks |
+| **Hypersonic missiles** | Too fast to shoot down, hit hard | Somebody must see the target: stay hidden, keep moving | From aircraft | From trucks |
+| **Railguns** | Very far, straight, through armour | Needs power and time to charge | Ships and defences | Heavy vehicles |
+| **Robots on the ground** | Carry, clear mines, fight without a crew | Jamming stops them | Wheels and legs | Small tanks |
+| **Stealth** | Not seen until it attacks | Drones and infantry close by, and tracks in snow and sand | Aircraft, boats | Smoke, decoys, white and sand paint |
+| **Hackers** | The spy of the 2030s: steals money, blacks out a base, or takes over a drone | Guard your buildings, own hackers | From far, slowly | From near, quickly |
+
+**The classics stay.** Tanks, guns, rifles, battleships, bombers and submarines carry every battle. New weapons change how you use them; they never replace them. An army of only drones must lose against a mixed one.
+
+**Order:** scout drones, attack drones, lasers and jamming come first, because they belong together and suit the hidden map. Then active protection, wingmen and hypersonic missiles, then railguns, ground robots, microwave guns and hackers.
+
+**How they look:** clean and believable, as an engineer of 2035 would build them, in the colours of their country. The models we have (white enamel with energy guns, riveted iron with rockets) fit as the start, and their old-fashioned parts are changed step by step.
+
+What is real today: drones, jamming and active protection are in daily use. Lasers against drones are being tested and first delivered. Russia and China have hypersonic missiles in service, others follow in the late 2020s. Drone wingmen are flying as prototypes. Railguns on vehicles and large armed robots are still a guess for the 2030s.
 
 ## Equal, but different
 
@@ -94,5 +123,5 @@ Real countries deserve care, also in a game with a wink.
 ## What is still open
 
 - Crew voices for ten countries. The computer voices we have speak English well; real languages need a test.
-- New models: the special units use models we have (repainted or combined) until better ones exist.
+- New models: the special units and the modern weapons use models we have (repainted or combined) until better ones exist.
 - Which special units come first. Suggested: United States, Egypt, Russia and Germany, then the rest.
