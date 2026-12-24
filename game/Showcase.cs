@@ -22,7 +22,7 @@ public partial class Showcase(Main main, string folder) : Node
     private async Task Run()
     {
         if (_only == null || _only.Contains("signs")) SaveSigns();
-        await Scene("queue", 60, new Vector2(170, 150), 230, async () =>
+        await Scene("queue", 60, Spot(170, 150), 230, async () =>
         {
             Pick(Mover.Land);
             Order(OrderKind.Move, 150, 215);
@@ -33,14 +33,14 @@ public partial class Showcase(Main main, string folder) : Node
             Hold(Key.Shift, true);
             await Mouse(1250, 620);
         });
-        await Scene("late", 2650, new Vector2(170, 170), 230, async () =>
+        await Scene("late", 2650, Spot(170, 170), 230, async () =>
         {
             _battle.SelectAll(null);
             Order(OrderKind.AttackMove, 224, 200);
             Hold(Key.Shift, true);
             await Mouse(1100, 700);
         });
-        await Scene("alerts", 1720, new Vector2(150, 150), 205, async () =>
+        await Scene("alerts", 1720, Spot(150, 150), 205, async () =>
         {
             Pick(Mover.Land);
             await Keys(Key.Key1, true);
@@ -49,15 +49,15 @@ public partial class Showcase(Main main, string folder) : Node
             await Keys(Key.Key2, true);
             Pick(Mover.Ship);
             await Keys(Key.Key3, true);
-            _battle.Alerts.Add(AlertKind.Arrived, new Vector3(110, 7, 90), 1, 0);
+            _battle.Alerts.Add(AlertKind.Arrived, Spot3(110, 90), 1, 0);
             _battle.Alerts.Add(AlertKind.VentLost, _battle.VentPlace(2), vent: 2);
-            for (int n = 0; n < 3; n++) _battle.Alerts.Add(AlertKind.Lost, new Vector3(230, 0, 200), type: 0);
-            _battle.Alerts.Add(AlertKind.Drowned, new Vector3(90, 0, 200), type: 0);
+            for (int n = 0; n < 3; n++) _battle.Alerts.Add(AlertKind.Lost, Spot3(230, 200), type: 0);
+            _battle.Alerts.Add(AlertKind.Drowned, Spot3(90, 200), type: 0);
             for (int n = 0; n < 4; n++) _battle.Alerts.Add(AlertKind.Attacked, new Vector3(320, 0, 260), n, n % 2);
             await Mouse(200, 300);
         });
-        await Scene("close", 1150, new Vector2(224, 200), 58, async () => { _battle.SelectAll(null); await Mouse(1100, 700); });
-        await Scene("one", 1150, new Vector2(224, 170), 130, async () =>
+        await Scene("close", 1150, Spot(224, 200), 58, async () => { _battle.SelectAll(null); await Mouse(1100, 700); });
+        await Scene("one", 1150, Spot(224, 170), 130, async () =>
         {
             int tank = Enumerable.Range(0, _battle.Now.Count).First(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && _battle.Now.Kind[i] == Mover.Hover);
             _battle.SelectOnly(tank);
@@ -65,18 +65,18 @@ public partial class Showcase(Main main, string folder) : Node
             await Mouse(main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().X, main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().Y);
             await Frames(2);
         });
-        await Scene("bases", 20, new Vector2(150, 125), 150, async () =>
+        await Scene("bases", 20, Spot(150, 125), 150, async () =>
         {
             Make("fusion-plant");
             await Frames(4);
             _battle.SkipTo(330);
             await Frames(4);
             _battle.StartPlacing(Type("fusion-plant"));
-            Vector2 at = _battle.Camera.UnprojectPosition(_battle.GroundOf(69 * Map.Width + 92)); // the flats beside the plateau
+            Vector2 at = _battle.Camera.UnprojectPosition(_battle.GroundOf(Map.CellAt((int)(Spot(184, 138).X * 1000), (int)(Spot(184, 138).Y * 1000)))); // the flats beside the plateau
             await Mouse(at.X, at.Y);
             await Frames(4);
         }, bases: true);
-        await Scene("hangar", 20, new Vector2(105, 100), 150, async () =>
+        await Scene("hangar", 20, Spot(105, 100), 150, async () =>
         {
             int hangar = Put("war-hangar", 62, 60), plant = Put("fusion-plant", 40, 62);
             await Frames(4);
@@ -88,7 +88,7 @@ public partial class Showcase(Main main, string folder) : Node
             Rect2 picture = main.Hud!.Part<BuildMenu>().Pictures.GetValueOrDefault(Type("skiff-lancer"));
             await Mouse(picture.GetCenter().X, picture.GetCenter().Y);
         }, bases: true);
-        await Scene("idle", 1400, new Vector2(200, 170), 205, async () => await Mouse(1100, 700));
+        await Scene("idle", 1400, Spot(200, 170), 205, async () => await Mouse(1100, 700));
     }
 
     /// <summary>All mouse pointers and all small pictures on one sheet. The pointer itself never shows in a picture of the screen.</summary>
@@ -122,12 +122,16 @@ public partial class Showcase(Main main, string folder) : Node
         await Frames(1);
     }
 
+    // The scenes were made for a base at (101, 91) with the enemy in the south-east. On Wadden Sea he sits in the north-east.
+    private Vector2 Spot(float x, float z) { Vector3 home = _battle.GroundOf(_battle.Match.World.Map.Home(0, Mover.Land)); return new Vector2(home.X + x - 101, home.Z - z + 91); }
+    private Vector3 Spot3(float x, float z) => new(Spot(x, z).X, 0, Spot(x, z).Y);
+
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private void Make(string id) => _battle.Build(Type(id));
     /// <summary>A building that is simply there. Only for pictures: a match that did this could not be played again.</summary>
-    private int Put(string id, int x, int y) { _battle.SkipTo(0); return _battle.Match.World.Add(Type(id), 0, y * Map.Width + x); }
+    private int Put(string id, int x, int y) { _battle.SkipTo(0); return _battle.Match.World.Add(Type(id), 0, Map.CellAt((int)(Spot(x * 2 + 1, y * 2 + 1).X * 1000), (int)(Spot(x * 2 + 1, y * 2 + 1).Y * 1000))); }
     private void Pick(Mover kind) => _battle.SelectAll(kind);
-    private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(x * 1000), (int)(z * 1000)), -1, queue);
+    private void Order(OrderKind kind, float x, float z, bool queue = false) => _battle.Give(kind, x < 0 ? -1 : Map.CellAt((int)(Spot(x, z).X * 1000), (int)(Spot(x, z).Y * 1000)), -1, queue);
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private static void Hold(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
 

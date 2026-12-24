@@ -16,9 +16,9 @@ from pathlib import Path
 
 # From polyhaven.com, all CC0.
 POLY = ["aerial_mud_1", "brown_mud_02", "brown_mud_dry", "coast_sand_05", "aerial_beach_01", "aerial_beach_02", "aerial_sand", "grass_ground", "snow_02", "snow_field_aerial",
-        "forrest_ground_01", "forest_leaves_02", "forest_ground_04", "asphalt_02", "gravelly_sand", "mud_cracked_dry_03", "dry_mud_field_001", "coral_mud_01", "rocky_terrain_02", "sand_01"]
+        "forrest_ground_01", "forest_leaves_02", "forest_ground_04", "asphalt_02", "gravelly_sand", "mud_cracked_dry_03", "dry_mud_field_001", "aerial_beach_03", "coast_sand_01", "coast_sand_02", "brown_mud", "brown_mud_03", "coral_mud_01", "rocky_terrain_02", "sand_01"]
 # From ambientcg.com, all CC0.
-AMBIENT = ["Ice003", "PavingStones070", "Snow010A", "Ground054", "Ground068"]
+AMBIENT = ["Ice003", "PavingStones070", "Snow010A", "Ground054", "Ground068", "Grass001", "Grass004", "Ground037", "Ground003"]
 
 
 def get(url):

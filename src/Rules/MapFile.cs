@@ -30,8 +30,9 @@ public sealed record VentPlan(string[] Names, int[][][] Places, int[]? Cell = nu
 /// <param name="Mirror">Both halves are exactly the same when turned. On natural land they only play the same.</param>
 /// <param name="Vents">For matches with bases. In the race for vents they are drawn anew on the seabed; see Places.</param>
 /// <param name="Salvage">Pairs of fields, one for each side; each with one or more places to choose from.</param>
+/// <param name="Wet">More sea or more land than usual, on purpose.</param>
 /// <param name="Lands">The environments, for the map card: a name and one line each.</param>
-public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null)
+public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false)
 {
     public string Id { get; init; } = "";
 }

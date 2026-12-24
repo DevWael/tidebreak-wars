@@ -53,7 +53,7 @@ void fragment() {
 	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004).r : bubbles;
 	float shore = depth / max(shape.g, 0.02); // distance to the beach in m
 	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * uneven + 0.05 * (uv.x - uv.y));
-	float near = smoothstep(1.0 + 1.6 * breath + 2.4 * lace, 0.0, shore);
+	float near = smoothstep(0.8 + 1.1 * breath + 1.9 * lace, 0.0, shore) * smoothstep(-0.9, 0.5, uneven + 0.5 * breath); // some shores are quiet
 	float foam = smoothstep(1.0 - near, 1.45 - near, 0.25 + 0.6 * bubbles + 0.25 * lace) * smoothstep(0.0, 0.2, near);
 	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * uneven);
 	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.g);

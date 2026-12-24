@@ -28,7 +28,7 @@ void vertex() { place = VERTEX; }
 // For each material: metres that one picture covers, how strong its pattern and its bumps are.
 //                            sand  grass rock  wet   mud   rippl soil  mead  snow  ice   fores pavin deser grave salt  jungl
 const float WIDE[16] = {      5.2,  5.2,  7.0,  5.2,  9.0,  7.0,  6.0,  8.0,  7.0,  14.0, 6.0,  3.6,  9.0,  5.0,  8.0,  7.0};
-const float PATTERN[16] = {   0.7,  0.9,  0.9,  0.8,  0.9,  1.0,  0.8,  1.0,  0.5,  0.9,  0.9,  0.9,  0.8,  0.7,  0.9,  0.9};
+const float PATTERN[16] = {   1.0,  1.0,  0.9,  0.9,  1.0,  1.0,  0.9,  1.0,  0.5,  0.9,  0.9,  0.9,  0.8,  0.7,  0.9,  0.9};
 const float BUMPS[16] = {     0.6,  1.0,  1.1,  0.9,  0.8,  1.0,  1.0,  0.9,  0.6,  0.5,  1.0,  1.0,  0.9,  1.0,  0.9,  1.0};
 struct Soil { vec4 colour; vec4 detail; };
 
@@ -101,6 +101,15 @@ void fragment() {
 		all += weight;
 	}
 	if (all > 0.0) { bright /= all; detail /= all; bumps /= all; } else { bright = vec3(1.0); detail = vec4(0.5, 0.5, 1.0, 1.0); }
+	// The colours of the map are a metre wide. In between, soft specks of all sizes keep the ground from looking smeared.
+	float specks = (texture(paper_map, place.xz / 31.0).r - 0.5) * 0.30 + (texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.34 * close + (texture(paper_map, place.xz / 23.0).g - 0.5) * 0.30 * close;
+	bright *= 1.0 + specks;
+	// The sea leaves ripples in open sand, across the way the water ran.
+	float open_sand = 0.0;
+	for (int n = 0; n < 8; n++) if (palette[n] == 0 || palette[n] == 5 || palette[n] == 12) open_sand += n < 4 ? some[n] : more[n - 4];
+	float seen = smoothstep(190.0, 60.0, -VERTEX.z) * clamp(open_sand, 0.0, 1.0) * step(0.8, up.y);
+	float wander = texture(paper_map, place.xz / 47.0).r, crest = sin((place.x * 0.62 + place.z * 0.78 + 9.0 * wander) * 5.2);
+	bright *= 1.0 + 0.11 * seen * crest * smoothstep(0.35, 0.6, texture(paper_map, place.zx / 71.0).r);
 	vec3 colour = land * bright * mix(1.0, shade, 0.7) * mix(1.0, detail.a, 0.5);
 
 	vec2 on_map = place.xz / map_size;

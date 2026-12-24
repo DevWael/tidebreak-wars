@@ -19,7 +19,7 @@ from scipy import ndimage as nd
 from pack import MATERIALS, ROOT
 
 SIZE = 512
-FREE = dict(mud="aerial_beach_02", ripples="aerial_beach_01", soil="brown_mud_dry", meadow="grass_ground", snow="Snow010A", ice="Ice003", forest="forest_leaves_02", paving="PavingStones070",
+FREE = dict(sand="coast_sand_02", grass="Grass004", mud="brown_mud", ripples="aerial_beach_01", soil="brown_mud_dry", meadow="grass_ground", snow="Snow010A", ice="Ice003", forest="forest_leaves_02", paving="PavingStones070",
             desert="aerial_sand", gravel="coral_mud_01", salt="mud_cracked_dry_03", jungle="Ground068")
 
 
@@ -44,10 +44,12 @@ def main(pack, free):
     for n, name in enumerate(MATERIALS):
         colour, normal, rough, shade, height = load(name, pack, free)
         light = colour ** 2.2 + 0.01
-        around = np.stack([nd.gaussian_filter(light[..., c], SIZE / 9, mode="wrap") for c in range(3)], -1)
+        around = np.stack([nd.gaussian_filter(light[..., c], SIZE / (30 if name in ("grass", "meadow", "sand", "jungle", "forest") else 16), mode="wrap") for c in range(3)], -1)
         # Only a little of its own colour stays: the map says what colour the ground has.
         ratio = light / around
         ratio = 0.7 * ratio.mean(-1, keepdims=True) + 0.3 * ratio
+        # All are about equally lively, so that no material looks painted and none looks dirty.
+        ratio = np.exp(np.log(ratio) * min(4.0, 0.20 / np.log(ratio).std()))
         height = height - nd.gaussian_filter(height, SIZE / 9, mode="wrap")
         height = np.clip(0.5 + 0.22 * height / max(height.std(), 1e-4), 0, 1)
         at = (slice(n // 4 * SIZE, n // 4 * SIZE + SIZE), slice(n % 4 * SIZE, n % 4 * SIZE + SIZE))

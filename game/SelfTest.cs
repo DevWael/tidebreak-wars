@@ -70,7 +70,7 @@ public partial class SelfTest(Main main) : Node
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
         int[] enemies = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Team[i] != Battle.Player)];
         Check("the enemy is hidden and leaves no trace", enemies.Length == 21 && enemies.All(i => !battle.Now.Alive[i] && battle.Now.Place[i] == Vector3.Zero && battle.Now.Health[i] == 0 && battle.HoverUnit != i) && battle.Now.Army[1] == 0 && Fog.IsOn);
-        Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(new Vector3(101, 0, 91)) && !battle.Now.Knows(new Vector3(347, 0, 309)));
+        Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(battle.Match.World.Map.Home(0, Mover.Land)) && !battle.Now.Knows(battle.Match.World.Map.Home(1, Mover.Land)));
         // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
         HideWorld(battle);
         // --only=orders, news, menus or settings checks one part. tools/selftest.sh runs all of them side by side.
@@ -115,7 +115,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Tab);
         Check("Tab changes the unit type", battle.Subgroup != second);
 
-        battle.LookAt(new Vector2(100, 90));
+        battle.LookAt(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))));
         await Frames(8);
         int tank = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Team[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank);
         await Click(At(battle.PlaceOf(tank) + Vector3.Up * 1.5f), MouseButton.Left);
@@ -134,7 +134,7 @@ public partial class SelfTest(Main main) : Node
         Check("a dragged box selects units", battle.Selected.Count > 3, $"{battle.Selected.Count}");
 
         await Tap(Key.Key5);
-        battle.LookAt(new Vector2(200, 170));
+        battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
         await Frames(8);
         Vector3 vent = battle.VentPlace(1);
         await Click(At(vent), MouseButton.Right);
@@ -211,7 +211,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.J, ctrl: true);
         Vector3 saved = battle.Focus;
         await Tap(Key.H);
-        bool home = battle.Focus.DistanceTo(new Vector3(150, 0, 135)) < 5;
+        bool home = battle.Focus.DistanceTo(battle.StartView) < 5;
         await Tap(Key.J);
         Check("H goes to base and J to a saved view", home && battle.Focus.DistanceTo(saved) < 5);
         await Tap(Key.Kp6);
@@ -229,7 +229,7 @@ public partial class SelfTest(Main main) : Node
         await Click(map.Position + map.Size * new Vector2(0.8f, 0.8f), MouseButton.Left);
         Check("the minimap moves the view", battle.Focus.X > 300 && battle.Focus.Z > 250, battle.Focus.ToString());
         Check("a minimap click keeps the selection", battle.Selected.Count == size);
-        battle.LookFrom(new Vector2(224, 200), 205, 0);
+        battle.LookFrom(new Vector2(320, 288), 205, 0);
         await Frames(2);
         var corner = new Vector2(600, 400);
         float zoom = battle.WantedZoom;
@@ -377,7 +377,7 @@ public partial class SelfTest(Main main) : Node
             Check($"the mouse says \"{words}\"", main.Hud!.Part<PointerAdvice>().Said.Contains(words) && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
         }
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
-        await Point(new Vector3(186, 1, 112), "floods");
+        await Point(battle.GroundOf(Flats(battle, true)), "floods");
         // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
         await Tap(Key.Z, ctrl: true);
         await Click(at(vent), MouseButton.Right);
@@ -473,7 +473,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("a right-click takes the card away and orders nothing", news.Cards.Count == 2 && battle.LastOrder?.Kind != OrderKind.Attack);
         await Tap(Key.Key5);
-        battle.LookAt(new Vector2(200, 170));
+        battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
         await Frames(8);
 
         bool Near(Vector3 a, float x, float z) => new Vector2(a.X - x, a.Z - z).Length() < 12;
@@ -484,7 +484,7 @@ public partial class SelfTest(Main main) : Node
     {
         await Tap(Key.Key5);
         await Tap(Key.D, alt: true);
-        battle.Give(OrderKind.Move, Map.CellAt(228_000, 96_000), -1); // on the flats, far from the enemy
+        battle.Give(OrderKind.Move, Flats(battle), -1); // on the flats, far from the enemy
         await Frames(6);
         battle.SkipTo(Tide.RisingAt + 400); // the flats are too deep for tanks some 14 seconds later
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk), 200);
@@ -520,7 +520,7 @@ public partial class SelfTest(Main main) : Node
         int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
         Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
-        battle.LookFrom(new Vector2(110, 105), 190, 0);
+        battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
         await Frames(3);
 
         // Power: order it, wait, find a place.
@@ -766,6 +766,18 @@ public partial class SelfTest(Main main) : Node
             if (errorType == (int)ErrorType.Warning) return;
             lock (_seen) _seen.Add($"{(rationale.Length > 0 ? rationale : code)} ({file}:{line})");
         }
+    }
+
+    private static Vector2 Flat(Vector3 place) => new(place.X, place.Z);
+
+    /// <summary>Level seabed in front of the player's base that is dry at Ebb.</summary>
+    /// <param name="shown">Only what he knows and what is on the screen, away from the panels.</param>
+    private static int Flats(Battle battle, bool shown = false)
+    {
+        Map map = battle.Match.World.Map;
+        int front = map.Front(0);
+        return Enumerable.Range(0, Map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
+            .OrderBy(c => World.DistanceTo(c, front)).FirstOrDefault(front);
     }
 
     private static bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
