@@ -300,7 +300,7 @@ public sealed partial class SetupScreen : Control
         _against.Text = $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
         _mapName.Text = MatchChoice.Map.ToUpper();
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
-        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"{real} vents, at these places" : "Vents";
+        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"{real} of these have a vent" : "Vents";
         _marks.QueueRedraw();
         _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
         _rules[1].Text = MatchChoice.MapKnown ? "The land is known" : "The land is hidden by clouds";
