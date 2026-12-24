@@ -17,7 +17,7 @@ public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
 {
-    private const float Rest = 0.35f, Most = 372, Side = 18;
+    private const float Rest = 0.35f, Most = 340, Side = 16;
     private static readonly Color Soft = new("c9dae2");
 
     /// <summary>The text shown now, for the self-test.</summary>
@@ -36,8 +36,8 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
         var box = new Rect2(Mathf.Clamp(shown.Box.GetCenter().X - wide / 2, 8, Size.X - wide - 8), y, wide, high);
-        // Beside the build menu, so that the other pictures stay in sight.
-        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.Position.Y - 8, 8, Size.Y - high - 8));
+        // Beside the build menu. What is said about a unit always stands at the same place, high up, clear of what is selected.
+        if (shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300) box.Position = new Vector2(shown.Panel.Position.X - wide - 8, card != null ? Hud.Part<TideClock>().Box.End.Y + 8 : Mathf.Clamp(shown.Box.Position.Y - 8, 8, Size.Y - high - 8));
         Box(this, box);
         Put(box.Position, true);
 
@@ -67,7 +67,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 DrawRect(new Rect2(x, top + 43, room, 1), new Color(Line, 0.6f));
             }
             top += 52;
-            const float names = 84;
+            const float names = 96;
             foreach ((string name, string says, Color colour) in card.Lines)
             {
                 if (draws) Plain(this, new Vector2(x, top + 15), name.ToUpper(), 15, colour, font: Title);

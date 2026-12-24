@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The colours, letters and panels that all parts of the battle screen share.</summary>
 public static class Look
 {
-    public static readonly Color Ink = new("eaf4f8"), Quiet = new("9fb6c2"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
+    public static readonly Color Ink = new("eaf4f8"), Quiet = new("b3c7d1"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
     public static readonly Color Gold = new("f5b041"), Good = new("5cf07a"), Bad = new("ff7a66"), Danger = new("ff4538"), Sea = new("8fdcf5"), Dark = new("06121a");
     public static readonly Color[] TeamColour = [new("5aa9ee"), new("ef6b57")];
 
@@ -89,7 +89,11 @@ public static class Look
         "<path d='M9 1.5H63L70.5 9V63L63 70.5H9L1.5 63V9z' fill='url(#g)' fill-opacity='.97' stroke='#03080b' stroke-width='3'/>" +
         "<path d='M9.5 2.5H62.5L69.5 9.5V62.5L62.5 69.5H9.5L2.5 62.5V9.5z' fill='none' stroke='url(#s)' stroke-width='1.6'/>" +
         "<path d='M10.5 5.2H61.5L66.8 10.5V61.5L61.5 66.8H10.5L5.2 61.5V10.5z' fill='none' stroke='#bfe0f0' stroke-opacity='.13' stroke-width='1'/>" +
-        "<g fill='#8ba3b1' stroke='#03080b' stroke-width='.7'><circle cx='9.5' cy='9.5' r='1.7'/><circle cx='62.5' cy='9.5' r='1.7'/><circle cx='9.5' cy='62.5' r='1.7'/><circle cx='62.5' cy='62.5' r='1.7'/></g>";
+        // Brass plates hold the corners, as on the instruments of a ship.
+        "<defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d08a'/><stop offset='.5' stop-color='#a97a36'/><stop offset='1' stop-color='#5d3f18'/></linearGradient></defs>" +
+        "<g fill='url(#b)' stroke='#03080b' stroke-width='.8'><path d='M9.300 1.800H20L16.500 6H11.200L6 11.200V16.500L1.800 20V9.300z'/><path d='M62.700 1.800H52L55.500 6H60.800L66 11.200V16.500L70.200 20V9.300z'/>" +
+        "<path d='M9.300 70.200H20L16.500 66H11.200L6 60.800V55.500L1.800 52V62.700z'/><path d='M62.700 70.200H52L55.500 66H60.800L66 60.800V55.500L70.200 52V62.700z'/></g>" +
+        "<g fill='#2b1c0a'><circle cx='7.700' cy='7.700' r='1'/><circle cx='64.300' cy='7.700' r='1'/><circle cx='7.700' cy='64.300' r='1'/><circle cx='64.300' cy='64.300' r='1'/></g>";
 
     public static ImageTexture Frame => _frame ??= Drawn(FrameSide, FrameShape);
 
@@ -118,11 +122,18 @@ public static class Look
                 put(new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]), new Rect2(from[column] * finer, from[row] * finer, (from[column + 1] - from[column]) * finer, (from[row + 1] - from[row]) * finer));
     }
 
+    private static ImageTexture? _key, _hotKey, _litKey;
+
     /// <summary>A small button in the colours of the panels.</summary>
     public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true)
     {
-        Part(on, box, lit ? Gold : new Color(0.62f, 0.80f, 0.90f, !works ? 0.03f : hot ? 0.20f : 0.09f), lit ? new Color("ffd98a") : new Color(0.55f, 0.75f, 0.84f, works ? hot ? 0.75f : 0.38f : 0.15f));
-        on.DrawRect(new Rect2(box.Position + new Vector2(2, 1), box.Size.X - 4, 1), new Color(1, 1, 1, lit ? 0.5f : 0.12f));
+        ImageTexture key = lit ? _litKey ??= Key("#ffd27a", "#d98a1e", "#fff0c4") : hot && works ? _hotKey ??= Key("#4a7086", "#1f3a4a", "#d3e8f2") : _key ??= Key("#2c4958", "#101f28", "#6d8a9a");
+        Pieces(box, 40, 9, Finer, (place, from) => on.DrawTextureRectRegion(key, place, from, new Color(1, 1, 1, works ? 1 : 0.4f)));
+
+        // A key of metal with cut corners and a light upper edge.
+        static ImageTexture Key(string top, string foot, string edge) => Drawn(40,
+            $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
+            $"<path d='M5.500 1H34.500L39 5.500V34.500L34.500 39H5.500L1 34.500V5.500z' fill='url(#g)' stroke='#02070a' stroke-width='2'/><path d='M6 2.100H34L37.900 6V34L34 37.900H6L2.100 34V6z' fill='none' stroke='{edge}' stroke-opacity='.75' stroke-width='1.100'/><path d='M6.500 3.500H33.500' stroke='#fff' stroke-opacity='.28'/>");
     }
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];
@@ -155,6 +166,14 @@ public static class Look
     {
         float scale = on.GetViewportTransform().Scale.X;
         on.DrawTextureRect(Icons.Get(name, (int)(size * scale)), new Rect2(middle - Vector2.One * size / 2, Vector2.One * size), false, colour);
+    }
+
+    /// <summary>A sign cut out of brass: with its shadow, and lighter where the light falls on it.</summary>
+    public static void Relief(Control on, string name, Vector2 middle, float size, Color colour)
+    {
+        Icon(on, name, middle + new Vector2(0.8f, 1.6f), size, new Color(0, 0, 0, 0.55f * colour.A));
+        Icon(on, name, middle - new Vector2(0, 0.7f), size, new Color(colour.Lightened(0.45f), colour.A));
+        Icon(on, name, middle, size, colour);
     }
 
     private static StyleBoxFlat Rounded(Color fill, int corner, Color edge, int width)

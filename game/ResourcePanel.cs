@@ -28,11 +28,15 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         Area(box);
         bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower, full = own.Supply >= own.SupplyLimit;
         bool beat = Clock % 0.8 < 0.4;
+        // Nothing on the open page can be paid for, or a job waits for money.
+        int[] offers = own.Offers(Battle.OpenTab);
+        bool empty = offers.Length > 0 && offers.All(t => own.Price[t] > own.Money);
 
-        Part(0, 150, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 31, poor ? beat ? Bad : Danger : Gold, poor ? "Work has stopped" : $"+{own.Income:N0} / min", poor ? Bad : own.Income > 0 ? Good : Quiet, -1,
+        Part(0, 150, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 31, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? "Work has stopped" : $"+{own.Income:N0} / min", poor ? Bad : own.Income > 0 ? Good : Quiet, -1,
             new Tip("Brine-fire", poor ? "There is not enough for what is being built. The work goes on when money comes in." : "Everything is paid with it, bit by bit while it is built. Brine extractors on vents earn it, and so does salvage."));
-        Color power = low ? beat ? Danger : Bad : new Color("8fd6ff");
-        Part(150, 146, "ability", power, $"{own.PowerUsed} / {own.PowerMade}", 25, power, low ? "Half speed" : "Power", low ? Bad : Quiet, own.PowerUsed / (float)Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed)),
+        int spare = own.PowerMade - own.PowerUsed;
+        Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : new Color("8fd6ff");
+        Part(150, 146, "ability", power, $"{own.PowerUsed} / {own.PowerMade}", 25, power, low ? $"{-spare} short: slow" : $"{spare} to spare", low ? Bad : Quiet, own.PowerUsed / (float)Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed)),
             new Tip(low ? "Too little power" : "Power", low ? "Everything is built at half speed and turrets do not fire. Build another power plant." : "What the buildings use, and what they make together."));
         Color army = full ? Gold : new Color("c9dae2");
         Part(296, 134, "tank", army, $"{own.Supply} / {own.SupplyLimit}", 25, full ? Gold : Ink, full ? "Army is full" : "Army", full ? Gold : Quiet, own.Supply / (float)Math.Max(1, own.SupplyLimit),

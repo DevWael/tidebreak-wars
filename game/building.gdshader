@@ -65,7 +65,7 @@ void fragment() {
 	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
 	float trim = step(0.5, paint);
 	if (house == 1) trim = max(trim, smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b))); // the red paint of the Soviet Union takes the colour of the side
-	float worn = 0.16 + 1.15 * min(bright * bright, 0.55);
+	float worn = 0.34 + 1.25 * min(bright * bright, 0.55);
 	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);

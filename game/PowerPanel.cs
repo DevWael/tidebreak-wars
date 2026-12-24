@@ -139,8 +139,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (NextClick(power, Battle.AimClicks.Count) is { Length: > 0 } next) Say(next, Ink);
         if (Battle.AimPlaces is not { } places) { Say("There is no sea near this place", Bad); return; }
         int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
-        Say(theirs > 0 ? $"{theirs} of the enemy's, as far as you know" : "You know of no enemy here", theirs > 0 ? Gold : Quiet);
-        if (own > 0) Say($"{own} of your own {(own == 1 ? "is" : "are")} in the area", Bad);
+        Say(theirs > 0 ? $"Hits {theirs} known enemy {(theirs == 1 ? "target" : "targets")}" : "No known enemy here", theirs > 0 ? Gold : Quiet);
+        if (own > 0) Say($"Also hits {own} of your own", Bad);
+        NameRings(power, place);
         if (power.Works == Works.Wave) Say(Tide.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : "At Flood it would reach higher ground", Sea);
         if (power.Fallout > 0 && now.Knows(place))
         {
@@ -156,6 +157,22 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             Plate(this, at with { X = left }, text, 17, colour);
             Said += text + "\n";
             at.Y += 26;
+        }
+    }
+
+    /// <summary>What the two circles mean, written on their upper edges.</summary>
+    private void NameRings(Power power, Vector3 place)
+    {
+        if (power.Aim is Aim.Line or Aim.Way || power.Spread > 0 || power.Inner <= 0) return;
+        Name(power.Inner / 1000f, "FULL DAMAGE");
+        Name(power.Reach / 1000f, power.Fallout > 0 ? "LESS DAMAGE, FALLOUT" : "LESS DAMAGE");
+
+        void Name(float reach, string text)
+        {
+            Vector3 edge = place + new Vector3(0, 1, -reach);
+            if (Battle.Camera.IsPositionBehind(edge)) return;
+            Vector2 at = Battle.Camera.UnprojectPosition(edge);
+            Plate(this, new Vector2(at.X - Wide(text, 15, Strong) / 2, at.Y + 5), text, 15, Gold);
         }
     }
 

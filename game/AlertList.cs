@@ -28,8 +28,10 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             _cards.Add((alert, box));
             bool hot = Hovers(box);
             // Bad news has a coloured card, good news a quiet one.
-            Color back = alert.Good ? Back : Dark.Lerp(alert.Colour, 0.26f);
-            Part(this, box, new Color(back, (hot ? 0.98f : alert.Good ? 0.72f : 0.94f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : alert.Good ? Line : alert.Colour, (hot ? 0.8f : alert.Good ? 0.25f : 0.7f) * strength));
+            // A loss is filled with red, a skirmish only has a red edge.
+            bool heavy = alert.Kind is AlertKind.Lost or AlertKind.BuildingLost or AlertKind.Drowned or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing;
+            Color back = heavy ? Dark.Lerp(alert.Colour, 0.42f) : Back;
+            Part(this, box, new Color(back, (hot ? 0.98f : alert.Good ? 0.72f : 0.94f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : alert.Good ? Line : alert.Colour, (hot ? 0.8f : alert.Good ? 0.25f : heavy ? 1 : 0.35f) * strength), heavy ? 2 : 1);
             // New bad news flashes for a moment.
             if (!alert.Good && age < 1.6f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
             DrawRect(new Rect2(box.Position, 4, High), new Color(alert.Colour, strength));
@@ -37,7 +39,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             float room = WideCard - 96;
             int size = 18;
             while (size > 14 && Wide(alert.Text, size, Strong) > room) size--;
-            Plain(this, box.Position + new Vector2(44, 25), alert.Text, size, new Color(alert.Good ? new Color("c9dae2") : Ink, strength), font: alert.Good ? Letters : Strong);
+            Plain(this, box.Position + new Vector2(44, 25), alert.Text, size, new Color(heavy ? Colors.White : new Color("d6e4ea"), strength), font: heavy ? Strong : Letters);
             string ago = old < 2 ? "now" : $"{(int)old} s";
             Plain(this, box.Position + new Vector2(WideCard - 12, 25), ago, 15, new Color(Quiet, strength), HorizontalAlignment.Right);
             Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Alerts.Drop(alert); else Battle.LookInto(alert); });

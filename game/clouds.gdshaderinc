@@ -21,7 +21,7 @@ vec4 clouds(vec2 at) {
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, low.y * low.y) * (0.72 + 0.28 * low.x), body * 0.85);
 	colour *= 1.0 - 0.30 * over; // the upper bank throws a shadow
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, high.y * high.y) * (0.80 + 0.35 * high.x), over * 0.90);
-	return vec4(colour, max(low.y * 0.8, high.y * over));
+	return vec4(colour * vec3(0.74, 0.80, 0.86), max(low.y * 0.8, high.y * over));
 }
 
 // How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.

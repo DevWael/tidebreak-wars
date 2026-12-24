@@ -77,7 +77,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         }
         // What this kind of ground does to units, once the mouse rests on it for a moment.
         if (cell != _restsOn) (_restsOn, _since) = (cell, Clock);
-        if (Clock - _since < 0.6 || !now.Knows(cell)) return;
+        if (Clock - _since < 1.4 || Said != "" || !now.Knows(cell)) return;
         Map map = Battle.Match.World.Map;
         int bridge = map.BridgeAt(cell);
         string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? map.KindAt(cell).Rule : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
@@ -116,7 +116,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return leg.Risk switch
         {
             Risk.SeaFirst when leg.Wait > 0 => ($"{(map.IsIce(end) ? mover == Mover.Ship ? "ice" : "broken ice" : mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
-            Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Bad),
+            Risk.SeaFirst => ($"Too late: the sea is there first", Bad),
+            Risk.NoWayBack => ($"{(mover == Mover.Ship ? "Will strand" : "Will drown")}: {closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} after arrival", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };
     }

@@ -97,6 +97,10 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Battle.Placing == type) return new Hint($"A place for the {name}", types[type].OnVent ? "Click a vent that you hold." : "Green ground stays dry at every tide. Click there. Red says why not.");
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint($"The {name} is ready", "Click its picture again, then click the ground near your base.", type);
         if (job.Type >= 0) return new Hint($"The {name} is being made", job.State == JobState.NoMoney ? "There is not enough brine-fire. The work goes on when money comes in." : $"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}. Meanwhile send your hovercraft out: {Keys.Name(Act.Army)} selects them, a right-click sends them.");
+        // Advice that cannot be followed now says what to wait for.
+        if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire. You have {own.Money:N0}, and {own.Income:N0} more come in every minute.");
+        if (types[type].Mover == Mover.Land && Tide.Phase(Battle.Now.Tick) is TidePhase.Flood or TidePhase.Falling && Tide.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb && types[type].Mover == Mover.Land)
+            return new Hint($"Order a {name} soon", $"It drives over the flats when they are dry. The next Ebb begins in {Minutes(Tide.TicksUntil(TidePhase.Ebb, Battle.Now.Tick))}.", type);
         return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture in the build menu.", type);
     }
 

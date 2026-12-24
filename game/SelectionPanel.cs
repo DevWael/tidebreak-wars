@@ -10,12 +10,19 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
-    private const int WideCard = 980, High = 192, Pad = 16, Between = 14, AbilityWide = 220, PictureWide = 168, WorkWide = 400;
+    private const int WideCard = 980, High = 190, Pad = 16, Between = 14, AbilityWide = 220, PictureWide = 168, WorkWide = 400;
     private const int HelpTicks = 150 * Tide.TicksPerSecond;
     private static readonly Color Soft = new("c9dae2");
 
-    /// <summary>In the middle, but never under the build menu.</summary>
-    public Rect2 Card => new(Mathf.Max(16, Math.Min(Size.X / 2 - WideCard / 2, Battle.Base != null ? Hud.MapFrame.Position.X - 8 - WideCard : Size.X)), Size.Y - High - 12, WideCard, High);
+    /// <summary>In the middle, but never under the build menu, and as wide as what it has to say.</summary>
+    public Rect2 Card
+    {
+        get
+        {
+            float wide = Battle.Selected.Count > 0 && !Battle.SubgroupType.IsBuilding && Battle.SubgroupType.Ability.Name == "" ? WideCard - AbilityWide - Between : WideCard;
+            return new(Mathf.Max(16, Math.Min(Size.X / 2 - wide / 2, Battle.Base != null ? Hud.MapFrame.Position.X - 8 - wide : Size.X)), Size.Y - High - 12, wide, High);
+        }
+    }
 
     /// <summary>The buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<Act, Rect2> Buttons => _shown;
@@ -37,7 +44,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // What stands at the right leaves its room to the middle when there is nothing to say.
         bool works = type.IsBuilding && Battle.Base != null;
         float side = works ? WorkWide : !type.IsBuilding && type.Ability.Name != "" ? AbilityWide : 0;
-        var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, WideCard - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
+        var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
         PaintTitle(now, middle, type, same);
         if (works) { PaintBuilding(now, Battle.Base!, middle, type, same); PaintWork(Battle.Base!, right, type, same); return; }
@@ -71,7 +78,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.IsBuilding) return;
         // What most of them are doing.
         (string text, bool tide) = same.Select(i => (Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
-        Plain(this, box.Position + new Vector2(box.Size.X, 20), text, 18, tide ? Sea : Soft, HorizontalAlignment.Right, Strong);
+        if (text != "Ready") Plain(this, box.Position + new Vector2(box.Size.X, 20), text, 18, tide ? Sea : Soft, HorizontalAlignment.Right, Strong);
     }
 
     private static string Doing(Snapshot now, int i) => now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : now.Order[i] switch
@@ -149,31 +156,32 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         static float Room((string Name, string Value) f) => Math.Max(Wide(f.Name.ToUpper(), 15, Title), Wide(f.Value, 19, Strong));
     }
 
-    private static readonly (Act Act, string Icon, OrderKind Waits)[] Orders =
-        [(Act.AttackMove, "fight", OrderKind.AttackMove), (Act.ReverseMove, "reverse", OrderKind.Reverse), (Act.Stop, "stop", OrderKind.None), (Act.Scatter, "scatter", OrderKind.None), (Act.Retreat, "home", OrderKind.None), (Act.AwaitTide, "wave", OrderKind.None)];
-    private static readonly (Act Act, string Icon, Stance Stance)[] Stances =
-        [(Act.Aggressive, "chase", Stance.Aggressive), (Act.Guard, "shield", Stance.Guard), (Act.HoldGround, "hold", Stance.HoldGround), (Act.HoldFire, "silent", Stance.HoldFire)];
+    private static readonly (Act Act, string Name, string Icon, OrderKind Waits)[] Orders =
+        [(Act.AttackMove, "Attack", "o-attack", OrderKind.AttackMove), (Act.ReverseMove, "Reverse", "o-back", OrderKind.Reverse), (Act.Stop, "Stop", "o-stop", OrderKind.None), (Act.Scatter, "Scatter", "o-spread", OrderKind.None), (Act.Retreat, "To safety", "o-safe", OrderKind.None), (Act.AwaitTide, "Wait tide", "o-wait", OrderKind.None)];
+    private static readonly (Act Act, string Name, string Icon, Stance Stance)[] Stances =
+        [(Act.Aggressive, "Chase", "s-chase", Stance.Aggressive), (Act.Guard, "Guard", "s-guard", Stance.Guard), (Act.HoldGround, "Hold", "s-hold", Stance.HoldGround), (Act.HoldFire, "No fire", "s-quiet", Stance.HoldFire)];
 
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
-        const float high = 45;
-        float side = Math.Min(56, (box.Size.X - 18 - 8 * 5) / 10), x = box.Position.X, y = box.End.Y - high + 2;
+        const float high = 60;
+        float side = Math.Min(62, (box.Size.X - 12 - 8 * 4) / 10), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
-        Plain(this, new Vector2(x, y - 6), "ORDERS", 15, Quiet, font: Title);
-        foreach ((Act act, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
-        x += 13;
-        Plain(this, new Vector2(x, y - 6), $"STANCE: {Keys.Of(Stances.First(s => s.Stance == stance).Act).Name.ToUpper()}", 15, Quiet, font: Title);
-        foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
+        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, name, icon, waits != OrderKind.None && Battle.Pending == waits);
+        DrawRect(new Rect2(x + 3, y + 6, 1, high - 12), new Color(Line, 0.8f));
+        x += 12;
+        foreach ((Act act, string name, string icon, Stance which) in Stances) Key(act, name, icon, which == stance);
 
-        void Key(Act act, string icon, bool lit)
+        // The sign, what it does in a word, and the key for it.
+        void Key(Act act, string name, string icon, bool lit)
         {
             var key = new Rect2(x, y, side, high);
             KeyBox(this, key, Hovers(key), lit);
-            Icon(this, icon, new Vector2(key.GetCenter().X, y + 15), 22, lit ? Dark : Ink);
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 5), Keys.Name(act).Replace("Shift + ", "Sh+").Replace("Ctrl + ", "Ct+").Replace(" + ", "+"), 14, lit ? Dark : Gold, HorizontalAlignment.Center, Strong);
+            Relief(this, icon, new Vector2(key.GetCenter().X, y + 15), 22, lit ? new Color("241400") : Brass.Lightened(0.25f));
+            Plain(this, new Vector2(key.GetCenter().X, y + 40), name, 15, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(key.GetCenter().X, y + 55), Keys.Name(act).Replace("Shift + ", "Sh+").Replace("Ctrl + ", "Ct+").Replace(" + ", "+"), 14, lit ? Dark : Gold, HorizontalAlignment.Center, Strong);
             Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = key;
-            x += side + 5;
+            x += side + 4;
         }
     }
 
@@ -203,10 +211,13 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 6, box.End.Y - 35, box.Size.X - 12, 29);
         Part(this, self, new Color(1, 1, 1, Hovers(self) ? 0.14f : 0.06f));
-        Plain(this, self.Position + new Vector2(8, 20), "Units use it alone", 16, by ? Ink : Quiet, font: Strong);
-        var turn = new Rect2(self.End.X - 48, self.Position.Y + 5, 42, 19);
-        Part(this, turn, by ? new Color("1f7a3a") : new Color("263843"), by ? Good : Quiet);
-        Part(this, new Rect2(by ? turn.End.X - 18 : turn.Position.X + 2, turn.Position.Y + 2, 16, 15), by ? Ink : Quiet);
+        Plain(this, self.Position + new Vector2(8, 20), "Automatic", 16, by ? Ink : Quiet, font: Strong);
+        // A signal lamp, as on the bridge of a ship.
+        var lamp = new Vector2(self.End.X - 15, self.GetCenter().Y);
+        DrawCircle(lamp, 9.5f, Brass.Darkened(0.35f), true, -1, true);
+        DrawCircle(lamp, 7, by ? new Color("3fdc68") : new Color("14221a"), true, -1, true);
+        DrawCircle(lamp - new Vector2(2, 2), 2, new Color(1, 1, 1, by ? 0.8f : 0.25f), true, -1, true);
+        Plain(this, new Vector2(self.End.X - 31, self.Position.Y + 20), by ? "ON" : "OFF", 16, by ? Good : Quiet, HorizontalAlignment.Right, Title);
         Button(self, _ => Battle.Do(Act.OwnAbility), new Tip("Units decide themselves", "They use the ability when they see fit.", Act.OwnAbility));
         _shown[Act.OwnAbility] = self;
     }
@@ -285,12 +296,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         string esc = "Right-click", title = "";
         (string Key, string Text)[] keys;
         if (Battle.Aiming >= 0) (title, keys) = ("Choose a target", [("Left-click", "launch"), (esc, "cancel")]);
-        else if (Battle.Placing >= 0) (title, keys) = ($"Place the {Battle.Match.World.Types[Battle.Placing].Name}", [("Left-click", "build here"), (Keys.Name(Act.Ability), "sea legs"), (esc, "cancel")]);
+        else if (Battle.Placing >= 0) (title, keys) = ($"Place the {Battle.Match.World.Types[Battle.Placing].Name}", [("Left-click", "build here"), (esc, "cancel")]);
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? "Sell" : "Repair", [("Left-click", "a building"), (esc, "cancel")]);
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), (esc, "cancel")]);
         else if (Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [("Drag", "select"), (Keys.Name(Act.Army), "whole army"), ("Right-click", "move, attack"), (Keys.Name(Act.AttackMove), "attack-move"), (Keys.Name(Act.Retreat), "to safe ground"), ("Esc", "menu")];
 
+        if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
+            keys = [keys[0], (Keys.Name(Act.Ability), Battle.PlaceOnLegs ? "without legs" : "on legs above the sea"), keys[1]];
         float head = title == "" ? 0 : Wide(title.ToUpper(), 20, Title) + 22, wide = head + keys.Sum(k => Room(k)) + 16;
         float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, y = Battle.Selected.Count > 0 ? Card.Position.Y - GroupBar.High - 64 : Size.Y - 58;
         var box = new Rect2(Mathf.Clamp(Size.X / 2 - wide / 2, 16, Math.Max(16, right - wide)), y, wide, 46);

@@ -151,8 +151,8 @@ void fragment() {
 		vec3 coat = coat_of(country, body, facing, coarse, far) * (0.30 + 1.25 * min(bright, 0.75));
 		coat = mix(colour.rgb * vec3(0.62, 0.62, 0.60), coat, pale);
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
-		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.25 + 1.15 * min(bright * bright, 0.55)) + 0.015;
-		painted = mix(coat, mark, trim);
+		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.46 + 1.25 * min(bright * bright, 0.55)) + 0.02;
+		painted = mix(coat, mark, trim) * (walks > 0.5 ? 1.7 : 1.15);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	ALBEDO = remembered(painted, max(sight, 0.25));

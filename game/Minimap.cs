@@ -125,8 +125,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
-            DrawCircle(at, 11, new Color(0, 0, 0, 0.55f));
-            DrawArc(at, 10, 0, Mathf.Tau, 24, now.Owner[v] < 0 ? Ink : TeamColour[now.Owner[v]], 4);
+            // A flame on a disc in the colour of its owner. Rings are only for news.
+            DrawCircle(at, 11, new Color(0, 0, 0, 0.7f), true, -1, true);
+            DrawCircle(at, 9.5f, now.Owner[v] < 0 ? new Color("5b6a73") : TeamColour[now.Owner[v]].Darkened(0.15f), true, -1, true);
+            Icon(this, "vent", at, 14, Colors.White);
         }
         for (int i = 0; i < now.Count; i++)
         {
@@ -142,7 +144,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
                 continue;
             }
-            float size = now.Kind[i] switch { Mover.Ship => 7, Mover.Foot => 4, _ => 5 };
+            float size = now.Kind[i] switch { Mover.Ship => 8, Mover.Foot => 5, _ => 6 };
             // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
             if (now.Team[i] != Battle.Player)
             {
@@ -150,8 +152,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Diamond(at, size * 0.78f, TeamColour[now.Team[i]]);
                 continue;
             }
-            DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1), Vector2.One * (size + 2)), new Color(0, 0, 0, 0.6f));
-            DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]]);
+            DrawRect(new Rect2(at - Vector2.One * (size / 2 + 1.2f), Vector2.One * (size + 2.4f)), Battle.Selected.Contains(i) ? Colors.White : new Color(0, 0, 0, 0.6f));
+            DrawRect(new Rect2(at - Vector2.One * size / 2, Vector2.One * size), TeamColour[now.Team[i]]);
         }
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)
@@ -205,9 +207,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float age = (float)(Battle.Alerts.Clock - alert.Born), old = (float)(Battle.Alerts.Clock - alert.Last);
             if (old > 7 || age > 1 && old % 0.7f > 0.45f && alert != Battle.Alerts.Shown) continue;
             Vector2 at = box.Position + new Vector2(alert.Place.X, alert.Place.Z) * scale;
-            float radius = Mathf.Lerp(60, 11, Mathf.Clamp(age / 0.8f, 0, 1));
-            DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.7f), 5, true);
-            DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 2.5f, true);
+            float radius = Mathf.Lerp(46, 14, Mathf.Clamp(age / 0.8f, 0, 1));
+            DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
+            DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 1.8f, true);
         }
         // What the camera sees.
         var corners = new List<Vector2>();
