@@ -3,8 +3,12 @@ namespace TidebreakWars.Rules;
 // Hackers of the computer: where they go, and who goes for those of the enemy.
 public sealed partial class Builder
 {
+    private readonly Dictionary<int, (int Cell, int Until)> _refused = []; // for each hacker, by id: where he did not go when he was sent. Only looked up
+
+    private int _nextHacker;                        // one that is lost is not replaced at once
+
     /// <summary>How many it wants. They open the way through turrets, so they come with an army that has something to open.</summary>
-    private int HackersWanted => _level == BotLevel.Easy || Me.Supply < 20 ? 0 : _level >= BotLevel.Hard && Me.Supply > 45 ? 2 : 1;
+    private int HackersWanted => _level == BotLevel.Easy || Me.Supply < 20 || _world.Tick < _nextHacker ? 0 : _level >= BotLevel.Hard && Me.Supply > 45 ? 2 : 1;
 
     /// <summary>
     /// A hacker goes with an attack and stops what stands in its way. While the army is at home it looks for something that
@@ -21,11 +25,19 @@ public sealed partial class Builder
         foreach (int hacker in hackers)
         {
             if (_world.Aim[hacker] >= 0) continue;                  // it is at work
+            // He has not gone, because the sea would cut him off there. Something else comes first for a while.
+            if (_way[hacker] >= 0 && _world.Order[hacker] == OrderKind.None && Far(_world.CellOf(hacker), _way[hacker]) > 95_000L * 95_000)
+            {
+                _refused[_world.IdOf(hacker)] = (_way[hacker], _world.Tick + 45 * Second);
+                _way[hacker] = -1;
+            }
             int here = _world.CellOf(hacker), old = _way[hacker], best = -1;
+            var refused = _refused.GetValueOrDefault(_world.IdOf(hacker), (-1, 0));
             long most = 0;
             foreach ((int enemy, int at) in Enemies())
             {
                 UnitType type = _world.TypeOf(enemy);
+                if (at == refused.Item1 && _world.Tick < refused.Item2) continue;
                 if (!type.IsBuilding || at != old && taken.Contains(at) || _world.PasswordsLeft(enemy) > 0 && View.CanSee(enemy)) continue;
                 // With the army it works on what the army meets. Alone it stays away from everybody who could catch it.
                 long far = Far(here, at), army = front < 0 ? long.MaxValue : Far(front, at);

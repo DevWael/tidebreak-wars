@@ -17,8 +17,9 @@ public readonly record struct HackView(int Building, int Hacker, bool Done, floa
 
 /// <param name="Types">Of the buildings, one for each weapon.</param>
 /// <param name="Left">Ticks until he can strike.</param>
-/// <param name="Held">Too little power, or the sea, has stopped the countdown.</param>
-public sealed record PowerState(int Player, int Team, int[] Types, int Left, int Needed, bool Held);
+/// <param name="Held">Too little power, the sea or a hacker has stopped the countdown.</param>
+/// <param name="Hacked">It was the hacker.</param>
+public sealed record PowerState(int Player, int Team, int[] Types, int Left, int Needed, bool Held, bool Hacked = false);
 
 /// <param name="From">The slot of the building it came from, or -1 when it is gone.</param>
 /// <param name="Home">Where that building stood when it launched.</param>
@@ -87,6 +88,9 @@ public sealed class Snapshot
     public readonly bool[] Exposed = new bool[Capacity];
     /// <summary>Links of hackers that the player knows of: to his own buildings, from his own hackers, and what he sees.</summary>
     public readonly List<HackView> Hacks = [];
+    /// <summary>For an enemy building in sight: ticks until its new passwords are old, and whether a jammer that the player sees keeps hackers out.</summary>
+    public readonly int[] Passwords = new int[Capacity];
+    public readonly bool[] Sealed = new bool[Capacity];
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -187,6 +191,11 @@ public sealed class Snapshot
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i]) continue;
+            if (Kind[i] == Mover.Fixed && Team[i] != Battle.Player)
+            {
+                (Passwords[i], Sealed[i]) = (world.PasswordsLeft(i), false);
+                for (int j = 0; j < Count && !Sealed[i]; j++) Sealed[i] = Alive[j] && Team[j] == Team[i] && world.TypeOf(j).Jams > 0 && world.DistanceBetween(i, j) < (long)world.JamsWithin(j) * world.JamsWithin(j);
+            }
             if (Kind[i] == Mover.Fixed && world.IsHacked(i))
             {
                 int hacker = world.HackerOf(i), left = world.HackLeft(i);
@@ -205,7 +214,7 @@ public sealed class Snapshot
         for (int p = 0; p < match.Players.Length; p++)
         {
             int[] types = [.. match.PowersOf(p).Select(i => world.Type[i])];
-            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), match.ChargeNeeded(p), match.IsHeld(p)));
+            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), match.ChargeNeeded(p), match.IsHeld(p), match.PowersOf(p).All(world.IsHacked)));
         }
         Strikes.Clear();
         foreach (Strike strike in match.Strikes)

@@ -31,6 +31,9 @@ public sealed partial class World
     private bool Reaches(int i, int target) => DistanceTo(target, X[i], Y[i]) <= TypeOf(i).Hacks;
     /// <summary>It has nothing to shoot with, so on an attack-move it goes no further than it is safe.</summary>
     private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0;
+    /// <summary>It walks by itself. A friend that brushes past and pushes it aside does not count.</summary>
+    private bool Walks(int i) => IsMoving(i) && !StopsToFight(i);
+    private bool IsCovered(int hacker) => TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);
 
     /// <summary>The work of a hacker: what it was ordered to do, or what is worth most within its reach.</summary>
     private void Hack(int i)
@@ -40,7 +43,10 @@ public sealed partial class World
         {
             int prey = _target[i];
             if (prey < 0 || !Knows(i, prey) || !IsPrey(i, prey)) { _target[i] = Aim[i] = -1; _work[i] = 0; Halt(i); NextWaypoint(i); return; }
-            if (!Shows(i, prey) || !Reaches(i, prey))
+            // With more to do it goes on when the building has new passwords.
+            if (_plan[i].Count > 0 && !IsHacked(prey) && PasswordsLeft(prey) > 0) { (_target[i], Aim[i], _work[i]) = (-1, -1, 0); Halt(i); NextWaypoint(i); return; }
+            // In the water it cannot work, so it swims on to dry land.
+            if (!Shows(i, prey) || !Reaches(i, prey) || IsSwimming(i))
             {
                 (Aim[i], _work[i]) = (-1, 0);
                 if ((Tick + _beat[i]) % 20 == 0 && !_queued[i] && !IsMoving(i)) Follow(i);
@@ -51,7 +57,7 @@ public sealed partial class World
         }
         else
         {
-            bool may = Order[i] is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire;
+            bool may = Order[i] is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire && !IsSwimming(i);
             if (Aim[i] >= 0 && (!may || !Shows(i, Aim[i]) || !Reaches(i, Aim[i]) || HackerOf(Aim[i]) != i && !CanBeHacked(Aim[i]))) (Aim[i], _work[i]) = (-1, 0);
             if (may && Aim[i] < 0 && (Tick + _beat[i]) % 20 == 0) Aim[i] = WorthHacking(i);
             if (Aim[i] < 0) return;
@@ -59,12 +65,13 @@ public sealed partial class World
         int target = Aim[i];
         FaceTowards(i, X[target] - X[i], Y[target] - Y[i]);
         if (IsHacked(target)) return;
-        // Whoever walks, swims or is under fire has to start again, and so has everybody when the passwords are new.
-        if (_moved[i] || IsSwimming(i) || Tick - _lastHit[i] < 2 || !CanBeHacked(target)) { _work[i] = 0; return; }
+        // Whoever walks or is under fire has to start again, and so has everybody when the passwords are new.
+        if (Walks(i) || Tick - _lastHit[i] < 2 || !CanBeHacked(target)) { _work[i] = 0; return; }
         if (_work[i]++ == 0) Note(EventKind.Hacking, target, i);
         if (_work[i] < BreakInTicks) return;
         _work[i] = 0;
         (_hackedBy[target], _hackedUntil[target], _passwords[target]) = (IdOf(i), Tick + HackTicks, Tick + HackTicks + PasswordTicks);
+        if (!IsCovered(i) && Views.Count > 0) Views[Team[target]].ShotBy(i);
         Note(EventKind.Hacked, target, i);
     }
 
@@ -97,10 +104,9 @@ public sealed partial class World
             if (_hackedUntil[i] == Tick) { Note(EventKind.HackOver, i, -1); continue; }
             if (!IsHacked(i)) continue;
             int hacker = HackerOf(i);
-            if (hacker >= 0 && Aim[hacker] == i && !_moved[hacker] && Tick - _lastHit[hacker] >= 2 && Reaches(hacker, i) && !IsSealed(i))
+            if (hacker >= 0 && Aim[hacker] == i && !Walks(hacker) && Tick - _lastHit[hacker] >= 2 && Reaches(hacker, i) && !IsSealed(i))
             {
-                bool covered = TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);
-                if (!covered && Views.Count > 0 && Tick % WorkEvery == 0) Views[Team[i]].ShotBy(hacker);
+                if (!IsCovered(hacker) && Views.Count > 0 && Tick % WorkEvery == 0) Views[Team[i]].ShotBy(hacker);
                 continue;
             }
             // It works again in the next tick.

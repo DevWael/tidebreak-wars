@@ -125,6 +125,83 @@ public class HackerTests
     }
 
     [Fact]
+    public void A_friend_who_brushes_past_does_not_cut_the_link()
+    {
+        (int hacker, int turret) = Set();
+        Run(World.BreakInTicks + 10);
+        Assert.True(_world.IsHacked(turret));
+        int tank = Add("halberd", 0, _world.CellOf(hacker) + 12 * Map.Width), x = _world.X[hacker], y = _world.Y[hacker];
+        _world.Give(new Command(0, OrderKind.Move, _world.CellOf(hacker) - 14 * Map.Width, -1, [tank]));
+        Run(8 * Tide.TicksPerSecond);
+        Assert.True(Math.Abs(_world.X[hacker] - x) + Math.Abs(_world.Y[hacker] - y) > 100, "nobody pushed him");
+        Assert.True(_world.IsHacked(turret));
+    }
+
+    [Fact]
+    public void What_was_planned_behind_a_hack_is_done()
+    {
+        (int hacker, int turret) = Set();
+        int plant = Add("fusion-plant", 1, Home + 12 * Map.Width);
+        _world.Views[0].Light(-1, _world.X[plant], _world.Y[plant], TeamView.FromAbove, 20_000, int.MaxValue);
+        _world.Give(new Command(0, OrderKind.Attack, -1, plant, [hacker], Queue: true));
+        _world.Give(new Command(0, OrderKind.Move, Home + 60, -1, [hacker], Queue: true));
+        bool both = false;
+        Run(60 * Tide.TicksPerSecond, () => both |= _world.IsHacked(plant));
+        Assert.True(both);
+        Assert.Empty(_world.PlanOf(hacker));
+        Assert.True(World.DistanceTo(_world.CellOf(hacker), Home + 60) < 10_000L * 10_000);
+    }
+
+    [Theory]
+    [InlineData("pillbox", 60)]
+    [InlineData("sentinel-turret", 70)]
+    public void On_guard_he_holds_the_whole_link(string what, int metres)
+    {
+        int turret = Add(what, 1, Home, Stance.Guard), hacker = Add("hacker", 0, Home + metres / 2, Stance.Guard);
+        _world.OpenEyes(mapKnown: true, light: false);
+        _world.Views[0].Light(-1, _world.X[turret], _world.Y[turret], TeamView.FromAbove, 20_000, int.MaxValue);
+        int longest = 0, now = 0;
+        Run(40 * Tide.TicksPerSecond, () => { now = _world.IsHacked(turret) ? now + 1 : 0; longest = Math.Max(longest, now); });
+        Assert.True(_world.Alive[hacker]);
+        Assert.InRange(longest, World.HackTicks - 5, World.HackTicks);
+    }
+
+    [Fact]
+    public void He_opens_turrets_that_reach_further_than_usual()
+    {
+        var match = new Match(Today.Bases(5).With("egypt", "france"));
+        World world = match.World;
+        int turret = world.Add(world.Types.Find("sentinel-turret"), 1, Home + 90), hacker = world.Add(world.Types.Find("codebreaker"), 0, Home + 30);
+        world.Add(world.Types.Find("fusion-plant"), 1, Today.Home(1, Mover.Land) + 25);
+        match.Step();
+        match.Give(new Command(0, OrderKind.AttackMove, Home + 90, -1, [world.IdOf(hacker)]));
+        bool hacked = false;
+        for (int t = 0; t < 70 * Tide.TicksPerSecond && !hacked; t++) { match.Step(); hacked = world.IsHacked(turret); }
+        Assert.True(hacked, $"{Numbers.Sqrt(world.DistanceBetween(turret, hacker)) / 1000} m, alive {world.Alive[hacker]}, {world.Order[hacker]}");
+    }
+
+    [Fact]
+    public void Who_swims_goes_on_to_dry_land()
+    {
+        while (Tide.Phase(_world.Tick) != TidePhase.Flood) _world.Step();
+        // A building on dry land, and a hacker in the water that is too far away to reach it.
+        Map map = _world.Map;
+        bool Wet(int c) => map.Has(c) && map.IsClosed(Mover.Land, c, _world.Tick) && map.CanPark(Mover.Foot, c);
+        int Metres(int a, int b) => Numbers.Sqrt(World.DistanceTo(a, b)) / 1000;
+        int[] shore = [.. Enumerable.Range(0, Map.Cells).Where(c => map.Has(c) && !Wet(c) && map.CanPark(Mover.Foot, c) && Metres(c, Home) is > 45 and < 60)];
+        int wet = Enumerable.Range(0, Map.Cells).Where(c => Wet(c) && Metres(c, Home) is > 78 and < 84).MinBy(c => shore.Min(s => World.DistanceTo(s, c)));
+        int plant = Add("fusion-plant", 1, Home), hacker = Add("hacker", 0, wet);
+        (_world.X[hacker], _world.Y[hacker]) = (Map.CentreX(wet), Map.CentreY(wet));
+        Assert.True(_world.IsSwimming(hacker));
+        _world.Give(new Command(0, OrderKind.Attack, -1, plant, [hacker]));
+        // The way up may be long, but he never treads water while there is one.
+        int idle = 0;
+        Run(100 * Tide.TicksPerSecond, () => idle = _world.IsSwimming(hacker) && !_world.IsMoving(hacker) ? idle + 1 : 0);
+        Assert.InRange(idle, 0, 60);
+        Assert.True(World.DistanceTo(_world.CellOf(hacker), wet) > 20_000L * 20_000);
+    }
+
+    [Fact]
     public void A_hacked_base_has_no_power_no_income_and_no_countdown()
     {
         var match = new Match(Today.Bases(4));

@@ -277,6 +277,7 @@ public sealed partial class Builder
             if (_busyAt[factory] > _world.Tick || Me.Queue.Any(j => j.Maker == id)) continue;
             if (Me.Money < 1500 && score < most * (_growing && Guarding ? 10 : 7) / 10) continue;
             Give(OrderKind.Build, -1, [factory], type);
+            if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }

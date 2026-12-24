@@ -98,11 +98,10 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
         if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
         {
-            World world = Battle.Match.World;
-            int seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
-            return world.IsHacked(unit) ? ($"hacked for {seconds(world.HackLeft(unit))} s more", Good) : world.IsSealed(unit) ? ("a jammer keeps hackers out", Bad)
-                : world.PasswordsLeft(unit) > 0 ? ($"new passwords: again in {seconds(world.PasswordsLeft(unit))} s", Gold)
-                : ($"hack it: {seconds(World.BreakInTicks)} s to break in, then it stands still for {seconds(World.HackTicks)} s" + (now.Type[unit] is var t && world.Types[t].Income > 0 ? " and pays you" : ""), Good);
+            static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
+            return now.Hacks.FirstOrDefault(h => h.Building == unit && h.Done) is { Done: true } held ? ($"hacked for {Seconds(held.Ticks)} s more", Good) : now.Sealed[unit] ? ("a jammer keeps hackers out", Bad)
+                : now.Passwords[unit] > 0 ? ($"new passwords: again in {Seconds(now.Passwords[unit])} s", Gold)
+                : ($"hack it: {Seconds(World.BreakInTicks)} s to break in, then it stands still for {Seconds(World.HackTicks)} s" + (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? " and pays you" : ""), Good);
         }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
