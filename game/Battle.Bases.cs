@@ -101,11 +101,25 @@ public partial class Battle
         (_checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, PlaceOnLegs, Now.Tick);
     }
 
+    /// <summary>The building as it would stand there, in the colour of the answer.</summary>
+    private void DrawGhost()
+    {
+        if (Placing < 0 || PlaceCell < 0) { Buildings.HideGhost(); return; }
+        UnitType type = Match.World.Types[Placing];
+        bool floats = PlaceGround == Footing.Deep;
+        // The middle of an even number of cells lies between two of them.
+        float x = Map.CentreX(PlaceCell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(PlaceCell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
+        float ground = Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
+        Color colour = PlaceState != Site.Fine ? BuildingModels.Refused : PlaceGround switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => PlaceOnLegs ? BuildingModels.Deep : BuildingModels.Floods };
+        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, PlaceOnLegs, floats), z), Player, PlaceOnLegs, colour);
+    }
+
     private void PutDown()
     {
         if (PlaceCell < 0) return;
         if (PlaceState != Site.Fine) { _sounds.Play("deny"); return; }
         _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
+        Alerts.Settle(Placing);
         Count();
         _sounds.Play("order");
         // With more of the same ready and Shift held, the next one follows.
@@ -144,7 +158,14 @@ public partial class Battle
         if (Placing < 0 && Tool == Tool.None) return false;
         if (!button.Pressed) return true;
         if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
-        if (Placing >= 0) { PutDown(); return true; }
+        if (Placing >= 0)
+        {
+            // Where the click was, not where the mouse was at the last picture.
+            Pointer = GroundUnder(button.Position);
+            FindPlace();
+            PutDown();
+            return true;
+        }
         int at = UnitAt(button.Position, Player);
         if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
         if (!button.ShiftPressed) Tool = Tool.None;

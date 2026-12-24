@@ -36,7 +36,7 @@ public sealed class BaseView(Match match)
     public bool[] Offline { get; } = new bool[Snapshot.Capacity];
     public bool[] NoPower { get; } = new bool[Snapshot.Capacity];
     public bool[] Legs { get; } = new bool[Snapshot.Capacity];
-    private int _asked = -AskEvery;
+    private int _asked = -AskEvery, _buildings;
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
     public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0).Select(t => t.Index)];
@@ -49,13 +49,16 @@ public sealed class BaseView(Match match)
         _jobs.Clear();
         foreach (Job job in player.Queue)
             _jobs.Add(new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(job, Battle.Player)));
+        int buildings = 0;
         for (int i = 0; i < world.Count; i++)
         {
             if (!world.Alive[i] || world.Player[i] != Battle.Player || world.Kind[i] != Mover.Fixed) continue;
+            buildings = buildings * 31 + world.IdOf(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
         }
-        if (world.Tick - _asked < AskEvery && world.Tick >= _asked) return;
-        _asked = world.Tick;
+        // A new or lost building changes at once what can be made.
+        if (world.Tick - _asked < AskEvery && world.Tick >= _asked && buildings == _buildings) return;
+        (_asked, _buildings) = (world.Tick, buildings);
         for (int type = 0; type < _types.Count; type++)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }

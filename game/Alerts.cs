@@ -51,7 +51,7 @@ public sealed class Alerts(Battle battle)
 
     public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1)
     {
-        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && Clock - a.Last < MergeTime && (kind is AlertKind.Arrived or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
         if (alert == null)
         {
             _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent });
@@ -65,6 +65,9 @@ public sealed class Alerts(Battle battle)
     }
 
     public bool Has(AlertKind kind, Vector3 place) => _all.Any(a => a.Kind == kind && Clock - a.Last < MergeTime && Flat(a.Place - place).Length() < MergeReach);
+
+    /// <summary>A building that was ready has its place now.</summary>
+    public void Settle(int type) => _all.RemoveAll(a => a.Kind == AlertKind.Ready && a.Types.ContainsKey(type));
 
     /// <summary>Units that are gone: soon others can have their numbers.</summary>
     public void Forget(Predicate<int> gone) { foreach (Alert alert in _all) alert.Units.RemoveWhere(gone); }
@@ -162,7 +165,7 @@ public sealed class Alerts(Battle battle)
     /// <summary>"3 Halberds", or "5 units" when they are mixed.</summary>
     private string Names(Alert alert)
     {
-        if (alert.Types.Count > 1) return $"{alert.Count} units";
+        if (alert.Types.Count > 1) return $"{alert.Count} {(alert.Types.Keys.All(t => battle.Match.World.Types[t].IsBuilding) ? "buildings" : "units")}";
         string name = battle.Match.World.Types[alert.Types.Keys.First()].Name;
         return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {name}s";
     }

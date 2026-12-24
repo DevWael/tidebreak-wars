@@ -15,6 +15,15 @@ public partial class Main : Node
         "Like Hard, but it compares more plans. One extra unit in each wave, at most 42.",
     ];
 
+    // In a match with bases the computer has the same money, prices and army limit as the player.
+    private static readonly string[] BaseLevelText =
+    [
+        "Builds slowly, with long rests. One factory, small attacks.",
+        "Builds steadily with two factories and four extractors.",
+        "Builds without a rest and attacks with larger armies.",
+        "Like Hard, with more factories, extractors and scouts.",
+    ];
+
     // How the computer led its army, in the order of Temper.
     private static readonly string[] TemperText = ["carefully, sparing its units", "boldly, trading units for ground", "patiently, playing for the next tide"];
 
@@ -174,7 +183,7 @@ public partial class Main : Node
             var column = new VBoxContainer();
             levels.AddChild(column);
             AddKey(column, $"Start: {level}", () => LoadMatch(level), level == BotLevel.Easy).CustomMinimumSize = new Vector2(270, 56);
-            Label about = Words(column, LevelText[(int)level], 15, new Color("a9bfca"));
+            Label about = Words(column, (Settings.WithBases ? BaseLevelText : LevelText)[(int)level], 15, new Color("a9bfca"));
             about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             about.CustomMinimumSize = new Vector2(270, 0);
         }
@@ -260,7 +269,7 @@ public partial class Main : Node
             $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.Level} in {seconds / 60}:{seconds % 60:00}\n" +
             $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
-            $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" +
+            (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.";
         SaveMatch(battle, facts);
         VBoxContainer box = Open(won ? "VICTORY" : "DEFEAT", won ? "You used the sea better" : "The sea was on their side");

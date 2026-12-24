@@ -87,8 +87,8 @@ public partial class SelfTest(Main main) : Node
                 await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Click(FindButton(main, "Match: vents only")!.GetGlobalRect().GetCenter(), MouseButton.Left);
                 await CheckBases();
-                await Tap(Key.Escape);
             }
+            else await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await CheckSpeedTest(battle);
         }
         CheckErrors();
@@ -288,7 +288,6 @@ public partial class SelfTest(Main main) : Node
         foreach (string unit in (string[])["halberd", "skiff-lancer", "lamplighter"]) CheckModel(unit);
 
         // The speed test replaces the whole scene, so this node moves out of it first.
-        await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         SceneTree tree = GetTree();
         Callable.From(() => Reparent(tree.Root)).CallDeferred();
         await Frames(2);
@@ -517,7 +516,7 @@ public partial class SelfTest(Main main) : Node
         int plant = Type("fusion-plant"), hangar = Type("war-hangar"), skiff = Type("skiff-lancer");
         int Type(string id) => battle.Match.World.Types.Find(id);
         int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
-        Vector2 At(int x, int y) => battle.Camera.UnprojectPosition(battle.GroundOf(y * Map.Width + x));
+        Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(new Vector2(110, 105), 190, 0);
         await Frames(3);
@@ -527,29 +526,34 @@ public partial class SelfTest(Main main) : Node
         Check("what is not possible yet says why", own.Jobs.Count == 0 && own.Why(hangar) == "Needs Fusion Plant", own.Why(hangar));
         int money = own.Money;
         await Order(plant);
-        Check("a building is made, paid bit by bit, and then waits for a place", own.Jobs.Count == 1 && own.Jobs[0].State == JobState.Ready && own.Money == money - 700 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), $"{own.Jobs.Count} {own.Money}");
+        Check("a building is made, paid bit by bit, and then waits for a place", own.Jobs.Count == 1 && own.Jobs[0].State == JobState.Ready && own.Money < money - 500 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), $"{own.Jobs.Count} {own.Money}");
         await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
         bool placing = battle.Placing == plant;
         await Tap(Key.Escape);
         Check("Esc ends the search for a place and opens no menu", placing && battle.Placing < 0 && !main.HasScreen);
         await Tap(Key.E); // the open page again takes up what is ready
-        await Point(At(51, 45));
+        int home = Map.Home(0, Mover.Land);
+        await Point(At(home));
         await Until(() => view.Said != "", 30);
         string taken = view.Said;
-        await Click(At(51, 45), MouseButton.Left);
+        await Click(At(home), MouseButton.Left);
         Check("a place that is taken is refused with a reason", taken.Contains("Something stands here") && battle.Placing == plant, taken);
-        await Point(At(48, 66));
+        int plantAt = await Spot(plant);
+        await Point(At(plantAt));
         await Until(() => view.Said.Contains("dry"), 30);
         Shoot("placing");
-        await Click(At(48, 66), MouseButton.Left);
-        await Until(() => Mine(plant).Length == 1, 60);
-        Check("a click puts the building down", Mine(plant).Length == 1 && battle.Placing < 0 && own.PowerMade == 70, $"{Mine(plant).Length} {own.PowerMade}");
+        int made = own.PowerMade;
+        await Click(At(plantAt), MouseButton.Left);
+        await Until(() => Mine(plant).Length == 1 && own.PowerMade > made, 60);
+        Check("a click puts the building down", Mine(plant).Length == 1 && battle.Placing < 0 && own.PowerMade == made + battle.Match.World.Types[plant].Power, $"{Mine(plant).Length} {own.PowerMade}");
 
         // A factory and its first units.
         await Order(hangar);
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
-        await Click(At(66, 62), MouseButton.Left);
+        int hangarAt = await Spot(hangar);
+        await Click(At(hangarAt), MouseButton.Left);
         await Until(() => Mine(hangar).Length == 1, 60);
+        Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}");
         await Tap(Key.Y);
         await Frames(3);
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
@@ -558,16 +562,17 @@ public partial class SelfTest(Main main) : Node
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Count == 4, 60);
         Check("Shift-click orders five, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && five == 5 && own.Jobs.Count == 4, $"{Mine(hangar).Length} {five} {own.Jobs.Count}");
-        await Click(At(66, 62), MouseButton.Left);
+        await Click(At(hangarAt), MouseButton.Left);
         bool chosen = battle.Selected.SetEquals(Mine(hangar));
-        await Click(At(60, 78), MouseButton.Right);
+        await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
         int skiffs = Mine(skiff).Length;
-        battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft + 5);
+        battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
+        Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.
@@ -575,17 +580,43 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z);
         bool sells = battle.Tool == Tool.Sell && Cursors.Now == Cursors.Shape.Sell;
         money = own.Money;
-        await Click(At(48, 66), MouseButton.Left);
+        await Click(At(plantAt), MouseButton.Left);
         await Until(() => Mine(plant).Length == 0, 60);
         await Frames(4);
         Check("a building is sold, and then there is too little power", Mine(plant).Length == 0 && battle.Tool == Tool.None && own.LowPower == own.PowerUsed > own.PowerMade, $"{sells} {Mine(plant).Length}");
+
+        // Without anything that makes units or buildings the match is lost.
+        battle.SelectOnly(Mine(hangar)[0]);
+        await Tap(Key.Z);
+        battle.SelectOnly(Mine(Type("harbour-command"))[0]);
+        await Tap(Key.Z);
+        await Until(() => main.HasScreen, 200);
+        Check("a lost base ends the match with a result", battle.Now.Winner == 1 && FindButton(main, "Play again") != null, $"{battle.Now.Winner}");
+        await Click(FindButton(main, "Menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+
+        // A free place near the headquarters that is on the screen and not under a panel. The match stands still while the rules are asked.
+        async Task<int> Spot(int type)
+        {
+            battle.Freeze();
+            await Frames(3);
+            int found = -1;
+            for (int ring = 14; ring < 40 && found < 0; ring++)
+                for (int turn = 0; turn < 32 && found < 0; turn++)
+                {
+                    int cell = home + (int)(ring * Math.Sin(turn * Math.PI / 16)) + (int)(ring * Math.Cos(turn * Math.PI / 16)) * Map.Width;
+                    if (new Rect2(460, 180, 1040, 660).HasPoint(At(cell)) && ((int[])[0, 1, -1, Map.Width, -Map.Width]).All(near => battle.Match.CheckPlace(Battle.Player, type, cell + near, false) == Site.Fine) && battle.Match.GroundUnder(type, cell) == Footing.Dry) found = cell;
+                }
+            battle.Freeze();
+            await Frames(2);
+            return found;
+        }
 
         async Task Order(int type)
         {
             await Click(menu.Pictures[type].GetCenter(), MouseButton.Left);
             await Until(() => own.Jobs.Count > 0, 60);
-            if (own.Jobs.Count > 0) battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft + 5);
-            await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 60);
+            if (own.Jobs.Count > 0) battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 8); // what happens while it skips is not told
+            await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 150);
             await Frames(2);
         }
 

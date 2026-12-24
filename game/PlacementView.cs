@@ -112,7 +112,8 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             Site.NeedsLegs => "Needs sea legs here", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
-        if (Battle.PlaceState is Site.Unseen or Site.TooFar or Site.Uneven or Site.NeedsVent && type.Income == 0) return;
+        // What the ground is only matters when legs or the tide could still make it a good place.
+        if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
         int cost = Battle.Match.LegsCost(type.Index);
         string key = Keys.Name(Act.Ability);
         switch (Battle.PlaceGround)
@@ -126,7 +127,10 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
 
         void Say(string text, Color colour)
         {
-            Plate(this, at, text, 17, colour);
+            // Left of the mouse when the build menu would cover it.
+            float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, 17, Strong));
+            if (left < at.X) left = Math.Min(left, GetViewport().GetMousePosition().X - 24 - Wide(text, 17, Strong));
+            Plate(this, at with { X = left }, text, 17, colour);
             Said += text + "\n";
             at.Y += 26;
         }

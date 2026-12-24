@@ -42,7 +42,12 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
+A button on the start screen chooses between two kinds of match:
+
+- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
+- **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes about 10 minutes.
+
+**The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for five units, right-click to take one back. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
 **Settings**, on the start screen and the pause screen (Esc), hold the graphics, video and sound. "Find the best for me" measures the computer and chooses the graphics preset. The start screen also has a **speed test**.
 
@@ -162,7 +167,7 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **The hidden map:** you see what your units see. The rest is an old sea chart until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "Map: hidden" on the start screen switches to a known map; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
-**Known limits:** no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
+**Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
 ## Document tools
 

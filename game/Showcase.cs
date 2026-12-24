@@ -65,14 +65,15 @@ public partial class Showcase(Main main, string folder) : Node
             await Mouse(main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().X, main.Hud!.Part<SelectionPanel>().Buttons[Act.Retreat].GetCenter().Y);
             await Frames(2);
         });
-        await Scene("bases", 20, new Vector2(105, 100), 150, async () =>
+        await Scene("bases", 20, new Vector2(150, 125), 150, async () =>
         {
             Make("fusion-plant");
-            for (int n = 0; n < 40; n++) { await Frames(2); }
-            _battle.SkipTo(20 + 15 * 20 + 10);
+            await Frames(4);
+            _battle.SkipTo(330);
             await Frames(4);
             _battle.StartPlacing(Type("fusion-plant"));
-            await Mouse(1160, 330);
+            Vector2 at = _battle.Camera.UnprojectPosition(_battle.GroundOf(69 * Map.Width + 92)); // the flats beside the plateau
+            await Mouse(at.X, at.Y);
             await Frames(4);
         }, bases: true);
         await Scene("hangar", 20, new Vector2(105, 100), 150, async () =>
@@ -108,10 +109,14 @@ public partial class Showcase(Main main, string folder) : Node
         if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
         _battle.SkipTo(tick);
         _battle.LookFrom(place, zoom, 0);
-        await Frames(3);
+        await Frames(1);
+        GetViewport().Disable3D = true; // the world is only drawn for the picture itself
+        await Frames(2);
         await act();
         ulong until = Time.GetTicksMsec() + 400; // the ways are worked out beside the drawing
         do await Frames(3); while (Time.GetTicksMsec() < until);
+        GetViewport().Disable3D = false;
+        await Frames(3);
         GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
         Hold(Key.Shift, false);
         await Frames(1);

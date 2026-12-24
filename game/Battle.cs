@@ -110,6 +110,7 @@ public partial class Battle : Node3D
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Keys.Holds(Act.TidePreview);
+        DrawGhost();
         Draw((float)played);
     }
 

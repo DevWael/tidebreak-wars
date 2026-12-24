@@ -62,7 +62,7 @@ public static class Keys
     public sealed record Info(string Name, Combo First, Combo Second, string Note = "");
 
     public static readonly (string Name, Act First)[] Parts =
-        [("Select", Act.Army), ("Orders", Act.AttackMove), ("Stances", Act.Aggressive), ("Match", Act.Freeze), ("View", Act.ScrollLeft), ("Base (comes with base building)", Act.Structures)];
+        [("Select", Act.Army), ("Orders", Act.AttackMove), ("Stances", Act.Aggressive), ("Match", Act.Freeze), ("View", Act.ScrollLeft), ("Base", Act.Structures)];
 
     private static readonly Dictionary<Act, Info> _info = new()
     {
@@ -75,7 +75,7 @@ public static class Keys
         [Act.ForceMove] = new("Force move", Key.G, default, "Then click a place"),
         [Act.Stop] = new("Stop", Key.S, default),
         [Act.Scatter] = new("Scatter", Key.X, new(Key.X, Ctrl: true)),
-        [Act.Ability] = new("Use the ability", Key.F, default),
+        [Act.Ability] = new("Use the ability", Key.F, default, "While finding a place for a building: with or without sea legs"),
         [Act.OwnAbility] = new("Units use it by themselves, or not", new(Key.F, Ctrl: true), default, "For the selected units of one type"),
         [Act.Retreat] = new("Back to safe ground", Key.B, default, "Land units go where it stays dry, ships where it stays deep"),
         [Act.AwaitTide] = new("Wait for the sea", new(Key.V, Shift: true), default, "A step in the queue: tanks wait for the Ebb, ships for the Flood"),
@@ -197,6 +197,7 @@ public static class Keys
             $"Shift with any order: it waits behind the others, and the way is drawn. {N(Act.AwaitTide)}: wait for the sea. {N(Act.Planning)}: plan orders, then start them together. {N(Act.Freeze)}: the match stands still.\n" +
             $"{N(Act.Stop)}: stop. {N(Act.Scatter)}: scatter. {N(Act.Ability)}: ability. {N(Act.OwnAbility)}: units use it by themselves. {N(Act.Retreat)}: back to safe ground. Hold {N(Act.TidePreview)}: what floods and dries.\n" +
             $"Stances: {N(Act.Aggressive)} aggressive, {N(Act.Guard)} guard, {N(Act.HoldGround)} hold ground, {N(Act.HoldFire)} hold fire. {N(Act.Slower)} and {N(Act.Faster)}: slower and faster.\n" +
+            (Settings.WithBases ? $"Base: {N(Act.Structures)} structures, {N(Act.Support)} defences, {N(Act.Vehicles)} vehicles, {N(Act.Ships)} ships. {N(Act.Repair)}: repair. {N(Act.Sell)}: sell. {N(Act.Ability)} while finding a place: sea legs. A right-click cancels.\n" : "") +
             $"Groups: Ctrl + number makes one, the number selects it, twice goes there. Shift + number adds it to the selection, Ctrl + Shift + number adds units to it.\n" +
             $"View: arrows, screen edge, or hold the right button and pull. Wheel: zoom. Hold the wheel to turn. {N(Act.ResetView)}: normal view. {N(Act.Base)}: base. {N(Act.LastEvent)}: last event, again for older ones.\n" +
             $"Ctrl + {N(Act.View1)}, {N(Act.View2)}, {N(Act.View3)} or {N(Act.View4)} saves a view, the key alone returns to it. {N(Act.HealthBars)}: all health bars. {N(Act.HideScreen)}: hide the panels. {N(Act.Picture)}: save a picture.";
