@@ -23,6 +23,7 @@ public sealed class PathFinder(Map map)
     private readonly bool[] _waited = new bool[Map.Cells * Windows];
     private long[] _heap = new long[4096];
     private int _heapSize, _search;
+    private bool _mirror;                   // team 1 looks at the map from the other side, so equal routes are chosen alike
 
     /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
     public int Margin { get; set; } = 400;
@@ -46,6 +47,8 @@ public sealed class PathFinder(Map map)
         if (goal != Safety && map.Region(mover, start) != map.Region(mover, goal)) return false;
         _search++;
         _heapSize = 0;
+        _mirror = team == 1;
+        int side = _mirror ? -1 : 1;
         int margin = goal == Safety ? 0 : Margin;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
         bool crawl = mover == Mover.Tank && (goal == Safety || map.IsClosed(mover, start, tick));
@@ -76,7 +79,7 @@ public sealed class PathFinder(Map map)
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
-                    int nx = x + dx, ny = y + dy;
+                    int nx = x + dx * side, ny = y + dy * side;
                     if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
                     int next = ny * Map.Width + nx;
                     if (!map.EverOpen(mover, next) || !map.CanStep(mover, cell, next)) continue;
@@ -164,9 +167,12 @@ public sealed class PathFinder(Map map)
         return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
     }
 
+    private int Mirror(int state) => _mirror ? state / Map.Cells * Map.Cells + Map.Cells - 1 - state % Map.Cells : state;
+
     // A binary heap of (cost, state). The state number breaks ties, so the order never varies.
     private void Push(int cost, int state)
     {
+        state = Mirror(state);
         if (_heapSize == _heap.Length) Array.Resize(ref _heap, _heapSize * 2);
         long item = (long)cost << 32 | (uint)state;
         int i = _heapSize++;
@@ -189,6 +195,6 @@ public sealed class PathFinder(Map map)
             i = child;
         }
         _heap[i] = last;
-        return state;
+        return Mirror(state);
     }
 }

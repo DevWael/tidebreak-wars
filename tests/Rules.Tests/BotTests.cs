@@ -1,0 +1,132 @@
+using TidebreakWars.Rules;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>What the computer player does with its army, and how the levels differ.</summary>
+public class BotTests
+{
+    private static Match Start(ulong seed, BotLevel blue, BotLevel red)
+    {
+        var match = new Match(seed);
+        match.AddBot(0, blue);
+        match.AddBot(1, red);
+        return match;
+    }
+
+    private static IEnumerable<(int Tick, Command Command)> Orders(Match match, int team) =>
+        match.Log.Where(l => l.Command.Team == team && l.Command.Kind != OrderKind.SetAuto);
+
+    [Theory]
+    [InlineData(BotLevel.Easy, BotLevel.Hard)]
+    [InlineData(BotLevel.Medium, BotLevel.Admiral)]
+    public void A_match_can_be_played_again_at_every_level(BotLevel blue, BotLevel red)
+    {
+        Match first = Start(7, blue, red);
+        for (int t = 0; t < 3000; t++) first.Step();
+        var replay = new Match(7);
+        replay.SetSupply(0, blue);
+        replay.SetSupply(1, red);
+        int next = 0;
+        for (int t = 0; t < 3000; t++)
+        {
+            while (next < first.Log.Count && first.Log[next].Tick == t) replay.Give(first.Log[next++].Command);
+            replay.Step();
+        }
+        Assert.Equal(first.World.Fingerprint(), replay.World.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData(BotLevel.Easy)]
+    [InlineData(BotLevel.Medium)]
+    [InlineData(BotLevel.Hard)]
+    [InlineData(BotLevel.Admiral)]
+    public void No_level_gives_more_orders_than_it_may(BotLevel level)
+    {
+        Match match = Start(3, level, BotLevel.Easy);
+        const int minutes = 3;
+        for (int t = 0; t < minutes * 60 * Tide.TicksPerSecond; t++) match.Step();
+        Assert.InRange(Orders(match, 0).Count(), 5, Skill.Of(level).OrdersPerMinute * minutes);
+    }
+
+    [Fact]
+    public void Waves_are_equal_except_where_the_menu_says_so()
+    {
+        int Wave(BotLevel level)
+        {
+            var match = new Match(1);
+            match.SetSupply(0, level);
+            int before = match.ArmySize(0);
+            for (int t = 0; t < Match.ReinforceEvery; t++) match.Step();
+            return match.ArmySize(0) - before;
+        }
+        Assert.Equal([3, 4, 4, 5], Enum.GetValues<BotLevel>().Select(Wave));
+    }
+
+    [Theory]
+    [InlineData(BotLevel.Medium, true)]
+    [InlineData(BotLevel.Easy, false)]
+    public void A_good_commander_sends_hurt_units_home(BotLevel level, bool sends)
+    {
+        var match = new Match(5);
+        match.AddBot(0, level);
+        for (int t = 0; t < 900; t++) match.Step();
+        World world = match.World;
+        int tank = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Tank && !Map.InBase(0, world.CellOf(i)));
+        world.Health[tank] = MoverData.Health[0] * 15;
+        int from = match.Log.Count;
+        for (int t = 0; t < 200; t++) match.Step();
+        bool sent = match.Log.Skip(from).Any(l => l.Command.Kind == OrderKind.Move && l.Command.Units.Contains(tank) && Map.InBase(0, l.Command.Cell));
+        Assert.Equal(sends, sent);
+    }
+
+    [Fact]
+    public void Only_a_commander_that_forgets_the_tide_loses_tanks_to_it()
+    {
+        int Drowned(BotLevel level)
+        {
+            var match = new Match(9);
+            match.AddBot(0, level);
+            for (int t = 0; t < Tide.Cycle; t++) match.Step();
+            return match.World.LostToWater[0];
+        }
+        Assert.InRange(Drowned(BotLevel.Easy), 4, 30);
+        Assert.InRange(Drowned(BotLevel.Medium), 0, 2);
+        Assert.InRange(Drowned(BotLevel.Hard), 0, 1);
+    }
+
+    [Fact]
+    public void Commanders_differ_from_match_to_match()
+    {
+        Temper[] tempers = [.. Enumerable.Range(1, 30).Select(seed => Start((ulong)seed, BotLevel.Hard, BotLevel.Hard).Bots[1].Temper)];
+        Assert.Equal(3, tempers.Distinct().Count());
+    }
+
+    [Fact]
+    public void Hard_changes_its_opinion_of_the_enemy_during_the_match_and_Medium_does_not()
+    {
+        Match match = Start(4, BotLevel.Hard, BotLevel.Medium);
+        var opinions = new HashSet<int>();
+        for (int t = 0; t < 4 * 60 * Tide.TicksPerSecond; t++)
+        {
+            match.Step();
+            opinions.Add(match.Bots[0].Respect);
+            Assert.Equal(100, match.Bots[1].Respect);
+        }
+        Assert.True(opinions.Count > 2, "it should learn from its fights");
+        Assert.All(opinions, o => Assert.InRange(o, 60, 180));
+    }
+
+    [Fact]
+    public void Hard_beats_Easy_from_both_sides()
+    {
+        int[] winners = new int[2];
+        Parallel.For(0, 2, side =>
+        {
+            Match match = side == 0 ? Start(21, BotLevel.Hard, BotLevel.Easy) : Start(21, BotLevel.Easy, BotLevel.Hard);
+            while (match.Winner < 0) match.Step();
+            winners[side] = match.Winner;
+        });
+        Assert.Equal([0, 1], winners);
+    }
+}

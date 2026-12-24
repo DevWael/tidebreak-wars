@@ -358,6 +358,7 @@ public partial class Battle : Node3D
             case Key.S when !key.ShiftPressed: Give(OrderKind.None, -1, -1); break;
             case Key.B: Give(OrderKind.Retreat, -1, -1); break; // ours: back to safe ground
             case Key.X: Give(OrderKind.Scatter, -1, -1); break;
+            case Key.F when key.ShiftPressed: ToggleAuto(); break; // ours, from the object reference
             case Key.F: UseAbility(); break;
             case Key.Z when ctrl: TogglePlanning(); break;
             case Key.H: LookAt(new Vector2(150, 135)); break;
@@ -415,6 +416,16 @@ public partial class Battle : Node3D
         if (Subgroup == Mover.Ship) { _sounds.Play("deny"); Say("The Lamplighter's Flare blinds base defences, which come in the next stage"); return; }
         int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units));
+    }
+
+    /// <summary>Lets the selected units of one type use their ability when they see fit, or takes that away again.</summary>
+    private void ToggleAuto()
+    {
+        int[] units = [.. Selected.Where(i => Now.Kind[i] == Subgroup).Order()];
+        if (units.Length == 0 || Subgroup == Mover.Ship) return;
+        bool on = !Now.Auto[units[0]];
+        Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
+        Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
     }
 
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>
@@ -592,7 +603,7 @@ public partial class Battle : Node3D
     private void Submit(Command order)
     {
         if (_demo) return;
-        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.None) ? _planned : _orders).Add(order);
+        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
