@@ -131,6 +131,17 @@ public sealed class TeamView
         return hash;
     }
 
+    /// <summary>A unit shows when its middle is in sight. A building is large: one of its corners is enough.</summary>
+    private bool Shows(int unit)
+    {
+        int x = _world.X[unit], y = _world.Y[unit];
+        if (Vision.Sees(x, y)) return true;
+        if (_world.Kind[unit] != Mover.Fixed) return false;
+        UnitType type = _world.TypeOf(unit);
+        int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
+        return Vision.Sees(x - wide, y - deep) || Vision.Sees(x + wide, y - deep) || Vision.Sees(x - wide, y + deep) || Vision.Sees(x + wide, y + deep);
+    }
+
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
     public void Look()
     {
@@ -148,7 +159,7 @@ public sealed class TeamView
         for (int i = 0; i < world.Count; i++)
         {
             if (world.Team[i] == Team) continue;
-            if (world.Alive[i] && Vision.Sees(world.X[i], world.Y[i])) _seenAt[i] = tick;
+            if (world.Alive[i] && Shows(i)) _seenAt[i] = tick;
             if (CanSee(i))
             {
                 (_met[i], _gone[i]) = (true, false);

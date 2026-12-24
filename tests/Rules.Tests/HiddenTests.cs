@@ -65,6 +65,33 @@ public class HiddenTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_building_stays_as_it_was_last_seen_until_somebody_looks_again()
+    {
+        int plant = Catalogue.Standard.Find("fusion-plant"), site = Map.Home(1, Mover.Land);
+        var world = new World(1, 10, WorldSettings.Match);
+        world.Stances[world.Add(Mover.Hover, 0, site + 20)] = Stance.HoldFire;
+        int building = world.Add(plant, 1, site);
+        world.OpenEyes();
+        TeamView blue = world.Views[0];
+        Assert.True(blue.CanSee(building));
+        int health = world.Health[building];
+
+        void Send(int cell) { world.Give(new Command(0, OrderKind.Move, cell, -1, [0])); for (int t = 0; t < 700; t++) world.Step(); }
+        Send(Map.Home(0, Mover.Land));
+        Assert.False(blue.CanSee(building));
+        Assert.True(blue.Remembers(building));
+        // It is hit and then lost, and blue does not know.
+        world.Health[building] = 1;
+        for (int t = 0; t < 40; t++) world.Step();
+        Assert.Equal(health, blue.LastSeen(building).Health);
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(world, [building, EventKind.Destroyed]);
+        for (int t = 0; t < 20 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(blue.Remembers(building) && blue.LastSeen(building).Health == health);
+        Send(site + 20);
+        Assert.False(blue.Remembers(building));
+    }
+
+    [Fact]
     public void Who_keeps_shooting_stays_in_sight()
     {
         World world = Two(Mover.Tank, OnCliff, Mover.Tank, BelowCliff);

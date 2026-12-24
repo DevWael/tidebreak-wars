@@ -55,7 +55,7 @@ After wave 3 we stop and let people play before building more.
 
 | Thread | Owns |
 | --- | --- |
-| Hidden map | `Vision.cs`, `TeamView.cs`, `Bot.Scouting.cs`, `Fog.cs`, the fog and chart parts of the shaders; small edits where targets are chosen and in `Snapshot.cs` |
+| Hidden map | `Vision.cs`, `TeamView.cs`, `Places.cs`, `Whereabouts.cs`, `Bot.Scouting.cs`, `Fog.cs`, the fog and chart parts of the shaders; small edits where targets are chosen and in `Snapshot.cs` |
 | Foundation | Finished |
 | Battle screen and build menu | `Battle*.cs`, `Hud.cs`, the panels, `SelfTest.cs` |
 | Bases | `Match.Bases.cs`, new files for economy, production and placement, blocked ground, `data/game/`, building models |

@@ -62,7 +62,7 @@ public partial class Battle
         float nearest = float.MaxValue;
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || team != null && Now.Team[i] != team) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || team != null && Now.Team[i] != team) continue;
             Vector3 place = PlaceOf(i) + Vector3.Up * 1.5f;
             if (Camera.IsPositionBehind(place)) continue;
             float distance = (Camera.UnprojectPosition(place) - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
