@@ -23,7 +23,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        float y = 146;
+        float y = 146 + Hud.Part<PowerPanel>().Bottom;
         foreach ((string text, Color colour, double until) in _messages) Say(text, 23, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
         if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
         if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);

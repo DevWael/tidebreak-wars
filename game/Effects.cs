@@ -23,10 +23,17 @@ public partial class Effects : Node3D
     public Effects()
     {
         // Drawn after the water, which would otherwise cover what floats above it.
-        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
-        paint.SetShaderParameter("lumps_map", Lumps());
+        ShaderMaterial paint = PuffPaint();
         _draw = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = paint }, InstanceCount = Capacity, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _draw, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+    }
+
+    /// <summary>The material of all puffs, also for a cloud that moves in its own way.</summary>
+    public static ShaderMaterial PuffPaint()
+    {
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
+        paint.SetShaderParameter("lumps_map", Lumps());
+        return paint;
     }
 
     /// <summary>One small texture gives every puff its shape: round lumps in red, fine noise in green.</summary>

@@ -22,7 +22,7 @@ public sealed class Routes(Battle battle)
     /// <summary>How many answers came back so far, for the self-test.</summary>
     public int Answers { get; private set; }
 
-    private readonly RouteForecast _forecast = new(battle.Match.World);
+    private readonly RouteForecast _forecast = new(battle.Match.World, Battle.Player);
     private Task<(List<GroupRoute>, List<PointerRoute>)>? _work;
     private string _asked = "";
     private double _clock, _next, _started, _took;

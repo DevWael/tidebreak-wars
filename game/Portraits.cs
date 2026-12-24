@@ -46,7 +46,7 @@ public partial class Portraits(string folder) : Node3D
             for (int n = 0; n < 4; n++)
             {
                 units.Begin(camera, 0.05f);
-                units.Draw(0, type, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0);
+                units.Draw(0, type, 0, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0);
                 units.End();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -64,7 +64,7 @@ public partial class Portraits(string folder) : Node3D
             for (int n = 0; n < 4; n++)
             {
                 buildings.Begin(camera, 0.05f);
-                buildings.Draw(0, type, 0, Vector3.Zero, 0.5f, 0, false, false, works: true);
+                buildings.Draw(0, type, 0, 0, Vector3.Zero, 0.5f, 0, false, false, works: true);
                 buildings.End();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }

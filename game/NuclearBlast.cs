@@ -1,0 +1,116 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The blast of the nuclear missile: a flash, a ball of fire that rises, a shock that runs over land and sea, and the
+/// cloud. It follows the clock of the match, so it stands still when the match does.
+/// </summary>
+public sealed partial class NuclearBlast : Node3D
+{
+    private const int Cap = 170, Stem = 90, Surge = 90, All = Cap + Stem + Surge;
+    public const float Lasts = 34;
+    private readonly record struct Puff(float Angle, float Phase, float Far, float Size, float Seed);
+
+    private readonly Puff[] _puffs = new Puff[All];
+    private readonly MultiMesh _cloud;
+    private readonly OmniLight3D _light = new() { OmniRange = 420, OmniAttenuation = 0.7f, LightColor = new Color("ffb070"), ShadowEnabled = false, LightSpecular = 0.2f };
+    private readonly Spot _shock;
+    private readonly Vector3 _place;
+    private readonly float _size, _born;
+    private readonly bool _wet;
+    private readonly Effects _effects;
+    private float _torn, _flung;
+    // Far puffs are drawn before near ones, or the cloud has no depth.
+    private readonly List<(float Far, Transform3D Where, Color Colour, Color Kind)> _drawn = new(All);
+
+    /// <param name="born">The second of the match in which it hit.</param>
+    /// <param name="size">1 for a blast of 64 m.</param>
+    public NuclearBlast(Terrain terrain, Effects effects, Vector3 place, float size, float born, bool wet)
+    {
+        (_place, _size, _born, _wet, _effects) = (place, size, born, wet, effects);
+        var random = new Random((int)(place.X * 31 + place.Z));
+        for (int n = 0; n < All; n++) _puffs[n] = new Puff(random.NextSingle() * Mathf.Tau, random.NextSingle() * Mathf.Tau, Mathf.Sqrt(random.NextSingle()), 0.75f + 0.5f * random.NextSingle(), random.NextSingle());
+        _cloud = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Effects.PuffPaint() }, InstanceCount = All, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = _cloud, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(place - new Vector3(150, 20, 150), new Vector3(300, 220, 300)) });
+        AddChild(_shock = new Spot(terrain, Spot.Kind.Shock, new Color("ffe9cf")));
+        AddChild(_light);
+    }
+
+    private static float Grow(float from, float to, float age, float time) => to + (from - to) * Mathf.Exp(-age / time);
+
+    /// <summary>How bright the flash is on the screen, 0 to 1.</summary>
+    public static float FlashAt(float age) => age < 0 ? 0 : age < 0.12f ? 1 : Mathf.Exp(-(age - 0.12f) / 0.55f);
+
+    /// <summary>Returns false when nothing is left of it.</summary>
+    public bool Show(float now, float level, Vector3 eye, float delta)
+    {
+        float age = now - _born;
+        if (age > Lasts) return false;
+        float s = _size, high = Grow(4, 78, age, 4.6f) * s, foot = Math.Max(_place.Y, level);
+        Vector3 root = new(_place.X, foot, _place.Z), wind = new(1.5f * Math.Max(0, age - 4), 0, 0.55f * Math.Max(0, age - 4));
+        float gone = Mathf.SmoothStep(20, Lasts, age), heat = Mathf.Exp(-age / 4.2f);
+
+        _light.Position = root + Vector3.Up * (12 + high * 0.6f);
+        _light.LightEnergy = 34 * Mathf.Exp(-age / 0.7f) + 7 * Mathf.Exp(-age / 3.2f);
+        _light.Visible = _light.LightEnergy > 0.05f;
+
+        float run = 150 * age + 8;
+        _shock.Show(root, 0, 175 * s, level, age < 1.3f ? 0.95f * (1 - age / 1.3f) : 0, run * s);
+        if (age < 1.1f)
+            for (_torn += delta * 240; _torn > 1; _torn--)
+            {
+                float angle = GD.Randf() * Mathf.Tau;
+                var way = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                Vector3 at = root + way * run * s * (0.75f + 0.25f * GD.Randf());
+                _effects.Tear(at, way, _wet);
+            }
+        if (age < 0.5f) for (_flung += delta * 90; _flung > 1; _flung--) _effects.Fling(root + Vector3.Up * 4, 70 * s);
+
+        _drawn.Clear();
+        // The foot: dust that rolls outwards over the ground.
+        for (int n = Cap + Stem; n < All; n++)
+        {
+            Puff p = _puffs[n];
+            float reach = Grow(6, 62, age, 1.5f) * s * (0.55f + 0.45f * p.Far), size = Grow(3, 11, age, 2.2f) * s * p.Size, thin = Mathf.SmoothStep(5, 13, age);
+            if (thin >= 1) break;
+            Vector3 at = root + new Vector3(Mathf.Cos(p.Angle) * reach, size * 0.25f, Mathf.Sin(p.Angle) * reach);
+            Color dust = (_wet ? new Color(0.62f, 0.66f, 0.68f) : new Color(0.21f, 0.155f, 0.10f)).Lerp(new Color(1.3f, 0.48f, 0.13f), heat * heat * (1 - p.Far * 0.8f));
+            Put(2, at + wind * 0.3f, size, dust with { A = 0.72f * (1 - thin) }, 0.18f + 0.6f * thin, p, age * 0.25f);
+        }
+        // The stem draws air and dust up into the cloud.
+        for (int n = Cap; n < Cap + Stem; n++)
+        {
+            Puff p = _puffs[n];
+            float up = (p.Phase / Mathf.Tau + age * 0.075f) % 1, wide = (3.2f + 9 * Mathf.Pow(1 - up, 4) + 3 * up * up) * s * Mathf.Min(1, 0.4f + age * 0.5f), size = (3.6f + 3.4f * up) * s * p.Size * Grow(0.6f, 1.25f, age, 5);
+            Vector3 at = root + new Vector3(Mathf.Cos(p.Angle + age * 0.25f) * wide * p.Far, up * high * 0.97f, Mathf.Sin(p.Angle + age * 0.25f) * wide * p.Far) + wind * up;
+            Color smoke = new Color(0.095f, 0.074f, 0.060f).Lerp(new Color(1.7f, 0.62f, 0.16f), heat * (0.4f + 0.6f * up));
+            Put(2, at, size, smoke with { A = 0.95f * (1 - gone) }, 0.16f + 0.7f * gone, p, age * 0.2f);
+        }
+        // The cap is a ring that rolls: out over the top, down, and back in below.
+        for (int n = 0; n < Cap; n++)
+        {
+            Puff p = _puffs[n];
+            float roll = p.Phase - age * 1.15f / (1 + age * 0.09f), ring = Grow(1, 25, age, 3.4f) * s, tube = Grow(9, 13.5f, age, 4) * s * (0.35f + 0.65f * p.Far);
+            float reach = ring + tube * Mathf.Cos(roll), size = Grow(6.5f, 10.5f, age, 5) * s * p.Size;
+            Vector3 at = root + new Vector3(Mathf.Cos(p.Angle) * reach, high + tube * 0.72f * Mathf.Sin(roll), Mathf.Sin(p.Angle) * reach) + wind;
+            // Below and inside it still glows when the top has cooled down.
+            float inside = Mathf.Clamp(0.5f - 0.5f * Mathf.Sin(roll) + 0.35f * (1 - p.Far), 0, 1), hot = Mathf.Clamp(heat * (0.35f + 1.1f * inside), 0, 1);
+            if (age < 7 && p.Seed < 1.15f * heat - 0.16f) { Put(1, at, size * 1.05f, Colors.White, Mathf.Clamp(age / 10, 0.02f, 0.9f), p, age * 0.3f); continue; }
+            Color smoke = new Color(0.120f, 0.096f, 0.082f).Lerp(new Color(2.3f, 0.70f, 0.13f), hot * hot * (0.6f + 0.4f * hot));
+            Put(2, at, size, smoke with { A = 0.96f * (1 - gone) }, 0.14f + 0.72f * gone, p, age * 0.2f);
+        }
+        _drawn.Sort((a, b) => b.Far.CompareTo(a.Far));
+        for (int n = 0; n < _drawn.Count; n++)
+        {
+            _cloud.SetInstanceTransform(n, _drawn[n].Where);
+            _cloud.SetInstanceColor(n, _drawn[n].Colour);
+            _cloud.SetInstanceCustomData(n, _drawn[n].Kind);
+        }
+        _cloud.VisibleInstanceCount = _drawn.Count;
+        return true;
+
+        void Put(int kind, Vector3 at, float size, Color colour, float part, in Puff p, float turned) =>
+            _drawn.Add((at.DistanceSquaredTo(eye), new Transform3D(new Basis(Vector3.Right * size, Vector3.Up, Vector3.Back), at), colour, new Color(kind, part, p.Seed, p.Seed * 6.28f + turned * (p.Seed - 0.5f))));
+    }
+}

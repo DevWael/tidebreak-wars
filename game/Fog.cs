@@ -44,10 +44,13 @@ public sealed partial class Fog : Node
     {
         _shown = this;
         RenderingServer.GlobalShaderParameterSet("fog_map", _texture);
-        RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
+        LayPaper();
         RenderingServer.GlobalShaderParameterSet("chart_map", GD.Load<Texture2D>(Drawing));
         Switch(true);
     }
+
+    /// <summary>The grain of the paper gives the paint of the countries its patches too, also where nothing is hidden.</summary>
+    public static void LayPaper() => RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
 
     public override void _ExitTree() { if (_shown == this) Switch(false); }
 

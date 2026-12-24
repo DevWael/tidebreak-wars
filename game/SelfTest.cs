@@ -34,7 +34,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
-        Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, $"Start: {level}") is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
+        Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
+        await CheckCountries();
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
         Video.Set(Setting.InterfaceSize, 4);
         await Frames(3);
@@ -61,9 +62,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
-        await Click(FindButton(main, "Match: with bases")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the match can be played without bases", FindButton(main, "Match: vents only") != null && !Settings.WithBases);
-        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Vents only");
+        Check("the match can be played without bases", !MatchChoice.Bases);
+        await Press("Easy");
+        await Press("START");
         Shoot("loading");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
@@ -88,13 +90,31 @@ public partial class SelfTest(Main main) : Node
             if (Wants("bases"))
             {
                 await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-                await Click(FindButton(main, "Match: vents only")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Press("With bases");
                 await CheckBases();
             }
             else await Click(FindButton(main, "Give up")!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await CheckSpeedTest(battle);
         }
         CheckErrors();
+    }
+
+    private async Task CheckCountries()
+    {
+        SetupScreen setup = Find<SetupScreen>(main).Single();
+        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()));
+        await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(setup.KeyOf("libya", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        var kept = new ConfigFile();
+        kept.Load("user://match.cfg");
+        Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("libya", "germany") && kept.GetValue("match", "country").AsString() == "libya" && kept.GetValue("match", "enemy").AsString() == "germany");
+        MatchSetup match = MatchChoice.Setup(5);
+        Check("the match gets both countries", match.Players[0].Country == "libya" && match.Players[1].Country == "germany" && match.Players[1].Computer == MatchChoice.Level);
+        MatchChoice.SetEnemy(MatchChoice.Any);
+        Check("chance picks an enemy of the other union", Enumerable.Range(1, 40).Select(n => Nation.Find(MatchChoice.Setup((ulong)n).Players[1].Country)!).ToArray() is var drawn && drawn.All(n => n.Union == Union.Nato) && drawn.Distinct().Count() == 5);
+        MatchChoice.SetEnemy("germany");
+        main.ShowStart();
+        await Frames(3);
     }
 
     private void CheckErrors()
@@ -302,7 +322,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
-        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "Start: Easy") != null, $"{measures} {tree.CurrentScene?.Name}");
+        Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "START") != null, $"{measures} {tree.CurrentScene?.Name}");
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -509,7 +529,8 @@ public partial class SelfTest(Main main) : Node
     private async Task FollowTheGuide()
     {
         Settings.Set(Habit.Hints, true);
-        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Easy");
+        await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
@@ -571,7 +592,8 @@ public partial class SelfTest(Main main) : Node
     /// <summary>Builds a small base with the mouse, from the first power plant to the first unit.</summary>
     private async Task CheckBases()
     {
-        await Click(FindButton(main, "Start: Easy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("Easy");
+        await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 20);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
@@ -884,6 +906,9 @@ public partial class SelfTest(Main main) : Node
 
     private static void Button(Vector2 at, MouseButton button, bool down, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false) => Input.ParseInputEvent(new InputEventMouseButton
         { DoubleClick = twice && down, Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
+
+    /// <summary>Clicks a button of a menu by its text.</summary>
+    private Task Press(string text) => Click(FindButton(main, text)!.GetGlobalRect().GetCenter(), MouseButton.Left);
 
     private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
     {

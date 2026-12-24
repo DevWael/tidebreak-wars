@@ -68,6 +68,7 @@ public partial class Battle
 
     public void StartPlacing(int type)
     {
+        StopAiming();
         (Placing, PlaceCell, _checkedCell, _legsChosen, PlaceOnLegs, Tool, Pending) = (type, -1, -1, false, false, Tool.None, null);
         _sounds.Play("select");
     }
@@ -155,8 +156,13 @@ public partial class Battle
     /// <summary>Whether a click belongs to the base: a building is put down, sold or repaired. A right-click ends it.</summary>
     private bool ClickBase(InputEventMouseButton button)
     {
-        if (Placing < 0 && Tool == Tool.None) return false;
+        if (Placing < 0 && Tool == Tool.None && Aiming < 0) return false;
         if (!button.Pressed) return true;
+        if (Aiming >= 0)
+        {
+            if (button.ButtonIndex == MouseButton.Right) StopAiming(); else if (GroundUnder(button.Position) is { } target) StrikeAt(target);
+            return true;
+        }
         if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
         if (Placing >= 0)
         {
@@ -175,8 +181,9 @@ public partial class Battle
     /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
     private bool EndMode()
     {
-        if (Placing < 0 && Tool == Tool.None && Pending == null) return false;
+        if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0) return false;
         StopPlacing();
+        StopAiming();
         (Tool, Pending) = (Tool.None, null);
         return true;
     }

@@ -41,10 +41,10 @@ public sealed class BaseView(Match match)
     private int _asked = -AskEvery, _buildings;
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
-    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && !match.IsForbidden(t.Index)).Select(t => t.Index)];
+    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).Select(t => t.Index)];
 
     /// <summary>What a type of building makes in this match.</summary>
-    public int[] Makes(UnitType type) => [.. match.Offers(type.Index)];
+    public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
 
     public void Read()
     {
@@ -81,6 +81,7 @@ public sealed class BaseView(Match match)
         Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy[0]].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
         Rules.Lack.QueueFull => "The queue is full",
+        Rules.Lack.OnlyOne => "Only one each",
         _ => "",
     };
 }
