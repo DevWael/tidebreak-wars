@@ -286,6 +286,783 @@ v_ship_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	So
 v_ship_retreat2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
 v_ship_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
 v_ship_retreat2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_select2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_select4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_select4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_move0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_move3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_move3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_move3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_move4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_move4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_attack1	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_attack4	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_attack4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_ability2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_ability2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_infantry_retreat2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_infantry_retreat2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_engineer_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_select0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_select0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_select0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_select1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_select1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_select1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_select2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_select2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_select3	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_select3	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_select3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_select4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_select4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_select4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_select4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_move0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_move0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_move0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_move1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_move1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_move1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_move2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_move2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_move3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_move3	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_move3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_move3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_move4	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_move4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_move4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_move4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_attack0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_attack2	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_attack3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_attack4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_attack4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_ability0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_ability1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_ability2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_retreat0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_retreat1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_engineer_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_engineer_retreat2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_select2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_select4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_select4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_move0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_move3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_move3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_move3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_move4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_move4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_attack1	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_attack4	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_attack4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_ability2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_ability2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_pilot_retreat2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_pilot_retreat2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_select2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_select4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_select4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_move0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_move3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_move3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_move3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_move4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_move4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_attack1	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_attack3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_attack4	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_attack4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_ability0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_ability1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_ability2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_ability2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_drone_retreat2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_drone_retreat2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_select4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_move0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_move3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_move4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_attack4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_attack4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_ability2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redfoot_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redfoot_retreat2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_select0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_select1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_select2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_select3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_select4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_select4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_move0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_move0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_move1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_move2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_move3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_move3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_move3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_move4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_move4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_attack4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_attack4	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_ability2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redtank_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redtank_retreat2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_redboat_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_select0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_select0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_select0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_select1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_select1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_select1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_select2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_select2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_select3	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_select3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_select3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_select4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_select4	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_select4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_select4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_move0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_move0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_move0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_move1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_move1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_move1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_move2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_move2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_move3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_move3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_move3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_move3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_move4	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_move4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_move4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_move4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_attack0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_attack2	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_attack3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack3	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_attack4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_attack4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_ability0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_ability1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_ability2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_retreat0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_retreat1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redboat_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_redboat_retreat2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_select2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_select4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_select4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_move0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_move3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_move4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_move4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_attack1	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_attack3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_attack4	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack4	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_attack4	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_ability0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_ability1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_ability2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_ability2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_redpilot_retreat2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_redpilot_retreat2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+a_capturing	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_capturing	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_capturing	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_captured	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_captured	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_captured	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_building_lost	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_building_lost	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_building_lost	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_air_raid	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_air_raid	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_air_raid	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_hacked	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_hacked	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_hacked	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_submarine	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_submarine	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_submarine	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+a_promoted	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+a_promoted	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
+a_promoted	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
 a_flood_soon	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
 a_flood_soon	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
 a_flood_soon	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
@@ -379,3 +1156,539 @@ a_launched	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Se
 a_strike	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
 a_strike	2018	Navi Retlav Studio - Impulse Reverbism/Lexi Small Soft Bounce.wav	Sonniss GDC bundle, royalty free
 a_strike	2016	TS Sound - Savannah, GA Ambiences/AMB_INT_Industrial_Building_Server_Room.wav	Sonniss GDC bundle, royalty free
+v_usa_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_usa_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_usa_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_usa_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_usa_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_usa_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_usa_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_france_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_select0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_select0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_select0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_select1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_france_select1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_select1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_select2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_select2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_select3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_select3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_select3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_move0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_france_move0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_move0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_move1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_move1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_move1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_move2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_move2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_attack0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_france_attack0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_attack0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_attack1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_attack1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_attack2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_attack2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_attack2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_retreat0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_france_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_retreat0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_france_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_france_retreat1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_france_retreat1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_france_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_france_retreat1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_germany_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_select0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_germany_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_select0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_select1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_select2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_select3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_germany_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_select3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_move0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_move1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_germany_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_move2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_attack0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_attack1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_attack2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_germany_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_attack2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_germany_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_germany_retreat1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_saudi-arabia_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_saudi-arabia_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_malaysia_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_malaysia_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_russia_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_select0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_russia_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_select0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_select1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_select2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_select3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_russia_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_select3	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_move0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_move1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_russia_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_move2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_attack0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_attack1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_attack2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_russia_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_attack2	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat0	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_russia_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Kenwood TK-3107 FM,Radio Communication,No Speech,Static,Feedback Squelch,Manipulations.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_russia_retreat1	2019	Pole Position - Chieftain tank 60’s/Chieftain_t6_Onbrd_Start_Fast_Drive_Stop_Off_Interior_Mix.wav	Sonniss GDC bundle, royalty free
+v_china_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_china_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_china_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_china_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_china_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_china_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_china_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_china_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_china_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_egypt_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_select0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_select0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_select0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_select0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_select1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_egypt_select1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_select1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_select1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_select2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_select2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_select2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_select3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_select3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_select3	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_select3	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_move0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_egypt_move0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_move0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_move0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_move1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_move1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_move1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_move1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_move2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_move2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_move2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_move2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_attack0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_attack2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_attack2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_retreat0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_egypt_retreat1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
+v_egypt_retreat1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_libya_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_libya_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_libya_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_libya_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_libya_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_libya_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_select0	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_iran_select0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_select0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_select0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_select1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_select1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_select1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_select2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_select2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_select2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_select3	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_iran_select3	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_select3	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_select3	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_move0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_move0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_move0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_move1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_move1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_move1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_move2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_iran_move2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_move2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_move2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_attack0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_attack0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_attack0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_attack1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_attack1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_attack1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_attack2	2020	Bluezone - Interception - Radio Transmission/Bluezone_BC0266_radio_beep_walkie_talkie_002.wav	Sonniss GDC bundle, royalty free
+v_iran_attack2	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_attack2	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_attack2	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_retreat0	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat0	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat0	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_iran_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
+v_iran_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
