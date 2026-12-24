@@ -82,6 +82,18 @@ public partial class Battle
         Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
     }
 
+    /// <summary>Puts "wait for the sea" behind the other orders: tanks wait until it is out, ships until it is in.</summary>
+    private void AwaitTide()
+    {
+        if (Selected.Count == 0) return;
+        bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
+        // Hovercraft go with the others. Alone they wait for the next great change.
+        TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tide.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
+        foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
+            Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
+        Say(land && ships ? "Tanks wait for the Ebb, ships for the Flood" : $"They wait for the {hover}");
+    }
+
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>
     private void TogglePlanning()
     {

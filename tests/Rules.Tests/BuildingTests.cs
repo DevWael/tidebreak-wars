@@ -151,7 +151,7 @@ public class BuildingTests
     public void No_building_shuts_a_vent()
     {
         foreach (Vent vent in _world.Map.Vents) Assert.False(_world.CanPlace(Plant, vent.Cell));
-        Assert.False(_world.CanPlace(Plant, _world.Map.Vents[1].Cell + 12));
+        Assert.False(_world.CanPlace(Plant, _world.Map.Vents[1].Cell + 10));
         Assert.True(Enumerable.Range(14, 10).Any(n => _world.CanPlace(Plant, _world.Map.Vents[1].Cell + n)));
     }
 

@@ -34,7 +34,6 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             if (routes.Length == 0) DrawStraight(group, steps, strength); // the answer is not back yet
             for (int n = 0; n < steps.Length; n++)
             {
-                if (steps[n].Cell < 0 && steps[n].Order.Kind != OrderKind.Retreat) continue;
                 // The slowest type decides when the step is done.
                 RouteLeg? leg = routes.Where(r => r.Steps.Contains(steps[n])).Select(r => r.Legs[Array.IndexOf(r.Steps, steps[n])]).MaxBy(l => l.Arrive);
                 if (signs.All(s => s.Step != steps[n])) signs.Add((steps[n], n + 1, leg));
@@ -125,7 +124,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         Vector2? from = OnScreen(middle);
         foreach (Step step in steps)
         {
-            if (step.Cell < 0) continue;
+            if (step.Cell < 0 || step.OnTheSpot) continue;
             Vector2? to = OnScreen(Battle.GroundOf(step.Cell));
             if (from is { } a && to is { } b) Way([a, b], Of(step.Order.Kind), strength * 0.6f, false);
             from = to;
@@ -134,7 +133,8 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
 
     private void DrawSign(Snapshot now, Step step, int number, RouteLeg? leg, bool many, bool details, float strength)
     {
-        int cell = step.Order.Kind == OrderKind.Retreat ? leg is { Found: true } ? leg.Goal : -1 : step.Cell;
+        // Some steps have no place of their own: they happen where the one before ends.
+        int cell = step.OnTheSpot || step.Order.Kind == OrderKind.Retreat ? leg is { Found: true } ? leg.Goal : -1 : step.Cell;
         if (cell < 0) return;
         Color colour = leg is { Found: false } || leg?.Risk is Risk.SeaFirst or Risk.NoWayBack ? Danger : Of(step.Order.Kind);
         if (step.Order.CellEnd >= 0 && OnScreen(Battle.GroundOf(step.Order.Cell)) is { } a && OnScreen(Battle.GroundOf(step.Order.CellEnd)) is { } b)
@@ -143,6 +143,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             DrawLine(a, b, new Color(colour, strength), 3, true);
         }
         if (OnScreen(Battle.GroundOf(cell)) is not { } at) return;
+        if (step.OnTheSpot) at.Y -= 38;
         DrawCircle(at, 15, new Color(Dark, 0.85f * strength), true, -1, true);
         DrawArc(at, 15, 0, Mathf.Tau, 32, new Color(colour, strength), 2.5f, true);
         Icon(this, leg is { Found: false } ? "blocked" : Icons.Of(step.Order.Kind), at, 19, new Color(colour, strength));
@@ -153,7 +154,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             Plain(this, corner + new Vector2(0, 5.5f), $"{number}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
         if (leg == null || !details && leg.Risk == Risk.None && leg.Found) return;
-        Text(this, at + new Vector2(22, 0), leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Danger, strength), font: Strong);
+        Text(this, at + new Vector2(22, 0), step.Order.Kind == OrderKind.AwaitTide ? $"{(TidePhase)step.Order.Cell} in {Minutes(Math.Max(0, leg.Done - now.Tick))}" : leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Danger, strength), font: Strong);
         if (Warning(leg) is { } warning) Text(this, at + new Vector2(22, 19), warning, 16, new Color(Danger, strength), font: Strong);
     }
 

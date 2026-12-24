@@ -15,6 +15,9 @@ public sealed class Step(Command order)
     /// <summary>Where it leads. For an attack this is the last place at which the target was seen, never more.</summary>
     public int Cell { get; set; } = order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd);
 
+    /// <summary>It is done on the spot: use the ability, or wait for the sea.</summary>
+    public bool OnTheSpot => Order.Kind is OrderKind.Ability or OrderKind.AwaitTide;
+
     public bool TargetIsLost { get; set; }
 
     private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
