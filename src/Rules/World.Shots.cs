@@ -40,7 +40,7 @@ public sealed partial class World
     {
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
-        int id = IdOf(i), power = PowerOf(i);
+        int id = IdOf(i), power = TypeOf(i).OneWay ? 100 : PowerOf(i); // one drone does as much as the one before
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
         if (enemy >= 0 && !gun.Follows)
@@ -64,6 +64,21 @@ public sealed partial class World
             Shots.Add(new Shot(gun.Index, id, Team[i], power, enemy, enemy < 0 ? -1 : IdOf(enemy), X[i], Y[i], Math.Clamp(toX, 0, Map.Width * Map.CellSize - 1), Math.Clamp(toY, 0, Map.Height * Map.CellSize - 1), start, start + time, hits));
             if (hits && enemy >= 0) _landing[enemy] += Blow(i, enemy) / gun.Volley;
         }
+        if (TypeOf(i).OneWay) _spent.Add(i);
+    }
+
+    private readonly List<int> _spent = [];         // groups of one-way drones that have sent one off in this tick
+
+    /// <summary>Whoever has dived at something is gone. The group goes on with those that are left.</summary>
+    private void SpendDrones()
+    {
+        foreach (int i in _spent)
+        {
+            if (!Alive[i]) continue;
+            Health[i] -= Math.Max(1, Math.Min(Health[i], (TypeOf(i).Health * 100 + TypeOf(i).Figures - 1) / TypeOf(i).Figures));
+            if (Health[i] <= 0) Destroy(i, EventKind.Used);
+        }
+        _spent.Clear();
     }
 
     /// <summary>What is on its way to each unit, so that nobody wastes a shot on something that is lost already.</summary>

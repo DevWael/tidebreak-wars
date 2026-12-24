@@ -17,11 +17,20 @@ public class FairTests
     [InlineData(2, MatchMode.Vents, 400)]
     [InlineData(5, MatchMode.Vents, 400)]
     [InlineData(6, MatchMode.Vents, 400)]
-    public void With_the_other_player_first_the_same_match_happens_the_other_way_round(ulong seed, MatchMode mode, int ticks)
+    public void With_the_other_player_first_the_same_match_happens_the_other_way_round(ulong seed, MatchMode mode, int ticks) => Compare(seed, mode, ticks);
+
+    [Theory]
+    [InlineData(1, Union.Soviet, Union.Soviet)]
+    [InlineData(2, Union.Nato, Union.Soviet)]
+    [InlineData(3, Union.Soviet, Union.Nato)]
+    public void Each_union_plays_the_same_from_both_sides(ulong seed, Union first, Union second) => Compare(seed, MatchMode.Bases, 3000, first, second);
+
+    private static void Compare(ulong seed, MatchMode mode, int ticks, Union first = Union.Nato, Union second = Union.Nato)
     {
         // Later on a unit that stands right on the edge between two cells makes a difference of a millimetre, and that grows.
         MatchSetup setup = mode == MatchMode.Bases ? Today.Bases(seed, BotLevel.Medium, BotLevel.Medium) : Today.Duel(seed, BotLevel.Hard, BotLevel.Hard);
-        Match one = new(setup with { First = 0 }), other = new(setup with { First = 1 });
+        PlayerSetup blue = setup.Players[0], red = setup.Players[1];
+        Match one = new(setup with { First = 0, Players = [blue with { Army = first }, red with { Army = second }] }), other = new(setup with { First = 1, Players = [blue with { Army = second }, red with { Army = first }] });
         for (int t = 0; t < ticks; t++)
         {
             one.Step();
@@ -37,6 +46,18 @@ public class FairTests
             return [.. Enumerable.Range(0, w.Count).Where(i => w.Alive[i]).Select(i => turned
                 ? $"tick {w.Tick} {w.TypeOf(i).Id} of {1 - w.Team[i]} at {wide - w.X[i]},{high - w.Y[i]} health {w.Health[i]}"
                 : $"tick {w.Tick} {w.TypeOf(i).Id} of {w.Team[i]} at {w.X[i]},{w.Y[i]} health {w.Health[i]}")];
+        }
+    }
+
+    [Fact]
+    public void A_building_covers_the_same_ground_on_both_sides_of_every_map()
+    {
+        foreach (MapPlan plan in MapFile.All)
+        {
+            var map = new Map(plan.Title);
+            int cell = map.High / 2 * Map.Width + map.Wide / 3;
+            foreach (UnitType building in Catalogue.Standard.All.Where(t => t.IsBuilding))
+                Assert.Equal(Map.Under(building, cell).Select(map.Mirror).Order(), Map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
         }
     }
 

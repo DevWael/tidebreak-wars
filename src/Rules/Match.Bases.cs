@@ -92,8 +92,9 @@ public sealed partial class Match
         foreach (int need in World.Types[type].Needs)
         {
             bool there = false;
-            for (int i = 0; i < World.Count && !there; i++) there = World.Type[i] == need && Owns(player, i);
-            if (!there) return need;
+            // The same kind of building of the other union does as well: whoever has taken one may use it.
+            for (int i = 0; i < World.Count && !there; i++) there = World.TypeOf(i).Role == World.Types[need].Role && World.TypeOf(i).IsBuilding && Owns(player, i);
+            if (!there) return Own(player, World.Types[need].Role) is >= 0 and var own ? own : need;
         }
         return -1;
     }
@@ -127,10 +128,13 @@ public sealed partial class Match
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
     /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
-    public bool IsFor(int player, int type) => !IsForbidden(type) && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
+    public bool IsFor(int player, int type) => !IsForbidden(type) && World.Types[type].Army != (Setup.Players[player].Union == Union.Nato ? "soviet" : "nato") && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
 
     /// <summary>What a player has for a type of the union: the special unit of his country, or the type itself.</summary>
     public int OwnType(int player, int type) => World.Types.InsteadOf(type, Setup.Players[player].Country);
+
+    /// <summary>What a player has for a job: the building or the unit of his union, or the one of his country instead. -1: his union has none.</summary>
+    public int Own(int player, Role role) => World.Types.Find(Setup.Players[player].Union == Union.Nato ? "nato" : "soviet", role) is >= 0 and var type ? OwnType(player, type) : -1;
 
     /// <summary>What a type of building makes for a player in this match, in the order to show.</summary>
     public IEnumerable<int> Offers(int player, int maker) => World.Types[maker].Makes.Where(type => IsFor(player, type));

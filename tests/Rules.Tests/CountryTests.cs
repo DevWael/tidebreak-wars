@@ -102,12 +102,12 @@ public class CountryTests
     {
         Match match = With("china");
         World world = match.World;
-        int hangar = world.Add(Types.Find("war-hangar"), 0, Home - 12 * Map.Width - 24);
-        world.Add(Plant, 0, Home + 22 * Map.Width);
+        int foundry = world.Add(Types.Find("foundry"), 0, Home - 12 * Map.Width - 24), mule = Types.Find("mule"), plant = Types.Find("heat-plant");
+        world.Add(plant, 0, Home + 22 * Map.Width);
         match.Step();
-        Assert.True(world.Alive[hangar] && !match.Players[0].LowPower);
-        Assert.Equal(Types[Skiff].BuildTicks * 100 / Of("china").Factories, match.TicksFor(0, Skiff));
-        Assert.Equal(Types[Plant].BuildTicks, match.TicksFor(0, Plant));
+        Assert.True(world.Alive[foundry] && !match.Players[0].LowPower);
+        Assert.Equal(Types[mule].BuildTicks * 100 / Of("china").Factories, match.TicksFor(0, mule));
+        Assert.Equal(Types[plant].BuildTicks, match.TicksFor(0, plant));
     }
 
     [Fact]
