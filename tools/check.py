@@ -55,6 +55,12 @@ GAME_DIFFERS = {
     ("Halberd", "sight_m"): "docs/roadmap.md, decision 4",
     ("Skiff Lancer", "sight_m"): "docs/roadmap.md, decision 4",
     ("Lamplighter", "sight_m"): "docs/roadmap.md, decision 4",
+    ("War Hangar", "needs"): "needs a Fusion Plant until there is a Garrison",
+    ("Naval Yard", "needs"): "needs a Fusion Plant, so that power comes first",
+    ("Sentinel Turret", "needs"): "needs a Fusion Plant until there is a Garrison",
+    ("Harbour Command", "needs"): "a second one needs a War Hangar",
+    ("Halberd", "needs"): "Tier 2, which the Radar Uplink opens",
+    ("Lamplighter", "needs"): "Tier 2, which the Radar Uplink opens",
 }
 
 
@@ -77,10 +83,13 @@ def game_checks(units, structures):
             continue
         want = {"cost": amount(unit["Cost"].removeprefix("Start; ")), "health": amount(unit["Health"]), "armour": unit["Armour"].lower(), "faction": unit["Faction"]}
         if "Speed" in unit:
-            want |= {"speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"])}
+            want |= {"speed_mm_s": amount(unit["Speed"]) * 1000, "sight_m": amount(unit["Sight"]), "supply": amount(unit["Supply"]), "needs": "",
+                     "made_by": unit["Built at"].lower().replace(" or ", ",").replace(" ", "-").replace(",", " ")}
         else:
             wide, deep = re.match(r"(\d+) x (\d+) m", unit["Footprint"]).groups()
-            want |= {"width_m": float(wide), "depth_m": float(deep), "power": float(unit["Power"])}
+            want |= {"width_m": float(wide), "depth_m": float(deep), "power": float(unit["Power"]), "made_by": "harbour-command",
+                     "needs": unit["Requires"].split(";")[0].lower().replace(" ", "-").replace("harbour-command", ""), "stands_on": "water" if "on water" in unit["Footprint"] else "vent" if "a vent" in unit["Requires"] else "ground"}
+        want["build_ms"] = amount(unit["Build"]) * 1000
         if weapon:
             want |= {"damage_type": weapon["Type"].lower(), "damage": amount(weapon["Damage"]), "reload_ms": amount(weapon["Reload"]) * 1000,
                      "range_m": amount(weapon["Range"]), "hit_percent": amount(weapon["Hit chance"])}
@@ -123,11 +132,11 @@ def pacing_checks():
     start = pacing.starting_bf()
     for faction in pacing.ORDERS:
         fast, normal = pacing.timeline(faction, start, 0), pacing.timeline(faction, start, 0.5)
-        check(fast["tier2"] >= 180, f"{faction}: Tier 2 possible at {pacing.mmss(fast['tier2'])}, before 3:00")
+        check(fast["tier2"] >= 135, f"{faction}: Tier 2 possible at {pacing.mmss(fast['tier2'])}, before 2:15")
         check(normal["tier2"] <= 390, f"{faction}: Tier 2 with an army at {pacing.mmss(normal['tier2'])}, after 6:30")
-        check(fast["tier3"] >= 390, f"{faction}: Tier 3 possible at {pacing.mmss(fast['tier3'])}, before 6:30")
+        check(fast["tier3"] >= 255, f"{faction}: Tier 3 possible at {pacing.mmss(fast['tier3'])}, before 4:15")
         check(normal["tier3"] <= 810, f"{faction}: Tier 3 with an army at {pacing.mmss(normal['tier3'])}, after 13:30")
-        check(fast["first_strike"] >= 1140, f"{faction}: superweapon at {pacing.mmss(fast['first_strike'])}, before 19:00")
+        check(fast["first_strike"] >= 840, f"{faction}: superweapon at {pacing.mmss(fast['first_strike'])}, before 14:00")
 
 
 if __name__ == "__main__":

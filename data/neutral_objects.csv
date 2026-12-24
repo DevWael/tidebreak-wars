@@ -1,5 +1,5 @@
 Object,Type,Health,Blocks,Cover,At the tide,In play
-Brine-fire vent,Resource node,Indestructible,No,None,Works at every phase; sea vents need a barge or an offshore extractor.,"Capture by holding it with any unit for 20 s, uncontested: +40 BF per minute and it counts towards the two vents Tier 3 needs. Build an extractor on it for 6 BF/s more."
+Brine-fire vent,Resource node,Indestructible,No,None,Works at every phase; sea vents need a barge or an offshore extractor.,"Capture by holding it with any unit for 6 s, uncontested; it counts towards the two vents Tier 3 needs. Build an extractor on it for 12 BF/s."
 Salvage field,"Resource, tide-exposed",Indestructible,No,None,Exposed only at Ebb; it floods at Rising and keeps what is left for the next Ebb.,"Holds about 2,000 BF. A Tanker or Hauler collects 25 BF per second. Meridian Tinkers can tow 100 BF per trip."
 Tide Station,Capturable building,"4,000 (repairs itself when neutral)",Yes,Heavy for infantry inside,On stilts: stays online at Flood.,"Capture with a Tinker, or hold it for 20 s. Once per tide cycle the holder can delay or hasten the next phase by 20 s. Garrisons 4."
 Lighthouse,Civilian landmark,"3,000",Yes,Heavy for infantry inside,On a rock base; never floods.,"Garrisons 6 infantry, who gain 50% more sight and range."

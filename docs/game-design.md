@@ -14,7 +14,7 @@ Tidebreak Wars is a real-time strategy game where the sea floods and drains the 
 | Match length | 15 to 25 minutes |
 | The one new idea | The Tide Clock: a shared, visible timer that turns land into sea and back |
 | Who it is for | People who liked Red Alert 3 or Command & Conquer and want a reason to fight over water |
-| Status | Design. Nothing is playable yet |
+| Status | Playable: a race for vents, and matches with bases for one faction |
 | First goal | Prove the tide is fun with grey boxes, before making more content |
 
 Three documents describe the game. This one says what the game is and why. The [Game Object Reference](object-reference.md) holds every number. The [UI Screens](../design/README.md) show how it looks. If they disagree, the Reference wins on numbers and this document wins on intent.
@@ -71,27 +71,28 @@ A match runs 15 to 25 minutes: claim vents, expand across land and water, tech u
 
 | Time | What a typical player is doing | Tide |
 | --- | --- | --- |
-| 0:00 to 2:30 | Power, infantry and vehicle production, first extractor, scouting, first salvage | First Ebb and Rising |
-| 2:30 to 5:00 | Second extractor, first raid by hover or amphibious units | First Flood and Falling |
-| 3:00 to 6:30 | Tier 2: tanks, ships and aircraft appear | Second cycle |
-| 7:00 to 13:00 | Tier 3, earlier for players who build less army; main battles over the middle vents | Second and third cycle |
-| 13:00 to 20:00 | Large pushes timed to a phase; tide tools; a superweapon may be charging | Third and fourth cycle |
-| After 20:00 | First possible superweapon strike ends stalemates | Fifth cycle on |
+| 0:00 to 1:30 | Power, first extractor and first factory; the first hovercraft scout, take vents and collect salvage | First Ebb |
+| 1:30 to 5:00 | Second extractor, Tier 2 from 2:30, first raids by hovercraft; the first ships if the harbour comes first | First Rising, Flood and Falling |
+| 5:00 to 9:00 | Tanks and ships appear in numbers, first real attack at the second Ebb; Tier 3 from 5:00 to 8:00 | Second cycle |
+| 9:00 to 15:00 | Main battles over the middle vents and first attacks on a base | Third cycle |
+| 15:00 to 20:00 | Large pushes timed to a phase; tide tools; the first superweapon strike ends stalemates | Fourth cycle |
 
-These times come from a build-order calculation at the starting 6,000 BF, not from playtests. With 10,000 BF every faction could reach Tier 3 before 5:00, which skipped the early game, so the starting amount was cut. A player who spends half their income on an army fires the first superweapon nearer 29:00. If playtests show that is too late to matter, shorten the seven-minute charge.
+The first lines come from bot matches with bases, those for Tier 3 and superweapons from a calculation (`tools/pacing.py`). None of them comes from people yet.
 
 **Economy**
 
-- **Brine-fire** is the single spendable resource. Extractors sit on fixed vents, on land or at sea, and tankers haul to the nearest depot.
+- **Brine-fire** is the single spendable resource. Extractors sit on fixed vents, on land or at sea.
 - **Salvage fields** appear on the seabed at low tide. They are a finite bonus that rewards whoever controls the flats when the water drops.
 - **Power** is a capacity, not a currency. Running short slows production and switches off defences.
-- **Income target:** a held vent with an extractor earns 400 BF a minute (340 for Meridian). Three of them buy about one tank a minute, so losing one always hurts and never ends the game.
+- **Income target:** an extractor earns 720 BF a minute (600 for Meridian) and has paid for itself after 100 seconds, so expanding always tempts and always risks something. Four of them keep about one factory busy. The command structure earns a little by itself, so that a player who lost everything else can come back.
+- **Salvage belongs to the tide.** Any unit on the dry flats collects it, and the Flood brings more. A ship that sinks over the flats is money for tanks at the next Ebb.
 - **Comebacks:** wrecks leave 15% of their cost as salvage, and the next tide phase gives the losing side a natural pause to rebuild.
 
 **Base building**
 
-- Structures snap to a shared grid that covers both land and shallow water. Deep water takes naval yards and floating platforms only.
-- Lowland structures are not destroyed by high tide, but they go offline unless built on stilts (a 25% cost add-on).
+- Structures snap to a shared grid that covers land, flats and deep water.
+- **One choice for the sea.** High ground is safe, small and free. Everywhere else the player decides: build cheap and lose the building’s work during every Flood, or pay 25% more for sea legs that lift it over the Flood or let it float on deep water. The sea never destroys a building; it stops it, at a time everybody can read on the clock.
+- The preview shows it before the player pays: green always dry, amber floods, blue deep.
 - Each faction places buildings differently. See Factions.
 
 **Tech tiers**
@@ -217,6 +218,7 @@ Superweapons take seven minutes to charge, are visible to all players from the m
 The map decides whether the tide is fun, so every map has to pass these rules before anyone plays it.
 
 - **Land and water both matter.** Between 25% and 40% of the map stays dry at Flood, and between 60% and 75% is dry at Ebb.
+- **Harbour at home.** Deep water reaches the foot of each plateau, so that a naval yard stands beside the base.
 - **Safe start.** Each base has high ground for its command structure and at least four large buildings, plus water next to it.
 - **Two routes at every phase.** There is always one way to attack by land or hover and one by sea or air.
 - **Vents pull players apart.** One or two safe vents per player, the rest contested. At least one contested vent is on the flats and one is in water.
@@ -225,7 +227,7 @@ The map decides whether the tide is fun, so every map has to pass these rules be
 - **Two wide ramps for each base.** Each is at least 34 m wide. In the speed test a single 24 m ramp jammed, and tanks drowned in the queue.
 - **Travel time.** A tank needs 45 to 70 seconds from base to base at Ebb, so an attack started at the beginning of Ebb can finish before the water returns.
 
-Saltmarsh Crossing (450 x 400 m, 6 vents, 31% dry at Flood, 68% dry at Ebb) is the test map until the first playable is finished.
+Two test maps share one landscape of 448 x 400 m. **Saltmarsh Crossing** has 3 vents for the race for points. **Saltmarsh Harbour** is for matches with bases: harbours reach the plateaus, each side has a vent on high ground, one in deep water, one on the lowland and one on the flats, and 4 salvage fields lie in the middle. 64% of it is dry at Ebb and 25% at Flood.
 
 ## Game modes
 
@@ -369,6 +371,9 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 | PC first, no console version yet | Mouse and keyboard suit the genre, and one platform is enough work | The game sells and a publisher asks |
 | Godot 4 with separate C# rules | Free, text-based, easy to leave | It fails the stage 1 speed test |
 | Five-minute tide cycle | Gives three to five full cycles in a match | The cycle test shows a clear winner |
+| An extractor earns 12 BF a second, not 6, and pays straight to its owner | Measured in tanks the old plan was four times slower than Red Alert 3, whose players already found it slow. Haulers come later for salvage, so the first bases need no traffic of trucks | Matches end before 15 minutes |
+| A match with bases starts with a turret, a tank and two hovercraft | In the first bot matches two hovercraft wrecked a base in the second minute | Nobody attacks in the first five minutes |
+| Sea legs are one option for all ground that floods, paid when the building is placed | One question for the player instead of three kinds of platform | Players never build without them |
 | Start with 6,000 BF, not 10,000 | 10,000 let players skip the early game | Tier 2 comes later than 6:30 in tests |
 | Idle ships and tanks save themselves | Losing units you forgot feels unfair; losing units you risked does not | Testers say it removes tension |
 | Units and commander weigh their options instead of following scripts | The owner asked for AI that is dynamic. In tests with the same orders, units that think beat scripted ones in 97% of matches | Players cannot tell why a unit did something |

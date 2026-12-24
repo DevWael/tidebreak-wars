@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHARTER = ("Tier 3 charter", 1500, 45)
 SUPERWEAPON_CHARGE = 7 * 60
-VENT, EXTRACTOR = 40, {"concord": 360, "ironward": 360, "meridian": 300}  # BF a minute
+COMMAND, EXTRACTOR = 150, {"concord": 720, "ironward": 720, "meridian": 600}  # BF a minute
 
 ORDERS = {
     "concord": ["Fusion Plant", "Garrison", "War Hangar", "Brine Extractor", "Brine Extractor",
@@ -51,7 +51,7 @@ def starting_bf():
 
 
 def timeline(faction, start, army_share):
-    table, bank, clock, income, marks = prices(), start, 0, 0.0, {}
+    table, bank, clock, income, marks = prices(), start, 0, COMMAND / 60, {}
     keep = 1 - army_share
     for item in ORDERS[faction]:
         name, cost, build = item if isinstance(item, tuple) else (item, *table[item])
@@ -62,7 +62,7 @@ def timeline(faction, start, army_share):
         bank += income * keep * build
         clock += build
         if "Extractor" in name:
-            income += (VENT + EXTRACTOR[faction]) / 60
+            income += EXTRACTOR[faction] / 60
         if name in TIER2:
             marks["tier2"] = clock
         elif name in TIER3:

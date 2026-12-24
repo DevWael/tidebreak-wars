@@ -6,13 +6,14 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Money, power, building and the sea in a match with bases.</summary>
 public class EconomyTests
 {
-    private static readonly Catalogue Types = Catalogue.Standard;
+    // The Harbour Command earns nothing here, so that the sums stay easy.
+    private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv").Replace(",90,150,ground", ",90,0,ground"), Catalogue.BuiltIn("damage.csv"));
     private static readonly int Command = Types.Find("harbour-command"), Plant = Types.Find("fusion-plant"), Extractor = Types.Find("brine-extractor"), Hangar = Types.Find("war-hangar"),
         Yard = Types.Find("naval-yard"), Uplink = Types.Find("radar-uplink"), Turret = Types.Find("sentinel-turret"), Skiff = Types.Find("skiff-lancer"), Tank = Types.Find("halberd"), Ship = Types.Find("lamplighter");
     private static readonly int Home = Map.Home(0, Mover.Land);
     private const int Second = Tide.TicksPerSecond;
 
-    private readonly Match _match = new(MatchSetup.Bases(1) with { MapKnown = true });
+    private readonly Match _match = new(MatchSetup.Bases(1) with { MapKnown = true }, types: Types);
     private World World => _match.World;
     private PlayerState Me => _match.Players[0];
     private Map Map_ => World.Map;
@@ -26,7 +27,7 @@ public class EconomyTests
     /// <summary>A place near the base where a building may stand.</summary>
     private int Place(int type) => Enumerable.Range(0, Map.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % Map.Width - Home % Map.Width) + Math.Abs(c / Map.Width - Home / Map.Width)).First();
     /// <summary>Takes the first units away, so that nobody mixes in.</summary>
-    private void Alone() { for (int i = 0; i < World.Count; i++) if (World.Alive[i] && !World.TypeOf(i).IsBuilding) World.Remove(i); }
+    private void Alone() { for (int i = 0; i < World.Count; i++) if (World.Alive[i] && !World.TypeOf(i).IsCore) World.Remove(i); }
     private int Vent(string name) => Array.FindIndex(Map_.Vents, v => v.Name == name);
 
     [Fact]
@@ -37,6 +38,14 @@ public class EconomyTests
         Assert.Equal((units, units), (_match.ArmySize(0), _match.ArmySize(1)));
         Assert.Equal((6000, 6000, 0), (Me.Money, _match.Players[1].Money, _match.Score(0)));
         Assert.Equal(-1, _match.Winner);
+    }
+
+    [Fact]
+    public void The_command_earns_a_little_so_nobody_is_stuck_for_good()
+    {
+        var match = new Match(MatchSetup.Bases(1));
+        for (int t = 0; t < 60 * Second; t++) match.Step();
+        Assert.Equal((6150, 6150), (match.Players[0].Money, match.Players[1].Money));
     }
 
     [Fact]
@@ -64,7 +73,7 @@ public class EconomyTests
         int done = Me.Queue[0].Work;
         Run(100);
         Assert.Equal(done, Me.Queue[0].Work);
-        Me.Money = 600;
+        Me.Money += 600;
         Run(Types[Plant].BuildTicks);
         Assert.InRange(Me.Money, 0, 2);
         Assert.True(Me.Queue[0].Ready);
@@ -177,7 +186,7 @@ public class EconomyTests
         Assert.Equal((Skiff, 5300), (World.Type[unit], Me.Money));
         Run(12 * Second);
         Assert.InRange(Math.Abs(World.X[unit] - Map.CentreX(goal)) + Math.Abs(World.Y[unit] - Map.CentreY(goal)), 0, 8000);
-        Assert.Equal(3, Me.Supply);
+        Assert.Equal(5, Me.Supply);
     }
 
     [Fact]
@@ -185,7 +194,7 @@ public class EconomyTests
     {
         Add(Plant, Home - 20);
         int hangar = Add(Hangar, Home + 20);
-        for (int n = 0; n < 118; n++) Add(Skiff, Home + 30 * Map.Width);
+        for (int n = 0; n < 116; n++) Add(Skiff, Home + 30 * Map.Width);
         Build(Skiff, hangar);
         Run(5);
         Assert.Equal((120, JobState.ArmyFull, 6000), (Me.Supply, Me.Queue[0].State, Me.Money));
@@ -207,8 +216,8 @@ public class EconomyTests
     [Fact]
     public void A_yard_needs_deep_water_and_other_buildings_need_legs_there()
     {
-        Assert.Equal((Site.Fine, Site.NeedsWater, Site.NeedsWater), (_match.CheckPlace(0, Yard, Deep, false), _match.CheckPlace(0, Yard, Home + 20, false), Map_.SiteFor(Types[Yard], Flats, true, 0)));
-        Assert.Equal((Site.NeedsLegs, Site.Fine), (_match.CheckPlace(0, Plant, Deep, false), _match.CheckPlace(0, Plant, Deep, true)));
+        Assert.Equal((Site.Fine, Site.NeedsWater, Site.NeedsWater), (_match.CheckPlace(0, Yard, Deep, false), _match.CheckPlace(0, Yard, Home + 20, false), Map_.SiteFor(Types[Yard], 100 * Map.Width + 100, true, 0)));
+        Assert.Equal((Site.NeedsLegs, Site.Fine), (_match.CheckPlace(0, Plant, Deep - 8 - 2 * Map.Width, false), _match.CheckPlace(0, Plant, Deep - 8 - 2 * Map.Width, true)));
     }
 
     [Fact]
@@ -277,8 +286,11 @@ public class EconomyTests
     [Fact]
     public void A_building_stands_near_another_one_with_a_street_between()
     {
-        Assert.Equal(Site.TooFar, _match.CheckPlace(0, Plant, Map.Home(1, Mover.Land), false));
-        Assert.Equal(Site.TooFar, _match.CheckPlace(0, Turret, Flats + 12, true));
+        Assert.Equal(Site.Unseen, _match.CheckPlace(0, Plant, Map.Home(1, Mover.Land), false));
+        int far = 100 * Map.Width + 100;
+        Add(Skiff, far);
+        Run(1);
+        Assert.Equal(Site.TooFar, _match.CheckPlace(0, Turret, far, true));
         Assert.Equal((Site.Taken, Site.Fine), (_match.CheckPlace(0, Plant, Home + 12, false), _match.CheckPlace(0, Plant, Home + 13, false)));
         Assert.Equal(Site.OnRamp, _match.CheckPlace(0, Turret, 45 * Map.Width + 86, false));
         Assert.Equal(Site.NearVent, _match.CheckPlace(0, Turret, Map_.Vents[Vent("North Terrace")].Cell + 6, false));
@@ -379,6 +391,7 @@ public class EconomyTests
     [Fact]
     public void A_ship_that_sank_is_money_at_Ebb()
     {
+        Alone();
         World.KeepEvents = true;
         Run(Tide.FloodAt);
         int ship = Add(Ship, Flats);
@@ -425,7 +438,8 @@ public class EconomyTests
                 {
                     byte player = (byte)dice.Next(2);
                     int type = dice.Next(Types.Count), maker = match.MakerFor(player, type), cell = Map.Home(player, Mover.Land) + dice.Next(-35, 35) * Map.Width + dice.Next(-35, 35);
-                    if (dice.Next(4) == 0 && type != Command) match.Give(new Command(player, (OrderKind)dice.Next((int)OrderKind.SetRally, (int)OrderKind.Repair + 1), cell, -1, [maker], Type: type, Legs: dice.Next(2) == 0));
+                    OrderKind kind = (OrderKind)dice.Next((int)OrderKind.SetRally, (int)OrderKind.Repair + 1);
+                    if (dice.Next(4) == 0 && !(kind == OrderKind.Sell && maker >= 0 && match.World.TypeOf(match.World.SlotOf(maker)).Id == "harbour-command")) match.Give(new Command(player, kind, cell, -1, [maker], Type: type, Legs: dice.Next(2) == 0));
                     if (maker >= 0) match.Give(new Command(player, OrderKind.Build, -1, -1, [maker], Type: type));
                     foreach (Job job in match.Players[player].Queue.Where(j => j.Ready).ToArray()) match.Give(new Command(player, OrderKind.Place, cell, -1, [], Type: job.Type, Legs: true));
                 }
@@ -434,7 +448,7 @@ public class EconomyTests
             return match;
         }
         Match first = Play(null);
-        Assert.True(first.World.Count > 12, $"{first.World.Count}");
+        Assert.Contains(Enumerable.Range(0, first.World.Count), i => first.World.TypeOf(i).IsBuilding && first.World.Born[i] > 0);
         Assert.Equal(first.Fingerprint(), Play(first).Fingerprint());
     }
 }

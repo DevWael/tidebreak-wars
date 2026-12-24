@@ -141,7 +141,7 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         if (Kind[i] == Mover.Fixed) Map.Block(TypeOf(i), CellOf(i), false);
-        else if (Settings.Bases) Lost.Add((Type[i], X[i], Y[i]));
+        else if (Settings.Bases && how != EventKind.Sold) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();
