@@ -6,102 +6,138 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Draws a match of grey-box units and measures the frame rate: one minute with 300 units, then one with 600.
-/// The match runs five times faster than normal, so each minute shows a whole tide cycle.
+/// Measures the frame rate with the real world, units, trails and shots: first 300 units, then 600. If 300 units are
+/// too slow it goes on with the lower graphics levels, so that one run tells which level suits the computer.
+/// The match runs eight times faster than normal, so each round shows a whole tide cycle in 38 seconds.
 /// </summary>
 public partial class SpeedTest : Node3D
 {
-    private const int SpeedUp = 5;
-    private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp);
+    private const int SpeedUp = 8, Most = 600;
+    private const double TickLength = 1.0 / (Tide.TicksPerSecond * SpeedUp), WarmUp = 3, Goal = 60;
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
     private const ulong Expected = 0xB6496FE57536C458UL;
 
-    private static readonly Vector3[] Size = [new(5.4f, 3.2f, 10.2f), new(3.9f, 2.6f, 7.1f), new(7.1f, 6f, 25f)];
-    private static readonly Color[] TeamColour = [new("2468a8"), new("a83226")];
-
-    private readonly int[] _sizes = [300, 600];
+    private readonly List<(int Units, Quality Level)> _rounds = [];
     private readonly StringBuilder _report = new();
-    private readonly List<double> _frames = [];
-    private readonly MultiMeshInstance3D[] _groups = new MultiMeshInstance3D[6];
+    private readonly double[] _frames = new double[120_000]; // ms; made once, so that measuring makes no garbage
+    private readonly Vector3[] _place = new Vector3[Most];
+    private readonly float[] _heading = new float[Most];
+    private readonly bool[] _moving = new bool[Most];
     private Crowd _crowd = null!;
     private World _world = null!;
     private Task _step = Task.CompletedTask;
-    private double _stepTime, _stepTotal, _sinceTick;
-    private Vector3[] _from = [], _to = [];
-    private float[] _heading = [];
-    private int _round = -1, _stepCount, _ticksPerRound = Tide.Cycle;
-    private double _roundTime;
-    private bool _finished;
+    private Action _run = null!;
+    private double _stepTime, _stepTotal, _sinceTick, _roundTime, _sinceTrail, _frameTotal, _triangles, _calls;
+    private int _round = -1, _stepCount, _ticks, _tick, _frameCount, _looks, _shooter, _ticksPerRound = Tide.Cycle;
+    private bool _ready, _finished;
+    private Quality? _best;
     private Camera3D _camera = null!;
     private Label _label = null!;
     private Terrain _terrain = null!;
+    private UnitModels _units = null!;
+    private Effects _effects = null!;
     private ulong _lastFrame;
+    private DisplayServer.VSyncMode _vsync;
     private string? _pictures; // folder for development screenshots, one for each phase
     private TidePhase? _pictured;
 
     public override void _Ready()
     {
-        foreach (string argument in OS.GetCmdlineUserArgs())
-            if (argument.StartsWith("--ticks=")) _ticksPerRound = int.Parse(argument[8..]);
-            else if (argument.StartsWith("--pictures=")) _pictures = argument[11..];
-        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
-        AddChild(_terrain = new Terrain(new Map()));
-        AddChild(_camera = new Camera3D { Fov = 42, Far = 1500 });
         var layer = new CanvasLayer();
         AddChild(layer);
-        layer.AddChild(_label = new Label { Position = new Vector2(28, 22) });
+        layer.AddChild(_label = new Label { Position = new Vector2(28, 22), Text = "Speed test: loading..." });
         _label.AddThemeFontSizeOverride("font_size", 26);
         _label.AddThemeColorOverride("font_outline_color", Colors.Black);
         _label.AddThemeConstantOverride("outline_size", 8);
-        _report.AppendLine($"Tidebreak Wars speed test · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()} · {OS.GetName()} · {GetWindow().Size.X}x{GetWindow().Size.Y}");
+        foreach (string argument in OS.GetCmdlineUserArgs())
+            if (argument.StartsWith("--ticks=")) _ticksPerRound = int.Parse(argument[8..]);
+            else if (argument.StartsWith("--pictures=")) _pictures = argument[11..];
+        // The screen would hide every frame rate above its own.
+        _vsync = DisplayServer.WindowGetVsyncMode();
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        _run = RunTicks;
+        Start();
+    }
+
+    // Building the world takes a moment. Show the first label before that.
+    private async void Start()
+    {
+        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!IsInsideTree()) return;
+        Graphics.Adapts = false;
+        var map = new Map();
+        AddChild(_terrain = new Terrain(map));
+        AddChild(_camera = new Camera3D { Fov = 42, Far = 1500 });
+        AddChild(_units = new UnitModels(Most));
+        AddChild(_effects = new Effects());
+        AddChild(new Graphics());
+        foreach (int cell in Match.VentCell)
+        {
+            var vent = new VentModel { Position = Snapshot.OnGround(map, cell) };
+            AddChild(vent);
+            vent.Show(UnitModels.TeamColour[0], 0, true);
+        }
+        foreach (int units in (ReadOnlySpan<int>)[300, 600]) _rounds.Add((units, Graphics.Level));
+        Vector2I window = GetWindow().Size;
+        float rate = DisplayServer.ScreenGetRefreshRate();
+        _report.AppendLine($"Tidebreak Wars speed test · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()} · {OS.GetName()} · {RenderingServer.GetCurrentRenderingMethod()} with {RenderingServer.GetCurrentRenderingDriverName()}");
+        _report.AppendLine($"Window {window.X} x {window.Y} real pixels · screen {(rate > 0 ? $"{rate:F0}" : "?")} Hz, scale {DisplayServer.ScreenGetScale():0.##}");
+        if (DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled) _report.AppendLine("This computer cannot switch off waiting for the screen, so no result can be above its rate.");
         StartRound();
+        _ready = true;
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
+        GetViewport().SetInputAsHandled();
+        // Back to the menu, unless the program was started only for this test.
+        if (OS.GetCmdlineUserArgs().Contains("--speedtest")) GetTree().Quit(); else GetTree().ChangeSceneToFile("res://Main.tscn");
+    }
+
+    public override void _ExitTree()
+    {
+        _step.Wait(); // the rules still read the match
+        DisplayServer.WindowSetVsyncMode(_vsync);
     }
 
     public override void _Process(double delta)
     {
-        if (Input.IsKeyPressed(Key.Escape)) { GetTree().Quit(); return; }
+        if (!_ready || _finished) return;
         ulong now = Time.GetTicksUsec();
         double frame = (now - _lastFrame) / 1000.0;
         _lastFrame = now;
-        if (_finished) return;
         _roundTime += delta;
-        if (_roundTime > 2) _frames.Add(frame); // the first two seconds are loading, not playing
+        // The first seconds are loading, not playing: the graphics card gets new models, textures and programs.
+        if (_roundTime > WarmUp && _frameCount < _frames.Length)
+        {
+            _frames[_frameCount++] = frame;
+            _frameTotal += frame;
+        }
         AdvanceMatch(delta);
-        Draw();
+        Draw((float)delta);
         float angle = (float)_roundTime * 0.05f + 0.6f;
         _camera.Position = new Vector3(224 + Mathf.Sin(angle) * 250, 190, 200 + Mathf.Cos(angle) * 250);
         _camera.LookAt(new Vector3(224, 0, 200));
-        if (Engine.GetProcessFrames() % 15 == 0) ShowStatus();
-        if (_pictures != null && Tide.Phase(_world.Tick) != _pictured && _world.Tick % Tide.Cycle % 1200 > 500)
+        if (Engine.GetProcessFrames() % 30 == 0) ShowStatus();
+        if (_pictures != null && Tide.Phase(_tick) != _pictured && _tick % Tide.Cycle % 1200 > 500)
         {
-            _pictured = Tide.Phase(_world.Tick);
-            GetViewport().GetTexture().GetImage().SavePng($"{_pictures}/{_world.Count}-{_pictured}.png");
+            _pictured = Tide.Phase(_tick);
+            GetViewport().GetTexture().GetImage().SavePng($"{_pictures}/{_world.Count}-{Graphics.Level}-{_pictured}.png");
         }
-        if (_world.Tick >= _ticksPerRound && _step.IsCompleted) EndRound();
+        if (_tick >= _ticksPerRound && _step.IsCompleted) EndRound();
     }
 
     private void StartRound()
     {
-        _round++;
-        _crowd = new Crowd(_sizes[_round], 1961);
+        (int units, Quality level) = _rounds[++_round];
+        if (level != Graphics.Level) Graphics.Set(level);
+        _crowd = new Crowd(units, 1961);
         _world = _crowd.World;
-        _from = new Vector3[_world.Count];
-        _to = new Vector3[_world.Count];
-        _heading = new float[_world.Count];
-        ReadPositions();
-        _to.CopyTo(_from, 0);
-        for (int g = 0; g < 6; g++)
-        {
-            _groups[g]?.QueueFree();
-            int kind = g / 2, team = g % 2;
-            int count = Enumerable.Range(0, _world.Count).Count(i => (int)_world.Kind[i] == kind && _world.Team[i] == team);
-            var box = new BoxMesh { Size = Size[kind], Material = new StandardMaterial3D { AlbedoColor = TeamColour[team], Roughness = 0.7f } };
-            _groups[g] = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = box, InstanceCount = count } };
-            AddChild(_groups[g]);
-        }
-        _frames.Clear();
-        _roundTime = _sinceTick = _stepTotal = 0;
-        _stepCount = 0;
+        _roundTime = _sinceTick = _sinceTrail = _stepTotal = _stepTime = _frameTotal = _triangles = _calls = 0;
+        _stepCount = _frameCount = _looks = 0;
+        ReadUnits();
+        _label.Text = $"Speed test: {units} units, graphics {level}";
         _lastFrame = Time.GetTicksUsec();
     }
 
@@ -111,71 +147,118 @@ public partial class SpeedTest : Node3D
         _sinceTick += delta;
         if (_sinceTick < TickLength || !_step.IsCompleted) return;
         if (_step.IsFaulted) throw _step.Exception!;
-        _to.CopyTo(_from, 0);
-        ReadPositions();
+        ReadUnits();
         _stepTotal += _stepTime;
-        if (_world.Tick >= _ticksPerRound) return;
-        int ticks = Math.Clamp((int)(_sinceTick / TickLength), 1, 10);
-        ticks = Math.Min(ticks, _ticksPerRound - _world.Tick);
-        _sinceTick = Math.Min(_sinceTick - ticks * TickLength, TickLength);
-        _stepCount += ticks;
-        Crowd crowd = _crowd;
-        _step = Task.Run(() =>
-        {
-            long start = Stopwatch.GetTimestamp();
-            for (int t = 0; t < ticks; t++) crowd.Step();
-            _stepTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        });
+        _stepTime = 0;
+        if (_tick >= _ticksPerRound) return;
+        // A computer that draws very slowly skips more of the match, so the test still ends in time.
+        _ticks = Math.Min(Math.Clamp((int)(_sinceTick / TickLength), 1, 40), _ticksPerRound - _tick);
+        _sinceTick = Math.Min(_sinceTick - _ticks * TickLength, TickLength);
+        _stepCount += _ticks;
+        _step = Task.Run(_run);
     }
 
-    private void ReadPositions()
+    private void RunTicks()
     {
+        long start = Stopwatch.GetTimestamp();
+        for (int t = 0; t < _ticks; t++) _crowd.Step();
+        _stepTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    private float Level => Tide.Level(_tick) / 1000f;
+
+    private void ReadUnits()
+    {
+        _tick = _world.Tick;
         for (int i = 0; i < _world.Count; i++)
         {
-            float ground = _world.Map.Ground[Map.CellAt(_world.X[i], _world.Y[i])] / 1000f, water = Tide.Level(_world.Tick) / 1000f;
+            float x = _world.X[i] / 1000f, z = _world.Y[i] / 1000f, ground = _terrain.Land.HeightAt(x, z);
+            float height = _world.Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, Level), _ => Math.Max(ground, Level - 1.1f) };
+            _place[i] = new Vector3(x, height, z);
+            _heading[i] = Mathf.Atan2(_world.FaceX[i], _world.FaceY[i]);
+            _moving[i] = _world.IsMoving(i);
+        }
+    }
+
+    private void Draw(float delta)
+    {
+        _terrain.Show(Level, _tick, 0, 0, 200);
+        _units.Begin(_camera, delta);
+        for (int i = 0; i < _world.Count; i++)
+        {
             Mover kind = _world.Kind[i];
-            float height = kind == Mover.Tank ? ground : Math.Max(ground, water - (kind == Mover.Ship ? 1.1f : 0f));
-            _to[i] = new Vector3(_world.X[i] / 1000f, height + Size[(int)kind].Y / 2, _world.Y[i] / 1000f);
+            Vector3 place = _place[i], target = _place[Target(i)];
+            var turn = new Basis(Vector3.Up, _heading[i]);
+            if (kind == Mover.Tank)
+            {
+                Vector3 up = _terrain.Land.NormalAt(place.X, place.Z, 2.6f), side = up.Cross(turn.Z).Normalized();
+                turn = new Basis(side, up, side.Cross(up));
+            }
+            _units.Draw(i, kind, _world.Team[i], place, turn, _heading[i], Mathf.Atan2(target.X - place.X, target.Z - place.Z), _moving[i] ? 1 : 0, 0);
         }
+        _units.End();
+        // Trails and shots come 20 times a second, as often as in a real match.
+        _sinceTrail += delta;
+        if (_sinceTrail > 1.0 / Tide.TicksPerSecond)
+        {
+            _sinceTrail = 0;
+            for (int i = 0; i < _world.Count; i++) _terrain.Trails.Follow(i, _world.Kind[i], _place[i], _heading[i], Level);
+            _terrain.Trails.Fade(Level);
+            Shoot();
+        }
+        _effects.Draw(delta);
     }
 
-    private void Draw()
+    /// <summary>The same soldier of the next squad, which belongs to the other team.</summary>
+    private int Target(int i) => (i / 10 % 2 == 0 ? i + 10 : i - 10) % _world.Count;
+
+    // These crowds have no weapons in the rules. The shots are only here because smoke and light cost time too.
+    private void Shoot()
     {
-        float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1);
-        Span<int> next = stackalloc int[6];
-        for (int i = 0; i < _world.Count; i++)
-        {
-            Vector3 way = _to[i] - _from[i];
-            if (way.X * way.X + way.Z * way.Z > 0.01f) _heading[i] = Mathf.LerpAngle(_heading[i], Mathf.Atan2(way.X, way.Z), 0.12f);
-            int group = (int)_world.Kind[i] * 2 + _world.Team[i];
-            _groups[group].Multimesh.SetInstanceTransform(next[group]++, new Transform3D(new Basis(Vector3.Up, _heading[i]), _from[i].Lerp(_to[i], blend)));
-        }
-        _terrain.Show(Tide.Level(_world.Tick) / 1000f, _world.Tick, 0, 0, 200);
+        _shooter = (_shooter + 7) % _world.Count;
+        Mover kind = _world.Kind[_shooter];
+        Vector3 from = _place[_shooter], way = _place[Target(_shooter)] - from;
+        Vector3 to = from + (way.Length() > 45 ? way.Normalized() * 45 : way) + Vector3.Up * 1.8f;
+        _units.Fire(_shooter);
+        _effects.Shot(kind, UnitModels.MuzzleOf(kind, from, _heading[_shooter], to, false), to, _world.Team[_shooter] == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        _effects.Hit(to, true, false);
+        if (_shooter % 20 == 0) _effects.Explode(from, 1);
     }
 
     private void ShowStatus()
     {
-        if (_frames.Count < 10) return;
-        double average = 1000 / _frames.Average();
-        _label.Text = $"{_world.Count} units · round {_round + 1} of {_sizes.Length}\n{average:F0} frames a second\n{Tide.Phase(_world.Tick)} · water {Tide.Level(_world.Tick) / 1000f:F1} m\nEsc to quit";
+        if (_frameCount < 10) return;
+        _looks++;
+        _triangles += RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
+        _calls += RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+        _label.Text = $"Speed test, round {_round + 1} of {_rounds.Count}: {_world.Count} units, graphics {Graphics.Level}\n{1000 * _frameCount / _frameTotal:F0} frames a second\n{Tide.Phase(_tick)}, water {Level:F1} m\nEsc to stop";
     }
 
     private void EndRound()
     {
-        double[] sorted = [.. _frames.Order()];
-        double average = 1000 / sorted.Average(), low = 1000 / sorted[(int)(sorted.Length * 0.99)];
+        (int units, Quality level) = _rounds[_round];
+        Array.Sort(_frames, 0, _frameCount);
+        double average = 1000 * _frameCount / Math.Max(_frameTotal, 0.001), low = _frameCount == 0 ? 0 : 1000 / _frames[(int)(_frameCount * 0.99)];
         double share = 100 * _stepTotal / Math.Max(1, _stepCount) / (1000.0 / Tide.TicksPerSecond);
-        string verdict = low >= 60 ? "PASS" : average >= 60 ? "CLOSE" : "FAIL";
-        _report.AppendLine($"{verdict} · {_world.Count} units · average {average:F0} fps · slowest 1% {low:F0} fps · rules use {share:F1}% of their time limit");
+        string verdict = low >= Goal ? "PASS" : average >= Goal ? "CLOSE" : "FAIL";
+        float scale = GetViewport().Scaling3DScale;
+        Vector2 drawn = (Vector2)GetWindow().Size * scale;
+        _report.AppendLine($"{verdict} · {level} · {units} units · average {average:F0} fps · slowest 1% {low:F0} fps · 3D at {100 * scale:F0}% ({drawn.X:F0} x {drawn.Y:F0}) · " +
+            $"{_triangles / Math.Max(1, _looks) / 1e6:F2} million triangles in {_calls / Math.Max(1, _looks):F0} calls · rules use {share:F1}% of their time limit");
         if (_round == 0 && _ticksPerRound == Tide.Cycle)
             _report.AppendLine(_world.Fingerprint() == Expected ? "PASS · same match result as the development computer" : $"FAIL · different match result: {_world.Fingerprint():X16}");
-        if (_round + 1 < _sizes.Length) { StartRound(); return; }
+        if (units == 300 && average >= Goal) _best = level;
+        if (_round + 1 == _rounds.Count && _best == null && level > Quality.Low) _rounds.Add((300, level - 1));
+        if (_round + 1 < _rounds.Count) { StartRound(); return; }
         _finished = true;
+        _report.AppendLine(_best is { } best ? $"Use graphics {best} on this computer." : "Use graphics Low on this computer. Even that is below 60 frames a second.");
         string text = _report.ToString();
         GD.Print(text);
         using (var file = Godot.FileAccess.Open("user://speed-test.txt", Godot.FileAccess.ModeFlags.Write)) file?.StoreString(text);
         DisplayServer.ClipboardSet(text);
-        _label.Text = text + "\nThe result is copied. Paste it to Claude, then press Esc to quit.";
+        _label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _label.Size = new Vector2(1500, 0);
+        _label.Text = text + "\nThe result is copied. Paste it to Claude, then press Esc.";
         if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
     }
 }

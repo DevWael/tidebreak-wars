@@ -20,7 +20,9 @@ public partial class Main : Node
     private Battle? _battle;
     private CanvasLayer _layer = null!;
     private Control? _screen;
+    private Label? _told;
     private int _matches;
+    private const string SpeedTestScene = "res://SpeedTest.tscn";
 
     public override void _Ready()
     {
@@ -29,11 +31,37 @@ public partial class Main : Node
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
         Graphics.Adapts = arguments.Length == 0;
-        if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
+        if (arguments.Contains("--selftest")) Graphics.Load("user://graphics-test.cfg"); // the player's own choice stays as it is
+        else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Graphics.Load();
+        Graphics.ReadOptions(arguments);
+        Graphics.Lowered += Tell;
+        if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
+        else if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
-        else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://SpeedTest.tscn");
         else if (arguments.Contains("--selftest")) AddChild(new SelfTest(this));
         else ShowStart();
+    }
+
+    public override void _ExitTree() => Graphics.Lowered -= Tell;
+
+    /// <summary>A short message that stays for a while, over the battle.</summary>
+    private void Tell(string text)
+    {
+        StopTelling();
+        Label label = _told = Words(_layer, text, 24, new Color("f5b041"));
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        label.Position += Vector2.Down * 330; // under the tide clock and the messages of the battle
+        label.MouseFilter = Control.MouseFilterEnum.Ignore;
+        label.CreateTween().TweenCallback(Callable.From(StopTelling)).SetDelay(9);
+    }
+
+    private void StopTelling()
+    {
+        _told?.QueueFree();
+        _told = null;
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -78,7 +106,25 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Start: Easy", () => StartMatch(BotLevel.Easy), true);
         AddKey(row, "Start: Medium", () => StartMatch(BotLevel.Medium));
+        AddKey(row, "Speed test", () => GetTree().ChangeSceneToFile(SpeedTestScene));
         AddKey(row, "Quit", () => GetTree().Quit());
+        AskGraphics(box, "High looks best, Low runs fastest. The speed test takes about 2 minutes and finds the right one.");
+    }
+
+    private static void AskGraphics(VBoxContainer box, string hint)
+    {
+        HBoxContainer row = Row(box);
+        Words(row, "Graphics", 20).CustomMinimumSize = new Vector2(110, 0);
+        var group = new ButtonGroup();
+        foreach (Quality level in (Quality[])[Quality.High, Quality.Medium, Quality.Low])
+        {
+            Button button = AddKey(row, level.ToString(), () => Graphics.Choose(level));
+            button.ToggleMode = true;
+            button.ButtonGroup = group;
+            button.CustomMinimumSize = new Vector2(120, 44);
+            button.ButtonPressed = level == Graphics.Level;
+        }
+        Words(row, hint, 16, new Color("a9bfca"));
     }
 
     private void ShowPause()
@@ -89,6 +135,7 @@ public partial class Main : Node
         HBoxContainer row = Row(box);
         AddKey(row, "Resume", Resume, true);
         AddKey(row, "Give up", ShowStart);
+        AskGraphics(box, "High looks best, Low runs fastest.");
         HBoxContainer volume = Row(box);
         for (int channel = 0; channel < Sounds.Channels.Length; channel++)
         {
@@ -170,6 +217,7 @@ public partial class Main : Node
     private VBoxContainer Open(string title, string line)
     {
         Close();
+        StopTelling();
         var shade = new ColorRect { Color = new Color(0.02f, 0.05f, 0.08f, _battle == null ? 1 : 0.78f) };
         shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _layer.AddChild(shade);
@@ -191,7 +239,7 @@ public partial class Main : Node
         _screen = null;
     }
 
-    private static Label Words(Container into, string text, int size, Color? colour = null)
+    private static Label Words(Node into, string text, int size, Color? colour = null)
     {
         var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", size);
@@ -214,7 +262,7 @@ public partial class Main : Node
         var button = new Button { Text = text, CustomMinimumSize = new Vector2(190, 56), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 20);
         foreach ((string state, Color colour) in (ReadOnlySpan<(string, Color)>)[
-            ("normal", main ? new Color("f5b041") : new Color("1b2f3c")), ("hover", main ? new Color("ffc766") : new Color("2a4658")), ("pressed", new Color("3f8f5a"))])
+            ("normal", main ? new Color("f5b041") : new Color("1b2f3c")), ("hover", main ? new Color("ffc766") : new Color("2a4658")), ("pressed", new Color("3f8f5a")), ("hover_pressed", new Color("4ba56a"))])
         {
             var style = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 16, ContentMarginRight = 16 };
             style.SetCornerRadiusAll(6);

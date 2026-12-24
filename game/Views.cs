@@ -5,7 +5,8 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: saves chosen views of a match between two bots, without panels.
-/// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time.
+/// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
+/// frame took and how much was drawn. Graphics.ReadOptions has more options.
 /// </summary>
 public partial class Views(Main main, string folder, string wanted) : Node
 {
@@ -18,8 +19,6 @@ public partial class Views(Main main, string folder, string wanted) : Node
     {
         if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         if (_wait-- > 0) return;
-        if (_next < 0 && OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--quality=")) is { } level) Graphics.Set(Enum.Parse<Quality>(level[10..]));
-        if (_next < 0 && OS.GetCmdlineUserArgs().Contains("--rough")) Graphics.Smooth = false;
         if (_next < 0) _battle = main.StartMatch(BotLevel.Medium, demo: true);
         else GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}.png");
         if (++_next == _views.Length) { GetTree().Quit(); return; }

@@ -4,7 +4,7 @@ A real-time strategy game where the sea floods and drains the map every five min
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
-**Status:** stage 2, the tide toy. One small match against the computer is playable, with simple shapes.
+**Status:** stage 2, the tide toy, version 0.6. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 ## Start here
 
@@ -19,7 +19,7 @@ If they disagree, the object reference wins on numbers and the game design wins 
 
 ## The plan in short
 
-1. **Speed test (passed):** 300 grey boxes finding paths while the sea moves. An Apple M1 Pro drew 600 at 103 frames a second.
+1. **Speed test (passed):** 300 grey boxes finding paths while the sea moves. An Apple M1 Pro drew 600 at 103 frames a second. The real models have not been measured on that computer yet; see [Graphics and speed](#graphics-and-speed).
 2. **Tide toy (being tested):** one map, one tank, one hovercraft, one ship. Is the tide fun?
 3. **First playable:** two factions, Tier 1 and 2, against the computer.
 
@@ -29,9 +29,11 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 ## Play it
 
-Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way.
+Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
 Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at Flood. The first side to 1,000 points wins, which takes about 10 minutes.
+
+The start screen has a **graphics** choice (High, Medium, Low) and a **speed test**. The pause screen (Esc) has the graphics choice too.
 
 **Controls** follow the default keys of Red Alert 3. The start screen and the pause screen list them all. Two keys are ours: **B** sends units to safe ground and holding **V** shows what floods and dries.
 
@@ -42,6 +44,8 @@ Hold vents to earn points. The vents lie on the seabed: dry land at Ebb, sea at 
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units, `Match` the vents and points, `Bot` the computer player |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`. Do not edit them by hand |
+| `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
 ```sh
@@ -49,7 +53,8 @@ dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
-godot --path game -- --speedtest                                        # frame rate with 300 and 600 units
+godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
+tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```
 
 A match is fully described by its seed and its orders. After each match the game saves both in `last-match.txt` in its user data folder, so a strange moment can be played again.
@@ -57,6 +62,46 @@ A match is fully described by its seed and its orders. After each match the game
 All sounds are made by `node tools/make_sounds.mjs`, so none of them needs a licence. Change that file and run it again to change a sound.
 
 If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+
+### Graphics and speed
+
+| Level | Smooth edges | 3D picture | Extras |
+| --- | --- | --- | --- |
+| High | 4x | every pixel of the window | soft shadows, shade in corners, glow, the finest unit models |
+| Medium | 2x | 85% along each side | glow |
+| Low | a cheap filter | 70% along each side | none, smaller shadows |
+
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game goes down one step at a time and says so when it reaches a lower level. It never goes up by itself. If the player sets it back up, the game leaves it alone until the next start.
+
+The speed test flies over the whole map with 300 and then 600 units, moving turrets, trails, smoke and vents, and shows one whole tide. If 300 units are below 60 frames a second, it also measures the lower levels and names the one to use. It takes one and a half to three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one.
+
+On a Mac with a Retina screen Godot counts real pixels, so a full-screen window on a 16-inch MacBook Pro is about 3456 x 2160.
+
+### Pictures without a graphics card
+
+`tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME[,TURN];..." [WIDTHxHEIGHT] [options]` plays a match between two bots, jumps to each moment and saves what the camera sees. It uses the same renderer as a Mac, in software. A tick is 1/20 second and a tide lasts 6,000 ticks; X and Z are metres on the 448 x 400 map; zoom 55 is closest, 205 normal and 330 farthest. `--quality=Medium` shows another graphics level. `METHOD=gl_compatibility` in front of the command shows the renderer for old computers.
+
+### Models and textures
+
+The original pack (`Tidebreak-GameReady-v3`, about 2 GB) is not in this repository. The small files in `game/assets` (about 40 MB) are made from it and are in normal Git, without LFS:
+
+```sh
+pip install numpy pillow
+python3 tools/pack_models.py /path/to/Tidebreak-GameReady-v3            # everything
+python3 tools/pack_models.py /path/to/Tidebreak-GameReady-v3 halberd    # one object
+godot --headless --path game --import                                   # then let Godot compress the textures
+```
+
+The script joins the parts of a model into one mesh for each level of detail, so that hundreds of units are drawn in a few calls, and packs four textures into two. Units and scenery to include are listed at its top.
+
+### Release
+
+```sh
+godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip
+godot --headless --path game --export-release Windows ../build/windows/TidebreakWars.exe
+```
+
+Raise the version in `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
 **Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 72 units it is about 5%.
 
@@ -72,6 +117,6 @@ python3 tools/pacing.py         # estimate when each faction reaches each tier
 
 ## Known gaps
 
-- **3D asset pack:** the reference and catalogue describe models, textures and data files that are not in this repository yet. Add them under `assets/` with Git LFS.
+- **3D models:** only the three units of the tide toy and the scenery are in the game. The pack has models for every other unit and building; add them to `tools/pack_models.py` when a stage needs them.
 - **Name:** another game called TIDEBREAK is already on Steam. Get a trademark check for Tidebreak Wars before anything goes public.
 - **Balance:** all numbers come from calculation. Nothing has been playtested by people.
