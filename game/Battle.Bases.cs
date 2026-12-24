@@ -157,12 +157,13 @@ public partial class Battle
     private bool ClickBase(InputEventMouseButton button)
     {
         if (Placing < 0 && Tool == Tool.None && Aiming < 0) return false;
-        if (!button.Pressed) return true;
         if (Aiming >= 0)
         {
-            if (button.ButtonIndex == MouseButton.Right) StopAiming(); else if (GroundUnder(button.Position) is { } target) StrikeAt(target);
+            if (button.ButtonIndex == MouseButton.Right) { if (button.Pressed) AimBack(); }
+            else if (GroundUnder(button.Position) is { } target) { if (button.Pressed) AimAt(target); else AimDrawn(target); }
             return true;
         }
+        if (!button.Pressed) return true;
         if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
         if (Placing >= 0)
         {

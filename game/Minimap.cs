@@ -59,7 +59,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.Aiming >= 0:
-                Battle.StrikeAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
+                Battle.AimAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
                 GetViewport().SetInputAsHandled();
                 return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
@@ -163,15 +163,42 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             }
         // Where a strike will hit, for everybody, and where fallout lies.
         foreach (StrikeState strike in now.Strikes)
-            foreach (Vector3 target in strike.Places)
-            {
-                Vector2 at = box.Position + new Vector2(target.X, target.Z) * scale;
-                bool coming = strike.Done == 0;
-                float reach = (coming ? strike.Power.Outer : strike.Power.Fallout) / 1000f * scale.X, beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 8);
-                Color colour = coming ? Danger : new Color("a8e83a");
-                DrawCircle(at, reach, new Color(colour, coming ? 0.22f + 0.25f * beat : 0.28f));
-                DrawArc(at, reach, 0, Mathf.Tau, 40, colour, coming ? 2.5f : 1.5f, true);
-            }
+        {
+            Power power = strike.Power;
+            bool coming = strike.Done == 0, works = !coming && now.Tick < strike.Start + power.Warning + power.Lasts;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 8);
+            if (coming || works) AreaOf(power, [.. strike.Places.Select(p => new Vector2(p.X, p.Z))], Danger, coming ? 0.22f + 0.25f * beat : 0.2f);
+            if (works && power.Works is Works.Beam or Works.Storm or Works.Shells) DrawCircle(box.Position + new Vector2(strike.At.X, strike.At.Z) * scale, Math.Max(3, power.Outer / 1000f * scale.X), new Color(Colors.White, 0.8f));
+            if (!coming && power.Fallout > 0) Round(new Vector2(strike.Places[0].X, strike.Places[0].Z), power.Fallout / 1000f, new Color("a8e83a"), 0.28f, 1.5f);
+        }
+        // What the player aims at.
+        if (Battle.AimPlaces is { } aimed && Power.Of(Battle.Match.World.Types[Battle.Aiming]) is { } chosen) AreaOf(chosen, [.. aimed.Select(p => new Vector2(p.X, p.Y) / 1000)], Gold, 0.25f);
+
+        void AreaOf(Power power, Vector2[] places, Color colour, float strength)
+        {
+            float reach = power.Reach / 1000f;
+            if (power.Aim is not (Aim.Line or Aim.Way)) { foreach (Vector2 place in places) Round(place, reach, colour, strength, 2.5f); return; }
+            // Everything near the line from the first to the second place.
+            Vector2 way = (places[1] - places[0]).Normalized();
+            float angle = way.Angle();
+            var border = new List<Vector2>();
+            for (int n = 0; n <= 24; n++)
+                border.Add(box.Position + ((n <= 12 ? places[1] : places[0]) + Vector2.FromAngle(angle - Mathf.Pi / 2 + (n <= 12 ? n : n - 1) * Mathf.Pi / 12 + (n <= 12 ? 0 : Mathf.Pi / 12)) * reach) * scale);
+            DrawColoredPolygon([.. border], new Color(colour, strength));
+            border.Add(border[0]);
+            DrawPolyline([.. border], colour, 2, true);
+            if (power.Aim != Aim.Way) return;
+            Vector2 tip = box.Position + places[1] * scale, along = way * 9, side = way.Orthogonal() * 7;
+            DrawLine(box.Position + places[0] * scale, tip, colour, 2, true);
+            DrawColoredPolygon([tip + along, tip + side - along * 0.4f, tip - side - along * 0.4f], colour);
+        }
+
+        void Round(Vector2 place, float reach, Color colour, float strength, float line)
+        {
+            Vector2 at = box.Position + place * scale;
+            DrawCircle(at, reach * scale.X, new Color(colour, strength));
+            DrawArc(at, reach * scale.X, 0, Mathf.Tau, 40, colour, line, true);
+        }
         // Fresh news: a ring closes in on the place and then blinks for a while.
         foreach (Alert alert in Battle.Alerts.Newest)
         {

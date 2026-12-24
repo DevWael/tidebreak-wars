@@ -1,13 +1,17 @@
 #include "res://fog.gdshaderinc"
 
-// A round area that lies on the land and on the sea: where a strike will hit, how far its shock has run, and fallout.
+// An area that lies on the land and on the sea: where a strike will hit, how far its shock has run, and fallout. It is
+// round, or everything within some distance of a line.
 // Everybody may see it. Over ground that the player has not explored it lies flat, so that it does not betray the hills.
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 uniform float level;    // of the sea, in m
 uniform int mode;       // 0 the target area, 1 fallout, 2 the shock
 uniform vec3 colour : source_color;
-uniform vec3 middle;
+uniform vec3 middle;    // or where the line begins
+uniform vec3 ending;    // where the line ends
+uniform int shape;      // 0 round, 1 a line, 2 a way that something takes
+uniform vec2 top = vec2(1000.0); // at the beginning and at the end: ground that stands higher is safe
 uniform float inner;
 uniform float outer;
 uniform float strength;
@@ -30,18 +34,30 @@ float ring(float far, float at, float wide) {
 }
 
 vec4 look() {
-	vec2 way = place.xz - middle.xz;
-	float far = length(way), angle = atan(way.y, way.x) / TAU + 0.5;
+	vec2 way = place.xz - middle.xz, line = ending.xz - middle.xz;
+	float size = shape == 0 ? 0.0 : length(line);
+	vec2 ahead = size > 0.0 ? line / size : vec2(1.0, 0.0);
+	float along = dot(way, ahead), across = dot(way, vec2(-ahead.y, ahead.x)), gone = clamp(along, 0.0, size);
+	vec2 off = way - ahead * gone;
+	float far = length(off), angle = atan(off.y, off.x) / TAU + 0.5;
 	if (far > outer + 2.0) discard;
 	if (mode == 0) {
 		float edge = ring(far, outer, 0.9);
 		// Broad blocks run round the border, and thin lines point at the middle.
-		float blocks = step(0.5, fract(angle * 36.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
+		float blocks = step(0.5, fract(floor(outer * 0.65) * angle + sign(across) * gone / 9.0 + turn)) * step(outer - 3.4, far) * step(far, outer - 1.3);
 		float heart = ring(far, inner, 0.7) + 0.55 * step(0.62, fract((place.x + place.z) / 6.0 + turn * 0.5)) * step(far, inner);
 		float cross_lines = (1.0 - smoothstep(0.25, 0.45, min(abs(way.x), abs(way.y)))) * step(far, inner * 0.45);
+		if (shape == 1) { heart = 0.6 * ring(far, inner, 0.6); cross_lines = (1.0 - smoothstep(0.3, 0.55, abs(across))) * step(0.35, fract(gone / 8.0)); }
+		if (shape == 2) {
+			// Broad arrows run the way that it takes.
+			heart = 0.0;
+			cross_lines = step(0.0, along) * step(along, size) * step(abs(across), outer * 0.62) * step(fract((along + abs(across) * 0.55) / 26.0 - turn * 0.8), 0.24) * 0.62;
+		}
 		float fill = 0.10 + 0.16 * smoothstep(outer, inner, far);
 		float all = clamp(edge + blocks * 0.8 + heart * 0.55 + cross_lines + fill, 0.0, 1.0) * strength;
 		all *= step(far, outer + 0.6);
+		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / FOG_SIZE, 0.0).r;
+		all *= 1.0 - 0.78 * smoothstep(-0.1, 0.1, ground - mix(top.x, top.y, size > 0.0 ? gone / size : 0.0)) * known;
 		return vec4(colour * all, all * 0.75);
 	}
 	if (mode == 1) {

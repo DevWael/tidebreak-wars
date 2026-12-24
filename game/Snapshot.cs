@@ -15,8 +15,9 @@ public sealed record PowerState(int Player, int Team, int[] Types, int Left, int
 
 /// <param name="From">The slot of the building it came from, or -1 when it is gone.</param>
 /// <param name="Source">Where that building stands.</param>
+/// <param name="At">Where something that moves is now: a beam, a wave or a storm.</param>
 /// <param name="Washed">How high the sea has been since it hit, in m.</param>
-public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3? Source, Vector3[] Places);
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3? Source, Vector3[] Places, Vector3 At);
 
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
@@ -176,7 +177,8 @@ public sealed class Snapshot
         {
             int from = world.SlotOf(strike.Source);
             Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from,
-                from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))]));
+                from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
+                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f)));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
@@ -231,8 +233,8 @@ public sealed class Snapshot
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }
 
-    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it.</summary>
-    public Command WithIds(Command order) => order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
+    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
+    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Knows(Vector3 place) => KnowsAt((int)(place.X * 1000), (int)(place.Z * 1000));

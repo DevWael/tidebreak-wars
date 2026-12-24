@@ -109,47 +109,61 @@ public partial class Showcase(Main main, string folder) : Node
         sheet.SavePng($"{folder}/signs.png");
     }
 
-    /// <summary>One nuclear strike from the order to the fallout, some seconds after it. --only=strike, and --ages=2.6,16 for some of them.</summary>
+    /// <summary>
+    /// One strike from the order to the last trace of it, some seconds after the order. --only=strike, with --weapon=ID for
+    /// another one than the missile, --ages=2.6,16 for other moments, --zoom=N and --tick=N for the tick of the order.
+    /// </summary>
     private async Task Strike()
     {
         if (_only != null && !_only.Contains("strike")) return;
-        (float Age, float Zoom, bool AtSilo)[] views = [(2.6f, 90, true), (9, 260, false), (15.2f, 260, false), (15.6f, 260, false), (16.5f, 260, false), (18.5f, 260, false), (22, 280, false), (30, 300, false), (50, 190, false)];
-        string? ages = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ages="))?[7..];
-        if (ages != null) views = [.. views.Where(v => ages.Split(',').Any(a => Math.Abs(a.ToFloat() - v.Age) < 0.05f))];
+        string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+        string weapon = Option("weapon") ?? "missile-silo";
+        Power power = Power.All.First(p => p.Id == weapon);
+        (float Age, float Zoom, bool AtSource)[] views = [(2.6f, 90, true), (9, 260, false), (15.2f, 260, false), (15.6f, 260, false), (16.5f, 260, false), (18.5f, 260, false), (22, 280, false), (30, 300, false), (50, 190, false)];
+        float warning = power.Warning / (float)Tide.TicksPerSecond, lasts = power.Lasts / (float)Tide.TicksPerSecond;
+        if (!power.Nuclear) views = [(3, 80, true), (warning - 4, 260, false), (warning - 0.5f, 200, false), .. new[] { 0.12f, 0.3f, 0.5f, 0.75f, 1f }.Select(part => (warning + lasts * part, 200f, false)), (warning + lasts + 4, 220, false)];
+        if (Option("ages") is { } ages) views = [.. ages.Split(',').Select(a => a.ToFloat()).Select(a => (a, a < 4 ? 80f : 200f, a < 4))];
+        if (Option("zoom") is { } zoomed) views = [.. views.Select(v => (v.Age, zoomed.ToFloat(), v.AtSource))];
         await Scene("strike", 20, Vector2.Zero, 200, async () =>
         {
             Match match = _battle.Match;
             Map map = match.World.Map;
-            int silo = -1;
-            // Both bases stand there from the start, and nobody plays the other side: the computer would hunt the silo.
-            foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (1, "fusion-plant"), (1, "sentinel-turret"), (0, "war-hangar"), (0, "fusion-plant"), (0, "fusion-plant"), (0, "missile-silo") })
-                for (int ring = 10, placed = -1; ring < 40 && placed < 0; ring++)
+            int source = -1;
+            // Both bases stand there from the start, and nobody plays the other side: the computer would hunt the weapon.
+            foreach ((byte player, string id) in new (byte, string)[] { (1, "war-hangar"), (1, "fusion-plant"), (1, "radar-uplink"), (1, "fusion-plant"), (1, "sentinel-turret"), (0, "war-hangar"), (0, "fusion-plant"), (0, "fusion-plant"), (0, weapon) })
+                for (int ring = 10, placed = -1; ring < 60 && placed < 0; ring++)
                     for (int turn = 0; turn < 24 && placed < 0; turn++)
                     {
                         int cell = map.Home(player, Mover.Land) + (int)(ring * Mathf.Cos(turn * Mathf.Tau / 24)) + (int)(ring * Mathf.Sin(turn * Mathf.Tau / 24)) * Map.Width;
-                        if (match.World.CanPlace(Type(id), cell)) silo = placed = match.World.Add(Type(id), player, cell);
+                        if (match.World.CanPlace(Type(id), cell)) source = placed = match.World.Add(Type(id), player, cell);
                     }
-            _battle.SkipTo(6100);
-            int from = match.World.CellOf(silo), to = map.Home(1, Mover.Land);
-            match.Give(new Command(0, OrderKind.Strike, to, -1, [], Type: Type("missile-silo")));
-            foreach ((float age, float zoom, bool atSilo) in views)
+            // A wave is at its best at Flood.
+            int start = Option("tick")?.ToInt() ?? (power.Works == Works.Wave ? Power.FirstCharge + Tide.FloodAt + 200 : Power.FirstCharge + 100);
+            _battle.SkipTo(start);
+            int from = match.World.CellOf(source), to = map.Home(1, Mover.Land), side = Map.CellAt(Map.CentreX(to) - 60_000, Map.CentreY(to) + 25_000);
+            match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(weapon)));
+            foreach ((float age, float zoom, bool atSource) in views)
             {
-                int at = atSilo ? from : to;
-                _battle.SkipTo(6101 + (int)(age * Tide.TicksPerSecond) - 4);
-                _battle.LookFrom(new Vector2(Map.CentreX(at) / 1000f, Map.CentreY(at) / 1000f), zoom, 0);
+                _battle.SkipTo(start + 1 + (int)(age * Tide.TicksPerSecond) - 4);
+                // From the rules: without fog the snapshot is only read with the next picture.
+                Vector3 place = match.Strikes.Count > 0 && power.Works is Works.Wave or Works.Storm or Works.Beam ? new Vector3(match.Strikes[0].X / 1000f, 0, match.Strikes[0].Y / 1000f) : Spot3Of(to);
+                if (atSource) place = Spot3Of(from);
+                _battle.LookFrom(new Vector2(place.X, place.Z), zoom, 0);
                 GetViewport().Disable3D = true;
                 await Frames(3);
                 GetViewport().Disable3D = false;
-                await Frames(3);
+                await Frames(2);
                 GetViewport().GetTexture().GetImage().SavePng($"{folder}/strike-{age:00.0}.png");
             }
-        }, bases: true, open: true, quiet: true);
+        }, bases: true, open: true, quiet: true, country: power.Country, last: false);
     }
 
-    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false, bool open = false, bool quiet = false)
+    private static Vector3 Spot3Of(int cell) => new(Map.CentreX(cell) / 1000f, 0, Map.CentreY(cell) / 1000f);
+
+    private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false, bool open = false, bool quiet = false, string country = "", bool last = true)
     {
         if (_only != null && !_only.Contains(name)) return;
-        _battle = main.StartMatch((bases ? MatchSetup.Bases(2, red: quiet ? null : BotLevel.Easy) : MatchSetup.Duel(2, red: BotLevel.Easy)).With("egypt", "germany"), open);
+        _battle = main.StartMatch((bases ? MatchSetup.Bases(2, red: quiet ? null : BotLevel.Easy) : MatchSetup.Duel(2, red: BotLevel.Easy)).With(country == "" ? "egypt" : country, country == "germany" ? "egypt" : "germany"), open);
         if (OS.GetCmdlineUserArgs().Contains("--bare")) foreach (Terrain terrain in _battle.GetChildren().OfType<Terrain>()) terrain.Visible = false;
         _battle.SkipTo(tick);
         _battle.LookFrom(place, zoom, 0);
@@ -157,6 +171,7 @@ public partial class Showcase(Main main, string folder) : Node
         GetViewport().Disable3D = true; // the world is only drawn for the picture itself
         await Frames(2);
         await act();
+        if (!last) return;
         ulong until = Time.GetTicksMsec() + 400; // the ways are worked out beside the drawing
         do await Frames(3); while (Time.GetTicksMsec() < until);
         GetViewport().Disable3D = false;

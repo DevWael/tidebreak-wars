@@ -25,6 +25,7 @@ public partial class BuildingModels : Node3D
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
         new("missile-silo", 16, 3),
+        new("high-dam", 24, 1),
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 
