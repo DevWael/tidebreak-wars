@@ -5,10 +5,12 @@ using System.Text.Json;
 namespace TidebreakWars.Rules;
 
 /// <summary>One kind of ground: a row of data/game/ground.csv. Speeds are in percent of what the unit can do at best.</summary>
+/// <param name="Speed">For feet, wheels, tracks, hovercraft and keels. 0: it cannot go there at all.</param>
+/// <param name="Tall">How high the trees stand, in mm. Nobody sees through them, and who stands between them is only seen from near.</param>
 /// <param name="Rule">What it does, in the words that the player reads. Empty when it does nothing special.</param>
-public sealed record GroundKind(string Id, string Name, int[] Speed, string Rule)
+public sealed record GroundKind(string Id, string Name, int[] Speed, int Tall, string Rule)
 {
-    public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover")], r.Text("rule")))];
+    public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover"), r.Number("keel")], r.Number("tall_m") * 1000, r.Text("rule")))];
 }
 
 /// <summary>Where one side starts. All places are in mm.</summary>

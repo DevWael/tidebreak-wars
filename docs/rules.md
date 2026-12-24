@@ -141,6 +141,10 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 **Kinds of ground.** `data/game/ground.csv` has a row for each kind with the speed for feet, wheels, tracks and hovercraft in percent, and the words that the player reads. `map.Kind[cell]` is its number. `PathFinder.SpeedOn` is the one place that turns it into a speed; routes, forecasts, the way home before the Flood and the computer all use it. `UnitType.Tread` says what a unit moves on.
 
+- **Closed to some.** A speed of 0 in the table closes that ground to whoever moves like this (`map.IsBarred(mover, cell)`): woods to hovercraft, mangrove to tanks and ships. Closed times are only about the sea. So each lane has its own ways and regions: land, hover, ship and foot.
+- **Woods.** `tall_m` above 0 stops the view like a wall of that height. The edge of a wood is seen, and one sees 16 m into it (`TeamView.WoodSight`). A unit in a wood only shows to somebody that near, or when it fires.
+- **Sea ice.** `map.IsIce(cell)` is sea that freezes at Ebb, `map.IsFrozen(cell, tick)` whether it carries now. `map.Floor` is what land units stand on: the ice, or the ground. It breaks at `Map.IceBreaks`; after that tanks on it are in deep water and lose 12% a second. Nothing can be built there (`Site.OnIce`).
+
 **Choosing places (`Places.cs`).**
 
 - A match gives its seed to the map. `new Places(map, seed)` then draws from its own dice, so it never disturbs the match. Give each kind of thing its own seed (`seed + 1` for salvage), or a change to one moves all others.

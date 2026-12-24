@@ -75,7 +75,18 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Plain(this, at + new Vector2(22, 0), text, 17, colour, font: Strong);
             at.Y += 26;
         }
+        // What this kind of ground does to units, once the mouse rests on it for a moment.
+        if (cell != _restsOn) (_restsOn, _since) = (cell, Clock);
+        if (Clock - _since < 0.6 || !now.Knows(cell)) return;
+        string rule = Battle.Match.World.Map.KindAt(cell).Rule;
+        if (rule == "") return;
+        Said += rule + "\n";
+        Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, 15) + 14, 21)), new Color(Dark, 0.80f));
+        Plain(this, at, rule, 15, Quiet);
     }
+
+    private int _restsOn = -1;
+    private double _since;
 
     /// <summary>Engineers over an enemy building: whether they can take it.</summary>
     private (string Text, Color Colour)? TakingAdvice(Snapshot now)
@@ -97,11 +108,11 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         string arrives = $"there in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}";
         int end = leg.Points.Count > 0 ? leg.Points[^1].Cell : route.Cell;
         if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
-        string closes = mover == Mover.Ship ? "dries out" : "floods";
+        string closes = map.IsIce(end) ? mover == Mover.Ship ? "freezes" : "the ice breaks" : mover == Mover.Ship ? "dries out" : "floods";
         string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
         return leg.Risk switch
         {
-            Risk.SeaFirst when leg.Wait > 0 => ($"{(mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
+            Risk.SeaFirst when leg.Wait > 0 => ($"{(map.IsIce(end) ? mover == Mover.Ship ? "ice" : "broken ice" : mover == Mover.Ship ? "too shallow" : "under water")} first, {arrives}", Bad),
             Risk.SeaFirst or Risk.NoWayBack => ($"{arrives}, {after}: no way back", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };

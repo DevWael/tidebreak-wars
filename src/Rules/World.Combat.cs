@@ -220,7 +220,7 @@ public sealed partial class World
             }
             else if (Kind[i] == Mover.Land && IsCaught(i))
             {
-                Health[i] -= full * 3 / 100 / Tide.TicksPerSecond; // 3% a second
+                Health[i] -= full * (Map.IsIce(CellOf(i)) ? 12 : 3) / 100 / Tide.TicksPerSecond; // 3% a second, and who breaks through the ice sinks in eight seconds
                 if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
             }
             else if (Health[i] < full && Kind[i] != Mover.Fixed && !Settings.Bases && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))

@@ -5,6 +5,15 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
+/// <summary>Light and air of a map. Colours are web codes.</summary>
+/// <param name="Sun">How the sun stands: down and around, in degrees.</param>
+/// <param name="Snow">How thick snow lies on trees and rocks, 0 to 1.</param>
+/// <param name="Water">The colour of the sea is multiplied by this.</param>
+public sealed record Air(float[]? Sun = null, string SunColour = "ffe9c8", float SunEnergy = 2, string SkyTop = "4f7396", string SkyHorizon = "c4d2d6", float Exposure = 0.95f, float Saturation = 1, float Snow = 0, float[]? Water = null)
+{
+    internal static readonly System.Text.Json.JsonSerializerOptions Names = new() { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.SnakeCaseLower };
+}
+
 /// <summary>
 /// The ground as the player sees it, one point for each metre, over the map and the land and sea around it. It comes from
 /// maps/NAME.view, which tools/maps draws together with the ground of the rules; Check proves that both say the same.
@@ -47,6 +56,9 @@ public sealed class Landscape
     public readonly Half[] Shape = new Half[Wide * High * 2];  // height; the slope, wider and softer, for the shore
     public readonly byte[] Shade = new byte[Wide * High];      // 128 on flat ground, less in hollows
     public readonly Thing[] Things;
+    /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
+    public readonly byte[]? Ice;
+    public readonly Air Air;
 
     private Landscape(string id)
     {
@@ -65,6 +77,13 @@ public sealed class Landscape
         Colour = Next();
         Share = [Unpack(Next(), Wide * High * 4), Unpack(Next(), Wide * High * 4)];
         Things = ReadThings(Unpack(Next()));
+        Air = at < file.Length ? System.Text.Json.JsonSerializer.Deserialize<Air>(Next(), Air.Names)! : new Air();
+        byte[] ice = at < file.Length ? Next() : [];
+        if (ice.Length > 0)
+        {
+            Ice = Unpack(ice, Wide * High);
+            for (int row = 0; row < High; row++) for (int n = row * Wide + 1; n < (row + 1) * Wide; n++) Ice[n] += Ice[n - 1];
+        }
         Parallel.For(0, High, row =>
         {
             // Every number is the difference to the one on its left.

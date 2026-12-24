@@ -177,6 +177,7 @@ public sealed class PathFinder(Map map)
     public static int SpeedOn(Map map, Tread tread, int speed, int cell, int tick, bool wades = false)
     {
         if (tread == Tread.Keel) return speed;
+        if (map.IsFrozen(cell, tick)) return speed * map.SpeedAt(tread, cell) / 100;
         int depth = Tide.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
         if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
