@@ -60,6 +60,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetVolume(1, music);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await Press("Vents only");
@@ -590,6 +591,63 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Builds a small base with the mouse, from the first power plant to the first unit.</summary>
+    /// <summary>A nuclear strike from the countdown to the fallout, aimed and launched with keys and mouse.</summary>
+    private async Task CheckPowers()
+    {
+        await Press("Easy");
+        await Press("None");
+        bool none = MatchChoice.Weapons == MassWeapons.None && new Match(MatchChoice.Setup(1)) is var without && without.IsForbidden(without.World.Types.Find("missile-silo"));
+        await Press(FindButton(main, "All") != null ? "All" : "Allowed");
+        Check("weapons of mass destruction can be forbidden before the match", none && MatchChoice.Weapons == MassWeapons.All);
+        // Nobody plays the other side: the computer would hunt the silo.
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("egypt", "germany"));
+        await Frames(6);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        PowerPanel panel = main.Hud!.Part<PowerPanel>();
+        int silo = world.Types.Find("missile-silo"), slot = -1, theirs = world.Map.Home(1, Mover.Land);
+        await Tap(Key.O);
+        Check("without a weapon the key only says so", battle.Aiming < 0 && panel.Own == null);
+        battle.SkipTo(battle.Now.Tick);
+        foreach (string id in new[] { "fusion-plant", "fusion-plant", "missile-silo" })
+            for (int n = 0, placed = -1; n < 4000 && placed < 0; n++)
+            {
+                int cell = world.Map.Home(0, Mover.Land) + n % 60 - 30 + (n / 60 - 30) * Map.Width, type = world.Types.Find(id);
+                if (world.CanPlace(type, cell)) slot = placed = world.Add(type, 0, cell);
+            }
+        await Until(() => panel.Own != null && world.Views[1].CanSee(slot), 200);
+        Check("everybody sees a countdown for the silo", panel.Own != null && battle.PowerOf(Battle.Player) is { Held: false, Left: > 0 } && world.Views[1].CanSee(slot));
+        battle.SkipTo(battle.Now.Tick + Power.FirstCharge + 5);
+        await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
+        await Click(panel.Own!.Value.GetCenter(), MouseButton.Left);
+        bool clicked = battle.Aiming == silo;
+        await Tap(Key.Escape);
+        bool ended = battle.Aiming < 0 && !main.HasScreen;
+        await Tap(Key.O);
+        Check("a click or the key aims, and Esc ends it", clicked && ended && battle.Aiming == silo);
+        battle.LookFrom(new Vector2(Map.CentreX(theirs) / 1000f, Map.CentreY(theirs) / 1000f), 200, 0);
+        await Frames(4);
+        Vector2 aim = battle.Camera.UnprojectPosition(battle.GroundOf(theirs));
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = GetViewport().GetScreenTransform() * aim, GlobalPosition = GetViewport().GetScreenTransform() * aim });
+        await Until(() => panel.Said != "", 60);
+        Check("the mouse says what a strike would do there", panel.Said.Contains("enem"), panel.Said);
+        Shoot("aim");
+        await Click(aim, MouseButton.Left);
+        await Until(() => battle.Now.Strikes.Count > 0, 60);
+        Check("the strike is on its way and everybody is warned", battle.Now.Strikes.Count == 1 && battle.Aiming < 0 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Strike) && battle.PowerOf(Battle.Player)!.Left > Power.NextCharge - 200);
+        await Frames(10);
+        Shoot("strike");
+        int command = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Id == "harbour-command");
+        battle.SkipTo(battle.Now.Tick + 16 * Tide.TicksPerSecond);
+        await Until(() => battle.Now.Strikes.Any(s => s.Done > 0), 60);
+        await Frames(6);
+        Check("it hits, and a healthy command building outlives it", world.Alive[command] && world.Health[command] < world.TypeOf(command).Health * 30 && battle.Now.Strikes[0].Done == 1);
+        battle.SkipTo(battle.Now.Tick + 70 * Tide.TicksPerSecond);
+        await Until(() => battle.Now.Strikes.Count == 0, 60);
+        await Frames(4);
+        Check("nothing is left of it after a minute", battle.Now.Strikes.Count == 0 && battle.Strikes.Flash < 0.01f && battle.Strikes.Shake < 0.01f);
+    }
+
     private async Task CheckBases()
     {
         await Press("Easy");

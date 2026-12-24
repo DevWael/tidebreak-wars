@@ -246,6 +246,7 @@ int Countries(int count, BotLevel level)
     var minutes = new double[tested.Length, count];
     // What each side had, for "why": extractors after 5 and 10 minutes, brine-fire earned by then, and units lost by then.
     var facts = new double[tested.Length, count, 2, 6];
+    var strikes = new double[tested.Length, count, 2];
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
         (int c, int m) = (n % tested.Length, n / tested.Length);
@@ -268,6 +269,7 @@ int Countries(int count, BotLevel level)
                     facts[c, m, who, 4 + at] = match.World.LostInBattle[p] + match.World.LostToWater[p];
                 }
         }
+        (strikes[c, m, 0], strikes[c, m, 1]) = (match.Players[side].Strikes, match.Players[1 - side].Strikes);
         (won[c, m], minutes[c, m]) = (match.Winner < 0 ? 0.5 : match.Winner == side ? 1 : 0, match.World.Tick / 60.0 / Tide.TicksPerSecond);
     });
     Console.WriteLine($"{count} matches for each country, {level}, weapons of mass destruction: {weapons}, against {(args.Contains("plain") ? "a player without a country" : "the others of its union")}");
@@ -275,6 +277,8 @@ int Countries(int count, BotLevel level)
     {
         double share = Enumerable.Range(0, count).Average(m => won[c, m]), length = Enumerable.Range(0, count).Average(m => minutes[c, m]);
         Console.WriteLine($"  {tested[c].Id,-14} wins {100 * share,3:F0}% ± {100 * Math.Sqrt(share * (1 - share) / count):F0}, {length:F0} minutes");
+        double struck = Enumerable.Range(0, count).Average(m => strikes[c, m, 0]), hit = Enumerable.Range(0, count).Average(m => strikes[c, m, 1]);
+        if (struck + hit > 0) Console.WriteLine($"      strikes for each match: {struck:F1} of its own, {hit:F1} of the other");
         if (!args.Contains("why")) continue;
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");

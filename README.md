@@ -115,7 +115,7 @@ dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a 
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
-tools/selftest.sh                                                       # the same in five parts side by side, on a computer without a screen
+tools/selftest.sh                                                       # the same in six parts side by side, on a computer without a screen
 godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```

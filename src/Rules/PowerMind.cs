@@ -22,6 +22,7 @@ public sealed class PowerMind
     };
 
     private const int Margin = 6000;            // mm beyond the edge of a target area where units are safe
+    private const int Army = 18;                // supply that guards the base while it saves
     private const int Enough = 2500;            // brine-fire that a strike should destroy
     private const int Patience = 2 * Minute;    // then a smaller target will do
 
@@ -62,8 +63,8 @@ public sealed class PowerMind
         int[] choices = [.. Power.All.Select(p => _world.Types.Find(p.Id)).Where(t => _match.WhyNot(_player, t) == Lack.None)];
         if (choices.Length == 0) return;
         int type = choices[_dice.Next(choices.Length)], price = _match.PriceOf(_player, type);
-        // It never goes broke for it: half of the price is there, and the rest comes in while it is built.
-        if (Me.Money < price / 2 || Me.Income < 1500) return;
+        // It takes the income of a minute or two, so there must be an army that holds out that long.
+        if (Me.Money < price / 6 || Me.Income < 1500 || Me.Supply < Army) return;
         if (Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0)
         {
             int plant = Plant();

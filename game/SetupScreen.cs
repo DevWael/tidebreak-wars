@@ -18,7 +18,7 @@ public sealed partial class SetupScreen : ColorRect
     private readonly VBoxContainer _box = new();
     private readonly Dictionary<string, FlagKey> _own = [], _other = [];
     private CountryCard _ownCard = null!, _otherCard = null!;
-    private Label _alliance = null!, _about = null!, _kind = null!;
+    private Label _alliance = null!, _about = null!, _kind = null!, _weapons = null!;
 
     // What the computer does better at each level. In a match with bases it has the money, prices and army limit of the player.
     private static readonly string[] WithBases =
@@ -129,6 +129,14 @@ public sealed partial class SetupScreen : ColorRect
         _kind = Note(left, 300);
         Choices(middle, "Computer", Enum.GetNames<BotLevel>(), (int)MatchChoice.Level, n => MatchChoice.SetLevel((BotLevel)n));
         _about = Note(middle, 460);
+        _about.CustomMinimumSize = new Vector2(460, 26);
+        // Only what exists can be chosen: "no nuclear missiles" makes sense when there are other weapons.
+        bool national = Power.All.Any(p => !p.Nuclear);
+        MassWeapons[] choices = national ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
+        Main.Words(middle, "Weapons of mass destruction", 19);
+        Choices(middle, "", national ? ["All", "No nuclear missiles", "None"] : ["Allowed", "None"], Math.Max(0, Array.IndexOf(choices, MatchChoice.Weapons)), n => MatchChoice.SetWeapons(choices[n]));
+        _weapons = Note(middle, 460);
+        _weapons.CustomMinimumSize = new Vector2(460, 26);
         Button start = Main.AddKey(right, "START", () => Start?.Invoke(), true);
         start.CustomMinimumSize = new Vector2(180, 92);
         start.AddThemeFontSizeOverride("font_size", 38);
@@ -201,7 +209,7 @@ public sealed partial class SetupScreen : ColorRect
     private void Choices(Container into, string name, string[] options, int chosen, Action<int> choose)
     {
         HBoxContainer row = Row(into, 8);
-        Main.Words(row, name, 19).CustomMinimumSize = new Vector2(82, 0);
+        if (name != "") Main.Words(row, name, 19).CustomMinimumSize = new Vector2(82, 0);
         var group = new ButtonGroup();
         for (int n = 0; n < options.Length; n++)
         {
@@ -229,6 +237,12 @@ public sealed partial class SetupScreen : ColorRect
         _mapName.Text = MatchChoice.Map;
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
         _about.Text = (MatchChoice.Bases ? WithBases : ForVents)[(int)MatchChoice.Level];
+        _weapons.Text = !MatchChoice.Bases ? "They need a base, so there are none in this kind of match." : MatchChoice.Weapons switch
+        {
+            MassWeapons.All => "Everybody can build a missile silo, the computer too. Everybody sees it and its countdown.",
+            MassWeapons.National => "Only the weapon of each country. Nobody can build a missile silo.",
+            _ => "Nobody can build any, the computer included.",
+        };
         _kind.Text = (MatchChoice.Bases ? "Build a base and an army, destroy the enemy's. 20 to 25 minutes." : "Free units, and vents to hold: 1,000 points win. 8 to 10 minutes. Countries only look different.") +
             (MatchChoice.MapKnown ? " You see the land from the start, but not the enemy." : " You uncover the land with your units.");
     }
