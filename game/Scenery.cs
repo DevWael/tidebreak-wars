@@ -21,7 +21,7 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) Put(thing);
+        foreach (Landscape.Thing thing in land.Things) if (thing.Name != "felucca") Put(thing); // boats float: see BridgeView
         Build();
     }
 
@@ -126,7 +126,7 @@ public partial class Scenery : Node3D
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
         paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
         paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_detail.webp"));
-        paint.SetShaderParameter("sway", name switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, _ => 0f });
+        paint.SetShaderParameter("sway", name switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, "reeds" => 0.25f, _ => 0f });
         if (name is "pine") paint.SetShaderParameter("tint", new Vector3(1.05f, 1.1f, 0.85f));
         return paint;
     }
