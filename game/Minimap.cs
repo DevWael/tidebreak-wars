@@ -71,6 +71,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             _pixels[cell * 3 + 2] = (byte)colour.B8;
         }
         _map.SetImage(Image.CreateFromData(Map.Width, Map.Height, false, Image.Format.Rgb8, _pixels));
+        Battle.Fog?.PaintMap();
     }
 
     protected override void Paint(Snapshot now)
@@ -79,9 +80,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Area(box.Grow(5));
         DrawRect(box.Grow(5), Back);
         DrawTextureRect(_map, box, false);
+        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / new Vector2(Map.Width * 2, Map.Height * 2);
         for (int v = 0; v < now.Owner.Length; v++)
         {
+            if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             DrawCircle(at, 11, new Color(0, 0, 0, 0.55f));

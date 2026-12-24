@@ -8,6 +8,10 @@ A real-time strategy game where the sea floods and drains the map every five min
 | --- | --- |
 | ![Tanks fight for the middle vent on the dry seabed](design/shots/ebb.jpg) | ![Ships fight over the same vent](design/shots/flood.jpg) |
 
+The map is hidden at first. You uncover it with your units:
+
+![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
+
 **Status:** stage 2, the tide toy, version 0.8. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
@@ -156,7 +160,9 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 
 A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves.
 
-**Known limits:** no fog of war and no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
+**The hidden map:** you see what your units see. The rest is an old sea chart until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "Map: hidden" on the start screen switches to a known map; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
+
+**Known limits:** no base building yet, so the RA3 keys for selling, repairing and the build tabs only show a message. In a packed crowd of 300 units about 8% of unit time is spent stuck in traffic; in a normal match of up to 78 units it is about 5%.
 
 ## Document tools
 

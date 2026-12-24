@@ -37,7 +37,7 @@ public partial class Battle
             _planned[n] = old with { Units = [.. old.Units.Where(i => Now.Alive[i])] };
             if (_notes.Remove(old, out Step? step)) _notes[_planned[n]] = step;
         }
-        _planned.RemoveAll(order => order.Target >= 0 && !Now.Alive[order.Target]);
+        _planned.RemoveAll(order => order.Target >= 0 && _notes.GetValueOrDefault(order) is { TargetId: >= 0 } step && step.TargetId != Now.Id[order.Target]);
     }
 
     private static readonly string[] StanceText =

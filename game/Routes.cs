@@ -69,10 +69,19 @@ public sealed class Routes(Battle battle)
                 List<RouteLeg> legs = _forecast.Plan(Battle.Player, way.Type, way.Start, tick, way.Cells);
                 int from = way.Start;
                 var lines = new Vector3[legs.Count][];
-                for (int n = 0; n < legs.Count; n++) { lines[n] = Smooth(from, legs[n]); if (legs[n].Points.Count > 0) from = legs[n].Points[^1].Cell; }
+                for (int n = 0; n < legs.Count; n++)
+                {
+                    legs[n] = RouteForecast.Veil(legs[n], now.Knows, blind: n > 0 && legs[n - 1].Blind);
+                    lines[n] = Smooth(from, legs[n]);
+                    if (legs[n].Points.Count > 0) from = legs[n].Points[^1].Cell;
+                }
                 routes.Add(new GroupRoute(way.Type, way.Units, way.Steps, way.Start, tick, legs, lines));
             }
-            var pointers = looks.Select(look => new PointerRoute(look.Type, cell, tick, _forecast.Plan(Battle.Player, look.Type, look.Start, tick, [.. look.Before, (kind, cell)])[^1])).ToList();
+            var pointers = looks.Select(look =>
+            {
+                List<RouteLeg> legs = _forecast.Plan(Battle.Player, look.Type, look.Start, tick, [.. look.Before, (kind, cell)]);
+                return new PointerRoute(look.Type, cell, tick, RouteForecast.Veil(legs[^1], now.Knows, blind: legs.SkipLast(1).Any(l => RouteForecast.Veil(l, now.Knows).Blind)));
+            }).ToList();
             return (routes, pointers);
         });
 

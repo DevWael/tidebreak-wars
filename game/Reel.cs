@@ -13,7 +13,7 @@ public partial class Reel(Main main, float seconds) : Node
     private double _clock, _nextLook, _nextWord;
     private int _word;
 
-    public override void _Ready() => _battle = main.StartMatch(BotLevel.Medium, demo: true);
+    public override void _Ready() => _battle = main.StartMatch(BotLevel.Medium, demo: true, open: true);
 
     public override void _Process(double delta)
     {

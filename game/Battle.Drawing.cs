@@ -100,13 +100,14 @@ public partial class Battle
         float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
+        Fog?.Fade(delta);
         _units.Begin(Camera, delta);
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i]) continue;
             Vector3 place = PlaceOf(i);
-            float heading = i < _before.Count ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
+            float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level); continue; }
             if (kind != Mover.Tank) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
@@ -129,6 +130,9 @@ public partial class Battle
 
         for (int v = 0; v < _vents.Length; v++)
         {
+            // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
+            bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.FoundAt(VentPlace(v)) > 0.6f;
+            if (!shown) continue;
             _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }

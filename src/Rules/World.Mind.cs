@@ -93,6 +93,7 @@ public sealed partial class World
                     long square = DistanceBetween(i, other);
                     if (square > 100_000L * 100_000) continue;
                     if (Team[other] == Team[i]) { if (square < 60_000L * 60_000) friends += Strength(other); if (square < 35_000L * 35_000 && Kind[other] != Mover.Fixed) comrades++; continue; }
+                    if (!Shows(i, other)) continue;
                     int range = RangeOf(other);
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
@@ -214,7 +215,7 @@ public sealed partial class World
         return dx * dx + dy * dy > limit * limit;
     }
 
-    private static long DistanceTo(int a, int b)
+    public static long DistanceTo(int a, int b)
     {
         long dx = Map.CentreX(a) - Map.CentreX(b), dy = Map.CentreY(a) - Map.CentreY(b);
         return dx * dx + dy * dy;
@@ -222,7 +223,7 @@ public sealed partial class World
 
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
     private bool CanStand(int i, int cell, int travel) =>
-        Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[cell] <= Tick || _reservedBy[cell] == i) &&
+        Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[Team[i]][cell] <= Tick || _reservedBy[Team[i]][cell] == i) &&
         !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrap(Team[i], Type[i], cell, Tick + travel);
 
     /// <summary>Whether a unit can go to a place in a straight line, without a cliff or water in the way.</summary>
@@ -319,7 +320,7 @@ public sealed partial class World
     private void Shake(int lost)
     {
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && i != lost && DistanceBetween(i, lost) < 40_000L * 40_000)
+            if (Alive[i] && i != lost && DistanceBetween(i, lost) < 40_000L * 40_000 && (Views.Count == 0 || Views[Team[i]].Witnessed(lost)))
                 Nerve[i] = Math.Clamp(Nerve[i] + (Team[i] == Team[lost] ? -90 : 60), 100, 900);
     }
 }
