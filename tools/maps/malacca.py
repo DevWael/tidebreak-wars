@@ -229,7 +229,7 @@ def plan(w, h, kind):
     percent = np.array([int(row[4]) for row in rows])[kind]
     fair = Fair(h, percent, [BASE, turned(BASE)], [FLEET, turned(FLEET)])
     print(f"base to base {fair.ways[0][0][int(turned(BASE)[1] // 2), int(turned(BASE)[0] // 2)]:.0f} s at Ebb")
-    flats, dry, deep = fair.room(-0.9, 1.5, 9), fair.room(1.9, 99, 14.5), nd.distance_transform_edt(h < -1.6) * 2 > 12
+    flats, dry, deep = fair.room(-0.9, 1.5, 9), fair.room(1.9, 99, 17.5), nd.distance_transform_edt(h < -1.6) * 2 > 12
     vents = []
     for names, places, fits, kinds in ((("West Hill Vent", "East Hill Vent"), [VENTS[0]], dry, (0,)), (("North Strait Vent", "South Strait Vent"), [(120, 34), (196, 96)], deep, (1,)), (("Estate Vent", "Village Vent"), [VENTS[1]], dry, (0,)),
                                        (("West Reef Vent", "East Reef Vent"), [(268, 270), (306, 404)], flats, (0, 1))):

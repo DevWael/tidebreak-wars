@@ -180,7 +180,7 @@ def blur(field, reach):
     return nd.gaussian_filter(field, reach / GRID, mode="nearest")
 
 
-def pads(w, height, places, reach=17.0):
+def pads(w, height, places, reach=24.0):
     """Level ground at places (and at the same places for the other side), so that something can be built there."""
     for px, pz in [*places, *w.turn(places)]:
         row, column = int((pz + BEYOND) / GRID), int((px + BEYOND) / GRID)
@@ -360,8 +360,10 @@ def travel(height, percent, place, ship=False, ice=None):
     """Seconds from a place (in m) to every cell: for a tank at Ebb, or for a ship at Flood."""
     if ice is not None and not ship:
         height = np.where(ice, 0.05, height)        # it lies on the water
+    height, percent = np.where(np.asarray(percent) == 0, 999.0, height), np.maximum(percent, 1)      # nobody gets in there
     start = int(place[1] // 2) * height.shape[1] + int(place[0] // 2)
     if ship:
+        height = np.where(height == 999.0, 98.0, height)
         return _travel(height.astype(np.float64), np.full(height.shape, 8.0), start, -99.0, 1.9, 99.0)
     return _travel(height.astype(np.float64), 6.5 * np.where(height < 0, np.minimum(70, percent), percent) / 100, start, -1.2, 99.0, 1.4)
 
