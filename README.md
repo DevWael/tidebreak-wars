@@ -1,6 +1,6 @@
 # Tidebreak Wars
 
-A real-time strategy game where the sea floods and drains the map every five minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
+A real-time strategy game where the sea floods and drains the map every eight minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
@@ -18,7 +18,7 @@ The map is hidden at first. You uncover it with your units:
 
 ![Fifteen seconds into a match: the own shore, and an old sea chart over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.13. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.13.1. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -128,10 +128,10 @@ dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # 
 dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
-dotnet run -c Release --project src/SpeedTest -- crowd 300 5 2          # units, minutes, replays
+dotnet run -c Release --project src/SpeedTest -- crowd 300 8 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
 tools/selftest.sh                                                       # the same in six parts side by side, on a computer without a screen
-godot --path game -- --speedtest                                        # frame rate with 300 and 600 real units
+godot --path game -- --speedtest                                        # frame rate of a battle on every map, and what costs the time
 tools/look.sh pictures "300,150,135,205,start;3400,225,201,120,flood"   # pictures of a match, see below
 ```
 
@@ -153,22 +153,24 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`. To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
-`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 5 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 
 ### Graphics and speed
 
 | Preset | Smooth edges | 3D picture | Extras |
 | --- | --- | --- | --- |
-| Ultra | 8x | every pixel of the window | as High, with finer shadows, shade and unit models |
-| High (default) | 4x | every pixel of the window | soft shadows, shade in corners, glow, the finest unit models |
-| Medium | 4x | 90% along each side | glow, full water, fewer plants and less smoke |
-| Low | a cheap filter | 70% along each side | none, smaller shadows, simple water |
+| Ultra | 8x | as many points as 3840 x 2160 | as High, with shade in corners and finer shadows and unit models |
+| High (default) | 4x | as many as 2560 x 1440 | soft shadows, glow, the finest unit models |
+| Medium | 4x | as many as 2240 x 1260 | glow, full water, fewer plants and less smoke |
+| Low | a cheap filter | as many as 1920 x 1080 | none, smaller shadows, simple water |
+
+The 3D picture has a fixed number of points, whatever the screen has, and is enlarged with sharp edges to fill the window. In a smaller window it has the points of the window.
 
 Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game goes down one step at a time and says so when it reaches a lower preset. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game works out what the computer can draw in time, goes there and says so when it reaches a lower preset. When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
 
-The speed test flies over the whole map with 300 and then 600 units, moving turrets, trails, smoke and vents, and shows one whole tide. If 300 units are below 60 frames a second, it also measures the lower levels and names the one to use. It takes one and a half to three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one.
+"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** on the start screen does the same without keeping it, plays a battle on every map, and measures what each part of the picture costs. It takes about three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
 On a Mac with a Retina screen Godot counts real pixels, so a full-screen window on a 16-inch MacBook Pro is about 3456 x 2160.
 

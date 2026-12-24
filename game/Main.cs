@@ -20,7 +20,10 @@ public partial class Main : Node
     private const string SpeedTestScene = "res://SpeedTest.tscn";
     private Label? _told;
     private Label _rate = null!;
-    private double _rateTime;
+    private double _rateTime, _played;
+    private int _drawn; // frames of the match so far, without pauses
+    /// <summary>Of the game, for every report that comes back to us.</summary>
+    public static string Version => ProjectSettings.GetSetting("application/config/version", "?").AsString();
     private int _rateFrames;
     private readonly Music _music = new();
     private static AudioStreamPlayer? _click;
@@ -53,6 +56,15 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
+        else if (arguments.Contains("--budget"))
+        {
+            List<string> wrong;
+            try { wrong = Budget.Check(); }
+            catch (Exception problem) { wrong = [problem.ToString()]; } // without this the program would go on forever
+            foreach (string line in wrong) GD.Print("FAIL " + line);
+            GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
+            GetTree().Quit(wrong.Count);
+        }
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
@@ -96,6 +108,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
     }
@@ -128,6 +141,7 @@ public partial class Main : Node
         Close();
         EndBattle();
         _matches++;
+        (_played, _drawn) = (0, 0);
         _battle = new Battle(setup, open);
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
@@ -285,7 +299,8 @@ public partial class Main : Node
             $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
             (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
-            $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.";
+            $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
+            $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
         VBoxContainer box = Open(won ? "VICTORY" : "DEFEAT", won ? "You used the sea better" : "The sea was on their side");
         Words(box, facts, 20);

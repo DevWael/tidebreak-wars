@@ -134,10 +134,11 @@ public class SpecialUnitTests
         match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(tank)]));
         for (int t = 0; t < 60 && world.IsShielded(guard); t++) match.Step();
         Assert.False(world.IsShielded(guard));
+        int used = world.Tick, shield = Types[Type("desert-shield")].Shield;
         Run(match, 20);
         Assert.Equal(full, world.Health[tank]);
-        Run(match, Types[Type("desert-shield")].Shield);
-        Assert.True(world.IsShielded(guard));
+        while (!world.IsShielded(guard) && world.Tick < used + 2 * shield) match.Step(); // the next missile uses it up again at once
+        Assert.InRange(world.Tick - used, shield - 1, shield + 1);
     }
 
     [Fact]
