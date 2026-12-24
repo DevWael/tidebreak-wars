@@ -57,4 +57,29 @@ public class BuilderTests
         Assert.NotEmpty(open);
         Assert.Equal(open, Play(true));
     }
+
+    [Fact]
+    public void It_does_not_explore_the_same_way_in_every_match()
+    {
+        // It did, and on Wadden Sea one way led past salvage earlier: that side was ahead in nearly every match. These matches
+        // have their vents and salvage in the same places.
+        static string Places(Map map) => string.Join(" ", map.Vents.Select(v => v.Cell).Concat(map.Salvage));
+        string same = Places(new Map(Map.WaddenSea, 1));
+        ulong[] seeds = [1, 26, 30, 46, 118];
+        Assert.All(seeds, s => Assert.Equal(same, Places(new Map(Map.WaddenSea, s))));
+        var ways = new HashSet<string>();
+        foreach (ulong seed in seeds)
+        {
+            var match = new Match(MatchSetup.Bases(seed, BotLevel.Hard, BotLevel.Hard));
+            World world = match.World;
+            string way = "";
+            while (world.Tick < 45 * Tide.TicksPerSecond)
+            {
+                match.Step();
+                if (world.Tick % 200 == 0) way += string.Join(" ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == 0 && world.Kind[i] == Mover.Hover).Select(i => $"{world.X[i] / 20_000},{world.Y[i] / 20_000}")) + "|";
+            }
+            ways.Add(way);
+        }
+        Assert.True(ways.Count >= 4, $"only {ways.Count} ways in 5 matches");
+    }
 }
