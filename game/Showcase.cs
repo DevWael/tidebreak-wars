@@ -138,7 +138,7 @@ public partial class Showcase(Main main, string folder) : Node
                         if (match.World.CanPlace(Type(id), cell)) source = placed = match.World.Add(Type(id), player, cell);
                     }
             // A wave is at its best at Flood.
-            int start = Option("tick")?.ToInt() ?? (power.Works == Works.Wave ? Power.FirstCharge + Tide.FloodAt + 200 : Power.FirstCharge + 100);
+            int start = Option("tick")?.ToInt() ?? (power.Works == Works.Wave ? Tide.Cycle + Tide.FloodAt + 200 : Power.FirstCharge + 100);
             _battle.SkipTo(start);
             int from = match.World.CellOf(source), to = map.Home(1, Mover.Land), side = Map.CellAt(Map.CentreX(to) - 60_000, Map.CentreY(to) + 25_000);
             match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(weapon)));
