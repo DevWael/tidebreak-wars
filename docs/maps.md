@@ -55,7 +55,15 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
-**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta and the Bay of the Mount are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
+### Big maps with fortresses
+
+Land for four to eight start places, no two alike and none of them a mirror. Each has one great fortress and small forts of different kinds. Every fortress has a weak side, most of them one that the tide opens. They are free inventions after coasts of the real world.
+
+| Map | Size and start places | Environments | Fortresses |
+| --- | --- | --- | --- |
+| **Storm Coast** | 1500 x 1300 m, 4 | Cliffs and stacks, heath, small fields with hedges, a long ria with oak woods, a tidal bay, polders behind a dyke with a sluice | **Tempest Fort** on a tidal island: the causeway to its gate is under water at Flood, and its broken wall looks at a rock platform that only falls dry at Ebb. Gun Rock, Old Narrows Tower, Moor Redoubt |
+
+**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta, the Bay of the Mount and Storm Coast are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
 
@@ -72,6 +80,16 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 - **Sizes:** each map is made for one number of players: 1 against 1 on about 600 to 700 m, 2 against 2 on about 800 m, 3 against 3 on about 950 m. Large maps wait until the speed is measured on the Mac.
 - **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place) and survival against waves.
 - **Different every time:** vents, salvage and useful buildings move between fair places from match to match, and start places can swap, so a map does not become a routine.
+
+## How to make a big map
+
+`tools/maps/big.py` adds to the toolbox of the small maps what land of two kilometres needs. Its first lines say how a map module looks and how to run it: a sketch in about a minute, `full` for the real files, which stay in the folder until `install`, and `look=X,Z,REACH` for close pictures.
+
+- **Land:** draw coast and mountains by hand, let `erode` cut the valleys, let `streams` and `carve_streams` lay the rivers. `homes` makes room for the bases along any shape, with ramps, harbour and channel.
+- **Fortresses:** `raise_fort` in `tools/maps/forts.py` puts walls, towers, gates, breaches and houses on any line of corners, in four styles (north, delta, desert, storm) and as gun tower, earth star, battery, barrier or ruin. `python3 tools/maps/forts.py FOLDER quick` tests it. `tools/models/forts.py` builds the pieces.
+- **A dyke or dam that can be broken** is a bridge in the dyke: when it falls, ships get in.
+- **Fairness:** `python3 tools/maps/check_big.py FOLDER/NAME --pictures` measures every start place in all four phases of the tide, and also when the sea stands still at low or at high water. All limits and their reasons are at the top of the file. A way into the base that is out of sight is only wanted there, not demanded: the small maps have none either.
+- **A fault that stays** is written down here with its reason. **Storm Coast:** ships need 140 s to the second nearest start from the west and 202 to 207 s from the other two, because the sea lies on one side only.
 
 ## The map file
 

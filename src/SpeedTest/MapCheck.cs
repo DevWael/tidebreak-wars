@@ -32,12 +32,13 @@ internal static class MapCheck
         var places = new Places(map, 1);
         Catalogue types = Catalogue.Standard;
         UnitType command = types[types.Find("harbour-command")], yard = types[types.Find("naval-yard")], extractor = types[types.Find("brine-extractor")];
+        bool two = plan.Starts.Length == 2; // with more, tools/maps/check_big.py measures every start place and what lies between them
         for (int side = 0; side < 2; side++)
         {
             string who = side == 0 ? "first side" : "second side";
             int home = map.Home(side, Mover.Land), enemy = map.Home(1 - side, Mover.Land), harbour = map.Harbour(side);
             int seconds = places.TimeTo(side, false, enemy) / 16 / Tide.TicksPerSecond;
-            Say(seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to the enemy's base at Ebb");
+            Say(two ? seconds is >= 45 and <= 75 : seconds >= 60, $"{who}: a tank needs {seconds} s to the enemy's base at Ebb");
             int level = cells.Count(c => map.Between(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
             Say(level >= 15_000 && map.SiteFor(command, home, false, 0) == Site.Fine, $"{who}: {level} m² of level ground that never floods within 130 m, the command stands on {map.FootingOf(command, home)}");
             long wall = Math.Max(Math.Abs(harbour % map.Width - home % map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / map.Width - home / map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
@@ -62,6 +63,7 @@ internal static class MapCheck
                 foreach (Vent vent in chosen.Vents)
                     if (map.Between(field, vent.Cell) < 16_000L * 16_000) Say(false, $"with seed {seed} salvage lies on top of {vent.Name}");
         }
+        if (!two) return wrong; // what follows is about pairs, one thing for each of two sides
         // The race for vents, with many seeds.
         int fewest = int.MaxValue, worst = 0;
         var where = new HashSet<int>();
