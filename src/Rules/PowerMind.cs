@@ -6,6 +6,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class PowerMind
 {
+    private Map Map => _world.Map;
     /// <param name="Reaction">Ticks between two looks.</param>
     /// <param name="From">The tick from which it thinks of building one.</param>
     /// <param name="Rest">Ticks it lets go by when it could strike: a slower commander.</param>
@@ -100,7 +101,7 @@ public sealed class PowerMind
         {
             Power power = Power.Of(_world.TypeOf(building))!;
             // A wave is worth waiting for the sea: at Flood it runs up to ground that it never reaches at Ebb.
-            if (power.Works == Works.Wave && Tide.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Tide.Cycle) continue;
+            if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Math.Min(2 * Tide.Cycle, _world.Map.Clock.Cycle)) continue;
             foreach (int[] cells in Ideas(power))
                 if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
         }
@@ -147,7 +148,7 @@ public sealed class PowerMind
                 // The best places one after the other, and not two in the same one.
                 var chosen = new List<int>();
                 foreach (int cell in targets.OrderByDescending(t => Worth(power, [(Map.CentreX(t), Map.CentreY(t))], _world.Tick)).ThenBy(t => t))
-                    if (chosen.Count < power.Shots && chosen.All(c => World.DistanceTo(c, cell) > (long)power.Outer * power.Outer)) chosen.Add(cell);
+                    if (chosen.Count < power.Shots && chosen.All(c => Map.Between(c, cell) > (long)power.Outer * power.Outer)) chosen.Add(cell);
                 while (chosen.Count is > 0 && chosen.Count < power.Shots) chosen.Add(chosen[0]);
                 if (chosen.Count > 0) yield return [.. chosen];
                 break;
@@ -168,7 +169,7 @@ public sealed class PowerMind
     }
 
     /// <summary>The cell this far from another, in one of sixteen directions, or -1 when it lies off the map.</summary>
-    private static int Shift(int cell, int way, int far)
+    private int Shift(int cell, int way, int far)
     {
         long x = Map.CentreX(cell) + (long)_ways[way % 16].X * far / 1000, y = Map.CentreY(cell) + (long)_ways[way % 16].Y * far / 1000;
         return x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize ? -1 : Map.CellAt((int)x, (int)y);
@@ -207,7 +208,7 @@ public sealed class PowerMind
             case Works.Storm: harm = FromLine(places, x, y) < power.Outer * 7 / 10 ? full * 2 * power.Outer * Tide.TicksPerSecond / Math.Max(1, power.Speed) / Tide.TicksPerSecond / Tide.TicksPerSecond * 7 / 10 : 0; break;
             case Works.Wave:
                 int run = Along(places, x, y, power.Length);
-                if (FromLine(places, x, y) < power.Outer && _world.Map.Ground[Map.CellAt(x, y)] <= Match.TopOfWave(power, tick + run / Math.Max(1, power.Speed), run)) harm = _world.Legs[unit] ? full * 4 / 10 : full;
+                if (FromLine(places, x, y) < power.Outer && _world.Map.Ground[Map.CellAt(x, y)] <= Match.TopOfWave(_world.Map.Clock, power, tick + run / Math.Max(1, power.Speed), run)) harm = _world.Legs[unit] ? full * 4 / 10 : full;
                 break;
         }
         return harm <= 0 ? 0 : type.Cost * Math.Min(harm, type.Health) / type.Health;

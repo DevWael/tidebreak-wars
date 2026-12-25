@@ -24,8 +24,9 @@ public partial class Battle
 
     private void WatchTide()
     {
-        TidePhase phase = Tide.Phase(Now.Tick);
-        int left = Tide.TicksToNextPhase(Now.Tick);
+        if (Tides.Still) return; // nothing to warn of
+        TidePhase phase = Tides.Phase(Now.Tick);
+        int left = Tides.TicksToNextPhase(Now.Tick);
         if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
         {
             _warned = true;
@@ -220,6 +221,15 @@ public partial class Battle
                 Say("Something came in the way. Find another place");
                 _sounds.Play("deny");
                 if (Placing < 0) StartPlacing(happened.Other);
+                break;
+            case EventKind.CommandLost when happened.Unit == Player:
+                UnitType command = Match.World.Types[happened.Other];
+                OpenTab = command.Tab;
+                Announce($"{command.Name} lost. Without a new one you can build no other buildings", Look.Danger);
+                if (happened.X > 0) Announce($"{(happened.X == 1 ? "One building was" : $"{happened.X} buildings were")} not finished: {happened.Y:N0} brine-fire came back", Look.Gold);
+                if (Base!.Jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } kept) Announce($"The finished {Match.World.Types[kept.Type].Name} still waits for its place", Look.Good);
+                _sounds.Play("lost");
+                _sounds.Voices.Announce("building_lost");
                 break;
             case EventKind.NoMoney when happened.Unit == Player: Alerts.Add(AlertKind.NoMoney, HomePlace); _sounds.Play("deny"); break;
             case EventKind.LowPower when happened.Unit == Player: Alerts.Add(AlertKind.NoPower, HomePlace); _sounds.Play("alert"); break;

@@ -13,7 +13,7 @@ public partial class Battle
     public int OrdersGiven { get; private set; }
     public double LongestWait { get; private set; }
     /// <summary>What every unit still has to do, as the player said it.</summary>
-    public OrderBook Book { get; } = new();
+    public OrderBook Book { get; }
     public Routes Routes { get; }
     /// <summary>Show the plans of the selected units with all details: while Shift is held, while planning and while the match stands still.</summary>
     public bool ShowsPlans => Selected.Count > 0 && (Planning || Frozen || Input.IsKeyPressed(Key.Shift));
@@ -115,9 +115,10 @@ public partial class Battle
     private void AwaitTide()
     {
         if (Selected.Count == 0) return;
+        if (Tides.Still) { _sounds.Play("deny"); Say("The sea stands still in this match: there is nothing to wait for"); return; }
         bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
         // Hovercraft go with the others. Alone they wait for the next great change.
-        TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tide.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
+        TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
         Say(land && ships ? "Tanks wait for the Ebb, ships for the Flood" : $"They wait for the {hover}");
@@ -154,7 +155,7 @@ public partial class Battle
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
-    private static int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
+    private int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
 
     /// <summary>An order given on the minimap.</summary>
     public void OrderToPlace(Vector3 place, bool queue)

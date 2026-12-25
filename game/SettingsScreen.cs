@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -247,15 +248,19 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddGameplay()
     {
+        MatchChoice.Load();
         Head("The match");
         Choice("GameSpeed", "Speed at the start", $"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
+        // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
+        Choice("Sea", overBattle ? "Speed of the sea, next match" : "Speed of the sea", overBattle ? "For the next match that you start. This one keeps the sea that it began with." : "How fast the sea comes and goes, for you and the computer. It is also in the rules of the match.",
+            [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.Sea, n => MatchChoice.SetSea((SeaSpeed)n));
         Choice("AtOnce", "Build queue", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
         AddHabits(Habit.AllAbilities, Habit.PauseAway);
-        Choice("Record", "Your record", "On: every finished match is saved, and the result says what is a new best. No praise: saved, but without a word about it. Off: new matches are not saved. What is there stays until you delete it on the page Your record.",
+        Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";

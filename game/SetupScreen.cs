@@ -161,15 +161,15 @@ public sealed partial class SetupScreen : Control
     private void AddRules(VBoxContainer into)
     {
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
-        HBoxContainer row = Menu.Row(panel, 20);
+        HBoxContainer row = Menu.Row(panel, _tight ? 11 : 20);
         Menu.Heading(row, "Rules", 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
-        foreach (string icon in (ReadOnlySpan<string>)["base", "vent", "fog", "nuclear"])
+        foreach (string icon in (ReadOnlySpan<string>)["base", "wave", "vent", "fog", "nuclear"])
         {
             row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
-            HBoxContainer rule = Menu.Row(row, 12);
+            HBoxContainer rule = Menu.Row(row, _tight ? 7 : 12);
             rule.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            Menu.Sign(rule, icon, 26, Menu.Sea);
-            _rules.Add(Menu.Words(rule, "", 20, Menu.Ink, Look.Strong));
+            Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
+            _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
         }
         Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear");
     }
@@ -181,6 +181,8 @@ public sealed partial class SetupScreen : Control
         Rule(body, "Kind of match", "",
             [("With bases", "Build a base and destroy the enemy's. 20 to 25 minutes", bases, () => MatchChoice.SetBases(true)),
              ("Vents only", "You get free units. Hold vents: 1,000 points win. 8 to 10 minutes", !bases, () => MatchChoice.SetBases(false))]);
+        Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
+            [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
             [("Earned", "Extractors on vents and salvage bring it in", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              ("Unlimited money", "Nobody runs out, the computer included. Building still takes its time", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
@@ -207,7 +209,7 @@ public sealed partial class SetupScreen : Control
                     choose();
                     // The kind of match decides whether there are weapons to choose from.
                     if (MatchChoice.Bases != bases) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
-                }, options.Length > 2 ? 88 : 68);
+                }, options.Length > 3 ? 106 : options.Length > 2 ? 88 : 68);
                 (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
             }
         }
@@ -230,10 +232,10 @@ public sealed partial class SetupScreen : Control
         panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
         HBoxContainer row = Menu.Row(panel, 20);
         row.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         row.AddChild(_map);
         _map.Texture = _mapPicture;
-        _map.AddChild(_marks = new MapMarks());
+        _map.AddChild(_marks = new MapMarks(_mapPicture));
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _map.AddChild(edge);
@@ -279,14 +281,18 @@ public sealed partial class SetupScreen : Control
 
     public override void _Process(double delta)
     {
-        // One tide takes 12 seconds here instead of eight minutes.
+        // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
-        float sea = Mathf.Snapped(Tide.Level((int)_tideClock) / 1000f, 0.1f);
+        int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
+        float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
-        _tide.Text = $"{Tide.Phase((int)_tideClock)}".ToUpper();
+        _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => $"{Tide.Phase(moment)}" }).ToUpper();
         MapPlan? plan = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map);
-        if (plan != null) _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
+        if (plan == null) return;
+        Vector2 before = _mapPicture.GetSize();
+        _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
+        if (_mapPicture.GetSize() != before) _marks.QueueRedraw();
     }
 
     // ---- What changes ----
@@ -305,10 +311,11 @@ public sealed partial class SetupScreen : Control
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
         _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
         _marks.QueueRedraw();
-        _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
-        _rules[1].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
-        _rules[2].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
-        _rules[3].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 8 to 10 minutes");
+        _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
+        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
+        _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
+        _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
     }
 
     // ---- Building blocks ----
@@ -399,21 +406,25 @@ public sealed partial class SetupScreen : Control
         {
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - 37);
             Vector2 size = _picture.GetSize();
-            float high = size.X * room.Size.Y / room.Size.X;
-            DrawTextureRectRegion(_picture, room, new Rect2(0, (size.Y - high) / 2, size.X, high));
+            Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
+            DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
             Title(plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
         }
     }
 
     /// <summary>Where both sides start and where the vents are.</summary>
-    private sealed partial class MapMarks : Control
+    private sealed partial class MapMarks(Texture2D picture) : Control
     {
         public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
 
         public override void _Draw()
         {
             if (MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
-            Vector2 On(int[] place) => new Vector2(place[0] / (float)(Map.Width * Map.CellSize), place[1] / (float)(Map.Height * Map.CellSize)) * Size;
+            // The picture has a point for each cell, and keeps its proportions in the middle of its place.
+            Vector2 cells = picture.GetSize();
+            if (cells.X <= 0) return;
+            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y);
+            Vector2 On(int[] place) => (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / Map.CellSize * scale;
             // In a match for the vents their places are new each time.
             if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 1);
             for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);

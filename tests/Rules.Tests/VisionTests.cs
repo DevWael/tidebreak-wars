@@ -10,7 +10,7 @@ public class VisionTests(ITestOutputHelper output)
     private const int Ebb = 0, Flood = Tide.FloodAt + 10;
     private static readonly int Plateau = Today.Home(0, Mover.Tank);
 
-    private static int Cell(int x, int y) => y * Map.Width + x; // in map cells of 2 m
+    private static int Cell(int x, int y) => y * Grid.Width + x; // in map cells of 2 m
     private static readonly int Beach = Cell(50 + 52, 45);      // dry ground 24 m from the foot of the cliff
 
     /// <summary>One side with a single unit, and nobody else.</summary>
@@ -72,7 +72,7 @@ public class VisionTests(ITestOutputHelper output)
     public void Ground_once_seen_stays_known_and_keeps_the_time_it_was_lost()
     {
         var vision = new Vision(new Sightlines(new Map()));
-        int here = Map.CentreX(Beach), there = Map.CentreY(Beach);
+        int here = Grid.CentreX(Beach), there = Grid.CentreY(Beach);
         vision.Look(0, here, there, 10_000, 40_000);
         vision.Combine(5);
         Assert.True(vision.Sees(here, there));
@@ -80,7 +80,7 @@ public class VisionTests(ITestOutputHelper output)
         vision.Combine(9);
         Assert.False(vision.Sees(here, there));
         Assert.True(vision.Knows(here, there));
-        Assert.Equal(9, vision.LostSightAt(Sightlines.CellAt(here, there)));
+        Assert.Equal(9, vision.LostSightAt(Grid.Sight.CellAt(here, there)));
         Assert.False(vision.Knows(200_000, 390_000));
         vision.Close(0);
         vision.Combine(12);
@@ -102,7 +102,7 @@ public class VisionTests(ITestOutputHelper output)
             two.Look(0, map.Wide * 2000 - x, map.High * 2000 - y, height, reach);
             one.Combine(0);
             two.Combine(0);
-            for (int cell = 0; cell < Sightlines.Cells; cell++) Assert.Equal(one.SeesCell(cell), two.SeesCell(cell / Sightlines.Wide < land.UsedHigh && cell % Sightlines.Wide < land.UsedWide ? (land.UsedHigh - 1 - cell / Sightlines.Wide) * Sightlines.Wide + land.UsedWide - 1 - cell % Sightlines.Wide : cell));
+            for (int cell = 0; cell < Grid.Sight.Cells; cell++) Assert.Equal(one.SeesCell(cell), two.SeesCell(cell / Grid.Sight.Wide < land.UsedHigh && cell % Grid.Sight.Wide < land.UsedWide ? (land.UsedHigh - 1 - cell / Grid.Sight.Wide) * Grid.Sight.Wide + land.UsedWide - 1 - cell % Grid.Sight.Wide : cell));
         }
     }
 
@@ -230,11 +230,11 @@ public class WhereaboutsTests
 {
     private static readonly Map Ground = new();
     private static readonly Whereabouts Where = new(Ground);
-    private static int Cell(int x, int y) => y * Map.Width + x;
+    private static int Cell(int x, int y) => y * Grid.Width + x;
     private static bool In(ulong[] bits, int cell)
     {
-        int sight = Sightlines.CellAt(Map.CentreX(cell), Map.CentreY(cell)), column = sight % Sightlines.Wide;
-        return (bits[sight / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
+        int sight = Grid.Sight.CellAt(Grid.CentreX(cell), Grid.CentreY(cell)), column = sight % Grid.Sight.Wide;
+        return (bits[sight / Grid.Sight.Wide * Grid.Sight.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
     [Fact]

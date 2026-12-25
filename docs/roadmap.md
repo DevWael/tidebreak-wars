@@ -32,7 +32,7 @@ Written December 24, 2026. The owner's goal: match the quality of Red Alert 3, t
 | High water lifts your eyes | The tide opens and closes chances to scout |
 | The seabed keeps a record, the sea wipes it | Tracks show who passed and how long ago, until the next Flood |
 | "Where can he be now?" | Select an enemy you lost sight of and see how far he can have come, tide included |
-| Submarines hide only in deep water (in the game: the Soviet Pike) | Hidden attacks at Flood, a hunt before Ebb |
+| Submarines hide only in deep water (in the game: the Soviet Pike and NATO's Moray) | Hidden attacks at Flood, a hunt before Ebb |
 | Money changes hands with the tide | A ship sunk at Flood is salvage for tanks at Ebb |
 | "In time for the tide?" | Every order and build button says if it will be ready before the water comes |
 

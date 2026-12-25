@@ -21,7 +21,7 @@ public class RulesTests
     [Fact]
     public void Closed_times_agree_with_the_water_level()
     {
-        for (int cell = 0; cell < Map.Cells; cell += 97)
+        for (int cell = 0; cell < Grid.Cells; cell += 97)
             if (Map.Has(cell))
             for (int tick = 0; tick < Tide.Cycle; tick += 53)
             {
@@ -35,7 +35,7 @@ public class RulesTests
     public void A_tank_waits_for_the_tide_instead_of_driving_into_it()
     {
         // From one base to the other, ordered as the flats go under.
-        int start = 45 * Map.Width + 50, goal = Map.Mirror(start), tick = Tide.RisingAt + 400;
+        int start = 45 * Grid.Width + 50, goal = Map.Mirror(start), tick = Tide.RisingAt + 400;
         var finder = new PathFinder(Map);
         var path = new List<PathFinder.Stop>();
         Assert.True(finder.Find(0, Tread.Tracks, Today.Unit(Mover.Tank).Speed, start, goal, tick, path));

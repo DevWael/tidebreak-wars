@@ -9,6 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Showcase(Main main, string folder) : Node
 {
+    private Map Map => _battle.Map;
     private Battle _battle = null!;
     private readonly string[]? _only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(',');
 
@@ -158,7 +159,7 @@ public partial class Showcase(Main main, string folder) : Node
         }, bases: true, open: true, quiet: true, country: power.Country, last: false);
     }
 
-    private static Vector3 Spot3Of(int cell) => new(Map.CentreX(cell) / 1000f, 0, Map.CentreY(cell) / 1000f);
+    private Vector3 Spot3Of(int cell) => new(Map.CentreX(cell) / 1000f, 0, Map.CentreY(cell) / 1000f);
 
     private async Task Scene(string name, int tick, Vector2 place, float zoom, Func<Task> act, bool bases = false, bool open = false, bool quiet = false, string country = "", bool last = true)
     {
@@ -182,8 +183,8 @@ public partial class Showcase(Main main, string folder) : Node
     }
 
     // The scenes were made for a base at (101, 91) with the enemy in the south-east. On Wadden Sea he sits in the north-east.
-    private static readonly int _home = new Map(Map.WaddenSea).Home(0, Mover.Land);
-    private static Vector2 Spot(float x, float z) => new(Map.CentreX(_home) / 1000f + x - 101, Map.CentreY(_home) / 1000f - z + 91);
+    private static readonly int[] _home = MapFile.Plan(Map.WaddenSea).Starts[0].Land; // mm
+    private static Vector2 Spot(float x, float z) => new(_home[0] / 2000 * 2 + x - 100, _home[1] / 2000 * 2 - z + 92);
     private static Vector3 Spot3(float x, float z) => new(Spot(x, z).X, 0, Spot(x, z).Y);
 
     private int Type(string id) => _battle.Match.World.Types.Find(id);

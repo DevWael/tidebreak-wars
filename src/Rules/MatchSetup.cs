@@ -28,8 +28,9 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="Weapons">Which weapons of mass destruction can be built.</param>
 /// <param name="First">The player who is set up first and whose orders come first. Left out: the seed decides. Swapping it swaps the whole match, which is how the tests prove that both sides are equal.</param>
 /// <param name="UnlimitedMoney">In a match with bases nobody ever runs out of brine-fire, the computer included. StartMoney does not count then.</param>
+/// <param name="Sea">How fast the sea comes and goes, or that it stands still.</param>
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false)
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);

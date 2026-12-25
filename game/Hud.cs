@@ -12,6 +12,7 @@ public sealed partial class Hud : Control
     /// <summary>Where the mouse is in this frame.</summary>
     public Vector2 Mouse { get; private set; }
     public Rect2 MapBox => _minimap.MapBox;
+    public Rect2 MapRoom => _minimap.Room;
     public Rect2 MapFrame => _minimap.Frame;
     /// <summary>Where the panel at the upper left ends.</summary>
     public float LeftBottom => Math.Max(Part<Guide>().Bottom, Battle.Base != null ? Part<ResourcePanel>().Bottom : Part<ScorePanel>().Bottom);
@@ -73,6 +74,7 @@ public abstract partial class HudPart(Hud hud) : Control
 {
     protected Hud Hud => hud;
     protected Battle Battle => hud.Battle;
+    protected Map Map => hud.Battle.Map;
     protected double Clock => hud.Clock;
 
     public override void _Ready()

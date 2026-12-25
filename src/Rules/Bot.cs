@@ -38,6 +38,7 @@ public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int H
 /// </summary>
 public sealed partial class Bot
 {
+    private Map Map => _world.Map;
     private const int Slices = 10;              // parts of the tide cycle for the habits
     private const int Commitment = 60;         // points a new plan must win to call back a group that has just set off
     private const int ChangeCost = 4;           // and to call back any other
@@ -255,7 +256,7 @@ public sealed partial class Bot
     /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
     private int VentCell(int vent) => _world.Map.VentCell(_team, vent);
 
-    private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
+    private int Slice(int tick) => _world.Map.Clock.At(tick) * Slices / Tide.Cycle;
 
     // ---- What it learns ----
 

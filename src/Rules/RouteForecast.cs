@@ -38,6 +38,7 @@ public sealed record RouteLeg(OrderKind Kind, int Goal, bool Found, IReadOnlyLis
 /// <param name="player">Whose units: a country may have faster ones. Left out: the numbers of the table.</param>
 public sealed class RouteForecast(World world, int player = -1)
 {
+    private Map Map => world.Map;
     public const int ForceFireTicks = 10 * Tide.TicksPerSecond;
 
     private readonly Map _map = world.Map;
@@ -63,7 +64,7 @@ public sealed class RouteForecast(World world, int player = -1)
     /// <summary>Takes out of a leg what its player cannot know: the way over ground he has not explored, and what the sea does there.</summary>
     /// <param name="knows">Whether the player has seen a cell of the map.</param>
     /// <param name="blind">An earlier leg was blind already, so nobody can say when this one starts.</param>
-    public static RouteLeg Veil(RouteLeg leg, Func<int, bool> knows, bool blind = false)
+    public RouteLeg Veil(RouteLeg leg, Func<int, bool> knows, bool blind = false)
     {
         if (blind)
         {
@@ -79,7 +80,7 @@ public sealed class RouteForecast(World world, int player = -1)
         return leg with { Blind = true, Points = [.. leg.Points.Take(known).Select(p => p with { Risk = p.Risk == Risk.NoWayBack ? Risk.None : p.Risk }), end], Wait = 0, WaitAt = -1 };
     }
 
-    private static bool KnowsBetween(int from, int to, Func<int, bool> knows)
+    private bool KnowsBetween(int from, int to, Func<int, bool> knows)
     {
         if (from < 0) return knows(to);
         int steps = Math.Max(1, Math.Max(Math.Abs(from % Map.Width - to % Map.Width), Math.Abs(from / Map.Width - to / Map.Width)));
@@ -92,7 +93,7 @@ public sealed class RouteForecast(World world, int player = -1)
     {
         if (type.IsBuilding) return Stay(0);
         if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
-        if (kind == OrderKind.AwaitTide) return Stay(Tide.TicksUntil((TidePhase)cell, tick));
+        if (kind == OrderKind.AwaitTide) return Stay(_map.Clock.Still ? 0 : _map.Clock.TicksUntil((TidePhase)cell, tick));
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;
@@ -152,7 +153,7 @@ public sealed class RouteForecast(World world, int player = -1)
         return -1;
     }
 
-    private static bool Within(int a, int b, long distance)
+    private bool Within(int a, int b, long distance)
     {
         long dx = Map.CentreX(a) - Map.CentreX(b), dy = Map.CentreY(a) - Map.CentreY(b);
         return dx * dx + dy * dy <= distance * distance;

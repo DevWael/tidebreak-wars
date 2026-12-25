@@ -20,8 +20,8 @@ public class NationalWeaponTests
     {
         Power power = The(id);
         var match = new Match(Today.Bases(seed).With(power.Country, power.Country == "usa" ? "france" : "usa"));
-        for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Map.Width);
-        int type = Types.Find(id), at = Enumerable.Range(0, Map.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => World.DistanceTo(c, Home)).First(c => World.DistanceTo(c, Home) > 40_000L * 40_000);
+        for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
+        int type = Types.Find(id), at = Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000);
         match.World.Add(type, 0, at);
         // Waiting for the countdown is tested in PowerTests. Here it is full from the start, which saves most of the time.
         Run(match, 30);
@@ -87,13 +87,13 @@ public class NationalWeaponTests
         Assert.Equal(-1, match.Winner);
     }
 
-    private static int Sea(Match match, int near) => Enumerable.Range(0, Map.Cells).Where(c => match.World.Map.NeverCloses(Mover.Ship, c)).MinBy(c => World.DistanceTo(c, near));
+    private static int Sea(Match match, int near) => Enumerable.Range(0, Grid.Cells).Where(c => match.World.Map.NeverCloses(Mover.Ship, c)).MinBy(c => Grid.Between(c, near));
 
     /// <summary>A power plant on the lowland near deep water.</summary>
     private static (int Cell, int Plant) Shore(Match match)
     {
         Map map = match.World.Map;
-        int cell = Enumerable.Range(0, Map.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && match.World.CanPlace(Plant, c, legs: true)).OrderBy(c => World.DistanceTo(c, Sea(match, c))).First(c => World.DistanceTo(c, Theirs) < 200_000L * 200_000);
+        int cell = Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && match.World.CanPlace(Plant, c, legs: true)).OrderBy(c => Grid.Between(c, Sea(match, c))).First(c => Grid.Between(c, Theirs) < 200_000L * 200_000);
         return (cell, match.World.Add(Plant, 1, cell));
     }
 
@@ -113,7 +113,7 @@ public class NationalWeaponTests
     public void The_hammer_hits_a_line_and_nothing_beside_it()
     {
         Match match = Armed("orbital-hammer");
-        int on = Add(match, Tank, Theirs + 22), beside = Add(match, Tank, Theirs + 22 + 16 * Map.Width);
+        int on = Add(match, Tank, Theirs + 22), beside = Add(match, Tank, Theirs + 22 + 16 * Grid.Width);
         Launch(match, "orbital-hammer", Theirs + 20, Theirs + 40);
         Run(match, The("orbital-hammer").Warning + The("orbital-hammer").Lasts + 2);
         Assert.False(match.World.Alive[on]);
@@ -124,7 +124,7 @@ public class NationalWeaponTests
     public void The_submarine_has_three_missiles_with_a_target_each()
     {
         Match match = Armed("strike-submarine");
-        int[] cells = [Theirs + 22, Theirs - 26, Theirs + 26 * Map.Width], tanks = [.. cells.Select(c => Add(match, Tank, c))];
+        int[] cells = [Theirs + 22, Theirs - 26, Theirs + 26 * Grid.Width], tanks = [.. cells.Select(c => Add(match, Tank, c))];
         Strike strike = Launch(match, "strike-submarine", cells);
         Assert.Equal(3, strike.Plan.Count);
         while (match.Strikes.Count > 0) match.Step();
@@ -156,8 +156,8 @@ public class NationalWeaponTests
         Launch(match, "monsoon", sea);
         long wet = Sum(match, ship);
         match = Armed("monsoon", Tide.FloodAt);
-        int tank = Add(match, Tank, Theirs + 24 * Map.Width);
-        Launch(match, "monsoon", Theirs + 24 * Map.Width);
+        int tank = Add(match, Tank, Theirs + 24 * Grid.Width);
+        Launch(match, "monsoon", Theirs + 24 * Grid.Width);
         long dry = Sum(match, tank);
         Assert.True(wet > 0 && dry > 0, $"{wet} {dry}");
     }
@@ -180,8 +180,8 @@ public class NationalWeaponTests
     {
         // The same place at Ebb and at Flood: the higher the sea, the further up the wave runs.
         Power dam = The("high-dam");
-        Assert.True(Match.TopOfWave(dam, 0, 0) > Match.TopOfWave(dam, 0, dam.Length));
-        Assert.Equal(Tide.FloodLevel, Match.TopOfWave(dam, Tide.FloodAt, 0) - Match.TopOfWave(dam, 0, 0));
+        Assert.True(Match.TopOfWave(SeaClock.Normal, dam, 0, 0) > Match.TopOfWave(SeaClock.Normal, dam, 0, dam.Length));
+        Assert.Equal(Tide.FloodLevel, Match.TopOfWave(SeaClock.Normal, dam, Tide.FloodAt, 0) - Match.TopOfWave(SeaClock.Normal, dam, 0, 0));
         Match match = Armed("high-dam");
         (int cell, int plant) = Shore(match);
         int command = Enumerable.Range(0, match.World.Count).First(i => match.World.TypeOf(i).Id == "harbour-command" && match.World.Player[i] == 1);
@@ -210,7 +210,7 @@ public class NationalWeaponTests
     public void The_swarm_only_hunts_the_enemy()
     {
         Match match = Armed("thousand-wings");
-        int enemy = Add(match, Tank, Theirs + 22), own = Add(match, Tank, Theirs + 22 + 8 * Map.Width, 0);
+        int enemy = Add(match, Tank, Theirs + 22), own = Add(match, Tank, Theirs + 22 + 8 * Grid.Width, 0);
         Launch(match, "thousand-wings", Theirs + 10);
         while (match.Strikes.Count > 0) match.Step();
         Assert.True(!match.World.Alive[enemy] || Lost(match, enemy) > 0);
@@ -239,13 +239,13 @@ public class NationalWeaponTests
         Power power = The(id);
         var match = new Match(Today.Bases(3, blue: BotLevel.Hard).With(power.Country, null));
         World world = match.World;
-        for (int n = 0; n < 2; n++) world.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Map.Width);
+        for (int n = 0; n < 2; n++) world.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
         int type = Types.Find(id);
-        world.Add(type, 0, Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(type, c)).OrderBy(c => World.DistanceTo(c, Home)).First(c => World.DistanceTo(c, Home) > 40_000L * 40_000));
+        world.Add(type, 0, Enumerable.Range(0, Grid.Cells).Where(c => world.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000));
         (int shore, _) = Shore(match);
-        for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Map.Width);
-        world.Views[0].Light(-1, Map.CentreX(Theirs), Map.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
-        world.Views[0].Light(-1, Map.CentreX(shore), Map.CentreY(shore), TeamView.FromAbove, 20_000, int.MaxValue);
+        for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
+        world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
+        world.Views[0].Light(-1, Grid.CentreX(shore), Grid.CentreY(shore), TeamView.FromAbove, 20_000, int.MaxValue);
         Strike? strike = null;
         for (int t = 0; t < Power.FirstCharge + 2 * Tide.Cycle && strike == null; t++)
         {
@@ -261,7 +261,7 @@ public class NationalWeaponTests
     public void Every_hit_can_be_seen_after_its_tick(string id)
     {
         Match match = Armed(id, The(id).Works == Works.Wave ? Tide.FloodAt : 0);
-        Strike strike = Launch(match, id, Theirs - 20, Theirs, Theirs + 20 * Map.Width);
+        Strike strike = Launch(match, id, Theirs - 20, Theirs, Theirs + 20 * Grid.Width);
         int seen = 0;
         while (match.Strikes.Count > 0) { seen = strike.Landed.Count; match.Step(); }
         Assert.Equal(strike.Landed.Count, seen);

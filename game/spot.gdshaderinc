@@ -31,7 +31,7 @@ float ground_at(vec2 at) { return textureLod(shape_map, (at - world.xy) / world.
 
 // How high the area lies at a place.
 float lies_at(vec2 at, float ground_there) {
-	float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, at / FOG_SIZE, 0.0).r;
+	float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, at / fog_size, 0.0).r;
 	if (mode == 0) ground_there = ground_near(at);
 	return mix(1.0, max(ground_there, level), smoothstep(0.35, 0.65, known)) + 0.45;
 }
@@ -64,7 +64,7 @@ vec4 look() {
 		float fill = 0.03 + 0.05 * smoothstep(outer, inner, far);
 		float all = clamp(edge + blocks * 0.8 + heart * 0.55 + cross_lines + fill, 0.0, 1.0) * strength;
 		all *= step(far, outer + 0.6);
-		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / FOG_SIZE, 0.0).r;
+		float known = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / fog_size, 0.0).r;
 		all *= 1.0 - 0.78 * smoothstep(-0.1, 0.1, ground - mix(top.x, top.y, size > 0.0 ? gone / size : 0.0)) * known;
 		// The heart, where nothing is spared, burns redder than the rest, and a dark seam holds the edge on pale sand.
 		vec3 paint = shape == 0 ? mix(colour, vec3(1.0, 0.10, 0.04), 0.85 * (1.0 - smoothstep(inner - 0.7, inner - 0.5, far))) : colour;

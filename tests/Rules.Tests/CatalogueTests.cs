@@ -50,7 +50,7 @@ public class CatalogueTests
         Assert.False(world.Alive[enemy]);
         world.Give(new Command(0, OrderKind.Move, home - 25, -1, [scout]));
         for (int t = 0; t < 15 * Tide.TicksPerSecond; t++) world.Step();
-        Assert.True(world.X[scout] < Map.CentreX(home) - 40_000);
+        Assert.True(world.X[scout] < Grid.CentreX(home) - 40_000);
     }
 
     [Fact]

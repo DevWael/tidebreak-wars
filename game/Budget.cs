@@ -31,12 +31,16 @@ public static class Budget
             if (Regex.IsMatch(code, @"^\s+(?!const |uniform |return )[A-Za-z]\w*(\[\w+\]\s+\w+|\s+\w+\[\w+\])\s*[;=,]", RegexOptions.Multiline)) wrong.Add($"{file} keeps a list in memory for each point, which slows all points down");
             if (code.Contains("textureGrad")) wrong.Add($"{file} uses textureGrad, which is several times slower than textureLod");
         }
-        foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice))
+        foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice || m.Starts.Length > 2)) // and the plain map of 2 km, as long as no other is as large
         {
-            Landscape land = Landscape.Of(new Map(plan.Title));
+            Landscape land = Landscape.Of(plan.Title);
             var shape = new GroundShape(land);
-            int ground = shape.Triangles(shape.Bend(GroundShape.Allowed)), shadow = shape.Triangles(shape.Bend(GroundShape.ForShadows)), full = Game.Scenery.Fullest(land, out Vector2 where);
-            GD.Print($"     {plan.Title}: ground {ground:N0} of {Ground:N0} triangles, its shadow {shadow:N0} of {GroundShadow:N0}, fullest view {full:N0} of {Scenery:N0} at {where.X:F0}, {where.Y:F0}");
+            float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
+            float more = shape.Fit(fine, Ground), moreShadow = shape.Fit(coarse, GroundShadow); // both 1 on a small map, or it asks too much
+            bool small = land.MapWide * land.MapHigh <= 640 * 640;
+            if (small) more = moreShadow = 1;
+            int ground = shape.Triangles(fine, more), shadow = shape.Triangles(coarse, moreShadow), full = Game.Scenery.Fullest(land, out Vector2 where);
+            GD.Print($"     {plan.Title}: ground {ground:N0} of {Ground:N0} triangles, its shadow {shadow:N0} of {GroundShadow:N0}, {(small ? "" : $"{more:F2} and {moreShadow:F2} times coarser than on a small map, ")}fullest view {full:N0} of {Scenery:N0} at {where.X:F0}, {where.Y:F0}");
             if (ground > Ground) wrong.Add($"the ground of {plan.Title} has {ground:N0} triangles, {Ground:N0} are allowed");
             if (shadow > GroundShadow) wrong.Add($"the ground of {plan.Title} throws shadows with {shadow:N0} triangles, {GroundShadow:N0} are allowed");
             if (full > Scenery) wrong.Add($"plants, rocks and houses of {plan.Title} have {full:N0} triangles around {where.X:F0}, {where.Y:F0}, {Scenery:N0} are allowed");

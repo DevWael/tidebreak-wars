@@ -102,8 +102,8 @@ public class CountryTests
     {
         Match match = With("china");
         World world = match.World;
-        int foundry = world.Add(Types.Find("foundry"), 0, Home - 12 * Map.Width - 24), mule = Types.Find("mule"), plant = Types.Find("heat-plant");
-        world.Add(plant, 0, Home + 22 * Map.Width);
+        int foundry = world.Add(Types.Find("foundry"), 0, Home - 12 * Grid.Width - 24), mule = Types.Find("mule"), plant = Types.Find("heat-plant");
+        world.Add(plant, 0, Home + 22 * Grid.Width);
         match.Step();
         Assert.True(world.Alive[foundry] && !match.Players[0].LowPower);
         Assert.Equal(Types[mule].BuildTicks * 100 / Of("china").Factories, match.TicksFor(0, mule));
@@ -115,7 +115,7 @@ public class CountryTests
     {
         var map = new Map(Map.Practice);
         int tick = Tide.RisingAt + 12 * Tide.TicksPerSecond, speed = Types[Tank].Speed;
-        int wet = Enumerable.Range(0, Map.Cells).First(c => Tide.Level(tick) - map.Ground[c] is > 0 and < Map.WadeDepth);
+        int wet = Enumerable.Range(0, Grid.Cells).First(c => Tide.Level(tick) - map.Ground[c] is > 0 and < Map.WadeDepth);
         Assert.Equal((speed * 7 / 10, speed * 9 / 10), (PathFinder.SpeedOn(map, Tread.Tracks, speed, wet, tick), PathFinder.SpeedOn(map, Tread.Tracks, speed, wet, tick, wades: true)));
         Assert.True(With("egypt").World.EdgeOf(0).Wades);
         Assert.False(With("egypt").World.EdgeOf(1).Wades);
@@ -168,7 +168,7 @@ public class CountryTests
                 world.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [skiff]));
                 for (int t = 0; t < 800; t++)
                 {
-                    if (t % 60 == 0) world.Give(new Command(1, OrderKind.Move, Home + (t % 120 == 0 ? 14 + 10 * Map.Width : 14 - 10 * Map.Width), -1, [skiff]));
+                    if (t % 60 == 0) world.Give(new Command(1, OrderKind.Move, Home + (t % 120 == 0 ? 14 + 10 * Grid.Width : 14 - 10 * Grid.Width), -1, [skiff]));
                     world.Health[skiff] = Types[Skiff].Health * 100;
                     world.Step();
                 }

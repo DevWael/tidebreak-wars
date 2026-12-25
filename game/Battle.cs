@@ -15,9 +15,10 @@ public partial class Battle : Node3D
     public const int Player = 0;
 
     public readonly Match Match;
+    public Map Map => Match.World.Map;
     public readonly BotLevel Level;
     public readonly ulong Seed;
-    public Snapshot Now { get; private set; } = new();
+    public Snapshot Now { get; private set; }
     /// <summary>A menu lies over the battle: nothing moves and nothing can be ordered.</summary>
     public bool Paused { get => _paused; set { _paused = value; LetGo(); } }
     private bool _paused;
@@ -35,13 +36,15 @@ public partial class Battle : Node3D
     private readonly bool _demo;
     private bool _started, _done, _follows, _greeted;
     private int _atOnce = 1; // what the rules know of Settings.AtOnce
-    private Snapshot _before = new(), _spare = new();
+    private Snapshot _before, _spare;
     private Task _step = Task.CompletedTask;
     // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
     private double _sinceTick, _clock, _time, _lastOrder, _markTime = -10;
     private Sounds _sounds = null!;
     public float Heat => _sounds.Heat;
     public Sounds Sounds => _sounds;
+    /// <summary>The tide of this match.</summary>
+    public SeaClock Tides => Match.World.Map.Clock;
     /// <summary>What covers the ground the player does not know. Nothing when all is open.</summary>
     public Fog? Fog { get; }
 
@@ -60,7 +63,10 @@ public partial class Battle : Node3D
         _demo = setup.Players[Player].Computer != null;
         Match = new Match(setup);
         Paint.Choose(setup);
-        if (!open) Fog = new Fog();
+        if (!open) Fog = new Fog(Map);
+        (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map));
+        Landscape land = Landscape.Of(Map);
+        (_units, _buildings, _effects, _missiles, _pontoons) = (new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
@@ -88,7 +94,7 @@ public partial class Battle : Node3D
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = 1200, VisibleInstanceCount = 0,
                 Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
             },
-            CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            CustomAabb = Landscape.Field(_terrain.Land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
         foreach (VentModel vent in _vents) AddChild(vent);
@@ -103,7 +109,7 @@ public partial class Battle : Node3D
         _before.Read(Match);
         Fog?.Read(Now);
         _focus = StartView;
-        _phase = TidePhase.Ebb;
+        _phase = Tides.Phase(Now.Tick);
     }
 
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
@@ -127,7 +133,7 @@ public partial class Battle : Node3D
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
-        _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
+        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
         FindPlace();
         FindTarget();
@@ -140,12 +146,15 @@ public partial class Battle : Node3D
 
     /// <summary>How the match went so far, for the chart at its end.</summary>
     public Course Course { get; } = new();
+    /// <summary>What the player did that the end of the match no longer shows, for the medals.</summary>
+    public Record.Witness Witness { get; } = new(Player);
 
     /// <summary>Development only: plays ahead without drawing.</summary>
     public void SkipTo(int tick)
     {
         _step.Wait();
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); Course.Note(Match); }
+        Witness.Note(Match);
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); Witness.Note(Match); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);
@@ -178,6 +187,7 @@ public partial class Battle : Node3D
         if (_step.IsFaulted) throw _step.Exception!;
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
+        Witness.Note(Match); // before the picture of the tick takes the events away
         Now.Read(Match, _before);
         Course.Note(Match);
         _sinceTick -= TickLength;

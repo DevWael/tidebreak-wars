@@ -15,8 +15,8 @@ public class PowerTests
     private static (Match Match, int Silo) Armed(MassWeapons weapons = MassWeapons.All, ulong seed = 1)
     {
         var match = new Match(MatchSetup.Bases(seed) with { Map = Map.PracticeBases, Weapons = weapons });
-        for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Map.Width);
-        return (match, match.World.Add(Silo, 0, Home + 24 * Map.Width - 4));
+        for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
+        return (match, match.World.Add(Silo, 0, Home + 24 * Grid.Width - 4));
     }
 
     private static void Run(Match match, int ticks) { for (int t = 0; t < ticks; t++) match.Step(); }
@@ -89,7 +89,7 @@ public class PowerTests
     public void Nobody_has_two_silos()
     {
         (Match match, int silo) = Armed();
-        match.World.Add(Types.Find("war-hangar"), 0, Home - 22 * Map.Width);
+        match.World.Add(Types.Find("war-hangar"), 0, Home - 22 * Grid.Width);
         match.World.Add(Types.Find("radar-uplink"), 0, Home + 22);
         Run(match, 1);
         if (Types[Silo].MadeBy.Length == 0) return; // it cannot be ordered yet
@@ -120,7 +120,7 @@ public class PowerTests
     public void A_healthy_command_building_outlives_a_direct_hit_and_the_rest_does_not()
     {
         int plant = -1, tank = -1;
-        Match match = Struck(Theirs, m => { plant = m.World.Add(Plant, 1, Theirs + 20); tank = m.World.Add(Tank, 1, Theirs + 9 * Map.Width + 15); });
+        Match match = Struck(Theirs, m => { plant = m.World.Add(Plant, 1, Theirs + 20); tank = m.World.Add(Tank, 1, Theirs + 9 * Grid.Width + 15); });
         int command = CommandOf(match, 1);
         Assert.True(match.World.Alive[command]);
         Assert.InRange(match.World.Health[command], 1, Types[Command].Health * 25);
@@ -142,7 +142,7 @@ public class PowerTests
     public void It_spares_nobody_not_even_its_owner()
     {
         int own = -1;
-        Match match = Struck(Theirs, m => own = m.World.Add(Tank, 0, Theirs + 9 * Map.Width - 15));
+        Match match = Struck(Theirs, m => own = m.World.Add(Tank, 0, Theirs + 9 * Grid.Width - 15));
         Assert.False(match.World.Alive[own]);
         Assert.True(match.World.LostInBattle[0] > 0);
     }
@@ -152,11 +152,11 @@ public class PowerTests
     {
         // High ground stays poisoned for a minute, the flats only until the sea comes. The strike lands at the end of Ebb.
         (Match match, _) = Armed();
-        int flats = Enumerable.Range(0, Map.Cells).First(c => match.World.Map.Ground[c] is > 300 and < 600 && c / Map.Width is > 90 and < 110);
+        int flats = Enumerable.Range(0, Grid.Cells).First(c => match.World.Map.Ground[c] is > 300 and < 600 && c / Grid.Width is > 90 and < 110);
         Run(match, Tide.Cycle + Tide.RisingAt - Nuke.Warning - 60);
         Fire(match, flats);
         Run(match, Nuke.Warning + 20);
-        (int x, int y) = (Map.CentreX(flats), Map.CentreY(flats));
+        (int x, int y) = (Grid.CentreX(flats), Grid.CentreY(flats));
         Strike strike = match.Strikes[0];
         Assert.True(match.IsPoisoned(strike, x, y));
         Run(match, 20 * Tide.TicksPerSecond);
@@ -171,7 +171,7 @@ public class PowerTests
     public void Fallout_hurts_who_comes_too_soon()
     {
         Match match = Struck(Theirs);
-        int late = match.World.Add(Tank, 0, Theirs + 16 * Map.Width), far = match.World.Add(Tank, 0, Home);
+        int late = match.World.Add(Tank, 0, Theirs + 16 * Grid.Width), far = match.World.Add(Tank, 0, Home);
         match.World.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [match.World.IdOf(late)]));
         int before = match.World.Health[late];
         Run(match, 40);

@@ -1687,3 +1687,66 @@ v_iran_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apach
 v_iran_retreat1	2016	Sergey Eybog - Handheld Tranceivers/Walkie Talkie,Cobra MicroTalk,Radio Communication,End,Noise Squelch,Beep,Series.wav	Sonniss GDC bundle, royalty free
 v_iran_retreat1	2024	Pole Position - The Vehicle Impulse Response Library/Pontiac Firebird - IMPULSE RESPONSE - Altiverb - INTERIOR - DPA4021.wav	Sonniss GDC bundle, royalty free
 v_iran_retreat1	2020	Articulated Sounds - Boeing 737 Airplane Cockpit/AMBIENCE Aircraft In Flight Taking Altitude, LOOP.wav	Sonniss GDC bundle, royalty free
+v_sub_select0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_select0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_select1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_select2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_select3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select3	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_select4	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_select4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_move0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_move1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_move2	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_move3	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_move4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_move4	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_attack0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_attack1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_attack2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack3	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_attack3	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack3	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack4	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_attack4	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_attack4	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_ability0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_ability1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_ability2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_retreat0	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_retreat1	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
+v_sub_retreat2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_sub_retreat2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free

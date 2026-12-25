@@ -6,6 +6,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class TeamView
 {
+    private Map Map => _world.Map;
     /// <summary>150 m on the large maps to come. On this small one that would show half of it at the start.</summary>
     public const int BaseSight = 95_000;
     /// <summary>How high above the ground, or above the water it floats on, a unit has its eyes.</summary>
@@ -62,7 +63,7 @@ public sealed class TeamView
     public bool Notices(in Event happened) => happened.Kind switch
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp => true,
-        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
+        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost => _world.SideOf(happened.Unit) == Team,
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
@@ -108,7 +109,7 @@ public sealed class TeamView
         int ground = world.Map.Floor[world.CellOf(unit)];
         if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
-        return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, Tide.Level(world.Tick))) + EyeHeight;
+        return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>

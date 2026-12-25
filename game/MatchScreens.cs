@@ -58,10 +58,11 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Fact("person", "Enemy", $"The computer, {battle.Level}");
         Fact("attack", "Your goal", battle.Base != null ? "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
         // The sea now, as it looks in this phase, and what to do about it.
-        TidePhase phase = Tide.Phase(now.Tick);
+        SeaClock clock = battle.Tides;
+        TidePhase phase = clock.Phase(now.Tick);
         TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
         sea.SizeFlagsVertical = SizeFlags.ExpandFill;
-        sea.AddChild(new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
+        sea.AddChild(clock.Still ? new SeaNow(MatchChoice.NameOf(clock.Speed), "The sea stands still", phase == TidePhase.Ebb ? "The seabed stays dry. Tanks cross it all the time, ships keep to the channels." : "Open sea all the time. Ships reach the shore, tanks stay on high ground.") : new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
         {
             TidePhase.Ebb => "The seabed is dry. Now your tanks can cross it.",
             TidePhase.Rising => "The water comes in. Get your tanks off the sand.",
@@ -123,7 +124,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
 
 /// <summary>Who won, both sides next to each other, and one thing to do better.</summary>
 /// <param name="news">What this match did better than all before it, or nothing.</param>
-public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
+public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
     public event Action? Again, Harder, Home, Change, Notes;
 
@@ -142,6 +143,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, battle.EnemyNation, Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
 
+        if (medals.Length > 0) AddMedals(all, wide, tight);
         if (news.Length > 0) AddNews(all);
 
         VBoxContainer panel = Menu.Panel(all, tight ? 8 : 14, wide, sides: 36, above: tight ? 16 : 26);
@@ -167,12 +169,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         HBoxContainer over = Menu.Row(course, 12);
         Menu.Tag(over, battle.Base == null ? "Points over time" : "Brine-fire over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Level}", 18, new Color("d3e2ea"));
-        course.AddChild(new Chart(battle.Course) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
-        Menu.Line(panel);
-        HBoxContainer tip = Menu.Row(panel, 14);
-        bool unsaved = Records.Book.Unsaved; // more important than a tip: who quits now loses this match
-        Menu.Heading(tip, unsaved ? "Your record" : "Next time", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        Menu.Words(tip, unsaved ? Records.Book.Trouble : Tip(won, now), 20, wrap: 1200);
+        course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
+        // With large text the news need the room of the tip.
+        if (!tight || medals.Length == 0 || news.Length == 0 || Records.Book.Unsaved) AddTip();
 
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
@@ -184,6 +183,15 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         Next("Play again", $"{(chance ? "New opponent" : "Same countries")}, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next($"Play on {battle.Level + 1}", chance ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
         Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
+
+        void AddTip()
+        {
+            Menu.Line(panel);
+            HBoxContainer tip = Menu.Row(panel, 14);
+            bool unsaved = Records.Book.Unsaved; // more important than a tip: who quits now loses this match
+            Menu.Heading(tip, unsaved ? "Your record" : "Next time", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            Menu.Words(tip, unsaved ? Records.Book.Trouble : Tip(won, now), 20, wrap: 1200);
+        }
 
         // The name stands in the upper part of the button, what it does in the lower.
         void Next(string name, string about, Action press, float width, string icon, bool main = false)
@@ -223,13 +231,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
     /// <summary>One line in gold with at most two pieces of news.</summary>
     private void AddNews(VBoxContainer into)
     {
-        var plate = new PanelContainer { Name = "News", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-        var style = new StyleBoxFlat { BgColor = new Color("2b1f07", 0.94f), BorderColor = Menu.Gold, ContentMarginLeft = 22, ContentMarginRight = 24, ContentMarginTop = 6, ContentMarginBottom = 7 };
-        style.SetCornerRadiusAll(4);
-        style.SetBorderWidthAll(2);
-        plate.AddThemeStyleboxOverride("panel", style);
-        into.AddChild(plate);
-        HBoxContainer line = Menu.Row(plate, 14);
+        HBoxContainer line = Menu.Row(Plate(into, "News"), 14);
         Menu.Sign(line, "best", 28, Menu.Gold);
         Menu.Heading(line, "New best", 28, Menu.Gold);
         foreach (Best best in news.Take(2))
@@ -237,6 +239,54 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
             line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
             Menu.Words(line, InWords(best), 21, Menu.Ink, Look.Strong);
         }
+    }
+
+    private static PanelContainer Plate(VBoxContainer into, string name)
+    {
+        var plate = new PanelContainer { Name = name, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        var style = new StyleBoxFlat { BgColor = new Color("2b1f07", 0.94f), BorderColor = Menu.Gold, ContentMarginLeft = 22, ContentMarginRight = 24, ContentMarginTop = 6, ContentMarginBottom = 7 };
+        style.SetCornerRadiusAll(4);
+        style.SetBorderWidthAll(2);
+        plate.AddThemeStyleboxOverride("panel", style);
+        into.AddChild(plate);
+        return plate;
+    }
+
+    /// <summary>The medals that this match has brought, the hardest first. Up to three say what they were given for.</summary>
+    private void AddMedals(VBoxContainer into, float wide, bool tight)
+    {
+        const int gap = 18;
+        Medal[] shown = [.. medals.OrderByDescending(m => m.Rank).Take(medals.Length > 5 ? 4 : 5)];
+        int more = medals.Length - shown.Length;
+        float side = tight ? 88 : shown.Length > 3 ? 96 : 108, head = 118, rest = more > 0 ? 92 : 0;
+        // As wide as the words need, but all together never wider than the panel below.
+        float room = Mathf.Min((wide - 46 - head - gap - (more > 0 ? rest + gap : 0)) / shown.Length - gap - 2 - gap, side + 14 + 420) - side - 14;
+        bool about = shown.Length <= 3;
+        HBoxContainer line = Menu.Row(Plate(into, "Medals"), gap);
+        Label title = Menu.Heading(line, medals.Length == 1 ? "New\nmedal" : $"{medals.Length} new\nmedals", 34, Menu.Gold);
+        title.AddThemeConstantOverride("line_spacing", -6);
+        title.CustomMinimumSize = new Vector2(head, 0);
+        foreach (Medal medal in shown)
+        {
+            line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+            HBoxContainer one = Menu.Row(line, 14);
+            one.AddChild(new MedalPicture(medal, true) { CustomMinimumSize = new Vector2(side, side) });
+            VBoxContainer words = Menu.Column(one, 0);
+            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Label name = Menu.Heading(words, medal.Name, about ? 28 : 23);
+            // A name of several words may take two lines when there is little room.
+            (name.AutowrapMode, name.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(room, 0));
+            name.AddThemeConstantOverride("line_spacing", -4);
+            Menu.Tag(words, medal.Rank.ToString(), MedalArt.Light(medal.Rank), 18);
+            if (!about) continue;
+            Label what = Menu.Words(words, medal.About, 18, new Color("e6dcc6"), wrap: room);
+            what.AddThemeConstantOverride("line_spacing", -1);
+        }
+        if (more == 0) return;
+        line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+        Label others = Menu.Heading(line, $"and {more}\nmore", 26, Menu.Gold);
+        others.AddThemeConstantOverride("line_spacing", -4);
+        (others.HorizontalAlignment, others.CustomMinimumSize) = (HorizontalAlignment.Center, new Vector2(rest, 0));
     }
 
     // Of several enemies the best one, as the record counts it.
@@ -263,12 +313,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
 
     private string Tip(bool won, Snapshot now)
     {
-        if (now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
+        if (!battle.Tides.Still && now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
         if (battle.Base != null && battle.Match.Players[0].Earned < battle.Match.Players[1].Earned) return "The enemy earned more brine-fire. Put an extractor on one more vent before you build the second factory.";
         if (now.VentsTaken[0] < now.VentsTaken[1]) return "The enemy took more vents. Send two fast units to the nearest free vents as soon as the match starts.";
         if (now.LostInBattle[0] > now.LostInBattle[1]) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";
         if (won && battle.Level < BotLevel.Admiral) return $"A clear win. On {battle.Level + 1} the computer gives you a better fight.";
-        return won ? "Try another country. Each one likes another part of the tide." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
+        return won ? "Try another country. Each one likes another part of the tide." : battle.Tides.Still ? "Attack where the enemy cannot help, and where nothing stands in your way." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
     }
 
     /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
@@ -330,7 +380,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
     }
 
     /// <summary>Points or brine-fire of both sides from the start to the end, and behind them the sea: it shows at which tide somebody got ahead.</summary>
-    private sealed partial class Chart(Course course) : Control
+    private sealed partial class Chart(Course course, SeaClock tides) : Control
     {
         public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
@@ -343,12 +393,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
             DrawRect(box, new Color(0, 0, 0, 0.30f));
             // The tide, one wave for every cycle. High water has its name.
             var sea = new List<Vector2>();
-            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * Tide.Level((int)(end * n / 160)) / Tide.FloodLevel));
+            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * tides.Level((int)(end * n / 160)) / Tide.FloodLevel));
             DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
             DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
-            for (int from = Tide.FloodAt; from < end; from += Tide.Cycle)
+            for (int from = Tide.FloodAt * tides.Slower; !tides.Still && from < end; from += tides.Cycle)
             {
-                float middle = (from + Math.Min(end, from + Tide.FallingAt - Tide.FloodAt)) / 2 / end * box.Size.X;
+                float middle = (from + Math.Min(end, from + (Tide.FallingAt - Tide.FloodAt) * tides.Slower)) / 2 / end * box.Size.X;
                 if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), "FLOOD", 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
             }
             // Minutes along the foot.

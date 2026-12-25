@@ -52,7 +52,7 @@ public sealed partial class Match
     /// </summary>
     public (int X, int Y)[]? AimAt(Power power, IReadOnlyList<int> cells)
     {
-        if (cells.Count < power.Clicks || cells.Any(c => c is < 0 or >= Map.Cells)) return null;
+        if (cells.Count < power.Clicks || cells.Any(c => !Map.InGrid(c))) return null;
         (int X, int Y)[] places = [.. cells.Take(power.Clicks).Select(c => (Map.CentreX(c), Map.CentreY(c)))];
         if (power.Aim is not (Aim.Line or Aim.Way)) return places;
         if (power.Works == Works.Wave)
@@ -92,7 +92,10 @@ public sealed partial class Match
     }
 
     /// <summary>How high a wave stands above zero, in mm, when it has run a part of its way.</summary>
-    public static int TopOfWave(Power power, int tick, int run) => Tide.Level(tick) + WaveTop - (int)((long)WaveSinks * run / power.Length);
+    public static int TopOfWave(SeaClock sea, Power power, int tick, int run) => sea.Level(tick) + HeightOfWave(power, run);
+
+    /// <summary>The same above the sea.</summary>
+    public static int HeightOfWave(Power power, int run) => WaveTop - (int)((long)WaveSinks * run / power.Length);
 
     // ---- Orders ----
 
@@ -155,7 +158,7 @@ public sealed partial class Match
     /// <summary>The player moves the shells or the beam of the strike that he steers. It follows as fast as it can.</summary>
     private void Steer(Command order)
     {
-        if (order.Cell is < 0 or >= Map.Cells) return;
+        if (!Map.InGrid(order.Cell)) return;
         foreach (Strike strike in Strikes)
             if (strike.Player == order.Player && strike.Power.Aim == Aim.Steered && World.Tick < strike.Ends) (strike.WantX, strike.WantY) = (Map.CentreX(order.Cell), Map.CentreY(order.Cell));
     }
@@ -226,7 +229,7 @@ public sealed partial class Match
         }
         if (strike.HasFallout(tick))
         {
-            strike.Washed = Math.Max(strike.Washed, Tide.Level(tick));
+            strike.Washed = Math.Max(strike.Washed, World.Map.Clock.Level(tick));
             if (tick % DoseEvery == 0) Poison(strike);
             return true;
         }
@@ -375,7 +378,7 @@ public sealed partial class Match
             }
         }
         int cell = Map.CellAt(x, y);
-        Blast(strike, x, y, Tide.Level(World.Tick) > World.Map.Ground[cell] ? 150 : 100);
+        Blast(strike, x, y, World.Map.Clock.Level(World.Tick) > World.Map.Ground[cell] ? 150 : 100);
     }
 
     /// <summary>A beam or a storm: a part of the harm of a second, a few times in a second. Light things suffer twice in a storm, and nobody sees through it.</summary>
@@ -397,7 +400,7 @@ public sealed partial class Match
     private void Wash(Strike strike)
     {
         Power power = strike.Power;
-        int run = RunOf(strike, World.Tick), top = TopOfWave(power, World.Tick, run);
+        int run = RunOf(strike, World.Tick), top = TopOfWave(World.Map.Clock, power, World.Tick, run);
         ((int x, int y), (int ex, int ey)) = (strike.Places[0], strike.Places[1]);
         long wx = (ex - x) * 1000L / power.Length, wy = (ey - y) * 1000L / power.Length;
         for (int i = 0; i < World.Count; i++)

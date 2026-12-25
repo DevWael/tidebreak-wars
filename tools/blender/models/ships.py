@@ -103,7 +103,8 @@ def lamplighter():
     m.sheet([[[a * (at_deck[k] - 0.02), sheer[k] + 0.05 * (1 - abs(a)), zs[k]] for k in rows] for a in (-1, -0.72, 0, 0.72, 1)], "deck", crease=60, coarse=(range(5), range(len(zs))))
     # The landing deck: a ring with its letter, nets at the sides, eyes to tie something down.
     pad = Image_ring()
-    m.write(pad, [0, 2.6, -9.6], [0, 1, 0], [0, 0, 1], 4.6, (0.86, 0.87, 0.88), 0.9)
+    m.write(pad, [0, 2.6, -9.6], [0, 1, 0], [0, 0, 1], 4.6, (0.97, 0.97, 0.97), 1.0)
+    m.marks[-1]["whole"] = True
     m.bolts([[x, deck(z) + 0.05, z] for x in (-2.2, -1.1, 0, 1.1, 2.2) for z in (-11.8, -10.7, -8.5, -7.4)], [0, 1, 0], 0.05, "steel")
     # The house: one long deck, the wheelhouse on it.
     low = [(1.10, 4.45), (2.55, 3.15), (2.70, -5.9), (-2.70, -5.9), (-2.55, 3.15), (-1.10, 4.45)]

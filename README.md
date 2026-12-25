@@ -33,6 +33,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
+| [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
@@ -79,7 +80,7 @@ There are two kinds of match:
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
-**Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
+**Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. The Soviet Airship Mast has room for two Comets, fighters that are tougher and slower than the Kestrel. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
@@ -93,13 +94,19 @@ The first match with a base shows hints from the first power plant to the first 
 
 **News** come in at the left. Bad news are red and come first; a click goes there and selects the units.
 
-**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, a pause when another window is in front, and whether your matches are saved in your record. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, the speed of the sea, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, a pause when another window is in front, and whether your matches are saved in your record. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+
+**The speed of the sea** is in Settings, Gameplay, and in the rules of the match set-up. Both change the same choice, and it holds for the next match that starts, for you and for the computer. A whole tide takes 8 minutes (Normal), 16 (Slow, which the game chooses until you change it) or 32 (Very slow). Or switch it off: at low water tanks go everywhere and ships only in deep channels, at high water ships and hovercraft go everywhere and tanks stay on high ground.
 
 **After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
 **Your record** is on the first screen: matches, wins and losses by country, level, map and kind of match, the fastest win, the longest match, what the sea took, and your last matches. The result says when something was a new best. A match that you leave does not count. It is saved [on your computer](docs/record.md), and you can delete it there.
 
 ![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
+
+**Medals:** 24 of them, from bronze to pearl, and many are about the tide. New ones show on the result, and the page of your record says how far you are with each. [All medals and how to win them](docs/medals.md).
+
+![The medals: four ranks of six, some won and some with a bar for what is still missing](design/shots/medals-page.jpg)
 
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 

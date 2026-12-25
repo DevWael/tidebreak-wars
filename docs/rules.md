@@ -23,10 +23,11 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 | `flies=8` | For aircraft: m above the ground. A weapon hits it when its `ceiling_m` is as high: rifles reach drones and no jets |
 | `jet` | It never stands still: it circles, attacks in runs and goes home to its field |
 | `ammo=2` `rearm=14` | Volleys that it carries, and seconds on its field to load again. It needs a free pad to be made |
-| `pads=3` | An airfield with room for three |
+| `pads=3` | An airfield with room for three. With `pads=2` they lie 13 m to the left and right of the middle, as beside the Airship Mast: `World.PadAt` |
 | `lasts=90` | It only works for so many seconds |
 | `dives=15` | A submarine. In 2.5 m of water and more nobody finds it from further than 15 m |
 | `sonar=40` | Hears submarines under water up to 40 m away |
+| `quiet=65` | For a submarine: sonar hears it only from 65% of its reach. A sweep finds it like every other |
 | `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
@@ -39,7 +40,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
 
 - **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves the flats like tanks do; with an order it swims.
-- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
+- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). A jet is repaired on every field where it has a place. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
 
 ### The two unions
@@ -83,10 +84,12 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 - `world.IsUnder(i)` says whether one is under water, `DepthOf(i)` why not. It needs `World.DiveDepth` (2.5 m) of water and three seconds. Less water lifts it up at once, whatever it is doing. Ask `world.IsDeep(cell, tick)` for any place and time.
 - **Who finds it:** everybody within `dives`, whoever has `sonar` within that, and an active `Effect.Sweep` within its radius (a scout drone looks everywhere, a ship only on and under the sea). It is all in `World.FindsWithin`, and `TeamView.FoundWithin` is still the one place that says who hides. Somebody of that side must also have the place in sight. Whoever is found can be shot at by everything that hits ships.
+- **Two kinds.** The Soviet Pike has a gun for the shore. The Moray of NATO has none (`UnitType.OnlySinks`), but it is quiet (`UnitType.Loud`), hears further, and one volley of two boats sinks a Pike. It loses against the same money of frigates by a little and can do nothing about anybody on land, so it is an answer and not a fleet.
 - A torpedo that hits shows the submarine for 3 s, like every other shot. Silent Running (`Effect.Dive`) ends that at once and halves all distances for 10 s, but it is slow and unarmed then.
 - Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
 - Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
 - The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
+- The computer makes up to two that only sink ships when it knows of enough ships and yards that they can sail to (`Afloat`: with the sea off at low water often none), and leaves them out of attacks on land: they lie in wait like the others.
 - `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
 
 ## Hackers
@@ -102,7 +105,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 ## Abilities
 
-One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`.
+One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`, for jets in `Pilot` (only abilities that load faster: nobody uses Afterburner by himself).
 
 ## Engineers
 
@@ -144,6 +147,16 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Repair` | buildings | | 1 or 0 | Repairs for money, or stops |
 | `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
+
+**A lost command structure.** Only the command structure makes buildings, so a player who loses his last one may order a new one from anything he has that makes something (`IsCore`), at the usual price and time and without its `needs`. `match.LacksCommand(player)` says whether that is so now; `MakerFor`, `WhyNot`, `Missing` and `CheckPlace` answer for it by themselves, so nobody has to ask twice. What we decided about it:
+
+- One at a time. It has a line of its own in the building that makes it, as defences do, and goes over to another when that one falls, is sold or captured, or stands still because of the sea or a hacker. It gets its money first: while it waits for some, units wait too. Who takes his old one back gets the money for an unfinished new one back.
+- It may stand within 90 m of any building, on ground that the player knows but does not see now: from a yard in the harbour that is the old high ground, on every map.
+- Buildings that the old one had begun stop, and what was paid comes back. One that was finished waits for its place in another building and keeps nobody from working. `CommandLost` tells the player.
+- The staff goes on earning the 150 a minute of the lost structure, so nobody is stuck for good without money and extractors. That is also so for who sells it himself: he gets half the price, and a new one costs all of it. A side is beaten when nothing it has makes anything, as before.
+- One of the other union does not count: it cannot make his buildings. But it makes something, so it can make his own command structure.
+- While one stands nothing of this is so: a second one is made by the first, with its needs.
+- The computer orders it before everything else, on every level, and saves for it.
 
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 
@@ -187,13 +200,53 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
 
+## The speed of the sea
+
+`MatchSetup.Sea` is `Normal`, `Slow`, `VerySlow`, `LowWater` or `HighWater`. The rules take Normal when nobody says anything, so tests and measurements are about the eight-minute tide. The game chooses Slow (`MatchChoice.UsualSea`).
+
+- **The map carries the tide of its match:** `world.Map.Clock`, a `SeaClock` (SeaClock.cs). Ask it for `Phase`, `Level`, `TicksUntil`, `TicksToNextPhase` and `SinceLeft`, and never the static class `Tide`: that one holds the numbers of the normal tide only. Matches with different tides run side by side in one process.
+- The map keeps its closed times in ticks of the normal tide, and the clock turns them into real ticks and back, to the tick.
+- **A sea that stands still never opens what it closes.** The map marks each cell as always or never closed when it is made, so `EverOpen`, `NeverCloses`, `Region`, routes and the way to safety are right by themselves. Times to wait are `SeaClock.Never`, which is `int.MaxValue`: ask `Clock.Still` before you add something to one. `Map.IsTidal` still says where the flats are.
+- **Wait for the sea** is done at once when the sea stands still. The game does not even give the order, and says why.
+- **Salvage:** the sea brings 1,000 to each field every eight minutes at every speed, also when it stands still. A field holds as many times 1,500 as the tide is slower, because it lies under water longer. Wrecks stay for one whole tide. At high water nothing is ever dry, so everything floats and hovercraft fish it out.
+- **Buildings** on the flats need no sea legs at low water, and always need them at high water. A factory for vehicles does not stand there then.
+- **A race for vents** has its vents at the same places as with the normal tide: those are fair at Ebb and at Flood. `Map` measures them on a map with the normal tide. When the sea stands still, tanks come instead of ships at low water, and ships instead of tanks at high water, for both sides.
+- **The computer** attacks in the rhythm of the normal tide when the sea stands still. When it sent its army whenever it was large enough, it lost its units one by one, and Medium won only 3 of 9 matches against Easy at low water. What can never get to the enemy (`Builder.CrossesOver`) only guards the base, and it buys little of it.
+- **Crossing Rig:** at high water no tank gets onto its floats, because the ground around them never opens. It still repairs.
+- **High Dam:** at low water the wave sweeps the flats and does not reach the plateaus. The computer does not wait for a Flood that never comes.
+- The match tool takes `sea=LowWater` and so on in most modes. `check sea=HighWater` lists who gets to the enemy and to the vents on each map.
+
+**Measured on December 25, 2026.** `bases 100 Medium Medium change soviet=1` on Wadden Sea:
+
+| Sea | First side : second side | Not over after 45 minutes | The Soviet Union wins | Length |
+| --- | --- | --- | --- | --- |
+| Slow | 45 : 50 | 5 | 51 | 25 min |
+| Very slow | 46 : 49 | 5 | 48 | 28 min |
+| Low water | 51 : 48 | 1 | 61 | 22 min |
+| High water | 49 : 49 | 2 | 44 | 26 min |
+
+The same with 40 matches on each of the other maps, first side : second side:
+
+| Map | Slow | Low water | High water |
+| --- | --- | --- | --- |
+| Bay of the Mount | 24 : 14 | 24 : 13 | 24 : 15 |
+| Strait of Malacca | 25 : 14 | 24 : 15 | 24 : 16 |
+| Nile Delta | 16 : 21 | 23 : 17 | 19 : 21 |
+| White Sea | 17 : 23 | 22 : 17 | 22 : 17 |
+
+**What is not even.**
+
+- At low water the Soviet Union wins 61 of 100: probably because a match without a Flood is one of tanks.
+- Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
+- **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
+
 ## What a new map must know about places, sight and the clouds
 
 **A map is a file.**
 
-- `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree.
+- `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree. A map without a `.view`, such as the practice maps, gets a plain picture made from its `.land` (`PlainLand.cs`), so it can be played at once: `godot --path game -- --skirmish --map=practice-eight`, and `--map=` works for `tools/look.sh` as well.
 - `python3 tools/maps/wadden_sea.py FOLDER` draws a quick sketch into FOLDER in about 20 seconds, `... FOLDER full` writes the real files, and `... FOLDER again full` keeps the land of the last run and only paints and places anew. It needs numpy, scipy, numba and Pillow. `tools/maps/land.py` is the toolbox: noise, shores, channels, creeks that drain like real ones, dunes, dykes, fair places.
-- `Map.Width` and `Height` (320 x 288 cells) are the size of the grid, for all maps. `map.Wide` and `map.High` are the size of this map; the rest of the grid is closed to everybody. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself. Whatever searches in an order (rings, neighbours, a grid from a corner) starts for the second side from the opposite place: `Map.Opposite`, `Map.South`.
+- `map.Wide` and `map.High` are the size of this map: 64 to 1024 cells a side, and it need not be square. `map.Width` and `map.Height` are the size of its grid, in which a cell is `y * map.Width + x`: as large as the map, but never smaller than 320 x 288. The rest of the grid of a smaller map is closed to everybody. Both belong to the map, so whatever works with cells needs the map. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself. Whatever searches in an order (rings, neighbours, a grid from a corner) starts for the second side from the opposite place: `Map.Opposite`, `Map.South`.
 - `new Map(name, seed, mode)`: the names are in `MapFile.All`. Those with `Practice` are for tests only. The rule tests play on them (`Today.Duel`, `Today.Bases`), and `MapTests` goes over the real ones.
 - **Route searches are spread out.** In a match each side looks at 6,000 cells a tick at most; a longer search goes on in the next tick, and until then the unit keeps its old way. The crowd test still finishes every search at once.
 - `dotnet run -c Release --project src/SpeedTest -- check` measures every rule of [maps.md](maps.md) and prints WRONG where a map breaks one. All other modes take `map="Wadden Sea"`.
@@ -202,7 +255,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 - **Closed to some.** A speed of 0 in the table closes that ground to whoever moves like this (`map.IsBarred(mover, cell)`): woods to hovercraft, mangrove to tanks and ships. Closed times are only about the sea. So each lane has its own ways and regions: land, hover, ship and foot.
 - **Woods.** `tall_m` above 0 stops the view like a wall of that height. The edge of a wood is seen, and one sees 16 m into it (`TeamView.WoodSight`). A unit in a wood only shows to somebody that near, or when it fires.
-- **Mud.** `wet` is the speed for `dries_s` seconds after the sea has left the ground, in percent of the speed there when dry (`Tide.SinceLeft`). It is a function of height and tick alone, so routes and forecasts know it beforehand. Before the first Flood of a match everything is dry.
+- **Mud.** `wet` is the speed for `dries_s` seconds after the sea has left the ground, in percent of the speed there when dry (`map.Clock.SinceLeft`). It is a function of height and tick alone, so routes and forecasts know it beforehand. Before the first Flood of a match everything is dry.
 - **Cover.** `cover` is how much less soldiers suffer there, in percent. It is in `World.Taken`. Weapons of mass destruction do not ask.
 - **Quicksand.** `map.IsQuicksand(cell)`. Who stands still on it for three seconds sinks and loses 8% a second (`World.Sink`, `World.SinkingOf` from 0 to 1000 for the picture). Nobody parks there, nobody builds there, and units on it fire without stopping. Under deep water it holds nobody.
 - **Houses.** The kind `house` lets only soldiers in. So does `wall`, the town wall (`GroundKind.IsRoof`). They stand on the flat roof: their eyes are up there, they have cover, and they hide as in a wood. `block` is for buildings that nobody enters. Whole cells of 2 m belong to a house, so the tool puts its corners on even numbers.
@@ -224,12 +277,12 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Only `map.Ground`. It makes cells of 4 m out of it, each the mean of four map cells, rounded down to half metres. So a bump below half a metre never blocks a view, and a wall one map cell thick may vanish: make cliffs, ridges and dunes that should hide something at least 4 m wide.
 - The rule is: ground more than 3 m above the eye is a wall, and the eye is 2 m above the ground, or above the water for what floats. So a step of more than 5 m hides a base from tanks. A ship sees over everything up to 5 m above the water: 8 m at Flood. Hills of 5 to 8 m are the ones that the tide opens and closes, and they make the best scouting. Above 8 m nobody but aircraft looks over.
 - Gentle slopes hide nothing from somebody on them. Forests do not block sight yet; `Land.Smoke` can do that for a place, at the price of looking again through all eyes.
-- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger grid needs `FOG_SIZE` in `game/fog.gdshaderinc` as well. The clouds repeat without a seam, so they fit every size.
+- `Wide` and `High` of a `Sightlines` follow the grid of its map. The screen follows too: `Fog.cs` tells the shaders the size of the map in m with the global value `fog_size`. The clouds repeat without a seam, so they fit every size.
 - A look from low ground costs about 5 microseconds, one from high ground much less. Hilly maps cost more than today's; `VisionTests.Looking_is_cheap_with_300_units` measures it.
 
 **How the fog and the clouds are drawn.**
 
-- `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen" (it falls off a few cells before the rim, so that wisps of cloud hang over it), green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
+- `Fog.cs` paints one small picture of the map, a point for each 4 m and only the rows that change: red is "ever seen" (it falls off a few cells before the rim, so that wisps of cloud hang over it), green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
 - A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the clouds: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
 - The clouds (`clouds.gdshaderinc`) are drawn by ground and water alike on one flat sheet 14 m above the zero level (`on_sheet`), so no hill, cliff or shore shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The picture is `clouds.webp`, made by `tools/make_clouds.py`: red is how high a cloud stands, green how much light it gives back. Two layers of it drift over each other. They must never show anything real.
 - `cloud_cover` says how much cloud lies over a place: they pull back in round heads, not along a straight line. `under_clouds` puts the ground beside them into their shadow. The minimap has the same clouds, painted by `Fog.PaintClouds`.

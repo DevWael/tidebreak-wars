@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -120,6 +121,7 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else if (demo._what == "GameSpeed") Fast();
+            else if (demo._what == "Sea") Tides();
             else if (demo._what == "AtOnce") Yard();
             else if (demo._what == "Tilt") Lookout();
             else if (demo._what == "Turn") Compass();
@@ -225,7 +227,7 @@ public sealed partial class Demo : Control
                 Look.Plain(this, plate.Position + new Vector2(64, 39), "NEW BEST", 28, Menu.Gold, font: Look.Title);
                 Look.Plain(this, plate.Position + new Vector2(plate.Size.X - 20, 37), "12:34", 24, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
             }
-            Says(Settings.Recording switch { Recording.On => "On: saved, and praised when it is a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: this match is not saved" });
+            Says(Settings.Recording switch { Recording.On => "On: saved, and praised for medals and a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: not saved, and no medals" });
         }
 
         /// <summary>The clock of a match, as fast as it will run.</summary>
@@ -242,8 +244,30 @@ public sealed partial class Demo : Control
             DrawCircle(middle, 5, Menu.Gold, true, -1, true);
             float x = middle.X + r + 26;
             Look.Plain(this, new Vector2(x, middle.Y + 8), $"{Settings.GameSpeed:0.##}x", 52, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle.Y + 38), $"A tide in {Rules.Tide.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes", 19, new Color("d3e2ea"));
+            Look.Plain(this, new Vector2(x, middle.Y + 38), new SeaClock(MatchChoice.Sea) is { Still: false } sea ? $"A tide in {sea.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes" : "The sea stands still", 19, new Color("d3e2ea"));
             Says(Settings.GameSpeed == 1 ? "Normal speed" : Settings.GameSpeed < 1 ? "Slower: more time to think" : "Faster");
+        }
+
+        /// <summary>How high the sea stands in the first half hour of a match.</summary>
+        private void Tides()
+        {
+            Ground();
+            const int minutes = 32;
+            var sea = new SeaClock(MatchChoice.Sea);
+            var box = new Rect2(30, 44, Size.X - 60, Size.Y - 142);
+            float now = (float)(demo._clock / 12 % 1);
+            Look.Plain(this, new Vector2(box.Position.X, 31), "High water", 18, Menu.Sea);
+            var line = new Vector2[321];
+            for (int n = 0; n < line.Length; n++) line[n] = new Vector2(box.Position.X + box.Size.X * n / 320, Mathf.Lerp(box.End.Y - 12, box.Position.Y + 4, sea.Level(minutes * 60 * Rules.Tide.TicksPerSecond * n / 320) / (float)Rules.Tide.FloodLevel));
+            DrawColoredPolygon([.. line, box.End, new Vector2(box.Position.X, box.End.Y)], new Color("2583b8", 0.75f));
+            DrawPolyline(line, Menu.Sea, 3, true);
+            DrawRect(new Rect2(box.Position.X, box.End.Y, box.Size.X, 3), new Color("8c7440"));
+            for (int minute = 0; minute <= minutes; minute += 8)
+                Look.Plain(this, new Vector2(box.Position.X + box.Size.X * minute / minutes, box.End.Y + 25), minute == 0 ? "0" : $"{minute} min", 18, new Color("d3e2ea"), minute == 0 ? HorizontalAlignment.Left : minute == minutes ? HorizontalAlignment.Right : HorizontalAlignment.Center);
+            Vector2 at = line[(int)(now * 320)];
+            DrawRect(new Rect2(at.X - 1.5f, box.Position.Y, 3, box.Size.Y), Menu.Gold);
+            DrawCircle(at, 7, Menu.Gold, true, -1, true);
+            Says(sea.Speed switch { SeaSpeed.LowWater => "Tanks everywhere, ships only in deep channels", SeaSpeed.HighWater => "Ships everywhere, tanks only on high ground", _ => $"A whole tide in {sea.Cycle / Rules.Tide.TicksPerSecond / 60} minutes" });
         }
 
         /// <summary>What waits in a factory, and how many of them are worked on together.</summary>

@@ -30,11 +30,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
 /// Hacking, Hacked: Unit is the building, Other the hacker who breaks in or has stopped it. HackOver: it works again.
 /// Promoted: Unit has reached the level Other.
+/// CommandLost: the player Unit has no command structure any more; Other is the type he should build anew, X how many of his
+/// orders stopped with it, Y the brine-fire that came back for them.
 /// 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -53,8 +55,7 @@ public sealed partial class World
     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
     public const int MostPlayers = 6;
     private const int BucketSize = 26_000;      // mm
-    private const int BucketsX = Map.Width * Map.CellSize / BucketSize + 1;
-    private const int BucketsY = Map.Height * Map.CellSize / BucketSize + 1;
+    private readonly int BucketsX, BucketsY;
 
     public readonly Map Map;
     public readonly WorldSettings Settings;
@@ -106,7 +107,7 @@ public sealed partial class World
     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
     private readonly int[] _reload, _lastHit, _target;
-    private readonly int[][] _reservedBy = [new int[Map.Cells], new int[Map.Cells]]; // for each side: it cannot know where a hidden enemy parks
+    private readonly int[][] _reservedBy; // for each side: it cannot know where a hidden enemy parks
     private readonly int[] _guard, _busyUntil, _boostUntil, _pace, _fireAt;
     private readonly List<(OrderKind Kind, int Cell, int Target, int Pace)>[] _plan; // Pace: the speed of a whole line, or 0
     private readonly int[] _until;          // the phase of the sea that the unit waits for
@@ -134,7 +135,7 @@ public sealed partial class World
     public IReadOnlyList<TeamView> Views { get; private set; } = [];
     private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
-    private readonly int[] _bucketHead = new int[BucketsX * BucketsY];
+    private readonly int[] _bucketHead;
     private Random64 _random;
     private readonly ulong _seed;
 
@@ -144,6 +145,9 @@ public sealed partial class World
     public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null)
     {
         Map = map ?? new Map();
+        (BucketsX, BucketsY) = (Map.Width * Map.CellSize / BucketSize + 1, Map.Height * Map.CellSize / BucketSize + 1);
+        _bucketHead = new int[BucketsX * BucketsY];
+        _reservedBy = [new int[Map.Cells], new int[Map.Cells]];
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _seed = seed;

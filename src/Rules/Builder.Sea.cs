@@ -20,6 +20,9 @@ public sealed partial class Builder
         return known;
     }
 
+    /// <summary>What the enemy is known to have on water that its own ships can reach, in brine-fire. A yard counts half: ships may come from it.</summary>
+    private int Afloat() => 1000 + Enemies().Where(e => _world.TypeOf(e.Unit).Armour == Armour.Hull && _world.Map.Region(Mover.Ship, NearestWater(e.Cell)) == _world.Map.Region(Mover.Ship, _world.Map.Harbour(_side))).Sum(e => _world.TypeOf(e.Unit) is { IsBuilding: true } yard ? yard.Cost / 2 : _world.TypeOf(e.Unit).Cost);
+
     /// <summary>Whoever hears submarines goes to where one was seen last, and a drone comes along to sweep the place.</summary>
     private void HuntSubmarines()
     {
@@ -50,7 +53,7 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy) return;
         // An attack over the flats is over when the sea falls: there they would lie in the open.
-        if (Tide.Phase(_world.Tick) is TidePhase.Falling or TidePhase.Ebb)
+        if (!_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Falling or TidePhase.Ebb)
         {
             int[] late = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.TypeOf(i).Dives > 0)];
             foreach (int i in late) (_role[i], _sentAt[i]) = (Post.Army, _world.Tick);
@@ -95,7 +98,7 @@ public sealed partial class Builder
                 while (queue.TryDequeue(out int from))
                     foreach (int to in (ReadOnlySpan<int>)[from - 1, from + 1, from - Map.Width, from + Map.Width])
                     {
-                        if (to is < 0 or >= Map.Cells || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
+                        if (!Map.InGrid(to) || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
                         _basins[to] = next;
                         queue.Enqueue(to);
                     }
@@ -103,7 +106,7 @@ public sealed partial class Builder
         }
         int here = _world.CellOf(boat);
         if (_basins[here] > 0 && _basins[here] == _basins[cell]) return true;
-        return Tide.Phase(_world.Tick) == TidePhase.Flood && Tide.TicksToNextPhase(_world.Tick) > Numbers.Sqrt(Far(here, cell)) * 3L / 2 / _world.SpeedOf(boat);
+        return map.Clock.Phase(_world.Tick) == TidePhase.Flood && map.Clock.TicksToNextPhase(_world.Tick) > Numbers.Sqrt(Far(here, cell)) * 3L / 2 / _world.SpeedOf(boat);
         bool IsOpen(int c) => map.Has(c) && map.NeverCloses(Mover.Ship, c);
     }
 
