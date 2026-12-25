@@ -103,6 +103,7 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         for (int team = 0; team < 2; team++)
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
+        if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
@@ -112,6 +113,9 @@ public sealed partial class Map
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
         Vents = seed is { } match && mode == MatchMode.Vents ? new Places(this, match).Vents() : PlannedVents(seed);
     }
+
+    /// <summary>The map in blocks, for ways over a long distance. Only for maps larger than the first ones: there every way is looked for cell by cell.</summary>
+    internal readonly Blocks? Blocks;
 
     private readonly bool[] _ice, _quick;
     /// <summary>Quicksand: who stands still on it sinks.</summary>
@@ -343,6 +347,7 @@ public sealed partial class Map
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
             for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
                 foreach (Mover mover in _movers) FindSteps(mover, y * Width + x);
+        Blocks?.Renew(left, top, left + building.Wide + 1, top + building.Deep + 1);
     }
 
     /// <summary>

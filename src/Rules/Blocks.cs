@@ -1,0 +1,226 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>
+/// A large map in blocks of 16 x 16 cells, for the first and rough look for a way. A block falls into parts: cells that are
+/// joined inside the block, and that the tide opens and closes at about the same time. Links say from which part one gets
+/// into which other one. It follows from the map alone and is kept right when a building or a bridge comes or goes.
+/// </summary>
+internal sealed class Blocks
+{
+    public const int Shift = 4, Size = 1 << Shift;
+    /// <summary>Parts of one block, at most. What is more goes into the last one: too many small holes to tell them apart.</summary>
+    public const int Most = 32;
+    private const int Bands = 6;                    // that ground which the tide closes is divided into, by when it does
+    /// <summary>Ticks between the first and the last cell of a part to open.</summary>
+    public const int Slack = (Tide.FloodAt - Tide.RisingAt) / Bands;
+    private const byte None = 255;
+
+    /// <param name="Cell">A cell that speaks for the part: how fast one gets on there.</param>
+    /// <param name="Longest">The cell that the tide leaves open for the longest time.</param>
+    /// <param name="Shortest">And the one for the shortest.</param>
+    public readonly record struct Part(int Cell, int Longest, int Shortest);
+
+    /// <param name="From">The part of this block that it leaves.</param>
+    /// <param name="Block">Where it leads to, and the part there.</param>
+    /// <param name="Cell">The first cell on the other side, in the middle of all of them.</param>
+    /// <param name="Left">The corners of the ground on which one can get across.</param>
+    public readonly record struct Link(byte From, byte To, int Block, int Cell, short Left, short Top, short Right, short Bottom);
+
+    /// <summary>A block is never changed, only replaced: the screen asks for ways while a match goes on.</summary>
+    /// <param name="Of">The part of each cell of the block, or None.</param>
+    /// <param name="First">Where the links of each part begin in the list.</param>
+    public sealed record Block(byte[] Of, Part[] Parts, Link[] Links, int[] First);
+
+    private readonly Map _map;
+    public readonly int Wide, High, Count;
+    private readonly Block[][] _blocks = new Block[4][]; // for each mover: land, hover, ship, foot
+    private static readonly byte[] _open = new byte[Size * Size]; // most blocks are one part
+
+    public Blocks(Map map)
+    {
+        _map = map;
+        (Wide, High) = ((map.Width + Size - 1) >> Shift, (map.Height + Size - 1) >> Shift);
+        Count = Wide * High;
+        for (int lane = 0; lane < 4; lane++)
+        {
+            _blocks[lane] = new Block[Count];
+            for (int block = 0; block < Count; block++) FindParts(lane, block);
+            for (int block = 0; block < Count; block++) FindLinks(lane, block);
+        }
+    }
+
+    public static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
+    private static Mover MoverOf(int lane) => lane switch { 0 => Mover.Land, 1 => Mover.Hover, 2 => Mover.Ship, _ => Mover.Foot };
+
+    public Block[] For(Mover mover) => _blocks[Lane(mover)];
+    public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
+    public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
+
+    /// <summary>The steps of these cells have changed.</summary>
+    public void Renew(int left, int top, int right, int bottom)
+    {
+        (left, top, right, bottom) = (Math.Max(0, left) >> Shift, Math.Max(0, top) >> Shift, Math.Min(_map.Width - 1, right) >> Shift, Math.Min(_map.Height - 1, bottom) >> Shift);
+        for (int lane = 0; lane < 4; lane++)
+        {
+            for (int y = top; y <= bottom; y++) for (int x = left; x <= right; x++) FindParts(lane, y * Wide + x);
+            for (int y = Math.Max(0, top - 1); y <= Math.Min(High - 1, bottom + 1); y++)
+                for (int x = Math.Max(0, left - 1); x <= Math.Min(Wide - 1, right + 1); x++) FindLinks(lane, y * Wide + x);
+        }
+    }
+
+    /// <summary>Cells of one part have the same number: when the tide closes them, or how wet they are for those whom it does not stop.</summary>
+    private int BandOf(int lane, int cell)
+    {
+        Mover mover = lane == 2 ? Mover.Ship : Mover.Land;
+        if (_map.NeverCloses(mover, cell)) return 0;
+        if (!_map.EverOpen(mover, cell)) return 1;
+        if (lane is 1 or 3) return 2;
+        int turn = lane == 0 ? _map.UntilClosed(mover, cell, 0) : _map.UntilOpen(mover, cell, 0);
+        return 3 + Math.Clamp((turn - Tide.RisingAt) / Slack, 0, Bands - 1) + (_map.IsIce(cell) ? Bands : 0);
+    }
+
+    private readonly int[] _band = new int[Size * Size];
+    private readonly List<int> _cells = [];
+    private readonly int[] _kinds = new int[256];
+
+    private void FindParts(int lane, int block)
+    {
+        Mover mover = MoverOf(lane);
+        int left = block % Wide * Size, top = block / Wide * Size, wide = _map.Width;
+        bool even = true;
+        for (int n = 0; n < _band.Length; n++)
+        {
+            int x = left + (n & Size - 1), y = top + (n >> Shift), cell = y * wide + x;
+            _band[n] = x >= wide || y >= _map.Height || !_map.EverOpen(mover, cell) || _map.IsBlocked(cell) || _map.IsBarred(mover, cell) ? -1 : BandOf(lane, cell);
+            even &= _band[n] >= 0 && _band[n] == _band[0] && _map.StepsFrom(mover, cell) == 0xFF;
+        }
+        var parts = new List<Part>();
+        byte[] of = _open;
+        if (even)
+        {
+            _cells.Clear();
+            for (int n = 0; n < _band.Length; n++) _cells.Add((top + (n >> Shift)) * wide + left + (n & Size - 1));
+            parts.Add(Speaker(mover));
+        }
+        else
+        {
+            of = new byte[Size * Size];
+            Array.Fill(of, None);
+            for (int start = 0; start < _band.Length; start++)
+            {
+                if (_band[start] < 0 || of[start] != None) continue;
+                byte part = (byte)Math.Min(parts.Count, Most - 1);
+                _cells.Clear();
+                of[start] = part;
+                _cells.Add((top + (start >> Shift)) * wide + left + (start & Size - 1));
+                for (int next = 0; next < _cells.Count; next++)
+                {
+                    int cell = _cells[next], steps = _map.StepsFrom(mover, cell), x = cell % wide - left, y = cell / wide - top;
+                    if ((steps & 1 << 1) != 0) Visit(x, y - 1);
+                    if ((steps & 1 << 3) != 0) Visit(x - 1, y);
+                    if ((steps & 1 << 4) != 0) Visit(x + 1, y);
+                    if ((steps & 1 << 6) != 0) Visit(x, y + 1);
+                }
+                if (parts.Count < Most) parts.Add(Speaker(mover));
+                void Visit(int x, int y)
+                {
+                    if ((x | y) < 0 || x >= Size || y >= Size) return;
+                    int n = y << Shift | x;
+                    if (of[n] != None || _band[n] != _band[start]) return;
+                    of[n] = part;
+                    _cells.Add((top + y) * wide + left + x);
+                }
+            }
+        }
+        _blocks[lane][block] = new Block(of, [.. parts], [], []);
+    }
+
+    /// <summary>Of the ground that there is most of, the cell of middle height.</summary>
+    private Part Speaker(Mover mover)
+    {
+        Array.Clear(_kinds);
+        foreach (int cell in _cells) _kinds[_map.Kind[cell]]++;
+        int most = 0;
+        for (int kind = 1; kind < _kinds.Length; kind++) if (_kinds[kind] > _kinds[most]) most = kind;
+        // The middle one without sorting: the cell nearest to the mean.
+        long sum = 0;
+        foreach (int cell in _cells) if (_map.Kind[cell] == most) sum += _map.Ground[cell];
+        int mean = (int)(sum / _kinds[most]), best = -1;
+        foreach (int cell in _cells) if (_map.Kind[cell] == most && (best < 0 || Math.Abs(_map.Ground[cell] - mean) < Math.Abs(_map.Ground[best] - mean))) best = cell;
+        (int longest, int shortest) = (_cells[0], _cells[0]);
+        if (_band[(best / _map.Width & Size - 1) << Shift | best % _map.Width & Size - 1] > 1)
+            foreach (int cell in _cells)
+            {
+                int shut = Shut(cell);
+                if (shut < Shut(longest)) longest = cell;
+                if (shut > Shut(shortest)) shortest = cell;
+            }
+        return new Part(best, longest, shortest);
+
+        int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + Tide.Cycle) % Tide.Cycle;
+    }
+
+    private readonly List<Link> _links = [];
+    private readonly Link[] _whole = new Link[1];
+
+    private void FindLinks(int lane, int block)
+    {
+        Mover mover = MoverOf(lane);
+        Block here = _blocks[lane][block];
+        int left = block % Wide * Size, top = block / Wide * Size, wide = _map.Width;
+        _links.Clear();
+        bool one = here.Parts.Length == 1;
+        for (int n = 0; n < Size * Size; n++)
+        {
+            byte from = here.Of[n];
+            int inX = n & Size - 1, inY = n >> Shift;
+            if (from == None || one && inX > 0 && inX < Size - 1 && inY > 0 && inY < Size - 1) continue;
+            int x = left + inX, y = top + inY, steps = _map.StepsFrom(mover, y * wide + x);
+            if ((steps & 1 << 1) != 0) Meet(from, x, y - 1);
+            if ((steps & 1 << 3) != 0) Meet(from, x - 1, y);
+            if ((steps & 1 << 4) != 0) Meet(from, x + 1, y);
+            if ((steps & 1 << 6) != 0) Meet(from, x, y + 1);
+        }
+        // For each of them the crossing that is nearest to the middle.
+        var links = new Link[_links.Count];
+        var first = new int[here.Parts.Length + 1];
+        int at = 0;
+        for (int part = 0; part < here.Parts.Length; part++)
+        {
+            first[part] = at;
+            foreach (Link link in _links) if (link.From == part) links[at++] = link with { Cell = Middle(lane, mover, block, link) };
+        }
+        first[^1] = at;
+        _blocks[lane][block] = here with { Links = links, First = first };
+
+        void Meet(byte from, int x, int y)
+        {
+            int there = BlockAt(x, y);
+            byte to = _blocks[lane][there].Of[Inside(x, y)];
+            if (to == None || there == block && to == from) return;
+            for (int n = 0; n < _links.Count; n++)
+            {
+                Link link = _links[n];
+                if (link.From != from || link.To != to || link.Block != there) continue;
+                _links[n] = link with { Left = (short)Math.Min(link.Left, x), Top = (short)Math.Min(link.Top, y), Right = (short)Math.Max(link.Right, x), Bottom = (short)Math.Max(link.Bottom, y) };
+                return;
+            }
+            _links.Add(new Link(from, to, there, y * wide + x, (short)x, (short)y, (short)x, (short)y));
+        }
+    }
+
+    private int Middle(int lane, Mover mover, int block, Link link)
+    {
+        int x = (link.Left + link.Right) / 2, y = (link.Top + link.Bottom) / 2, best = link.Cell, least = int.MaxValue;
+        for (int cy = link.Top; cy <= link.Bottom; cy++)
+            for (int cx = link.Left; cx <= link.Right; cx++)
+            {
+                int far = Math.Abs(cx - x) + Math.Abs(cy - y);
+                if (far >= least || _blocks[lane][link.Block].Of[Inside(cx, cy)] != link.To) continue;
+                int cell = cy * _map.Width + cx, steps = _map.StepsFrom(mover, cell);
+                if ((steps & 1 << 1) != 0 && Is(cx, cy - 1) || (steps & 1 << 3) != 0 && Is(cx - 1, cy) || (steps & 1 << 4) != 0 && Is(cx + 1, cy) || (steps & 1 << 6) != 0 && Is(cx, cy + 1)) (best, least) = (cell, far);
+            }
+        return best;
+        bool Is(int cx, int cy) => BlockAt(cx, cy) == block && _blocks[lane][block].Of[Inside(cx, cy)] == link.From;
+    }
+}
