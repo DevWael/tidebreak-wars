@@ -480,7 +480,9 @@ def main():
         for name, (make, folder, *larger) in module.MODELS.items():
             if not wanted or name in wanted:
                 model = make()
-                if isinstance(model, shapes.Fine):
+                if hasattr(model, "build"):
+                    model.build(OUT / folder / name, quick)    # soldiers put themselves together
+                elif isinstance(model, shapes.Fine):
                     shapes.build(model, OUT / folder / name, folder != "powers", *larger, quick=quick)
                 else:
                     build(model, OUT / folder / name, folder != "powers", *larger)
