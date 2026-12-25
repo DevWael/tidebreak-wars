@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -26,11 +27,13 @@ public partial class Screens(Main main, string folder) : Node
     {
         await Menus();
         await FirstBase();
+        await Rebuild();
         await LargeBase();
         await Army();
         await Fleet();
         await Strike();
         await Ends();
+        await NewMedals();
     }
 
     private async Task Menus()
@@ -61,6 +64,39 @@ public partial class Screens(Main main, string folder) : Node
             await Mouse(at.X, at.Y);
             await Save("place");
         }
+    }
+
+    /// <summary>The last command structure has fallen: the message and the button, the work, and a place for the new one.</summary>
+    private async Task Rebuild()
+    {
+        if (!Wants("rebuild")) return;
+        Open(MatchSetup.Bases(2));
+        await Settle();
+        _battle.SkipTo(_battle.Now.Tick);
+        World world = _battle.Match.World;
+        int home = world.Map.Home(0, Mover.Land), command = Mine(i => TypeName(i) == "bastion");
+        world.Add(Type("drill-hall"), 0, home + 22);
+        world.Add(Type("foundry"), 0, home - 22);
+        _battle.Match.Players[0].Queue.Add(new Job(Type("heat-plant"), world.IdOf(command), 650, 0, JobState.Ready));
+        _battle.Match.Players[0].Queue.Add(new Job(Type("tech-works"), world.IdOf(command), 400, 100));
+        world.Health[command] = 1;
+        world.Add(Type("halberd"), 1, home + 18 * Map.Width);
+        _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+        await Mouse(960, 560);
+        for (int n = 0; n < 300 && !_battle.Base!.LacksCommand; n++) await Frames(1);
+        await Pass(1);
+        await Save("rebuild");
+        _battle.Build(Type("bastion"));
+        await Settle();
+        _battle.SkipTo(_battle.Now.Tick + 500);
+        await Pass(1);
+        await Save("rebuild-work");
+        _battle.SkipTo(_battle.Now.Tick + 2 * world.Types[Type("bastion")].BuildTicks);
+        await Pass(1);
+        _battle.StartPlacing(Type("bastion"));
+        Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(Home.X, 4, Home.Y));
+        await Mouse(at.X, at.Y);
+        await Save("rebuild-place");
     }
 
     /// <summary>A base in the middle of a match, built by the computer, with a factory at work and the mouse on a unit.</summary>
@@ -188,6 +224,20 @@ public partial class Screens(Main main, string folder) : Node
             SampleRecord.Match(new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc), 1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 521),
             SampleRecord.Match(new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc), 2, "egypt", "france", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 548));
         await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
+    }
+
+    /// <summary>A result with one new medal, with five and a new best, and with all at once.</summary>
+    private async Task NewMedals()
+    {
+        if (!Wants("victory-medals")) return;
+        SampleRecord.Use();
+        await End("victory-medal", BotLevel.Medium, BotLevel.Easy, true);
+        Best[] news = [new(BestKind.FirstWin), new(BestKind.Row, Count: 12)];
+        foreach ((string name, Best[] best, string[] medals) in ((string, Best[], string[])[])[("victory-medals", news, ["two-flags", "dry-boots", "old-hands"]), ("victory-medals-five", news, ["two-flags", "sand-and-sea", "rock-in-the-surf", "against-the-current", "nothing-for-the-sea"]), ("victory-medals-all", news, [.. Medal.All.Select(m => m.Id)])])
+        {
+            main.PreviewResult(best, [.. medals.Select(id => Medal.Find(id)!)]);
+            await Save(name, 8);
+        }
     }
 
     /// <param name="counts">It counts as played by a person, so it comes into the record.</param>
