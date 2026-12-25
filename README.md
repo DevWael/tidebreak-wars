@@ -207,9 +207,11 @@ The script joins the parts of a model into one mesh for each level of detail, so
 mkdir -p build/windows
 godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip
 godot --headless --path game --export-release Windows ../build/windows/TidebreakWars.exe
+mkdir -p build/linux
+godot --headless --path game --export-release Linux ../build/linux/TidebreakWars.x86_64
 ```
 
-Raise the version in `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
+Raise the version in `game/project.godot` and `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
 ## How the computer thinks
 

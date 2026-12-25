@@ -51,6 +51,8 @@ At most three threads work at once. Every wave ends with something new to play.
 
 After wave 3 we stop and let people play before building more.
 
+On December 25, 2026 the owner chose 24 more things. They are designed and divided among threads in [threads.md](threads.md), which goes before the table above.
+
 ## For the thread that makes the computer plan
 
 What the present computer (`Builder.cs`) cannot do, measured on December 24, 2026 on Wadden Sea.
