@@ -32,12 +32,16 @@ internal static class MapCheck
         var places = new Places(map, 1);
         Catalogue types = Catalogue.Standard;
         UnitType command = types[types.Find("harbour-command")], yard = types[types.Find("naval-yard")], extractor = types[types.Find("brine-extractor")];
-        for (int side = 0; side < 2; side++)
+        int starts = plan.Starts.Length;
+        bool many = starts > 2;
+        for (int side = 0; side < starts; side++)
         {
-            string who = side == 0 ? "first side" : "second side";
-            int home = map.Home(side, Mover.Land), enemy = map.Home(1 - side, Mover.Land), harbour = map.Harbour(side);
+            string who = many ? $"start place {side + 1}" : side == 0 ? "first side" : "second side";
+            // With more than two of them the nearest neighbour counts: he comes first.
+            int near = Enumerable.Range(0, starts).Where(s => s != side).MinBy(s => places.TimeTo(side, false, map.Home(s, Mover.Land)));
+            int home = map.Home(side, Mover.Land), enemy = map.Home(near, Mover.Land), harbour = map.Harbour(side);
             int seconds = places.TimeTo(side, false, enemy) / 16 / Tide.TicksPerSecond;
-            Say(seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to the enemy's base at Ebb");
+            Say(many ? seconds is >= 60 and <= 110 : seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to {(many ? $"its nearest neighbour, {near + 1}," : "the enemy's base")} at Ebb");
             int level = cells.Count(c => map.Between(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
             Say(level >= 15_000 && map.SiteFor(command, home, false, 0) == Site.Fine, $"{who}: {level} m² of level ground that never floods within 130 m, the command stands on {map.FootingOf(command, home)}");
             long wall = Math.Max(Math.Abs(harbour % map.Width - home % map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / map.Width - home / map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
@@ -53,7 +57,7 @@ internal static class MapCheck
         }
 
         foreach (Vent vent in map.Vents) if (map.SiteFor(extractor, vent.Cell, map.FootingOf(extractor, vent.Cell) is Footing.Deep or Footing.Floods, 0) is var site && site != Site.Fine) Say(false, $"no extractor can stand on {vent.Name}: {site}");
-        Say(true, "vents: " + string.Join(", ", map.Vents.Take(map.Vents.Length / 2).Select(v => $"{v.Name} ({map.FootingOf(extractor, v.Cell)})")));
+        Say(true, "vents: " + string.Join(", ", map.Vents.Take(many ? map.Vents.Length : map.Vents.Length / 2).Select(v => $"{v.Name} ({map.FootingOf(extractor, v.Cell)})")));
         for (int f = 0; f < map.Salvage.Length; f++) if (!map.CanPark(Mover.Land, map.Salvage[f]) || map.IsClosed(Mover.Land, map.Salvage[f], 0)) Say(false, $"salvage {f} cannot be collected at Ebb");
         for (ulong seed = 1; seed <= 12; seed++)
         {
@@ -62,20 +66,49 @@ internal static class MapCheck
                 foreach (Vent vent in chosen.Vents)
                     if (map.Between(field, vent.Cell) < 16_000L * 16_000) Say(false, $"with seed {seed} salvage lies on top of {vent.Name}");
         }
-        // The race for vents, with many seeds.
-        int fewest = int.MaxValue, worst = 0;
-        var where = new HashSet<int>();
-        for (ulong seed = 1; seed <= 60; seed++)
+        if (many) wrong += Race(plan, map, places);
+        else
         {
-            Vent[] vents = new Places(map, seed).Vents();
-            fewest = Math.Min(fewest, vents.Length);
-            foreach (Vent v in vents) where.Add(v.Cell);
-            for (int v = 0; v < vents.Length; v++) worst = Math.Max(worst, places.Difference(vents[v].Cell, vents[vents.Length - 1 - v].Cell));
+            // The race for vents, with many seeds.
+            int fewest = int.MaxValue, worst = 0;
+            var where = new HashSet<int>();
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                Vent[] vents = new Places(map, seed).Vents();
+                fewest = Math.Min(fewest, vents.Length);
+                foreach (Vent v in vents) where.Add(v.Cell);
+                for (int v = 0; v < vents.Length; v++) worst = Math.Max(worst, places.Difference(vents[v].Cell, vents[vents.Length - 1 - v].Cell));
+            }
+            Say(fewest >= 3 && worst <= 6 && where.Count > 40, $"race for vents: at least {fewest} of them at {where.Count} different places, ways differ by {worst}% at most");
         }
-        Say(fewest >= 3 && worst <= 6 && where.Count > 40, $"race for vents: at least {fewest} of them at {where.Count} different places, ways differ by {worst}% at most");
         double alike = Alike(map);
         Say(alike < 0.8, $"looks {100 * alike:F0}% like itself from the other side (ground kinds and heights)");
         return wrong;
+    }
+
+    /// <summary>The race for vents on a map with more than two start places: everybody has a vent of each group, and compares his with those of all others.</summary>
+    private static int Race(MapPlan plan, Map map, Places places)
+    {
+        int starts = plan.Starts.Length, fewest = int.MaxValue, worst = 0;
+        string which = "";
+        var asked = new HashSet<(int, int, int, int)>();
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            Vent[] vents = new Map(plan.Title, seed, MatchMode.Vents).Vents;
+            fewest = Math.Min(fewest, vents.Length);
+            // The vents of a group come one after the other, one for each start place.
+            for (int first = 0; first < vents.Length; first++)
+            {
+                if (vents[first].Start != 0) continue;
+                for (int a = 0; a < starts; a++)
+                    for (int b = a + 1; b < starts; b++)
+                        if (asked.Add((vents[first + a].Cell, vents[first + b].Cell, a, b)) && places.Difference(vents[first + a].Cell, vents[first + b].Cell, a, b) is var so && so > worst)
+                            (worst, which) = (so, $", {vents[first + a].Name} and {vents[first + b].Name}");
+            }
+        }
+        bool good = fewest >= 3 && worst <= 15;
+        Console.WriteLine($"  {(good ? "ok   " : "WRONG")} race for vents: at least {fewest} of them, ways differ by {(worst == int.MaxValue ? "all" : $"{worst}%")} at most{which}");
+        return good ? 0 : 1;
     }
 
     /// <summary>What a sea that never moves leaves of a map: who gets to the enemy, and who to which vents. Hovercraft and swimmers must always get everywhere.</summary>
@@ -89,8 +122,8 @@ internal static class MapCheck
         foreach (Mover mover in (ReadOnlySpan<Mover>)[Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot])
         {
             bool Goes(int side, int cell) => map.Region(mover, map.Home(side, mover)) == map.Region(mover, cell);
-            bool over = Goes(0, map.Home(1, mover));
-            string vents = string.Join(" and ", Enumerable.Range(0, 2).Select(side => map.Vents.Count(v => Goes(side, v.Cell))));
+            bool over = Enumerable.Range(1, plan.Starts.Length - 1).All(s => Goes(0, map.Home(s, mover)));
+            string vents = string.Join(" and ", Enumerable.Range(0, plan.Starts.Length).Select(side => map.Vents.Count(v => Goes(side, v.Cell))));
             Say(over || mover is Mover.Land or Mover.Ship, $"{mover}: {(over ? "gets to the enemy" : "stays on its side")}, reaches {vents} of {map.Vents.Length} vents");
         }
         foreach (Vent vent in map.Vents)
@@ -105,7 +138,8 @@ internal static class MapCheck
     /// </summary>
     private static int Play(MapPlan plan, int count, SeaSpeed sea)
     {
-        int wrong = 0;
+        int wrong = 0, starts = plan.Starts.Length;
+        string each = string.Join("v", Enumerable.Repeat(1, starts));
         void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
         foreach (MatchMode mode in (ReadOnlySpan<MatchMode>)[MatchMode.Bases, MatchMode.Vents])
         {
@@ -114,11 +148,20 @@ internal static class MapCheck
             Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, n =>
             {
                 ulong seed = (ulong)n + 1;
-                Match match = played[n] = new Match((bases ? MatchSetup.Bases(seed, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(seed, BotLevel.Hard, BotLevel.Hard)) with { Map = plan.Title, Sea = sea });
+                Match match = played[n] = new Match((starts > 2 ? MatchSetup.Teams(seed, plan.Title, each, bases ? BotLevel.Medium : BotLevel.Hard, mode: mode) : bases ? MatchSetup.Bases(seed, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(seed, BotLevel.Hard, BotLevel.Hard)) with { Map = plan.Title, Sea = sea });
                 while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             });
             double length = played.Average(m => m.World.Tick / 60.0 / Tide.TicksPerSecond), stuck = played.Average(m => 100.0 * m.World.Stuck / m.World.UnitTicks), drowned = played.Average(m => m.World.LostToWater.Sum());
             int open = played.Count(m => m.Winner < 0), first = played.Count(m => m.Winner == 0), done = count - open;
+            if (starts > 2)
+            {
+                int[] won = new int[starts];
+                foreach (Match m in played) if (m.Winner >= 0) won[m.World.StartOf(Array.FindIndex(m.Setup.Players, p => p.Side == m.Winner))]++;
+                Say(length <= 45 && open <= Math.Max(1, count / 20), $"{(bases ? "matches with bases" : "races for vents")}: {length:F0} minutes on average, {open} of {count} without an end");
+                Say(won.Max() <= (double)done / starts + 2 * Math.Sqrt(done * (starts - 1.0)) / starts, $"  wins from each start place: {string.Join(" ", won)}");
+                Say(stuck < 4 && drowned < 3 * starts, $"  units are stuck {stuck:F1}% of the time, {drowned:F1} drown in each match");
+                continue;
+            }
             // So many more wins than half are still chance in 19 of 20 cases.
             double most = done / 2.0 + Math.Sqrt(done);
             Say((bases ? length is >= 15 and <= 25 : length is >= 6 and <= 14) && open <= Math.Max(1, count / 20), $"{(bases ? "matches with bases" : "races for vents")}: {length:F0} minutes on average, {open} of {count} without an end");
@@ -192,7 +235,8 @@ internal static class MapCheck
                 reached[to] = true;
                 queue.Enqueue(to);
             }
-        int[] targets = [.. map.Vents.Where((_, v) => side == 0 ? v >= map.Vents.Length / 2 : v < map.Vents.Length / 2).Select(v => v.Cell), .. map.Salvage, map.Home(1 - side, Mover.Land), map.Front(1 - side)];
+        int[] targets = [.. map.Vents.Where((_, v) => map.Plan.Starts.Length > 2 ? map.Vents[v].Start != side : side == 0 ? v >= map.Vents.Length / 2 : v < map.Vents.Length / 2).Select(v => v.Cell), .. map.Salvage,
+            .. Enumerable.Range(0, map.Plan.Starts.Length).Where(s => s != side).SelectMany(s => (int[])[map.Home(s, Mover.Land), map.Front(s)])];
         int[] water = [.. Enumerable.Range(0, map.Cells).Where(c => reached[c] && c % 3 == 0)];
         return targets.Count(t => water.Any(c => map.Between(c, t) < range * range));
     }
