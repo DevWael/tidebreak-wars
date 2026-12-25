@@ -196,6 +196,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));
         if (type.Dives > 0) lines.Add(("Under water", $"found within {type.Dives / 1000} m", Good));
+        if (type.Loud < 100) lines.Add(("Quiet", $"sonar hears it from {100 - type.Loud}% less far", Good));
         if (type.Sonar > 0) lines.Add(("Hears submarines", $"within {type.Sonar / 1000} m", Quiet));
         return new TipCard([], [.. lines], "", Quiet, "");
     }
@@ -341,7 +342,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private string About(BaseView own, JobView job) => job.State switch
     {
-        JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.MapFull => "The map is full. It goes on when something is lost.", JobState.NoPad => "Needs a free place on an airfield.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+        JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.MapFull => "The map is full. It goes on when something is lost.", JobState.NoPad => "Needs a free place on an airfield or a mast.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
     };
 
     /// <summary>

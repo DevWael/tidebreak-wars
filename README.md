@@ -80,7 +80,7 @@ There are two kinds of match:
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
-**Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
+**Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. The Soviet Airship Mast has room for two Comets, fighters that are tougher and slower than the Kestrel. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
