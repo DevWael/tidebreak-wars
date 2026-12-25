@@ -43,7 +43,7 @@ public sealed record PlayedMatch
     public string Weapons { get; init; } = "";
     public bool UnlimitedMoney { get; init; }
     public bool MapKnown { get; init; }
-    /// <summary>How fast the sea came and went, or that it stood still. Until there is a choice, it is always the normal tide.</summary>
+    /// <summary>How fast the sea came and went, or that it stood still: the name of a <see cref="SeaSpeed"/>. Matches from before the choice had the normal tide.</summary>
     public string Sea { get; init; } = "Normal";
     public int PointsToWin { get; init; }
     public int LeadChanges { get; init; }
@@ -84,7 +84,7 @@ public sealed record PlayedMatch
             Result = match.Winner == setup.Players[me].Side ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
-            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
+            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders,
         };
     }

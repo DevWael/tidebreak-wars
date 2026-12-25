@@ -53,8 +53,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         PaintTool(new Rect2(x + half + Gap, box.Position.Y + 76, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. It pays half the price of what is left of it.");
     }
 
-    private static (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Tide.Phase(tick) == opens
-        ? ($"{what} for {Minutes(Tide.TicksUntil(closes, tick) + Tide.TicksPerSecond - 1)}", Good) : ($"{what} in {Minutes(Tide.TicksUntil(opens, tick) + Tide.TicksPerSecond - 1)}", Sea);
+    private (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Battle.Tides is var sea && sea.Still
+        ? (sea.Phase(tick) == opens ? $"{what} all the time" : opens == TidePhase.Ebb ? "Flats under water" : "Flats dry: deep water only", sea.Phase(tick) == opens ? Good : Sea)
+        : sea.Phase(tick) == opens
+        ? ($"{what} for {Minutes(sea.TicksUntil(closes, tick) + Tide.TicksPerSecond - 1)}", Good) : ($"{what} in {Minutes(sea.TicksUntil(opens, tick) + Tide.TicksPerSecond - 1)}", Sea);
 
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
@@ -290,21 +292,24 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     // ---- In time for the tide? ----
 
     /// <summary>The sign of a unit that would find the sea against it when it is ready, or nothing.</summary>
-    private static string? Late(UnitType type, int ready) => type.Mover switch
+    private string? Late(UnitType type, int ready) => Battle.Tides.Still ? null : type.Mover switch
     {
-        Mover.Land when Tide.Phase(ready) != TidePhase.Ebb => "drowns", Mover.Ship when Tide.Phase(ready) != TidePhase.Flood => "anchor", _ => null,
+        Mover.Land when Battle.Tides.Phase(ready) != TidePhase.Ebb => "drowns", Mover.Ship when Battle.Tides.Phase(ready) != TidePhase.Flood => "anchor", _ => null,
     };
 
     /// <summary>Whether a unit is ready in time, in one sentence.</summary>
-    public static string InTime(UnitType type, int tick, int ready)
+    public static string InTime(UnitType type, int tick, int ready, SeaClock sea)
     {
-        TidePhase phase = Tide.Phase(ready);
+        TidePhase phase = sea.Phase(ready);
+        if (sea.Still && type.Mover is (Mover.Land or Mover.Ship)) return phase == TidePhase.Ebb
+            ? type.Mover == Mover.Land ? "The flats stay dry for the whole match." : "The flats stay dry for the whole match: it sails only in the deep channels."
+            : type.Mover == Mover.Ship ? "The flats carry ships for the whole match." : "The flats stay under water for the whole match: it drives only on high ground.";
         return type.Mover switch
         {
-            Mover.Land when phase == TidePhase.Ebb => $"Then the flats stay dry for {Minutes(Tide.TicksUntil(TidePhase.Rising, ready))}.",
-            Mover.Land => $"Then the flats are under water, until {Minutes(ready + Tide.TicksUntil(TidePhase.Ebb, ready) - tick)} from now.",
-            Mover.Ship when phase == TidePhase.Flood => $"Then the flats carry ships for {Minutes(Tide.TicksUntil(TidePhase.Falling, ready))}.",
-            Mover.Ship => $"The flats carry ships from {Minutes(ready + Tide.TicksUntil(TidePhase.Flood, ready) - tick)} on.",
+            Mover.Land when phase == TidePhase.Ebb => $"Then the flats stay dry for {Minutes(sea.TicksUntil(TidePhase.Rising, ready))}.",
+            Mover.Land => $"Then the flats are under water, until {Minutes(ready + sea.TicksUntil(TidePhase.Ebb, ready) - tick)} from now.",
+            Mover.Ship when phase == TidePhase.Flood => $"Then the flats carry ships for {Minutes(sea.TicksUntil(TidePhase.Falling, ready))}.",
+            Mover.Ship => $"The flats carry ships from {Minutes(ready + sea.TicksUntil(TidePhase.Flood, ready) - tick)} on.",
             Mover.Hover => "It goes over land and sea.",
             Mover.Foot when phase is TidePhase.Flood or TidePhase.Rising => "The flats are under water then. Infantry can swim, but slowly and without its weapons.",
             Mover.Foot => "Then it can walk over the flats.",
@@ -335,14 +340,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
         if (type.Ability.Name != "" && all) lines.Add(("Ability", $"{type.Ability.Name}: {type.Ability.Text}", Gold));
-        if (type.AtFlood != "") lines.Add(("At Flood", type.AtFlood.TrimEnd('.'), Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
+        if (type.AtFlood != "" && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add(("At Flood", type.AtFlood.TrimEnd('.'), Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
         if (type.Income > 0) lines.Add(("Earns", $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute{(type.OnVent ? ", on a vent that you hold" : "")}", Gold));
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add(("Makes", string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)), Good));
-        if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
+        if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? Battle.Tides.Still ? "Deep water" : "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
 
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Any building that makes units can build it now", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
-            : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index])}", Sea) : ("", soft);
+            : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
         return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : $"Shift-click: order 5.  {Keys.AltName}: more about it");
     }
 }

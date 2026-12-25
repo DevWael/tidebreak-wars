@@ -29,6 +29,8 @@ public sealed partial class Map
     private static readonly int[] Pace = [325, 650, 400]; // mm per tick: the speed that the retreat times below count with, for each mover
 
     public readonly MapPlan Plan;
+    /// <summary>The tide of the match on this map.</summary>
+    public readonly SeaClock Clock;
     /// <summary>The size of this map in cells.</summary>
     public readonly int Wide, High;
     public readonly int[] Ground; // height in mm
@@ -64,8 +66,10 @@ public sealed partial class Map
 
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
     /// <param name="mode">In a race for vents all vents lie on the seabed. With bases each side has some at home.</param>
-    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases)
+    /// <param name="sea">How fast the sea moves.</param>
+    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal)
     {
+        Clock = sea == SeaSpeed.Normal ? SeaClock.Normal : new SeaClock(sea);
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
         MapFile.CheckPlaces(Plan, Wide, High);
@@ -106,14 +110,17 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         for (int team = 0; team < 2; team++)
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
+        bool race = seed != null && mode == MatchMode.Vents;
+        // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
+        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
-            Vents = ManyVents(seed, race: mode == MatchMode.Vents);
+            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
             return;
         }
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
-        Vents = seed is { } match && mode == MatchMode.Vents ? new Places(this, match).Vents() : PlannedVents(seed);
+        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
     }
 
     private readonly bool[] _ice, _quick;
@@ -125,7 +132,7 @@ public sealed partial class Map
     /// <summary>Sea that freezes at every Ebb.</summary>
     public bool IsIce(int cell) => _ice[cell];
     /// <summary>The ice carries everybody now, and holds ships fast.</summary>
-    public bool IsFrozen(int cell, int tick) => _ice[cell] && tick % Tide.Cycle < IceBreaks;
+    public bool IsFrozen(int cell, int tick) => _ice[cell] && Clock.At(tick) < IceBreaks;
     /// <summary>Who stands here is only seen from near.</summary>
     public bool Hides(int cell) => GroundKind.All[Kind[cell]].Tall > 0;
     /// <summary>How much less soldiers suffer here, in percent.</summary>
@@ -251,23 +258,25 @@ public sealed partial class Map
     {
         int from = _closedFrom[Sea(mover)][cell];
         if (from < 0) return from == Always;
-        int to = _closedTo[Sea(mover)][cell], t = tick % Tide.Cycle;
+        int to = _closedTo[Sea(mover)][cell], t = Clock.At(tick);
         return from < to ? t >= from && t < to : t >= from || t < to;
     }
 
     public bool NeverCloses(Mover mover, int cell) => _closedFrom[Sea(mover)][cell] == Never;
+    /// <summary>Ground that is land at Ebb and sea at Flood, also when the sea of this match stands still.</summary>
+    public bool IsTidal(int cell) => Clock.Still ? !IsDeck(cell) && Ground[cell] >= -WadeDepth && Ground[cell] <= Tide.FloodLevel - ShipDraft : EverOpen(Mover.Land, cell) && EverOpen(Mover.Ship, cell);
     public bool EverOpen(Mover mover, int cell) => _closedFrom[Sea(mover)][cell] != Always;
 
     /// <summary>Ticks until an open cell closes.</summary>
     public int UntilClosed(Mover mover, int cell, int tick)
     {
         int from = _closedFrom[Sea(mover)][cell];
-        return from < 0 ? int.MaxValue : (from - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
+        return from < 0 ? int.MaxValue : Clock.Until(from, tick);
     }
 
     /// <summary>Ticks until a closed cell opens.</summary>
     public int UntilOpen(Mover mover, int cell, int tick) =>
-        (_closedTo[Sea(mover)][cell] - tick % Tide.Cycle + Tide.Cycle) % Tide.Cycle;
+        Clock.Until(_closedTo[Sea(mover)][cell], tick);
 
     /// <summary>Cells with the same number can reach each other at some point in the cycle.</summary>
     public int Region(Mover mover, int cell) => _region[Lane(mover)][cell];
@@ -377,6 +386,13 @@ public sealed partial class Map
     }
 
     private void CloseTimes(Mover mover, int cell)
+    {
+        FindTimes(mover, cell);
+        // A sea that stands still never opens what it closes. So everything that asks for "ever" and "never" knows it too.
+        if (Clock.Still && _closedFrom[(int)mover][cell] >= 0) (_closedFrom[(int)mover][cell], _closedTo[(int)mover][cell]) = (IsClosed(mover, cell, 0) ? Always : Never, 0);
+    }
+
+    private void FindTimes(Mover mover, int cell)
     {
         ref int from = ref _closedFrom[(int)mover][cell];
         ref int to = ref _closedTo[(int)mover][cell];

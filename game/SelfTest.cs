@@ -37,6 +37,8 @@ public partial class SelfTest(Main main) : Node
         Check("menu is open", main.HasScreen);
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
+        Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
+        MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
         await CheckCountries();
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
         Video.Set(Setting.InterfaceSize, 4);
@@ -1129,6 +1131,69 @@ public partial class SelfTest(Main main) : Node
         Check("the match goes on at the highest speed with all of them", battle.Now.Tick > tick + 60 && battle.Speed == 16 && all.Count(i => battle.Now.Alive[i]) > many - 60, $"{battle.Now.Tick - tick} ticks, {all.Count(i => battle.Now.Alive[i])} left");
     }
 
+    /// <summary>The speed of the sea in both places where it can be chosen, and a whole match for the vents with a sea that stands still.</summary>
+    private async Task CheckStillSea(Battle old)
+    {
+        await Tap(Key.Escape);
+        await Press("Settings");
+        await Press("Gameplay");
+        for (int n = 0; n < 2; n++) await Click(Find<Button>(main).Single(b => b.Name == "SeaMore").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Find<Button>(main).Single(b => b.Name == "SeaMore").GetParent().GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
+        await Frames(2);
+        Shoot("settings-sea-in-match");
+        Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
+        await Press("Back");
+        await Press("Leave the match");
+        await Press("PLAY");
+        await Press("Change rules");
+        await Frames(2);
+        Shoot("rules-sea");
+        Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(4);
+        Shoot("setup-sea-large");
+        Check("the largest text still fits the line with the rules", Fits());
+        await Press("Change rules");
+        await Frames(3);
+        Shoot("rules-sea-large");
+        Check("the largest text still fits the rules", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(4);
+        await Press("Change rules");
+        await Frames(3);
+        await Press("Off, high water");
+        await Press("Done");
+        await Frames(3);
+        Shoot("setup-sea");
+        var kept = new ConfigFile();
+        kept.Load("user://match.cfg");
+        Check("the rules change the same saved choice", MatchChoice.Sea == SeaSpeed.HighWater && kept.GetValue("match", "sea").AsString() == "HighWater" && Fits());
+        await Press("START");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b != old && !b.Paused), 600);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        await Frames(3);
+        Shoot("still-high");
+        HideWorld(battle);
+        Check("the match has a sea that stands high, and ships instead of tanks", battle.Tides.Speed == SeaSpeed.HighWater && battle.WaterLevel == 3 && battle.Match.World.Kind.Take(battle.Match.World.Count).All(k => k is Mover.Ship or Mover.Hover));
+        await Tap(Key.Q);
+        int orders = battle.OrdersGiven;
+        await Tap(Key.V, shift: true);
+        Check("nobody can wait for a sea that stands still", battle.OrdersGiven == orders && battle.Match.World.Order.All(o => o != OrderKind.AwaitTide));
+        bool calm = true;
+        for (int tick = 1000; battle.Now.Winner < 0 && tick < 30 * 60 * Tide.TicksPerSecond; tick += 1000)
+        {
+            battle.SkipTo(tick);
+            await Frames(2);
+            calm &= battle.WaterLevel == 3 && main.Hud?.Part<TideClock>().Endangered == 0 && !battle.Alerts.Newest.Any(a => a.Kind is AlertKind.TideRisk or AlertKind.Drowned);
+        }
+        Check("the match is played to its end, without a warning of the sea", battle.Now.Winner >= 0 && calm && battle.Now.LostToWater.Sum() == 0, $"{battle.Now.Winner} at {battle.Now.Tick}");
+        await Until(() => main.HasScreen, 200);
+        Shoot("still-result");
+        Check("the file of the last match holds the choice", Godot.FileAccess.GetFileAsString("user://last-match.txt").Contains(" sea HighWater "));
+        MatchChoice.SetSea(SeaSpeed.Normal);
+    }
+
     /// <summary>The page Gameplay of the settings, and a match that begins as it says.</summary>
     private async Task CheckGameplay()
     {
@@ -1193,6 +1258,7 @@ public partial class SelfTest(Main main) : Node
         Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
+        Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
         Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
@@ -1200,6 +1266,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
+        await CheckStillSea(battle);
 
         float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));
         int[] Mine() => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player)];

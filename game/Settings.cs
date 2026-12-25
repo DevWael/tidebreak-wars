@@ -72,6 +72,7 @@ public static class Settings
     public static void ResetGameplay()
     {
         for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
+        MatchChoice.SetSea(MatchChoice.UsualSea);
         (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On);
         Save();
     }

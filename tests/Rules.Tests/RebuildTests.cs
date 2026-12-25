@@ -140,8 +140,11 @@ public class RebuildTests
         Assert.Equal(1, told);
     }
 
-    [Fact]
-    public void The_work_goes_on_in_another_building_when_its_maker_falls()
+    [Theory]
+    [InlineData("falls")]
+    [InlineData("sold")]
+    [InlineData("captured")]
+    public void The_work_goes_on_in_another_building_when_its_maker_is_gone(string how)
     {
         int barracks = Add(Role.Barracks), factory = Add(Role.Factory), command = Own(Role.Command);
         LoseCommand();
@@ -149,8 +152,10 @@ public class RebuildTests
         Build(command, World.IdOf(barracks));
         Run(200);
         int done = Me.Queue[0].Work;
-        World.Remove(barracks);
-        Run(1);
+        if (how == "falls") World.Remove(barracks);
+        else if (how == "sold") _match.Give(new Command(0, OrderKind.Sell, -1, -1, [World.IdOf(barracks)]));
+        else World.Handovers.Add((barracks, 1));
+        Run(2);
         Assert.Equal(World.IdOf(factory), Me.Queue[0].Maker);
         Assert.True(Me.Queue[0].Work >= done && done > 0);
     }
@@ -180,6 +185,59 @@ public class RebuildTests
         Build(command, id);
         Run(1);
         Assert.Equal(command, Me.Queue[0].Type);
+        Me.Money = 0;
+        int squads = Me.Queue[1].Work;
+        Run(20 * Second);
+        Assert.Equal(squads, Me.Queue[1].Work);
+        Assert.InRange(Me.Money, 0, 3);
+    }
+
+    [Fact]
+    public void The_question_for_a_place_does_not_betray_a_hidden_enemy()
+    {
+        Start(false, Map.WaddenSea, known: false);
+        Run(25);
+        int command = Own(Role.Command), home = World.Map.Home(0, Mover.Land), yard = World.Add(Own(Role.Yard), 0, World.Map.Harbour(0));
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 0 && i != yard) World.Remove(i);
+        Run(40);
+        int tank = World.Add(_match.Own(1, Role.Tank), 1, home);
+        Run(2);
+        Assert.False(World.Views[0].CanSee(tank));
+        Assert.Equal(Site.Fine, _match.CheckPlace(0, command, home, false));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Sold_or_captured_it_tells_what_came_back(bool sold)
+    {
+        World.KeepEvents = true;
+        Add(Role.Barracks);
+        int hall = Mine(Own(Role.Command))[0];
+        Build(Own(Role.Power), World.IdOf(hall));
+        Run(100);
+        int paid = Me.Queue[0].Paid, stopped = -1, back = -1;
+        if (sold) _match.Give(new Command(0, OrderKind.Sell, -1, -1, [World.IdOf(hall)])); else World.Handovers.Add((hall, 1));
+        for (int t = 0; t < 3; t++)
+        {
+            World.Events.Clear();
+            _match.Step();
+            foreach (Event e in World.Events) if (e.Kind == EventKind.CommandLost) (stopped, back) = (e.X, e.Y);
+        }
+        Assert.Equal(1, stopped);
+        Assert.InRange(back, paid, paid + 10);
+    }
+
+    [Fact]
+    public void Of_two_in_the_queue_the_finished_one_stays()
+    {
+        Add(Role.Barracks);
+        int command = Own(Role.Command), hall = World.IdOf(Mine(command)[0]);
+        Me.Queue.Add(new Job(command, hall));
+        Me.Queue.Add(new Job(command, hall, 3500, 120_000, JobState.Ready));
+        LoseCommand();
+        Run(1);
+        Assert.True(Assert.Single(Me.Queue).Ready);
     }
 
     [Fact]
@@ -248,6 +306,19 @@ public class RebuildTests
         Run(25);
         Assert.True(_match.LacksCommand(0));
         Assert.True(Place(command) >= 0, string.Join(", ", Enumerable.Range(0, World.Map.Cells).GroupBy(c => _match.CheckPlace(0, command, c, false)).Select(g => $"{g.Key} {g.Count()}")));
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void The_computer_goes_back_to_the_high_ground_from_the_yard(string map)
+    {
+        _match = new Match(MatchSetup.Bases(1, BotLevel.Medium) with { Map = map });
+        Run(25);
+        int command = Own(Role.Command), yard = World.Add(Own(Role.Yard), 0, World.Map.Harbour(0));
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 0 && i != yard) World.Remove(i);
+        Me.Queue.Clear();
+        for (int t = 0; t < 5 * 60 * Second && Mine(command).Length == 0; t++) _match.Step();
+        Assert.Equal(Footing.Dry, _match.GroundUnder(command, World.CellOf(Assert.Single(Mine(command)))));
     }
 
     [Theory]

@@ -131,8 +131,8 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         string no = Battle.PlaceState switch
         {
             Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "The ground is not level", Site.Taken => "Something stands here",
-            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => "Needs water that is deep at every tide",
-            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
+            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
+            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
         // What the ground is only matters when legs or the tide could still make it a good place.
@@ -141,10 +141,10 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         string key = Keys.Name(Act.Ability);
         switch (Battle.PlaceGround)
         {
-            case Footing.Dry: Say("Stays dry at every tide", Dry); break;
+            case Footing.Dry: Say(Battle.Tides.Still ? "Dry ground" : "Stays dry at every tide", Dry); break;
             case Footing.Floods when Battle.PlaceOnLegs: Say($"Sea legs: works at Flood too, {cost:N0} more, less sturdy", Sea); Say($"{key}: without legs", Ink); break;
-            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every {Minutes(Tide.Cycle)}", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
-            case Footing.Deep when type.OnWater: Say("Deep at every tide", Deep); break;
+            case Footing.Floods: Say($"Floods: stands still {Stopped()} of every {Minutes(Battle.Tides.Cycle)}", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
+            case Footing.Deep when type.OnWater: Say(Battle.Tides.Still ? "Deep water" : "Deep at every tide", Deep); break;
             case Footing.Deep: Say($"Floats on sea legs, {cost:N0} more", Sea); break;
         }
 

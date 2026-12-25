@@ -123,7 +123,7 @@ public sealed class Snapshot
         Winner = match.Winner;
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
-        float water = Tide.Level(Tick) / 1000f;
+        float water = world.Map.Clock.Level(Tick) / 1000f;
         for (int i = 0; i < Count; i++)
         {
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
@@ -250,7 +250,13 @@ public sealed class Snapshot
         float height = type.Height + 5;     // above the sea at Ebb, so that it does not jump over every bump
         if (!type.Jet) return height * Mathf.SmoothStep(0, 1, Math.Min(1, 0.35f + (world.Tick - world.Born[i]) / 40f));
         (int x, int y)? pad = world.PadPlace(i);
-        float floor = pad is { } p ? Math.Max(GroundAt(world.Map, p.x, p.y), water) + 1.3f : height;
+        // On sea legs or floats the field is higher than the ground.
+        float floor = height;
+        if (pad is { } p && world.FieldOf(i) is >= 0 and var field)
+        {
+            bool floats = world.Legs[field] && world.Map.NeverCloses(Mover.Ship, world.CellOf(field));
+            floor = Math.Max(BuildingModels.HeightOf(GroundAt(world.Map, world.X[field], world.Y[field]), water, world.Legs[field] && !floats, floats), Math.Max(GroundAt(world.Map, p.x, p.y), water)) + 1.3f;
+        }
         if (world.Air[i] == AirState.Landed) return floor;
         float up = Mathf.SmoothStep(0, 1, Math.Min(1, (world.Tick - world.AirSince[i]) / 50f));
         if (world.Air[i] == AirState.Returning && pad is { } place)
@@ -285,7 +291,7 @@ public sealed class Snapshot
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
-        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, Tide.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
+        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }

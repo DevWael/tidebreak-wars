@@ -24,8 +24,9 @@ public partial class Battle
 
     private void WatchTide()
     {
-        TidePhase phase = Tide.Phase(Now.Tick);
-        int left = Tide.TicksToNextPhase(Now.Tick);
+        if (Tides.Still) return; // nothing to warn of
+        TidePhase phase = Tides.Phase(Now.Tick);
+        int left = Tides.TicksToNextPhase(Now.Tick);
         if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
         {
             _warned = true;

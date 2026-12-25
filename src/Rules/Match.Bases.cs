@@ -51,6 +51,7 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     private readonly int[] _earned = new int[30]; // in each of the last seconds
     internal int Owed;                      // parts of a brine-fire that extractors and salvage have brought, in 1/120000
     internal bool WasShort, WasPoor;        // so that an alert comes once
+    internal int Stopped, Returned;         // buildings that were given up in this tick because their maker was sold or taken, and what came back
     internal bool HadCommand;               // whether a command structure of his own stood in the last tick
 
     internal void Earn(int amount, int tick)
@@ -132,7 +133,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!Owns(player, i) || !CanMake(player, i, type)) continue;
-            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? Tide.Cycle : 0) + World.HackLeft(i);
+            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? World.Map.Clock.Cycle : 0) + World.HackLeft(i);
             // Of two that are as soon, the one that was built first: that does not depend on slots.
             if (left > least || left == least && World.Born[i] >= World.Born[World.SlotOf(best)]) continue;
             (best, least) = (World.IdOf(i), left);
@@ -197,7 +198,7 @@ public sealed partial class Match
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick);
         if (site != Site.Fine) return site;
-        if (InTheWay(side, building, cell)) return Site.Taken;
+        if (InTheWay(side, building, cell, IsRebuild(player, building))) return Site.Taken;
         return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
     }
 
@@ -228,11 +229,12 @@ public sealed partial class Match
     }
 
     // Own units drive away. An enemy does not, and a ship that lies on the sand cannot.
-    private bool InTheWay(byte side, UnitType building, int cell)
+    // On ground that he only knows, the answer must not betray an enemy that he does not see.
+    private bool InTheWay(byte side, UnitType building, int cell, bool known)
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i))) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i)) || known && World.Views.Count > 0 && !World.Views[side].CanSee(i)) continue;
             if (Math.Abs(World.X[i] - Map.MiddleX(building, cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) < building.Deep * Map.CellSize / 2) return true;
         }
         return false;
@@ -272,7 +274,9 @@ public sealed partial class Match
         PlayerState player = Players[p];
         bool had = player.HadCommand;
         player.HadCommand = HasCommand(p);
-        int stopped = 0, before = player.Money, command = Own(p, Role.Command);
+        (int stopped, int returned) = (player.Stopped, player.Returned);
+        (player.Stopped, player.Returned) = (0, 0);
+        int before = player.Money, command = Own(p, Role.Command);
         // His engineers have taken the old one back: the money for a new one is his again.
         if (!had && player.HadCommand) for (int n = player.Queue.Count - 1; n >= 0; n--) if (player.Queue[n] is { Ready: false } job && job.Type == command) GiveBack(player, n);
         if (!LacksCommand(p)) return;
@@ -283,8 +287,9 @@ public sealed partial class Match
         for (int n = player.Queue.Count - 1; n >= 0; n--)
             if (player.Queue[n] is { Ready: false } job && World.SlotOf(job.Maker) < 0 && job.Type != command && World.Types[job.Type].IsBuilding) { GiveBack(player, n); stopped++; }
         // Two were in the queue: one is enough now.
-        while (player.Queue.FindAll(j => j.Type == command).Count > 1) GiveBack(player, player.Queue.FindLastIndex(j => j.Type == command));
-        Tell(EventKind.CommandLost, p, command, stopped, player.Money - before);
+        while (player.Queue.FindAll(j => j.Type == command).Count > 1) GiveBack(player, player.Queue.FindLastIndex(j => j.Type == command && !j.Ready) is >= 0 and var begun ? begun : player.Queue.FindLastIndex(j => j.Type == command));
+        if (player.Queue.FindIndex(j => j.Type == command) is > 0 and var next) { Job job = player.Queue[next]; player.Queue.RemoveAt(next); player.Queue.Insert(0, job); }
+        Tell(EventKind.CommandLost, p, command, stopped, returned + player.Money - before);
     }
 
     private void Obey(Command order)
@@ -328,7 +333,7 @@ public sealed partial class Match
                 foreach (int i in buildings)
                 {
                     if (!World.Alive[i]) continue; // named twice
-                    for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready) GiveBack(player, job);
+                    for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready && !IsRebuilt(order.Player, player.Queue[job].Type)) GiveUp(player, job);
                     player.Money += (int)((long)Worth(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
                     World.Remove(i);
                 }
@@ -344,7 +349,7 @@ public sealed partial class Match
     {
         if (!World.Alive[building]) return;
         PlayerState old = Players[World.Player[building]];
-        for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready) GiveBack(old, job);
+        for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready && !IsRebuilt(World.Player[building], old.Queue[job].Type)) GiveUp(old, job);
         (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
         World.Remove(building, EventKind.Captured, player);
         int now = World.Add(type, player, cell, legs, quietly: true);
@@ -355,6 +360,13 @@ public sealed partial class Match
 
     /// <summary>What a building has cost, with its legs.</summary>
     private int Worth(int building) => PriceOf(World.Player[building], World.Type[building]) + (World.Legs[building] ? LegsCost(World.Player[building], World.Type[building]) : 0);
+
+    /// <summary>The same for a job whose maker is sold or taken: the player is told when it was his last command structure.</summary>
+    private void GiveUp(PlayerState player, int job)
+    {
+        if (World.Types[player.Queue[job].Type].IsBuilding) { player.Stopped++; player.Returned += player.Queue[job].Paid; }
+        GiveBack(player, job);
+    }
 
     private static void GiveBack(PlayerState player, int job)
     {
