@@ -21,6 +21,7 @@ import land  # noqa: E402
 from land import BEYOND, _inside, mix, near_line, noise, step  # noqa: E402
 
 SCENERY = Path(__file__).resolve().parents[2] / "game/assets/scenery"
+BANK = 3.4                      # height of the rampart of a star
 LANE, CLEAR = 7.0, 5.6          # half the width of a road through a gate, and of the way that no wall and no house may touch
 STEEP = 0.20                    # how much a road to a gate climbs for each metre
 PIECE = 8.0                     # length of a piece of wall
@@ -36,19 +37,34 @@ FOOT = {
     "delta-citadel": [(HOUSE, -13, 13, -13, 13), (SHUT, -8, 8, -8, 8), (SHUT, -3.2, 3.2, 13, 19)], "delta-watch": [(SHUT, -5, 5, -5, 5)], "delta-barracks": [(SHUT, -9, 3, -4, 4), (HOUSE, 3, 9, -4, 4)],
     "desert-wall": [(WALL, -4, 4, -2.2, 2.2)], "desert-tower": [(WALL, 5.2)], "desert-gate": [(SHUT, -11, -5, -5, 5), (SHUT, 5, 11, -5, 5)], "desert-breach": [(SHUT, -8, -CLEAR, -2.2, 2.4), (SHUT, CLEAR, 8, -2.2, 2.4)],
     "desert-keep": [(HOUSE, -15, 15, -12, 12), (SHUT, -15, 9, -12, 4), (SHUT, -2.6, 2.6, 12, 17.8)], "desert-watch": [(SHUT, 4.8)], "desert-barracks": [(HOUSE, -8, 8, -4, 4)],
+    **{f"{q}-post": [(WALL, 4.4 if q == "north" else 3.3)] for q in ("north", "delta", "desert", "storm")}, **{f"{q}-drum": [(HOUSE, 9.6), (SHUT, 4.8)] for q in ("north", "delta", "desert", "storm")},
+    **{f"{q}-bank": [(SHUT, -4, 4, -2, 2)] for q in ("north", "delta", "desert", "storm")}, **{f"{q}-ruin": [(SHUT, -4, 4, -2.4, 2.3)] for q in ("north", "delta", "desert", "storm")},
+    **{f"{q}-fall": [(SHUT, -2.2, 2.2, -1.5, 1.5)] for q in ("north", "delta", "desert", "storm")},
+    "fort-well": [(SHUT, 1.7)], "fort-stores": [(SHUT, -3, 3, -2, 2)], "fort-mast": [(SHUT, 1.2)], "delta-house": [(SHUT, -4.5, 4.5, -3.5, 3.5)], "delta-store": [(SHUT, -8, 8, -3.5, 3.5)],
     "house-a": [(HOUSE, -5, 5, -5, 5)], "house-b": [(HOUSE, -7, 7, -5, 5)], "house-c": [(HOUSE, -6, 6, -6, 6)], "apartments": [(HOUSE, -8, 8, -6, 6)], "norman-a": [(SHUT, -4, 4, -4, 4)], "norman-b": [(SHUT, -6, 6, -4, 4)],
     "water-tower": [(SHUT, -4, 4, -4, 4)], "farmhouse": [(SHUT, -8, 8, -4, 4)],
 }
 BASTION = [(-8, -6), (8, -6), (8, 3), (0, 12), (-8, 3)]          # the angular bastion of the north, seen from above
 SCALE = {"gatehouse": 1.25}                                     # the old gate of the Mount is 8 m wide; a fortress needs 10
-STAND_IN = {"wall": "rampart", "tower": "tower", "bastion": "tower", "gate": "gatehouse", "citadel": "keep", "keep": "keep", "watch": "water-tower", "barracks": "farmhouse"}     # until a model is there
+STAND_IN = {"wall": "rampart", "tower": "tower", "bastion": "tower", "gate": "gatehouse", "citadel": "keep", "keep": "keep", "watch": "water-tower", "barracks": "farmhouse", "post": "tower", "drum": "tower", "bank": "sandbags", "house": "farmhouse", "store": "farmhouse"}     # until a model is there
 
 # into: how far from a corner the wall begins, inside the tower. wide: how much of an edge a gate takes. deep: from the line of the wall inwards.
 STYLES = {
-    "north": dict(wall="north-wall", tower="north-bastion", gate="north-gate", breach="north-breach", great="north-citadel", small="north-watch", homes=["north-barracks"], into=7.2, wide=20, deep=3.0, front=5.0),
-    "delta": dict(wall="delta-wall", tower="delta-tower", gate="delta-gate", breach="delta-breach", great="delta-citadel", small="delta-watch", homes=["delta-barracks"], into=5.0, wide=22, deep=2.4, front=4.0),
-    "desert": dict(wall="desert-wall", tower="desert-tower", gate="desert-gate", breach="desert-breach", great="desert-keep", small="desert-watch", homes=["desert-barracks", "desert-barracks", "house-a"], into=4.3, wide=22, deep=2.2, front=3.5),
-    "storm": dict(wall="rampart", tower="tower", gate="gatehouse", breach="storm-breach", great="keep", small="storm-watch", homes=["storm-barracks", "norman-b", "norman-a", "storm-barracks"], into=4.4, wide=20, deep=2.0, front=3.0, battery="storm-battery"),
+    "north": dict(wall="north-wall", tower="north-bastion", gate="north-gate", breach="north-breach", great="north-citadel", small="north-watch", homes=["north-barracks"], civil=["north-barracks"], trees=[("pine", 0.45, 0.75)], post=3.0, into=7.2, wide=20, deep=3.0, front=5.0),
+    "delta": dict(wall="delta-wall", tower="delta-tower", gate="delta-gate", breach="delta-breach", great="delta-citadel", small="delta-watch", homes=["delta-barracks"], civil=["delta-house", "delta-house", "delta-store", "delta-house"], trees=[("jungle", 0.4, 0.65), ("palm", 0.7, 1.0)], post=2.4, into=5.0, wide=22, deep=2.4, front=4.0),
+    "desert": dict(wall="desert-wall", tower="desert-tower", gate="desert-gate", breach="desert-breach", great="desert-keep", small="desert-watch", homes=["desert-barracks"], civil=["house-a", "desert-barracks", "house-a"], trees=[("palm", 0.75, 1.1)], post=2.4, into=4.3, wide=22, deep=2.2, front=3.5),
+    "storm": dict(wall="rampart", tower="tower", gate="gatehouse", breach="storm-breach", great="keep", small="storm-watch", homes=["storm-barracks", "storm-barracks", "norman-b"], civil=["norman-a", "norman-b"], trees=[("jungle", 0.35, 0.55)], post=2.4, into=4.4, wide=20, deep=2.0, front=3.0, battery="storm-battery"),
+}
+
+# How a piece looks from high above, for the pictures of big.py: wide, deep, high in metres, colour. Walls are darker than the ground of their maps, landmarks have the colour of their roofs.
+BLOCKS = {
+    "north-wall": (8.4, 6.4, 7.6, "3f4643"), "north-bastion": (16, 17, 7.6, "485040"), "north-gate": (20, 9, 15, "6b3027"), "north-breach": (16, 5, 1.6, "8d8c84"), "north-citadel": (19, 19, 27, "5f9a86"), "north-watch": (9, 9, 18, "7c3a2e"), "north-barracks": (18, 8, 9, "5e4038"),
+    "delta-wall": (8.4, 5, 8, "5f3a2e"), "delta-tower": (11, 11, 14, "9a5436"), "delta-gate": (21, 11, 18, "a85c3a"), "delta-breach": (16, 5, 1.6, "a98a74"), "delta-citadel": (26, 26, 12, "6e4030"), "delta-watch": (10, 10, 16, "a85c3a"), "delta-barracks": (18, 8, 8, "985238"), "delta-house": (9, 7, 6, "5d5f5c"), "delta-store": (16, 7, 6, "7b6a50"),
+    "desert-wall": (8.4, 5, 8.2, "7a4a30"), "desert-tower": (10, 10, 8.8, "8a5638"), "desert-gate": (22, 10, 12, "8a5638"), "desert-breach": (16, 5, 1.6, "c79a72"), "desert-keep": (30, 24, 14, "e4d6b8"), "desert-watch": (8, 8, 16, "e4d6b8"), "desert-barracks": (16, 8, 7, "c39a70"),
+    "rampart": (8.4, 4.4, 7.7, "4f4c46"), "tower": (10, 10, 8, "5a564f"), "gatehouse": (16, 6, 8, "4c4842"), "keep": (40, 24, 26, "444952"), "storm-breach": (16, 5, 1.6, "a09a8c"), "storm-battery": (32, 12, 8, "57534c"), "storm-watch": (9, 9, 18, "474c56"), "storm-barracks": (16, 8, 7, "77736a"),
+    **{f"{q}-post": (6.4, 6.4, 8, c) for q, c in (("north", "5f9a86"), ("delta", "9a5436"), ("desert", "8a5638"), ("storm", "474c56"))}, **{f"{q}-drum": (18, 18, 12, c) for q, c in (("north", "5f9a86"), ("delta", "a85c3a"), ("desert", "e4d6b8"), ("storm", "5c5850"))},
+    **{f"{q}-{k}": (*size, c) for k, size in (("bank", (8.4, 2.4, 4.4)), ("ruin", (8, 4, 3.4)), ("fall", (4.2, 2.8, 1.8))) for q, c in (("north", "4a504c"), ("delta", "6e4436"), ("desert", "8a5638"), ("storm", "5a564f"))},
+    "fort-gun": (1.4, 3, 1.4, "2c2e2e"), "fort-well": (3, 3, 2.6, "8a7a60"), "fort-stores": (6, 4, 2.2, "7c7450"), "fort-mast": (1.4, 1.4, 18, "ded6c4"), "crates": (3, 3, 1.6, "8a6a42"), "drums": (2.4, 2.4, 1.2, "7a3a30"), "sandbags": (4, 1.6, 1, "a89a78"),
 }
 
 
@@ -110,6 +126,102 @@ def share_out(length, wide, wanted):
     return middles, pieces
 
 
+def shape(fort, style):
+    """
+    Another kind of fort than the walled court with towers. The kind is fitted to the corners that the fort already has (their middle and
+    their size count, or "middle" and "size"), and gates and breaches go where they were wanted, as near as the new walls allow.
+        tower       a round gun tower in the back wall of a small yard, no other towers
+        star        a low star of earth: the ground itself is the wall, faced with stone, and tanks drive up on it from inside
+        battery     a half moon with guns towards the water ("to": [x, z] says where that is), with its gate in the back
+        barrier     one wall across a pass, with a level yard behind it ("line": [[x, z], ...] from cliff to cliff, "to": the side it looks at)
+        ruin        the corners as they are, but half of the walls have come down and trees grow in the court
+    """
+    kind = fort.get("kind")
+    if not kind:
+        return fort
+    q = dict(fort)
+    old, dice = [tuple(c[:2]) for c in fort.get("corners") or []], np.random.default_rng(fort.get("seed", len(fort["name"])) + 5)
+    line = [tuple(c[:2]) for c in fort.get("line") or []]
+    mx, mz = fort.get("middle") or (centre(old) if len(old) > 2 else np.mean(line, 0))
+    size = fort.get("size") or (np.mean([math.hypot(c[0] - mx, c[1] - mz) for c in old]) if old else 32.0)
+    place = lambda e, t: (old[e][0] + (old[(e + 1) % len(old)][0] - old[e][0]) * t, old[e][1] + (old[(e + 1) % len(old)][1] - old[e][1]) * t)
+    wish = {k: [place(*g) if old and float(g[0]).is_integer() and 0 <= g[1] <= 1 and g[0] < len(old) else tuple(g) for g in fort.get(k) or []] for k in ("gates", "breaches")}
+    look = lambda p: math.atan2(p[0] - mx, p[1] - mz)
+    ahead = look(fort["to"]) if fort.get("to") else look(wish["gates"][0]) + (math.pi if kind == "battery" else 0) if wish["gates"] else 0.0
+    c, s = math.cos(ahead), math.sin(ahead)
+    at = lambda u, v: (mx + u * c + v * s, mz - u * s + v * c)
+    small, tops, shut_ = style["post"], None, []
+    if kind == "tower":
+        k = float(np.clip(size / 29, 1.06 if fort["style"] == "north" else 1.0, 1.5))
+        turned = 1 if not fort.get("to") else -1                    # with "to" the gun tower looks there, else the gate looks to its road
+        points = [(-17, 20), (17, 20), (27, 1), (18, -19), (-18, -19), (-27, 1)]
+        q["corners"] = [at(u * k, v * k * turned) for u, v in points]
+        tops, q["drums"] = ["post"] * 6, [(3, 0.5)]
+        shut_ = [3]
+        q["keep"] = False if fort.get("keep") is None else fort["keep"]
+    elif kind == "battery":
+        k, wide = float(np.clip(size / 30, 1.0, 1.5)), 19 if style.get("battery") else 15
+        q["corners"] = [at(u * k, v * k) for u, v in [(-32, -15), (-30, 4), (-wide, 17), (wide, 17), (30, 4), (32, -15)]]
+        tops = ["tower", "post", "post", "post", "post", "tower"]
+        q["batteries"], q["guns"] = [(2, 0.5)] if style.get("battery") else [], [1, 3] if style.get("battery") else [0, 1, 2, 3, 4]
+        shut_ = [0, 1, 2, 3, 4]
+        q["mast"] = at(0, -2) if fort.get("keep") is None else None
+        q["keep"] = False if fort.get("keep") is None else fort["keep"]
+    elif kind == "star":
+        n = int(fort.get("points") or (4 if size < 36 else 5))
+        far, near, half = float(np.clip(size * 1.3, 42, 90)), 0, math.radians({3: 26, 4: 20, 5: 16, 6: 12}.get(n, 10))
+        near = far * (0.70 if n < 6 else 0.76)
+        corners = []
+        for m in range(n):                                          # its points are not all alike, and the gate stands between two of them
+            a, long = (m + 0.5) * math.tau / n, far * dice.uniform(0.92, 1.08)
+            corners += [at(math.sin(a - half) * near, math.cos(a - half) * near), at(math.sin(a) * long, math.cos(a) * long), at(math.sin(a + half) * near, math.cos(a + half) * near)]
+        q["corners"], tops, q["bank"] = corners, [None] * len(corners), True
+        shut_ = [k for k in range(3 * n) if k % 3 != 2]
+        q["mast"] = at(0, -4) if fort.get("keep") is None else None
+        q["keep"] = False if fort.get("keep") is None else fort["keep"]
+        q["points_at"] = [corners[3 * m + 1] for m in range(n)]
+    elif kind == "barrier":
+        deep = float(fort.get("deep") or 27)
+        front = line or [at(-size * 1.15, 0), at(0, dice.uniform(3, 7)), at(size * 1.15, 0)]
+        back = [(x - s * deep, z - c * deep) for x, z in front[::-1]]
+        q["corners"], q["open_edges"], q["soft"] = front + back, list(range(len(front) - 1, 2 * len(front))), True
+        tops = ["tower"] + ["post"] * (len(front) - 2) + ["tower"] + [None] * len(front)
+        shut_ = q["open_edges"]
+    elif kind == "ruin":
+        q["corners"] = old
+        tops, q["ruined"] = [dice.choice(["tower", "post"]) for _ in old], True
+    else:
+        raise ValueError(f"{fort['name']}: there is no kind of fort called {kind}")
+    corners, count = q["corners"], len(q["corners"])
+    longs = [math.dist(corners[k], corners[(k + 1) % count]) for k in range(count)]
+    into = lambda k: {"tower": style["into"], "post": small, None: 0.5}[tops[k % count]]
+    left = [longs[k] - into(k) - into(k + 1) for k in range(count)]
+    def spread(places, wide, what):
+        rows = []
+        for p in places:
+            fits = [k for k in range(count) if k not in q.get("open_edges", []) and left[k] >= wide - 0.01 and (what == "breaches" or k not in shut_) and not (what == "breaches" and k in [e for e, _ in q.get("drums", [])])]
+            if not fits:
+                raise ValueError(f"{fort['name']}: a {kind} of this size has no room for all its {what}; give it more size or fewer of them")
+            def off(k):
+                (ax, az), (bx, bz) = corners[k], corners[(k + 1) % count]
+                t = np.clip(((p[0] - ax) * (bx - ax) + (p[1] - az) * (bz - az)) / longs[k] ** 2, 0.3, 0.7)
+                return math.hypot(ax + (bx - ax) * t - p[0], az + (bz - az) * t - p[1]), float(t)
+            k = min(fits, key=lambda k: off(k)[0])
+            t = off(k)[1]
+            rows.append((k, t if kind in ("barrier", "ruin") else 0.5 if left[k] == longs[k] - into(k) - into(k + 1) else 0.75))
+            left[k] -= wide
+        return rows
+    q["gates"] = spread(wish["gates"], 13 if q.get("bank") else style["wide"], "gates")
+    q["breaches"] = spread(wish["breaches"], 13 if q.get("bank") else 16, "breaches")
+    if kind == "ruin":
+        for k in range(count):                                      # more gaps wherever a whole one fits
+            if left[k] > 26 and dice.random() < 0.5:
+                q["breaches"].append((k, float(dice.uniform(0.25, 0.75))))
+                left[k] -= 16
+    q["tops"] = tops
+    return q
+
+
 def plan_walls(fort, style):
     """The pieces of the walls: rows of (name, x, z, turn, lift), and gates and breaches as (kind, x, z, turn)."""
     corners = [tuple(map(float, c[:2])) for c in fort["corners"]]
@@ -120,7 +232,10 @@ def plan_walls(fort, style):
     longs = [math.hypot(*q) for q in ways]
     ways = [(q[0] / l, q[1] / l) for q, l in zip(ways, longs)]
     outs = [(q[1] * side, -q[0] * side) for q in ways]
-    rows, holes = [], []
+    rows, holes, bank, dice = [], [], fort.get("bank"), np.random.default_rng(fort.get("seed", len(fort["name"])) + 3)
+    tops = fort.get("tops") or ["tower"] * count
+    kind_of = {"tower": style["tower"], "post": f"{fort['style']}-post"}
+    into = [{"tower": style["into"], "post": style["post"], None: 0.0 if not bank else -0.4}[t] for t in tops]
     battery = list(fort.get("batteries") or [])
     if not battery and fort.get("great") and (SCENERY / f"{style.get('battery')}.glb").exists() and fort.get("batteries") is None:         # the guns look out over the longest wall without a gate
         busy = {e for e, _ in [*fort.get("gates", []), *(fort.get("breaches") or [])]}
@@ -128,32 +243,43 @@ def plan_walls(fort, style):
         battery = [(max(free, key=lambda k: longs[k]), 0.5)] if free else []
     for k in range(count):
         before = (k - 1) % count
-        if not closed[k] and not closed[before]:
+        if not closed[k] and not closed[before] or tops[k] is None:
             continue
         x, z = corners[k]
         a, b = outs[before], outs[k]
-        if style["tower"].endswith("bastion"):                      # its point looks away from both walls; at a corner that points inwards it looks into the court
+        if tops[k] == "tower" and style["tower"].endswith("bastion"):       # its point looks away from both walls; at a corner that points inwards it looks into the court
             bend = ways[before][0] * b[0] + ways[before][1] * b[1]
             mx, mz = a[0] + b[0], a[1] + b[1]
             turn = math.atan2(mx, mz) + (math.pi if bend < -0.02 else 0)
+            if not closed[k] or not closed[before]:                 # the end of a wall
+                turn = math.atan2(*(b if closed[k] else a))
         else:
             turn = math.atan2(*(b if closed[k] else a))
-        rows.append((style["tower"], x, z, turn, 0.0))
+        rows.append((kind_of[tops[k]], x, z, turn, 0.0))
+    model = {**{k: style.get(k) for k in ("gate", "breach", "battery")}, "drum": f"{fort['style']}-drum"}
     for k in range(count):
         if not closed[k]:
             continue
-        long, (ax, az), way, out = longs[k] - 2 * style["into"], corners[k], ways[k], outs[k]
+        start = into[k]
+        long, (ax, az), way, out = longs[k] - start - into[(k + 1) % count], corners[k], ways[k], outs[k]
         turn = math.atan2(*out)
-        here = sorted([(t, "gate", style["wide"]) for e, t in fort.get("gates", []) if e == k] + [(t, "breach", 16) for e, t in fort.get("breaches") or [] if e == k] + [(t, "battery", 32) for e, t in battery if e == k])
-        middles, pieces = share_out(long, [q[2] for q in here], [q[0] * longs[k] - style["into"] for q in here])
-        spot = lambda u: (ax + way[0] * (style["into"] + u), az + way[1] * (style["into"] + u))
+        here = sorted([(t, "gate", 13 if bank else style["wide"]) for e, t in fort.get("gates") or [] if e == k] + [(t, "breach", 13 if bank else 16) for e, t in fort.get("breaches") or [] if e == k]
+                      + [(t, "battery", 32) for e, t in battery if e == k] + [(t, "drum", 17.6) for e, t in fort.get("drums") or [] if e == k])
+        middles, pieces = share_out(long, [q[2] for q in here], [q[0] * longs[k] - start for q in here])
+        spot = lambda u: (ax + way[0] * (start + u), az + way[1] * (start + u))
         for n, u in enumerate(pieces):                              # where two pieces overlap, one stands 3 cm back, or their faces would flicker
             x, z = spot(u)
-            rows.append((style["wall"], x - out[0] * 0.03 * (n % 2), z - out[1] * 0.03 * (n % 2), turn, -0.02 * (n % 2)))
+            name = f"{fort['style']}-bank" if bank else f"{fort['style']}-ruin" if fort.get("ruined") and dice.random() < 0.55 else style["wall"]
+            rows.append((name, x - out[0] * 0.03 * (n % 2), z - out[1] * 0.03 * (n % 2), turn, -0.02 * (n % 2)))
         for (_, kind, _), u in zip(here, middles):
             x, z = spot(u)
-            rows.append((style[kind], x, z, turn, -float(hump(0, 0)) if kind == "breach" else 0.0))
-            if kind != "battery":
+            if not bank:
+                rows.append((model[kind], x, z, turn, -float(hump(0, 0)) if kind == "breach" else 0.0))
+            elif kind == "gate":                                    # two round posts stand beside the way
+                for s in (-1, 1):
+                    off = CLEAR + reaches(kind_of["post"])[0] + 0.2
+                    rows.append((kind_of["post"], x + way[0] * off * s, z + way[1] * off * s, turn, 0.0))
+            if kind in ("gate", "breach"):
                 holes.append((kind, x, z, turn))
     return rows, holes, corners, closed
 
@@ -170,12 +296,15 @@ def raise_fort(w, height, fort):
         skirt                       metres in which the ground outside meets the land
         free [(x, z, radius), ...]  optional: nothing is put there, for example around a vent
         batteries [(edge, 0..1)]    optional, storm only: where the sea battery stands. [] for none
+        kind, to, line, size, middle, points, deep      optional: another kind of fort, see shape()
         seed                        optional
     Returns a dictionary: height, built (0 nothing, 1 wall that soldiers climb, 2 nobody, 3 house for soldiers), things, court, gates,
-    breaches, plan as the contract of the big maps says, and way (0 to 1: roads through gates and gaps, for the painter), level (0 to 1: the ground of the fort).
+    breaches, plan as the contract of the big maps says, and for the painter from 0 to 1: way (roads through gates and gaps, and the paths that feet
+    and wheels have worn in the court), level (the ground of the fort), rubble (where a wall has fallen, a fan of stones), grass (gardens in the court).
     """
     grid, style = land.GRID, STYLES[fort["style"]]
     floor, skirt, dice = float(fort["floor"]), max(4.0, float(fort.get("skirt", 24))), np.random.default_rng(fort.get("seed", len(fort["name"])))
+    fort = shape(fort, style)
     rows, holes, corners, closed = plan_walls(fort, style)
     # Only a window of the world is touched. Its edge lies on whole cells of 2 m.
     pad = skirt * 1.2 + 170
@@ -193,41 +322,65 @@ def raise_fort(w, height, fort):
     front = np.where(np.array(closed), style["front"] + 2.0, 2.0)[np.clip(where.astype(int), 0, len(closed) - 1)]
     level = out < front
     for name, px, pz, turn, _ in rows:
-        if name != style["wall"]:
+        if name != style["wall"] and not name.endswith("-bank"):
             level |= covers(name, *frame(turn, x, z, px, pz), more=3.0) > 0
     e = nd.distance_transform_edt(~level).astype(np.float32) * grid
-    reach = nd.gaussian_filter(np.where(np.array(closed), skirt, min(skirt, 7.0))[np.clip(where.astype(int), 0, len(closed) - 1)].astype(np.float32), 5 / grid) * (1 + 0.16 * noise(x, z, 24, 977, 2))
+    reach = nd.gaussian_filter(np.where(np.array(closed), skirt, skirt if fort.get("soft") else min(skirt, 7.0))[np.clip(where.astype(int), 0, len(closed) - 1)].astype(np.float32), 5 / grid) * (1 + 0.16 * noise(x, z, 24, 977, 2))
     flat = step(np.maximum(reach, 3), 0, e)
     new = mix(old, floor, flat)
-    way = np.zeros(old.shape, np.float32)
-    for kind, px, pz, turn in holes:                                # a road leads through each gate and each gap down to the land
+    way, rubble, luck = np.zeros(old.shape, np.float32), np.zeros(old.shape, np.float32), np.random.default_rng(fort.get("seed", len(fort["name"])) + 11)
+    ragged = noise(x, z, 9, 978, 3)
+    for kind, px, pz, turn in holes:                                # a road leads through each gate and each gap down to the land, each one a little different
+        swing, wave, grade, begin = luck.choice([-1, 1]) * luck.uniform(3, 10), luck.uniform(0, 6), luck.uniform(0.7, 1.0) * STEEP, style["front"] + 3.0
+        off = lambda v: (swing * step(begin + 4, begin + 52, v) + 1.4 * step(begin, begin + 14, v) * np.sin(v / 8 + wave)).astype(np.float32)
         u, v = frame(turn, x, z, px, pz)
+        u = u - off(v)
         s = np.arange(0, 150, 1.0)
-        gx, gz = px + math.sin(turn) * s, pz + math.cos(turn) * s
+        gx, gz = px + math.sin(turn) * s + math.cos(turn) * off(s), pz + math.cos(turn) * s - math.sin(turn) * off(s)
         row, column = (np.clip(((q - o) / grid).astype(int), 0, n - 1) for q, o, n in ((gz, z[0, 0] - grid / 2, old.shape[0]), (gx, x[0, 0] - grid / 2, old.shape[1])))
         there = nd.gaussian_filter1d(nd.gaussian_filter(new, 2 / grid)[row, column].astype(float), 3)
-        begin = style["front"] + 3.0
-        most = STEEP * np.maximum(0, s - begin)
+        most = grade * np.maximum(0, s - begin)
         road = floor + np.clip(there - floor, -most, most)
         # Only as long as the road is not at the height of the land yet, and it never climbs back: after that the land goes on by itself.
-        off = np.abs(road - there) > 0.12
-        end = min(float(s[-1]), float(s[off].max()) if off.any() else begin) + 4
+        apart = np.abs(road - there) > 0.12
+        end = min(float(s[-1]), float(s[apart].max()) if apart.any() else begin) + 4
         here = np.interp(v, s, nd.gaussian_filter1d(road, 1.5)).astype(np.float32)
-        lane = step(LANE + 3 + np.minimum(12, 1.6 * np.abs(here - new)), LANE - 0.5, np.abs(u)) * step(end + 8, end, v) * (v > 0)
-        new = mix(new, here, lane)
-        way = np.maximum(way, step(LANE + 0.5, LANE - 1.5, np.abs(u)) * step(end + 6, end - 2, v) * step(-16, -10, v))
+        wide = LANE + step(end - 16, end + 6, v) * 4 + 1.3 * ragged * step(begin - 1, begin + 6, v)          # it runs out into the land
+        fan = LANE - 1 + 0.55 * np.clip(v - 2, 0, 14)
         if kind == "breach":
+            wide = np.maximum(wide, fan + 1.5 * ragged * (v > 5))
+        lane = step(wide + 3 + np.minimum(12, 1.6 * np.abs(here - new)), wide - 0.5, np.abs(u)) * step(end + 8, end, v) * (v > 0)
+        new = mix(new, here, lane)
+        way = np.maximum(way, step(wide + 0.8, wide - 1.5, np.abs(u)) * step(end + 6, end - 3, v + 5 * ragged * (v > begin + 3)) * step(-16, -10, v))
+        if kind == "breach":                                        # stones lie thick in the gap and thinner in front of it, like water that has run out
             new = new + hump(u, v).astype(np.float32) * (np.abs(v) < 14)
+            rubble = np.maximum(rubble, step(1.12, 0.75, np.abs(u) / (fan + 2) + 0.25 * ragged) * step(21, 9, v + 5 * ragged) * step(-12, -5, v + 3 * ragged))
+            new = new + 0.10 * rubble * noise(x, z, 3, 979, 2)
     new = np.where(level & (way < 0.01), floor, new).astype(np.float32)
+    band = np.zeros(old.shape, bool)
+    if fort.get("bank"):                                            # a rampart of earth behind the face of stone, a dry ditch in front of it
+        gap = np.zeros(old.shape, np.float32)
+        for kind, px, pz, turn in holes:
+            u, v = frame(turn, x, z, px, pz)
+            gap = np.maximum(gap, step(12, CLEAR + 0.5, np.abs(u)) * step(32, 28, np.abs(v)))
+        for name, px, pz, turn, _ in rows:
+            if name.endswith("-post"):
+                gap = np.maximum(gap, step(5.5, 4.2, np.hypot(x - px, z - pz)))
+        band = far < 2.02
+        new = new + ((BANK * step(15, 5.5, -out) * step(0.4, -0.4, out) - 1.5 * step(1.0, 2.2, out) * step(9, 5, out)) * (1 - gap)).astype(np.float32)
 
     # ---- What stands there, in cells of 2 m ----
     cx, cz = (q.reshape(q.shape[0] // (2 // grid), 2 // grid, -1, 2 // grid).mean((1, 3)) for q in (x, z))
     built, taken = np.zeros(cx.shape, np.uint8), np.zeros(cx.shape, bool)
     lanes = np.zeros(cx.shape, bool)
     middle = centre(corners)
+    near_wall = near_line(cx, cz, line)[0]
+    if fort.get("bank"):
+        built[near_wall < 2.02] = SHUT
+        taken |= near_wall < 17
     for kind, px, pz, turn in holes:
         u, v = frame(turn, cx, cz, px, pz)
-        lanes |= (np.abs(u) < CLEAR) & (np.abs(v) < 9)
+        lanes |= (np.abs(u) < CLEAR) & (np.abs(v) < (3.4 if fort.get("bank") else 9))
         taken |= (np.abs(u) < 9) & (v > -22) & (v < 9)
         tx, tz = px - math.sin(turn) * 20, pz - math.cos(turn) * 20
         taken |= near_line(cx, cz, [(tx, tz), middle])[0] < 6.5
@@ -237,20 +390,40 @@ def raise_fort(w, height, fort):
 
     def put(name, px, pz, turn, sink=0.0, size=None):
         code = covers(name, *frame(turn, cx, cz, px, pz))
-        built[(code > 0) & ((built == 0) | (code == WALL))] = code[(code > 0) & ((built == 0) | (code == WALL))]
+        mine = (code > 0) & ((built == 0) | (code == WALL))
+        built[mine] = code[mine]
         model = name if (SCENERY / f"{name}.glb").exists() else STAND_IN.get(name.split("-")[1])
         if model:
             things.append((model, float(px), float(pz), size or SCALE.get(model, 1.0), float(turn), float(sink)))
 
-    for name, px, pz, turn, lift in sorted(rows, key=lambda r: r[0] == style["wall"]):
+    for name, px, pz, turn, lift in sorted(rows, key=lambda r: r[0] in (style["wall"], f"{fort['style']}-ruin")):
         put(name, px, pz, turn, -lift)
     built[lanes] = 0
     walls = built > 0
+    for kind, px, pz, turn in holes:
+        if kind == "breach":
+            stones(fort["style"], px, pz, turn, luck, put, things)
+    for k in fort.get("guns") or []:                                # guns on the walls look out through the battlements
+        (ax, az), (bx, bz) = corners[k], corners[(k + 1) % len(corners)]
+        long = math.dist((ax, az), (bx, bz))
+        ox, oz = (az - bz) / long, (bx - ax) / long
+        if (ax + bx) / 2 * ox + (az + bz) / 2 * oz < middle[0] * ox + middle[1] * oz:
+            ox, oz = -ox, -oz
+        for n in range(int((long - 7) // 5)):
+            t = (n + 0.5) / int((long - 7) // 5) * (long - 7) / long + 3.5 / long
+            put("fort-gun", ax + (bx - ax) * t - ox * 0.5, az + (bz - az) * t - oz * 0.5, math.atan2(ox, oz), -6.5)
+    for px, pz in fort.get("points_at") or []:                      # and on the points of a star
+        a, long = math.atan2(px - middle[0], pz - middle[1]), math.hypot(px - middle[0], pz - middle[1])
+        for side_ in (-0.09, 0.09):
+            put("fort-gun", middle[0] + math.sin(a + side_) * (long - 9), middle[1] + math.cos(a + side_) * (long - 9), a + side_ * 4)
     court = nd.binary_fill_holes(inside.reshape(inside.shape[0] // (2 // grid), 2 // grid, -1, 2 // grid).mean((1, 3)) >= 0.5) & ~walls
 
     # ---- The landmark, and houses along the walls ----
     main = max([h for h in holes if h[0] == "gate"] or holes or [("gate", *corners[0], 0.0)], key=lambda h: math.cos(h[3]))      # its front looks to the gate that the camera sees best
     great = style["great" if fort.get("great") else "small"]
+    if fort.get("mast"):
+        put("fort-mast", *fort["mast"], 0.0)
+        taken |= np.hypot(cx - fort["mast"][0], cz - fort["mast"][1]) < 5
     keep = fort.get("keep")
     room = nd.distance_transform_edt(court) * 2
     if keep is None:
@@ -273,18 +446,23 @@ def raise_fort(w, height, fort):
         put(great, *keep)
         placed.append((great, *keep))
         taken |= covers(great, *frame(keep[2], cx, cz, keep[0], keep[1]), more=8.0 if fort.get("great") else 6.0) > 0
+    grass = np.zeros(cx.shape, np.float32)
+    paths = worn(x, z, holes, keep or None, middle, luck) * inside
     if fort.get("inside") is not None:
         for name, px, pz, turn in fort["inside"]:
             put(name, px, pz, turn)
     else:
-        furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put)
+        beaten = paths.reshape(cx.shape[0], 2 // grid, -1, 2 // grid).mean((1, 3)) > 0.4
+        grass = furnish(fort, style, corners, closed, dice, cx, cz, court, taken | beaten & bool(fort.get("great")), put)
     built[lanes] = 0
     fine = np.repeat(np.repeat(built, 2 // grid, 0), 2 // grid, 1)
-    new = np.where(fine > 0, floor, new)                            # soldiers on the roofs all stand equally high
+    new = np.where((fine == WALL) | (fine == HOUSE) | (fine == SHUT) & ~band & inside, floor, new).astype(np.float32)          # soldiers on the roofs all stand equally high
+    way = np.maximum(way, 0.85 * paths * (fine == 0))
+    grass = np.clip(nd.zoom(nd.gaussian_filter(grass, 1.2), 2 // grid, order=1, grid_mode=True, mode="nearest") * 1.6 - 0.3 + 0.3 * ragged, 0, 1) * inside * (fine == 0) * (1 - paths)
 
     result = {"height": height.astype(np.float32).copy()}
     result["height"][at] = new
-    for name, part, kind in (("built", fine, np.uint8), ("court", inside & (fine == 0), bool), ("way", way, np.float32), ("level", flat, np.float32)):
+    for name, part, kind in (("built", fine, np.uint8), ("court", inside & (fine == 0), bool), ("way", way, np.float32), ("level", flat, np.float32), ("rubble", rubble, np.float32), ("grass", grass, np.float32)):
         result[name] = np.zeros(height.shape, kind)
         result[name][at] = part
     places = lambda kind: [[round(h[1], 1), round(h[2], 1)] for h in holes if h[0] == kind]
@@ -301,40 +479,149 @@ def centre(corners):
     return tuple(float(v) for v in ((p + q) * cross[:, None]).sum(0) / (3 * cross.sum()))
 
 
+def stones(style, px, pz, turn, dice, put, things):
+    """What lies around a gap in the wall: great pieces of it at the sides of the way, and a fan of stones that thins out."""
+    out = lambda u, v: (px + u * math.cos(turn) + v * math.sin(turn), pz - u * math.sin(turn) + v * math.cos(turn))
+    for u, v in ((-8.6, 6.5), (9.4, 7.5), (-11.5, 12), (10.8, 13.5), (8.8, -6), (-9.2, -7)):
+        if dice.random() < 0.9:
+            put(f"{style}-fall", *out(u + dice.uniform(-0.6, 1.2) * np.sign(u), v + dice.uniform(-1, 1)), turn + dice.uniform(-0.7, 0.7) + (math.pi if dice.random() < 0.5 else 0), dice.uniform(0.1, 0.5), dice.uniform(0.75, 1.15))
+    for _ in range(90):
+        v = dice.triangular(-10, 3, 20)
+        half = 6.5 + 0.55 * max(0, v)
+        u = dice.normal(0, 0.5) * half
+        size = dice.uniform(0.3, 0.55) if abs(u) < 5 else dice.uniform(0.4, 1.3)          # in the way of a tank only small ones
+        things.append(("stone", *map(float, out(u, v)), float(size), float(dice.uniform(0, math.tau)), 0.1))
+
+
+def worn(x, z, holes, keep, middle, dice):
+    """Paths across the court, from each gate to the others and to the landmark, 0 to 1. Nobody walks straight."""
+    out = np.zeros(x.shape, np.float32)
+    inner = [(h[1] - math.sin(h[3]) * 9, h[2] - math.cos(h[3]) * 9) for h in holes]
+    hub = (middle[0] + dice.uniform(-5, 5), middle[1] + dice.uniform(-5, 5))
+    ways = [(p, hub) for p in inner]
+    if keep:
+        k = 19 if math.dist(keep[:2], middle) > 24 else 13
+        ways.append((hub, (keep[0] + math.sin(keep[2]) * k, keep[1] + math.cos(keep[2]) * k)))
+    if len(inner) > 2:
+        ways += [(inner[n], inner[n + 1]) for n in range(len(inner) - 1) if dice.random() < 0.6]
+    thin = noise(x, z, 7, 981, 3)
+    for n, (a, b) in enumerate(ways):
+        long = math.dist(a, b) + 0.1
+        bow = dice.uniform(-0.12, 0.12) * long
+        mid = ((a[0] + b[0]) / 2 + (b[1] - a[1]) / long * bow, (a[1] + b[1]) / 2 - (b[0] - a[0]) / long * bow)
+        far = near_line(x, z, land.curve([a, mid, b], 2))[0]
+        half = 3.4 if n < len(inner) else 2.0
+        out = np.maximum(out, step(half + 1.4, half - 1.0, far + 1.6 * thin) * (1 if n < len(inner) else 0.8))
+    return np.maximum(out, step(8, 4, np.hypot(x - hub[0], z - hub[1]) + 2 * thin))
+
+
 def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
-    """Houses with their backs to the wall, a second row in a great fort, and goods in the corners. The ways from the gates to the middle stay open."""
+    """
+    Fills the court. A great one has quarters of different kinds: crowded ones where people live, barracks in rows, gardens with trees and a
+    well, and yards with stores. The ways from the gates to the middle stay open. Returns where grass grows.
+    """
     side = 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(corners, corners[1:] + corners[:1])) > 0 else -1
-    full = ~court | taken
-    great, count = bool(fort.get("great")), 0
-    most = max(12, int(court.sum() * 4 / 750)) if great else 3
-    for row in range(2 if great else 1):
-        for k in dice.permutation(len(corners)):
-            (ax, az), (bx, bz) = corners[k], corners[(k + 1) % len(corners)]
-            long = math.hypot(bx - ax, bz - az)
-            wx, wz = (bx - ax) / long, (bz - az) / long
-            ox, oz = wz * side, -wx * side
-            turn, u = math.atan2(-ox, -oz), 9.0
-            while u < long - 9:
-                name = style["homes"][int(dice.integers(len(style["homes"]))) if count else 0]        # the first one is for soldiers
-                half, deep = reaches(name)
-                back = (style["deep"] if closed[k] else 3.0) + deep + 0.8 + row * (deep * 2 + 9)
-                px, pz = ax + wx * u - ox * back, az + wz * u - oz * back
-                own, wider = (covers(name, *frame(turn, cx, cz, px, pz), more=m) > 0 for m in (0.0, 1.2))
-                if not (own & full).any() and (own.sum() >= half * deep * 0.9) and not (wider & taken).any() and count < most and dice.random() < (0.85 if row == 0 else 0.7):
-                    put(name, px, pz, turn)
-                    taken |= covers(name, *frame(turn, cx, cz, px, pz), more=5.0 if row or dice.random() < 0.4 else 2.5) > 0
-                    full = ~court | taken
-                    count += 1
-                    u += half * 2
-                u += 1.5
-    goods = [("crates", 1.0), ("drums", 0.8), ("sandbags", 1.0)]
-    for _ in range(24 if great else 9):
-        name, size = goods[int(dice.integers(3))]
-        n = np.flatnonzero(~full & ~taken & (nd.distance_transform_edt(court) < 3.2))
+    great, ruined, count, taken = bool(fort.get("great")), fort.get("ruined"), 0, taken.copy()
+    room = nd.distance_transform_edt(court) * 2
+    space = float(court.sum() * 4)
+    most = max(12, int(space / 420)) if great else 1 if ruined else 3
+    seeds, tried = [], np.flatnonzero(court & (room > 8))
+    kinds = list(dice.permutation(["crowd", "garden", "barracks", "yard"])) if great else ["garden" if ruined or fort["style"] == "desert" else "yard"]
+    for n in range(max(4, int(space / 1500)) if great else 1):
+        if len(tried):
+            best = max((int(k) for k in dice.choice(tried, 12)), key=lambda k: min((math.hypot(cx.flat[k] - q[0], cz.flat[k] - q[1]) for q in seeds), default=0) + (0 if great else -room.flat[k]))
+            seeds.append((float(cx.flat[best]), float(cz.flat[best]), kinds[n % len(kinds)]))
+    if not seeds:
+        return np.zeros(cx.shape, np.float32)
+    quarter = np.argmin([np.hypot(cx - q[0], cz - q[1]) for q in seeds], 0)
+    of = lambda px, pz: seeds[int(np.argmin([math.hypot(px - q[0], pz - q[1]) for q in seeds]))][2]
+    edges = []
+    for k, (a, b) in enumerate(zip(corners, corners[1:] + corners[:1])):
+        long = math.dist(a, b)
+        edges.append((a, ((b[0] - a[0]) / long, (b[1] - a[1]) / long), long, closed[k]))
+
+    def house(name, px, pz, turn, more):
+        """Puts a house there if it fits. more: how much stays free around it."""
+        nonlocal count, taken
+        half, deep = reaches(name)
+        view = frame(turn, cx, cz, px, pz)
+        own = covers(name, *view) > 0
+        if count >= most or own.sum() < half * deep * 0.9 or (own & (~court | taken)).any() or (covers(name, *view, more=1.0) > 0)[taken].any():
+            return False
+        put(name, px, pz, turn)
+        taken |= covers(name, *view, more=more) > 0
+        count += 1
+        return True
+
+    chance = {"crowd": (0.95, 1.6), "barracks": (0.85, 2.6), "garden": (0.22, 4.0), "yard": (0.35, 4.0)} if great else {"garden": (0.85, 3.0), "yard": (0.85, 2.5)}
+    for k in dice.permutation(len(edges)):                          # with their backs to the wall
+        (ax, az), (wx, wz), long, shut_ = edges[k]
+        ox, oz = wz * side, -wx * side
+        turn, u = math.atan2(-ox, -oz), 9.0
+        while u < long - 9 and not fort.get("bank"):
+            kind = of(ax + wx * u - ox * 9, az + wz * u - oz * 9)
+            names = style["civil"] if kind == "crowd" else style["homes"]
+            name = names[int(dice.integers(len(names)))] if count else style["homes"][0]                  # the first one is for soldiers
+            half, deep = reaches(name)
+            back = (style["deep"] if shut_ else 3.0) + deep + 0.8 + (dice.uniform(0, 1.5) if kind == "crowd" else 0)
+            if dice.random() < chance[kind][0] and house(name, ax + wx * u - ox * back, az + wz * u - oz * back, turn, chance[kind][1]):
+                u += half * 2
+            u += 1.5
+    if fort.get("bank"):                                            # in a star the houses stand free, sheltered by the earth
+        for near in dice.choice(tried, 60) if len(tried) else ():
+            (ax, az), _, _, _ = min(edges, key=lambda e: math.dist(e[0], (cx.flat[near], cz.flat[near])))
+            house(style["homes"][0], float(cx.flat[near]), float(cz.flat[near]), round(math.atan2(ax - cx.flat[near], az - cz.flat[near]) * 2 / math.pi) * math.pi / 2, 4.0)
+    grass = np.zeros(cx.shape, np.float32)
+    for n, (sx, sz, kind) in enumerate(seeds):
+        mine = court & (quarter == n)
+        (ax, az), (wx, wz), long, _ = min(edges, key=lambda e: float(near_line(np.array([[sx]]), np.array([[sz]]), [e[0], (e[0][0] + e[1][0] * e[2], e[0][1] + e[1][1] * e[2])])[0][0, 0]))
+        turn = math.atan2(-wz * side, wx * side) + (math.pi / 2 if dice.random() < 0.3 else 0)
+        c, s = math.cos(turn), math.sin(turn)
+        spot = lambda u, v: (sx + u * c + v * s, sz - u * s + v * c)
+        free = lambda px, pz: (lambda i: bool(mine.flat[i] and not taken.flat[i]))(int(np.argmin(np.hypot(cx - px, cz - pz))))
+        if kind in ("crowd", "barracks") and great:
+            v, row = -30.0, 0
+            while v < 32:
+                u = -34.0 + dice.uniform(0, 5)
+                while u < 34:
+                    names = style["civil"] if kind == "crowd" else style["homes"][:1]
+                    name = names[int(dice.integers(len(names)))]
+                    px, pz = spot(u + reaches(name)[0], v + (dice.uniform(-0.8, 0.8) if kind == "crowd" else 0))
+                    if of(px, pz) == kind and free(px, pz) and dice.random() < 0.9 and house(name, px, pz, turn + (math.pi if row % 2 else 0) + (dice.uniform(-0.06, 0.06) if kind == "crowd" else 0), 1.4 if kind == "crowd" else 2.4):
+                        u += reaches(name)[0] * 2
+                    u += 2.0 if kind == "crowd" else 3.0
+                v += 9.0 if kind == "crowd" and row % 2 == 0 else 15.0
+                row += 1
+        elif kind == "garden":
+            grass[mine] = 1
+            for m in range(40 if great else 26):
+                near = dice.choice(np.flatnonzero(mine))
+                px, pz = cx.flat[near] + dice.uniform(-1, 1), cz.flat[near] + dice.uniform(-1, 1)
+                if free(px, pz):
+                    name, low, high = style["trees"][int(dice.integers(len(style["trees"])))]
+                    put(name, px, pz, dice.uniform(0, math.tau), 0.15, dice.uniform(low, high))
+                    taken = taken | (np.hypot(cx - px, cz - pz) < 4.2)
+        else:
+            for m in range(9 if great else 3):                      # stores in rows
+                px, pz = spot((m % 3 - 1) * 9, (m // 3 - 1) * 8) if great else (cx.flat[k_] , cz.flat[k_]) if (k_ := int(dice.choice(np.flatnonzero(mine)))) >= 0 else (0, 0)
+                if free(px, pz) and dice.random() < 0.8:
+                    most += 1
+                    house("fort-stores", px, pz, turn, 3.0)
+        if kind in ("garden", "yard") or n == 0:                    # a well
+            for near in dice.choice(np.flatnonzero(mine), 12) if mine.any() else ():
+                most += 1
+                if room.flat[near] > 6 and house("fort-well", float(cx.flat[near]), float(cz.flat[near]), turn, 4.0):
+                    break
+                most -= 1
+    edge = nd.distance_transform_edt(court)
+    for _ in range(24 if great else 5 if ruined else 9):            # goods in the corners
+        name, size = [("crates", 1.0), ("drums", 0.8), ("sandbags", 1.0)][int(dice.integers(3))]
+        n = np.flatnonzero(court & ~taken & (edge < 3.2))
         if len(n):
             m = int(dice.choice(n))
             put(name, cx.flat[m], cz.flat[m], dice.uniform(0, math.tau), 0.05, size * dice.uniform(0.8, 1.0))
             taken |= np.hypot(cx - cx.flat[m], cz - cz.flat[m]) < 5
+    return grass
 
 
 # ---------------------------------------------------------------- the test
@@ -348,6 +635,17 @@ TESTS = {
     "small-delta": dict(style="delta", great=False, floor=5.0, corners=[(182, 228), (182, 180), (232, 180), (232, 228)], gates=[(3, 0.5)], breaches=[(0, 0.5)], skirt=14),
     "small-desert": dict(style="desert", great=False, floor=6.0, corners=[(184, 232), (174, 190), (212, 170), (244, 196), (234, 236)], gates=[(4, 0.5)], breaches=[(1, 0.5)], skirt=16),
     "small-storm": dict(style="storm", great=False, floor=6.0, corners=[(184, 230), (180, 186), (226, 178), (238, 224)], gates=[(3, 0.5)], breaches=[(1, 0.5)], skirt=14),
+    "tower-storm": dict(style="storm", kind="tower", great=False, floor=6.0, corners=[(184, 230), (180, 186), (226, 178), (238, 224)], gates=[(3, 0.5)], breaches=[(1, 0.5)], skirt=14),
+    "tower-desert": dict(style="desert", kind="tower", great=False, floor=6.0, corners=[(184, 232), (174, 190), (212, 170), (244, 196), (234, 236)], gates=[(4, 0.5)], breaches=[(0, 0.5)], skirt=14),
+    "star-north": dict(style="north", kind="star", great=False, floor=6.0, corners=[(182, 232), (180, 178), (234, 178), (240, 232)], gates=[(3, 0.5)], breaches=[(1, 0.5)], skirt=18),
+    "star-storm": dict(style="storm", kind="star", points=5, great=False, floor=6.0, corners=[(182, 232), (180, 178), (234, 178), (240, 232)], gates=[(3, 0.5), (2, 0.5)], breaches=[], skirt=18),
+    "battery-storm": dict(style="storm", kind="battery", great=False, floor=6.0, corners=[(184, 230), (180, 186), (226, 178), (238, 224)], to=(60, 260), gates=[(2, 0.5)], breaches=[], skirt=12),
+    "battery-north": dict(style="north", kind="battery", great=False, floor=6.0, corners=[(184, 230), (180, 186), (226, 178), (238, 224)], to=(60, 230), gates=[(2, 0.5)], breaches=[(0, 0.5)], skirt=12),
+    "battery-delta": dict(style="delta", kind="battery", great=False, floor=5.0, corners=[(184, 230), (180, 186), (226, 178), (238, 224)], to=(210, 330), gates=[(1, 0.5)], breaches=[], skirt=12),
+    "barrier-north": dict(style="north", kind="barrier", great=False, floor=6.0, line=[(150, 216), (200, 226), (258, 214)], to=(200, 330), gates=[(200, 226)], breaches=[(240, 220)], skirt=18),
+    "barrier-desert": dict(style="desert", kind="barrier", great=False, floor=6.0, corners=[(184, 232), (174, 190), (212, 170), (244, 196), (234, 236)], gates=[(4, 0.5)], breaches=[], skirt=18),
+    "ruin-delta": dict(style="delta", kind="ruin", great=False, floor=5.0, corners=[(176, 232), (182, 176), (236, 172), (250, 214), (216, 246)], gates=[(4, 0.5)], breaches=[(1, 0.5)], skirt=14),
+    "ruin-desert": dict(style="desert", kind="ruin", great=False, floor=6.0, corners=[(178, 236), (170, 186), (212, 162), (252, 196), (240, 240)], gates=[(4, 0.5)], breaches=[(1, 0.5)], skirt=16),
 }
 
 
@@ -372,7 +670,7 @@ def walk(height, built, start, wide):
 
 def check(w, fort, result):
     """Closed for tanks except at gates and gaps, and each of these lets a tank of three cells through. Returns what is wrong."""
-    wrong = []
+    wrong, fort = [], shape(fort, STYLES[fort["style"]])
     h, built = land.cells(result["height"], w), land.cells(result["built"], w, np.max)
     if (built != land.cells(result["built"], w, np.min)).any():
         wrong.append("built is not in whole cells")
@@ -408,7 +706,7 @@ def check(w, fort, result):
     share = nd.binary_dilation(reached, np.ones((3, 3)))[court].mean()
     if share < 0.85:
         wrong.append(f"tanks reach only {share:.0%} of the court")
-    under = h[(built > 0) & (land.cells(result["way"], w) < 0.01)]
+    under = h[(built == WALL) | (built == HOUSE)]
     if np.ptp(under) > 0.02:
         wrong.append(f"the ground under the walls is uneven by {np.ptp(under):.2f} m")
     count = {}
@@ -491,11 +789,14 @@ def view(w, result, level, size, way, middle, span, sun=(-0.55, 0.80, 0.42), sha
     ground = np.array([0.42, 0.45, 0.29]) + fine * 0.05
     ground = mix(ground, np.array([0.55, 0.50, 0.40]) + fine * 0.05, step(0.8, 1.0, result["level"][part])[..., None] * 0.9)
     ground = mix(ground, np.array([0.60, 0.54, 0.42]) + fine * 0.04, result["way"][part][..., None])
+    ground = mix(ground, np.array([0.42, 0.46, 0.28]) + fine * 0.05, result["grass"][part][..., None] * 0.85)
+    ground = mix(ground, np.array([0.66, 0.63, 0.57]) + fine * 0.10, result["rubble"][part][..., None] * 0.8)
     ground = mix(ground, [0.62, 0.57, 0.44], step(1.6, 0.6, h[part])[..., None])
     quads = lambda q: np.concatenate([np.stack([q[1:, :-1], q[1:, 1:], q[:-1, 1:]], 2), np.stack([q[1:, :-1], q[:-1, 1:], q[:-1, :-1]], 2)]).reshape(-1, 3, q.shape[-1])
     points, normals, shades, skins = [quads(p)], [quads(n)], [quads(ground)], [np.full(len(quads(p)), -1)]
     pictures, names = [], []
     for name, x, z, scale, turn, sink in result["things"]:
+        name, scale = ("boulder", scale * 0.35) if name == "stone" else (name, scale)        # the game makes its stones by itself
         if (name, level) not in cache:
             cache[name, level] = load(name, level), *(np.asarray(Image.open(OUT / f"{name}_{kind}.webp").convert("RGB" if kind == "colour" else "RGBA")).astype("f4") / 255 for kind in ("colour", "detail"))
         if name not in names:

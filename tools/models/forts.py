@@ -214,12 +214,12 @@ def wedge_stones(s, half, spring, rise, top, tone=PALE, wide=0.8, shape=2.0):
 
 # ---------------------------------------------------------------- what the walls are made of
 
-COLD, COLDER = (136, 137, 134), (112, 116, 118)
+COLD, COLDER = (122, 124, 122), (94, 99, 102)
 CHALK, FALU, OCHRE_N = (212, 210, 200), (132, 58, 44), (190, 144, 74)
 TURF, HAY = (92, 104, 58), (136, 130, 82)
 CLAY, FIRED = (142, 88, 68), (166, 106, 80)
 TILE, GLAZE = (158, 92, 62), (74, 98, 84)
-MUD, STRAWY, PLASTER = (188, 152, 110), (206, 174, 130), (216, 192, 154)
+MUD, STRAWY, PLASTER, EARTH = (166, 112, 80), (188, 138, 102), (226, 212, 184), (148, 100, 72)      # red earth, so that the walls stand out from the sand
 
 
 def foot(s, y, high=1.0, colour=(66, 70, 46)):
@@ -318,19 +318,19 @@ def tiles(s, colour=TILE, trim=GLAZE, old=0.5):
 def mud(s, colour=MUD, holes=(), smooth=0.0):
     """Mud brick under a coat of clay and straw that is laid on anew after each rain. holes: heights with the ends of palm beams."""
     s.fill(colour, 0.06, 2.0)
-    s.put(np.clip(s.rough(2.2, 5) * 0.8, 0, 1), STRAWY, 0.7)
-    s.put(np.clip(s.rough(1.1, 5) - 0.35, 0, 1), (160, 124, 88), 0.7)
-    s.streaks(0, 99, 0, 3.5, 0.38 * (1 - smooth), (134, 102, 74), 0.25)
+    s.put(np.clip(s.rough(2.2, 5) * 0.8, 0, 1), tuple(min(235, 1.12 * c) for c in colour), 0.6)
+    s.put(np.clip(s.rough(1.1, 5) - 0.35, 0, 1), tuple(0.86 * c for c in colour), 0.7)
+    s.streaks(0, 99, 0, 3.5, 0.38 * (1 - smooth), (118, 84, 62), 0.25)
     bare = np.clip((s.rough(1.2, 5) - 0.72 + 0.2 * smooth) * 6, 0, 1)          # the coat has fallen off and shows the bricks
     old = s.c.copy()
-    s.bricks(tone=(164, 128, 92), long=0.5, high=0.2, joint=(186, 152, 112))
+    s.bricks(tone=(158, 110, 80), long=0.5, high=0.2, joint=(182, 140, 104))
     s.c = old + (s.c - old) * bare[..., None]
     s.times(1 + 0.025 * s.grain())
     for y in holes:
         a = (np.abs(s.x / 1.0 % 1 - 0.5) < 0.09) * s.area(-1, y, 999, y + 0.17)
         s.put(a, (70, 52, 38), 0.9)
         s.times(1 - 0.22 * (np.abs(s.x / 1.0 % 1 - 0.5) < 0.09) * s.area(-1, y + 0.17, 999, y + 0.8, 0.3))
-    foot(s, s.h - 1.4, 0.9, (150, 122, 90))
+    foot(s, s.h - 1.4, 0.9, (140, 102, 76))
     s.up += 0.03 * s.rough(0.6, 3)
     s.r[:] = 0.95
 
@@ -338,7 +338,7 @@ def mud(s, colour=MUD, holes=(), smooth=0.0):
 def mud_cap(s):
     """Panel "cap": to 0.55 the top, below it the inner side."""
     mud(s, STRAWY)
-    s.put(s.area(-1, -1, 99, 0.55), PLASTER, 0.45)
+    s.put(s.area(-1, -1, 99, 0.55), PLASTER, 0.8)
 
 
 def brick_cap(s):
@@ -1063,9 +1063,9 @@ def beams(m, y, spots, l, long=0.7):
         m.bar((x, y, z), (x + a * long, y + 0.05, z + b * long), 0.2, "wood", l, 3)
 
 
-def desert_skins(m, wide=8.0, high=10.0, wrap=False, holes=(2.6,), more=None):
+def desert_skins(m, wide=8.0, high=10.0, wrap=False, holes=(2.6,), more=None, colour=MUD):
     def wall(s):
-        mud(s, MUD, holes)
+        mud(s, colour, holes)
         if more:
             more(s)
     m.skin("wall", wide, high, wall, 1.0, wrap)
@@ -1182,9 +1182,9 @@ def desert_keep():
             s.put(s.area(x - 0.45, 5.35, x + 0.45, 5.55), PLASTER, 0.8)
         for x in np.arange(3.7, s.w - 1, 6.2):
             slit(s, x, 8.4, 1.0, 0.2)
-    desert_skins(m, 24.5, 15.5, holes=(3.2,), more=openings)
+    desert_skins(m, 24.5, 15.5, holes=(3.2,), more=openings, colour=PLASTER)
     m.skin("low", 30.8, 8.4, lambda s: (mud(s, MUD, (1.0,)), [slit(s, x, 2.8, 0.9, 0.2) for x in np.arange(2.5, 30, 3.5)]), 0.75)
-    m.skin("round", 19.2, 24.0, lambda s: (mud(s, STRAWY, (2.2, 9.4)), [s.hole(x, y, 0.6, 1.3, (60, 46, 36)) for x, y in ((3, 4.4), (9.6, 4.4), (16, 4.4), (6, 12), (13, 12))]), 0.7, True)
+    m.skin("round", 19.2, 24.0, lambda s: (mud(s, PLASTER, (2.2, 9.4)), [s.hole(x, y, 0.6, 1.3, (60, 46, 36)) for x, y in ((3, 4.4), (9.6, 4.4), (16, 4.4), (6, 12), (13, 12))]), 0.7, True)
     m.skin("walk", 30, 24, packed, 0.35)
     m.skin("yard", 10, 8.4, lambda s: (packed(s, (196, 178, 146)), s.put(s.spot(5, 4.2, 1.5, 0.05, 0), (84, 122, 116), 0.9), s.put(s.spot(5, 4.2, 1.8, 0.05, 0) - s.spot(5, 4.2, 1.5, 0.05, 0), (222, 206, 176), 0.9), [s.put(s.spot(x, y, 0.8, 0.5), (74, 96, 54), 0.9) for x, y in ((1.5, 1.4), (8.4, 1.6), (1.5, 7), (8.6, 7))]), 0.6)
     def arcade(s):
@@ -1253,9 +1253,9 @@ def desert_keep():
 def desert_watch():
     m = Model("desert-watch", 512, 86)
     m.deep = 0.5
-    desert_skins(m, 13, 9, holes=())
+    desert_skins(m, 13, 9, holes=(), colour=PLASTER)
     def body(s):
-        mud(s, STRAWY, (1.7, 6.6))
+        mud(s, PLASTER, (1.7, 6.6))
         for x, y in ((3, 3.4), (9, 3.4), (6, 8.2), (12, 8.2)):
             s.hole(x, y, 0.5, 1.2, (60, 46, 36))
         s.window(6.5, 12.6, 1.3, 2.3, "door", (112, 82, 56), (226, 206, 170))
@@ -1469,8 +1469,280 @@ def storm_barracks():
     return m
 
 
+# ---------------------------------------------------------------- pieces that every style has: posts, gun towers, earth walls, ruins
+
+def dress(m, style, wide=8.0, high=8.2, more=None):
+    """The skins of one style: wall, cap (top and inner side of battlements), floor, rough (broken stone), roof."""
+    wall = {"north": rubble_wall, "delta": bricks, "desert": mud, "storm": lambda s: (granite(s, (GRANITE, WARM), 0.44, 0.8), damp(s, 0.2, 4, 0.6), foot(s, s.h - 1.4, 1.0))}[style]
+    m.skin("wall", wide, high, lambda s: (wall(s), more(s) if more else None), 1.0)
+    m.skin("cap", 3, 2.1, {"north": cap_paint, "delta": brick_cap, "desert": mud_cap, "storm": cap_paint}[style], 0.7)
+    m.skin("floor", 8, 8, {"north": turf, "delta": lambda s: flags(s, 0.8, (152, 134, 114)), "desert": packed, "storm": flags}[style], 0.7)
+    m.skin("rough", 4, 3, {"north": lambda s: rubble_wall(s, 0.7), "delta": lambda s: bricks(s, None, 0.3), "desert": lambda s: mud(s, STRAWY), "storm": lambda s: granite(s, (GRANITE, PALE), 0.7, 1.2)}[style], 0.6)
+    m.skin("wood", 1.2, 1.2, boards((112, 88, 64), 0.2), 0.4)
+    m.skin("iron", 1.0, 1.0, one((62, 64, 64), 0.12, 0.3), 0.3)
+
+
+def rim(m, style, r, count, y, l, inner=0.55):
+    """Battlements around a tower whose floor is at y."""
+    if style == "desert":
+        ring_teeth(m, r, count, l.replace("3", ""), y0=y - 0.3, sill=y + 0.65, top=y + 1.25, tip=y + 1.9), ring_teeth(m, r, 8, "3", plain=True, y0=y - 0.3, sill=y + 0.65, top=y + 1.25, tip=y + 1.9)
+        return
+    for level_, n in (("0", count), ("1", count), ("2", max(5, count // 2)), ("3", 0)):
+        turns, solid = ([x for k in range(n) for x in (k / n, (k + 0.62) / n)] + [1.0], [1, 0] * n) if n else ([k / 6 for k in range(7)], [0] * 6)
+        ring = lambda far: [(far * np.sin(t * 2 * PI), far * np.cos(t * 2 * PI)) for t in turns]
+        crenels(m, ring(r), ring(r - inner), solid, y - 0.3, y, y + (0.6 if n else 1.0), y + 1.3, "wall", "cap", level_, True, 0.1)
+
+
+def post(style):
+    """A small round tower for the corners of small forts; soldiers stand on it."""
+    m = Model(f"{style}-post", 256, 101)
+    m.deep, r = 0.5, 4.0 if style == "north" else 3.1
+    dress(m, style, 2 * PI * r / 2 + 0.6, 8.2, lambda s: [slit(s, x, 3.0, 0.9) for x in (1.6, 1.6 + PI * r / 2)])
+    if style == "north":
+        m.skin("roof", 3.6, 1.6, copper, 0.6)
+        m.skin("lime", 3.6, 2.4, lambda s: (lime(s, 0.1), [slit(s, x, 0.7, 0.8) for x in (0.6, 1.8, 3.0)]), 0.7)
+    for l, n in (("0", 18), ("1", 12), ("2", 8), ("3", 6)):
+        around(m, [(r + 0.7, DEEP), (r + 0.1, 3.5), (r - 0.1, FLOOR - 0.2)] if l in "01" else [(r + 0.6, DEEP), (r, FLOOR - 0.2)], n, "wall", l, 2)
+        disc_floor(m, r - 0.2, FLOOR, n, "floor", l)
+    rim(m, style, r + 0.12, 9 if style == "north" else 7, FLOOR, "0123")
+    if style == "north":
+        with m.at(0, 0, 2.4):
+            around(m, [(0.85, FLOOR), (0.85, 8.9)], 6, "lime", "012"), around(m, [(1.15, 8.8), (0.1, 10.4)], 6, "roof", "0123")
+    else:
+        m.bar((0, FLOOR, 0), (0, 11.0, 0), 0.14, "wood", "012", 3, 0.07)
+        m.skin("flag", 1.9, 1.0, one({"delta": (196, 150, 60), "desert": (62, 104, 104), "storm": (92, 104, 118)}[style], 0.08, 0.5), 0.3)
+        flag(m, 0, 10.9, 0, 1.7, 0.9, "flag", "01", 0.4), flag(m, 0, 10.9, 0, 1.7, 0.9, "flag", "2", 0.4, 1)
+    return m
+
+
+def drum(style):
+    """A great round gun tower with a smaller one on top. Soldiers and old guns stand on the ring. Its door is at the back, towards the yard."""
+    m = Model(f"{style}-drum", 512, 102)
+    m.deep = 0.5
+    white = {"north": lambda s: lime(s), "delta": bricks, "desert": lambda s: mud(s, PLASTER), "storm": lambda s: granite(s, (GRANITE, PALE), 0.42, 0.8)}[style]
+    def ports(s):
+        for x in np.arange(2.6, s.w, 5.0):
+            far = np.hypot(s.x - x, np.minimum(0, s.y - 2.6))
+            s.put((far < 1.15) * (s.y < 4.4), PALE if style != "desert" else PLASTER, 0.8)
+            a = (far < 0.8) * (s.y < 4.0)
+            s.put(a, (38, 34, 32), 0.97)
+            s.up -= 0.1 * a
+        s.put(s.area(-1, 0.75, 999, 1.0), PALE if style != "desert" else PLASTER, 0.6)
+    dress(m, style, PI * 9.7, 8.4, ports)
+    m.skin("upper", PI * 4.8, 6.4, lambda s: (white(s), [s.window(x, 1.6, 0.8, 1.3, "glass", (92, 98, 96), PALE) for x in np.arange(1.9, s.w, 3.7)]), 0.9)
+    m.skin("plate", 19.2, 19.2, {"north": lambda s: flags(s, 0.9, (134, 134, 128)), "delta": lambda s: flags(s, 0.9, (152, 134, 114)), "desert": packed, "storm": lambda s: flags(s, 0.9)}[style], 0.4)
+    m.skin("door", 2.4, 3.4, lambda s: (white(s), s.window(1.2, 0.5, 1.6, 2.9, "door", (96, 66, 50), PALE)), 0.7)
+    for l, n in (("0", 32), ("1", 22), ("2", 14), ("3", 8)):
+        around(m, [(10.6, DEEP), (9.8, 3.0), (9.45, FLOOR - 0.2)] if l in "01" else [(10.5, DEEP), (9.5, FLOOR - 0.2)], n, "wall", l, 2)
+        disc_floor(m, 9.0, FLOOR, n, "plate", l)
+        around(m, [(4.9, FLOOR), (4.5, 12.4)], n // 2 - n // 2 % 2, "upper", l, 2)
+    rim(m, style, 9.6, 16, FLOOR, "0123", 0.9)
+    for k in range(6):
+        a = (k + 0.5) * PI / 3
+        gun(m, np.sin(a) * 7.4, FLOOR, np.cos(a) * 7.4, a, "01")
+    with m.at(turn=PI):
+        m.box(-1.2, 1.2, FLOOR, FLOOR + 3.3, 4.3, 5.1, "door", "cap", "01", without="bk"), m.box(-1.2, 1.2, DEEP, 3.3, 9.3, 10.2, "door", "cap", "012", without="bk")
+    if style == "north":
+        m.skin("roof", PI * 5.4, 6.6, copper, 0.7)
+        for l, n in (("0", 20), ("1", 14), ("2", 8), ("3", 6)):
+            around(m, [(5.4, 12.2), (3.0, 14.6), (0.15, 18.4)] if l in "01" else [(5.4, 12.2), (0.15, 18.4)], n, "roof", l, 2)
+        m.bar((0, 18.2, 0), (0, 20.6, 0), 0.14, "iron", "012", 3, 0.06)
+    elif style == "delta":
+        m.skin("tiles", 12, 5.6, tiles, 0.9)
+        m.skin("ridge", 0.9, 3.0, one(GLAZE, 0.1, 0.4), 0.3), m.skin("beam", 3, 3, boards((74, 48, 38), 0.4), 0.3)
+        eaves(m, 5.7, 5.7, 12.2, 4.2)
+        m.bar((0, 16.2, 0), (0, 18.4, 0), 0.4, "ridge", "012", 4, 0.06)
+    else:
+        for l, n in (("0", 16), ("1", 12), ("2", 8), ("3", 6)):
+            disc_floor(m, 4.3, 12.4, n, "floor", l)
+        rim(m, style, 4.75, 10, 12.4, "0123")
+        m.bar((0, 12.4, 0), (0, 19.5, 0), 0.2, "wood", "012", 3, 0.1)
+        m.skin("flag", 3.2, 1.3, one((206, 178, 120) if style == "desert" else (92, 104, 118), 0.08, 0.5), 0.4)
+        flag(m, 0, 19.3, 0, 3.0, 1.2, "flag", "01", 0.5), flag(m, 0, 19.3, 0, 3.0, 1.2, "flag", "2", 0.5, 1)
+        if style == "storm":
+            gun(m, 0.6, 12.4, 1.4, 0.5, "01", 1.3)
+    return m
+
+
+def bank(style):
+    """The face of an earth wall: 3.4 m of stone, wood or brick, and a low breastwork of earth on it. The earth behind it is the ground itself (tools/maps/forts.py)."""
+    m = Model(f"{style}-bank", 256, 103)
+    m.repeats, m.deep, top = True, 0.55, 3.5
+    dress(m, style, 8.0, 7.0)
+    green = style in ("north", "storm")
+    m.skin("earth", 8, 1.6, turf if green else lambda s: packed(s, EARTH if style == "desert" else (150, 116, 90)), 0.8, True)
+    section = [(0.0, top), (0.6, top + 0.8), (1.5, top + 0.85), (1.7, top - 0.4)]
+    line = [(-4.3, 0.7), (-0.9, 0.7), (-0.4, 0.7), (0.4, 0.7), (0.9, 0.7), (4.3, 0.7)]
+    breastwork(m, line, [0, 0, 1, 0, 0], section, top + 0.2, ("earth", "earth", "earth"), "01"), breastwork(m, [line[0], line[-1]], [0], section, top + 0.2, ("earth", "earth", "earth"), "23")
+    quad(m, [(-4.3, -3.4, 1.7), (4.3, -3.4, 1.7), (4.3, top, 0.8), (-4.3, top, 0.8)], "wall")
+    m.box(-4.3, 4.3, top - 0.25, top + 0.05, 0.7, 1.0, "cap", l="01", without="blrk")
+    for s in (-1, 1):
+        q = [(s * 4.3, -3.4, 1.7), (s * 4.3, -3.4, -1.0), (s * 4.3, top + 0.8, -0.8), (s * 4.3, top + 0.5, 0.3)]
+        quad(m, q if s > 0 else [q[1], q[0], q[3], q[2]], "rough", "012")
+    for x in (-3.0, -1.6, 1.6, 3.0):                                        # baskets of earth
+        with m.at(x, top - 0.4, -1.4):
+            around(m, [(0.42, 0), (0.45, 1.0)], 6, "wood", "01"), disc_floor(m, 0.44, 0.98, 6, "earth", "01")
+    return m
+
+
+def ruin(style):
+    """8 m of wall that has come down to the height of a man in the middle. Nobody stands on it."""
+    m = Model(f"{style}-ruin", 256, 104)
+    m.deep = 0.5
+    dress(m, style, 8.2, 8.0)
+    front, back = (2.6, -3.0) if style == "north" else (1.9, -2.1)
+    slope_ = 1.5 if style == "north" else 0.6
+    for l, xs, ys in (("01", [-4, -3.2, -3.2, -2.1, -1.9, -1.0, -0.4, 0.9, 1.0, 2.0, 2.1, 3.0, 3.0, 4], [6.0, 5.7, 4.5, 4.2, 3.0, 2.6, 1.5, 1.2, 2.1, 2.5, 3.9, 4.1, 5.0, 5.3]), ("2", [-4, -2.2, 0.4, 2.8, 4], [6.0, 4.1, 1.7, 4.0, 5.2]), ("3", [-4, 0.4, 4], [6.0, 1.7, 5.2])):
+        f = lambda y: front + slope_ * (FLOOR - y) / 8
+        for (xa, ya), (xb, yb) in zip(zip(xs, ys), zip(xs[1:], ys[1:])):
+            m.face([(xa, DEEP, f(DEEP)), (xb, DEEP, f(DEEP)), (xb, yb, f(yb)), (xa, ya, f(ya))], "wall", [(xa + 4, 8.0), (xb + 4, 8.0), (xb + 4, 6.5 - yb), (xa + 4, 6.5 - ya)], l)
+            m.face([(xb, DEEP, back), (xa, DEEP, back), (xa, ya - 0.5, back), (xb, yb - 0.5, back)], "wall", [(4 - xb, 8.0), (4 - xa, 8.0), (4 - xa, 7.0 - ya), (4 - xb, 7.0 - yb)], l)
+            m.face([(xa, ya, f(ya)), (xb, yb, f(yb)), (xb, yb - 0.5, back), (xa, ya - 0.5, back)], "rough", [(0, 3), (np.hypot(xb - xa, yb - ya), 3), (np.hypot(xb - xa, yb - ya), 0), (0, 0)] if l != "3" else [(0, 3), (3, 3), (3, 0), (0, 0)], l)
+        for s, y in ((-1, ys[0]), (1, ys[-1])):
+            q = [(s * 4, DEEP, f(DEEP)), (s * 4, DEEP, back), (s * 4, y - 0.5, back), (s * 4, y, f(y))]
+            quad(m, q if s > 0 else [q[1], q[0], q[3], q[2]], "rough", l)
+    dice = np.random.default_rng(5)
+    for n in range(14):                                                     # what came down lies at its feet
+        size, x = dice.uniform(0.5, 1.1), dice.normal(0.5, 1.7)
+        z = (front + 0.8 + dice.uniform(0, 1.6)) if n % 2 else back - 0.4 - dice.uniform(0, 1.6)
+        with m.at(float(np.clip(x, -3.8, 3.8)), 0.45 * size, z, dice.uniform(0, 6), dice.uniform(-0.4, 0.4), dice.uniform(-0.4, 0.4)):
+            m.box(-size * 0.8, size * 0.8, -0.8 * size, 0.1, -size * 0.55, size * 0.55, "rough", l="012" if n < 5 else "01", without="b", taper=0.1 * size)
+    return m
+
+
+def fall(style):
+    """A great piece of wall that lies where it has fallen, its face still whole."""
+    m = Model(f"{style}-fall", 256, 105)
+    m.deep = 0.5
+    dress(m, style, 4.6, 3.2)
+    dice = np.random.default_rng(9)
+    with m.at(0, 0.7, 0, 0, 0.30, 0.16):
+        ring = [(-2.2, 1.2), (-0.6, 1.5), (1.3, 1.25), (2.3, 0.7), (1.8, -1.0), (0.2, -1.5), (-1.7, -1.1)]
+        for l, pts in (("01", ring), ("2", ring[::2]), ("3", ring[::2])):
+            low = [(x * 1.06 + dice.uniform(-0.15, 0.15), z * 1.06) for x, z in pts]
+            walls(m, low, pts, -1.5, 0.75, "rough", l), level(m, pts, 0.75, "wall", l)
+        m.box(-1.5, 0.3, 0.7, 1.35, -0.9, 0.5, "cap", l="01", without="b", taper=0.1)
+    for n in range(9):
+        size, a = dice.uniform(0.3, 0.65), dice.uniform(0, 6.28)
+        with m.at(np.sin(a) * 2.6, 0.3 * size, np.cos(a) * 2.1, a, dice.uniform(-0.4, 0.4), 0.2):
+            m.box(-size, size, -size, 0.3 * size, -size * 0.7, size * 0.7, "rough", l="01" if n > 3 else "012", without="b", taper=0.12 * size)
+    return m
+
+
+# ---------------------------------------------------------------- what stands in the courts
+
+def fort_gun():
+    m = Model("fort-gun", 256, 111)
+    gun_skins(m)
+    gun(m, 0, 0, 0, 0, "01", 1.15)
+    m.bar((0, 0.98, -1.1), (0, 1.12, 1.7), 0.58, "iron", "23", 3, 0.36), m.box(-0.45, 0.45, 0.1, 0.8, -1.3, 0.6, "wood", l="23", without="b")
+    for x in (-0.55, 0.55):
+        for z in (-0.95, 0.35):
+            with m.at(x, 0.36, z, PI / 2):
+                m.face([(0.36 * np.cos(a), 0.36 * np.sin(a), 0.1 * np.sign(x)) for a in np.arange(4) * PI / 2], "wood", m.all_of("wood"), "01")
+                m.face([(0.36 * np.cos(a), 0.36 * np.sin(a), 0.1 * np.sign(x)) for a in np.arange(4) * PI / 2 + PI / 4], "wood", m.all_of("wood"), "0")
+    return m
+
+
+def fort_well():
+    """A round well under a little roof."""
+    m = Model("fort-well", 256, 112)
+    m.skin("ring", 5.6, 1.4, lambda s: (granite(s, (PALE, WARM), 0.35, 0.6), foot(s, 1.1, 0.4)), 1.0)
+    m.skin("water", 1.4, 1.4, one((38, 52, 54), 0.05, 0.5, 0.2), 0.5)
+    m.skin("wood", 1.2, 1.2, boards((112, 88, 64), 0.2), 0.5)
+    m.skin("roof", 3.4, 1.8, boards((104, 88, 72), 0.3), 0.8)
+    for l, n in (("0", 14), ("1", 10), ("2", 7), ("3", 5)):
+        around(m, [(1.5, -0.4), (1.45, 0.95)], n, "ring", l), around(m, [(1.45, 0.95), (1.05, 0.98)], n, "ring", l), around(m, [(1.05, 0.98), (1.05, 0.4)][::1], n, "ring", l) if l in "01" else None
+        disc_floor(m, 1.1, 0.5 if l in "01" else 0.97, n, "water", l)
+    for s in (-1, 1):
+        m.bar((s * 1.3, 0.8, 0), (s * 1.3, 3.0, 0), 0.18, "wood", "012", 3)
+        q = [(-1.7, 2.5, s * 1.3), (1.7, 2.5, s * 1.3), (1.7, 3.4, 0), (-1.7, 3.4, 0)]
+        quad(m, q if s > 0 else [q[1], q[0], q[3], q[2]], "roof")
+    m.bar((-1.3, 2.2, 0), (1.3, 2.2, 0), 0.22, "wood", "01", 5), m.bar((0.1, 2.2, 0), (0.1, 1.0, 0), 0.05, "wood", "01", 2)
+    return m
+
+
+def fort_stores():
+    """Boxes and barrels under a cloth."""
+    m = Model("fort-stores", 256, 113)
+    m.skin("cloth", 5.2, 4.6, lambda s: (s.fill((122, 118, 86), 0.08, 0.8), s.times(1 + 0.12 * s.noise(0.6)), s.streaks(0, 9, 0.5, 3, 0.4), [s.put(s.area(x, -1, x + 0.06, 9), (92, 84, 66), 0.8) for x in (1.2, 2.6, 4.0)]), 0.8)
+    m.skin("box", 1.6, 1.2, lambda s: (boards((150, 120, 82), 0.2, True)(s), s.put(np.maximum(s.area(-1, -1, 0.12, 9), s.area(1.48, -1, 9, 9)), (112, 88, 60), 0.8)), 0.7)
+    m.skin("barrel", 2.4, 1.0, lambda s: (boards((120, 88, 60), 0.18)(s), [s.put(s.area(-1, y, 9, y + 0.08), (66, 62, 58), 0.9) for y in (0.12, 0.45, 0.8)]), 0.6)
+    a, b, c = np.linspace(-2.6, 2.4, 6), np.linspace(-1.4, 1.4, 6), [0.1, 1.45, 1.75, 1.6, 1.35, 0.1]
+    for l, k in (("01", 1), ("23", 5)):
+        xs = a[::k]
+        zs, hs = (b, c) if k == 1 else (b[[0, 1, 4, 5]], [0.1, 1.5, 1.4, 0.1])
+        p = np.stack([np.stack([np.full(len(zs), x + 0.06 * np.sin(n * 2.1)), np.array(hs) * (1 + 0.10 * np.sin(n * 1.7)), zs], 1) for n, x in enumerate(xs)])
+        m.grid(p, "cloth", l)
+    m.box(-2.5, 2.3, 0, 1.25, -1.1, 1.1, "box", l="012", without="bt")
+    for x, z, y, t in ((2.0, 1.75, 0, 0.3), (-1.0, 1.95, 0, -0.2), (-1.0, 1.95, 1.0, 0.25)):
+        with m.at(x, y, z, t):
+            m.box(-0.6, 0.6, 0, 1.0, -0.5, 0.5, "box", l="01" if y else "012", without="b")
+    for x, z in ((0.6, 1.8), (2.95, 0.3), (2.9, -0.7)):
+        with m.at(x, 0, z):
+            around(m, [(0.36, 0), (0.44, 0.5), (0.36, 1.0)], 7, "barrel", "01"), disc_floor(m, 0.36, 0.98, 7, "box", "01")
+    return m
+
+
+def fort_mast():
+    """A signal mast with a yard, plain flags and a small platform."""
+    m = Model("fort-mast", 256, 114)
+    m.skin("pole", 0.9, 9, one((214, 206, 188), 0.05, 0.6), 0.6)
+    m.skin("stone", 2.4, 2.4, lambda s: granite(s, (PALE, WARM), 0.4, 0.8), 0.6)
+    m.skin("red", 1.6, 1.0, one((176, 74, 52), 0.08, 0.4), 0.6), m.skin("pale", 1.6, 1.0, one((224, 214, 186), 0.08, 0.4), 0.6)
+    m.box(-1.1, 1.1, -0.8, 0.8, -1.1, 1.1, "stone", l="0123", taper=0.12)
+    m.bar((0, 0.8, 0), (0, 18.5, 0), 0.42, "pole", "012", 5, 0.16), m.bar((0, 0.8, 0), (0, 18.5, 0), 0.5, "pole", "3", 3, 0.24)
+    m.bar((-3.2, 13.5, 0), (3.2, 13.5, 0), 0.2, "pole", "012", 3)
+    for s in (-1, 1):
+        m.bar((s * 3.1, 13.5, 0), (0, 17.6, 0), 0.05, "pole", "01", 2)
+        for t in (0, PI / 2):
+            m.bar((s * np.cos(t) * 2.6, 0, s * np.sin(t) * 2.6), (0, 12.6, 0), 0.05, "pole", "01", 2)
+    for x, y, panel in ((-2.8, 13.3, "red"), (-2.8, 11.9, "pale"), (2.0, 13.3, "pale")):
+        flag(m, x, y, 0, 1.5, 1.0, panel, "01", 0.3), flag(m, x, y, 0, 1.5, 1.0, panel, "2", 0.3, 1)
+    return m
+
+
+def delta_house():
+    """A house of the walled city: whitewashed walls under grey tiles."""
+    m = Model("delta-house", 256, 121)
+    m.deep = 0.48
+    W, D, eave, ridge = 4.2, 3.1, 4.0, 6.6
+    def wall(openings):
+        return lambda s: (s.fill((198, 188, 164), 0.06, 1.2), s.put(np.clip(s.rough(1.0, 5) - 0.3, 0, 1), (150, 132, 108), 0.6), s.streaks(0, 99, 0, 2.5, 0.4), foot(s, s.h - 0.8, 0.9, (110, 104, 80)), [s.window(x, 1.2, 1.0 if k != "door" else 1.5, 1.2 if k != "door" else 2.6, k, (104, 56, 42)) for x, k in openings])
+    m.skin("front", 2 * W, eave + 0.8, wall([(1.5, "half"), (4.2, "door"), (6.9, "half")]), 1.0)
+    m.skin("side", 2 * D, ridge + 0.8, wall([(3.1, "shut")]), 0.8)
+    m.skin("tiles", 9.6, 4.8, lambda s: tiles(s, (108, 108, 104), (86, 84, 78), 0.7), 1.0)
+    m.skin("ridge", 0.9, 3.0, one((84, 82, 78), 0.1, 0.4), 0.3)
+    m.wall(-W, W, -0.8, eave, D, "front")
+    quad(m, [(W, -0.8, -D), (-W, -0.8, -D), (-W, eave, -D), (W, eave, -D)], "front")
+    saddle(m, -W, W, D, eave, ridge, "tiles", "side", over=0.55, floor=-0.8)
+    m.bar((-W - 0.6, ridge + 0.08, 0), (W + 0.6, ridge + 0.08, 0), 0.4, "ridge", "012", 4)
+    quad(m, [(-W, 2.7, D + 1.7), (W, 2.7, D + 1.7), (W, 3.5, D), (-W, 3.5, D)], "tiles", "012")
+    for x in (-W + 0.2, -1.3, 1.3, W - 0.2):
+        m.bar((x, -0.5, D + 1.55), (x, 2.75, D + 1.55), 0.18, "ridge", "01", 3)
+    return m
+
+
+def delta_store():
+    """A long store for rice and powder: few windows, a roof of old brown tiles with a vent on top."""
+    m = Model("delta-store", 256, 122)
+    m.deep = 0.48
+    delta_skins(m, 15.4, 5.6, base=4.4, roof=None)
+    m.skin("front", 15.4, 5.6, lambda s: (bricks(s, 4.4), [s.window(x, 1.5, 1.9, 3.2, "door", (96, 62, 46), (166, 154, 130)) for x in (3.4, 7.7, 12.0)]), 1.0)
+    m.skin("tiles", 16.4, 5.0, lambda s: tiles(s, (126, 98, 74), (96, 82, 66), 0.75), 1.0)
+    m.skin("ridge", 0.9, 3.0, one((92, 80, 66), 0.1, 0.4), 0.3)
+    m.wall(-7.7, 7.7, -0.9, 4.7, 3.1, "front")
+    quad(m, [(7.7, -0.9, -3.1), (-7.7, -0.9, -3.1), (-7.7, 4.7, -3.1), (7.7, 4.7, -3.1)], "brick")
+    saddle(m, -7.7, 7.7, 3.1, 4.7, 7.4, "tiles", "brick", over=0.45, floor=-0.9)
+    m.bar((-8.1, 7.46, 0), (8.1, 7.46, 0), 0.36, "ridge", "012", 4)
+    for x in (-4.0, 4.0):
+        m.box(x - 0.8, x + 0.8, 7.0, 8.0, -0.6, 0.6, "cap", l="01", without="b"), m.box(x - 1.1, x + 1.1, 8.0, 8.2, -0.9, 0.9, "ridge", l="01")
+    return m
+
+
 MODELS = {f.__name__.replace("_", "-"): f for f in (north_wall, north_bastion, north_gate, north_breach, north_citadel, north_watch, north_barracks, delta_wall, delta_tower, delta_gate, delta_breach, delta_citadel, delta_watch, delta_barracks,
-                                                    desert_wall, desert_tower, desert_gate, desert_breach, desert_keep, desert_watch, desert_barracks, storm_breach, storm_battery, storm_watch, storm_barracks)}
+                                                    desert_wall, desert_tower, desert_gate, desert_breach, desert_keep, desert_watch, desert_barracks, storm_breach, storm_battery, storm_watch, storm_barracks, fort_gun, fort_well, fort_stores, fort_mast, delta_house, delta_store)}
+MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)}
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
