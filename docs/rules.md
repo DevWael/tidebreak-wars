@@ -6,7 +6,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 - A unit lives in a **slot**: `world.X[i]`, `world.Health[i]` and so on. `Alive[i]` first, always.
 - What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]`. Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability.Holds`, `TypeOf(i).Damage == 0`, `TypeOf(i).Role`.
-- Who commands it: `world.Player[i]` (up to 6). Whose side it is on: `world.Team[i]` (0 or 1). Allies share a side: sight, vents and points go by side; orders, money and army limits go by player.
+- Who commands it: `world.Player[i]` (up to 6). Whose side it is on: `world.Team[i]` (0 or 1). Allies share a side: sight, vents and points go by side; orders and money go by player.
 - **Slots are used again** 10 seconds after a unit is lost. Whoever keeps something about a unit for longer than a tick has two ways: remember its **id** (`world.IdOf(slot)`; `world.SlotOf(id)` is -1 once the unit is gone), or start afresh when `world.Generation[slot]` changes.
 - A new list for each unit is made with `Each<T>()` in the constructor of `World`. Then it is emptied for a new unit and counts in the fingerprint by itself.
 
@@ -145,7 +145,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
-**In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
+**In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 
 **Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
 

@@ -36,7 +36,7 @@ public sealed record StrikeState(int Number, Power Power, int Player, int Team, 
 /// </summary>
 public sealed class Snapshot
 {
-    public const int Capacity = 500;
+    public const int Capacity = Match.MostThings;
     public readonly Vector3[] Place = new Vector3[Capacity];
     public readonly float[] Heading = new float[Capacity];
     public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
