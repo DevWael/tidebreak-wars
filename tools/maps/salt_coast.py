@@ -48,10 +48,10 @@ SEALANE = [(-300, 1590), (30, 1566), (40, 1440), (30, 1330), (26, 1180), (40, 10
            (1862, 730), (1892, 880), (1906, 1010), (1896, 1130), (1876, 1260), (1892, 1396), (2300, 1420)]       # outside the reefs it is deep all around
 STRANDS = [[(1740, 1150), (1684, 1080), (1622, 990), (1540, 954), (1420, 930), (1310, 944), (1210, 920), (1120, 884)], [(196, 1118), (330, 1078), (420, 1050), (490, 1006), (572, 985)], [(376, 1566), (470, 1572), (560, 1536), (634, 1456), (700, 1396), (770, 1352)], [(1590, 1424), (1574, 1480), (1520, 1504), (1450, 1494), (1392, 1464), (1330, 1448), (1262, 1436), (1190, 1420), (1130, 1370), (1090, 1300)]]
 FLATS = [[(1712, 598, 34), (1636, 580, 30), (1570, 566, 27), (1500, 566, 24), (1446, 548, 12)], [(170, 1236, 60), (250, 1212, 50), (330, 1196, 42), (352, 1194, 34)], [(1096, 1262, 54), (1140, 1350, 38), (1158, 1440, 34), (1166, 1510, 40), (1190, 1590, 26), (1238, 1660, 16), (1276, 1740, 8)]]          # where the tide goes far inland: x, z, half the width
-APRONS = [[(960, 838, 16), (900, 872, 34), (880, 950, 52), (912, 1030, 34), (980, 1058, 22)], [(664, 398, 26), (700, 425, 62), (745, 440, 34)], [(1488, 676, 9), (1484, 640, 15), (1470, 594, 30), (1486, 562, 32), (1530, 556, 34), (1584, 562, 28)], [(1184, 1462, 24), (1170, 1526, 42), (1194, 1598, 32), (1240, 1614, 18)], [(376, 1128, 12), (340, 1136, 26), (322, 1196, 46), (344, 1256, 26), (384, 1266, 14)]]          # low ground before the weak sides, part of the flats there
+APRONS = [[(960, 838, 16), (900, 872, 34), (880, 950, 52), (916, 1036, 36), (996, 1074, 22)], [(664, 398, 26), (700, 425, 62), (745, 440, 34)], [(1488, 676, 9), (1484, 640, 15), (1470, 594, 30), (1486, 562, 32), (1530, 556, 34), (1584, 562, 28)], [(1184, 1462, 24), (1170, 1526, 42), (1194, 1598, 32), (1240, 1614, 18)], [(376, 1128, 12), (340, 1136, 26), (322, 1196, 46), (344, 1256, 26), (384, 1266, 14)]]          # low ground before the weak sides, part of the flats there
 SILLS = [(794, 420, 22), (824, 980, 22)]                                                                       # x, z, half the length
-LANES = [[(600, 466), (650, 560), (694, 690), (740, 830), (790, 950), (824, 980)], [(480, 922), (620, 940), (740, 968), (824, 980), (915, 950)], [(1100, 1140), (1030, 1110), (1010, 1040)], [(690, 1340), (690, 1200), (740, 1060), (824, 980)]]          # firm ways over the salt
-LAKE = [(700, 590), (668, 512), (640, 440), (690, 376), (756, 352), (828, 392), (828, 470), (846, 530), (930, 590), (1026, 560), (1130, 600), (1226, 676), (1252, 782), (1214, 866), (1130, 896), (1050, 858), (964, 846), (906, 872), (888, 950), (906, 1016), (980, 1056),
+LANES = [[(600, 466), (650, 560), (694, 690), (740, 830), (790, 950), (824, 980)], [(480, 922), (620, 940), (740, 968), (824, 980), (915, 950)], [(1100, 1140), (1040, 1110), (1040, 1076)], [(690, 1340), (690, 1200), (740, 1060), (824, 980)]]          # firm ways over the salt
+LAKE = [(700, 590), (668, 512), (640, 440), (690, 376), (756, 352), (828, 392), (828, 470), (846, 530), (930, 590), (1026, 560), (1130, 600), (1226, 676), (1252, 782), (1214, 866), (1130, 896), (1050, 858), (964, 846), (906, 872), (888, 950), (906, 1016), (984, 1066),
         (1070, 1096), (1140, 1156), (1136, 1250), (1086, 1340), (1040, 1420), (1010, 1496), (930, 1512), (862, 1462), (776, 1400), (700, 1310), (630, 1226), (536, 1160), (556, 1060), (480, 966), (532, 868), (500, 770), (576, 704), (596, 620)]
 PANS = [(1650, 300, 34), (246, 760, 36), (330, 700, 22), (1700, 1010, 24), (1246, 1010, 24), (300, 400, 26), (900, 200, 26), (1790, 1040, 22), (226, 1480, 26), (520, 400, 20), (1700, 200, 28), (1290, 420, 24), (960, 540, 26)]          # small salt pans in the plain: x, z, radius
 TABLES = [
@@ -62,7 +62,7 @@ TABLES = [
     [(1254, 566), (1326, 516), (1410, 540), (1462, 592), (1480, 690), (1474, 786), (1420, 852), (1340, 884), (1272, 852), (1258, 780), (1266, 690)],
     [(-340, -300), (-120, -260), (40, -280), (110, -180), (60, -60), (-60, -20), (-120, 90), (-340, 140)]]
 MESAS = [(560, 540, 14, 13), (884, 446, 30, 17), (934, 492, 14, 12), (1126, 560, 27, 18), (1080, 528, 11, 10), (664, 866, 24, 15), (708, 898, 10, 9), (1104, 782, 27, 16), (1062, 812, 11, 9),
-         (640, 1120, 14, 11), (400, 700, 15, 12), (1156, 1016, 20, 14), (1694, 806, 17, 13), (130, 740, 22, 15), (1660, 226, 26, 15), (1714, 130, 15, 12), (250, 1016, 15, 12), (890, 150, 17, 13), (610, 220, 16, 12), (40, 60, 40, 17), (1560, 226, 13, 11)]     # x, z, radius, height
+         (640, 1120, 14, 11), (400, 700, 15, 12), (1186, 1046, 18, 14), (1694, 806, 17, 13), (130, 740, 22, 15), (1660, 226, 26, 15), (1714, 130, 15, 12), (250, 1016, 15, 12), (890, 150, 17, 13), (610, 220, 16, 12), (40, 60, 40, 17), (1560, 226, 13, 11)]     # x, z, radius, height
 # Fins of hard rock beside each base, 16 m above the plain: a landmark for each. x, z, half the width
 FINS = [[(262, 440, 10), (290, 500, 14), (326, 552, 11)], [(1140, 380, 10), (1152, 430, 14), (1134, 474, 11)], [(1410, 292, 9), (1424, 336, 13), (1404, 362, 9)], [(1470, 868, 9), (1488, 814, 12), (1520, 768, 10)], [(1380, 1350, 9), (1352, 1392, 9)],
         [(1066, 1570, 12), (1078, 1620, 13), (1062, 1670, 10)], [(500, 1290, 10), (546, 1312, 14), (590, 1322, 10)], [(396, 780, 10), (430, 812, 14), (442, 860, 11)]]
@@ -82,26 +82,26 @@ DUNES = [[(310, 620), (350, 560), (440, 590), (540, 620), (560, 740), (500, 850)
 TONGUES = [[(600, 1540, 40), (622, 1590, 30), (664, 1640, 22), (706, 1690, 17), (742, 1742, 9)], [(676, 1420, 36), (722, 1470, 26), (752, 1524, 19), (800, 1572, 10)], [(1284, 470, 34), (1326, 512, 24), (1364, 566, 16), (1404, 602, 8)], [(1130, 1110, 30), (1184, 1132, 22), (1236, 1166, 15), (1282, 1184, 8)]]
 
 STARTS = [
-    dict(name="Lantern Cape", land=(460, 430), harbour=(436, 319), water=[(396, 262), (440, 244), (478, 296), (474, 334), (438, 352), (396, 338), (384, 300)], channel=[(418, 220, 74), (386, 130, 60), (360, 60, 90)], sea=(378, 116), front=(512, 440), high=7.6, edge=7,
+    dict(name="Lantern Cape", land=(460, 430), harbour=(436, 319), water=[(390, 270), (412, 236), (444, 250), (460, 284), (494, 296), (482, 326), (458, 336), (444, 356), (408, 350), (398, 324), (372, 306)], channel=[(418, 220, 74), (386, 130, 60), (360, 60, 90)], sea=(378, 116), front=(512, 440), high=7.0, edge=30,
          shape=[(330, 356), (398, 352), (470, 360), (540, 372), (556, 424), (520, 470), (478, 516), (410, 500), (372, 452), (318, 410)], ramps=[[(500, 430), (552, 448), (604, 470)], [(420, 480), (384, 546), (330, 596)]]),
-    dict(name="Port Middle", land=(992, 303), harbour=(1006, 191), water=[(976, 152), (1010, 138), (1048, 160), (1054, 206), (1028, 232), (984, 226), (964, 190)], channel=[(1000, 110, 80), (992, 30, 90)], sea=(992, 90), front=(1010, 372), high=6.2, edge=22,
+    dict(name="Port Middle", land=(992, 303), harbour=(1006, 191), water=[(966, 166), (990, 138), (1034, 130), (1060, 160), (1046, 188), (1076, 210), (1048, 232), (1012, 224), (978, 234), (956, 204)], channel=[(1000, 110, 80), (992, 30, 90)], sea=(992, 90), front=(1010, 372), high=6.2, edge=32,
          shape=[(886, 262), (948, 232), (1010, 238), (1080, 246), (1110, 306), (1092, 384), (1030, 392), (960, 408), (896, 372), (872, 312)], ramps=[[(940, 350), (880, 372), (832, 406)], [(1060, 370), (1070, 430), (1050, 490)]]),
-    dict(name="Coral Head", land=(1502, 384), harbour=(1586, 456), water=[(1552, 430), (1592, 414), (1632, 430), (1634, 466), (1596, 494), (1556, 488)], channel=[(1622, 446, 62), (1696, 468, 54), (1778, 430, 70), (1880, 452, 100)], sea=(1850, 190), front=(1450, 420), high=8.0, edge=5,
+    dict(name="Coral Head", land=(1502, 384), harbour=(1586, 456), water=[(1546, 444), (1568, 418), (1590, 424), (1628, 416), (1646, 446), (1632, 474), (1604, 478), (1590, 502), (1558, 490), (1562, 468)], channel=[(1622, 446, 62), (1696, 468, 54), (1778, 430, 70), (1880, 452, 100)], sea=(1850, 190), front=(1450, 420), high=7.4, edge=20,
          shape=[(1424, 344), (1470, 270), (1540, 246), (1596, 290), (1590, 360), (1552, 420), (1530, 474), (1450, 462), (1408, 404)], ramps=[[(1450, 380), (1390, 392), (1326, 404)], [(1480, 440), (1500, 500), (1540, 556)]]),
-    dict(name="Red Gate", land=(1626, 872), harbour=(1738, 872), water=[(1712, 826), (1756, 822), (1782, 862), (1766, 910), (1726, 916), (1704, 884)], channel=[(1800, 880, 70), (1900, 866, 100)], sea=(1836, 884), front=(1562, 890), high=7.4, edge=12,
+    dict(name="Red Gate", land=(1626, 872), harbour=(1738, 872), water=[(1706, 842), (1732, 808), (1772, 830), (1796, 866), (1768, 888), (1778, 922), (1738, 920), (1716, 908), (1698, 878)], channel=[(1800, 880, 70), (1900, 866, 100)], sea=(1836, 884), front=(1562, 890), high=7.0, edge=28,
          shape=[(1530, 818), (1590, 770), (1650, 760), (1690, 812), (1700, 880), (1722, 940), (1660, 950), (1590, 926), (1534, 902)], ramps=[[(1570, 880), (1510, 900), (1440, 912)], [(1620, 810), (1600, 746), (1580, 690)]]),
-    dict(name="Long Sharm", land=(1480, 1412), harbour=(1588, 1414), water=[(1562, 1380), (1606, 1374), (1640, 1400), (1624, 1440), (1580, 1448), (1556, 1424)], channel=[(1636, 1406, 66), (1696, 1366, 52), (1772, 1400, 70), (1880, 1394, 100)], sea=(1862, 1450), front=(1420, 1410), high=8.4, edge=9,
+    dict(name="Long Sharm", land=(1480, 1412), harbour=(1588, 1414), water=[(1552, 1404), (1572, 1374), (1600, 1382), (1628, 1370), (1646, 1402), (1628, 1434), (1604, 1438), (1584, 1458), (1560, 1444), (1566, 1424)], channel=[(1636, 1406, 66), (1696, 1366, 52), (1772, 1400, 70), (1880, 1394, 100)], sea=(1862, 1450), front=(1420, 1410), high=6.8, edge=28,
          shape=[(1402, 1388), (1440, 1344), (1500, 1310), (1556, 1304), (1580, 1350), (1558, 1412), (1566, 1446), (1520, 1470), (1460, 1464), (1410, 1440)], ramps=[[(1440, 1410), (1376, 1424), (1310, 1436)], [(1540, 1350), (1588, 1300), (1606, 1240)]]),
-    dict(name="Salt Works", land=(942, 1582), harbour=(928, 1470), water=[(884, 1440), (930, 1430), (978, 1446), (1000, 1478), (960, 1502), (906, 1506), (878, 1478)], channel=[(916, 1384, 60), (892, 1300, 50), (930, 1220, 90)], sea=(898, 1330), front=(960, 1548), high=6.6, edge=18,
+    dict(name="Salt Works", land=(942, 1582), harbour=(928, 1470), water=[(884, 1440), (930, 1430), (978, 1446), (1000, 1478), (960, 1502), (906, 1506), (878, 1478)], channel=[(916, 1384, 60), (892, 1300, 50), (930, 1220, 90)], sea=(898, 1330), front=(960, 1548), high=6.6, edge=30,
          shape=[(838, 1560), (884, 1514), (950, 1524), (1030, 1512), (1050, 1572), (1020, 1640), (960, 1690), (900, 1668), (848, 1630)], ramps=[[(1000, 1570), (1056, 1552), (1112, 1524)], [(880, 1560), (820, 1500), (770, 1430)]]),
-    dict(name="Palm Creek", land=(440, 1452), harbour=(376, 1564), water=[(340, 1530), (384, 1520), (416, 1546), (424, 1584), (380, 1602), (342, 1590)], channel=[(296, 1554, 60), (206, 1586, 52), (110, 1556, 76), (10, 1572, 100)], sea=(236, 1574), front=(500, 1420), high=6.4, edge=20,
+    dict(name="Palm Creek", land=(440, 1452), harbour=(376, 1564), water=[(336, 1532), (366, 1524), (386, 1508), (410, 1528), (412, 1552), (440, 1570), (424, 1594), (392, 1590), (372, 1608), (340, 1590)], channel=[(296, 1554, 60), (206, 1586, 52), (110, 1556, 76), (10, 1572, 100)], sea=(236, 1574), front=(500, 1420), high=6.4, edge=32,
          shape=[(336, 1404), (400, 1370), (470, 1384), (536, 1370), (560, 1430), (530, 1490), (470, 1530), (410, 1510), (340, 1490), (310, 1446)], ramps=[[(490, 1420), (556, 1406), (616, 1380)], [(490, 1490), (536, 1540), (566, 1600)]]),
-    dict(name="Pearl Bank", land=(304, 936), harbour=(192, 934), water=[(158, 900), (204, 892), (232, 918), (228, 960), (190, 980), (156, 962)], channel=[(120, 930, 76), (30, 920, 100)], sea=(46, 985), front=(366, 940), high=8.0, edge=10,
+    dict(name="Pearl Bank", land=(304, 936), harbour=(192, 934), water=[(146, 906), (184, 880), (212, 894), (222, 914), (248, 934), (230, 960), (206, 968), (188, 998), (156, 974), (166, 942)], channel=[(120, 930, 76), (30, 920, 100)], sea=(46, 985), front=(366, 940), high=7.0, edge=30,
          shape=[(238, 858), (290, 812), (352, 840), (384, 900), (396, 960), (360, 1024), (300, 1040), (244, 1000), (226, 936)], ramps=[[(350, 936), (420, 938), (490, 930)], [(320, 990), (356, 1046), (410, 1096)]])]
 
 # ---- Fortresses ----
 FORTS = [
-    dict(name="Fortress of the Salt", style="desert", great=True, floor=8.2, corners=[(902, 902), (944, 868), (1012, 876), (1056, 914), (1052, 980), (986, 1010), (926, 996)], gates=[(3, 0.5), (4, 0.5), (2, 0.8)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
+    dict(name="Fortress of the Salt", style="desert", great=True, floor=8.2, corners=[(900, 898), (938, 858), (1012, 854), (1060, 898), (1056, 982), (988, 1026), (918, 1006)], gates=[(3, 0.5), (4, 0.5), (2, 0.8)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
     dict(name="Customs Rock", style="desert", kind="battery", to=(748, 320), great=False, floor=5.6, middle=(716, 430), size=33, gates=[(716, 472)], breaches=[(758, 430)], keep=None, inside=None, skirt=7),
     dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=7.2, middle=(1536, 640), size=33, gates=[(1536, 682)], breaches=[(1524, 606)], keep=None, inside=None, skirt=7),
     dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1262, 1506), (1262, 1572), (1218, 1578)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
@@ -111,8 +111,8 @@ WEAK = ["The western wall has fallen towards the ford. Tanks climb the breach fr
         "The dry river has washed the western wall away. The Flood comes up the canyon.", "A gap in the wall towards the flats of the bay."]
 
 # ---- Roads: the caravan road from the desert in the south to the coast in the north, and ways that join it. They lie dry at every tide, except on strands and salt ----
-ROADS = [[(1300, 2300), (1290, 1980), (1322, 1840), (1290, 1720), (1284, 1640), (1298, 1560), (1300, 1490), (1240, 1440), (1184, 1370), (1172, 1290), (1160, 1180), (1132, 1070), (1108, 985), (1160, 925), (1236, 890), (1256, 800), (1246, 690), (1190, 616), (1120, 600), (1080, 560), (1050, 490), (1066, 430), (1050, 372)],
-         [(1580, 890), (1510, 902), (1450, 910)], [(1108, 985), (1080, 958), (1062, 946)], [(1490, 440), (1500, 500), (1536, 556), (1590, 600), (1596, 650), (1588, 690), (1600, 746), (1620, 820)], [(1450, 1410), (1376, 1424), (1310, 1436), (1236, 1436)],
+ROADS = [[(1300, 2300), (1290, 1980), (1322, 1840), (1290, 1720), (1284, 1640), (1298, 1560), (1300, 1490), (1240, 1440), (1184, 1370), (1172, 1290), (1160, 1180), (1146, 1070), (1138, 990), (1172, 928), (1236, 890), (1256, 800), (1246, 690), (1190, 616), (1120, 600), (1080, 560), (1050, 490), (1066, 430), (1050, 372)],
+         [(1580, 890), (1510, 902), (1450, 910)], [(1138, 990), (1112, 958), (1074, 941)], [(1490, 440), (1500, 500), (1536, 556), (1590, 600), (1596, 650), (1588, 690), (1600, 746), (1620, 820)], [(1450, 1410), (1376, 1424), (1310, 1436), (1236, 1436)],
          [(1000, 1570), (1056, 1552), (1112, 1520), (1130, 1450), (1184, 1370)], [(890, 1570), (820, 1500), (770, 1430), (700, 1380), (616, 1380), (556, 1406), (490, 1420)], [(490, 1490), (536, 1540), (566, 1600), (572, 1700), (578, 1800), (600, 1930), (622, 2100), (650, 2500)],
          [(420, 1420), (400, 1360), (420, 1290), (452, 1230), (446, 1170), (410, 1096), (356, 1046), (310, 980)], [(300, 880), (280, 800), (250, 700), (280, 630), (330, 596), (384, 546), (420, 480)], [(500, 430), (552, 448), (600, 450), (640, 424), (676, 420)], [(540, 446), (566, 496), (610, 556), (640, 590)], [(840, 404), (880, 372), (940, 350)], [(1080, 350), (1130, 350), (1190, 392), (1326, 404), (1390, 392), (1450, 380)],
          [(1540, 1350), (1588, 1300), (1606, 1240), (1680, 1160), (1722, 1060), (1720, 980), (1680, 920)], [(1540, 330), (1600, 250), (1690, 150)], [(1290, 1720), (1390, 1680), (1480, 1662), (1550, 1690)], [(600, 1900), (690, 1890), (780, 1850), (850, 1880), (930, 1890)]]
@@ -132,8 +132,8 @@ FAR_VILLAGES = [(1220, 2080, 36, 8), (560, 2130, 34, 7)]
 HOUSES = {"house-a": (10, 10), "house-b": (14, 10), "house-c": (12, 12), "dovecote": (6, 6), "water-tower": (8, 8), "clock-tower": (20, 20)}
 CLOSED = {"dovecote", "water-tower", "clock-tower"}
 # Vents that belong to nobody: around the great fortress, in the mangroves and in the canyons of the south
-FREE_VENTS = [("Spur Vent", "field", (1100, 1036)), ("Island Vent", "flats", (1064, 740)), ("Mesa Vent", "flats", (700, 940)), ("Shoal Vent", "flats", (1050, 1190)), ("Mangrove Vent", "flats", (1272, 286)), ("East Canyon Vent", "field", (1480, 1656)), ("South Vent", "field", (1296, 1830)), ("West Canyon Vent", "field", (690, 1880))]
-MIDDLE_VENTS = ["Customs Vent", "Lagoon Vent", "Cistern Vent", "Slot Vent", "Caravan Vent", "Old Shore Vent", "Wells Vent", "Dune Vent"]      # one between each start and the next
+FREE_VENTS = [("Island Vent", "flats", (1064, 740)), ("Mesa Vent", "flats", (700, 940)), ("Shoal Vent", "flats", (1050, 1190)), ("Mangrove Vent", "flats", (1272, 286)), ("East Canyon Vent", "field", (1480, 1656)), ("South Vent", "field", (1296, 1830)), ("West Canyon Vent", "field", (690, 1880))]
+MIDDLE_VENTS = {1: "Lagoon Vent", 3: "Slot Vent", 5: "Old Shore Vent", 7: "Dune Vent"}      # between a start and the next, where no fort holds the prize
 
 
 # ---- Tools ----
@@ -291,6 +291,8 @@ def build():
     reef = 15 + 8 * noise(x, z, 50, SEED + 14, 2) - np.abs(away - line) - 60 * step(0.02, 0.30, noise(x, z, 240, SEED + 15, 2)) - 40 * step(0.30, 0.45, noise(x, z, 75, SEED + 16, 2))
     heads = step(0.40, 0.55, noise(x, z, 17, SEED + 17, 3)) * step(-60, -14, reef) * step(12, 40, away)
     coral = np.maximum(step(-5, 6, reef), heads) * step(8, 24, away)
+    lagoon = region(bx, bz, LAGOON)
+    coral = coral * step(-6, -26, lagoon)
     height = np.maximum(height, mix(-9, -0.25 + 0.50 * small + 0.45 * middle, coral))
     # ---- Plans that lie on top of the land ----
     roads = ways_near(*bend(w, SEED + 34, (60, 5), (22, 1.6)), ROADS)
@@ -301,13 +303,13 @@ def build():
     # ---- The plain: either dry land or salt flat, with a low step between them ----
     pan = np.maximum.reduce([q * (1 + 0.5 * noise(x, z, q * 1.3, SEED + 23, 2)) - np.hypot(kx - a, kz - b) for a, b, q in PANS])
     flat = np.maximum(0.9 * noise(x, z, 150, SEED + 6, 4) + 0.41 - 0.17 * step(620, 480, z) + 0.15 * step(1300, 1450, x) * step(1050, 1200, z), step(-12, 14, pan) - 0.4) - 1.2 * step(36, 14, roads) - 1.5 * step(134, 104, homes_) - 1.2 * step(-30, -8, mound) - 1.5 * step(-30, 0, dune) - 0.5 * step(50, 16, np.minimum(land, -lake)) * (pan < -14)
-    dry = step(0.05, -0.05, flat + 0.03 * small)
+    dry = step(0.13, -0.17, flat + 0.02 * small)                                   # a long soft beach, no step
     plain = mix(1.42 + 0.16 * middle, 3.55 + 0.35 * large + 0.22 * middle + 0.05 * small, dry)
     height = mix(height, plain, step(8, 40, land + 8 * middle))
     height = np.maximum(height, np.interp(spit, [-10, 0, 7, 16], [-9, 0.4, 3.0, 3.8]) + 0.3 * small)
     height = np.where(isle > -4, np.maximum(height, np.interp(isle, [-4, 0, 4, 9, 13, 30], [-1, 0.6, 1.6, 3.4, 5.0, 5.8]) + 0.5 * middle), height)
     ledge = noise(x + 14 * middle, z, 105, SEED + 7, 4) + 0.12 * small
-    ledges = (1.7 * step(0.34, 0.375, ledge) + 1.5 * step(0.52, 0.55, ledge)) * step(10, -14, dune) * step(30, 60, land) * dry
+    ledges = (3.0 * step(0.44, 0.475, ledge) + 1.8 * step(0.58, 0.61, ledge)) * step(10, -14, dune) * step(30, 60, land) * step(0.97, 1.0, dry) * step(12, 26, roads) * step(110, 124, homes_)        # low cliffs of limestone with rubble at their foot
     height = height + ledges
     # ---- The tableland ----
     e, d, share = tableland(w)
@@ -338,7 +340,6 @@ def build():
     old = ways_near(jx, jz, STRANDS) - 50 - 46 * noise(x, z, 90, SEED + 41, 3)
     height = mix(height, np.minimum(height, 1.50 + 0.14 * middle), step(5, -7, old) * (above < 0.5) * step(-3, -10, mound) * step(104, 122, homes_))
     # ---- Lagoon behind the spit, with creeks between the mangroves ----
-    lagoon = region(bx, bz, LAGOON)
     height = mix(height, np.minimum(np.maximum(height, 0.55 + 0.30 * middle + 0.12 * small), 1.4), step(-2, 12, lagoon) * (spit < 2))
     height = mix(height, np.minimum(height, -0.7), step(0.86, 0.97, ridges(bx, bz, 60, SEED + 25, octaves=2)) * step(0, 10, lagoon))
     # ---- Sand ----
@@ -349,6 +350,10 @@ def build():
     clear = np.minimum.reduce([roads - 10, homes_ - 118, np.where(above > 0.3, 0, 60), -valley + 8, np.where(way > -44, 0, 60), np.where(land < 10, 0, 60), -tide]).astype(np.float32)
     crescent = crescents(w, dune, clear, u, v)
     height = height + crescent
+    # The wind heaps sand against every cliff that faces it.
+    behind = nd.shift(np.minimum(above, 6), (-11 / tools.GRID, -11 / tools.GRID), order=1, mode="nearest")
+    drift = step(1.0, 5.0, blur(behind, 5)) * (above < 0.8) * step(-6, -20, lake) * step(-6, -18, valley) * step(0.0, 0.5, noise(x, z, 70, SEED + 48, 3) + 0.25) * step(16, 30, land)
+    height = height + 0.9 * drift * step(0.8, 0.2, above)
     # Tongues that the wind has driven up the cliffs: soft ways up, with ragged edges
     tongue = np.zeros(w.shape, np.float32)
     for l in TONGUES:
@@ -357,7 +362,10 @@ def build():
         top, bottom = (float(np.median(height[part & (inside > 0)])) for part in (at > 0.9, at < 0.05))
         climb = mix(bottom, top, step(0.0, 1.0, at) * 0.5 + at * 0.5) + 0.5 * middle + 0.7 * np.clip(inside / half, 0, 1)
         k = step(-0.2 * half - 3, 0.5 * half, inside) * step(0, 0.10, at) * step(1.0, 0.93, at)
-        height, tongue = mix(height, climb, k), np.maximum(tongue, k)
+        height = mix(height, climb, k)
+        # Sand lies deep at the foot and wide to both sides; higher up only streaks of it are left between the stones.
+        streak = noise(u, v, 17, SEED + 46, 3, stretch=1.0) + 0.6 * noise(v, u, 9, SEED + 47, 2)
+        tongue = np.maximum.reduce([tongue, k * step(1.35 * at - 0.55, 1.35 * at - 0.15, 0.5 + 0.7 * streak), step(-1.1 * half, 0.2 * half, inside + 0.4 * half * middle) * step(0.42, 0.10, at) * step(0, 0.06, at)])
     # ---- Deep water: sharms, inlet, and the channel through the lake, with creeks that drain the salt into it ----
     sharm, _, depth, _ = lines_near(qx, qz, SHARMS)
     cut = np.where(sharm > 3, -np.minimum(depth, 1.3 + 0.17 * (sharm - 3)), np.interp(sharm, [-24, -7, 3], [2.6, 1.2, -1.3]))
@@ -370,8 +378,10 @@ def build():
     height = mix(height, np.minimum(height, cut), step(-34, -8, way))
     open_sea = 27 - near_line(qx + 24 * noise(x, z, 150, SEED + 33, 2), qz + 24 * noise(x, z, 150, SEED + 35, 2), curve(SEALANE, 10))[0]
     height = mix(height, np.minimum(height, -3.6 + 0.5 * middle), step(-40, 2, open_sea + 10 * middle))
-    sill = np.maximum.reduce([step(b + 14, b, np.hypot(x - a, z - c) + 9 * middle + 5 * small) for a, c, b in SILLS])
-    height = mix(height, np.where(way > -2, SILL + 0.02 * small, np.minimum(height, np.interp(way, [-26, -2], [0.6, SILL]))), sill * step(-34, -18, way))
+    # Sills: ragged bars of salt and stones right across the channel. In the middle ships find just enough water, at the sides the stones lie high.
+    sill = np.maximum.reduce([step(b + 7, b - 5, np.abs(z - c + (0.45 if c > 700 else -0.35) * (x - a)) + 15 * noise(x, z, 30, SEED + 44, 3) + 4 * small) * step(80, 60, np.hypot(x - a, z - c)) for a, c, b in SILLS])
+    heaps = np.where(z < 700, step(-3, -12, way), step(15, 5, way)) * step(-0.05, 0.35, noise(x, z, 11, SEED + 45, 3)) * sill
+    height = mix(height, np.where(way > -2, SILL + 0.02 * small + 0.75 * heaps, np.minimum(height, np.interp(way, [-26, -2], [0.6, SILL]))), sill * step(-34, -18, way))
     # ---- Bases ----
     height, bases = homes(w, height, STARTS, SEED + 40)
     r.update(bases)
@@ -391,14 +401,28 @@ def build():
     height = mix(height, STRAND + 0.03 * small.clip(-1, 1), step(-7, -1, strand) * step(0.9, 1.5, height) * step(-2, -8, np.maximum(wet, np.minimum(wet, sharm))) * (1 - bases["top"]))
     height = mix(height, blur(height, 5), step(-7, -2, road) * step(-34, -24, np.maximum(tide, strand)) * (above < 1) * step(-4, -10, wet))          # no steps where a road goes down to a ford
     # ---- Fortresses ----
-    r["forts"], built = [], np.zeros(w.shape, np.uint8)
+    r["forts"], r["prizes"], built = [], [], np.zeros(w.shape, np.uint8)
     for k, fort in enumerate(FORTS):
-        f = forts.raise_fort(w, height, dict(fort, seed=SEED + k))
+        # A vent lies in each court: where the walls and the lanes from the gates are farthest away it stays free, and only then the houses are placed.
+        f = forts.raise_fort(w, height, dict(fort, seed=SEED + k, inside=[], keep=False))
+        room = nd.distance_transform_edt((f["court"] > 0) & (f["built"] == 0)) * tools.GRID
+        for gx, gz in f["gates"] + f["breaches"]:
+            room = np.minimum(room, 0.8 * np.hypot(x - gx, z - gz) - 4)
+        at = int(room.argmax())
+        prize = (2 * int(x.flat[at] // 2) + 1.0, 2 * int(z.flat[at] // 2) + 1.0)
+        r["prizes"].append(prize)
+        f = forts.raise_fort(w, height, dict(fort, seed=SEED + k, free=[(*prize, 16)]))
         # They stand on crags: the ground falls away within one cell of the rules, so that nobody drives along the face of the rock from a gate to the gap.
         near, level = f["level"] > 0, (f["court"] > 0) | (f["built"] > 0)
         crag = in_cells(near & ((f["built"] > 0) | (f["court"] > 0)))
         on_way = nd.distance_transform_edt((np.maximum(f["way"], f["rubble"]) < 0.3) | level) * tools.GRID < 5
         height = np.where(near & ~on_way, np.where(crag, fort["floor"], height), f["height"]).astype(np.float32)
+        for px, pz in f["breaches"]:                    # the fallen wall lies there as an uneven cone, not as a plank
+            far, near_way = nd.distance_transform_edt((np.maximum(f["way"], f["rubble"]) < 0.3) | level, return_indices=True)
+            far = far * tools.GRID + 5 * noise(x, z, 15, SEED + 42, 3)
+            cone = f["height"][tuple(near_way)] - 0.42 * np.maximum(far, 0) + 0.25 * noise(x, z, 7, SEED + 43, 2)
+            here = (np.hypot(x - px, z - pz) < 50) & near & ~level & (cone < f["height"][tuple(near_way)] + 0.3) & (far > 1)
+            height = np.where(here, np.maximum(height, cone), height).astype(np.float32)
         built = np.maximum(built, f["built"])
         r["forts"].append({q: f[q] for q in ("things", "gates", "breaches", "plan")})
         for q, field in (("way", f["way"]), ("level", crag.astype(np.float32)), ("court", f["court"].astype(np.float32)), ("rubble", f["rubble"]), ("grass", f["grass"])):
@@ -411,6 +435,12 @@ def build():
     quick = np.maximum.reduce([soft, ring * (pools < 0.6), bank]) * (above < 0.4) * (r["fort_level"] < 0.05) * (r["fort_way"] < 0.05) * (crescent < 0.2) * step(-12, -20, road) * (sill < 0.05) * step(11, 17, lanes) * (bases["top"] < 0.05) * (bases["ramp"] < 0.05) * (height > -0.7)
     height = mix(height, np.minimum(height, 0.55 + 0.05 * small), quick * step(0, 6, lake))
     height, ponds = drained(w, height)
+    # Where two rules of the ground meet, a thin step can be left on open sand. The wind would fill it: every step that is no cliff, no wall and no bank of the sea is smoothed away.
+    n = 8 // tools.GRID | 1
+    steps = (nd.maximum_filter(height, 3) - nd.minimum_filter(height, 3) > 0.32 * tools.GRID) & (nd.minimum_filter(height, n) > 1.2) & (dune < 6) & (crescent < 0.05) & (bases["ramp"] < 0.05)
+    rock = nd.maximum_filter(np.maximum.reduce([above, 3 * r["fort_level"], 3 * r["fort_way"], 3.0 * (built > 0), ledges]), 12 // tools.GRID | 1) > 0.3
+    height = mix(height, blur(height, 7), np.clip(2.2 * blur(nd.maximum_filter((steps & ~rock).astype(np.float32), n), 4), 0, 1) * step(0.35, 0.0, blur(rock.astype(np.float32), 3)))
+    height, _ = drained(w, height)
     print(f"{ponds} hollows without a way to the sea are filled")
     r["houses"] = settle(w, mound, road, above, height)
     for name, hx, hz, turned in r["houses"]:
@@ -423,8 +453,8 @@ def build():
     clearing = np.hypot(x - 1272, z - 286) + 8 * middle
     mangrove = ((lagoon > 3) & (height > -0.2) & (height < 1.6) & (noise(x, z, 34, SEED + 51, 3) > -0.22) & (bases["base"] < -10) & (road < -8) & (clearing > 21)).astype(np.float32)
     height = mix(height, 0.75, step(26, 17, clearing))
-    r.update(height=height.astype(np.float32), built=built, land=np.maximum(land, isle), large=large, middle=middle, small=small, spit=spit, reef=coral, above=above, valley=valley, braid=braid, lake=lake, pools=pools, lagoon=lagoon, dune=dune, waves=waves, sandy=sandy, crescent=crescent, tongue=tongue,
-             sharm=sharm, way=way, sill=sill, creek=creek, pan=pan, strand=strand, tide=tide, old=old, dry=dry, ledges=ledges, road=road, mound=mound, quick=quick, lanes=lanes, grove=grove, moist=moist, mangrove=mangrove, share=share, homes=homes_)
+    r.update(height=height.astype(np.float32), built=built, land=np.maximum(land, isle), large=large, middle=middle, small=small, spit=spit, reef=coral, above=above, valley=valley, braid=braid, lake=lake, pools=pools, lagoon=lagoon, dune=dune, waves=waves, sandy=sandy, drift=drift, crescent=crescent, tongue=tongue,
+             sharm=sharm, way=way, sill=sill, heaps=heaps, creek=creek, pan=pan, strand=strand, tide=tide, old=old, dry=dry, ledges=ledges, road=road, mound=mound, quick=quick, lanes=lanes, grove=grove, moist=moist, mangrove=mangrove, share=share, homes=homes_)
     return w, r
 
 
@@ -451,6 +481,20 @@ def settle(w, mound, road, above, height):
 
 
 # ---- What it looks like ----
+
+GROUNDS = [("cdbb98", "9d8f78", "wind"), ("b89a6c", "94795a", "trodden"), ("ecdfc0", "b9a58a", "wind"), ("c58c62", "8e5a42", "trodden"), ("c79a72", "8d6a50", "water"), ("d9ccb0", "a48f6c", "water"), ("a98f5c", "7f7046", "trodden"), ("deb982", "b98d58", "wind")]
+
+
+def worn(n):
+    """Tracks of wheels in the ground of a base: they lead from the command to its edges and past the harbour."""
+    dice, (lx, lz) = np.random.default_rng(SEED + 200 + n), STARTS[n]["land"]
+    out = []
+    for k in range(7):
+        a = k * math.tau / 7 + dice.uniform(-0.4, 0.4)
+        out.append([(lx + math.cos(a + bend_ * t) * far, lz + math.sin(a + bend_ * t) * far) for bend_ in [dice.uniform(-0.9, 0.9)] for t, far in ((0.0, 22), (0.5, 55), (1.0, 88), (1.3, 118))])
+    hx, hz = STARTS[n]["harbour"]
+    return out + [[(lx + 20, lz + 8), (lx * 0.6 + hx * 0.4 + 14, lz * 0.6 + hz * 0.4), (lx * 0.42 + hx * 0.58, lz * 0.42 + hz * 0.58)]]
+
 
 def paint(w, r):
     x, z, h = w.x, w.z, r["height"]
@@ -496,7 +540,7 @@ def paint(w, r):
     face = step(0.45, 0.95, lean + 0.12 * fine) * step(1.8, 3.4, h)
     k = 0.5 + 0.5 * np.sin(h * 1.9 + 1.2 * middle + 0.4 * small)
     band = lerp(country("9a7048", "8f4a2e", "815638", "6b4a33", "7b442d", "b29668"), country("d2b082", "cd8458", "bd8e62", "a37a56", "b87450", "ecdcb8"), 0.15 + 0.7 * k + 0.2 * fine)
-    face = face * step(0.6, 2.2, np.maximum(above, 3 * r["fort_level"])) + 0.45 * face * (above < 1.4)
+    face = face * step(0.6, 2.2, np.maximum.reduce([above, 3 * r["fort_level"], 1.2 * r["ledges"], 3.0 * (np.abs(r["base"]) < 9) * (lean > 0.5)])) + 0.45 * face * (above < 1.4)
     # ---- Salt ----
     s = lerp(c3("dcd2be") * ones, c3("f4f0e6"), step(-0.4, 0.5, ragged))
     s = lerp(s, c3("c9b796"), 0.8 * step(30, 4, np.maximum(lake, 1.6 * r["pan"]) + 10 * small))
@@ -514,13 +558,17 @@ def paint(w, r):
     white = np.maximum(white, 0.5 * step(-6, 6, r["tide"] + 5 * small) * step(1.7, 1.4, h) * step(0.4, 0.8, h))
     pic = lerp(pic, s, white)
     pic = lerp(pic, lerp(c3("b98f78") * ones, c3("9fb0a0"), 0.5 + middle), 0.7 * step(-0.1, -0.5, h) * step(0, 10, lake))
+    bar = r["sill"] * step(-30, -8, r["way"])
+    crust = step(-0.15, 0.35, noise(x, z, 9, SEED + 110, 4))
+    pic = lerp(pic, lerp(lerp(c3("8a7a5e") * ones, c3("b3a17e"), 0.5 + fine), c3("f1ece0"), 0.85 * crust), 0.95 * bar)
+    pic = lerp(pic, lerp(c3("6f5f48") * ones, c3("a08c6a"), 0.5 + fine), 0.8 * r["heaps"])
     # ---- Sand that the wind moves ----
-    sand = np.clip(np.maximum.reduce([0.9 * r["sandy"], step(0.05, 0.6, r["crescent"]), step(0.15, 0.7, r["tongue"] + 0.15 * small)]), 0, 1)
+    sand = np.clip(np.maximum.reduce([0.9 * r["sandy"], 0.75 * r["drift"], step(0.05, 0.6, r["crescent"]), step(0.15, 0.7, r["tongue"] + 0.15 * small)]), 0, 1)
     ds = lerp(c3("c98f56") * ones, c3("eac58c"), step(0.05, 0.9, r["waves"] + r["crescent"] / 5 + 0.35 * middle + 0.15 * large + r["tongue"] * (0.42 + 0.35 * small + 0.3 * noise(u, v, 13, SEED + 109, 2, stretch=4)) + 0.12 * r["sandy"]))
     ripple = np.sin((x * WIND[0] + z * WIND[1] + 5 * middle) * 2 * np.pi / 3.3)
     pic = lerp(pic, ds * (1 + 0.03 * ripple + 0.04 * fine)[..., None], sand)
     pic = lerp(pic, band, 0.95 * face * (1 - 0.85 * sand))
-    talus = step(0.25, 0.7, blur(slope(h), 5)) * (1 - face) * (h > 1.8) * (1 - sand) * (1 - np.clip(r["ramp"] + r["fort_way"], 0, 1)) * (above < 3) * (above + r["fort_level"] > 0.02)
+    talus = step(0.25, 0.7, blur(slope(h), 5)) * (1 - face) * (h > 1.8) * (1 - sand) * (1 - np.clip(r["ramp"] + r["fort_way"], 0, 1)) * (above < 3) * (above + r["fort_level"] + r["ledges"] > 0.02)
     pic = lerp(pic, lerp(country("8a6a4a", "7c4630", "745238", "634a36", "6d4532", "a48c66"), country("b08d62", "a96a48", "9b7552", "8b6b50", "996246", "ccb588"), 0.5 + 0.8 * fine), 0.65 * talus)
     # ---- What lives ----
     green = lerp(c3("8c8450") * ones, c3("a59a5c"), 0.5 + ragged)
@@ -537,8 +585,27 @@ def paint(w, r):
     pic = lerp(pic, lerp(c3("8f7550") * ones, c3("b89c70"), 0.5 + ragged), 0.8 * people)
     yard = step(78, 34, r["homes"] + 16 * ragged) * (1 - face)
     pic = lerp(pic, lerp(c3("9c8056") * ones, c3("c2a67a"), 0.5 + ragged), 0.5 * yard)
-    track = step(-1.2, 1.0, r["road"] + 0.8 * fine) * (h > 1.2) * (lake < 2)
-    pic = lerp(pic, c3("7c6448"), 0.35 * step(-5, -1, r["road"] + fine) * (h > 1.2) * (lake < 2))
+    # Each base stands on ground of its own: gravel, trodden earth, broken coral, red grit, washed stones, salt, soil under palms, blown sand.
+    for n, st in enumerate(STARTS):
+        lx, lz = st["land"]
+        near = step(150, 95, np.hypot(x - lx, z - lz) + 22 * middle) * step(-14, 6, r["base"] + 6 * small) * (1 - face)
+        if not near.any():
+            continue
+        one, two, how = GROUNDS[n]
+        patch = step(-0.15, 0.40, noise(x, z, 24, SEED + 120 + n, 4) + 0.2 * fine)
+        g = lerp(c3(one) * ones, c3(two), patch)
+        if how == "wind":
+            g = g * (1 + 0.10 * np.sin((u + 4 * middle + 2 * small) * 2 * np.pi / 6.5) * step(-0.2, 0.4, noise(x, z, 40, SEED + 130 + n, 2)))[..., None]
+        if how == "water":
+            g = lerp(g, c3("e3d3b2"), 0.7 * step(0.82, 0.96, ridges(x, z, 40, SEED + 130 + n, octaves=3, stretch=2.2, turn=15)))
+        pic = lerp(pic, g * (1 + 0.10 * fine)[..., None], 0.72 * near)
+        ruts = np.minimum.reduce([np.abs(near_line(x, z, curve(l, 6))[0] - 1.3) for l in worn(n)])
+        pic = lerp(pic, c3("7d6444"), 0.42 * step(1.3, 0.4, ruts + 0.3 * fine) * step(-0.5, 0.2, noise(x, z, 30, SEED + 125, 2)) * near)
+        trod = step(52, 20, np.hypot(x - lx, z - lz) + 14 * middle + 6 * small)
+        pic = lerp(pic, c3("a3875f"), 0.45 * trod * near)
+        stones = np.maximum(stones, near * patch * (0.9 if how != "wind" else 0.2))
+    track = step(20, 62, r["homes"] + 10 * middle) * step(-1.2, 1.0, r["road"] + 0.8 * fine) * (h > 1.2) * (lake < 2)
+    pic = lerp(pic, c3("7c6448"), 0.35 * step(20, 62, r["homes"] + 10 * middle) * step(-5, -1, r["road"] + fine) * (h > 1.2) * (lake < 2))
     pic = lerp(pic, lerp(c3("a88c66") * ones, c3("c4aa82"), step(-0.8, 0.8, 0.18 * np.sin(r["road"] * 2.6) + ragged)), 0.9 * track)
     court = r["fort_court"] * (1 - np.clip(r["fort_way"], 0, 1) * 0.4)
     pic = lerp(pic, country("4e2f22", "4e2f22", "4e2f22", "4e2f22", "4e2f22", "5c4630"), 0.75 * step(0, 1, blur(r["fort_level"], 3) * 2) * (1 - court) * (r["fort_way"] < 0.3))            # a dark foot of shadow and rubble makes them stand out
@@ -647,13 +714,23 @@ def plan(w, r, h, kind):
         print(f"WRONG: no fair places for {ground}: {[(len(m), round(float(time_[n].ravel()[m].min())), round(float(time_[n].ravel()[m].max()))) if len(m) else None for n, m in enumerate(mine)]}")
         return None
 
+    for f, where in zip(r["forts"], r["prizes"]):
+        for at in np.argsort(np.hypot(x - where[0], z - where[1]))[:400]:
+            ring = field.under(check.EXTRACTOR, int(at), 3)
+            if field.site(check.EXTRACTOR, int(at)) == "Fine" and not (field.barred[check.TANK] | field.barred[check.HOVER])[ring].any():
+                break
+        else:
+            print(f"WRONG: no room for a vent in {f['plan']['name']}")
+        spot = (float(x[at]), float(z[at]))
+        taken.append(spot)
+        out["vents"].append({"name": f"{f['plan']['name']} Vent", "ground": "field", "start": None, "places": [spot]})
     for name, kind_, where in FREE_VENTS:
         at = int(np.where((dry if kind_ == "field" else floods) & (far(taken) > 40), np.hypot(field.x - where[0], field.z - where[1]), 1e9).argmin())
         spot = (float(x[at]), float(z[at]))
         print(name, where, spot)
         taken.append(spot)
         out["vents"].append({"name": name, "ground": kind_, "start": None, "places": [spot]})
-    for n, name in enumerate(MIDDLE_VENTS):
+    for n, name in MIDDLE_VENTS.items():
         a, b = tank[n], tank[(n + 1) % 8]
         good = (dry | floods) & (h < 7) & (far(taken) > 40) & (np.minimum(a, b) < 1.05 * tank.min(0)) & (home.min(0) > 130) & ((n != 1) | (h > 1.85))
         coast = 3 * (nd.distance_transform_edt(~deep) * 2 > 62)                     # ships should have something to fight for too
@@ -712,6 +789,21 @@ def things(w, r):
     add("palm", np.where((r["mound"] > -8) & walls & (r["road"] < -7) & (h > 2) & away, 0.12, 0), 260000, (0.7, 1.1), 0.1, gap=8)
     add("mangrove", 0.95 * r["mangrove"], 420000, (0.7, 1.2), 0.1, gap=4.2)
     dots = np.where((r["land"] > 24) & (r["sandy"] < 0.2) & (r["lake"] < -8) & (r["above"] < 0.5) & (h > 2.2) & clear, 0.02 + 0.10 * step(0.1, 0.6, noise(x, z, 50, SEED + 85, 3)) + 0.12 * (r["valley"] > -12), 0)
+    # At the edge of each base: a few palms, and what others have left there.
+    for n, st in enumerate(STARTS):
+        lx, lz = st["land"]
+        far = np.hypot(x - lx, z - lz)
+        rim = (far > 78) & (far < 135) & (r["base"] > -22) & (h > 3.4) & (r["ramp"] < 0.05) & (r["road"] < -10) & (r["basin"] < 0.02) & (r["built"] == 0) & away & (lean < 0.45)
+        add("palm", np.where(rim & (noise(x, z, 30, SEED + 180 + n, 2) > (0.10 if n == 6 else 0.32)), 0.25, 0), 60000, (0.6, 1.1), 0.1, gap=7)
+        add("shrub", np.where(rim, 0.08, 0), 120000, (0.25, 0.5), 0.03)
+        add("rocks", np.where(rim & (noise(x, z, 26, SEED + 190 + n, 2) > 0.30), 0.16, 0), 60000, (0.25, 0.6), 0.25, power=2, gap=6)
+        spots = np.flatnonzero(rim)
+        for name in (("tank-wreck", "crates", "drums"), ("crates", "crates", "drums"), ("tank-wreck", "sandbags", "crates"))[n % 3]:
+            if len(spots):
+                at = int(dice.choice(spots))
+                put(name, float(x.flat[at]), float(z.flat[at]), 1.0, dice.uniform(0, math.tau), 0.15)
+    side = np.where((r["heaps"] > 0.4), 0.5, 0)
+    add("rocks", side, 160000, (0.25, 0.7), 0.2, power=2, gap=4)
     add("shrub", dots, 260000, (0.2, 0.42), 0.03)
     add("rocks", foot * 0.35 * away, 90000, (0.4, 1.0), 0.2, power=2, gap=6)
     add("boulder", foot * 0.40 * away, 90000, (0.4, 1.3), 0.3, power=2, gap=5)
