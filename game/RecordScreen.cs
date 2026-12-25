@@ -12,6 +12,7 @@ public sealed partial class RecordScreen : Control
 
     /// <summary>More are saved, but nobody reads further back, and each one costs time to show.</summary>
     private const int MostShown = 50;
+    private const string NotSaved = "New matches are not saved now. Switch it on in Settings, Gameplay.";
     private static readonly Color Soft = new("d3e2ea"), Won = new("7fd6a2"), Lost = new("ff9a86");
     private static readonly string[] Groups = ["Countries", "Levels", "Maps", "Kinds of match"];
 
@@ -54,13 +55,13 @@ public sealed partial class RecordScreen : Control
         HBoxContainer foot = Menu.Row(body, 18);
         Menu.Key(foot, "Back", () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
         // What went wrong with the file, or else what counts here.
-        bool trouble = book.Trouble != "";
+        bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
         HBoxContainer line = Menu.Row(foot, 12);
         (line.SizeFlagsHorizontal, line.Alignment) = (SizeFlags.ExpandFill, trouble ? BoxContainer.AlignmentMode.Begin : BoxContainer.AlignmentMode.Center);
         if (trouble) Menu.Sign(line, "warning", 26, Menu.Gold);
         if (trouble || !empty)
         {
-            Label words = Menu.Words(line, trouble ? book.Trouble : "Only finished matches count. A match that you leave early is not recorded.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
+            Label words = Menu.Words(line, trouble ? book.Trouble : off ? NotSaved : "Only finished matches count. A match that you leave early is not recorded.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center);
         }
         if (empty) return;
@@ -86,7 +87,7 @@ public sealed partial class RecordScreen : Control
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         bool unread = Records.Book.Unread;
         Menu.Heading(words, unread ? "Not readable now" : "No matches yet", 46);
-        Menu.Words(words, unread ? "Your matches are still in the file. Close other programs that use it." : "Finish your first match, won or lost, and this page begins to fill.", 20, Menu.Gold, Look.Strong);
+        Menu.Words(words, unread ? "Your matches are still in the file. Close other programs that use it." : Settings.Recording == Recording.Off ? NotSaved : "Finish your first match, won or lost, and this page begins to fill.", 20, Menu.Gold, Look.Strong);
         Menu.Line(panel);
         Will("flag", "Your matches", "Won and lost, by country, level, map and kind of match");
         Will("best", "Your best", "The fastest win, the longest match, the most wins in a row");

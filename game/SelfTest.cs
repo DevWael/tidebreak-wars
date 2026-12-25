@@ -997,6 +997,7 @@ public partial class SelfTest(Main main) : Node
         for (int n = 0; n < 3; n++) await Choose("GameSpeedMore");
         await Choose("NewStanceLess");
         await Choose("AtOnceMore");
+        await Choose("RecordLess");
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
@@ -1006,7 +1007,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1047,7 +1048,7 @@ public partial class SelfTest(Main main) : Node
         Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -1169,13 +1170,7 @@ public partial class SelfTest(Main main) : Node
         Check("the page says that the file was damaged", Records.Book.Trouble != "" && Says(Records.Book.Trouble) && Records.Book.Matches.Count == 3 && Fits() && Inside());
 
         // A win that is faster than before and the third in a row. The computer plays it, and then it counts as the player's.
-        SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
-        battle = main.StartMatch(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy).With("egypt", "germany"));
-        HideWorld(battle);
-        battle.SkipTo(int.MaxValue);
-        battle.Match.Setup.Players[Battle.Player] = battle.Match.Setup.Players[Battle.Player] with { Computer = null };
-        await Until(() => main.HasScreen, 60);
-        await Frames(3);
+        await WinTheThird();
         Shoot("result-best-large");
         string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
         Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
@@ -1187,9 +1182,48 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Shoot("home-record-large");
         Check("the first screen counts it and still fits", Says("3 won, 0 lost") && Fits() && Inside());
-        Video.Set(Setting.InterfaceSize, 2);
-        SampleRecord.Use();
 
+        // The same win with the other two choices of the settings.
+        Settings.SetRecording(Recording.Quiet);
+        await WinTheThird();
+        Check("without praise the match is saved and the result says nothing about it", News() == null && Records.Book.Matches.Count == 3 && Again().Matches.Count == 3);
+        Settings.SetRecording(Recording.Off);
+        await WinTheThird();
+        Check("switched off, a match is not saved and nothing that is there goes away", News() == null && Records.Book.Matches.Count == 2 && Again().Matches.Count == 2);
+        await Press("Main menu");
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-off-large");
+        Check("the page says that new matches are not saved", Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        SampleRecord.Use();
+        await Press("Back");
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-off-empty-large");
+        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        await Press("Back");
+        await Press("SETTINGS");
+        await Press("Gameplay");
+        await Frames(3);
+        Rect2 more = Find<Button>(main).Single(b => b.Name == "RecordMore").GetGlobalRect();
+        await Click(more.GetCenter() + Vector2.Left * 500, MouseButton.Left); // over the name: then the panel explains it
+        await Click(more.GetCenter(), MouseButton.Left);
+        await Frames(3);
+        Shoot("settings-record-large");
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: every finished match")) && Fits() && Inside());
+        await Press("Back");
+        Video.Set(Setting.InterfaceSize, 2);
+
+        async Task WinTheThird()
+        {
+            SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
+            battle = main.StartMatch(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy).With("egypt", "germany"));
+            HideWorld(battle);
+            battle.SkipTo(int.MaxValue);
+            battle.Match.Setup.Players[Battle.Player] = battle.Match.Setup.Players[Battle.Player] with { Computer = null };
+            await Until(() => main.HasScreen, 60);
+            await Frames(3);
+        }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
         Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more

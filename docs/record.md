@@ -11,6 +11,18 @@ Every match that you play to its end is saved on your computer. The page YOUR RE
 - Time is the time of the match. Pauses do not count, and the game speed changes nothing.
 - The favourite country is the one you played most. Of two equal ones it is the one you played last.
 
+## The settings
+
+Settings, Gameplay has the line "Your record". It also works in the middle of a match, because it counts at its end.
+
+| Choice | What it does |
+| --- | --- |
+| On | Every finished match is saved, and the result says what is a new best. So it is at first |
+| On, no praise | It is saved, but the result says nothing about it |
+| Off | New matches are not saved. Those that are there stay, and the page says that it is off |
+
+Deleting stays on the page, where you see what you delete.
+
 ## The file
 
 `record.jsonl` in the user data folder of the game (`user://`). The first line says the version of the file. Then each match has one line of JSON with facts, never with totals: country, level, map, kind, result, time, and what each team took and lost. So whatever is counted later can be counted for old matches too.
