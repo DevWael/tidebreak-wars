@@ -1,3 +1,0 @@
-#!/bin/sh
-# lk COMMAND...: runs a heavy command (tests, benchmarks, Godot) alone on this computer; waits for its turn
-exec flock /tmp/claude-0/s/937132378725/scratchpad/heavy.lock "$@"
