@@ -8,7 +8,7 @@ namespace TidebreakWars.Rules.Tests;
 public class WitnessTests
 {
     private static readonly int Home = Today.Home(0, Mover.Land);
-    private static readonly int Middle = 100 * Map.Width + 90; // on the flats, away from both bases
+    private static readonly int Middle = 100 * Grid.Width + 90; // on the flats, away from both bases
     private readonly Match _match;
     private readonly Witness _witness = new(0);
     private World World => _match.World;
@@ -85,7 +85,7 @@ public class WitnessTests
     [Fact]
     public void Engineers_who_take_a_building_are_seen_by_both_sides()
     {
-        int hangar = Add("war-hangar", 1, Home - 22 * Map.Width), crew = Add("engineers", 0, Home - 12 * Map.Width);
+        int hangar = Add("war-hangar", 1, Home - 22 * Grid.Width), crew = Add("engineers", 0, Home - 12 * Grid.Width);
         World.Health[hangar] = Full(hangar) / 3;
         for (int i = 0; i < World.Count; i++) World.Stances[i] = Stance.HoldFire; // nobody else has a part in this
         var enemy = new Witness(1);
@@ -117,7 +117,7 @@ public class WitnessTests
         // Every place on the flats where a plant can stand on legs, far enough from each other.
         int plant = Type("fusion-plant"), built = 0;
         var used = new List<int>();
-        for (int cell = 0; cell < Map.Cells && built < 6; cell += 7)
+        for (int cell = 0; cell < World.Map.Cells && built < 6; cell += 7)
         {
             if (World.Map.IsClosed(Mover.Land, cell, 0) || !World.Map.IsClosed(Mover.Land, cell, Tide.FloodAt) || !World.CanPlace(plant, cell, true) || used.Any(u => World.DistanceTo(u, cell) < 60_000L * 60_000)) continue;
             Add("fusion-plant", 0, cell, legs: built < 5); // the sixth has no legs, so the sea stops it
@@ -133,11 +133,11 @@ public class WitnessTests
     public void Only_what_falls_in_one_flood_is_a_raid()
     {
         int[] plants = [.. Enumerable.Range(0, 4).Select(n => Add("fusion-plant", 1, Middle + n * 14))];
-        int own = Add("fusion-plant", 0, Home + 20 * Map.Width);
+        int own = Add("fusion-plant", 0, Home + 20 * Grid.Width);
         void Hit(int building)
         {
             byte by = World.Player[building] == 0 ? (byte)1 : (byte)0;
-            int drone = Add("shrike", by, World.CellOf(building) + 8 * Map.Width); // the sea does not matter to it
+            int drone = Add("shrike", by, World.CellOf(building) + 8 * Grid.Width); // the sea does not matter to it
             World.Health[building] = 1;
             World.Views[1 - World.Team[building]].Light(-1, World.X[building], World.Y[building], TeamView.FromAbove, 60_000, World.Tick + 2000);
             Run(2);
@@ -160,13 +160,13 @@ public class WitnessTests
     [Fact]
     public void Wrecks_and_the_strikes_of_both_sides_count()
     {
-        int tank = Add("halberd", 0, Home + 20 * Map.Width);
+        int tank = Add("halberd", 0, Home + 20 * Grid.Width);
         _match.Wrecks.Add(new Match.Wreck(World.X[tank], World.Y[tank], 100, 0));
         _match.Wrecks.Add(new Match.Wreck(World.X[tank] + 2000, World.Y[tank], 100, 0));
         Assert.Equal(2, Run(40).Wrecks);
         // An enemy who can strike does so, and then loses.
         int silo = Add("missile-silo", 1, Today.Home(1, Mover.Land) + 24);
-        for (int n = 1; n < 5; n++) Add("fusion-plant", 1, Today.Home(1, Mover.Land) + 24 + n * 14 * Map.Width);
+        for (int n = 1; n < 5; n++) Add("fusion-plant", 1, Today.Home(1, Mover.Land) + 24 + n * 14 * Grid.Width);
         _match.Players[1].Charge = _match.ChargeNeeded(1);
         Run(3);
         Assert.True(_match.CanStrike(1, Type("missile-silo")));
