@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -32,6 +33,7 @@ public partial class Screens(Main main, string folder) : Node
         await Fleet();
         await Strike();
         await Ends();
+        await NewMedals();
     }
 
     private async Task Menus()
@@ -222,6 +224,20 @@ public partial class Screens(Main main, string folder) : Node
             SampleRecord.Match(new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc), 1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 521),
             SampleRecord.Match(new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc), 2, "egypt", "france", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 548));
         await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
+    }
+
+    /// <summary>A result with one new medal, with five and a new best, and with all at once.</summary>
+    private async Task NewMedals()
+    {
+        if (!Wants("victory-medals")) return;
+        SampleRecord.Use();
+        await End("victory-medal", BotLevel.Medium, BotLevel.Easy, true);
+        Best[] news = [new(BestKind.FirstWin), new(BestKind.Row, Count: 12)];
+        foreach ((string name, Best[] best, string[] medals) in ((string, Best[], string[])[])[("victory-medals", news, ["two-flags", "dry-boots", "old-hands"]), ("victory-medals-five", news, ["two-flags", "sand-and-sea", "rock-in-the-surf", "against-the-current", "nothing-for-the-sea"]), ("victory-medals-all", news, [.. Medal.All.Select(m => m.Id)])])
+        {
+            main.PreviewResult(best, [.. medals.Select(id => Medal.Find(id)!)]);
+            await Save(name, 8);
+        }
     }
 
     /// <param name="counts">It counts as played by a person, so it comes into the record.</param>
