@@ -203,7 +203,29 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - **High Dam:** at low water the wave sweeps the flats and does not reach the plateaus. The computer does not wait for a Flood that never comes.
 - The match tool takes `sea=LowWater` and so on in most modes. `check sea=HighWater` lists who gets to the enemy and to the vents on each map.
 
-SEA_RESULTS
+**Measured on December 25, 2026.** `bases 100 Medium Medium change soviet=1` on Wadden Sea:
+
+| Sea | First side : second side | Not over after 45 minutes | The Soviet Union wins | Length |
+| --- | --- | --- | --- | --- |
+| Slow | 45 : 50 | 5 | 51 | 25 min |
+| Very slow | 46 : 49 | 5 | 48 | 28 min |
+| Low water | 51 : 48 | 1 | 61 | 22 min |
+| High water | 49 : 49 | 2 | 44 | 26 min |
+
+The same with 40 matches on each of the other maps, first side : second side:
+
+| Map | Slow | Low water | High water |
+| --- | --- | --- | --- |
+| Bay of the Mount | 24 : 14 | 24 : 13 | 24 : 15 |
+| Strait of Malacca | 25 : 14 | 24 : 15 | 24 : 16 |
+| Nile Delta | 16 : 21 | 23 : 17 | 19 : 21 |
+| White Sea | 17 : 23 | 22 : 17 | 22 : 17 |
+
+**What is not even.**
+
+- At low water the Soviet Union wins 61 of 100: probably because a match without a Flood is one of tanks.
+- Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
+- **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again.
 
 ## What a new map must know about places, sight and the clouds
 
