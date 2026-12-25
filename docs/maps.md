@@ -89,7 +89,7 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 - **Fortresses:** `raise_fort` in `tools/maps/forts.py` puts walls, towers, gates, breaches and houses on any line of corners, in four styles (north, delta, desert, storm) and as gun tower, earth star, battery, barrier or ruin. `python3 tools/maps/forts.py FOLDER quick` tests it. `tools/models/forts.py` builds the pieces.
 - **A dyke or dam that can be broken** is a bridge in the dyke: when it falls, ships get in.
 - **Fairness:** `python3 tools/maps/check_big.py FOLDER/NAME --pictures` measures every start place in all four phases of the tide, and also when the sea stands still at low or at high water. All limits and their reasons are at the top of the file. A way into the base that is out of sight is only wanted there, not demanded: the small maps have none either.
-- **A fault that stays** is written down here with its reason. **Storm Coast:** ships need 140 s to the second nearest start from the west and 202 to 207 s from the other two, because the sea lies on one side only.
+- **A fault that stays** is written down here with its reason. **Storm Coast:** ships need 140 s to the second nearest start from the west and 202 and 206 s from the other two, because the sea lies on one side only.
 
 ## The map file
 
