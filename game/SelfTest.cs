@@ -818,9 +818,9 @@ public partial class SelfTest(Main main) : Node
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(4);
-            Rect2 money = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
-            Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < money.Position.Y && money.End.Y < menu.PageBox(Tab.Structures).Position.Y && money.Encloses(power) && power.Size.X > 80
-                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && menu.PageBox(Tab.Structures).Position.Y + 184 + 3 * 102 + 8 <= screen.End.Y, $"{main.Hud!.MapFrame} {money} {power} {screen}");
+            Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
+            Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && purse.Encloses(power) && power.Size.X > 80
+                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && menu.PageBox(Tab.Structures).Position.Y + 184 + 3 * 102 + 8 <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
         }
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
