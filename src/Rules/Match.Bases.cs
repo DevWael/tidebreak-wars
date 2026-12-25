@@ -190,7 +190,7 @@ public sealed partial class Match
     {
         UnitType building = World.Types[type];
         byte side = Setup.Players[player].Side;
-        if (cell is < 0 or >= Map.Cells) return Site.Uneven;
+        if (!Map.InGrid(cell)) return Site.Uneven;
         if (!SeesAll(side, building, cell, IsRebuild(player, building))) return Site.Unseen;
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
@@ -308,7 +308,7 @@ public sealed partial class Match
             case OrderKind.Place when known:
                 int ready = player.Queue.FindIndex(j => j.Type == order.Type && j.Ready);
                 if (ready < 0) break;
-                bool legs = order.Legs && order.Cell is >= 0 and < Map.Cells && WantsLegs(order.Type, order.Cell);
+                bool legs = order.Legs && Map.InGrid(order.Cell) && WantsLegs(order.Type, order.Cell);
                 if (CheckPlace(order.Player, order.Type, order.Cell, legs) != Site.Fine || World.Add(order.Type, order.Player, order.Cell, legs) < 0)
                 {
                     Tell(EventKind.Refused, order.Player, order.Type);

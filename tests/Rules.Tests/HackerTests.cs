@@ -130,8 +130,8 @@ public class HackerTests
         (int hacker, int turret) = Set();
         Run(World.BreakInTicks + 10);
         Assert.True(_world.IsHacked(turret));
-        int tank = Add("halberd", 0, _world.CellOf(hacker) + 12 * Map.Width), x = _world.X[hacker], y = _world.Y[hacker];
-        _world.Give(new Command(0, OrderKind.Move, _world.CellOf(hacker) - 14 * Map.Width, -1, [tank]));
+        int tank = Add("halberd", 0, _world.CellOf(hacker) + 12 * Grid.Width), x = _world.X[hacker], y = _world.Y[hacker];
+        _world.Give(new Command(0, OrderKind.Move, _world.CellOf(hacker) - 14 * Grid.Width, -1, [tank]));
         Run(8 * Tide.TicksPerSecond);
         Assert.True(Math.Abs(_world.X[hacker] - x) + Math.Abs(_world.Y[hacker] - y) > 100, "nobody pushed him");
         Assert.True(_world.IsHacked(turret));
@@ -141,7 +141,7 @@ public class HackerTests
     public void What_was_planned_behind_a_hack_is_done()
     {
         (int hacker, int turret) = Set();
-        int plant = Add("fusion-plant", 1, Home + 12 * Map.Width);
+        int plant = Add("fusion-plant", 1, Home + 12 * Grid.Width);
         _world.Views[0].Light(-1, _world.X[plant], _world.Y[plant], TeamView.FromAbove, 20_000, int.MaxValue);
         _world.Give(new Command(0, OrderKind.Attack, -1, plant, [hacker], Queue: true));
         _world.Give(new Command(0, OrderKind.Move, Home + 60, -1, [hacker], Queue: true));
@@ -149,7 +149,7 @@ public class HackerTests
         Run(60 * Tide.TicksPerSecond, () => both |= _world.IsHacked(plant));
         Assert.True(both);
         Assert.Empty(_world.PlanOf(hacker));
-        Assert.True(World.DistanceTo(_world.CellOf(hacker), Home + 60) < 10_000L * 10_000);
+        Assert.True(Grid.Between(_world.CellOf(hacker), Home + 60) < 10_000L * 10_000);
     }
 
     [Theory]
@@ -187,18 +187,18 @@ public class HackerTests
         // A building on dry land, and a hacker in the water that is too far away to reach it.
         Map map = _world.Map;
         bool Wet(int c) => map.Has(c) && map.IsClosed(Mover.Land, c, _world.Tick) && map.CanPark(Mover.Foot, c);
-        int Metres(int a, int b) => Numbers.Sqrt(World.DistanceTo(a, b)) / 1000;
-        int[] shore = [.. Enumerable.Range(0, Map.Cells).Where(c => map.Has(c) && !Wet(c) && map.CanPark(Mover.Foot, c) && Metres(c, Home) is > 45 and < 60)];
-        int wet = Enumerable.Range(0, Map.Cells).Where(c => Wet(c) && Metres(c, Home) is > 78 and < 84).MinBy(c => shore.Min(s => World.DistanceTo(s, c)));
+        int Metres(int a, int b) => Numbers.Sqrt(Grid.Between(a, b)) / 1000;
+        int[] shore = [.. Enumerable.Range(0, Grid.Cells).Where(c => map.Has(c) && !Wet(c) && map.CanPark(Mover.Foot, c) && Metres(c, Home) is > 45 and < 60)];
+        int wet = Enumerable.Range(0, Grid.Cells).Where(c => Wet(c) && Metres(c, Home) is > 78 and < 84).MinBy(c => shore.Min(s => Grid.Between(s, c)));
         int plant = Add("fusion-plant", 1, Home), hacker = Add("hacker", 0, wet);
-        (_world.X[hacker], _world.Y[hacker]) = (Map.CentreX(wet), Map.CentreY(wet));
+        (_world.X[hacker], _world.Y[hacker]) = (Grid.CentreX(wet), Grid.CentreY(wet));
         Assert.True(_world.IsSwimming(hacker));
         _world.Give(new Command(0, OrderKind.Attack, -1, plant, [hacker]));
         // The way up may be long, but he never treads water while there is one.
         int idle = 0;
         Run(100 * Tide.TicksPerSecond, () => idle = _world.IsSwimming(hacker) && !_world.IsMoving(hacker) ? idle + 1 : 0);
         Assert.InRange(idle, 0, 60);
-        Assert.True(World.DistanceTo(_world.CellOf(hacker), wet) > 20_000L * 20_000);
+        Assert.True(Grid.Between(_world.CellOf(hacker), wet) > 20_000L * 20_000);
     }
 
     [Fact]
@@ -208,8 +208,8 @@ public class HackerTests
         World world = match.World;
         int Mine(Func<UnitType, bool> wanted, int player) => Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == player && wanted(world.TypeOf(i)));
         int vent = Enumerable.Range(0, world.Map.Vents.Length).First(v => Map_.Dry(world, world.Map.Vents[v].Cell));
-        int extractor = world.Add(world.Types.Find("brine-extractor"), 1, world.Map.Vents[vent].Cell), silo = world.Add(world.Types.Find("missile-silo"), 1, world.Map.Home(1, Mover.Land) + 20 * Map.Width);
-        for (int n = 0; n < 3; n++) world.Add(world.Types.Find("fusion-plant"), 1, world.Map.Home(1, Mover.Land) + 20 + n * 8 * Map.Width);
+        int extractor = world.Add(world.Types.Find("brine-extractor"), 1, world.Map.Vents[vent].Cell), silo = world.Add(world.Types.Find("missile-silo"), 1, world.Map.Home(1, Mover.Land) + 20 * Grid.Width);
+        for (int n = 0; n < 3; n++) world.Add(world.Types.Find("fusion-plant"), 1, world.Map.Home(1, Mover.Land) + 20 + n * 8 * Grid.Width);
         for (int t = 0; t < 40; t++) match.Step();
         Assert.False(match.IsHeld(1));
         int near = world.Map.Vents[vent].Cell + 12, first = world.Add(world.Types.Find("hacker"), 0, near), second = world.Add(world.Types.Find("hacker"), 0, world.CellOf(silo) + 22);
@@ -236,7 +236,7 @@ public class HackerTests
         int home = world.Map.Home(1, Mover.Land);
         for (int t = 0; t < 40; t++) match.Step();
         int command = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command);
-        int hacker = world.Add(world.Types.Find("hacker"), 0, home + 20 * Map.Width);
+        int hacker = world.Add(world.Types.Find("hacker"), 0, home + 20 * Grid.Width);
         match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(command), [world.IdOf(hacker)]));
         for (int t = 0; t < 60 * Tide.TicksPerSecond && world.Alive[hacker]; t++) match.Step();
         Assert.False(world.Alive[hacker]);

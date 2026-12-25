@@ -25,7 +25,7 @@ public class EconomyTests
     private void Build(int type, int maker) => Give(OrderKind.Build, type, maker: maker);
     private int Add(int type, int cell, bool legs = false, byte player = 0) => World.Add(type, player, cell, legs);
     /// <summary>A place near the base where a building may stand.</summary>
-    private int Place(int type) => Enumerable.Range(0, Map.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % Map.Width - Home % Map.Width) + Math.Abs(c / Map.Width - Home / Map.Width)).First();
+    private int Place(int type) => Enumerable.Range(0, Grid.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % Grid.Width - Home % Grid.Width) + Math.Abs(c / Grid.Width - Home / Grid.Width)).First();
     /// <summary>Takes the first units away, so that nobody mixes in.</summary>
     private void Alone() { for (int i = 0; i < World.Count; i++) if (World.Alive[i] && !World.TypeOf(i).IsCore) World.Remove(i); }
     private int Vent(string name) => Array.FindIndex(Map_.Vents, v => v.Name == name);
@@ -119,7 +119,7 @@ public class EconomyTests
         Add(Plant, Home - 20);
         int hangar = Add(Hangar, Home + 20);
         Assert.Equal((Lack.None, Lack.NeedsBuilding), (_match.WhyNot(0, Skiff), _match.WhyNot(0, Tank)));
-        Add(Uplink, Home + 20 * Map.Width);
+        Add(Uplink, Home + 20 * Grid.Width);
         Assert.Equal((Lack.None, World.IdOf(hangar)), (_match.WhyNot(0, Tank), _match.MakerFor(0, Tank)));
         for (int n = 0; n < Match.LongestQueue; n++) Build(Tank, hangar);
         Run(1);
@@ -142,7 +142,7 @@ public class EconomyTests
     {
         Alone();
         World.KeepEvents = true;
-        int hangar = Add(Hangar, Home + 20), turret = Add(Turret, Home + 30 * Map.Width + 20);
+        int hangar = Add(Hangar, Home + 20), turret = Add(Turret, Home + 30 * Grid.Width + 20);
         Build(Skiff, hangar);
         Run(1);
         Assert.Equal((20, 25, true), (Me.PowerMade, Me.PowerUsed, Me.LowPower));
@@ -189,14 +189,14 @@ public class EconomyTests
     public void A_new_unit_drives_out_to_the_rally_point()
     {
         Add(Plant, Home - 20);
-        int hangar = Add(Hangar, Home + 20), goal = Home + 20 + 25 * Map.Width;
+        int hangar = Add(Hangar, Home + 20), goal = Home + 20 + 25 * Grid.Width;
         Give(OrderKind.SetRally, cell: goal, maker: hangar);
         Build(Skiff, hangar);
         Run(Types[Skiff].BuildTicks + 2);
         int unit = World.Count - 1;
         Assert.Equal((Skiff, 5300), (World.Type[unit], Me.Money));
         Run(12 * Second);
-        Assert.InRange(Math.Abs(World.X[unit] - Map.CentreX(goal)) + Math.Abs(World.Y[unit] - Map.CentreY(goal)), 0, 8000);
+        Assert.InRange(Math.Abs(World.X[unit] - Grid.CentreX(goal)) + Math.Abs(World.Y[unit] - Grid.CentreY(goal)), 0, 8000);
         Assert.Equal(5, Me.Supply);
     }
 
@@ -205,7 +205,7 @@ public class EconomyTests
     {
         Add(Plant, Home - 20);
         int hangar = Add(Hangar, Home + 20);
-        for (int n = 0; n < 700; n++) Add(Skiff, Home + 30 * Map.Width);
+        for (int n = 0; n < 700; n++) Add(Skiff, Home + 30 * Grid.Width);
         int before = World.Count;
         Build(Skiff, hangar);
         Run(Types[Skiff].BuildTicks + 2);
@@ -262,13 +262,13 @@ public class EconomyTests
 
     // ---- The sea ----
 
-    private const int Lowland = 90 * Map.Width + 30, Flats = 62 * Map.Width + 112, Deep = 16 * Map.Width + 101;
+    private const int Lowland = 90 * Grid.Width + 30, Flats = 62 * Grid.Width + 112, Deep = 16 * Grid.Width + 101;
 
     [Fact]
     public void The_ground_says_what_the_sea_will_do()
     {
         Assert.Equal([Footing.Dry, Footing.Floods, Footing.Floods, Footing.Deep], new[] { Home + 20, Lowland, Flats, Deep }.Select(c => _match.GroundUnder(Plant, c)));
-        Assert.Equal(Footing.Uneven, _match.GroundUnder(Plant, 45 * Map.Width + 90)); // the edge of the plateau
+        Assert.Equal(Footing.Uneven, _match.GroundUnder(Plant, 45 * Grid.Width + 90)); // the edge of the plateau
         Assert.Equal([false, true, true, true], new[] { Home + 20, Lowland, Flats, Deep }.Select(c => _match.WantsLegs(Plant, c)));
         Assert.False(_match.WantsLegs(Yard, Deep));
     }
@@ -276,22 +276,22 @@ public class EconomyTests
     [Fact]
     public void A_yard_needs_deep_water_and_other_buildings_need_legs_there()
     {
-        Assert.Equal((Site.Fine, Site.NeedsWater, Site.NeedsWater), (_match.CheckPlace(0, Yard, Deep, false), _match.CheckPlace(0, Yard, Home + 20, false), Map_.SiteFor(Types[Yard], 100 * Map.Width + 100, true, 0)));
-        Assert.Equal((Site.NeedsLegs, Site.Fine), (_match.CheckPlace(0, Plant, Deep - 8 - 2 * Map.Width, false), _match.CheckPlace(0, Plant, Deep - 8 - 2 * Map.Width, true)));
+        Assert.Equal((Site.Fine, Site.NeedsWater, Site.NeedsWater), (_match.CheckPlace(0, Yard, Deep, false), _match.CheckPlace(0, Yard, Home + 20, false), Map_.SiteFor(Types[Yard], 100 * Grid.Width + 100, true, 0)));
+        Assert.Equal((Site.NeedsLegs, Site.Fine), (_match.CheckPlace(0, Plant, Deep - 8 - 2 * Grid.Width, false), _match.CheckPlace(0, Plant, Deep - 8 - 2 * Grid.Width, true)));
     }
 
     [Fact]
     public void A_flood_stops_a_building_without_legs_and_lets_it_go_again()
     {
         World.KeepEvents = true;
-        int low = Add(Plant, Lowland), high = Add(Plant, Lowland + 12 * Map.Width, legs: true);
+        int low = Add(Plant, Lowland), high = Add(Plant, Lowland + 12 * Grid.Width, legs: true);
         Run(Tide.FloodAt + 10);
         Assert.Equal((true, false), (World.Offline[low], World.Offline[high]));
         Run(1);
         Assert.Equal(20 + 50, Me.PowerMade);
         Assert.True(World.IsFlooded(low, Tide.FloodAt) && !World.IsFlooded(low, 0));
         // Nothing can be put on the sea bed now, except on legs.
-        Assert.Equal((Site.UnderWater, Site.Fine), (_match.CheckPlace(0, Plant, Lowland - 10 - 8 * Map.Width, false), _match.CheckPlace(0, Plant, Lowland - 10 - 8 * Map.Width, true)));
+        Assert.Equal((Site.UnderWater, Site.Fine), (_match.CheckPlace(0, Plant, Lowland - 10 - 8 * Grid.Width, false), _match.CheckPlace(0, Plant, Lowland - 10 - 8 * Grid.Width, true)));
         Run(Tide.Cycle - Tide.FloodAt);
         Assert.False(World.Offline[low]);
         Assert.Equal((1, 1), (World.Events.Count(e => e.Kind == EventKind.Offline), World.Events.Count(e => e.Kind == EventKind.Online)));
@@ -347,12 +347,12 @@ public class EconomyTests
     public void A_building_stands_near_another_one_with_a_street_between()
     {
         Assert.Equal(Site.Unseen, _match.CheckPlace(0, Plant, Today.Home(1, Mover.Land), false));
-        int far = 100 * Map.Width + 100;
+        int far = 100 * Grid.Width + 100;
         Add(Skiff, far);
         Run(1);
         Assert.Equal(Site.TooFar, _match.CheckPlace(0, Turret, far, true));
         Assert.Equal((Site.Taken, Site.Fine), (_match.CheckPlace(0, Plant, Home + 12, false), _match.CheckPlace(0, Plant, Home + 13, false)));
-        Assert.Equal(Site.OnRamp, _match.CheckPlace(0, Turret, 45 * Map.Width + 86, false));
+        Assert.Equal(Site.OnRamp, _match.CheckPlace(0, Turret, 45 * Grid.Width + 86, false));
         Assert.Equal(Site.NearVent, _match.CheckPlace(0, Turret, Map_.Vents[Vent("North Terrace")].Cell + 6, false));
     }
 
@@ -371,7 +371,7 @@ public class EconomyTests
     {
         // Fill the plateau with turrets wherever the rules allow it. From every one of its open places a tank still gets out.
         int count = 0;
-        for (int cell = 0; cell < Map_.High / 2 * Map.Width; cell++)
+        for (int cell = 0; cell < Map_.High / 2 * Grid.Width; cell++)
             if (Map_.NeverCloses(Mover.Land, cell) && World.CanPlace(Turret, cell) && count < 300) { Map_.Block(Types[Turret], cell, true); count++; }
         Assert.True(count > 40, $"{count} turrets");
         var reached = new HashSet<int>();
@@ -380,9 +380,9 @@ public class EconomyTests
         {
             if (!reached.Add(cell)) continue;
             int steps = Map_.StepsFrom(Mover.Land, cell);
-            foreach ((int bit, int way) in new[] { (1, -Map.Width), (3, -1), (4, 1), (6, Map.Width) }) if ((steps >> bit & 1) != 0) queue.Enqueue(cell + way);
+            foreach ((int bit, int way) in new[] { (1, -Grid.Width), (3, -1), (4, 1), (6, Grid.Width) }) if ((steps >> bit & 1) != 0) queue.Enqueue(cell + way);
         }
-        int lost = Enumerable.Range(0, Map_.High / 2 * Map.Width).Count(c => Map_.NeverCloses(Mover.Land, c) && !Map_.IsBlocked(c) && Map_.Region(Mover.Land, c) == Map_.Region(Mover.Land, Flats) && !reached.Contains(c));
+        int lost = Enumerable.Range(0, Map_.High / 2 * Grid.Width).Count(c => Map_.NeverCloses(Mover.Land, c) && !Map_.IsBlocked(c) && Map_.Region(Mover.Land, c) == Map_.Region(Mover.Land, Flats) && !reached.Contains(c));
         Assert.True(lost < 60, $"{lost} cells are shut in");
     }
 
@@ -392,7 +392,7 @@ public class EconomyTests
         // Two long rows of plants from the edge of the plateau towards each other. The last one would close the gap.
         var match = new Match(Today.Bases(1) with { MapKnown = true });
         bool refused = false;
-        for (int cell = 0; cell < Map_.High / 2 * Map.Width; cell++)
+        for (int cell = 0; cell < Map_.High / 2 * Grid.Width; cell++)
         {
             Site site = match.World.Map.SiteFor(Types[Turret], cell, false, 0);
             if (site == Site.Fine && match.World.Map.NeverCloses(Mover.Land, cell)) match.World.Map.Block(Types[Turret], cell, true);
@@ -456,8 +456,8 @@ public class EconomyTests
         Run(Tide.FloodAt);
         int ship = Add(Ship, Flats);
         World.Health[ship] = 1;
-        World.X[ship] = Map.CentreX(Flats);
-        World.Y[ship] = Map.CentreY(Flats);
+        World.X[ship] = Grid.CentreX(Flats);
+        World.Y[ship] = Grid.CentreY(Flats);
         int turret = Add(Turret, Flats + 12, legs: true, player: 1);
         Run(5 * Second);
         Assert.False(World.Alive[ship]);
@@ -497,7 +497,7 @@ public class EconomyTests
                 else if (t % 10 == 0)
                 {
                     byte player = (byte)dice.Next(2);
-                    int type = dice.Next(Types.Count), maker = match.MakerFor(player, type), cell = Today.Home(player, Mover.Land) + dice.Next(-35, 35) * Map.Width + dice.Next(-35, 35);
+                    int type = dice.Next(Types.Count), maker = match.MakerFor(player, type), cell = Today.Home(player, Mover.Land) + dice.Next(-35, 35) * Grid.Width + dice.Next(-35, 35);
                     OrderKind kind = (OrderKind)dice.Next((int)OrderKind.SetRally, (int)OrderKind.Repair + 1);
                     if (dice.Next(4) == 0 && !(kind == OrderKind.Sell && maker >= 0 && match.World.TypeOf(match.World.SlotOf(maker)).Id == "harbour-command")) match.Give(new Command(player, kind, cell, -1, [maker], Type: type, Legs: dice.Next(2) == 0));
                     if (maker >= 0) match.Give(new Command(player, OrderKind.Build, -1, -1, [maker], Type: type));
@@ -537,8 +537,8 @@ public class EconomyTests
         Alone();
         Run(Tide.FloodAt);
         int tank = Add(Tank, Lowland + 6);
-        World.X[tank] = Map.CentreX(Lowland + 6);
-        World.Y[tank] = Map.CentreY(Lowland + 6);
+        World.X[tank] = Grid.CentreX(Lowland + 6);
+        World.Y[tank] = Grid.CentreY(Lowland + 6);
         Run(60 * Second);
         Assert.True(World.Alive[tank] && !World.IsCaught(tank));
     }
@@ -546,7 +546,7 @@ public class EconomyTests
     [Fact]
     public void A_finished_building_goes_over_to_another_maker_or_its_price_comes_back()
     {
-        int first = Hall, second = Add(Command, Home + 30 * Map.Width);
+        int first = Hall, second = Add(Command, Home + 30 * Grid.Width);
         Me.Queue.Add(new Job(Turret, World.IdOf(first), 800, 30_000, JobState.Ready));
         World.Remove(first);
         Run(1);
@@ -565,14 +565,14 @@ public class EconomyTests
     public void A_job_stops_when_what_it_needs_is_gone()
     {
         Add(Plant, Home - 20);
-        int hangar = Add(Hangar, Home + 20), uplink = Add(Uplink, Home + 20 * Map.Width);
+        int hangar = Add(Hangar, Home + 20), uplink = Add(Uplink, Home + 20 * Grid.Width);
         Build(Tank, hangar);
         Build(Tank, hangar);
         Run(10);
         World.Remove(uplink);
         Run(Types[Tank].BuildTicks + 10);
         Assert.Equal((1, JobState.NeedsBuilding, 0), (Me.Queue.Count, Me.Queue[0].State, Me.Queue[0].Paid)); // the one that was begun is finished
-        Add(Uplink, Home + 20 * Map.Width);
+        Add(Uplink, Home + 20 * Grid.Width);
         Run(2);
         Assert.Equal(JobState.Working, Me.Queue[0].State);
     }
@@ -617,8 +617,8 @@ public class EconomyTests
     [Fact]
     public void Shells_hurt_a_building_wherever_they_hit_it()
     {
-        int hangar = Add(Hangar, Home + 20), tank = Add(Tank, Home + 20 + 20 * Map.Width), health = World.Health[hangar];
-        World.Give(new Command(0, OrderKind.ForceFire, World.CellOf(hangar) + 4 + 5 * Map.Width, -1, [World.IdOf(tank)]));
+        int hangar = Add(Hangar, Home + 20), tank = Add(Tank, Home + 20 + 20 * Grid.Width), health = World.Health[hangar];
+        World.Give(new Command(0, OrderKind.ForceFire, World.CellOf(hangar) + 4 + 5 * Grid.Width, -1, [World.IdOf(tank)]));
         Run(5 * Second);
         Assert.True(World.Health[hangar] < health);
     }
@@ -630,8 +630,8 @@ public class EconomyTests
         int Loss(bool legs)
         {
             int plant = Add(Plant, Lowland, legs), tank = Add(Tank, Lowland + 14, player: 1);
-            World.X[tank] = Map.CentreX(Lowland + 14);
-            World.Y[tank] = Map.CentreY(Lowland + 14);
+            World.X[tank] = Grid.CentreX(Lowland + 14);
+            World.Y[tank] = Grid.CentreY(Lowland + 14);
             Run(Types[Tank].Reload + 10);
             int lost = Types[Plant].Health * 100 - World.Health[plant];
             World.Remove(plant);

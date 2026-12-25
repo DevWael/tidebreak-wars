@@ -30,7 +30,7 @@ public class RebuildTests
     private int Place(int type)
     {
         int home = World.Map.Home(0, Mover.Land);
-        return Enumerable.Range(0, Map.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % Map.Width - home % Map.Width) + Math.Abs(c / Map.Width - home / Map.Width)).FirstOrDefault(-1);
+        return Enumerable.Range(0, World.Map.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % World.Map.Width - home % World.Map.Width) + Math.Abs(c / World.Map.Width - home / World.Map.Width)).FirstOrDefault(-1);
     }
     private int Add(Role role) { int slot = World.Add(Own(role), 0, Place(Own(role))); Assert.True(slot >= 0); return slot; }
     private void LoseCommand() { foreach (int i in Mine(Own(Role.Command))) World.Remove(i); }
@@ -206,7 +206,7 @@ public class RebuildTests
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 0 && i != yard) World.Remove(i);
         Run(25);
         Assert.True(_match.LacksCommand(0));
-        Assert.True(Place(command) >= 0, string.Join(", ", Enumerable.Range(0, Map.Cells).GroupBy(c => _match.CheckPlace(0, command, c, false)).Select(g => $"{g.Key} {g.Count()}")));
+        Assert.True(Place(command) >= 0, string.Join(", ", Enumerable.Range(0, World.Map.Cells).GroupBy(c => _match.CheckPlace(0, command, c, false)).Select(g => $"{g.Key} {g.Count()}")));
     }
 
     [Theory]

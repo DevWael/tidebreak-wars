@@ -17,7 +17,7 @@ public sealed partial class Map
     public const int Street = 3;
     private const int RampRoom = 4;             // cells in front of a ramp that stay free
     private const int Corner = 16;              // a corner of this many cells is not worth keeping open
-    private readonly int[] _reached = new int[Cells];
+    private readonly int[] _reached;
     private readonly Queue<int> _flood = new();
     private readonly List<int> _around = [], _arcs = [], _large = [];
     private int _search;

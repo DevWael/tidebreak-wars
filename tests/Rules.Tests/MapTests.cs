@@ -71,7 +71,7 @@ public class MapTests
     public void Slow_ground_slows_each_kind_of_vehicle_in_its_own_way()
     {
         var map = new Map(Map.WaddenSea);
-        int Cell(string kind) => Enumerable.Range(0, Map.Cells).First(c => map.KindAt(c).Id == kind && map.Ground[c] > 50 && map.Has(c));
+        int Cell(string kind) => Enumerable.Range(0, Grid.Cells).First(c => map.KindAt(c).Id == kind && map.Ground[c] > 50 && map.Has(c));
         int Speed(Tread tread, int cell) => PathFinder.SpeedOn(map, tread, 1000, cell, 0);
         Assert.True(Speed(Tread.Tracks, Cell("mud")) < Speed(Tread.Tracks, Cell("sand")));
         Assert.True(Speed(Tread.Wheels, Cell("mud")) < Speed(Tread.Tracks, Cell("mud")));

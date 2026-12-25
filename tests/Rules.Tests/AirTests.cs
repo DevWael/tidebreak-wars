@@ -12,13 +12,13 @@ public class AirTests
     private void Run(double seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _match.Step(); each?.Invoke(); } }
     private int Full(int unit) => World.TypeOf(unit).Health * 100;
     private void Quiet() { for (int i = 0; i < World.Count; i++) World.Stances[i] = Stance.HoldFire; }
-    private int Field() => World.Add(Type("airfield"), 0, Home + 22 * Map.Width);
+    private int Field() => World.Add(Type("airfield"), 0, Home + 22 * Grid.Width);
     private double Far(int a, int b) => Math.Sqrt(World.DistanceBetween(a, b)) / 1000;
 
     [Fact]
     public void A_bomber_flies_out_drops_everything_comes_home_and_goes_again()
     {
-        int field = Field(), bomber = World.Add(Type("nightjar"), 0, Home + 22 * Map.Width), target = World.Add(Type("war-hangar"), 1, Home + 70);
+        int field = Field(), bomber = World.Add(Type("nightjar"), 0, Home + 22 * Grid.Width), target = World.Add(Type("war-hangar"), 1, Home + 70);
         Quiet();
         int start = World.Health[target];
         World.OpenEyes(mapKnown: true);
@@ -37,7 +37,7 @@ public class AirTests
     [Fact]
     public void A_fighter_meets_what_comes_near_its_field_and_a_landed_one_burns_with_it()
     {
-        int field = Field(), fighter = World.Add(Type("kestrel"), 0, Home + 22 * Map.Width);
+        int field = Field(), fighter = World.Add(Type("kestrel"), 0, Home + 22 * Grid.Width);
         Run(60);
         Assert.Equal(AirState.Landed, World.Air[fighter]); // nothing to do, so it has gone home
         int drone = World.Add(Type("gull"), 1, Home + 60);
@@ -53,7 +53,7 @@ public class AirTests
     public void An_airfield_has_room_for_three()
     {
         int field = Field();
-        World.Add(Type("radar-uplink"), 0, Home - 22 * Map.Width);
+        World.Add(Type("radar-uplink"), 0, Home - 22 * Grid.Width);
         World.Add(Type("fusion-plant"), 0, Home - 22);
         for (int n = 0; n < 4; n++) _match.Give(new Command(0, OrderKind.Build, -1, -1, [World.IdOf(field)], Type: Type("nightjar")));
         Run(200);
@@ -67,14 +67,14 @@ public class AirTests
     public void A_drone_flies_over_cliffs_and_water_sees_over_everything_and_is_seen_by_everybody_below()
     {
         Quiet();
-        int drone = World.Add(Type("gull"), 0, Home), goal = 30 * Map.Width + 150;
-        int guard = World.Add(Type("skiff-lancer"), 1, 34 * Map.Width + 110);
+        int drone = World.Add(Type("gull"), 0, Home), goal = 30 * Grid.Width + 150;
+        int guard = World.Add(Type("skiff-lancer"), 1, 34 * Grid.Width + 110);
         World.Stances[guard] = Stance.HoldFire;
         World.Stances[drone] = Stance.HoldFire;
         _match.Give(new Command(0, OrderKind.Move, goal, -1, [World.IdOf(drone)]));
         bool seen = false;
         Run(16, () => seen |= World.Views[1].CanSee(drone));
-        Assert.True(World.DistanceBetween(drone, drone) == 0 && Math.Abs(World.X[drone] - Map.CentreX(goal)) + Math.Abs(World.Y[drone] - Map.CentreY(goal)) < 6000, $"{World.CellOf(drone) % Map.Width} {World.CellOf(drone) / Map.Width}");
+        Assert.True(World.DistanceBetween(drone, drone) == 0 && Math.Abs(World.X[drone] - Grid.CentreX(goal)) + Math.Abs(World.Y[drone] - Grid.CentreY(goal)) < 6000, $"{World.CellOf(drone) % Grid.Width} {World.CellOf(drone) / Grid.Width}");
         Assert.True(seen);
         Assert.True(World.Views[0].Knows(goal + 40));
     }
@@ -101,8 +101,8 @@ public class AirTests
             for (byte player = 0; player < 2; player++)
             {
                 int home = Today.Home(player, Mover.Land), way = player == 0 ? 1 : -1;
-                world.Add(world.Types.Find("airfield"), player, home + way * 22 * Map.Width);
-                foreach (string id in new[] { "kestrel", "nightjar", "gull" }) world.Add(world.Types.Find(id), player, home + way * 22 * Map.Width);
+                world.Add(world.Types.Find("airfield"), player, home + way * 22 * Grid.Width);
+                foreach (string id in new[] { "kestrel", "nightjar", "gull" }) world.Add(world.Types.Find(id), player, home + way * 22 * Grid.Width);
             }
             for (int t = 0; t < 1200; t++)
             {

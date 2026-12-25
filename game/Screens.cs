@@ -9,6 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Screens(Main main, string folder) : Node
 {
+    private Map Map => _battle.Map;
     private Battle _battle = null!;
     private readonly string[]? _only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(',');
 

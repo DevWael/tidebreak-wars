@@ -22,7 +22,7 @@ public class BuildingTests
     {
         int turret = _world.Add(Turret, 0, Home), enemy = _world.Add(Tank, 1, Home + 25);
         int x = _world.X[turret];
-        Assert.Equal(Map.CentreX(Home), x);
+        Assert.Equal(Grid.CentreX(Home), x);
         _world.Give(new Command(0, OrderKind.Move, Home - 20, -1, [turret]));
         _world.Give(new Command(0, OrderKind.Retreat, -1, -1, [turret]));
         Run(20);
@@ -35,7 +35,7 @@ public class BuildingTests
     public void Idle_units_attack_a_building_in_reach_and_its_loss_is_no_lost_unit()
     {
         int plant = _world.Add(Plant, 1, Home + 20);
-        for (int n = 0; n < 4; n++) _world.Add(Tank, 0, Home + (n - 2) * 6 * Map.Width);
+        for (int n = 0; n < 4; n++) _world.Add(Tank, 0, Home + (n - 2) * 6 * Grid.Width);
         Run(30);
         Assert.False(_world.Alive[plant]);
         Assert.Equal(0, _world.LostInBattle[1]);
@@ -60,10 +60,10 @@ public class BuildingTests
         _world.Give(new Command(0, OrderKind.Move, goal, -1, [tank]));
         Run(2);
         int hall = _world.Add(Hall, 0, Home);
-        var ground = Map.Under(Types[Hall], Home).ToHashSet();
+        var ground = Grid.Under(Types[Hall], Home).ToHashSet();
         Assert.Equal(13 * 13, ground.Count);
         Run(25, () => Assert.DoesNotContain(_world.CellOf(tank), ground));
-        Assert.True(Math.Abs(_world.X[tank] - Map.CentreX(goal)) < 5000);
+        Assert.True(Math.Abs(_world.X[tank] - Grid.CentreX(goal)) < 5000);
         Assert.True(_world.Alive[hall]);
     }
 
@@ -83,7 +83,7 @@ public class BuildingTests
     public void A_building_needs_level_free_ground_and_gives_it_back()
     {
         Assert.True(_world.CanPlace(Hall, Home));
-        Assert.False(_world.CanPlace(Hall, 90 * Map.Width + 50)); // on the ramp
+        Assert.False(_world.CanPlace(Hall, 90 * Grid.Width + 50)); // on the ramp
         Assert.False(_world.CanPlace(Hall, 0));                   // half off the map
         int hall = _world.Add(Hall, 0, Home);
         Assert.False(_world.CanPlace(Plant, Home + 12));
@@ -114,8 +114,8 @@ public class BuildingTests
         _world.Add(Hall, 0, Home + 20);
         int farthest = 0;
         Run(45, () => farthest = Math.Max(farthest, _world.X[tank]));
-        Assert.True(farthest > Map.CentreX(Home), $"{farthest / 1000} m");
-        Assert.True(Math.Abs(_world.X[tank] - Map.CentreX(Home - 10)) < 5000);
+        Assert.True(farthest > Grid.CentreX(Home), $"{farthest / 1000} m");
+        Assert.True(Math.Abs(_world.X[tank] - Grid.CentreX(Home - 10)) < 5000);
         Assert.Equal((OrderKind.None, 0), (_world.Order[tank], _world.PlanOf(tank).Length));
     }
 
@@ -176,7 +176,7 @@ public class BuildingTests
     private static (Match Match, int Hall) Base()
     {
         var match = new Match(Today.Duel(1), types: Types);
-        return (match, match.World.Add(Hall, 0, Home + 20 * Map.Width));
+        return (match, match.World.Add(Hall, 0, Home + 20 * Grid.Width));
     }
 
     [Fact]
@@ -203,13 +203,13 @@ public class BuildingTests
     {
         (Match match, int hall) = Base();
         PlayerState me = match.Players[0];
-        var place = new Command(0, OrderKind.Place, Home - 20 * Map.Width, -1, [], Type: Plant);
+        var place = new Command(0, OrderKind.Place, Home - 20 * Grid.Width, -1, [], Type: Plant);
         me.Queue.Add(new Job(Plant, hall));
         match.Give(place);
         match.Step();
         Assert.Single(me.Queue);
         me.Queue[0] = me.Queue[0] with { State = JobState.Ready };
-        match.Give(place with { Cell = 90 * Map.Width + 50 }); // on the ramp
+        match.Give(place with { Cell = 90 * Grid.Width + 50 }); // on the ramp
         match.Step();
         Assert.Single(me.Queue);
         match.Give(place);
@@ -267,7 +267,7 @@ public class BuildingTests
     public void The_computer_fights_on_when_the_enemy_has_turrets()
     {
         var match = new Match(Today.Duel(4, BotLevel.Hard, BotLevel.Hard) with { PointsToWin = 150 }, types: Types);
-        for (int n = 0; n < 4; n++) foreach (byte side in new byte[] { 0, 1 }) match.World.Add(n == 3 ? Hall : Turret, side, side == 0 ? Home + (n * 12 - 20) * Map.Width : Today.Mirror(Home + (n * 12 - 20) * Map.Width));
+        for (int n = 0; n < 4; n++) foreach (byte side in new byte[] { 0, 1 }) match.World.Add(n == 3 ? Hall : Turret, side, side == 0 ? Home + (n * 12 - 20) * Grid.Width : Today.Mirror(Home + (n * 12 - 20) * Grid.Width));
         while (match.Winner < 0) { match.Step(); Assert.True(match.World.Tick < 20_000); }
         Assert.DoesNotContain(match.Log, l => l.Command.Units.Any(id => match.World.SlotOf(id) is >= 0 and var i && match.World.TypeOf(i).IsBuilding));
     }
