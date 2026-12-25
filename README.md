@@ -1,5 +1,7 @@
 # Tidebreak Wars
 
+<img src="game/icon/icon.png" width="128" alt="The icon: a white and blue tank in front of a great wave">
+
 A real-time strategy game where the sea floods and drains the map every eight minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
@@ -210,6 +212,8 @@ godot --headless --path game --export-release Windows ../build/windows/Tidebreak
 mkdir -p build/linux
 godot --headless --path game --export-release Linux ../build/linux/TidebreakWars.x86_64
 ```
+
+**The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
 Raise the version in `game/project.godot` and `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
