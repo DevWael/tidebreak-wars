@@ -19,7 +19,7 @@ public sealed partial class World
     private bool _hasDivers;                // most matches have none for a long time
 
     /// <summary>Whether a place is deep enough for a submarine to hide. Ice holds it fast at the surface.</summary>
-    public bool IsDeep(int cell, int tick) => Tide.Level(tick) - Map.Ground[cell] >= DiveDepth && !Map.IsFrozen(cell, tick);
+    public bool IsDeep(int cell, int tick) => Map.Clock.Level(tick) - Map.Ground[cell] >= DiveDepth && !Map.IsFrozen(cell, tick);
 
     /// <summary>Whether a place and everything close to it stays deep at every tide. A unit may stop some metres beside the cell it was sent to.</summary>
     internal bool IsAlwaysDeep(int cell) => IsDeepAround(cell, 0);
@@ -53,7 +53,7 @@ public sealed partial class World
     {
         bool under = dived || IsUnder(hidden);
         int reach = near;
-        if (under && !IsStopped(i)) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Sonar / 2 : TypeOf(i).Sonar);
+        if (under && !IsStopped(i)) reach = Math.Max(reach, TypeOf(i).Sonar / 100 * TypeOf(hidden).Loud / (IsSilent(hidden) ? 2 : 1));
         // A ship listens under water, a drone looks everywhere.
         if (IsSweeping(i) && (under || Kind[i] != Mover.Ship || Kind[hidden] is Mover.Ship or Mover.Hover)) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Ability.Radius / 2 : TypeOf(i).Ability.Radius);
         return reach;
@@ -98,7 +98,7 @@ public sealed partial class World
     {
         if (TypeOf(i).Dives == 0 || Order[i] != OrderKind.None || IsMoving(i) || _queued[i] || Aim[i] >= 0 || Stances[i] == Stance.HoldGround || IsDeep(CellOf(i), Tick + StaysDeepFor)) return;
         // While the sea rises it only has to wait. Not every look: there may be no such place.
-        if (Tide.Phase(Tick) == TidePhase.Rising || (Tick + _beat[i]) / 40 % 4 != 0) return;
+        if (Map.Clock.Phase(Tick) == TidePhase.Rising || (Tick + _beat[i]) / 40 % 4 != 0) return;
         if (DeepPlace(i) is >= 0 and var place) { _guard[i] = -1; Step(i, place); }
     }
 

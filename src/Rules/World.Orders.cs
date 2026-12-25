@@ -108,7 +108,7 @@ public sealed partial class World
 
     private void FireAtPlace(int i, int cell)
     {
-        if (cell < 0 || TypeOf(i).Damage == 0 || Kind[i] == Mover.Fixed && !Near(i, cell, RangeOf(i))) return;
+        if (cell < 0 || TypeOf(i).Damage == 0 || Kind[i] == Mover.Fixed && !Near(i, cell, RangeOf(i)) || TypeOf(i).OnlySinks && !Map.EverOpen(Mover.Ship, cell)) return;
         Halt(i);
         Order[i] = OrderKind.ForceFire;
         _fireAt[i] = cell;
@@ -186,7 +186,7 @@ public sealed partial class World
     {
         if (Order[i] == OrderKind.AwaitTide)
         {
-            if (Tide.Phase(Tick) != (TidePhase)_until[i]) return;
+            if (!Map.Clock.Still && Map.Clock.Phase(Tick) != (TidePhase)_until[i]) return; // nobody waits for a sea that stands still
         }
         else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
         {

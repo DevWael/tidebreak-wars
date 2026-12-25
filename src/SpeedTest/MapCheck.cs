@@ -6,11 +6,11 @@ internal static class MapCheck
     private static readonly (string Name, int Tick)[] _phases = [("Ebb", 600), ("Rising", (Tide.RisingAt + Tide.FloodAt) / 2), ("Flood", Tide.FloodAt + 600), ("Falling", (Tide.FallingAt + Tide.Cycle) / 2)];
 
     /// <param name="matches">Matches of each kind to play on each map, or 0.</param>
-    public static int All(string? only, int matches = 0)
+    public static int All(string? only, int matches = 0, SeaSpeed sea = SeaSpeed.Normal)
     {
         int wrong = 0;
         if (only != null && !MapFile.All.Any(m => m.Title == only)) { Console.WriteLine($"There is no map '{only}'"); return 1; }
-        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += One(plan) + (matches > 0 ? Play(plan, matches) : 0);
+        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += (sea == SeaSpeed.Normal ? One(plan) : sea >= SeaSpeed.LowWater ? Still(plan, sea) : 0) + (matches > 0 ? Play(plan, matches, sea) : 0);
         Console.WriteLine(wrong == 0 ? "All maps keep the rules" : $"{wrong} rules broken");
         return wrong == 0 ? 0 : 1;
     }
@@ -80,11 +80,32 @@ internal static class MapCheck
         return wrong;
     }
 
+    /// <summary>What a sea that never moves leaves of a map: who gets to the enemy, and who to which vents. Hovercraft and swimmers must always get everywhere.</summary>
+    private static int Still(MapPlan plan, SeaSpeed sea)
+    {
+        int wrong = 0;
+        void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
+        Console.WriteLine($"{plan.Title}, {sea}");
+        var map = new Map(plan.Title, 1, MatchMode.Bases, sea);
+        UnitType extractor = Catalogue.Standard[Catalogue.Standard.Find("brine-extractor")];
+        foreach (Mover mover in (ReadOnlySpan<Mover>)[Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot])
+        {
+            bool Goes(int side, int cell) => map.Region(mover, map.Home(side, mover)) == map.Region(mover, cell);
+            bool over = Goes(0, map.Home(1, mover));
+            string vents = string.Join(" and ", Enumerable.Range(0, 2).Select(side => map.Vents.Count(v => Goes(side, v.Cell))));
+            Say(over || mover is Mover.Land or Mover.Ship, $"{mover}: {(over ? "gets to the enemy" : "stays on its side")}, reaches {vents} of {map.Vents.Length} vents");
+        }
+        foreach (Vent vent in map.Vents)
+            if (map.SiteFor(extractor, vent.Cell, map.FootingOf(extractor, vent.Cell) is Footing.Deep or Footing.Floods, 0) is var site && site != Site.Fine) Say(false, $"no extractor can stand on {vent.Name}: {site}");
+        Say(true, "vents under water: " + map.Vents.Count(v => map.IsClosed(Mover.Land, v.Cell, 0)));
+        return wrong;
+    }
+
     /// <summary>
     /// Equal computers play each other. A map where both sides live well from safe vents never comes to an end, and only
     /// playing shows that.
     /// </summary>
-    private static int Play(MapPlan plan, int count)
+    private static int Play(MapPlan plan, int count, SeaSpeed sea)
     {
         int wrong = 0;
         void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
@@ -95,7 +116,7 @@ internal static class MapCheck
             Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, n =>
             {
                 ulong seed = (ulong)n + 1;
-                Match match = played[n] = new Match((bases ? MatchSetup.Bases(seed, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(seed, BotLevel.Hard, BotLevel.Hard)) with { Map = plan.Title });
+                Match match = played[n] = new Match((bases ? MatchSetup.Bases(seed, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(seed, BotLevel.Hard, BotLevel.Hard)) with { Map = plan.Title, Sea = sea });
                 while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             });
             double length = played.Average(m => m.World.Tick / 60.0 / Tide.TicksPerSecond), stuck = played.Average(m => 100.0 * m.World.Stuck / m.World.UnitTicks), drowned = played.Average(m => m.World.LostToWater.Sum());
