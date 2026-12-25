@@ -1,5 +1,7 @@
 # Tidebreak Wars
 
+<img src="game/icon/icon.png" width="128" alt="The icon: a white and blue tank in front of a great wave">
+
 A real-time strategy game where the sea floods and drains the map every eight minutes. Tanks attack across the dry seabed at low tide, fleets sail over the same ground at high tide, and everyone can see the clock.
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
@@ -18,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.14. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** stage 2, the tide toy, version 0.15. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -72,7 +74,7 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
-**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time, and the army limit stays.
+**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time. An army has no limit, with money or without.
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
 
@@ -210,6 +212,8 @@ godot --headless --path game --export-release Windows ../build/windows/Tidebreak
 mkdir -p build/linux
 godot --headless --path game --export-release Linux ../build/linux/TidebreakWars.x86_64
 ```
+
+**The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
 Raise the version in `game/project.godot` and `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 

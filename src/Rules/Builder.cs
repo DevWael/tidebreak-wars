@@ -730,8 +730,9 @@ public sealed partial class Builder
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land))];
         // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
+        // A very large army goes in any case.
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10));
-        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
+        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
         if (size > _habits.Largest)

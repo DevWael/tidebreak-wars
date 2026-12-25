@@ -45,9 +45,9 @@ public partial class BuildingModels : Node3D
     private int _nextLeg, _nextDeck, _nextFloat;
     private readonly MeshInstance3D _ghost, _ghostBeside, _ghostDeck;
     private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
-    private readonly Transform3D[] _pose = new Transform3D[1000];
-    private readonly float[] _turret = new float[1000], _door = new float[1000], _shotWay = new float[1000];
-    private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, 1000)];
+    private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
+    private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
+    private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private Vector3 _eye;
     private Godot.Collections.Array<Plane> _edges = [];
     private float _points, _delta;
@@ -139,20 +139,20 @@ public partial class BuildingModels : Node3D
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : 0) + Math.Clamp(burnt, 0, 0.99f));
         Color colour = Paint.Of(team, player);
-        Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
-        Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+        Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
         if (model.Beside is { } beside && _models[beside] is var b)
         {
-            Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
-            Put(_shadows[b], _nextShadow[b]++, where, colour, pose);
+            Crowds.Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
+            Crowds.Put(_shadows[b], _nextShadow[b]++, where, colour, pose);
         }
         if (left > 0 || !(legs || floats) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
-        Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f), colour, default);
+        Crowds.Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f), colour, default);
         if (floats)
         {
             for (int n = -1; n <= 1; n++)
-                Put(_floats, _nextFloat++, new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi / 2) * Basis.FromScale(new Vector3(1.1f, deep * 0.96f, 1.1f)), place + turn * new Vector3(n * wide * 0.36f, -1.1f, 0)), colour, default);
+                Crowds.Put(_floats, _nextFloat++, new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi / 2) * Basis.FromScale(new Vector3(1.1f, deep * 0.96f, 1.1f)), place + turn * new Vector3(n * wide * 0.36f, -1.1f, 0)), colour, default);
             return;
         }
         float down = ground - 1, height = place.Y - 0.4f - down;
@@ -162,7 +162,7 @@ public partial class BuildingModels : Node3D
             {
                 if (x > 0 && x < across - 1 && z > 0 && z < along - 1) continue; // nobody sees those in the middle
                 Vector3 foot = new((x / (across - 1f) - 0.5f) * (wide - 1.4f), 0, (z / (along - 1f) - 0.5f) * (deep - 1.4f));
-                Put(_legs, _nextLeg++, new Transform3D(Basis.FromScale(new Vector3(1, height, 1)), new Vector3(place.X, down + height / 2, place.Z) + turn * foot), colour, default);
+                Crowds.Put(_legs, _nextLeg++, new Transform3D(Basis.FromScale(new Vector3(1, height, 1)), new Vector3(place.X, down + height / 2, place.Z) + turn * foot), colour, default);
             }
     }
 
@@ -171,14 +171,6 @@ public partial class BuildingModels : Node3D
         for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
         for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
         (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
-    }
-
-    private static void Put(MultiMesh group, int index, Transform3D where, Color colour, Color pose)
-    {
-        if (index >= group.InstanceCount) return;
-        group.SetInstanceTransform(index, where);
-        group.SetInstanceColor(index, colour);
-        group.SetInstanceCustomData(index, pose);
     }
 
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>

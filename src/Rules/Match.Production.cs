@@ -10,7 +10,7 @@ public sealed partial class Match
 
     private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
 
-    private readonly int[] _debt = new int[500]; // for each building: what its repair has not charged yet, in parts of a brine-fire
+    private readonly int[] _debt = new int[MostThings]; // for each building: what its repair has not charged yet, in parts of a brine-fire
     private readonly List<(int Maker, bool Defence)> _busy = [];
     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
     public int[] Extractors { get; private set; } = [];
@@ -51,7 +51,6 @@ public sealed partial class Match
         for (int p = 0; p < Players.Length; p++)
         {
             PlayerState player = Players[p];
-            player.SupplyLimit = Math.Min(120, 360 / Players.Length);
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
@@ -176,7 +175,7 @@ public sealed partial class Match
             JobState state = JobState.Working;
             if (World.IsStopped(maker)) state = JobState.Waiting;
             else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
-            else if (job.Work == 0 && World.Types[job.Type].Supply is > 0 and var supply && player.Supply + supply > player.SupplyLimit) state = JobState.ArmyFull;
+            else if (job.Work == 0 && !World.Types[job.Type].IsBuilding && World.FreeSlots <= KeptForBuildings) state = JobState.MapFull;
             else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
             else
             {
@@ -197,7 +196,7 @@ public sealed partial class Match
             }
             else if (World.Types[job.Type].Mover == Mover.Land && World.Map.IsClosed(Mover.Land, World.CellOf(maker), World.Tick)) player.Queue[n] = job with { State = JobState.WaitsForEbb };
             else if (Deliver(job.Type, maker)) player.Queue.RemoveAt(n--);
-            else player.Queue[n] = job with { State = JobState.ArmyFull };
+            else player.Queue[n] = job with { State = JobState.MapFull };
         }
         if (poor && !player.WasPoor) Tell(EventKind.NoMoney, p, -1);
         player.WasPoor = poor;

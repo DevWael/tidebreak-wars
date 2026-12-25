@@ -71,3 +71,16 @@ What was done about it after version 0.13.1:
 | Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
+
+## Large armies
+
+An army has no limit. A match with bases has room for 4,000 units and buildings of all players together (`Match.MostThings`); there the factories wait and say so, and nothing is paid. The lists for the graphics card grow by themselves: see `game/Crowds.cs`. Time of the rules for one tick on the computer of the development, of 50 ms that it may take (December 2026):
+
+| | average | 99% under | worst |
+| --- | --- | --- | --- |
+| `crowd` 600, 3 minutes | 2.1 ms | 13 ms | 27 ms |
+| `crowd` 1000, 3 minutes | 3.7 ms | 12 ms | 39 ms |
+| `war` 600, 1 minute | 3.6 ms | 12 ms | 47 ms |
+| `war` 1000, 1 minute | 5.7 ms | 15 ms | 83 ms |
+
+With 1,300 units on the screen and all of them chosen, the game itself needs about 25 ms for a frame that also plays a tick: 9 to take over the tick, 7 to place the units, 4 for the small map, 2 for the bars and 3 for the panels. No real graphics card has shown that many yet. A slow tick does not hold up the picture at normal speed; at 16x the match then runs slower than asked.

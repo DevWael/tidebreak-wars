@@ -63,7 +63,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             var strip = new Rect2(frame.Position.X, frame.End.Y - 30, frame.Size.X, 30);
             DrawRect(strip, new Color(Dark, 0.84f));
-            Plain(this, strip.Position + new Vector2(9, 22), type.Name.ToUpper(), 20, Ink, font: Title);
+            float left = strip.Size.X - 17 - (count > 1 ? Wide($"x{count}", 20, Title) + 7 : 0), wide = Wide(type.Name.ToUpper(), 20, Title); // a large army has a long number
+            Plain(this, strip.Position + new Vector2(9, 22), type.Name.ToUpper(), wide > left ? Math.Max(13, (int)(20 * left / wide)) : 20, Ink, font: Title);
             if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", 20, Gold, HorizontalAlignment.Right, Title);
         }
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
@@ -303,7 +304,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         JobView job = jobs[0];
         UnitType made = Battle.Match.World.Types[job.Type];
-        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad or JobState.NeedsBuilding;
+        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
         var large = new Rect2(box.Position + new Vector2(8, 8), 104, 72);
         Photo(this, made, large, Colors.White);
         DrawRect(large, ready ? Good : new Color(Line, 0.7f), false, 1.5f);
@@ -337,7 +338,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private string About(BaseView own, JobView job) => job.State switch
     {
-        JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.ArmyFull => "The army is full.", JobState.NoPad => "Needs a free place on an airfield or a mast.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
+        JobState.Ready => "Ready. Click to find a place.", JobState.NoMoney => "Waits for money.", JobState.MapFull => "The map is full. It goes on when something is lost.", JobState.NoPad => "Needs a free place on an airfield or a mast.", JobState.WaitsForEbb => "Finished. It drives out when the water is gone.", JobState.NeedsBuilding => $"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}.", _ => $"Ready in {Minutes(job.TicksLeft)}. A right-click cancels.",
     };
 
     /// <summary>
