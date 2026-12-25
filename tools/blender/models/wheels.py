@@ -75,7 +75,7 @@ def lightkeeper():
     nose = [[-1.42, edge, 3.42], [1.42, edge, 3.42], [1.06, roof, 1.92], [-1.06, roof, 1.92]]
     for a in ((0.13, 0.46), (0.54, 0.87)):
         window(m, nose, a, (0.56, 0.86), 0.055, 0.04)
-    with m.only(0, 2):
+    with m.only(0, 3):
         d.plate(m, nose, (0.20, 0.80), (0.08, 0.45), 0.06, "team", 0.022, 0.24)
     with m.baked():
         for x in (-0.55, 0.55):

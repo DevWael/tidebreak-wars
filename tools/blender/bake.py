@@ -1,5 +1,8 @@
 """The second half of tools/blender: puts the shapes together, bakes them, paints the result and writes the files of the game."""
+import pickle
+import tempfile
 import time
+from pathlib import Path
 
 import bpy
 import numpy as np
@@ -16,6 +19,7 @@ import shapes
 make_models.noise = shapes.noise = paints.noise = fast.noise
 
 
+KEPT = Path(tempfile.gettempdir()) / "tidebreak-bakes"
 DULL = {"dark", "rubber", "gun", "black", "rope", "blade", "tread"}    # even and dark: half as many points do
 
 
@@ -160,9 +164,25 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
             put("shade", soft[..., None].repeat(3, 2), covered)
         far_away |= covered & (made is far)
         bpy.data.objects.remove(light)
-    baked = time.time()
+    # Kept, so that --paint can try other colours without baking again.
+    kept = dict(data=data, far=far_away, side=side, over=over, area=area_of(unique), paints=model.paints, sizes=model.sizes, dense=sum(len(m[1].places) for m in dense if m),
+                meshes=[[(m[0].levels, m[0].part, m[1]) for m in made if m and m[1].shown.any()] for made in (near, far)])
+    KEPT.mkdir(parents=True, exist_ok=True)
+    (KEPT / f"{out.name}.pickle").write_bytes(pickle.dumps(kept))
+    finish(model, out, kept, ground, larger, time.time() - began)
+
+
+def repaint(model, out, ground=True, larger=1.0):
+    """Only the paint, on what was baked the last time. The shapes must be the same."""
+    finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
+
+
+def finish(model, out, kept, ground, larger, took):
+    began = time.time()
+    data, side, over, area = kept["data"], kept["side"], kept["over"], kept["area"]
+    model.paints, model.sizes = kept["paints"], kept["sizes"]
     paints.GROUND[0] = ground and model.dusty
-    colour, detail = paints.cover(model, data, far_away, larger, density=np.sqrt(area_of(unique)) * side * over)
+    colour, detail = paints.cover(model, data, kept["far"], larger, density=np.sqrt(area) * side * over)
     known = data["local"][..., 2] > 0
     if over > 1:
         fold = lambda x: x.reshape(side, over, side, over, -1).mean((1, 3))
@@ -173,11 +193,10 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
     levels = []
     for level in range(4):
         rows = []
-        for m in (near if level < 2 else far):
-            if m and m[0].levels[0] <= level <= m[0].levels[1] and m[1].shown.any():
-                shape, s, _ = m
+        for (first, last), part, s in kept["meshes"][level // 2]:
+            if first <= level <= last:
                 team = np.array([model.paints[p].endswith("team") for p in s.patch], float)
-                extra = np.stack([np.full(len(team), float(shape.part)), team], 1)[:, None].repeat(3, 1)
+                extra = np.stack([np.full(len(team), float(part)), team], 1)[:, None].repeat(3, 1)
                 rows.append(np.concatenate([s.places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
         if not rows:
             continue
@@ -191,8 +210,8 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
     save(out.with_name(out.name + "_colour.webp"), byte(colour))
     save(out.with_name(out.name + "_detail.webp"), byte(detail), 92)
     bytes_ = sum(p.stat().st_size for p in out.parent.glob(out.name + "[._]*") if p.suffix in (".glb", ".webp"))
-    print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", dense {sum(len(m[1].places) for m in dense if m)}, "
-          f"{np.sqrt(area_of(unique)) * side:.0f} points a m, {bytes_ // 1024} KB, {baked - began:.0f} s + {time.time() - baked:.0f} s", flush=True)
+    print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", dense {kept['dense']}, "
+          f"{np.sqrt(area) * side:.0f} points a m, {bytes_ // 1024} KB, {took:.0f} s + {time.time() - began:.0f} s", flush=True)
 
 
 def area_of(unique):

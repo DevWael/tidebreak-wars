@@ -26,9 +26,9 @@ def enamel(s, base):
 
 
 class Paint(shapes.Finish):
-    enamel = staticmethod(lambda s: enamel(s, (0.80, 0.81, 0.82)))
+    enamel = staticmethod(lambda s: enamel(s, (0.86, 0.87, 0.88)))
     plain = enamel
-    team = staticmethod(lambda s: enamel(s, (0.80, 0.80, 0.80)))
+    team = staticmethod(lambda s: enamel(s, (0.84, 0.84, 0.84)))
     pale = staticmethod(lambda s: enamel(s, (0.68, 0.69, 0.70)))
     shadow = staticmethod(lambda s: enamel(s, (0.47, 0.48, 0.49)))
     bolt = staticmethod(lambda s: enamel(s, (0.62, 0.63, 0.64)))
@@ -49,7 +49,7 @@ def concrete(s):
 
 def roofing(s):
     """Grey sheets on a flat roof, their joints sealed, with dry puddles."""
-    colour = np.broadcast_to(np.array([0.56, 0.55, 0.53]), s.P.shape).copy()
+    colour = np.broadcast_to(np.array([0.70, 0.69, 0.67]), s.P.shape).copy()
     joint = lines(s.P[..., 0], 1.15, 0.03)
     puddle = smooth(0.52, 0.60, noise(s.P, 2.2, 61)) * 0.14
     return colour * (1 - 0.22 * joint - puddle + 0.12 * (noise(s.P, 0.5, 62) - 0.5))[..., None], 0.92, 0.0, 0, 0.012 * joint
@@ -57,7 +57,7 @@ def roofing(s):
 
 def deck(s):
     """Rough paint on the deck of a ship, in a dark tone, with its plates."""
-    colour, rough, metal, glow, _ = enamel(s, (0.45, 0.46, 0.47))
+    colour, rough, metal, glow, _ = enamel(s, (0.58, 0.59, 0.60))
     seam = np.maximum(lines(s.P[..., 0], 1.4, 0.03), lines(s.P[..., 2], 2.1, 0.03))
     return colour * (1 - 0.30 * seam)[..., None], 0.95, metal, glow, -0.01 * seam
 
@@ -97,7 +97,7 @@ def visor(s):
 
 
 WORN = dict(uniform=(cloth, (0.30, 0.38, 0.52)), strap=(cloth, (0.27, 0.27, 0.24)), boots=(cloth, (0.44, 0.33, 0.22)), skin=(plastic, (0.76, 0.56, 0.44), 0.7),
-            lip=(plastic, (0.52, 0.32, 0.27), 0.7), armour=(plastic, (0.80, 0.82, 0.84)), gunmetal=(plastic, (0.20, 0.21, 0.22), 0.5))
+            lip=(plastic, (0.52, 0.32, 0.27), 0.7), armour=(plastic, (0.86, 0.88, 0.90)), gunmetal=(plastic, (0.20, 0.21, 0.22), 0.5))
 for _name, (_kind, *_rest) in WORN.items():
     setattr(Paint, _name, staticmethod(lambda s, kind=_kind, rest=_rest: kind(s, *rest)))
 
@@ -174,7 +174,7 @@ def cover(model, data, far, larger, density):
         dirt = corner * (0.55 + 0.45 * noise(s.P, 0.3, 29)) * ~lit
         rgb = rgb * (1 - (np.where(away[mine], 0.66, 0.56) * dirt)[:, None]) + np.array([0.30, 0.25, 0.18]) * (0.07 * dirt)[:, None]
         rough = np.minimum(1, rough + 0.2 * dirt)
-        soft = 0.24 + 0.84 * np.clip(shade[mine], 0, 1) ** 1.15
+        soft = np.where(away[mine], 0.34, 0.26) + np.where(away[mine], 0.74, 0.82) * np.clip(shade[mine], 0, 1) ** 1.15
         rgb = rgb * np.where(lit, 1.0, soft)[:, None]
         if name in PAINTED:    # the shader knows paint by its brightness
             rgb = np.maximum(rgb, 0.33) if name != "gap" else rgb

@@ -3,6 +3,7 @@
 
     python3 -m venv /opt/blender && /opt/blender/bin/pip install bpy numpy pillow      once: Blender 5 as a module of Python, 1 GB
     /opt/blender/bin/python tools/blender/make.py [--quick] [--out=FOLDER] NAME ...     the models of tools/blender/models/*.py
+    ... --paint NAME ...          only new paint, on what was baked the last time
     /opt/blender/bin/python tools/blender/make.py --old NAME ...                        a model of tools/models as it is, with the new light
 """
 import importlib.util
@@ -29,7 +30,11 @@ def main():
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in module.MODELS.items():
             if name in words or not words and not old:
-                bake.build(make(), out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger, quick="--quick" in sys.argv)
+                how = (make(), out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
+                if "--paint" in sys.argv:
+                    bake.repaint(*how)
+                else:
+                    bake.build(*how, quick="--quick" in sys.argv)
     if out == OUT:
         write_import_settings()
 
