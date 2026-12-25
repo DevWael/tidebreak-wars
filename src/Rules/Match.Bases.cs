@@ -272,8 +272,14 @@ public sealed partial class Match
         PlayerState player = Players[p];
         bool had = player.HadCommand;
         player.HadCommand = HasCommand(p);
-        if (!had || player.HadCommand || !LacksCommand(p)) return;
         int stopped = 0, before = player.Money, command = Own(p, Role.Command);
+        // His engineers have taken the old one back: the money for a new one is his again.
+        if (!had && player.HadCommand) for (int n = player.Queue.Count - 1; n >= 0; n--) if (player.Queue[n] is { Ready: false } job && job.Type == command) GiveBack(player, n);
+        if (!LacksCommand(p)) return;
+        // The sea or a hacker has stopped the building that makes the new one: another goes on, if there is one.
+        for (int n = 0; n < player.Queue.Count; n++)
+            if (player.Queue[n] is { Ready: false } job && job.Type == command && World.SlotOf(job.Maker) is >= 0 and var at && World.IsStopped(at) && MakerFor(p, command) is >= 0 and var other && !World.IsStopped(World.SlotOf(other))) player.Queue[n] = job with { Maker = other };
+        if (!had) return;
         for (int n = player.Queue.Count - 1; n >= 0; n--)
             if (player.Queue[n] is { Ready: false } job && World.SlotOf(job.Maker) < 0 && job.Type != command && World.Types[job.Type].IsBuilding) { GiveBack(player, n); stopped++; }
         // Two were in the queue: one is enough now.
@@ -295,7 +301,7 @@ public sealed partial class Match
             case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)
                     if (CanMake(order.Player, maker, order.Type) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && !IsOnItsWay(order.Player, order.Type) && (Jobs(order.Player, World.IdOf(maker)) < LongestQueue || IsRebuilt(order.Player, order.Type)))
-                        player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
+                        player.Queue.Insert(IsRebuilt(order.Player, order.Type) ? 0 : player.Queue.Count, new Job(order.Type, World.IdOf(maker))); // the first in the queue gets the money first
                 break;
             case OrderKind.Cancel:
                 // The newest one of this type goes first.

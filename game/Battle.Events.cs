@@ -224,7 +224,7 @@ public partial class Battle
             case EventKind.CommandLost when happened.Unit == Player:
                 UnitType command = Match.World.Types[happened.Other];
                 OpenTab = command.Tab;
-                Announce($"{command.Name} lost. Build a new one, or nothing else can be built", Look.Danger);
+                Announce($"{command.Name} lost. Without a new one you can build no other buildings", Look.Danger);
                 if (happened.X > 0) Announce($"{(happened.X == 1 ? "One building was" : $"{happened.X} buildings were")} not finished: {happened.Y:N0} brine-fire came back", Look.Gold);
                 if (Base!.Jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } kept) Announce($"The finished {Match.World.Types[kept.Type].Name} still waits for its place", Look.Good);
                 _sounds.Play("lost");

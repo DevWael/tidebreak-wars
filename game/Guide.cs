@@ -68,8 +68,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         string maker = own.Maker[own.Command] is >= 0 and var slot ? types[Battle.Now.Type[slot]].Name : "other building";
         const string more = "Salvage, extractors and buildings that you sell bring more.";
         string text = placing ? "Click level ground near your buildings. The old place is good. When it is red, the text at the mouse says why." : ready ? "It is finished. Find a place for it near any of your buildings."
-            : poor ? $"The work waits for brine-fire. {more}" : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
-            : $"Nothing else can be built without it. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
+            : poor ? $"The work waits for brine-fire. {more}" : job.Type >= 0 && job.State == JobState.Waiting ? "The sea or a hacker has stopped the building that makes it. The work goes on when that is over." : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
+            : $"Without it you can build no other buildings. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
         float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
         var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
         Bottom = box.End.Y;

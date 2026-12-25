@@ -147,10 +147,10 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **A lost command structure.** Only the command structure makes buildings, so a player who loses his last one may order a new one from anything he has that makes something (`IsCore`), at the usual price and time and without its `needs`. `match.LacksCommand(player)` says whether that is so now; `MakerFor`, `WhyNot`, `Missing` and `CheckPlace` answer for it by themselves, so nobody has to ask twice. What we decided about it:
 
-- One at a time. It has a line of its own in the building that makes it, as defences do, and goes over to another when that one falls.
+- One at a time. It has a line of its own in the building that makes it, as defences do, and goes over to another when that one falls, is flooded or is hacked. It gets its money before units that were ordered earlier. Who takes his old one back gets the money for an unfinished new one back.
 - It may stand within 90 m of any building, on ground that the player knows but does not see now: from a yard in the harbour that is the old high ground, on every map.
 - Buildings that the old one had begun stop, and what was paid comes back. One that was finished waits for its place in another building and keeps nobody from working. `CommandLost` tells the player.
-- The staff goes on earning the 150 a minute of the lost structure, so nobody is stuck for good without money and extractors. A side is beaten when nothing it has makes anything, as before.
+- The staff goes on earning the 150 a minute of the lost structure, so nobody is stuck for good without money and extractors. That is also so for who sells it himself: he gets half the price, and a new one costs all of it. A side is beaten when nothing it has makes anything, as before.
 - One of the other union does not count: it cannot make his buildings. But it makes something, so it can make his own command structure.
 - While one stands nothing of this is so: a second one is made by the first, with its needs.
 - The computer orders it before everything else, on every level, and saves for it.

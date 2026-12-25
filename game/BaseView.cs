@@ -86,12 +86,12 @@ public sealed class BaseView(Match match)
     /// <param name="brief">For the narrow strip on the picture.</param>
     public string Why(int type, bool brief = false) => Lack[type] switch
     {
-        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? "Command first" : $"First build a new {_types[Command].Name}",
+        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? $"{_types[Command].Name.Split(' ')[^1]} first" : $"First build a new {_types[Command].Name}",
         Rules.Lack.Forbidden => "Not in this match",
         Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
         Rules.Lack.QueueFull => "The queue is full",
-        Rules.Lack.OnlyOne => "Only one each",
+        Rules.Lack.OnlyOne => LacksCommand && type == Command ? "One is on its way" : "Only one each",
         _ => "",
     };
 }

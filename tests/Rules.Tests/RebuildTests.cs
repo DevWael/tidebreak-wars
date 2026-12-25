@@ -156,6 +156,47 @@ public class RebuildTests
     }
 
     [Fact]
+    public void The_work_goes_on_in_a_dry_building_when_the_sea_stops_its_maker()
+    {
+        int barracks = Add(Role.Barracks), factory = Add(Role.Factory), command = Own(Role.Command);
+        LoseCommand();
+        Run(1);
+        Build(command, World.IdOf(barracks));
+        Run(100);
+        int done = Me.Queue[0].Work;
+        World.Offline[barracks] = true;
+        Run(1);
+        Assert.Equal(World.IdOf(factory), Me.Queue[0].Maker);
+        Assert.True(Me.Queue[0].Work >= done && done > 0);
+    }
+
+    [Fact]
+    public void It_gets_its_money_before_squads_that_were_ordered_earlier()
+    {
+        int id = World.IdOf(Add(Role.Barracks)), command = Own(Role.Command);
+        for (int n = 0; n < 5; n++) Build(Own(Role.Rifles), id);
+        LoseCommand();
+        Run(1);
+        Build(command, id);
+        Run(1);
+        Assert.Equal(command, Me.Queue[0].Type);
+    }
+
+    [Fact]
+    public void Who_takes_the_old_one_back_gets_the_money_for_the_new_one_back()
+    {
+        int id = World.IdOf(Add(Role.Barracks)), command = Own(Role.Command), old = World.CellOf(Mine(command)[0]), money = Me.Money;
+        LoseCommand();
+        Run(1);
+        Build(command, id);
+        Run(100);
+        World.Add(command, 0, old);
+        Run(2);
+        Assert.Empty(Me.Queue);
+        Assert.InRange(Me.Money, money, money + 20);
+    }
+
+    [Fact]
     public void A_command_structure_of_the_other_union_makes_a_new_own_one_but_does_not_count_as_one()
     {
         LoseCommand();
