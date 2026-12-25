@@ -97,7 +97,8 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed) continue;
             UnitType from = Battle.Match.World.Types[now.Type[i]];
-            if (from.BuildRange > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), new Vector2(from.Wide + type.Wide, from.Deep + type.Deep), from.BuildRange / 1000f));
+            float range = Battle.Base is { LacksCommand: true } own && own.Command == type.Index ? Math.Max(from.BuildRange, type.BuildRange) : from.BuildRange;
+            if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), new Vector2(from.Wide + type.Wide, from.Deep + type.Deep), range / 1000f));
         }
         Vector2? top = null;
         foreach ((Vector2 middle, Vector2 half, float round) in homes)
