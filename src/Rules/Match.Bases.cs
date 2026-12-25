@@ -108,7 +108,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!Owns(player, i) || !World.Types[type].MadeBy.Contains(World.Type[i])) continue;
-            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? Tide.Cycle : 0) + World.HackLeft(i);
+            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? World.Map.Clock.Cycle : 0) + World.HackLeft(i);
             // Of two that are as soon, the one that was built first: that does not depend on slots.
             if (left > least || left == least && World.Born[i] >= World.Born[World.SlotOf(best)]) continue;
             (best, least) = (World.IdOf(i), left);

@@ -115,7 +115,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Sides.Own != own) continue;
             int x = (int)(now.Place[i].X * 1000), y = (int)(now.Place[i].Z * 1000);
             if (Match.FromDanger(power, places, x, y) >= 0) continue;
-            if (power.Works == Works.Wave && Battle.Match.World.Map.Ground[Map.CellAt(x, y)] > Match.TopOfWave(power, hits, power.Length / 2)) continue;
+            if (power.Works == Works.Wave && Battle.Match.World.Map.Ground[Map.CellAt(x, y)] > Match.TopOfWave(Battle.Tides, power, hits, power.Length / 2)) continue;
             count++;
         }
         return count;
@@ -159,12 +159,12 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Say(theirs > 0 ? $"Hits {theirs} known enemy {(theirs == 1 ? "target" : "targets")}" : "No known enemy here", theirs > 0 ? Gold : Quiet);
         Say(own > 0 ? $"Also hits {own} of your own" : "None of yours", own > 0 ? Bad : Good);
         NameRings(power, place);
-        if (power.Works == Works.Wave) Say(Tide.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : "At Flood it would reach higher ground", Sea);
+        if (power.Works == Works.Wave) Say(Battle.Tides.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : Battle.Tides.Still ? "At low water it sweeps the flats, not the plateaus" : "At Flood it would reach higher ground", Sea);
         if (power.Fallout > 0 && now.Knows(place))
         {
             Map map = Battle.Match.World.Map;
             int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), hits = now.Tick + power.Warning;
-            string sea = Tide.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout stays a full minute" : Washes(map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
+            string sea = map.Clock.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout stays a full minute" : Washes(map, map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
             Say(sea, Sea);
         }
 
@@ -195,9 +195,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Ticks from a moment until the sea stands higher than a place.</summary>
-    private static int Washes(int ground, int from)
+    private static int Washes(Map map, int ground, int from)
     {
-        for (int t = 0; t < Tide.Cycle; t += Tide.TicksPerSecond) if (Tide.Level(from + t) > ground) return t;
+        for (int t = 0; t < map.Clock.Cycle; t += Tide.TicksPerSecond) if (map.Clock.Level(from + t) > ground) return t;
         return int.MaxValue;
     }
 }

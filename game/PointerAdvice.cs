@@ -90,13 +90,24 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Clock - _since < 1.4 || Said != "" || !now.Knows(cell)) return;
         Map map = Battle.Match.World.Map;
         int bridge = map.BridgeAt(cell);
-        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? map.KindAt(cell).Rule : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
+        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
             : $"{map.Bridges[bridge].Name} is broken: ships get through. Engineers beside it build it up again";
         if (rule == "") return;
         Said += rule + "\n";
         Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, 15) + 14, 21)), new Color(Dark, 0.80f));
         Plain(this, at, rule, 15, Quiet);
     }
+
+    /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>
+    private static string RuleOf(Map map, int cell) => (map.KindAt(cell).Id, map.Clock.Speed) switch
+    {
+        ("ice", SeaSpeed.LowWater) => "Sea ice: carries everybody and never breaks in this match. No ship gets through",
+        ("ice", SeaSpeed.HighWater) => "Drifting ice: open water for ships and hovercraft",
+        ("farm", SeaSpeed.LowWater or SeaSpeed.HighWater) => map.IsClosed(Mover.Land, cell, 0) ? "" : "Farmland: open and easy to drive. Roads are faster",
+        ("reef", SeaSpeed.LowWater) => "Reef: rough and slow. No ship passes in this match",
+        ("reef", SeaSpeed.HighWater) => "Reef: the water over it carries ships",
+        _ => map.KindAt(cell).Rule,
+    };
 
     private int _restsOn = -1;
     private double _since;
@@ -142,8 +153,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         {
             World world = Battle.Match.World;
             if (!world.IsDeep(end, leg.Arrive)) return ($"{arrives}, too shallow to hide", Gold);
-            for (int later = 0; later < Tide.Cycle; later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
-            return ($"{arrives}, hides there at every tide", Good);
+            for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
+            return ($"{arrives}, hides there{(Battle.Tides.Still ? "" : " at every tide")}", Good);
         }
         if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
         string closes = map.IsIce(end) ? mover == Mover.Ship ? "freezes" : "the ice breaks" : mover == Mover.Ship ? "dries out" : "floods";

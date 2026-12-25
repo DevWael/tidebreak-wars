@@ -4,11 +4,11 @@ using TidebreakWars.Rules;
 /// <summary>Whole matches with more than two teams: who goes out when, who wins, how long a tick takes, and what each start place is worth.</summary>
 internal static class Teams
 {
-    public static int Show(string map, string teams, int matches, BotLevel level, int minutes, MatchMode mode, bool story, ulong from, int threads)
+    public static int Show(string map, string teams, int matches, BotLevel level, int minutes, MatchMode mode, bool story, ulong from, int threads, SeaSpeed sea)
     {
         var lines = new string[matches];
         var results = new (Match Match, double[] Times)[matches];
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, mode: mode), minutes, story && n == 0));
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, mode: mode) with { Sea = sea }, minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
         int[] played = new int[places], won = new int[places], sideWon = new int[results[0].Match.World.Sides];
         foreach ((Match match, double[] times) in results)

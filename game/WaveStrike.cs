@@ -53,8 +53,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         Vector3 from = strike.Places[0], way = ((strike.Places[1] - from) with { Y = 0 }).Normalized(), side = new(-way.Z, 0, way.X);
         if (_wave == null) Begin(strike, from, way, side, length);
         float run = Math.Clamp(since * power.Speed * Tide.TicksPerSecond / 1000f, 0, length);
-        int tick = (int)(at.Now * Tide.TicksPerSecond);
-        float high = Match.TopOfWave(power, tick, (int)(run * 1000)) / 1000f - Tide.Level(tick) / 1000f;
+        float high = Match.HeightOfWave(power, (int)(run * 1000)) / 1000f;
         high *= Mathf.SmoothStep(-Swells, -0.2f, since) * Mathf.SmoothStep(lasts + Drains, lasts - 1.5f, since);
         _water!.SetShaderParameter("run", run);
         _water.SetShaderParameter("level", at.Level);
@@ -79,7 +78,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             for (float run = 0; run <= length; run += 2)
             {
                 Vector3 place = from + way * run + side * across;
-                int top = Match.TopOfWave(power, strike.Start + power.Warning + (int)(run * 1000 / power.Speed), (int)(run * 1000));
+                int top = Match.TopOfWave(Terrain.Tides, power, strike.Start + power.Warning + (int)(run * 1000 / power.Speed), (int)(run * 1000));
                 if (Terrain.Land.HeightAt(place.X, place.Z) * 1000 <= top + 400) continue;
                 stop = run;
                 break;

@@ -115,9 +115,10 @@ public partial class Battle
     private void AwaitTide()
     {
         if (Selected.Count == 0) return;
+        if (Tides.Still) { _sounds.Play("deny"); Say("The sea stands still in this match: there is nothing to wait for"); return; }
         bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
         // Hovercraft go with the others. Alone they wait for the next great change.
-        TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tide.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
+        TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
         Say(land && ships ? "Tanks wait for the Ebb, ships for the Flood" : $"They wait for the {hover}");

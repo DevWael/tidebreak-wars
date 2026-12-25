@@ -54,7 +54,7 @@ public sealed partial class Match
     {
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
-        var map = new Map(setup.Map, setup.Seed, setup.Mode);
+        var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan));
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
@@ -114,7 +114,7 @@ public sealed partial class Match
     public int Supplied(int side, int type)
     {
         int kind = Array.IndexOf(_types, type);
-        return kind < 0 ? 0 : (Start[kind] + World.Tick / ReinforceEvery * Wave.Count(w => w == kind)) * Setup.Players.Count(p => p.Side == side);
+        return kind < 0 ? 0 : (Start.Where((_, k) => Sent(k) == kind).Sum() + World.Tick / ReinforceEvery * Wave.Count(w => Sent(w) == kind)) * Setup.Players.Count(p => p.Side == side);
     }
 
     /// <summary>A fingerprint of everything that can differ: the world, the vents, the points and what players own.</summary>
@@ -158,7 +158,13 @@ public sealed partial class Match
         return size;
     }
 
-    private void Add(int kind, byte player) => World.Add(_types[kind], player, World.Map.Home(World.StartOf(player), World.Types[_types[kind]].Mover));
+    /// <summary>
+    /// What really comes for a unit of a wave. When the sea stands still, ships never reach a vent on the dry seabed, and
+    /// tanks never one under water. So tanks come instead of ships at low water, and ships instead of tanks at high water.
+    /// </summary>
+    private int Sent(int kind) => (Setup.Sea, kind) switch { (SeaSpeed.LowWater, 2) => 0, (SeaSpeed.HighWater, 0) => 2, _ => kind };
+
+    private void Add(int kind, byte player) => World.Add(_types[Sent(kind)], player, World.Map.Home(World.StartOf(player), World.Types[_types[Sent(kind)]].Mover));
 
     private void HoldVents()
     {

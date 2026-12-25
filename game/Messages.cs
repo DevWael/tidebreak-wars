@@ -34,7 +34,8 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         if (Battle.Watching) Say("You are watching. Esc: menu", 19, Quiet, 1);
         if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
         if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
-        if (Battle.ShowTide) Say("Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb", 19, Ink, 1);
+        if (Battle.ShowTide && Battle.Tides.Still) Say("The sea stands still in this match: nothing floods and nothing dries", 19, Ink, 1);
+        else if (Battle.ShowTide) Say("Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb", 19, Ink, 1);
 
         void Say(string text, int size, Color colour, float strength, int side = -1)
         {
