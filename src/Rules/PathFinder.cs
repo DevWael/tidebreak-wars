@@ -29,7 +29,7 @@ public sealed class PathFinder(Map map)
     private long[] _heap = new long[4096];
     private int _heapSize, _search;
     private bool _wades;                    // shallow water does not slow the unit down
-    private bool _mirror;                   // team 1 looks at the map from the other side, so equal routes are chosen alike
+    private bool _mirror;                   // who starts in the south looks at the map from the other side, so equal routes are chosen alike
 
     /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
     public int Margin { get; set; } = 400;
@@ -46,9 +46,9 @@ public sealed class PathFinder(Map map)
     /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
     public bool WaitsInTheOpen { get; private set; }
 
-    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
+    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false, bool? turned = null)
     {
-        Begin(team, tread, speed, start, goal, tick, wades);
+        Begin(team, tread, speed, start, goal, tick, wades, turned);
         return Go(int.MaxValue, path) == true;
     }
 
@@ -57,7 +57,8 @@ public sealed class PathFinder(Map map)
     private bool _hopeless;
 
     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
-    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false)
+    /// <param name="turned">Whether the player starts at a place that is turned half around (Map.IsTurned). Left out: whether it is side 1.</param>
+    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false, bool? turned = null)
     {
         Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
         _wades = wades;
@@ -66,7 +67,7 @@ public sealed class PathFinder(Map map)
         if (_hopeless) return;
         _search++;
         _heapSize = 0;
-        _mirror = team == 1;
+        _mirror = turned ?? team == 1;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
         bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
         _time[start] = 0;

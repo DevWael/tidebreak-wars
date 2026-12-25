@@ -24,6 +24,9 @@ public sealed class TeamView
     public readonly Sightlines Land;
     /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
     public readonly int[] Fallen;
+    private readonly int[,] _fallen;            // the same for each side alone
+    /// <summary>How many units of a type it has seen a side lose.</summary>
+    public int FallenOf(int side, int type) => _fallen[side, type];
     private readonly World _world;
     private readonly int[] _generation, _seenAt, _lastX, _lastY, _lastHealth;
     private readonly bool[] _met, _gone, _fell;
@@ -35,12 +38,12 @@ public sealed class TeamView
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
-        Fallen = new int[world.Types.Count];
+        (Fallen, _fallen) = (new int[world.Types.Count], new int[world.Sides, world.Types.Count]);
         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         if (mapKnown) Vision.KnowAll();
-        int home = world.Map.Home(team, Mover.Tank);
-        if (light) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
+        for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
+            if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
     }
 
@@ -213,7 +216,7 @@ public sealed class TeamView
             {
                 _fell[i] = Witnessed(i);
                 _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
-                if (_fell[i]) Fallen[world.Type[i]]++;
+                if (_fell[i]) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
             }
         }
     }

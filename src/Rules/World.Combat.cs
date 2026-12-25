@@ -7,8 +7,8 @@ public sealed partial class World
     private const int LookEvery = 8; // ticks between looks for a better target
 
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
-    public readonly int[] LostInBattle = new int[2];
-    public readonly int[] LostToWater = new int[2];
+    public readonly int[] LostInBattle;
+    public readonly int[] LostToWater;
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
     public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);

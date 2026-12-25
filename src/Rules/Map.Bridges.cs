@@ -69,7 +69,7 @@ public sealed partial class Map
             foreach (int cell in bridge.Cells)
                 for (int n = 0; n < 9; n++) FindSteps(mover, cell + (n / 3 - 1) * Width + n % 3 - 1);
             FindRegions(mover);
-            for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover);
+            FindRetreatTimes(mover);
         }
     }
 }
