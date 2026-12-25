@@ -13,7 +13,7 @@ import big
 import forts
 from big import *
 from land import *
-from pack import KINDS, ROOT
+from pack import KINDS
 
 NAME = "fjords"
 WIDE, HIGH = 1920, 1760
@@ -98,7 +98,7 @@ BARS = [[(958, 930, 20), (984, 980, 17), (972, 1040, 20), (1010, 1106, 22)], [(1
 # tanks cross it at Ebb, and at Flood ships sail over it from one fjord into the other.
 FANS = [[(490, 846, 22), (520, 876, 18)], [(1138, 508, 18), (1160, 456, 25)], [(1120, 604, 22), (1146, 652, 20)], [(1462, 1296, 18), (1404, 1262, 24), (1344, 1222, 22), (1312, 1194, 16)], [(1576, 902, 14), (1640, 884, 24), (1700, 872, 22)], [(1600, 1014, 16), (1650, 1000, 24), (1702, 990, 22)], [(1650, 884, 20), (1652, 930, 18), (1652, 990, 20)]]
 STARTS = [
-    dict(name="Kettle Island", high=7.0, edge=5, land=(350, 414), harbour=(298, 324), sea=(72, 330), front=(385, 460), channel=[(236, 240), (186, 150), (134, 60)], shape=[(262, 392), (292, 366), (330, 352), (352, 330), (392, 322), (410, 350), (404, 378), (440, 392), (470, 420), (452, 452), (410, 458), (392, 486), (356, 512), (318, 500), (306, 470), (270, 458), (250, 424)],
+    dict(name="Kettle Island", high=7.0, edge=5, land=(353, 414), harbour=(298, 324), sea=(72, 330), front=(385, 460), channel=[(236, 240), (186, 150), (134, 60)], shape=[(262, 392), (292, 366), (330, 352), (352, 330), (392, 322), (410, 350), (404, 378), (440, 392), (470, 420), (452, 452), (410, 458), (392, 486), (356, 512), (318, 500), (306, 470), (270, 458), (250, 424)],
          ramps=[[(395, 450), (450, 480), (505, 503)], [(345, 480), (345, 540), (365, 600)]]),
     dict(name="Gull Island", high=6.4, edge=9, land=(822, 276), harbour=(895, 210), sea=(770, 48), front=(800, 320), channel=[(1010, 176), (1110, 180)], shape=[(716, 236), (738, 204), (782, 206), (800, 180), (842, 178), (862, 210), (858, 248), (884, 270), (900, 300), (868, 318), (836, 304), (812, 330), (786, 356), (752, 346), (744, 312), (712, 290)],
          ramps=[[(755, 315), (735, 380), (729, 450)], [(850, 290), (910, 310), (965, 325)]]),
@@ -106,13 +106,13 @@ STARTS = [
          ramps=[[(1370, 395), (1405, 440), (1435, 490)], [(1300, 405), (1270, 455), (1220, 492)]]),
     dict(name="Troll Fjord", high=7.4, edge=12, land=(1682, 664), harbour=(1624, 565), sea=(1562, 170), front=(1636, 690), channel=[(1592, 460), (1556, 360), (1524, 260)], shape=[(1600, 620), (1640, 604), (1668, 616), (1690, 588), (1734, 584), (1752, 612), (1790, 630), (1800, 676), (1768, 702), (1756, 740), (1716, 756), (1682, 738), (1640, 746), (1606, 722), (1612, 684), (1586, 660)],
          ramps=[[(1640, 675), (1585, 690), (1530, 703)], [(1695, 715), (1702, 775), (1718, 832)]]),
-    dict(name="Copper Fjord", high=6.8, edge=8, land=(1575, 1235), harbour=(1506, 1323), sea=(1366, 1650), front=(1556, 1264), channel=[(1448, 1400), (1402, 1490), (1350, 1580)], shape=[(1512, 1250), (1522, 1216), (1560, 1206), (1574, 1172), (1622, 1160), (1650, 1180), (1696, 1178), (1724, 1214), (1706, 1250), (1712, 1292), (1676, 1318), (1640, 1306), (1604, 1336), (1558, 1326), (1546, 1290)],
+    dict(name="Copper Fjord", high=6.8, edge=8, land=(1571, 1234), harbour=(1506, 1323), sea=(1366, 1650), front=(1556, 1264), channel=[(1448, 1400), (1402, 1490), (1350, 1580)], shape=[(1512, 1250), (1522, 1216), (1560, 1206), (1574, 1172), (1622, 1160), (1650, 1180), (1696, 1178), (1724, 1214), (1706, 1250), (1712, 1292), (1676, 1318), (1640, 1306), (1604, 1336), (1558, 1326), (1546, 1290)],
          ramps=[[(1540, 1225), (1490, 1214), (1440, 1218)], [(1640, 1190), (1655, 1130), (1664, 1060)]]),
     dict(name="Cod Harbour", high=6.2, edge=10, land=(1120, 1490), harbour=(1062, 1586), sea=(700, 1730), front=(1090, 1450), channel=[(1026, 1644), (984, 1710)], shape=[(1036, 1470), (1050, 1428), (1088, 1420), (1104, 1388), (1150, 1384), (1172, 1410), (1214, 1418), (1236, 1462), (1212, 1496), (1206, 1538), (1160, 1556), (1128, 1540), (1098, 1560), (1070, 1544), (1060, 1510)],
          ramps=[[(1150, 1440), (1190, 1400), (1232, 1362)], [(1060, 1460), (1010, 1425), (965, 1385)]]),
     dict(name="Birch Island", high=7.0, edge=7, land=(564, 1390), harbour=(448, 1386), sea=(166, 1486), front=(610, 1390), channel=[(340, 1428), (226, 1480), (120, 1550)], shape=[(488, 1366), (500, 1332), (540, 1326), (560, 1300), (606, 1298), (628, 1326), (664, 1336), (684, 1380), (656, 1404), (650, 1440), (606, 1452), (590, 1482), (540, 1486), (512, 1462), (518, 1430), (490, 1412)],
          ramps=[[(620, 1405), (680, 1420), (736, 1431)], [(610, 1350), (635, 1300), (640, 1240)]]),
-    dict(name="Whaleback Island", high=7.8, edge=5, land=(262, 955), harbour=(204, 1053), sea=(36, 880), front=(300, 930), channel=[(178, 1120), (196, 1190)], shape=[(176, 900), (196, 866), (238, 870), (262, 846), (310, 850), (324, 880), (356, 900), (362, 950), (332, 972), (330, 1008), (286, 1020), (262, 1004), (232, 1018), (196, 1000), (196, 966), (164, 942)],
+    dict(name="Whaleback Island", high=7.8, edge=5, land=(260, 957), harbour=(204, 1053), sea=(36, 880), front=(300, 930), channel=[(178, 1120), (196, 1190)], shape=[(176, 900), (196, 866), (238, 870), (262, 846), (310, 850), (324, 880), (356, 900), (362, 950), (332, 972), (330, 1008), (286, 1020), (262, 1004), (232, 1018), (196, 1000), (196, 966), (164, 942)],
          ramps=[[(310, 920), (370, 880), (430, 860)], [(310, 985), (350, 1030), (352, 1085)]]),
 ]
 def cove(n, s):
@@ -120,7 +120,7 @@ def cove(n, s):
     dice, (hx, hz), (cx, cz) = np.random.default_rng(SEED + 500 + n), s["harbour"], s["channel"][0]
     lean, out = math.atan2(cz - hz, cx - hx), []
     for a in np.linspace(0, math.tau, 12, endpoint=False):
-        u, v = 52 * math.cos(a) * dice.uniform(0.80, 1.05), 40 * math.sin(a) * dice.uniform(0.80, 1.20)
+        u, v = 52 * math.cos(a) * dice.uniform(0.68, 1.22), 40 * math.sin(a) * dice.uniform(0.68, 1.30)
         out.append((hx + u * math.cos(lean) - v * math.sin(lean), hz + u * math.sin(lean) + v * math.cos(lean)))
     return out
 
@@ -191,7 +191,7 @@ def build():
     for start in STARTS:
         floor = np.minimum(floor, -area(bx, bz, start["shape"]) - 26)
         for line in start["ramps"]:
-            floor = np.minimum(floor, near_line(c.x, c.z, curve(line, 8))[0] - 30)
+            floor = np.minimum(floor, near_line(c.x, c.z, curve(line, 8))[0] - 44)
     for f in FORTS:
         floor = np.minimum(floor, -area(c.x, c.z, f["corners"], soft=False) - 24)
     for px, pz in PADS:
@@ -262,14 +262,18 @@ def build():
     height = np.where(skerry > 0, np.maximum(height, mix(height, 1.2 + 6.5 * step(0.30, 1.0, skerry) + 0.9 * small, step(0, 0.42, skerry))), height)
 
     # ---- Rivers, then the lanes of the ships ----
+    dry = height
     height, river = carve_streams(w, height, lines, wide=0.017, least=1.3, most=9, deep=0.8, bank=7, mouth=2.0, below=-0.4)
+    height = mix(height, dry, step(-2, 6, rock))
     # The wall of the mountains comes after the rivers and is steep all around, so no tank finds a way up. The brooks fall over it.
-    wall = step(-0.4, 2.6, to_edge((rock + 1.3 * small + 1.8 * middle > 0) & (coast > 3)))
-    height = height + (6.6 + 1.0 * large) * wall
+    wall = step(-0.4, 1.7, to_edge((rock + 1.3 * small + 1.8 * middle > 0) & (coast > 3)))
+    height = height + (7.4 + 0.8 * large) * wall
     height = np.where(height > 20, 20 + 5.7 * np.tanh((height - 20) / 7), height)
     r["river"], r["wall"] = river, wall
     lane = np.full(w.shape, -999, np.float32)
     for n, line in enumerate(LANES.values()):
+        if tuple(line[-1][:2]) in [q["harbour"] for q in STARTS]:
+            line = [*line[:-1], tuple(mix(np.array(line[-1], float), np.array(line[-2], float), 0.45))]         # the cove has its own shape, no round end
         cv = curve(line, 5)
         bx, bz = bend(w, SEED + 60 + 7 * n, (110, 13), (38, 8), (13, 3))
         far, at, _ = near_line(bx, bz, cv)
@@ -301,7 +305,7 @@ def build():
     keep = np.full(w.shape, 999, np.float32)
     for f in FORTS:
         keep = np.minimum(keep, -area(x, z, f["corners"], soft=False))
-    clear = step(16, 30, coast) * step(-8, -16, fan) * step(28, 38, pad) * step(-9, -18, r["base"]) * step(0.3, 0.02, r["ramp"]) * step(9, 17, road) * step(14, 26, keep) * step(-6, -14, lane) * step(-3, -9, river)
+    clear = step(16, 30, coast) * (r["basin"] < 0.02) * step(-8, -16, fan) * step(28, 38, pad) * step(-9, -18, r["base"]) * step(0.3, 0.02, r["ramp"]) * step(9, 17, road) * step(14, 26, keep) * step(-6, -14, lane) * step(-3, -9, river)
     ponds = []
     dice = np.random.default_rng(SEED + 201)
     deep = nd.distance_transform_edt((clear > 0.9) & (rock < -4)) * land.GRID
@@ -575,7 +579,7 @@ def plan(w, r, h, kind):
         if not good.any():
             print("no place for", name)
             continue
-        p = spot(int(np.where(good, np.abs(late - 58) , 1e9).argmin()))
+        p = spot(int(np.where(good, np.abs(late - 56) + 1.5 * (late - early), 1e9).argmin()))
         print(name, p, f"{late.flat[land_.cell(p)]:.0f} s")
         taken.append(p)
         out["vents"].append({"name": name, "ground": "field" if ground == "any" else ground, "start": None, "places": [p]})
