@@ -69,6 +69,19 @@ Measured on December 25, 2026 without a graphics card, on four processors, with 
 
 The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km is still too slow.
 
+The rules on this map (December 25, 2026, one processor):
+
+| What | Before | Now |
+| --- | --- | --- |
+| Map | 4.2 to 4.9 s | 0.8 to 1.4 s |
+| Match with eight bases, map included | 4.3 s | 0.8 to 0.9 s |
+| Whether a building cuts the ground, worst | 154 ms | 3 ms |
+| 30 units sent across the map: all on their way | | 1.2 to 1.6 s for tanks |
+
+**Ways** (`PathFinder.Far.cs`, `Blocks.cs`): first over blocks of 16 x 16 cells with the tide, then cell by cell beside that way. Whoever follows another unit of his group looks only beside its way. When the quick search is not sure, a second one looks at all cells with what is left of the time, and the unit changes to the better way (`World.LookAgain`). Against a search over all cells (`ways 40 1000 map="Practice for eight"`) no way was missed; the quick ones arrive 0.5 to 4.5% later on average. The worst are mostly 10 to 25% later, and about one in 300 up to 100%, where the tide just closes the way.
+
+Not good yet: with eight computers some ticks take 60 to 135 ms. That is `Builder.SendRunners` and `Builder.SendScouts` (up to 90 ms each), all eight in the same tick, and not the search for ways.
+
 ## The budget
 
 `godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`.
