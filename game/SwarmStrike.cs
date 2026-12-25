@@ -36,7 +36,7 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
         if (_drones == null)
         {
             _drones = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Shape(), InstanceCount = strike.Power.Shots, VisibleInstanceCount = 0 };
-            AddChild(new MultiMeshInstance3D { Multimesh = _drones, CustomAabb = new Aabb(new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400)) });
+            AddChild(new MultiMeshInstance3D { Multimesh = _drones, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400)) });
         }
         float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning);
         Opens = !over && age < 9;

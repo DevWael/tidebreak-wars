@@ -4,7 +4,8 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>One order in the queue of a unit. All units that got the order share the same step, so it is drawn once.</summary>
-public sealed class Step(Command order)
+/// <param name="between">Where an order leads that has two places.</param>
+public sealed class Step(Command order, int between)
 {
     private static int _made;
 
@@ -13,14 +14,12 @@ public sealed class Step(Command order)
     /// <summary>The tick at which the match got the order. Until then it waits: in the plan, or because the match is paused.</summary>
     public int SentAt { get; set; } = int.MaxValue;
     /// <summary>Where it leads. For an attack this is the last place at which the target was seen, never more.</summary>
-    public int Cell { get; set; } = order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd);
+    public int Cell { get; set; } = between;
 
     /// <summary>The id of the target. Another unit can have its slot later.</summary>
     public int TargetId { get; set; } = -1;
     /// <summary>It is done on the spot: use the ability, or wait for the sea.</summary>
     public bool OnTheSpot => Order.Kind is OrderKind.Ability or OrderKind.AwaitTide;
-
-    private static int Middle(int a, int b) => (a / Map.Width + b / Map.Width) / 2 * Map.Width + (a % Map.Width + b % Map.Width) / 2;
 }
 
 /// <summary>
@@ -28,8 +27,10 @@ public sealed class Step(Command order)
 /// parking place; here the order stays the one that the player gave, so a whole group shows one clear line. It also
 /// holds orders that the match has not got yet.
 /// </summary>
-public sealed class OrderBook
+public sealed class OrderBook(Map map)
 {
+    private int Middle(int a, int b) => (a / map.Width + b / map.Width) / 2 * map.Width + (a % map.Width + b % map.Width) / 2;
+
     private readonly List<Step>[] _steps = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new List<Step>())];
 
     public IReadOnlyList<Step> Of(int unit) => _steps[unit];
@@ -38,7 +39,7 @@ public sealed class OrderBook
     public Step? Note(Command order)
     {
         if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto) return null;
-        var step = new Step(order);
+        var step = new Step(order, order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd));
         foreach (int unit in order.Units)
         {
             // An ability used at once ends no order by itself. When the rules drop the plan for it, Follow sees that.
@@ -74,7 +75,7 @@ public sealed class OrderBook
                 // Out of sight, the sign stays where he was seen last.
                 if (step.Order.Kind != OrderKind.Attack || step.Order.Target is not (>= 0 and var target) || !now.Alive[target]) continue;
                 if (step.TargetId < 0) step.TargetId = now.Id[target];
-                if (step.TargetId == now.Id[target]) step.Cell = Map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
+                if (step.TargetId == now.Id[target]) step.Cell = map.CellAt((int)(now.Place[target].X * 1000), (int)(now.Place[target].Z * 1000));
             }
         }
     }

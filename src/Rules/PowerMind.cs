@@ -6,6 +6,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class PowerMind
 {
+    private Map Map => _world.Map;
     /// <param name="Reaction">Ticks between two looks.</param>
     /// <param name="From">The tick from which it thinks of building one.</param>
     /// <param name="Rest">Ticks it lets go by when it could strike: a slower commander.</param>
@@ -147,7 +148,7 @@ public sealed class PowerMind
                 // The best places one after the other, and not two in the same one.
                 var chosen = new List<int>();
                 foreach (int cell in targets.OrderByDescending(t => Worth(power, [(Map.CentreX(t), Map.CentreY(t))], _world.Tick)).ThenBy(t => t))
-                    if (chosen.Count < power.Shots && chosen.All(c => World.DistanceTo(c, cell) > (long)power.Outer * power.Outer)) chosen.Add(cell);
+                    if (chosen.Count < power.Shots && chosen.All(c => Map.Between(c, cell) > (long)power.Outer * power.Outer)) chosen.Add(cell);
                 while (chosen.Count is > 0 && chosen.Count < power.Shots) chosen.Add(chosen[0]);
                 if (chosen.Count > 0) yield return [.. chosen];
                 break;
@@ -168,7 +169,7 @@ public sealed class PowerMind
     }
 
     /// <summary>The cell this far from another, in one of sixteen directions, or -1 when it lies off the map.</summary>
-    private static int Shift(int cell, int way, int far)
+    private int Shift(int cell, int way, int far)
     {
         long x = Map.CentreX(cell) + (long)_ways[way % 16].X * far / 1000, y = Map.CentreY(cell) + (long)_ways[way % 16].Y * far / 1000;
         return x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize ? -1 : Map.CellAt((int)x, (int)y);

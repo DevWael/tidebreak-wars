@@ -11,12 +11,12 @@ public class QuicksandTests
     private void Run(double seconds) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) _world.Step(); }
     private static int Kind(string id) => Array.FindIndex(GroundKind.All, g => g.Id == id);
     /// <summary>A place with quicksand all around it.</summary>
-    private int Middle => Enumerable.Range(0, Map.Cells).First(c => c % Map.Width is > 10 and < 310 && c / Map.Width > 10 && Enumerable.Range(-3, 7).All(d => Land.IsQuicksand(c + d) && Land.IsQuicksand(c + d * Map.Width)));
+    private int Middle => Enumerable.Range(0, Grid.Cells).First(c => c % Grid.Width is > 10 and < 310 && c / Grid.Width > 10 && Enumerable.Range(-3, 7).All(d => Land.IsQuicksand(c + d) && Land.IsQuicksand(c + d * Grid.Width)));
 
     private int Put(string type, int cell, Stance stance = Stance.HoldGround)
     {
         int unit = _world.Add(_world.Types.Find(type), 0, cell);
-        (_world.X[unit], _world.Y[unit], _world.Stances[unit]) = (Map.CentreX(cell), Map.CentreY(cell), stance);
+        (_world.X[unit], _world.Y[unit], _world.Stances[unit]) = (Grid.CentreX(cell), Grid.CentreY(cell), stance);
         return unit;
     }
 
@@ -83,11 +83,11 @@ public class QuicksandTests
     [Fact]
     public void Soldiers_hold_the_town_wall()
     {
-        int wall = Enumerable.Range(0, Map.Cells).First(c => Land.Kind[c] == Kind("wall"));
+        int wall = Enumerable.Range(0, Grid.Cells).First(c => Land.Kind[c] == Kind("wall"));
         Assert.True(Land.IsBarred(Mover.Land, wall) && !Land.IsBarred(Mover.Foot, wall) && Land.KindAt(wall).IsRoof);
         Assert.Equal(60, Land.CoverAt(wall));
         int region = Land.Region(Mover.Foot, Land.Home(0, Mover.Land));
-        int all = Enumerable.Range(0, Map.Cells).Count(c => Land.Kind[c] == Kind("wall")), reached = Enumerable.Range(0, Map.Cells).Count(c => Land.Kind[c] == Kind("wall") && Land.Region(Mover.Foot, c) == region);
+        int all = Enumerable.Range(0, Grid.Cells).Count(c => Land.Kind[c] == Kind("wall")), reached = Enumerable.Range(0, Grid.Cells).Count(c => Land.Kind[c] == Kind("wall") && Land.Region(Mover.Foot, c) == region);
         Assert.True(reached > all * 8 / 10, $"soldiers reach {reached} of {all} cells of the wall");
     }
 }

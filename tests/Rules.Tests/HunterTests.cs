@@ -23,7 +23,7 @@ public class HunterTests
         for (int t = 0; t < World.DiveTicks + 20; t++) { Place(); world.Step(); }
         return world;
 
-        void Place() { for (int i = 0; i < boats.Length; i++) (world.X[i], world.Y[i]) = (Map.CentreX(Harbour) + boats[i].X * 1000, Map.CentreY(Harbour)); }
+        void Place() { for (int i = 0; i < boats.Length; i++) (world.X[i], world.Y[i]) = (world.Map.CentreX(Harbour) + boats[i].X * 1000, world.Map.CentreY(Harbour)); }
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public class HunterTests
     {
         var world = new World(seed, 60, WorldSettings.WithBases);
         while (Tide.Phase(world.Tick) != TidePhase.Flood) world.Step();
-        int far = Enumerable.Range(0, Map.Cells).Where(c => world.Map.Has(c) && world.Map.CanPark(Mover.Ship, c) && world.Map.Region(Mover.Ship, c) == world.Map.Region(Mover.Ship, Harbour)).MinBy(c => Math.Abs(Numbers.Sqrt(World.DistanceTo(c, Harbour)) - 150_000));
+        int far = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.Has(c) && world.Map.CanPark(Mover.Ship, c) && world.Map.Region(Mover.Ship, c) == world.Map.Region(Mover.Ship, Harbour)).MinBy(c => Math.Abs(Numbers.Sqrt(world.DistanceTo(c, Harbour)) - 150_000));
         for (int n = 0; n < many; n++) world.Add(world.Types.Find(waits), 0, Harbour + n * 6);
         for (int n = 0; n < others; n++) world.Add(world.Types.Find(comes), 1, far + n * 6);
         world.OpenEyes(mapKnown: true, light: false);
@@ -110,10 +110,10 @@ public class HunterTests
         World world = match.World;
         int moray = world.Types.Find("moray"), harbour = world.Map.Harbour(0);
         world.Add(world.Types.Find("naval-yard"), 0, harbour);
-        world.Add(world.Types.Find("radar-uplink"), 0, Home + 20 * Map.Width);
-        world.Add(world.Types.Find("fusion-plant"), 0, Home - 20 * Map.Width);
+        world.Add(world.Types.Find("radar-uplink"), 0, Home + 20 * world.Map.Width);
+        world.Add(world.Types.Find("fusion-plant"), 0, Home - 20 * world.Map.Width);
         for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find("pike"), 1, world.Map.Home(1, Mover.Ship) + 6 * n)] = Stance.HoldGround;
-        world.Views[0].Light(-1, Map.CentreX(world.Map.Home(1, Mover.Ship)), Map.CentreY(world.Map.Home(1, Mover.Ship)), TeamView.FromAbove, 60_000, 60 * 60 * Tide.TicksPerSecond);
+        world.Views[0].Light(-1, world.Map.CentreX(world.Map.Home(1, Mover.Ship)), world.Map.CentreY(world.Map.Home(1, Mover.Ship)), TeamView.FromAbove, 60_000, 60 * 60 * Tide.TicksPerSecond);
         bool built = false, fired = false;
         while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !fired && match.Winner < 0)
         {
@@ -136,8 +136,8 @@ public class HunterTests
     [Fact]
     public void Two_have_a_place_beside_the_mast_and_a_third_waits()
     {
-        int mast = World.Add(Type("mast"), 0, Home + 22 * Map.Width);
-        World.Add(Type("tech-works"), 0, Home - 22 * Map.Width);
+        int mast = World.Add(Type("mast"), 0, Home + 22 * World.Map.Width);
+        World.Add(Type("tech-works"), 0, Home - 22 * World.Map.Width);
         World.Add(Type("heat-plant"), 0, Home - 22);
         for (int n = 0; n < 3; n++) _match.Give(new Command(0, OrderKind.Build, -1, -1, [World.IdOf(mast)], Type: Type("comet")));
         Run(160);
@@ -159,7 +159,7 @@ public class HunterTests
     [Fact]
     public void It_rises_against_a_bomber_loads_again_and_leaves_the_ground_alone()
     {
-        int mast = World.Add(Type("mast"), 0, Home + 22 * Map.Width), comet = World.Add(Type("comet"), 0, Home + 22 * Map.Width);
+        int mast = World.Add(Type("mast"), 0, Home + 22 * World.Map.Width), comet = World.Add(Type("comet"), 0, Home + 22 * World.Map.Width);
         Run(60);
         Assert.Equal(AirState.Landed, World.Air[comet]);
         int bomber = World.Add(Type("nightjar"), 1, Home + 70);
@@ -184,8 +184,8 @@ public class HunterTests
     [Fact]
     public void Its_crew_goes_head_on_by_itself_and_that_helps()
     {
-        World.Add(Type("mast"), 0, Home + 22 * Map.Width);
-        int comet = World.Add(Type("comet"), 0, Home + 22 * Map.Width), prey = World.Add(Type("zeppelin"), 1, Home + 60);
+        World.Add(Type("mast"), 0, Home + 22 * World.Map.Width);
+        int comet = World.Add(Type("comet"), 0, Home + 22 * World.Map.Width), prey = World.Add(Type("zeppelin"), 1, Home + 60);
         World.Auto[comet] = true;
         World.Stances[prey] = Stance.HoldFire;
         bool used = false;
@@ -201,7 +201,7 @@ public class HunterTests
     [InlineData("kestrel", "airfield", 45)]
     public void A_parked_jet_rises_when_it_is_sent_somewhere(string who, string field, int metres)
     {
-        int home = World.Add(Type(field), 0, Home + 22 * Map.Width), jet = World.Add(Type(who), 0, Home + 22 * Map.Width);
+        int home = World.Add(Type(field), 0, Home + 22 * World.Map.Width), jet = World.Add(Type(who), 0, Home + 22 * World.Map.Width);
         Run(60);
         Assert.Equal(AirState.Landed, World.Air[jet]);
         _match.Give(new Command(0, OrderKind.Move, World.CellOf(home) + metres / 2, -1, [World.IdOf(jet)]));
@@ -213,8 +213,8 @@ public class HunterTests
     [Fact]
     public void A_jet_is_repaired_on_a_field_of_the_other_union_too()
     {
-        World.Add(Type("mast"), 0, Home + 22 * Map.Width);
-        int guest = World.Add(Type("kestrel"), 0, Home + 22 * Map.Width);
+        World.Add(Type("mast"), 0, Home + 22 * World.Map.Width);
+        int guest = World.Add(Type("kestrel"), 0, Home + 22 * World.Map.Width);
         World.Health[guest] = World.TypeOf(guest).Health * 30;
         Run(90);
         Assert.Equal(AirState.Landed, World.Air[guest]);
@@ -240,7 +240,7 @@ public class HunterTests
         for (int n = 0; n < 4; n++) world.Add(world.Types.Find("lamplighter"), 0, world.Map.Home(0, Mover.Ship) + 4 * n);
         int yard = world.Map.Harbour(1);
         world.Add(world.Types.Find("naval-yard"), 1, yard);
-        world.Views[0].Light(-1, Map.CentreX(yard), Map.CentreY(yard), TeamView.FromAbove, 40_000, int.MaxValue);
+        world.Views[0].Light(-1, world.Map.CentreX(yard), world.Map.CentreY(yard), TeamView.FromAbove, 40_000, int.MaxValue);
         bool others = false;
         for (int t = 0; t < 10 * 60 * Tide.TicksPerSecond && match.Winner < 0 && world.Alive[moray]; t++)
         {
@@ -258,9 +258,9 @@ public class HunterTests
         var match = new Match(setup with { Players = [setup.Players[0] with { Army = Union.Soviet }, setup.Players[1]] });
         World world = match.World;
         int wanted = world.Types.Find("comet");
-        world.Add(match.Own(0, Role.Tech), 0, Home + 20 * Map.Width);
-        world.Add(match.Own(0, Role.Power), 0, Home - 20 * Map.Width);
-        world.Add(match.Own(0, Role.Airfield), 0, Home + 34 * Map.Width);
+        world.Add(match.Own(0, Role.Tech), 0, Home + 20 * world.Map.Width);
+        world.Add(match.Own(0, Role.Power), 0, Home - 20 * world.Map.Width);
+        world.Add(match.Own(0, Role.Airfield), 0, Home + 34 * world.Map.Width);
         for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find("nightjar"), 1, Home + 50 + 8 * n)] = Stance.HoldFire;
         bool built = false;
         while (world.Tick < 5 * 60 * Tide.TicksPerSecond && !built && match.Winner < 0)

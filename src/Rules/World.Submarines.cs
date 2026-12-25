@@ -27,7 +27,7 @@ public sealed partial class World
     /// <summary>The same for one moment.</summary>
     internal bool IsDeepAround(int cell, int tick)
     {
-        foreach (int near in (ReadOnlySpan<int>)[0, -2, 2, -2 * Map.Width, 2 * Map.Width]) if (cell + near is < 0 or >= Map.Cells || !IsDeep(cell + near, tick)) return false;
+        foreach (int near in (ReadOnlySpan<int>)[0, -2, 2, -2 * Map.Width, 2 * Map.Width]) if (!Map.InGrid(cell + near) || !IsDeep(cell + near, tick)) return false;
         return true;
     }
 

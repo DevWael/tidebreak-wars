@@ -113,7 +113,7 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
 
-**The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py` and `tools/make_aircraft.py`.
+**The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.
 
 **Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Markhor 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
 
@@ -169,7 +169,7 @@ There are two kinds:
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
 
-**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py`, except the Sunflower Array, which is in the asset pack.
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py` and `tools/models/hideouts.py`, except the Sunflower Array, which is in the asset pack.
 
 | Look | Weapon | What you see |
 | --- | --- | --- |

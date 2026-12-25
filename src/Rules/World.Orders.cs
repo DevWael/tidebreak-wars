@@ -202,7 +202,7 @@ public sealed partial class World
     }
 
     /// <summary>The place of one unit on a line between two places.</summary>
-    private static int OnLine(int count, int n, int start, int end)
+    private int OnLine(int count, int n, int start, int end)
     {
         int part = count == 1 ? 500 : n * 1000 / (count - 1);
         return (start / Map.Width * (1000 - part) + end / Map.Width * part) / 1000 * Map.Width + (start % Map.Width * (1000 - part) + end % Map.Width * part) / 1000;

@@ -4,28 +4,90 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Marks that units leave behind, kept in one picture of the map: tracks in the sand and foam on the water.
-/// The ground and the water read it. The sea washes tracks away.
+/// Marks that units leave behind, kept in pictures of the map: tracks in the sand and foam on the water. The ground and the
+/// water read them: see trails.gdshaderinc. The sea washes tracks away.
+/// <para>
+/// The map is cut into squares, each a picture of its own, and only those with marks on them cost work. Each square has a
+/// border of one point with what its neighbours have there, so nobody sees where one ends.
+/// </para>
 /// </summary>
 public sealed class Trails
 {
     private const int Fine = 2; // points for each m
-    private const int Wide = Landscape.MapWide * Fine, High = Landscape.MapHigh * Fine, Bands = 4;
+    public const int Square = 160; // m
+    private const int Inner = Square * Fine, Side = Inner + 2, Bands = 4;
 
-    public ImageTexture Texture { get; }
-    private readonly byte[] _marks = new byte[Wide * High * 2]; // tracks, foam
-    private readonly byte[] _depth = new byte[Wide * High];     // height of the ground above -10 m, in 1/10 m
+    public Texture2DArray Texture { get; }
+    /// <summary>Squares from west to east.</summary>
+    public int Across { get; }
+    private readonly Landscape _land;
+    private readonly int _wide, _high; // of the whole, in points
+    private readonly byte[]?[] _marks;  // for each square: tracks, foam
+    private readonly byte[]?[] _depth;  // height of the ground above -10 m, in 1/10 m
+    private readonly bool[] _alive, _changed; // it has marks that fade; it has to be sent to the graphics card
     private readonly Vector3[] _last = new Vector3[Snapshot.Capacity * 2];
-    private readonly Image _image;
     private int _band;
 
     public Trails(Landscape land)
     {
-        for (int row = 0; row < High; row++)
-            for (int column = 0; column < Wide; column++)
-                _depth[row * Wide + column] = (byte)Math.Clamp((land.HeightAt((column + 0.5f) / Fine, (row + 0.5f) / Fine) + 10) * 10, 0, 255);
-        _image = Image.CreateFromData(Wide, High, false, Image.Format.Rg8, _marks);
-        Texture = ImageTexture.CreateFromImage(_image);
+        _land = land;
+        (_wide, _high) = (land.MapWide * Fine, land.MapHigh * Fine);
+        Across = (_wide + Inner - 1) / Inner;
+        int all = Across * ((_high + Inner - 1) / Inner);
+        (_marks, _depth, _alive, _changed) = (new byte[]?[all], new byte[]?[all], new bool[all], new bool[all]);
+        Image empty = Image.CreateEmpty(Side, Side, false, Image.Format.Rg8);
+        Texture = new Texture2DArray();
+        Texture.CreateFromImages([.. Enumerable.Repeat(empty, all)]);
+    }
+
+    /// <summary>The marks of a square. The first mark on it makes them.</summary>
+    private byte[] Marks(int square)
+    {
+        if (_marks[square] is { } known) return known;
+        var depth = new byte[Side * Side];
+        int left = square % Across * Inner - 1, top = square / Across * Inner - 1;
+        Parallel.For(0, Side, row =>
+        {
+            for (int column = 0; column < Side; column++) depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt((left + column + 0.5f) / Fine, (top + row + 0.5f) / Fine) + 10) * 10, 0, 255);
+        });
+        _depth[square] = depth;
+        return _marks[square] = new byte[Side * Side * 2];
+    }
+
+    /// <summary>Leaves a mark at a point where there is no stronger one, also in the borders of the squares beside it.</summary>
+    private void Mark(int column, int row, int channel, int mark)
+    {
+        if (mark <= 0) return;
+        int x = column / Inner, y = row / Inner, inX = column % Inner + 1, inY = row % Inner + 1;
+        if (inX > 1 && inX < Inner && inY > 1 && inY < Inner && column < _wide - 1 && row < _high - 1)
+        {
+            int square = y * Across + x, at = (inY * Side + inX) * 2 + channel;
+            byte[] marks = _marks[square] ?? Marks(square);
+            if (mark <= marks[at]) return;
+            (marks[at], _alive[square], _changed[square]) = ((byte)mark, true, true);
+            return;
+        }
+        Put(x, y, inX, inY);
+        int besideX = inX == 1 ? -1 : inX == Inner || column == _wide - 1 ? 1 : 0, besideY = inY == 1 ? -1 : inY == Inner || row == _high - 1 ? 1 : 0;
+        if (besideX != 0) Border(besideX, 0);
+        if (besideY != 0) Border(0, besideY);
+        if (besideX != 0 && besideY != 0) Border(besideX, besideY);
+
+        void Border(int dx, int dy)
+        {
+            // At the edge of the map the last point goes on.
+            bool offX = (uint)(x + dx) >= Across || (x + dx) * Inner >= _wide, offY = (uint)(y + dy) * Across >= _marks.Length || (y + dy) * Inner >= _high;
+            Put(offX ? x : x + dx, offY ? y : y + dy, offX ? inX + dx : inX - dx * Inner, offY ? inY + dy : inY - dy * Inner);
+        }
+
+        void Put(int squareX, int squareY, int px, int py)
+        {
+            int square = squareY * Across + squareX, at = (py * Side + px) * 2 + channel;
+            byte[] marks = Marks(square);
+            if (mark <= marks[at]) return;
+            marks[at] = (byte)mark;
+            _alive[square] = _changed[square] = true;
+        }
     }
 
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
@@ -64,13 +126,13 @@ public sealed class Trails
     public void Stain(Vector3 place, float radius, bool foam, int strength)
     {
         int middleX = (int)(place.X * Fine), middleY = (int)(place.Z * Fine), reach = (int)(radius * Fine * 1.3f);
-        for (int row = Math.Max(0, middleY - reach); row <= Math.Min(High - 1, middleY + reach); row++)
-            for (int column = Math.Max(0, middleX - reach); column <= Math.Min(Wide - 1, middleX + reach); column++)
+        for (int row = Math.Max(0, middleY - reach); row <= Math.Min(_high - 1, middleY + reach); row++)
+            for (int column = Math.Max(0, middleX - reach); column <= Math.Min(_wide - 1, middleX + reach); column++)
             {
                 float dx = column - middleX, dy = row - middleY, angle = Mathf.Atan2(dy, dx);
                 float edge = radius * Fine * (1 + 0.10f * Mathf.Sin(angle * 3 + place.X) + 0.08f * Mathf.Sin(angle * 7 + place.Z) + 0.07f * Mathf.Sin(angle * 13));
-                int mark = (int)(strength * Math.Clamp(1.5f * (1 - Mathf.Sqrt(dx * dx + dy * dy) / edge), 0, 1)), at = (row * Wide + column) * 2 + (foam ? 1 : 0);
-                if (mark > _marks[at]) _marks[at] = (byte)mark;
+                int mark = (int)(strength * Math.Clamp(1.5f * (1 - Mathf.Sqrt(dx * dx + dy * dy) / edge), 0, 1));
+                Mark(column, row, foam ? 1 : 0, mark);
             }
     }
 
@@ -79,8 +141,8 @@ public sealed class Trails
         from *= Fine;
         to *= Fine;
         radius *= Fine;
-        int left = Math.Max(0, (int)(Math.Min(from.X, to.X) - radius)), right = Math.Min(Wide - 1, (int)(Math.Max(from.X, to.X) + radius));
-        int top = Math.Max(0, (int)(Math.Min(from.Y, to.Y) - radius)), bottom = Math.Min(High - 1, (int)(Math.Max(from.Y, to.Y) + radius));
+        int left = Math.Max(0, (int)(Math.Min(from.X, to.X) - radius)), right = Math.Min(_wide - 1, (int)(Math.Max(from.X, to.X) + radius));
+        int top = Math.Max(0, (int)(Math.Min(from.Y, to.Y) - radius)), bottom = Math.Min(_high - 1, (int)(Math.Max(from.Y, to.Y) + radius));
         Vector2 way = to - from;
         float length = Math.Max(way.LengthSquared(), 0.0001f);
         for (int row = top; row <= bottom; row++)
@@ -88,26 +150,49 @@ public sealed class Trails
             {
                 var point = new Vector2(column + 0.5f, row + 0.5f) - from;
                 float far = (point - way * Math.Clamp(point.Dot(way) / length, 0, 1)).Length();
-                int mark = (int)(strength * Math.Clamp((channel == 0 ? 1.7f : 1.25f) - far / radius, 0, 1)), at = (row * Wide + column) * 2 + channel;
-                if (mark > _marks[at]) _marks[at] = (byte)mark;
+                int mark = (int)(strength * Math.Clamp((channel == 0 ? 1.7f : 1.25f) - far / radius, 0, 1));
+                Mark(column, row, channel, mark);
             }
     }
 
-    /// <summary>A quarter of the picture fades in each tick, so the work stays small.</summary>
+    /// <summary>A quarter of the squares fades in each tick, so the work stays small.</summary>
     public void Fade(float level)
     {
-        int water = (int)((level + 10) * 10), start = High * _band / Bands, end = High * (_band + 1) / Bands;
+        int water = (int)((level + 10) * 10), band = _band;
         _band = (_band + 1) % Bands;
-        Parallel.For(start, end, row =>
+        Parallel.For(0, _marks.Length, square =>
         {
-            for (int at = row * Wide, last = at + Wide; at < last; at++)
+            if (!_alive[square] || square % Bands != band) return;
+            byte[] marks = _marks[square]!, depth = _depth[square]!;
+            bool left = false;
+            for (int at = 0; at < depth.Length; at++)
             {
-                int track = _marks[at * 2], foam = _marks[at * 2 + 1];
-                if (track > 0) _marks[at * 2] = (byte)Math.Max(0, track - (_depth[at] < water ? 14 : 1));
-                if (foam > 0) _marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
+                int track = marks[at * 2], foam = marks[at * 2 + 1];
+                if (track > 0) marks[at * 2] = (byte)Math.Max(0, track - (depth[at] < water ? 14 : 1));
+                if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
+                left |= marks[at * 2] > 0 || marks[at * 2 + 1] > 0;
             }
+            (_alive[square], _changed[square]) = (left, true);
         });
-        _image.SetData(Wide, High, false, Image.Format.Rg8, _marks);
-        Texture.Update(_image);
+    }
+
+    private const int MostSent = 16; // squares in one frame: as many as a map of 640 m has
+    private int _nextSent;
+
+    /// <summary>Gives the graphics card what has changed near the view. Call it every frame.</summary>
+    /// <param name="reach">How far around the middle of the view, in m.</param>
+    public void Send(Vector3 middle, float reach)
+    {
+        for (int n = 0, sent = 0; n < _changed.Length && sent < MostSent; n++)
+        {
+            int square = _nextSent = (_nextSent + 1) % _changed.Length;
+            if (!_changed[square]) continue;
+            float x = (square % Across + 0.5f) * Square, z = (square / Across + 0.5f) * Square;
+            if (Math.Abs(x - middle.X) > reach + Square / 2 || Math.Abs(z - middle.Z) > reach + Square / 2) continue;
+            _changed[square] = false;
+            sent++;
+            using Image image = Image.CreateFromData(Side, Side, false, Image.Format.Rg8, _marks[square]!);
+            Texture.UpdateLayer(image, square);
+        }
     }
 }

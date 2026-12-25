@@ -2,7 +2,7 @@
 # Development only: saves pictures of a match with the same renderer as a Mac, on a computer without a graphics card.
 #   tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME[,TURN];..."  [WIDTHxHEIGHT] [more options]
 #   tools/look.sh FOLDER match  [WIDTHxHEIGHT] [more options]    the menu, seven moments and the result, with the panels
-# Options: --map="White Sea", --bases, --fog, --quality=High|Medium|Low, --scale=0.5 (a smaller 3D picture, faster), --times (how long each frame took).
+# Options: --map="White Sea" (or --map=practice-eight, the plain map of 2 km), --bases, --fog, --quality=High|Medium|Low, --scale=0.5 (a smaller 3D picture, faster), --times (how long each frame took).
 # In front of the command: METHOD=gl_compatibility for the renderer of old computers, SMOOTH=1 for smooth edges
 # (much slower), LIMIT=SECONDS to give up earlier or later.
 # It needs xvfb and the software Vulkan driver of Mesa (package mesa-vulkan-drivers; VK_ICD_FILENAMES if it is unpacked

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Makes the models that the asset pack does not have: the missile silo, the missile and the buildings of the national weapons.
+"""Makes the models that do not come from the asset pack: the special units, the drones and jammers, some soldiers, the missile silo and the national weapons.
 
     pip install numpy pillow
-    python3 tools/make_models.py [name ...]
+    python3 tools/make_models.py [--quick] [name ...]
 
 A model is put together from simple shapes in tools/models/*.py. Every face gets its own piece of one texture. There it is
 painted at its place on the model: panel lines, rivets, worn edges, dirt that runs down, and the shade that the other parts
 throw on it (measured with rays). So a model made of boxes and cylinders sits beside those of the asset pack.
 The files are the same as those of tools/pack_models.py: levels of detail as meshes, the moving part in UV2.x (1 the part
 that moves, 3 what spins), team paint in UV2.y, and two textures.
+
+Newer models are finer: they are a Fine from tools/shapes.py, with rounded edges and real levels of detail, and share the
+wheels, tracks and hatches of tools/parts.py. tools/model_views.sh shows what came out.
 """
 import importlib.util
 import sys
@@ -345,12 +348,6 @@ class Paint:
         return colour * (1 - 0.35 * step)[..., None], 0.35, 0.0, 0, 0.06 * np.sqrt(np.clip(1 - row ** 2, 0, 1)) - 0.02 * step
 
     @staticmethod
-    def water(s):
-        ripple = noise(s.P * [1, 1, 1.8], 1.1, 91)
-        foam = smooth(0.66, 0.80, noise(s.P, 0.5, 92)) * 0.35
-        return np.array([0.035, 0.16, 0.18]) * (0.7 + 0.7 * ripple)[..., None] + foam[..., None], 0.18, 0.0, 0, 0.05 * ripple
-
-    @staticmethod
     def missile(s):
         colour, worn = Paint.wear(s, np.broadcast_to(np.array([0.88, 0.89, 0.90]), s.P.shape).copy(), 0.6)
         seam = lines(s.P[..., 1], 2.3, 0.05)
@@ -388,7 +385,8 @@ def shade(points, normals, triangles, ground, reach=9.0, rays=48):
     for start in range(0, len(points), 24):
         p, n = points[start:start + 24], normals[start:start + 24]
         # What is further away than a ray reaches, or behind the face, throws no shade on it.
-        near = triangles[((low < p.max(0) + reach) & (high > p.min(0) - reach)).all(1) & (((triangles - p[0]) @ n[0]).max(1) > 1e-3)]
+        near = triangles[((low < p.max(0) + reach) & (high > p.min(0) - reach)).all(1)]
+        near = near[((near @ n.T).max(1) - (p * n).sum(1) > 1e-3).any(1)]
         if len(near) == 0:
             near = triangles[:1]
         a, ab, ac = near[:, 0], near[:, 1] - near[:, 0], near[:, 2] - near[:, 0]
@@ -529,14 +527,22 @@ def build(model, out, ground=True, larger=1.0):
 
 
 def main():
-    wanted = sys.argv[1:]
+    import shapes
+    quick = "--quick" in sys.argv    # a rough texture, for a first look at the shape
+    wanted = [a for a in sys.argv[1:] if a != "--quick"]
     for file in sorted((Path(__file__).parent / "models").glob("*.py")):
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in module.MODELS.items():
             if not wanted or name in wanted:
-                build(make(), OUT / folder / name, folder != "powers", *larger)
+                model = make()
+                if hasattr(model, "build"):
+                    model.build(OUT / folder / name, quick)    # soldiers put themselves together
+                elif isinstance(model, shapes.Fine):
+                    shapes.build(model, OUT / folder / name, folder != "powers", *larger, quick=quick)
+                else:
+                    build(model, OUT / folder / name, folder != "powers", *larger)
     write_import_settings()
 
 
