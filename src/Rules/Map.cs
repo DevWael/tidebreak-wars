@@ -162,10 +162,13 @@ public sealed partial class Map
         var vents = new List<Vent>();
         for (int g = 0; g < chosen.Count; g++)
         {
-            if (race && chosen[g].Any(p => IsClosed(Mover.Land, Place(p), 0) || IsClosed(Mover.Ship, Place(p), Tide.FloodAt))) continue;
-            for (int n = 0; n < chosen[g].Length; n++) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], chosen[g].Length == Plan.Starts.Length ? n : -1));
+            bool theirs = chosen[g].Length == Plan.Starts.Length;
+            if (race && theirs && !chosen[g].All(IsSeabed)) continue; // for each start place, or for none
+            for (int n = 0; n < chosen[g].Length; n++) if (!race || IsSeabed(chosen[g][n])) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], theirs ? n : -1));
         }
         return [.. vents];
+
+        bool IsSeabed(int[] p) => !IsClosed(Mover.Land, Place(p), 0) && IsClosed(Mover.Land, Place(p), Tide.FloodAt) && !IsClosed(Mover.Ship, Place(p), Tide.FloodAt);
     }
 
     private Vent[] PlannedVents(ulong? seed)
