@@ -186,7 +186,7 @@ public sealed partial class World
     {
         if (Order[i] == OrderKind.AwaitTide)
         {
-            if (Tide.Phase(Tick) != (TidePhase)_until[i]) return;
+            if (!Map.Clock.Still && Map.Clock.Phase(Tick) != (TidePhase)_until[i]) return; // nobody waits for a sea that stands still
         }
         else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
         {

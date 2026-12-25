@@ -157,7 +157,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         if (sea)
         {
             // Counted from now, because the time of arrival would tell how far an unknown way is.
-            int turns = Tide.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
+            int turns = Battle.Tides.Still ? 0 : Battle.Tides.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
             if (turns > 0) Plate(this, at + new Vector2(30, 1), $"{(TidePhase)step.Order.Cell} in {Minutes(turns)}", 17, new Color(Ink, strength));
             return;
         }
