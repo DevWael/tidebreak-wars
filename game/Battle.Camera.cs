@@ -83,7 +83,7 @@ public partial class Battle
     {
         Vector3 from = Camera.ProjectRayOrigin(screen), way = Camera.ProjectRayNormal(screen);
         if (way.Y >= -0.01f) return null;
-        float water = Tide.Level(Now.Tick) / 1000f;
+        float water = Tides.Level(Now.Tick) / 1000f;
         for (float t = (from.Y - 9) / -way.Y; t < 1200; t += 0.8f)
         {
             Vector3 point = from + way * t;

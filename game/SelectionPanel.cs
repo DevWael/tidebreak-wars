@@ -154,7 +154,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Ammo > 0) facts.Add(("Shots", $"{now.Ammo[unit]} of {type.Ammo}"));
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => ("Under water", now.Exposed[unit] ? "The enemy has found it" : $"Found within {type.Dives / 1000} m"), Depth.Up => ("On the surface", "Dives when it stops firing"), _ => ("Too shallow", $"Hides in {World.DiveDepth / 1000f:0.#} m of water") });
         else if (type.Sonar > 0) facts.Add(("Hears submarines", $"Within {type.Sonar / 1000} m"));
-        else if (AtSea(type) is { Length: > 0 } sea) facts.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea));
+        else if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) facts.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea));
         float room = facts.Sum(f => Room(f)), gap = Math.Min(34, (box.Size.X - room) / Math.Max(1, facts.Count - 1));
         foreach ((string Name, string Value) fact in facts)
         {
@@ -194,7 +194,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Damage > 0) lines.Add(("Best against", Best(type), Good));
         if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
-        if (AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));
+        if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));
         if (type.Dives > 0) lines.Add(("Under water", $"found within {type.Dives / 1000} m", Good));
         if (type.Sonar > 0) lines.Add(("Hears submarines", $"within {type.Sonar / 1000} m", Quiet));
         return new TipCard([], [.. lines], "", Quiet, "");

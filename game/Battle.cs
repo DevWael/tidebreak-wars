@@ -42,6 +42,8 @@ public partial class Battle : Node3D
     private Sounds _sounds = null!;
     public float Heat => _sounds.Heat;
     public Sounds Sounds => _sounds;
+    /// <summary>The tide of this match.</summary>
+    public SeaClock Tides => Match.World.Map.Clock;
     /// <summary>What covers the ground the player does not know. Nothing when all is open.</summary>
     public Fog? Fog { get; }
 
@@ -103,7 +105,7 @@ public partial class Battle : Node3D
         _before.Read(Match);
         Fog?.Read(Now);
         _focus = StartView;
-        _phase = TidePhase.Ebb;
+        _phase = Tides.Phase(Now.Tick);
     }
 
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
@@ -127,7 +129,7 @@ public partial class Battle : Node3D
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
-        _sounds.Follow(_focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
+        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
         ReadPointer();
         FindPlace();
         FindTarget();

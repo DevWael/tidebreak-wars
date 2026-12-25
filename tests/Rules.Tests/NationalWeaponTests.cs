@@ -180,8 +180,8 @@ public class NationalWeaponTests
     {
         // The same place at Ebb and at Flood: the higher the sea, the further up the wave runs.
         Power dam = The("high-dam");
-        Assert.True(Match.TopOfWave(dam, 0, 0) > Match.TopOfWave(dam, 0, dam.Length));
-        Assert.Equal(Tide.FloodLevel, Match.TopOfWave(dam, Tide.FloodAt, 0) - Match.TopOfWave(dam, 0, 0));
+        Assert.True(Match.TopOfWave(SeaClock.Normal, dam, 0, 0) > Match.TopOfWave(SeaClock.Normal, dam, 0, dam.Length));
+        Assert.Equal(Tide.FloodLevel, Match.TopOfWave(SeaClock.Normal, dam, Tide.FloodAt, 0) - Match.TopOfWave(SeaClock.Normal, dam, 0, 0));
         Match match = Armed("high-dam");
         (int cell, int plant) = Shore(match);
         int command = Enumerable.Range(0, match.World.Count).First(i => match.World.TypeOf(i).Id == "harbour-command" && match.World.Player[i] == 1);

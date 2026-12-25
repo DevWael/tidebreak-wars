@@ -92,7 +92,7 @@ public sealed class RouteForecast(World world, int player = -1)
     {
         if (type.IsBuilding) return Stay(0);
         if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
-        if (kind == OrderKind.AwaitTide) return Stay(Tide.TicksUntil((TidePhase)cell, tick));
+        if (kind == OrderKind.AwaitTide) return Stay(_map.Clock.Still ? 0 : _map.Clock.TicksUntil((TidePhase)cell, tick));
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;

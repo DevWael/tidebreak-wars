@@ -142,8 +142,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         {
             World world = Battle.Match.World;
             if (!world.IsDeep(end, leg.Arrive)) return ($"{arrives}, too shallow to hide", Gold);
-            for (int later = 0; later < Tide.Cycle; later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
-            return ($"{arrives}, hides there at every tide", Good);
+            for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
+            return ($"{arrives}, hides there{(Battle.Tides.Still ? "" : " at every tide")}", Good);
         }
         if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
         string closes = map.IsIce(end) ? mover == Mover.Ship ? "freezes" : "the ice breaks" : mover == Mover.Ship ? "dries out" : "floods";

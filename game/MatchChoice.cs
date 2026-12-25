@@ -23,6 +23,21 @@ public static class MatchChoice
     /// <summary>Nobody runs out of money, the computer included. Only a match with bases has money.</summary>
     public static bool UnlimitedMoney { get; private set; }
 
+    /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
+    public const SeaSpeed UsualSea = SeaSpeed.Slow;
+    public static SeaSpeed Sea { get; private set; } = UsualSea;
+    /// <summary>What each speed is called, and what to expect of it.</summary>
+    public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
+    [
+        (SeaSpeed.Normal, "Normal", "A whole tide in 8 minutes. Be quick"),
+        (SeaSpeed.Slow, "Slow", "A whole tide in 16 minutes. Time for a plan"),
+        (SeaSpeed.VerySlow, "Very slow", "A whole tide in 32 minutes. Often only one Flood"),
+        (SeaSpeed.LowWater, "Off, low water", "Tanks everywhere, ships only in deep channels"),
+        (SeaSpeed.HighWater, "Off, high water", "Ships and hovercraft everywhere, tanks only on high ground"),
+    ];
+    public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
+
+    public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
     public static void SetCountry(string id) { Country = id; Save(); }
     public static void SetEnemy(string id) { Enemy = id; Save(); }
     public static void SetBases(bool bases) { Bases = bases; Save(); }
@@ -41,7 +56,7 @@ public static class MatchChoice
     public static MatchSetup Setup(ulong seed)
     {
         MatchSetup match = Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level);
-        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney };
+        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea };
     }
 
     private static string Someone(ulong seed)
@@ -67,6 +82,7 @@ public static class MatchChoice
         if (Maps.Any(m => m.Title == map)) Map = map;
         Level = Read("level", Level);
         Weapons = Read("weapons", Weapons);
+        Sea = Read("sea", Sea);
 
         T Read<T>(string key, T first) where T : struct, Enum => Enum.TryParse(file.GetValue("match", key, "").AsString(), out T saved) && Enum.IsDefined(saved) ? saved : first;
     }
@@ -74,7 +90,7 @@ public static class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney)])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

@@ -4,7 +4,8 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>How to play: the four phases of the sea and the way to the first army, and on a second page all keys.</summary>
-public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
+/// <param name="sea">The tide of the match behind it. Left out: that of the next match.</param>
+public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea = null) : Control
 {
     public event Action? Closed;
     private VBoxContainer _page = null!;
@@ -34,21 +35,29 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
     // ---- The war ----
 
     // Level: how high the sea stands in the picture, in m. Way: 1 when it comes in, -1 when it goes out.
-    private static readonly (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases =
-    [
-        (TidePhase.Ebb, 0, 0, "tank", $"{Seconds(0, Tide.RisingAt)} seconds of low water. The seabed is dry: send your tanks across and take the vents."),
-        (TidePhase.Rising, 1.4f, 1, "rise", $"In {Seconds(Tide.RisingAt, Tide.FloodAt)} seconds the sea is back. Get your tanks off the sand. Those that stay will drown."),
-        (TidePhase.Flood, 3, 0, "ship", $"{Seconds(Tide.FloodAt, Tide.FallingAt)} seconds of high water. Ships sail where the tanks drove, and look over the cliffs."),
-        (TidePhase.Falling, 1.4f, -1, "fall", $"In {Seconds(Tide.FallingAt, Tide.Cycle)} seconds the sea is gone. Bring your ships into deep water, or they run aground."),
-    ];
-    private static int Seconds(int from, int to) => (to - from) / Tide.TicksPerSecond;
+    private static (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases(SeaClock sea) => sea.Speed switch
+    {
+        SeaSpeed.LowWater => [(TidePhase.Ebb, 0, 0, "tank", "The seabed is dry for the whole match: tanks drive everywhere, and ships sail only in the deep channels. Nobody drowns.")],
+        SeaSpeed.HighWater => [(TidePhase.Flood, 3, 0, "ship", "High water for the whole match: ships and hovercraft go everywhere, and tanks stay on high ground. Buildings on the flats need sea legs.")],
+        _ =>
+        [
+            (TidePhase.Ebb, 0, 0, "tank", $"{Lasts(sea, 0, Tide.RisingAt)} of low water. The seabed is dry: send your tanks across and take the vents."),
+            (TidePhase.Rising, 1.4f, 1, "rise", $"In {Lasts(sea, Tide.RisingAt, Tide.FloodAt)} the sea is back. Get your tanks off the sand. Those that stay will drown."),
+            (TidePhase.Flood, 3, 0, "ship", $"{Lasts(sea, Tide.FloodAt, Tide.FallingAt)} of high water. Ships sail where the tanks drove, and look over the cliffs."),
+            (TidePhase.Falling, 1.4f, -1, "fall", $"In {Lasts(sea, Tide.FallingAt, Tide.Cycle)} the sea is gone. Bring your ships into deep water, or they run aground."),
+        ],
+    };
+
+    private static string Lasts(SeaClock sea, int from, int to) => (to - from) / Tide.TicksPerSecond * sea.Slower is var seconds && seconds <= 180 ? $"{seconds} seconds" : $"{seconds / 60} minutes";
 
     private void AddWar()
     {
-        Head($"Every {Seconds(0, Tide.Cycle) / 60} minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
+        SeaClock tide = sea ?? new SeaClock(MatchChoice.Sea);
+        if (tide.Still) Head($"The sea stands still at {(tide.Speed == SeaSpeed.LowWater ? "low" : "high")} water", $"{(sea == null ? "In your next match" : "In this match")}. You choose the speed of the sea in the rules of the match, or in Settings.");
+        else Head($"Every {tide.Cycle / Tide.TicksPerSecond / 60} minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
-        foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases)
+        foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases(tide))
         {
             VBoxContainer card = Card(tides);
             card.AddChild(new TidePicture(phase, level, way) { CustomMinimumSize = new Vector2(0, 110), SizeFlagsVertical = SizeFlags.ExpandFill });
@@ -73,7 +82,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle) : Control
         {
             Step(1, Of(Role.Raider), "Look", "Clouds lie over the land. Send fast units out to find the vents.");
             Step(2, Of(Role.Tank), "Hold", "Stand on a vent for 6 seconds. It earns a point a second for you.");
-            Step(3, Of(Role.Warship), "Change", "At Flood ships take over from the tanks. New units come every 30 seconds.");
+            Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), "Change", (tide.Speed switch { SeaSpeed.LowWater => "Without a Flood tanks come instead of ships.", SeaSpeed.HighWater => "Without an Ebb ships come instead of tanks.", _ => "At Flood ships take over from the tanks." }) + " New units come every 30 seconds.");
             Step(4, Of(Role.Extractor), "Win", "The first side to 1,000 points wins, after 8 to 10 minutes.");
         }
 

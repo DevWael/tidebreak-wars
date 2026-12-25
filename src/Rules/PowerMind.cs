@@ -100,7 +100,7 @@ public sealed class PowerMind
         {
             Power power = Power.Of(_world.TypeOf(building))!;
             // A wave is worth waiting for the sea: at Flood it runs up to ground that it never reaches at Ebb.
-            if (power.Works == Works.Wave && Tide.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Tide.Cycle) continue;
+            if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Tide.Cycle) continue;
             foreach (int[] cells in Ideas(power))
                 if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
         }
@@ -207,7 +207,7 @@ public sealed class PowerMind
             case Works.Storm: harm = FromLine(places, x, y) < power.Outer * 7 / 10 ? full * 2 * power.Outer * Tide.TicksPerSecond / Math.Max(1, power.Speed) / Tide.TicksPerSecond / Tide.TicksPerSecond * 7 / 10 : 0; break;
             case Works.Wave:
                 int run = Along(places, x, y, power.Length);
-                if (FromLine(places, x, y) < power.Outer && _world.Map.Ground[Map.CellAt(x, y)] <= Match.TopOfWave(power, tick + run / Math.Max(1, power.Speed), run)) harm = _world.Legs[unit] ? full * 4 / 10 : full;
+                if (FromLine(places, x, y) < power.Outer && _world.Map.Ground[Map.CellAt(x, y)] <= Match.TopOfWave(_world.Map.Clock, power, tick + run / Math.Max(1, power.Speed), run)) harm = _world.Legs[unit] ? full * 4 / 10 : full;
                 break;
         }
         return harm <= 0 ? 0 : type.Cost * Math.Min(harm, type.Health) / type.Health;

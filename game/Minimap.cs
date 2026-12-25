@@ -83,7 +83,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 
     private void PaintMap()
     {
-        float level = Tide.Level(Battle.Now.Tick) / 1000f;
+        float level = Battle.Tides.Level(Battle.Now.Tick) / 1000f;
         Battle.Fog?.PaintMap();
         if (Math.Abs(level - _painted) < 0.01f) return;
         _painted = level;

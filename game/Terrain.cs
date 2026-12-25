@@ -21,8 +21,12 @@ public partial class Terrain : Node3D
     /// <summary>For the speed test: the water stands this high, whatever the time is.</summary>
     public float? HeldLevel { get; set; }
 
+    /// <summary>The tide of the match.</summary>
+    public readonly SeaClock Tides;
+
     public Terrain(Map map)
     {
+        Tides = map.Clock;
         Land = Landscape.Of(map);
         Trails = new Trails(Land);
         Air look = Land.Air;
@@ -86,8 +90,8 @@ public partial class Terrain : Node3D
     {
         level = HeldLevel ?? level;
         _surface.Position = new Vector3(Map.Width, level, Map.Height);
-        float cycle = tick % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
-        float damp = cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
+        float cycle = Tides.Still ? Tides.At(0) : tick / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
+        float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("level", level);

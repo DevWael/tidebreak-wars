@@ -115,7 +115,7 @@ public sealed class Snapshot
         Winner = match.Winner;
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
-        float water = Tide.Level(Tick) / 1000f;
+        float water = world.Map.Clock.Level(Tick) / 1000f;
         for (int i = 0; i < Count; i++)
         {
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
@@ -277,7 +277,7 @@ public sealed class Snapshot
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
-        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, Tide.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
+        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }

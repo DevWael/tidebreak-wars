@@ -185,7 +185,7 @@ public partial class Sounds : Node3D
     public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
-    public void Follow(Vector3 focus, float yaw, float zoom, Snapshot now, bool paused, float delta)
+    public void Follow(SeaClock sea, Vector3 focus, float yaw, float zoom, Snapshot now, bool paused, float delta)
     {
         _ear.Transform = new Transform3D(new Basis(Vector3.Up, yaw), focus + Vector3.Up * zoom * 0.3f);
         if (!paused) Heat = Math.Max(0, Heat - delta * 0.05f);
@@ -196,8 +196,8 @@ public partial class Sounds : Node3D
             if ((int)now.Kind[i] > 2) continue; // boots make no noise up here
             engines[(int)now.Kind[i]] += Mathf.Clamp(1 - (now.Place[i] - focus).Length() / (zoom * 0.9f + 40), 0, 1);
         }
-        TidePhase phase = Tide.Phase(now.Tick);
-        float near = Mathf.Clamp(1.3f - zoom / 260, 0.25f, 1), water = Tide.Level(now.Tick) / (float)Tide.FloodLevel;
+        TidePhase phase = sea.Phase(now.Tick);
+        float near = Mathf.Clamp(1.3f - zoom / 260, 0.25f, 1), water = sea.Level(now.Tick) / (float)Tide.FloodLevel;
         _wanted["surf"] = 0.4f + 0.4f * water;
         _wanted["wind"] = 0.3f + 0.2f * (1 - near);
         _wanted["gulls"] = 0.35f * (1 - Heat);
