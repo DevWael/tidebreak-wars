@@ -27,7 +27,7 @@ public sealed partial class World
             }
             if (!fighting && Order[i] == OrderKind.Retreat && !_queued[i]) { GoToSafety(i, OrderKind.Retreat); return; } // it was aground
             // Leave in time for the distance to safe ground. Hold Ground means what it says, and so does a lock that the player ordered.
-            if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
+            if (Stances[i] == Stance.HoldGround && !HasStanding(i) || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
             // A soldier who is on his way somewhere swims. Only the others get out of the water.
@@ -71,7 +71,7 @@ public sealed partial class World
     {
         // Look up to 200 cells ahead with the time the unit will really need.
         List<PathFinder.Stop> path = _path[i];
-        int speed = SpeedOf(i), last = Math.Min(path.Count, _next[i] + 200);
+        int speed = TravelSpeed(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
         for (int n = _next[i]; n < last; n++)
@@ -104,6 +104,7 @@ public sealed partial class World
             Order[i] = _laterOrder[i];
             return;
         }
+        ReachPoint(i);
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;

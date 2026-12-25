@@ -95,7 +95,7 @@ public sealed partial class World
         _hacks = TypeOf(i).Hacks > 0;
         _dives = TypeOf(i).Dives > 0 && !(Tick < _upUntil[i] && IsDeep(CellOf(i), Tick)); // while its gun works everybody sees it
         int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mine = TypeOf(i).Cost;
-        int post = Order[i] != OrderKind.None ? -1 : _guard[i] >= 0 ? _guard[i] : CellOf(i);
+        int post = Order[i] != OrderKind.None ? PostOf(i) : _guard[i] >= 0 ? _guard[i] : CellOf(i);
         long reach = RangeOf(i), notice = reach + (Stances[i] == Stance.Aggressive ? 60_000 : 20_000);
         long friends = Strength(i), foes = 0;
         int comrades = 0;                           // friends close by, who will likely do as this one does
@@ -181,7 +181,8 @@ public sealed partial class World
         int place = here;
         if (!holds)
         {
-            int post = Order[i] == OrderKind.None ? _guard[i] : -1;
+            NoteTheWay(i);
+            int post = PostOf(i);
             int turn = (Tick / MindEvery & 1) + (Team[i] == 0 ? 0 : 8);
             for (int n = 0; n <= 16; n++)
             {
@@ -216,7 +217,7 @@ public sealed partial class World
             if (_step[i] >= 0) StopStep(i);
             // Nothing in range and nothing better near it: an attack-move goes on.
             // Who protects others goes no further than he is safe.
-            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
+            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && !TurnsRound(i)) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
             return;
         }
         if (place == _step[i]) return;
@@ -314,6 +315,7 @@ public sealed partial class World
         {
             if (_later[i] >= 0 || _march[i] < 0 || _queued[i] || _step[i] < 0 && IsMoving(i)) return;
             _step[i] = -1;
+            _left[i] = 0;
             if (Near(i, _march[i], 3000)) { Arrive(i); return; }
             _goal[i] = _march[i];
             Request(i);

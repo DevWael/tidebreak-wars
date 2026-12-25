@@ -80,7 +80,7 @@ public sealed partial class World
     /// Where it can hide it only uses torpedoes by itself. It comes up for its gun when it is ordered to, or on an attack:
     /// whoever lies in wait must not give himself away for a truck on the shore. Once it is found and hit there is nothing to hide.
     /// </summary>
-    private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && Order[i] != OrderKind.AttackMove && Stances[i] != Stance.Aggressive
+    private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && (Order[i] != OrderKind.AttackMove || IsOnPatrol(i)) && Stances[i] != Stance.Aggressive
         && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && Views.Count > 0 && Views[1 - Team[i]].CanSee(i));
 
     /// <summary>The weapon that a unit fires at a place. A torpedo needs water there.</summary>
