@@ -48,7 +48,7 @@ Three numbers that were the same for a long time and are not any more:
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
-4. Give it a model in `UnitModels.Models` (`tools/pack_models.py` packs it), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
+4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
 5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`).
 
 ### Ways of moving

@@ -41,13 +41,13 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             Icon(this, alert.Icon, box.Position + new Vector2(24, high / 2f), first ? 27 : 21, new Color(alert.Colour, strength));
             string ago = old < 2 ? "now" : $"{(int)old} s";
             bool jumps = alert == Battle.Alerts.Next(Battle.Seconds);
-            string key = Keys.Name(Act.LastEvent);
-            float side = jumps ? Wide(key, 14, Strong) + 14 : Wide(ago, 16), room = WideCard - 64 - side;
+            string key = Keys.Short(Act.LastEvent);
+            float side = jumps ? CapWide(key, 14, 90) : Wide(ago, 16), room = WideCard - 64 - side;
             int size = first ? 21 : 18;
             while (size > 14 && Wide(alert.Text, size, Strong) > room) size--;
             Plain(this, box.Position + new Vector2(46, high / 2 + size * 0.34f), alert.Text, size, new Color(heavy ? Colors.White : new Color("d6e4ea"), strength), font: heavy ? Strong : Letters);
             // The key that goes there, or how old it is.
-            if (jumps) Cap(this, new Vector2(box.End.X - side - 9, box.GetCenter().Y - 11.5f), key, 14);
+            if (jumps) Cap(this, new Vector2(box.End.X - side - 9, box.GetCenter().Y - 11.5f), key, 14, 90);
             else Plain(this, new Vector2(box.End.X - 12, box.GetCenter().Y + 5), ago, 16, new Color(Quiet, strength), HorizontalAlignment.Right);
             Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Alerts.Drop(alert); else Battle.LookInto(alert); });
         }
