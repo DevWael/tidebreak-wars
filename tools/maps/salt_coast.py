@@ -50,7 +50,7 @@ STRANDS = [[(1752, 1146), (1690, 1078), (1622, 990), (1540, 954), (1420, 930), (
 FLATS = [[(1712, 598, 34), (1636, 580, 30), (1570, 566, 27), (1500, 566, 24), (1446, 548, 12)], [(170, 1236, 60), (250, 1212, 50), (330, 1196, 42), (352, 1194, 34)], [(1096, 1262, 54), (1140, 1350, 38), (1158, 1440, 34), (1166, 1510, 40), (1190, 1590, 26), (1238, 1660, 16), (1276, 1740, 8)]]          # where the tide goes far inland: x, z, half the width
 APRONS = [[(960, 838, 16), (900, 872, 34), (880, 950, 52), (912, 1030, 34), (980, 1058, 22)], [(664, 398, 26), (700, 425, 62), (745, 440, 34)], [(1450, 650, 14), (1454, 594, 26), (1486, 562, 32), (1530, 556, 34), (1584, 562, 28)], [(1184, 1462, 24), (1170, 1526, 42), (1194, 1598, 32), (1240, 1614, 18)], [(376, 1128, 12), (340, 1136, 26), (322, 1196, 46), (344, 1256, 26), (384, 1266, 14)]]          # low ground before the weak sides, part of the flats there
 SILLS = [(787, 422, 20), (824, 980, 22)]                                                                       # x, z, half the length
-LANES = [[(600, 466), (650, 560), (694, 690), (740, 830), (790, 950), (824, 980)], [(480, 922), (620, 940), (740, 968), (824, 980), (915, 950)], [(1100, 1140), (1030, 1110), (1010, 1040)], [(690, 1340), (690, 1200), (740, 1060), (824, 980)], [(1150, 700), (1060, 680), (1010, 780), (1000, 860)]]          # firm ways over the salt
+LANES = [[(600, 466), (650, 560), (694, 690), (740, 830), (790, 950), (824, 980)], [(480, 922), (620, 940), (740, 968), (824, 980), (915, 950)], [(1100, 1140), (1030, 1110), (1010, 1040)], [(690, 1340), (690, 1200), (740, 1060), (824, 980)]]          # firm ways over the salt
 LAKE = [(700, 590), (668, 512), (640, 440), (690, 376), (756, 352), (822, 392), (822, 470), (846, 530), (930, 590), (1026, 560), (1130, 600), (1226, 676), (1252, 782), (1214, 866), (1130, 896), (1050, 858), (964, 846), (906, 872), (888, 950), (906, 1016), (980, 1056),
         (1070, 1096), (1140, 1156), (1136, 1250), (1086, 1340), (1040, 1420), (1010, 1496), (930, 1512), (862, 1462), (776, 1400), (700, 1310), (630, 1226), (536, 1160), (556, 1060), (480, 966), (532, 868), (500, 770), (576, 704), (596, 620)]
 PANS = [(1650, 300, 34), (246, 760, 36), (330, 700, 22), (1700, 1010, 24), (1246, 1010, 24), (300, 400, 26), (900, 200, 26), (1790, 1040, 22), (226, 1480, 26), (520, 400, 20), (1700, 200, 28), (1290, 420, 24), (960, 540, 26)]          # small salt pans in the plain: x, z, radius
@@ -102,8 +102,8 @@ STARTS = [
 # ---- Fortresses ----
 FORTS = [
     dict(name="Fortress of the Salt", style="desert", great=True, floor=8.2, corners=[(902, 902), (944, 868), (1012, 876), (1056, 914), (1052, 980), (986, 1010), (926, 996)], gates=[(3, 0.5), (4, 0.5), (2, 0.5)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
-    dict(name="Customs Rock", style="desert", kind="battery", to=(790, 420), great=False, floor=5.6, middle=(716, 424), size=33, gates=[(680, 424)], breaches=[(750, 442)], keep=None, inside=None, skirt=7),
-    dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=8.6, middle=(1524, 638), size=33, gates=[(1524, 680)], breaches=[(1520, 604)], keep=None, inside=None, skirt=7),
+    dict(name="Customs Rock", style="desert", kind="battery", to=(790, 420), great=False, floor=5.6, middle=(722, 424), size=33, gates=[(680, 424)], breaches=[(750, 442)], keep=None, inside=None, skirt=7),
+    dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=7.2, middle=(1524, 638), size=33, gates=[(1524, 680)], breaches=[(1520, 604)], keep=None, inside=None, skirt=7),
     dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1262, 1506), (1262, 1572), (1218, 1578)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
     dict(name="Fort of the Wells", style="desert", kind="ruin", great=False, floor=7.0, corners=[(354, 1168), (390, 1146), (432, 1164), (438, 1206), (404, 1232), (358, 1224)], gates=[(2, 0.5)], breaches=[(5, 0.5)], keep=None, inside=None, skirt=7)]
 SIDES = [(900, 950), (750, 442), (1520, 604), (1206, 1530), (354, 1196)]          # where each has its weak side
@@ -114,7 +114,7 @@ WEAK = ["The western wall has fallen towards the ford. Tanks climb the breach fr
 ROADS = [[(1300, 2300), (1290, 1980), (1322, 1840), (1290, 1720), (1284, 1640), (1298, 1560), (1300, 1490), (1240, 1440), (1184, 1370), (1172, 1290), (1160, 1180), (1132, 1070), (1108, 985), (1160, 925), (1236, 890), (1256, 800), (1246, 690), (1190, 616), (1120, 600), (1080, 560), (1050, 490), (1066, 430), (1050, 372)],
          [(1580, 890), (1510, 902), (1450, 910)], [(1108, 985), (1080, 958), (1062, 946)], [(1490, 440), (1500, 500), (1536, 556), (1580, 600), (1584, 650), (1580, 690), (1600, 746), (1620, 820)], [(1450, 1410), (1376, 1424), (1310, 1436), (1236, 1436)],
          [(1000, 1570), (1056, 1552), (1112, 1520), (1130, 1450), (1184, 1370)], [(890, 1570), (820, 1500), (770, 1430), (700, 1380), (616, 1380), (556, 1406), (490, 1420)], [(490, 1490), (536, 1540), (566, 1600), (572, 1700), (578, 1800), (600, 1930), (622, 2100), (650, 2500)],
-         [(420, 1420), (400, 1360), (420, 1290), (452, 1230), (446, 1170), (410, 1096), (356, 1046), (310, 980)], [(300, 880), (280, 800), (250, 700), (280, 630), (330, 596), (384, 546), (420, 480)], [(500, 430), (552, 448), (600, 450), (640, 424), (676, 420)], [(834, 406), (880, 372), (940, 350)], [(1080, 350), (1130, 350), (1190, 392), (1326, 404), (1390, 392), (1450, 380)],
+         [(420, 1420), (400, 1360), (420, 1290), (452, 1230), (446, 1170), (410, 1096), (356, 1046), (310, 980)], [(300, 880), (280, 800), (250, 700), (280, 630), (330, 596), (384, 546), (420, 480)], [(500, 430), (552, 448), (600, 450), (640, 424), (676, 420)], [(540, 446), (566, 496), (610, 556), (640, 590)], [(834, 406), (880, 372), (940, 350)], [(1080, 350), (1130, 350), (1190, 392), (1326, 404), (1390, 392), (1450, 380)],
          [(1540, 1350), (1588, 1300), (1606, 1240), (1680, 1160), (1760, 1060), (1740, 980), (1680, 920)], [(1540, 330), (1600, 250), (1690, 150)], [(1290, 1720), (1390, 1680), (1480, 1662), (1550, 1690)], [(600, 1900), (690, 1890), (780, 1850), (850, 1880), (930, 1890)]]
 
 # ---- What lives there ----
@@ -292,7 +292,7 @@ def build():
     homes_ = np.min([np.hypot(x - s["land"][0], z - s["land"][1]) for s in STARTS], axis=0)
     # ---- The plain: either dry land or salt flat, with a low step between them ----
     pan = np.maximum.reduce([q * (1 + 0.5 * noise(x, z, q * 1.3, SEED + 23, 2)) - np.hypot(kx - a, kz - b) for a, b, q in PANS])
-    flat = np.maximum(0.9 * noise(x, z, 150, SEED + 6, 4) + 0.17 - 0.12 * step(620, 480, z), step(-12, 14, pan) - 0.4) - 1.2 * step(36, 14, roads) - 1.5 * step(134, 104, homes_) - 1.2 * step(-30, -8, mound) - 1.5 * step(-30, 0, dune) - 0.5 * step(50, 16, np.minimum(land, -lake)) * (pan < -14)
+    flat = np.maximum(0.9 * noise(x, z, 150, SEED + 6, 4) + 0.25 - 0.12 * step(620, 480, z), step(-12, 14, pan) - 0.4) - 1.2 * step(36, 14, roads) - 1.5 * step(134, 104, homes_) - 1.2 * step(-30, -8, mound) - 1.5 * step(-30, 0, dune) - 0.5 * step(50, 16, np.minimum(land, -lake)) * (pan < -14)
     dry = step(0.05, -0.05, flat + 0.03 * small)
     plain = mix(1.42 + 0.16 * middle, 3.55 + 0.35 * large + 0.22 * middle + 0.05 * small, dry)
     height = mix(height, plain, step(8, 40, land + 8 * middle))
@@ -387,8 +387,8 @@ def build():
     for k, fort in enumerate(FORTS):
         f = forts.raise_fort(w, height, dict(fort, seed=SEED + k))
         # They stand on crags: the ground falls away within one cell of the rules, so that nobody drives along the face of the rock from a gate to the gap.
-        near, level = f["level"] > 0, f["level"] > 0.985
-        crag = in_cells(near & (nd.distance_transform_edt(~level) * tools.GRID < np.maximum(0.1, 6 * noise(x, z, 17, SEED + 38, 2))))
+        near, level = f["level"] > 0, (f["court"] > 0) | (f["built"] > 0)
+        crag = in_cells(near & ((f["built"] > 0) | (f["court"] > 0)))
         on_way = nd.distance_transform_edt((np.maximum(f["way"], f["rubble"]) < 0.3) | level) * tools.GRID < 5
         height = np.where(near & ~on_way, np.where(crag, fort["floor"], height), f["height"]).astype(np.float32)
         built = np.maximum(built, f["built"])
@@ -416,7 +416,7 @@ def build():
     mangrove = ((lagoon > 3) & (height > -0.2) & (height < 1.6) & (noise(x, z, 34, SEED + 51, 3) > -0.22) & (bases["base"] < -10) & (road < -8) & (clearing > 21)).astype(np.float32)
     height = mix(height, 0.75, step(26, 17, clearing))
     r.update(height=height.astype(np.float32), built=built, land=np.maximum(land, isle), large=large, middle=middle, small=small, spit=spit, reef=coral, above=above, valley=valley, braid=braid, lake=lake, pools=pools, lagoon=lagoon, dune=dune, waves=waves, sandy=sandy, crescent=crescent, tongue=tongue,
-             sharm=sharm, way=way, sill=sill, creek=creek, pan=pan, strand=strand, tide=tide, dry=dry, ledges=ledges, road=road, mound=mound, quick=quick, lanes=lanes, grove=grove, moist=moist, mangrove=mangrove, share=share, homes=homes_)
+             sharm=sharm, way=way, sill=sill, creek=creek, pan=pan, strand=strand, tide=tide, old=old, dry=dry, ledges=ledges, road=road, mound=mound, quick=quick, lanes=lanes, grove=grove, moist=moist, mangrove=mangrove, share=share, homes=homes_)
     return w, r
 
 
@@ -560,6 +560,7 @@ def ground(w, r):
     lay("gravel", (share(r["valley"]) > -2) & (lake < 0) & (h > 0.6))
     lay("mud", (share(r["strand"]) > -2) & (lake < 0) & (h > 1.7) & (h < 2.0))
     lay("sand", (share(r["pan"]) > 0) & (h < 1.7))
+    lay("mud", (share(r["old"]) < 0) & (lake < 0) & (h > 1.1) & (h < 1.8) & (ashore > 24))                 # salt over wet ground: it carries, but not fast
     lay("mud", (share(r["lagoon"]) > 0) & (h < 1.5))
     lay("sand", lake > 0)
     lay("mud", (lake > 0) & (h < 0.30) & (h > -1.6) & (share(r["sill"]) < 0.3) & (share(r["lanes"]) > 9))
@@ -646,7 +647,7 @@ def plan(w, r, h, kind):
     for n, name in enumerate(MIDDLE_VENTS):
         a, b = tank[n], tank[(n + 1) % 8]
         good = (dry | floods) & (h < 7) & (far(taken) > 40) & (np.minimum(a, b) < 1.05 * tank.min(0)) & (home.min(0) > 130)
-        coast = 8 * (nd.distance_transform_edt(~deep) * 2 > 62)                     # ships should have something to fight for too
+        coast = 3 * (nd.distance_transform_edt(~deep) * 2 > 62)                     # ships should have something to fight for too
         at = int(np.where(good, coast + np.abs(np.maximum(a, b) - 54) + 40 * np.abs(a - b) / np.maximum(np.minimum(a, b), 1), 1e9).argmin())
         spot = (float(x[at]), float(z[at]))
         print(name, spot, round(float(a.flat[at])), round(float(b.flat[at])))
