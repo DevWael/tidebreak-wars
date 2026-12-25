@@ -10,24 +10,31 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
     /// <summary>Where the plates stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
     private readonly List<Rect2> _boxes = [];
+    /// <summary>What it says of each vent in sight, for the self-test.</summary>
+    public IReadOnlyDictionary<int, string> Said => _said;
+    private readonly Dictionary<int, string> _said = [];
 
     protected override void Paint(Snapshot now)
     {
         _boxes.Clear();
+        _said.Clear();
         for (int v = 0; v < now.Owner.Length; v++)
         {
             if (!now.Found[v]) continue;
-            Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * (now.Contested[v] || Math.Abs(now.Capture[v]) is > 0 and < 1 ? 46 : 34); // room for the units that fight for it
+            Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * (now.Contested[v] || now.Capture[v] is > 0 and < 1 ? 46 : 34); // room for the units that fight for it
             if (Battle.Camera.IsPositionBehind(place)) continue;
             Vector2 at = Battle.Camera.UnprojectPosition(place), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 6);
             if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) continue; // a vent out of sight needs no name
             int owner = now.Owner[v];
-            Color colour = owner < 0 ? Ink : TeamColour[owner];
+            Color colour = owner < 0 ? Ink : Sides.Colour(owner);
             float capture = now.Capture[v];
-            bool changes = capture != 0 && !(owner == 0 && capture <= -1) && !(owner == 1 && capture >= 1);
+            int taker = now.Taker[v];
+            bool changes = capture > 0 && !(owner == taker && capture >= 1);
             string name = Battle.Match.World.Map.Vents[v].Name.ToUpper();
-            string state = now.Contested[v] ? "Contested" : changes ? capture < 0 == (Battle.Player == 0) ? "You are taking it" : "The enemy is taking it" : owner == Battle.Player ? "Yours" : owner < 0 ? "Free" : "Enemy";
-            float wide = Math.Max(Wide(name, 18, Title), Wide(state, 16)) + 46;
+            string state = now.Contested[v] ? "Contested" : changes ? taker == Sides.Own ? "You are taking it" : $"{Sides.Enemy(taker)} is taking it" : owner == Sides.Own ? "Yours" : owner < 0 ? "Free" : Sides.Many ? Sides.FullName(owner) : "Enemy";
+            int shown = Sides.Many ? changes ? taker : owner : -1; // whose sign stands in front of the words
+            _said[v] = state;
+            float wide = Math.Max(Wide(name, 18, Title), Wide(state, 16) + (shown >= 0 ? 18 : 0)) + 46;
             var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, changes || now.Contested[v] ? 52 : 44);
             // The whole name stays on the screen, and never half under a panel.
             box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
@@ -39,13 +46,16 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             Corners(this, box);
             Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
             Plain(this, box.Position + new Vector2(35, 19), name, 18, Ink, font: Title);
-            Plain(this, box.Position + new Vector2(35, 36), state, 16, now.Contested[v] ? Gold : Quiet);
+            if (shown >= 0) Sides.Draw(this, box.Position + new Vector2(42, 30.5f), 5.5f, shown);
+            Plain(this, box.Position + new Vector2(shown >= 0 ? 53 : 35, 36), state, 16, now.Contested[v] ? Gold : Quiet);
             if (!changes && !now.Contested[v]) continue;
             // The bar fills towards the side that is taking the vent.
             var bar = new Rect2(box.Position.X + 6, box.End.Y - 9, wide - 12, 5);
             DrawRect(bar, new Color(1, 1, 1, 0.14f));
+            if (Sides.Many) { DrawRect(bar with { Size = new Vector2(bar.Size.X * capture, 5) }, Sides.Colour(taker)); continue; }
+            if (taker == Sides.Own) capture = -capture;
             float middle = bar.GetCenter().X, half = bar.Size.X / 2;
-            DrawRect(capture < 0 ? new Rect2(middle + capture * half, bar.Position.Y, -capture * half, 5) : new Rect2(middle, bar.Position.Y, capture * half, 5), TeamColour[capture < 0 ? 0 : 1]);
+            DrawRect(capture < 0 ? new Rect2(middle + capture * half, bar.Position.Y, -capture * half, 5) : new Rect2(middle, bar.Position.Y, capture * half, 5), Sides.Colour(taker));
             DrawRect(new Rect2(middle - 0.75f, bar.Position.Y - 1, 1.5f, 7), new Color(1, 1, 1, 0.6f));
         }
     }

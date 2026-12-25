@@ -33,7 +33,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
                 // Out of the tubes of the four launchers in turn, each a little to its own side.
                 var tube = new Vector3((n % 4 - 1.5f) * 3.4f, 5.5f, (n / 4 % 3 - 1) * 1.6f);
                 Vector3 way = (aim * 0.42f + Vector3.Up + new Vector3(Mathf.Sin(n * 2.4f), 0, Mathf.Cos(n * 1.7f)) * 0.07f).Normalized();
-                Vector3 place = home + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Team)) * tube + way * (22 * up + 34 * up * up);
+                Vector3 place = home + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Turned)) * tube + way * (22 * up + 34 * up * up);
                 Put(place, way);
                 Effects.Trace(place, way, 22 + 68 * up, 1.2f, at.Delta);
                 if (up < 0.15f) { Effects.Glow(home + Vector3.Up * 6, 9, new Color(1.3f, 0.7f, 0.3f), 0.08f); Shake = 0.35f * Nearness(home, at.Focus, 140); }

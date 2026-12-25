@@ -1,0 +1,100 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// More than two teams: who is still there, what happens when one falls, and watching the others when it was the own one.
+public partial class Battle
+{
+    /// <summary>The team of the player. Friend and enemy are told apart by it; whose orders a unit takes is told by Player.</summary>
+    public int Side => Match.World.SideOf(Player);
+    public bool IsEnemy(int unit) => Now.Team[unit] != Side;
+
+    /// <summary>The player has lost everything while others go on. Main shows him the choice.</summary>
+    public event Action? FellOut;
+    /// <summary>The whole team of the player is out: for him the match is decided.</summary>
+    public event Action? SideFell;
+    /// <summary>He watches the others now: he sees the whole map and gives no orders.</summary>
+    public bool Watching { get; private set; }
+    private bool _fell, _sideFell;
+
+    /// <summary>Where the nearest enemy who is still there has his base.</summary>
+    public int EnemyHome
+    {
+        get
+        {
+            World world = Match.World;
+            int own = Map.Home(world.StartOf(Player), Mover.Land), best = -1;
+            for (int p = 0; p < Match.Players.Length; p++)
+            {
+                if (world.SideOf(p) == Side || Now.Out[world.SideOf(p)]) continue;
+                int home = Map.Home(world.StartOf(p), Mover.Land);
+                if (best < 0 || Far(home, own) < Far(best, own)) best = home;
+            }
+            return best < 0 ? own : best;
+
+            long Far(int a, int b) { long x = Map.CentreX(a) - Map.CentreX(b), y = Map.CentreY(a) - Map.CentreY(b); return x * x + y * y; }
+        }
+    }
+
+    /// <summary>How many play on each side, the own one first: "1v7".</summary>
+    public string Teams => string.Join('v', Match.Setup.Players.GroupBy(p => p.Side).OrderBy(g => g.Key != Side).ThenBy(g => g.Key).Select(g => g.Count()));
+
+    /// <summary>The record has this match already: see Main.</summary>
+    public (Record.Best[] News, Record.Medal[] Medals)? Saved { get; set; }
+
+    private readonly int[] _held; // the team that held each vent last
+
+    /// <summary>The enemy who stands at a vent, as far as the player sees one, or -1.</summary>
+    private int Visitor(int vent)
+    {
+        Vector3 place = VentPlace(vent);
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && IsEnemy(i) && Now.Kind[i] != Mover.Fixed && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).Length() < Match.VentRadius / 1000f + 2) return Now.Team[i];
+        return -1;
+    }
+
+    /// <summary>A team has lost its last building. Everybody hears it.</summary>
+    private void TellOut(int side)
+    {
+        if (side == Side) return; // the player gets a screen of his own
+        int left = Now.Out.Count(o => !o);
+        string text = $"{Sides.FullName(side)} is out. {left} teams are left";
+        int start = Array.FindIndex(Match.Setup.Players, p => p.Side == side);
+        Alerts.Add(AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(start), Mover.Land)), side: side).Text = text;
+        AnnouncedSide?.Invoke(text, Look.Gold, side);
+        _sounds.Play("taken");
+    }
+
+    /// <summary>News in the middle of the screen with the sign of a team.</summary>
+    public event Action<string, Color, int>? AnnouncedSide;
+
+    /// <summary>Looks whether the player has just lost his last building. An ally can still fight on then.</summary>
+    private void NoteTheFallen()
+    {
+        if (_demo) return;
+        if (!_sideFell && Now.Out[Side]) { _sideFell = true; SideFell?.Invoke(); }
+        if (_fell || !Now.PlayerOut) return;
+        _fell = true;
+        _sounds.Voices.Announce("defeat");
+        FellOut?.Invoke();
+    }
+
+    /// <summary>From now on the player sees everything and can only look on. The keys for the speed still work.</summary>
+    public void Watch()
+    {
+        Watching = true;
+        Now.Open = _before.Open = _spare.Open = true;
+        StopPlacing();
+        StopAiming();
+        Selected.Clear();
+        _orders.Clear();
+        _planned.Clear();
+        (Pending, Planning, Tool) = (null, false, Tool.None);
+        foreach (Alert old in Alerts.Newest.ToArray()) Alerts.Drop(old);
+        if (Frozen) Freeze();
+    }
+
+    /// <summary>What still works for somebody who only watches.</summary>
+    private static bool WorksForWatchers(Act act) => act is Act.Freeze or Act.Slower or Act.Faster or Act.LastEvent or Act.TurnLeft or Act.TurnRight or Act.ZoomIn or Act.ZoomOut or Act.ResetView or Act.HealthBars or Act.HideScreen or Act.Picture or Act.TidePreview or (>= Act.View1 and <= Act.View4);
+}

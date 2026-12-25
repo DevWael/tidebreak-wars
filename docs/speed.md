@@ -67,7 +67,7 @@ Measured on December 25, 2026 without a graphics card, on four processors, with 
 | The land of the minimap, four times a second | 2.6 ms | 1.8 ms |
 | Tracks of 300 tanks, each tick | 5 ms | 11 ms |
 
-The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km is still too slow.
+The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km was measured again on the same day, with four teams and before the first picture: 11.6 s in a Debug build, of which 7.3 s are the rules (`new Match`: the map works out where everybody can drive) and 2.3 s the land, and 8.2 s with an optimised one, as players get it. The first two pictures then take some 10 s more without a graphics card, because the shaders are made then.
 
 ## The budget
 

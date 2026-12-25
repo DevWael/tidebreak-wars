@@ -74,7 +74,7 @@ public partial class Main : Node
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
             MatchChoice.Load();
-            LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
         }
         else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
@@ -137,6 +137,7 @@ public partial class Main : Node
     public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
     {
         ulong seed = demo ? 3 : NewSeed();
+        if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
         BotLevel? blue = demo ? BotLevel.Medium : null;
         return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
     }
@@ -154,6 +155,23 @@ public partial class Main : Node
             GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
             return null;
         }
+    }
+
+    /// <summary>
+    /// Development only: --teams=1v7 with --level=Hard, --map=practice-eight, --vents instead of bases and --countries=ID,ID,...
+    /// (left out: one after the other). It works with --skirmish, --views and --pictures.
+    /// </summary>
+    /// <param name="person">The first player is the person at the screen, not a computer.</param>
+    public static MatchSetup? WantedTeams(ulong seed, bool person)
+    {
+        string[] arguments = OS.GetCmdlineUserArgs();
+        if (arguments.FirstOrDefault(a => a.StartsWith("--teams="))?[8..] is not { } teams) return null;
+        BotLevel level = arguments.FirstOrDefault(a => a.StartsWith("--level="))?[8..] is { } name && Enum.TryParse(name, true, out BotLevel wanted) ? wanted : BotLevel.Medium;
+        MatchSetup setup;
+        try { setup = MatchSetup.Teams(seed, WantedMap ?? Map.PracticeEight, teams, level, person, arguments.Contains("--vents") ? MatchMode.Vents : MatchMode.Bases); }
+        catch (ArgumentException problem) { GD.PrintErr(problem.Message); return null; }
+        string[] countries = arguments.FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',') ?? [.. Nation.All.Select(n => n.Id)];
+        return setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -181,6 +199,9 @@ public partial class Main : Node
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
+        _battle.FellOut += ShowOut;
+        Battle battle = _battle;
+        battle.SideFell += () => battle.Saved = Records.Save(battle); // for him it is decided, whether he watches or leaves
         if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
@@ -197,7 +218,7 @@ public partial class Main : Node
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task land = Task.Run(() => Landscape.Of(setup.Map));
         while (!land.IsCompleted) if (!await Frame()) return;
-        if (!await Step("Calling both armies", 0.55f)) return;
+        if (!await Step(setup.Players.Length > 2 ? "Calling the armies" : "Calling both armies", 0.55f)) return;
         EndBattle();
         Create(setup, false);
         Battle battle = _battle!;
@@ -229,6 +250,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
     }
@@ -375,29 +397,49 @@ public partial class Main : Node
         if (_battle != null) _battle.Paused = false;
     }
 
+    /// <summary>The player has lost everything and others fight on.</summary>
+    private void ShowOut()
+    {
+        Battle battle = _battle!;
+        battle.Paused = true;
+        var screen = new OutScreen(battle);
+        screen.Watch += Watch;
+        screen.Leave += ShowHome;
+        Show(screen, Watch);
+
+        void Watch() { battle.Watch(); Resume(); }
+    }
+
     private void ShowResult()
     {
         Battle battle = _battle!;
         Snapshot now = battle.Now;
-        bool won = now.Winner == Battle.Player;
+        bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
+        int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
+        string them = Sides.Many ? Sides.FullName(other) : "enemy";
         string facts =
-            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
-            $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
-            $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
-            (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
+            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[me]} to {now.Score[other]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
+            $"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.\n") +
+            $"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}. Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.\n" +
+            (battle.Match.Bots.Count > 0 && !Sides.Many ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
-        (Best[] news, Medal[] medals) = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        (Best[] news, Medal[] medals) = battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
             var result = new ResultScreen(battle, news, medals);
-            result.Again += LoadMatch;
-            result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
+            bool teams = battle.Match.Players.Length > 2;
+            result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Harder += () =>
+            {
+                MatchChoice.SetLevel(battle.Level + 1);
+                if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p with { Computer = p.Computer == null ? null : battle.Level + 1 })] }); else LoadMatch();
+            };
             result.Home += ShowHome;
             result.Change += ShowStart;
             result.Notes += () =>

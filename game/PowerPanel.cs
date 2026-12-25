@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 {
-    private const int High = 46, Gap = 8;
+    private const int High = 46, Gap = 8, Short = 164;
 
     /// <summary>Where its last line ends on the screen. The messages go below it.</summary>
     public float Bottom { get; private set; }
@@ -31,7 +31,19 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         var plates = now.Powers.SelectMany(p => p.Types.Select(t => (Power: p, Type: t))).ToList();
         StrikeState[] coming = [.. now.Strikes.Where(s => s.Done == 0)];
         float y = Hud.Part<TideClock>().Box.End.Y + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
-        foreach ((PowerState power, int type) in plates)
+        // Many players have many plates: then they are short ones, in as many rows as it takes between the panels at both sides.
+        float room = Math.Max(Short, 2 * Math.Min(Size.X / 2 - 462, Hud.MapFrame.Position.X - 16 - Size.X / 2));
+        if (Battle.Match.Players.Length > 2 && all > room)
+        {
+            int across = Math.Max(1, (int)((room + Gap) / (Short + Gap)));
+            for (int n = 0; n < plates.Count; n++)
+            {
+                if (n > 0 && n % across == 0) y += High + Gap;
+                int here = Math.Min(across, plates.Count - n / across * across);
+                PaintPlate(now, plates[n].Power, plates[n].Type, new Rect2(Size.X / 2 - (here * (Short + Gap) - Gap) / 2f + n % across * (Short + Gap), y, Short, High), true);
+            }
+        }
+        else foreach ((PowerState power, int type) in plates)
         {
             float wide = WideOf(type);
             PaintPlate(now, power, type, new Rect2(x, y, wide, High));
@@ -47,10 +59,10 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;
     private float WideOf(int type) => Wide(NameOf(type), 17, Strong) + 172;
 
-    private void PaintPlate(Snapshot now, PowerState power, int type, Rect2 box)
+    private void PaintPlate(Snapshot now, PowerState power, int type, Rect2 box, bool shortened = false)
     {
         bool own = power.Player == Battle.Player, ready = power.Left == 0 && !power.Held, aiming = own && Battle.Aiming == type, soon = !ready && power.Left < 60 * Tide.TicksPerSecond;
-        Color side = TeamColour[power.Team], light = ready ? own ? Gold : Danger : power.Held ? Quiet : soon && !own ? Danger : Ink;
+        Color side = Sides.Colour(power.Team), light = ready ? own ? Gold : Danger : power.Held ? Quiet : soon && !own ? Danger : Ink;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
         Box(this, box);
         if (ready || aiming) Part(this, box.Grow(-4), new Color(light, aiming ? 0.35f : 0.10f + 0.16f * beat), light, 1.5f);
@@ -59,12 +71,14 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (Nation.Find(Battle.Match.Setup.Players[power.Player].Country) is { } nation) SetupScreen.DrawFlag(this, nation.Flag, new Rect2(box.Position + new Vector2(9, 8), 40, 26));
         else Icon(this, "flag", box.Position + new Vector2(28, 21), 22, side);
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
-        Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
+        if (Sides.Many) Sides.Draw(this, box.Position + new Vector2(48, 33), 6, power.Team);
+        if (!shortened) Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
         string time = ready ? "READY" : power.Held ? "HELD" : Minutes(power.Left + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
+        string who = Sides.Enemy(power.Team), whose = Sides.Whose(power.Team);
         string about = own
             ? ready ? $"Click or press {Keys.Name(Act.Power)}, then choose a target. Everybody sees it and has {Rules.Power.Of(Battle.Match.World.Types[type])!.Warning / Tide.TicksPerSecond} seconds to leave." : power.Hacked ? "A hacker has stopped it. One hit on him ends that." : power.Held ? "The countdown stands still. It needs power, and dry feet." : "The enemy sees this countdown too, and where the building stands."
-            : ready ? "The enemy can strike at any moment. Spread out, and destroy the building." : power.Hacked ? "A hacker holds the enemy's countdown." : power.Held ? "The enemy's countdown stands still: he has too little power." : "The enemy can strike when this is over. Destroy the building, or his power plants, before that.";
+            : ready ? $"{who} can strike at any moment. Spread out, and destroy the building." : power.Hacked ? $"A hacker holds {whose} countdown." : power.Held ? $"{(Sides.Many ? Sides.Whose(power.Team) : "The enemy's")} countdown stands still: {(Sides.Many ? "it" : "he")} has too little power." : $"{who} can strike when this is over. Destroy the building, or {(Sides.Many ? "its" : "his")} power plants, before that.";
         Button(box, _ => { if (own) Battle.AimStrike(type); else LookAt(now, type, power.Player); }, new Tip(NameOf(type), about, own ? Act.Power : null));
         if (own) Own = box;
     }
@@ -98,7 +112,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         int count = 0;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Battle.Player != own) continue;
+            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Sides.Own != own) continue;
             int x = (int)(now.Place[i].X * 1000), y = (int)(now.Place[i].Z * 1000);
             if (Match.FromDanger(power, places, x, y) >= 0) continue;
             if (power.Works == Works.Wave && Battle.Match.World.Map.Ground[Map.CellAt(x, y)] > Match.TopOfWave(Battle.Tides, power, hits, power.Length / 2)) continue;

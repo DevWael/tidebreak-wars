@@ -38,7 +38,9 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             if (!alert.Good && age < 1.6f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
             DrawRect(new Rect2(box.Position, 4, high), new Color(alert.Colour, strength));
             if (heavy) Corners(this, box, strength);
-            Icon(this, alert.Icon, box.Position + new Vector2(24, high / 2f), first ? 27 : 21, new Color(alert.Colour, strength));
+            bool named = Sides.Many && alert.Side >= 0;
+            if (named) Sides.Draw(this, box.Position + new Vector2(24, high / 2f), first ? 11 : 9, alert.Side, strength);
+            else Icon(this, alert.Icon, box.Position + new Vector2(24, high / 2f), first ? 27 : 21, new Color(alert.Colour, strength));
             string ago = old < 2 ? "now" : $"{(int)old} s";
             bool jumps = alert == Battle.Alerts.Next(Battle.Seconds);
             string key = Keys.Short(Act.LastEvent);
