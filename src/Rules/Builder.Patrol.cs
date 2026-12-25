@@ -1,7 +1,9 @@
 namespace TidebreakWars.Rules;
 
 // The computer uses the same two orders as a player: a patrol between its extractors, scouts who go round, and escorts for
-// those who cannot look after themselves. Easy does not do it. Nobody here is taken from an army that is still small.
+// those who cannot look after themselves. Easy does not do it. Whoever goes round, or along with a runner, still belongs to the
+// army: an attack, a raid or a defence takes him at any time. When they were kept apart, NATO missed its few Skiff Lancers more
+// than the Soviet Union its Mules, and won only 77 of 200 matches.
 public sealed partial class Builder
 {
     private const int Watchmen = 2;                 // how many go round between the extractors
@@ -31,19 +33,16 @@ public sealed partial class Builder
     private void Watch()
     {
         if (_level == BotLevel.Easy) return;
-        Release(_mine.Where(i => _role[i] == Post.Watchman && _world.Health[i] < _world.TypeOf(i).Health * 45)); // for repairs
-        int[] watchmen = [.. _mine.Where(i => _role[i] == Post.Watchman)];
+        int[] watchmen = [.. _mine.Where(i => _role[i] == Post.Army && _world.OrderOf(i) == OrderKind.Patrol && _world.TypeOf(i).Damage > 0)];
+        int[] hurt = [.. watchmen.Where(i => _world.Health[i] < _world.TypeOf(i).Health * 45)]; // for repairs
+        Release(hurt);
+        watchmen = [.. watchmen.Except(hurt)];
         int[] stops = Stops();
         if (stops.Length < 2) { Release(watchmen); return; }
         if (watchmen.Length < Watchmen && Strength(_mine.Where(i => _role[i] == Post.Army)) >= WatchFrom)
         {
             int[] more = [.. Spare().OrderBy(i => Far(_world.CellOf(i), stops[0])).Take(Watchmen - watchmen.Length)];
-            if (more.Length > 0)
-            {
-                foreach (int i in more) _role[i] = Post.Watchman;
-                watchmen = [.. watchmen, .. more];
-                _watched = 0; // they start together
-            }
+            if (more.Length > 0) (watchmen, _watched) = ([.. watchmen, .. more], 0); // they start together
         }
         if (watchmen.Length == 0) return;
         int now = stops.Aggregate(17, (sum, cell) => unchecked(sum * 31 + cell));
@@ -89,7 +88,6 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy) return;
         // Whoever has come home with his friend is free again.
         Release(_mine.Where(i => _world.OrderOf(i) == OrderKind.Escort && _world.WardOf(i) is >= 0 and var friend && _role[friend] is not (Post.Attacker or Post.Runner)));
-        foreach (int i in _mine) if (_role[i] == Post.Escort && _world.OrderOf(i) != OrderKind.Escort) _role[i] = Post.Army;
 
         int attackers = _mine.Count(i => _role[i] == Post.Attacker), escorts = _mine.Count(i => _role[i] == Post.Attacker && _world.OrderOf(i) == OrderKind.Escort);
         var taken = new HashSet<int>();             // only asked, never gone through. Orders of this look count from the next tick on
@@ -109,7 +107,6 @@ public sealed partial class Builder
             int[] spare = Spare();
             if (spare.Length < 2) break;
             int best = spare.MinBy(i => _world.DistanceBetween(i, runner));
-            _role[best] = Post.Escort;
             GoWith(best, runner);
             break; // one at each look: the next one must not get the same company
         }
