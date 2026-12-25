@@ -7,7 +7,7 @@ For eight players around the lake, each with a harbour that is deep at every tid
 channel through the lake.
 
 Two heights matter here. Sills in the channel lie 1.15 m under water at Ebb: ships just float over them (they need 1.10) and tanks just wade
-through (they manage 1.20). And three strips of old sea bed, now salt flats, lie at 1.85 m: there the same is true at Flood, so that the
+through (they manage 1.20). And four strips of old sea bed, now salt flats, lie at 1.85 m: there the same is true at Flood, so that the
 Flood opens short ways for fleets from the outer coasts to the lake and closes nothing to tanks.
 Land is clearly dry (above 3.2 m) or clearly flat (below 1.7 m), so that one sees at Flood what is land.
 """
