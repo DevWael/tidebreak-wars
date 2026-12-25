@@ -135,7 +135,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py` or from the scripts in `tools/models` by `tools/make_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
@@ -211,6 +211,14 @@ godot --headless --path game --import                                   # then l
 
 The script joins the parts of a model into one mesh for each level of detail, so that hundreds of units are drawn in a few calls, and packs four textures into two. Units and scenery to include are listed at its top.
 
+**Models without the pack.** 31 units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
+
+```sh
+python3 tools/make_models.py panther                 # one model; --quick for a first look
+tools/model_views.sh FOLDER panther --wear=egypt     # from the front, behind, above, and as small as on the field
+tools/portraits.sh                                   # then new pictures for the menus: MODELS=panther takes only this one
+```
+
 ### Release
 
 ```sh
@@ -247,6 +255,5 @@ python3 tools/pacing.py         # estimate when each faction reaches each tier
 
 ## Known gaps
 
-- **3D models:** only the three units of the tide toy and the scenery are in the game. The pack has models for every other unit and building; add them to `tools/pack_models.py` when a stage needs them.
 - **Name:** another game called TIDEBREAK is already on Steam. Get a trademark check for Tidebreak Wars before anything goes public.
 - **Balance:** all numbers come from calculation. Nothing has been playtested by people.
