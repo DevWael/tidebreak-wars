@@ -102,11 +102,11 @@ STARTS = [
 # ---- Fortresses ----
 FORTS = [
     dict(name="Fortress of the Salt", style="desert", great=True, floor=8.2, corners=[(902, 902), (944, 868), (1012, 876), (1056, 914), (1052, 980), (986, 1010), (926, 996)], gates=[(3, 0.5), (4, 0.5), (2, 0.8)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
-    dict(name="Customs Rock", style="desert", kind="battery", to=(790, 420), great=False, floor=5.6, middle=(727, 424), size=33, gates=[(680, 424)], breaches=[(750, 442)], keep=None, inside=None, skirt=7),
+    dict(name="Customs Rock", style="desert", kind="battery", to=(748, 320), great=False, floor=5.6, middle=(722, 428), size=33, gates=[(716, 472)], breaches=[(758, 430)], keep=None, inside=None, skirt=7),
     dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=7.2, middle=(1536, 640), size=33, gates=[(1536, 682)], breaches=[(1524, 606)], keep=None, inside=None, skirt=7),
     dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1262, 1506), (1262, 1572), (1218, 1578)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
     dict(name="Fort of the Wells", style="desert", kind="ruin", great=False, floor=7.0, corners=[(354, 1168), (390, 1146), (432, 1164), (438, 1206), (404, 1232), (358, 1224)], gates=[(2, 0.5)], breaches=[(5, 0.5)], keep=None, inside=None, skirt=7)]
-SIDES = [(900, 950), (750, 442), (1524, 606), (1206, 1530), (354, 1196)]          # where each has its weak side
+SIDES = [(900, 950), (758, 430), (1524, 606), (1206, 1530), (354, 1196)]          # where each has its weak side
 WEAK = ["The western wall has fallen towards the ford. Tanks climb the breach from the salt at Ebb, and at Flood the sea stands in front of it.", "A gap in the wall towards the sill. At Flood the rock is an island.", "The creek below the cliff has undercut the northern wall. The tide fills it.",
         "The dry river has washed the western wall away. The Flood comes up the canyon.", "A gap in the wall towards the flats of the bay."]
 
@@ -300,7 +300,7 @@ def build():
     homes_ = np.min([np.hypot(x - s["land"][0], z - s["land"][1]) for s in STARTS], axis=0)
     # ---- The plain: either dry land or salt flat, with a low step between them ----
     pan = np.maximum.reduce([q * (1 + 0.5 * noise(x, z, q * 1.3, SEED + 23, 2)) - np.hypot(kx - a, kz - b) for a, b, q in PANS])
-    flat = np.maximum(0.9 * noise(x, z, 150, SEED + 6, 4) + 0.33 - 0.12 * step(620, 480, z), step(-12, 14, pan) - 0.4) - 1.2 * step(36, 14, roads) - 1.5 * step(134, 104, homes_) - 1.2 * step(-30, -8, mound) - 1.5 * step(-30, 0, dune) - 0.5 * step(50, 16, np.minimum(land, -lake)) * (pan < -14)
+    flat = np.maximum(0.9 * noise(x, z, 150, SEED + 6, 4) + 0.38 - 0.16 * step(620, 480, z) + 0.15 * step(1300, 1450, x) * step(1050, 1200, z), step(-12, 14, pan) - 0.4) - 1.2 * step(36, 14, roads) - 1.5 * step(134, 104, homes_) - 1.2 * step(-30, -8, mound) - 1.5 * step(-30, 0, dune) - 0.5 * step(50, 16, np.minimum(land, -lake)) * (pan < -14)
     dry = step(0.05, -0.05, flat + 0.03 * small)
     plain = mix(1.42 + 0.16 * middle, 3.55 + 0.35 * large + 0.22 * middle + 0.05 * small, dry)
     height = mix(height, plain, step(8, 40, land + 8 * middle))
@@ -657,7 +657,7 @@ def plan(w, r, h, kind):
         a, b = tank[n], tank[(n + 1) % 8]
         good = (dry | floods) & (h < 7) & (far(taken) > 40) & (np.minimum(a, b) < 1.05 * tank.min(0)) & (home.min(0) > 130) & ((n != 1) | (h > 1.85))
         coast = 3 * (nd.distance_transform_edt(~deep) * 2 > 62)                     # ships should have something to fight for too
-        at = int(np.where(good, coast + np.abs(np.maximum(a, b) - 54) + 40 * np.abs(a - b) / np.maximum(np.minimum(a, b), 1), 1e9).argmin())
+        at = int(np.where(good, coast + np.abs(np.maximum(a, b) - 54) + 4 * np.maximum(0, 46 - np.minimum(a, b)) + 40 * np.abs(a - b) / np.maximum(np.minimum(a, b), 1), 1e9).argmin())
         spot = (float(x[at]), float(z[at]))
         print(name, spot, round(float(a.flat[at])), round(float(b.flat[at])))
         taken.append(spot)
