@@ -195,6 +195,21 @@ public class HunterTests
         Assert.True(headOn is { Taken: < 100, Reload: < 100 });
     }
 
+    [Theory]
+    [InlineData("comet", "mast", 45)]
+    [InlineData("comet", "mast", 100)]
+    [InlineData("kestrel", "airfield", 45)]
+    public void A_parked_jet_rises_when_it_is_sent_somewhere(string who, string field, int metres)
+    {
+        int home = World.Add(Type(field), 0, Home + 22 * Map.Width), jet = World.Add(Type(who), 0, Home + 22 * Map.Width);
+        Run(60);
+        Assert.Equal(AirState.Landed, World.Air[jet]);
+        _match.Give(new Command(0, OrderKind.Move, World.CellOf(home) + metres / 2, -1, [World.IdOf(jet)]));
+        bool rose = false;
+        Run(5, () => rose |= World.Air[jet] == AirState.Flying);
+        Assert.True(rose, $"{World.Order[jet]} {World.Ammo[jet]} {World.Tick - World.AirSince[jet]}");
+    }
+
     [Fact]
     public void A_jet_is_repaired_on_a_field_of_the_other_union_too()
     {

@@ -190,19 +190,25 @@ public partial class SelfTest
         Check("a right-click sends its torpedoes", !battle.Now.Alive[quarry] || battle.Now.Health[quarry] < 0.99f, $"{battle.Now.Order[moray]} {battle.Now.Health[quarry]}");
         Shoot("hunter");
 
-        // The Soviet fighter comes home to its place beside the mast, and rises when a click asks for it.
+        // The Soviet fighter goes home to its place beside the mast, and rises when a click asks for it.
+        // The airfield of before goes to the other side, so that the mast has the only places.
+        battle.Paused = true;
+        await Frames(3);
+        world.Player[field] = world.Team[field] = 1;
+        battle.Paused = false;
         int mast = await Put("mast", 0, home - 26 * Map.Width + 40), comet = await Put("comet", 0, home - 26 * Map.Width + 40);
         battle.LookFrom(new Vector2(Map.CentreX(world.CellOf(mast)) / 1000f, Map.CentreY(world.CellOf(mast)) / 1000f), 100, 0);
-        await Tap(Key.Escape);
-        for (int n = 0; n < 60 && !battle.Now.Landed[comet]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+        battle.SelectOnly(comet);
+        await Tap(Key.B);
+        for (int n = 0; n < 40 && !battle.Now.Landed[comet]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
         float beside = new Vector2(battle.Now.Place[comet].X - battle.Now.Place[mast].X, battle.Now.Place[comet].Z - battle.Now.Place[mast].Z).Length();
-        Check("a Comet lands beside the Airship Mast", battle.Now.Landed[comet] && beside is > 12 and < 14, $"{battle.Now.Landed[comet]} {beside:F1} m");
+        Check("B sends a Comet home, and it lands beside the Airship Mast", battle.Now.Landed[comet] && beside is > 12 and < 14, $"{battle.Now.Landed[comet]} {beside:F1} m, winner {battle.Match.Winner}");
         Shoot("comet");
         battle.SelectOnly(comet);
         await Frames(2);
-        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[mast] + new Vector3(0, 0, 30)), MouseButton.Right);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[mast] + new Vector3(45, 0, -8)), MouseButton.Right);
         await Until(() => !battle.Now.Landed[comet], 100);
-        Check("a right-click sends it up", !battle.Now.Landed[comet], $"{battle.Now.Order[comet]}");
+        Check("a right-click sends it up", !battle.Now.Landed[comet], $"{battle.Now.Order[comet]} {battle.LastOrder?.Kind}");
         Check("a Soviet pilot answers", Voices.CrewOf(world.TypeOf(comet)) == "redpilot");
 
         // The other union: everything it makes is there, and it looks and speaks like itself.
