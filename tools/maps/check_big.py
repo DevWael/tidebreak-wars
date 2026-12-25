@@ -37,7 +37,7 @@ BUILDINGS = 12              # that many must really find a place beside the comm
 YARD_WALL = 90              # m from the walls of the command to the yard: the command builds no further
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
 WAYS = 2                    # into every base, or one turret and one mine close it for good
-HIDDEN = 15                 # percent of the last way that the command does not see, on one way at least. It stands high and sees up to 9 m above itself, so even 15% means a fold or a wood to hide in
+HIDDEN = 10                 # percent of the last way (60 to 150 m away) that the command does not see, on one way at least. It sees all ground up to 9 m above its own, so that takes a hill or a rock. The maps for two have 2 to 6%
 NEIGHBOURS = 0.25           # how much longer the worst start may drive to a neighbour than the best: at 60 s that is 15 s, one tank out of the factory
 NEARBY = 1.4                # who lies within this many times the usual way to the nearest neighbour counts as nearby
 NEARBY_APART = 1            # so many more neighbours nearby may one start have than another. With 2 more it is attacked from everywhere
@@ -59,7 +59,8 @@ STRAIT = 16                 # m: a warship is 17 m long and must get past one th
 FORT_ROOM = (1200, 400)     # m2 of level ground inside a great and a small fort: room to build a few things, or to park ten tanks
 DRY = ((58, 77), (24, 41))  # percent of the map at Ebb and at Flood, as in the game's own check
 TOP, TOP_SHARE = 26.0, 0.2  # m, and percent of the map that may be higher: the camera is at 40 m
-ALIKE, SHAPES = 0.80, 0.90  # how much of the land may be the same when turned: cell by cell as in the game, and by its shape seen from far away
+ALIKE = 0.80                # so much of the land may be the same when turned, cell by cell as in the game
+SHAPES = (0.90, 0.80, 0.50) # and of its shape seen from far away, where 0 is chance: on a map for two, on a map for more, and from where on a person should look. The maps for two have up to 0.82
 
 FLOOD, WADE, DRAFT, STEP, ICE = 3000, 1200, 1100, 1400, 200     # mm, see Map.cs
 PHASES = (("Ebb", 600), ("Rising", 3900), ("Flood", 5400), ("Falling", 8700))      # and the tick at which each is measured, as in MapCheck.cs
@@ -115,7 +116,8 @@ def _drive(steps, closed, straight, slanting, starts, stop, trail):
     while ring <= longest:
         ring *= 2
     first = np.full(ring, -1, np.int32)
-    after, cell_of = np.empty(4096, np.int32), np.empty(4096, np.int32)
+    room = max(4096, len(starts) + 1)
+    after, cell_of = np.empty(room, np.int32), np.empty(room, np.int32)
     used, free, waiting = 0, -1, 0
     move = (-wide - 1, -wide, -wide + 1, -1, 1, wide - 1, wide, wide + 1)
     for s in starts:
@@ -530,6 +532,7 @@ class Check:
     def bases(self):
         land, keys = self.land, ("base", "town", "harbour", "front")
         bad, told = {k: [] for k in keys}, {k: [] for k in keys}
+        self.level_room = []
         region, sea = land.region(TANK), self.open_sea()
         live = land.never[TANK] & (land.ground > FLOOD) & land.park & ~land.ramp
         spots = [v[3] for v in self.vents]
@@ -539,6 +542,7 @@ class Check:
             site = land.site(COMMAND, home, spots)
             if site == "Fine" and land.footing(COMMAND, home) != "Dry":
                 site = "on ground that floods"
+            self.level_room.append(room)
             told["base"].append(f"{room}")
             if room < LEVEL_ROOM or site != "Fine":
                 bad["base"].append(f"{who} at {place(s['land'])} has {room} m2 of level ground that never floods within 130 m, and the site of the command is {site}")
@@ -874,12 +878,13 @@ class Check:
         if not self.forts:
             return
         plug, gap = 13, lambda weak: weak.get("wide", 20) / 2 + 6         # m around a gate with its towers, and around a weak side
-        doors = np.zeros(land.ground.shape, bool)
-        for f in self.forts:
-            for g in [*f["gates"], *(f.get("breaches") or [])]:
-                doors |= land.disc(g, plug)
-            if f.get("weak"):
-                doors |= land.disc(f["weak"]["place"], gap(f["weak"]))
+        every = [(tuple(g), plug) for f in self.forts for g in [*f["gates"], *(f.get("breaches") or [])]] + [(tuple(f["weak"]["place"]), gap(f["weak"])) for f in self.forts if f.get("weak")]
+        doors, nearest, owner = np.zeros(land.ground.shape, bool), np.full(land.ground.shape, np.inf, np.float32), np.full(land.ground.shape, -1, np.int16)
+        for n, (where, reach) in enumerate(every):              # where two lie close together each place belongs to the nearer one
+            far = np.hypot(land.x - where[0], land.z - where[1])
+            doors |= far < reach
+            owner[far < nearest] = n
+            nearest = np.minimum(far, nearest)
         outside = {m: land.fill(m, self.homes, doors | ~land.ever[m]) for m in (TANK, HOVER, FOOT)}
         keys = ("walls", "gates", "weak side", "room", "soldiers")
         bad, told = {k: [] for k in keys}, {k: [] for k in keys}
@@ -899,7 +904,7 @@ class Check:
 
             def passes(mover, phase, where, reach):
                 """Whether one gets from the land outside to the court through this one door, when the sea stands like that."""
-                shut = doors & ~land.disc(where, reach) | land.closed(mover, phase) | ~near
+                shut = doors & (owner != every.index((tuple(where), reach))) | land.closed(mover, phase) | ~near
                 begin = np.flatnonzero(outside[mover] & near & ~shut & ~land.disc(where, reach + 12))
                 return len(begin) > 12 and bool(land.fill(mover, begin, shut).flat[cell])
             blind = [place(g) for g in f["gates"] if not passes(TANK, 0, g, plug)]
@@ -1030,7 +1035,9 @@ class Check:
             cells = float(((k == turn(k)) & (np.abs(g - turn(g)) < 500)).mean())
             chance = float(((np.bincount(s.ravel(), minlength=5) / s.size) ** 2).sum())        # so much is the same anyway
             found.append((name, cells, (float((s == turn(s)).mean()) - chance) / max(1e-6, 1 - chance)))
-        say.say("looks", all(a < ALIKE and b < SHAPES for _, a, b in found), f"like itself when turned or mirrored, cell by cell and in the shape of the coast from afar (below {100 * ALIKE:.0f} and {100 * SHAPES:.0f}%): " + ", ".join(f"{n} {100 * a:.0f} and {100 * b:.0f}%" for n, a, b in found))
+        say.say("looks", all(a < ALIKE and b < SHAPES[self.count > 2] for _, a, b in found), f"like itself when turned or mirrored, cell by cell and in the shape of the coast from afar (below {100 * ALIKE:.0f} and {100 * SHAPES[self.count > 2]:.0f}%): " + ", ".join(f"{n} {100 * a:.0f} and {100 * b:.0f}%" for n, a, b in found))
+        if self.count > 2 and max(b for _, _, b in found) > SHAPES[2]:
+            say.note("looks", f"over {100 * SHAPES[2]:.0f}% of the same shape: look at the picture whether one sees that the land repeats itself")
 
     # ---- The score of a place ----
 
@@ -1227,6 +1234,196 @@ def picture(found, path):
     draw.text((10, sheet.height - 22), "Yellow ring: fort, dots: its gates, red cross: its weak side.   Score: " + "   ".join(f"{n + 1}: {v:.0f}" for n, v in enumerate(found.score)), (220, 220, 220), font)
     sheet.save(path)
     return path
+
+
+# ---- Does the checker see what it should? ----
+
+def made_up(count=4, **wrong):
+    """
+    A map that is fair because every start has the same piece of it, like the pieces of a cake: a great fort in the middle, bases in a ring,
+    hills between them, the sea around. Only the kinds of ground and the land in the corners are left to chance. It is no map to play on.
+    wrong: what to spoil, see BROKEN. The place of a thing is (outwards from the middle, sideways) for one start.
+    """
+    ring = wrong.get("ring") or (175 if count == 4 else 341)
+    size = 2 * (ring + 165)
+    kinds = [r["id"] for r in csv.DictReader((ROOT / "data/game/ground.csv").open(encoding="utf-8"))]
+    z, x = np.mgrid[0:size // 2, 0:size // 2] * 2.0 + 1 - size / 2
+    cut, begin = math.tau / count, 0 if count == 4 else math.tau / 16
+    r, turn = np.hypot(x, z), np.arctan2(z, x) - begin
+    piece = np.floor(turn / cut + 0.5).astype(int) % count
+    a = (turn + cut / 2) % cut - cut / 2
+    u, v = r * np.cos(a), r * np.sin(a)
+    dice = np.random.default_rng(5)
+    clouds = lambda soft: (lambda f: f / f.std())(nd.gaussian_filter(dice.standard_normal(x.shape), soft))
+    mix = lambda one, other, t: one + (other - one) * np.clip(t, 0, 1)
+    mine = lambda n: piece == n
+    corner, flats = clouds(14), clouds(16)
+    h = np.where(r < ring + 84, 1.0, np.where(r < ring + 150, -5.0, np.where(corner > (0.1 if count == 4 else 0.0), 4.5, np.where(corner > -0.6, 1.2, -5.0))))
+    h = np.where((r < ring + 84) & (np.hypot(u - ring, v) > 84), h + np.clip(0.9 * flats, -0.4, 2.6) * np.clip((r - ring + 20) / 12, 0, 1) * np.clip((np.abs(v) - 108) / 12, 0, 1), h)       # low dunes, where nobody wants anything
+    home, reach = np.hypot(u - ring, v), np.where(mine(2) & bool(wrong.get("small")), 56, 82)
+    h = np.where(home < reach, 5.0, h)
+    half = np.where(mine(1) & bool(wrong.get("narrow")), 9, 20)
+    h = np.where((np.abs(u - ring) < half) & (np.abs(v) > reach - 18) & (np.abs(v) < reach + 18), mix(5.0, 1.0, (np.abs(v) - reach + 18) / 36), h)     # two ways up
+    h = np.where((u > ring + 82) & (np.abs(v) < 60) & (r < ring + 140), -5.0, h)
+    along, off = r * np.cos(np.abs(a) - cut / 2), r * np.abs(np.sin(np.abs(a) - cut / 2))
+    if not wrong.get("flat"):
+        h = np.where((off < 5) & (along > ring * math.cos(cut / 2) - 20) & (r < ring + 90), 17.0, h)       # a ridge between neighbours hides who comes around it
+    # The fort: a round wall with a gate for every start, and a gap whose ground the Flood covers.
+    court = 3.6
+    h = np.where(r < 66, mix(court, 1.0, (r - 42) / 24), h)
+    kind = np.array([kinds.index(k) for k in ("sand", "grass", "gravel", "packed")])[np.digitize(np.zeros_like(x) + r if wrong.get("mirror") else clouds(9), [60, 160, 230] if wrong.get("mirror") else [-0.6, 0, 0.6])]
+    wall = (r > 36) & (r < 43)
+    doors = [n if count == 4 else 2 * n + 0.5 for n in range(4)]         # with eight starts each gate lies between two of them
+    beside = lambda n: np.where(np.cos(turn - n * cut) > 0, np.abs(np.sin(turn - n * cut)) * r, 999)
+    gap = (beside(0.5 if count == 4 else 1.5) < 7) & (r > 16)
+    gates = wall & (np.minimum.reduce([beside(n) for n in doors]) < 7)
+    h = np.where(gap & (r < 66), mix(court, 2.3 if wrong.get("dry gap") else 1.0, (r - 18) / 14), h)
+    if wrong.get("dry gap"):
+        h = np.where(gap & (r < 100), np.maximum(h, 2.3), h)
+    h = np.where(wall & ~gates & ~gap, court + (4 if wrong.get("high wall") else 1.2), h)
+    kind = np.where(wall & ~gates & ~gap, kinds.index("wall"), kind)
+    spot = lambda n, out, side: [round(size / 2 + math.cos(begin + n * cut) * out - math.sin(begin + n * cut) * side, 1), round(size / 2 + math.sin(begin + n * cut) * out + math.cos(begin + n * cut) * side, 1)]
+    each = range(count)
+    plan = {"title": "Made up", "about": "For the self-test.", "players": count, "size": [size, size],
+            "starts": [{"land": spot(n, ring, 0), "sea": spot(n, ring + 125, 25), "harbour": spot(n, ring + 104, 0), "front": spot(n, ring - 46, 0), "landReach": 42, "seaReach": 24} for n in each],
+            "vents": [{"name": f"{ground} {n + 1}", "ground": ground, "start": n, "places": [spot(n, ring + o, s) for o, s in places]} for n in each for ground, places in (("home", [(44, -44)]), ("field", [(-70, 80), (-76, 70)]), ("flats", [(-74, -66)]), ("sea", [(115, -50)]))]
+                     + [{"name": "Fort Vent", "ground": "field", "start": None, "places": [spot(0, 0, 0)]}] + [{"name": f"Outer {n + 1}", "ground": "sea", "start": None, "places": [spot(n + 0.5, ring + 118, 0)]} for n in each],
+            "salvage": [{"start": n, "places": [spot(n, ring + o, s)]} for n in each for o, s in ((-97, 0), (-34, 102))],
+            "forts": [{"name": "Middle Fort", "great": True, "style": "north", "middle": [size / 2, size / 2], "reach": 45, "gates": [spot(n, 40, 0) for n in doors], "weak": {"place": spot(0.5 if count == 4 else 1.5, 40, 0), "opens": "Ebb", "how": "a gap that the Flood covers"}}],
+            "bridges": [], "lands": [["Flats", "Dry at Ebb"]]}
+    kind = np.where(h > 9, kinds.index("rock"), kind)
+    return h.astype(np.float32), kind.astype(np.uint8), plan, dict(x=x + size / 2, z=z + size / 2, u=u, v=v, r=r, a=a, piece=piece, home=home, ring=ring, spot=spot, kinds=kinds, off=off, wall=wall, home_of=staticmethod(lambda n: np.hypot(x + size / 2 - spot(n, ring, 0)[0], z + size / 2 - spot(n, ring, 0)[1])), gap=beside(0.5 if count == 4 else 1.5))
+
+
+def spoil(how):
+    """A map with one thing changed after it was made."""
+    def do(count=4):
+        h, kind, plan, g = made_up(count)
+        out = how(h, kind, plan, type("Pieces", (), g))
+        return out or (h, kind, plan)
+    return do
+
+
+def _set(field, where, value):
+    field[where] = value
+
+
+def _move(thing, key, place_):
+    thing[key] = place_
+
+
+def _moat(h, g, bridge=None, plan=None):
+    """Deep water all around the base of start 2."""
+    h[:] = np.where(g.home_of(1) < 140, np.minimum(h, -4 + 0.45 * np.maximum(0, np.abs(g.home_of(1) - 116) - 6)), h)       # with gentle banks for hovercraft
+    if bridge:
+        a, b = g.spot(1, g.ring, -92), g.spot(1, g.ring, -140)
+        plan["bridges"].append({"name": "The Bridge", "from": a, "to": b, "wide": 16, "deck": bridge})
+
+
+def _fence(h, kind, g):
+    """Houses all around the base of start 2 with one gap."""
+    kind[(g.piece == 1) & (g.home > 104) & (g.home < 112) & (g.r < g.ring + 90) & ~((np.abs(g.u - g.ring) < 18) & (g.v > 0))] = g.kinds.index("block")
+
+
+def _lake(h, g, gap=0):
+    """A dam around the harbour of start 3."""
+    x, z = g.spot(2, g.ring + 104, 0)
+    far = np.hypot(g.x - x, g.z - z)
+    h[(far > 26) & (far < 34) & (h < 0) & ~((np.abs(g.v) < gap / 2) & (g.u > g.ring + 104))] = 1.0
+
+
+# What is spoiled, the rule that has to say so, and how to do it.
+BROKEN = [
+    ("a base with deep water all around it", "cut off", spoil(lambda h, k, p, g: _moat(h, g))),
+    ("a harbour filled up with sand", "harbour", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.u > g.ring + 60) & (g.home < 135) & (h < 0), 0.5))),
+    ("a harbour behind a dam", "harbour", spoil(lambda h, k, p, g: _lake(h, g))),
+    ("a harbour whose way out is 8 m wide", "straits", spoil(lambda h, k, p, g: _lake(h, g, 8))),
+    ("a field vent 60 m further away", "own vents", spoil(lambda h, k, p, g: _move(p["vents"][5], "places", [g.spot(1, g.ring - 125, 60), g.spot(1, g.ring - 120, 66)]))),
+    ("only the second choice of a vent far away", "own vents", spoil(lambda h, k, p, g: p["vents"][5]["places"].__setitem__(1, g.spot(1, g.ring - 125, 60)))),
+    ("a start with one vent less", "own vents", spoil(lambda h, k, p, g: p["vents"].pop(5) and None)),
+    ("a start with one vent less, for the game", "game form", spoil(lambda h, k, p, g: p["vents"].pop(5) and None)),
+    ("salvage missing for one start", "salvage", spoil(lambda h, k, p, g: p["salvage"].pop(1) and None)),
+    ("starts in the wrong order", "clockwise", spoil(lambda h, k, p, g: p["starts"].insert(1, p["starts"].pop(2)))),
+    ("a vent nearer to another start", "first there", spoil(lambda h, k, p, g: (_move(p["vents"][1], "places", p["vents"][5]["places"]), _move(p["vents"][5], "places", g.spot(0, 0, 0) and [g.spot(0, g.ring - 70, 80), g.spot(0, g.ring - 76, 70)])) and None)),
+    ("a hole in the wall of the fort", "walls", spoil(lambda h, k, p, g: (_set(k, g.wall & (g.piece == 2) & (g.off < 5), g.kinds.index("sand")), _set(h, g.wall & (g.piece == 2) & (g.off < 5), 3.6)) and None)),
+    ("a gate that is walled up", "gates", spoil(lambda h, k, p, g: _set(k, g.wall & (g.piece == 1) & (np.abs(g.v) < 8), g.kinds.index("wall")))),
+    ("a weak side that stays open at Flood", "weak side", lambda count=4: made_up(count, **{"dry gap": True})[:3]),
+    ("a weak side that never opens", "weak side", spoil(lambda h, k, p, g: _set(k, g.wall & (g.gap < 9), g.kinds.index("wall")))),
+    ("a weak side said to open at Flood", "weak side", spoil(lambda h, k, p, g: _move(p["forts"][0]["weak"], "opens", "Flood"))),
+    ("a fort full of houses", "fort room", spoil(lambda h, k, p, g: _set(k, (g.r > 8) & (g.r < 36) & (np.abs(g.v) > 3) & (g.gap > 6), g.kinds.index("block")))),
+    ("a wall that soldiers cannot climb", "fort access", lambda count=4: made_up(count, **{"high wall": True})[:3]),
+    ("a ramp 18 m wide", "ramps", lambda count=4: made_up(count, narrow=True)[:3]),
+    ("a base too small", "base", lambda count=4: made_up(count, small=True)[:3]),
+    ("a base full of houses", "town", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (g.home < 80) & (g.home > 20) & (np.abs(g.v) % 16 < 4), g.kinds.index("block")))),
+    ("only one way into a base", "ways in", spoil(lambda h, k, p, g: _fence(h, k, g))),
+    ("no hills to hide behind", "hidden way", lambda count=4: made_up(count, flat=True)[:3]),
+    ("a front on a slope", "front", spoil(lambda h, k, p, g: _move(p["starts"][1], "front", g.spot(1, g.ring - 82, 0)))),
+    ("reeds around one base", "neighbours", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
+    ("reeds around one base, for the fort", "fortress", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
+    ("a poor and slow place", "score", spoil(lambda h, k, p, g: (_set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")), [_move(v, "places", [g.spot(0, g.ring - 20 - 30 * n, 20 - 40 * n)]) for n, v in enumerate(p["vents"][4:7])]) and None)),
+    ("two vents side by side", "vents apart", spoil(lambda h, k, p, g: _move(p["vents"][-1], "places", [[v + 14 for v in p["vents"][-2]["places"][0]]]))),
+    ("a vent on a slope", "vent sites", spoil(lambda h, k, p, g: _set(h, np.hypot(g.x - p["vents"][6]["places"][0][0], g.z - p["vents"][6]["places"][0][1]) < 5, 2.2))),
+    ("salvage in deep water", "salvage dry", spoil(lambda h, k, p, g: _move(p["salvage"][2], "places", [g.spot(1, g.ring + 120, -20)]))),
+    ("a bridge and no ford", "bridges", spoil(lambda h, k, p, g: _moat(h, g, 1.3, p))),
+    ("a bridge that is too high", "bridges", spoil(lambda h, k, p, g: _moat(h, g, 6.0, p))),
+    ("a mountain above the camera", "heights", spoil(lambda h, k, p, g: _set(h, (g.off < 7) & (h > 9), 31.0))),
+    ("far too much sea", "dry land", spoil(lambda h, k, p, g: _set(h, g.r > g.ring + 84, -5.0))),
+    ("one kind of ground everywhere", "ground", spoil(lambda h, k, p, g: _set(k, ~g.wall, g.kinds.index("sand")))),
+    ("the same land four times", "looks", lambda count=4: (lambda h, k, p, g: (np.maximum(np.maximum(h, h[::-1]), np.maximum(h[:, ::-1], h[::-1, ::-1])) * 0 + np.where(g["r"] > g["ring"] + 150, 4.5, np.where(g["home"] > 84, np.round(h), h)), k, p))(*made_up(count, mirror=True))),
+    ("no ships out of a harbour full of sand", "ship targets", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.u > g.ring + 60) & (g.home < 135) & (h < 0), 0.5))),
+    ("a dam between two harbours", "sailing", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.a > 0) & (g.off < 12) & (g.r > g.ring + 70) & (g.r < g.ring + 160), 4.5))),
+    ("a base that is hard to reach has no neighbours", "nearby", spoil(lambda h, k, p, g: _fence(h, k, g))),
+    ("nobody's vents only beside starts 4 and 1", "contested vents", spoil(lambda h, k, p, g: p["vents"].__delitem__(slice(-4, -1)))),
+    ("a small fort at the door of start 1", "small forts", spoil(lambda h, k, p, g: p["forts"].append({"name": "Door Fort", "great": False, "middle": g.spot(0, g.ring - 95, 20), "reach": 20, "gates": []}))),
+    ("a start whose land nobody can leave", "territory", spoil(lambda h, k, p, g: _moat(h, g))),
+    ("a start outside the map", "plan", spoil(lambda h, k, p, g: _move(p["starts"][1], "land", [-5, 100]))),
+]
+
+
+def self_test(folder=None):
+    """The fair map must pass, each spoiled one must be told by the right rule, and the maps of the game must give the numbers that the game itself prints."""
+    begun, failed = time.time(), 0
+    def tell(good, text):
+        nonlocal failed
+        failed += not good
+        print(f"  {'ok   ' if good else 'WRONG'} {text}", flush=True)
+    for count in (4, 8):
+        h, kind, plan, _ = made_up(count)
+        t = time.time()
+        report, found = check(h, kind, plan, quiet=True)
+        tell(not report.broken, f"a fair map with {count} starts passes ({plan['size'][0]} m, {time.time() - t:.0f} s)")
+        for line in report.lines:
+            if line.startswith("WRONG"):
+                print("          " + line)
+        if folder and found:
+            print("        " + str(picture(found, f"{folder}/made-up-{count}.ways.png")))
+    h, kind, plan, g = made_up(4)
+    _moat(h, type("Pieces", (), g))
+    plan["starts"][1]["island"] = True
+    report, _ = check(h, kind, plan, quiet=True)
+    tell("cut off" not in report.broken, "the same base with deep water all around it may be cut off when the plan calls it an island")
+    h, kind, plan, g = made_up(4)
+    h = np.where((g["gap"] < 9) & (g["r"] > 14) & (g["r"] < 84), np.minimum(h, np.maximum(-2, 3.6 - 0.28 * (g["r"] - 14))), h)        # a channel from the flats through the gap
+    plan["forts"][0]["weak"]["opens"] = "Flood"
+    report, _ = check(h, kind, plan, quiet=True)
+    tell(not {"weak side", "walls", "gates"} & set(report.broken), "a water gate that opens at Flood: " + next(text for text in report.lines if " weak side:" in text)[6:])
+    h, kind, plan, _ = made_up(8, ring=859)
+    t = time.time()
+    check(h, kind, plan, quiet=True)
+    tell(time.time() - t < 90, f"the largest map, {kind.shape[1]} x {kind.shape[0]} cells with 8 starts, takes {time.time() - t:.0f} s")
+    for what, rule, make in BROKEN:
+        report, found = check(*make()[:3], quiet=True)
+        line = next((text for text in report.lines if text.startswith(f"WRONG {rule}:")), "")
+        others = [r for r in dict.fromkeys(report.broken) if r != rule]
+        tell(rule in report.broken, f"{what}: {line[6:170] if line else f'NOT SEEN by the rule {rule}'}" + (f"   (also {', '.join(others)})" if others else ""))
+    # What `dotnet run -c Release --project src/SpeedTest -- check` printed on December 25, 2026: tank from base to base, level ground of both sides, shortest way in.
+    for name, seconds, level, way in (("bay", 75, (29400, 28824), 434), ("malacca", 73, (30892, 29984), 401), ("nile-delta", 72, (33820, 32680), 447), ("wadden-sea", 61, (32660, 32196), 371), ("white-sea", 58, (30244, 31692), 357)):
+        report, found = check(*read(ROOT / "data/maps" / name), quiet=True)
+        tank, room = [int(found.tank[0, 1]), int(found.tank[1, 0])], tuple(found.level_room)
+        ways = found.found_ways[0][0][0][0]
+        tell(tank == [seconds] * 2 and room == level and ways == way, f"{name} as the game measures it: tank {tank[0]} and {tank[1]} s ({seconds}), level ground {room[0]} and {room[1]} m2 ({level[0]} and {level[1]}), shortest way in {ways} m ({way})")
+    print(f"{'The checker sees everything it should' if not failed else f'{failed} tests failed'} ({time.time() - begun:.0f} s)")
+    return 1 if failed else 0
 
 
 def main(words):
