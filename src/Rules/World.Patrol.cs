@@ -134,6 +134,18 @@ public sealed partial class World
         _missed[i]++;
     }
 
+    /// <summary>
+    /// Two that come from opposite sides can block each other for good. Who goes round and round meets the others again and again,
+    /// so sooner or later that happens to him: after 12 seconds on the spot he turns round and lets the other one pass.
+    /// </summary>
+    private bool GivesUpLeg(int i)
+    {
+        if (_idle[i] < 6 || !IsOnPatrol(i) || Order[i] != OrderKind.AttackMove || _step[i] >= 0) return false;
+        LeaveOut(i);
+        _idle[i] = 0;
+        return true;
+    }
+
     /// <summary>A unit on patrol has nothing to do: it sets off for the next point, or waits. False when the patrol is over.</summary>
     private bool TakeNextLeg(int i)
     {

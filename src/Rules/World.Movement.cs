@@ -52,6 +52,7 @@ public sealed partial class World
         if (still && !WaitingForTide(i))
         {
             _idle[i]++;
+            if (GivesUpLeg(i)) return;
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
             if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&

@@ -92,4 +92,44 @@ public class StandingOrderChaosTests
         Run(world, 200);
         Assert.True(world.IsOnPatrol(unit) && world.X[unit] > start + 15_000);
     }
+
+    /// <summary>
+    /// Units on patrols of their own meet each other head-on again and again. Two hovercraft could block each other until the
+    /// end of the match. Here the sea stands still, so nobody has a reason to wait on the way.
+    /// </summary>
+    [Theory]
+    [InlineData("Wadden Sea", "skiff-lancer")]
+    [InlineData("White Sea", "skiff-lancer")]
+    [InlineData("Nile Delta", "halberd")]
+    public void Nobody_is_jammed_for_long_among_friends_on_patrol(string title, string type)
+    {
+        var map = new Map(title, 1, MatchMode.Bases, SeaSpeed.LowWater);
+        var world = new World(1, 60, WorldSettings.WithBases, map: map);
+        var random = new Random(1);
+        Mover mover = Catalogue.Standard[Type(type)].Mover;
+        int home = map.Home(0, mover);
+        int[] units = [.. Enumerable.Range(0, 24).Select(_ => world.Add(Type(type), 0, home))], since = new int[24];
+        var place = new (int X, int Y)[24];
+        foreach (int unit in units)
+            for (int n = 0, points = 1 + random.Next(3); n < points; n++) Patrol(world, Reachable(), n > 0, unit);
+        for (int t = 0; t < 8000; t++)
+        {
+            world.Step();
+            for (int n = 0; n < units.Length; n++)
+            {
+                int i = units[n];
+                if (!world.IsMoving(i) || Math.Abs(world.X[i] - place[n].X) + Math.Abs(world.Y[i] - place[n].Y) > 2500) (place[n], since[n]) = ((world.X[i], world.Y[i]), t);
+                Assert.True(t - since[n] < 60 * Tide.TicksPerSecond, $"unit {i} stands at {world.CellOf(i)} since tick {since[n]}");
+            }
+        }
+
+        int Reachable()
+        {
+            while (true)
+            {
+                int x = Math.Clamp(home % map.Width + random.Next(-90, 91), 0, map.Wide - 1), y = Math.Clamp(home / map.Width + random.Next(-90, 91), 0, map.High - 1), cell = y * map.Width + x;
+                if (map.CanPark(mover, cell) && map.EverOpen(mover, cell) && map.Region(mover, cell) == map.Region(mover, home)) return cell;
+            }
+        }
+    }
 }
