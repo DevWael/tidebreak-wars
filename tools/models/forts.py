@@ -1574,10 +1574,12 @@ def bank(style):
     section = [(0.0, top), (0.6, top + 0.8), (1.5, top + 0.85), (1.7, top - 0.4)]
     line = [(-4.3, 0.7), (-0.9, 0.7), (-0.4, 0.7), (0.4, 0.7), (0.9, 0.7), (4.3, 0.7)]
     breastwork(m, line, [0, 0, 1, 0, 0], section, top + 0.2, ("earth", "earth", "earth"), "01"), breastwork(m, [line[0], line[-1]], [0], section, top + 0.2, ("earth", "earth", "earth"), "23")
+    m.face([(-4.3, top - 0.4, -1.0), (4.3, top - 0.4, -1.0), (4.3, top - 0.4, -2.7), (-4.3, top - 0.4, -2.7)], "earth", [(0, 1.6), (8, 1.6), (8, 0), (0, 0)])
+    quad(m, [(4.3, -0.5, -2.7), (-4.3, -0.5, -2.7), (-4.3, top - 0.4, -2.7), (4.3, top - 0.4, -2.7)], "wall", "012")     # seen only beside a gap, where the earth is lower
     quad(m, [(-4.3, -3.4, 1.7), (4.3, -3.4, 1.7), (4.3, top, 0.8), (-4.3, top, 0.8)], "wall")
     m.box(-4.3, 4.3, top - 0.25, top + 0.05, 0.7, 1.0, "cap", l="01", without="blrk")
     for s in (-1, 1):
-        q = [(s * 4.3, -3.4, 1.7), (s * 4.3, -3.4, -1.0), (s * 4.3, top + 0.8, -0.8), (s * 4.3, top + 0.5, 0.3)]
+        q = [(s * 4.3, -3.4, 1.7), (s * 4.3, -3.4, -2.4), (s * 4.3, top - 0.2, -2.4), (s * 4.3, top + 0.5, 0.3)]
         quad(m, q if s > 0 else [q[1], q[0], q[3], q[2]], "rough", "012")
     for x in (-3.0, -1.6, 1.6, 3.0):                                        # baskets of earth
         with m.at(x, top - 0.4, -1.4):

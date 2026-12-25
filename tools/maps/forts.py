@@ -169,7 +169,7 @@ def shape(fort, style):
         q["keep"] = False if fort.get("keep") is None else fort["keep"]
     elif kind == "star":
         n = int(fort.get("points") or (4 if size < 36 else 5))
-        far, near, half = float(np.clip(size * 1.3, 42, 90)), 0, math.radians({3: 26, 4: 20, 5: 16, 6: 12}.get(n, 10))
+        far, near, half = float(np.clip(size * 1.35, 47, 90)), 0, math.radians({3: 26, 4: 20, 5: 16, 6: 12}.get(n, 10))
         near = far * (0.70 if n < 6 else 0.76)
         corners = []
         for m in range(n):                                          # its points are not all alike, and the gate stands between two of them
@@ -177,8 +177,9 @@ def shape(fort, style):
             corners += [at(math.sin(a - half) * near, math.cos(a - half) * near), at(math.sin(a) * long, math.cos(a) * long), at(math.sin(a + half) * near, math.cos(a + half) * near)]
         q["corners"], tops, q["bank"] = corners, [None] * len(corners), True
         shut_ = [k for k in range(3 * n) if k % 3 != 2]
-        q["mast"] = at(0, -4) if fort.get("keep") is None else None
+        q["mast"] = at(-9, -11) if fort.get("keep") is None else None
         q["keep"] = False if fort.get("keep") is None else fort["keep"]
+        q["ahead"] = ahead
         q["points_at"] = [corners[3 * m + 1] for m in range(n)]
     elif kind == "barrier":
         deep = float(fort.get("deep") or 27)
@@ -358,7 +359,7 @@ def raise_fort(w, height, fort):
             new = new + 0.10 * rubble * noise(x, z, 3, 979, 2)
     new = np.where(level & (way < 0.01), floor, new).astype(np.float32)
     band = np.zeros(old.shape, bool)
-    if fort.get("bank"):                                            # a rampart of earth behind the face of stone, a dry ditch in front of it
+    if fort.get("bank"):                                            # a rampart of earth behind the face of stone, a dry ditch in front of it; under the stones it is level, so that they all stand equally high
         gap = np.zeros(old.shape, np.float32)
         for kind, px, pz, turn in holes:
             u, v = frame(turn, x, z, px, pz)
@@ -367,7 +368,7 @@ def raise_fort(w, height, fort):
             if name.endswith("-post"):
                 gap = np.maximum(gap, step(5.5, 4.2, np.hypot(x - px, z - pz)))
         band = far < 2.02
-        new = new + ((BANK * step(15, 5.5, -out) * step(0.4, -0.4, out) - 1.5 * step(1.0, 2.2, out) * step(9, 5, out)) * (1 - gap)).astype(np.float32)
+        new = new + ((BANK * step(13, 4.5, -out) * step(1.3, 2.4, -out) - 1.5 * step(1.4, 2.6, out) * step(9, 5, out)) * (1 - gap)).astype(np.float32)
 
     # ---- What stands there, in cells of 2 m ----
     cx, cz = (q.reshape(q.shape[0] // (2 // grid), 2 // grid, -1, 2 // grid).mean((1, 3)) for q in (x, z))
@@ -377,7 +378,7 @@ def raise_fort(w, height, fort):
     near_wall = near_line(cx, cz, line)[0]
     if fort.get("bank"):
         built[near_wall < 2.02] = SHUT
-        taken |= near_wall < 17
+        taken |= near_wall < 11
     for kind, px, pz, turn in holes:
         u, v = frame(turn, cx, cz, px, pz)
         lanes |= (np.abs(u) < CLEAR) & (np.abs(v) < (3.4 if fort.get("bank") else 9))
@@ -546,7 +547,7 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
         half, deep = reaches(name)
         view = frame(turn, cx, cz, px, pz)
         own = covers(name, *view) > 0
-        if count >= most or own.sum() < half * deep * 0.9 or (own & (~court | taken)).any() or (covers(name, *view, more=1.0) > 0)[taken].any():
+        if count >= most or own.sum() < half * deep * (0.9 if half > 3 else 0.5) or (own & (~court | taken)).any() or (covers(name, *view, more=1.0) > 0)[taken].any():
             return False
         put(name, px, pz, turn)
         taken |= covers(name, *view, more=more) > 0
@@ -568,9 +569,8 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
                 u += half * 2
             u += 1.5
     if fort.get("bank"):                                            # in a star the houses stand free, sheltered by the earth
-        for near in dice.choice(tried, 60) if len(tried) else ():
-            (ax, az), _, _, _ = min(edges, key=lambda e: math.dist(e[0], (cx.flat[near], cz.flat[near])))
-            house(style["homes"][0], float(cx.flat[near]), float(cz.flat[near]), round(math.atan2(ax - cx.flat[near], az - cz.flat[near]) * 2 / math.pi) * math.pi / 2, 4.0)
+        for near in dice.choice(tried, 200) if len(tried) else ():
+            house(style["homes"][0], float(cx.flat[near]), float(cz.flat[near]), fort.get("ahead", 0.0) + math.pi / 2 * int(dice.integers(4)), 4.0)
     grass = np.zeros(cx.shape, np.float32)
     for n, (sx, sz, kind) in enumerate(seeds):
         mine = court & (quarter == n)
@@ -703,6 +703,10 @@ def check(w, fort, result):
         if hole[0] == "gate" and open_ < 10:
             wrong.append(f"the gate at {hole[1:]} is only {open_:.1f} m wide")
     reached = walk(h, built, start, 3)
+    whole = np.where(court & (built == 0) & nd.binary_dilation(reached, np.ones((3, 3))), 1, 0)[:court.shape[0] // 4 * 4, :court.shape[1] // 4 * 4]
+    tanks = int(whole.reshape(whole.shape[0] // 4, 4, -1, 4).min((1, 3)).sum()) // 2          # places of 8 x 8 m, and every second one stays free to drive
+    if fort.get("great") and tanks < 30:
+        wrong.append(f"only {tanks} tanks have room in the court")
     share = nd.binary_dilation(reached, np.ones((3, 3)))[court].mean()
     if share < 0.85:
         wrong.append(f"tanks reach only {share:.0%} of the court")
@@ -713,7 +717,7 @@ def check(w, fort, result):
     for t in result["things"]:
         count[t[0]] = count.get(t[0], 0) + 1
     houses = int((built == HOUSE).sum()) * 4
-    print(f"{fort['name']}: court {int(court.sum()) * 4} m2, tanks reach {share:.0%}, walls for soldiers {int((built == WALL).sum()) * 4} m2, houses {houses} m2; " + ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
+    print(f"{fort['name']}: court {int(court.sum()) * 4} m2, tanks reach {share:.0%} and {tanks} have room, walls for soldiers {int((built == WALL).sum()) * 4} m2, houses {houses} m2; " + ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
     for text in wrong:
         print("   WRONG:", text)
     return wrong
