@@ -46,10 +46,11 @@ public sealed partial class World
     {
         int friend = SlotOf(id);
         if (friend < 0 || friend == i) return false;
-        // Nobody escorts his own escort, not even over others: whoever of them escorts this one stops.
-        for (int other = friend; WardOf(other) is >= 0 and var next; other = next)
-            if (next == i) { StopEscort(other); break; }
         EndStanding(i);
+        // Nobody escorts his own escort, not even over others: whoever of them escorts this one stops. What he had planned behind
+        // that can be to escort this one again, so look once more. Two who escort each other would be a circle without an end.
+        for (int other = friend; WardOf(other) is >= 0 and var next;)
+            if (next == i) { StopEscort(other); other = friend; } else other = next;
         Unlock(i);
         Halt(i);
         Release(i);
