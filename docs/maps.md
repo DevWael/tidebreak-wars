@@ -90,7 +90,7 @@ For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` re
 | `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
 | `vents` | Groups of vents, see below. At most 48 vents on a map |
 | `salvage` | Groups of fields, like vents without names |
-| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. The rules only keep the list; point 13 makes them something to capture |
+| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
 | `lands` | The environments for the map card: a name and one line each |
 | `bridges` | See `Map.Bridges.cs` |
 | `mirror` | Both halves are exactly the same when turned. Only for test maps with two starts |
@@ -102,7 +102,7 @@ A start place: `{"land": [x, y], "sea": [x, y], "harbour": [x, y], "front": [x, 
 
 **Groups with two starts** stay as they are: each group is a pair, `"places": [[place of side 0, place of side 1], ...]`, and the seed chooses one of the pairs. One place instead of two is a vent in the middle.
 
-**Groups with three starts and more:** `{"names": ["A", "B", ...], "places": [[place of A, place of B, ...], ...]}`. The inner lists are choices, and the seed takes one of them for the whole group, so everything in one choice must be fair together.
+**Groups with three starts and more:** `{"names": ["A", "B", ...], "places": [[place of A, place of B, ...], ...]}`. The inner lists are choices of the whole group, and the seed takes one of them for the whole group, so everything in one choice must be fair together.
 
 - A group with **as many names as there are start places** belongs to the starts: thing n is for start place n. Home vents, harbour vents and the salvage near a base are such groups.
 - A group with **any other number** of names belongs to nobody, like vents around the middle or at a fortress. (A group for nobody with exactly as many things as starts is no harm: write it in the order of the start places that are nearest.)
