@@ -104,8 +104,9 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed || now.Team[i] != Battle.Player && health < 0.995f ? 9 : 7;
             Color colour = now.Team[i] != Battle.Player ? Danger : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
-            // Where units stand close together their bars go up like the steps of a stair, so that each can be read.
-            for (int step = 0; step < 6 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
+            // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
+            // army nobody could read them anyway, and comparing each with all others would hold up the picture.
+            for (int step = 0; step < 6 && _taken.Count < 250 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
             at.Y = bar.Position.Y;
             _taken.Add(bar);
             if (now.Kind[i] is Mover.Land or Mover.Ship && Hud.Part<TideClock>().Warns(now, i))

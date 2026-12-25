@@ -10,7 +10,10 @@ public sealed partial class Match
     public const int VentRadius = 16_000;           // mm
     public const int CaptureTime = 6 * Tide.TicksPerSecond;
     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
-    public const int ArmyLimit = 36;
+    public const int ArmyLimit = 36;                // only here, where units are free. Whoever pays for his army may have as many as he likes
+    /// <summary>What a match with bases has room for, units and buildings of all players together. Nobody should ever get there; if so, factories wait.</summary>
+    public const int MostThings = 4000;
+    private const int KeptForBuildings = 100;
     public const int LimitStep = 6;                 // the army limit moves with the size of the waves
     // Every reinforcement wave has the same units for every player.
     private static readonly string[] Units = ["halberd", "skiff-lancer", "lamplighter"];
@@ -48,7 +51,7 @@ public sealed partial class Match
     {
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
-        World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode), [.. Players.Select(p => p.Bonus)]);
+        World = new World(setup.Seed, HasBases ? MostThings : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode), [.. Players.Select(p => p.Bonus)]);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
