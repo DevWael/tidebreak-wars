@@ -10,9 +10,6 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class UnitModels : Node3D
 {
-    public static readonly Color[] TeamColour = [new("1c56b4"), new("b02a1a")];
-    /// <summary>The team colours as light: for beams and rings, which must also show on dark water.</summary>
-    public static readonly Color[] SideLight = [new("2480ff"), new("ff3a1e")];
 
     /// <summary>A model and its joints, in m. They come from the files of the asset pack: tools/pack_models.py prints them.</summary>
     /// <param name="Paint">How the shader paints it: 0 tank, 1 hovercraft, 2 ship, 3 anything else.</param>

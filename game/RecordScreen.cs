@@ -308,7 +308,7 @@ public sealed partial class RecordScreen : Control
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             int friends = match.Players.Length - match.Enemies.Count() - 1, others = match.Enemies.Count() - 1;
             Cut(Menu.Words(words, $"{Side(match.Own, friends)}{(enemy == null ? "" : $" vs {Side(enemy, others)}")}", 19, Menu.Ink, Look.Strong));
-            Cut(Menu.Words(words, $"{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
+            Cut(Menu.Words(words, $"{(match.Players.Length > 2 ? match.Sides + ", " : "")}{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);

@@ -48,7 +48,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         Shake = 0;
         Opens = !over && at.Now - Seconds(strike.Start) > 0.8f;
         if (over && strike.Done == 0) return false; // called off
-        if (Opens && strike.Source is { } dam && at.World.Alive[strike.From]) Pour(dam, BuildingModels.HeadingOf(strike.Team), at.Delta);
+        if (Opens && strike.Source is { } dam && at.World.Alive[strike.From]) Pour(dam, BuildingModels.HeadingOf(strike.Turned), at.Delta);
         if (since < -Swells) return true;
         Vector3 from = strike.Places[0], way = ((strike.Places[1] - from) with { Y = 0 }).Normalized(), side = new(-way.Z, 0, way.X);
         if (_wave == null) Begin(strike, from, way, side, length);

@@ -20,11 +20,11 @@ public static class Records
     public static void Reload() => _book = null;
     public const string Own = "user://record.jsonl";
 
-    /// <summary>Saves a match that is over, unless the player has switched that off. It gives back what the result has to say. A match that the computer played for both sides does not count.</summary>
+    /// <summary>Saves a match that is over, or that the player's team has lost while others play on, unless the player has switched that off. It gives back what the result has to say. A match that the computer played for both sides does not count.</summary>
     public static Best[] Save(Battle battle)
     {
-        if (Settings.Recording == Recording.Off || battle.Match.Winner < 0 || battle.Match.Setup.Players[Battle.Player].Computer != null) return [];
-        Best[] news = Book.Add(PlayedMatch.Of(battle.Match, Battle.Player, [battle.Course.MostVents(0), battle.Course.MostVents(1)], DateTime.UtcNow, Main.Version, battle.OrdersGiven));
+        if (Settings.Recording == Recording.Off || battle.Match.Winner < 0 && !battle.Match.IsOut(battle.Side) || battle.Match.Setup.Players[Battle.Player].Computer != null) return [];
+        Best[] news = Book.Add(PlayedMatch.Of(battle.Match, Battle.Player, [.. Enumerable.Range(0, battle.Match.World.Sides).Select(battle.Course.MostVents)], DateTime.UtcNow, Main.Version, battle.OrdersGiven));
         if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
         return Settings.Recording == Recording.Quiet ? [] : news;
     }

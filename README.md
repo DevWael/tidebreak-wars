@@ -33,6 +33,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
+| [Teams on the screen](docs/teams.md) | The colours and signs of two to eight teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 

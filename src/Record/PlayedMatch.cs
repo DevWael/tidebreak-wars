@@ -72,11 +72,11 @@ public sealed record PlayedMatch
     /// <summary>Two wins can be compared by their time only when all of this was the same.</summary>
     [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Levels, Sides, UnlimitedMoney, Sea);
 
-    /// <summary>Reads the facts from a match that is over.</summary>
+    /// <summary>Reads the facts from a match that is over, or from one that goes on without the player: his team is out, so he has lost.</summary>
     /// <param name="mostVents">By the number of the team, how many vents it held at once at its best. What is missing is saved as not known.</param>
     public static PlayedMatch Of(Match match, int me, int[] mostVents, DateTime ended, string game, int orders)
     {
-        if (match.Winner < 0) throw new ArgumentException("The match is not over.");
+        if (match.Winner < 0 && !match.IsOut(match.Setup.Players[me].Side)) throw new ArgumentException("The match is not over.");
         MatchSetup setup = match.Setup;
         return new PlayedMatch
         {

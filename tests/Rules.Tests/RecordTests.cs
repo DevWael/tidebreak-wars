@@ -778,4 +778,40 @@ public class RecordOfAMatchTests
         Assert.True(both[0].Teams.Sum(t => t.LostInBattle) > 0 && most.Max() > 0);
         if (!bases) Assert.InRange(both[0].Teams[match.Winner].Points, 1000, 1001);
     }
+
+    [Fact]
+    public void A_match_of_two_writes_the_same_line_as_before_there_were_more_teams()
+    {
+        MatchSetup setup = Today.Duel(3, BotLevel.Easy, BotLevel.Hard).With("france", "russia");
+        var match = new Match(setup);
+        while (match.Winner < 0) match.Step();
+        string line = PlayedMatch.Of(match, 0, [2, 3], new DateTime(2026, 12, 25, 20, 0, 0, DateTimeKind.Utc), "0.15", 12).Line();
+        string[] names = [.. System.Text.Json.JsonDocument.Parse(line).RootElement.EnumerateObject().Select(p => p.Name)];
+        Assert.Equal(["ended", "game", "seed", "kind", "map", "result", "seconds", "me", "players", "teams", "weapons", "unlimited_money", "map_known", "sea", "points_to_win", "lead_changes", "orders"], names);
+        Assert.Contains($"\"most_vents\":2,\"lost_in_battle\":{match.World.LostInBattle[0]}", line);
+        Assert.Contains($"\"most_vents\":3,\"lost_in_battle\":{match.World.LostInBattle[1]}", line);
+        Assert.Equal(line, PlayedMatch.Read(line)!.Line());
+    }
+
+    [Fact]
+    public void A_team_that_is_out_has_lost_while_the_others_play_on()
+    {
+        var match = new Match(MatchSetup.Teams(3, Rules.Map.PracticeEight, "1v2v1"));
+        match.Step();
+        World world = match.World;
+        var ended = new DateTime(2026, 12, 25, 20, 0, 0, DateTimeKind.Utc);
+        void Raze(int player) { for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player && world.TypeOf(i).IsCore) world.Remove(i, EventKind.Destroyed); match.Step(); }
+        Raze(0);
+        Assert.True(match.Winner < 0);
+        PlayedMatch lost = PlayedMatch.Read(PlayedMatch.Of(match, 0, [4, 5, 6], ended, "0.15", 1).Line())!;
+        Assert.Equal((true, false, "1v1v2"), (lost.Lost, lost.Won, lost.Sides));
+        Assert.Equal([4, 5, 6], lost.Teams.Select(t => t.MostVents!.Value));
+        // Those who still fight have no result yet, also the one whose ally goes on for him.
+        Raze(1);
+        Assert.True(match.Players[1].Out);
+        foreach (int player in (int[])[1, 2, 3]) Assert.Throws<ArgumentException>(() => PlayedMatch.Of(match, player, [], ended, "0.15", 0));
+        Raze(3);
+        Assert.Equal(1, match.Winner);
+        Assert.True(PlayedMatch.Of(match, 1, [], ended, "0.15", 0).Won && PlayedMatch.Of(match, 3, [], ended, "0.15", 0).Lost);
+    }
 }

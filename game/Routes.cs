@@ -67,7 +67,7 @@ public sealed class Routes(Battle battle)
             var routes = new List<GroupRoute>();
             foreach (var way in ways)
             {
-                List<RouteLeg> legs = _forecast.Plan(Battle.Player, way.Type, way.Start, tick, way.Cells);
+                List<RouteLeg> legs = _forecast.Plan(Sides.Own, way.Type, way.Start, tick, way.Cells);
                 int from = way.Start;
                 var lines = new Vector3[legs.Count][];
                 for (int n = 0; n < legs.Count; n++)
@@ -80,7 +80,7 @@ public sealed class Routes(Battle battle)
             }
             var pointers = looks.Select(look =>
             {
-                List<RouteLeg> legs = _forecast.Plan(Battle.Player, look.Type, look.Start, tick, [.. look.Before, (kind, cell)]);
+                List<RouteLeg> legs = _forecast.Plan(Sides.Own, look.Type, look.Start, tick, [.. look.Before, (kind, cell)]);
                 return new PointerRoute(look.Type, cell, tick, _forecast.Veil(legs[^1], now.Knows, blind: legs.SkipLast(1).Any(l => _forecast.Veil(l, now.Knows).Blind)));
             }).ToList();
             return (routes, pointers);

@@ -149,7 +149,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
     }
 
-    private readonly List<(Vector2 At, int Team, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
+    private readonly List<(Vector2 At, int Team, int Player, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
 
     private static readonly Color Mine = new("a8dcff"); // lighter than land and sea
 
@@ -182,11 +182,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
-            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : TeamColour[now.Owner[v]].Lightened(0.12f);
+            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : Sides.Colour(now.Owner[v]).Lightened(0.12f);
             Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 11)];
             DrawColoredPolygon(hexagon, new Color("0a141b"));
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
-            Icon(this, "vent", at, 14, side);
+            if (Sides.Many && now.Owner[v] >= 0) Sides.Draw(this, at, 6, Sides.SignOf(now.Owner[v]), side, new Color("0a141b"));
+            else Icon(this, "vent", at, 14, side);
         }
         _crowds.Clear();
         for (int i = 0; i < now.Count; i++)
@@ -200,26 +201,33 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 var foot = new Rect2(at - new Vector2(building.Wide, building.Deep) * scale, new Vector2(building.Wide, building.Deep) * scale * 2);
                 DrawRect(foot.Grow(1.5f), new Color(0, 0, 0, 0.7f));
                 // A building out of sight is only an outline: it was there when somebody looked last.
-                if (now.Remembered[i]) { DrawRect(foot, TeamColour[now.Team[i]], false, 1.5f); continue; }
-                DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
+                if (now.Remembered[i]) { DrawRect(foot, Sides.ColourOf(now.Player[i]), false, 1.5f); continue; }
+                DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : Sides.ColourOf(now.Player[i]).Darkened(0.12f));
                 continue;
             }
             // Units close together become one larger mark, so that a fight shows two sides and not a heap of dots.
             float size = now.Kind[i] switch { Mover.Ship => 9, Mover.Foot => 6.5f, _ => 7.5f };
-            int near = _crowds.FindIndex(c => c.Team == now.Team[i] && c.Ship == (now.Kind[i] == Mover.Ship) && c.At.DistanceTo(at) < 11);
-            if (near < 0) { _crowds.Add((at, now.Team[i], size * size, 1, Battle.Selected.Contains(i), now.Kind[i] == Mover.Ship)); continue; }
+            int near = _crowds.FindIndex(c => c.Team == now.Team[i] && (c.Player == now.Player[i] || c.Team != Sides.Own) && c.Ship == (now.Kind[i] == Mover.Ship) && c.At.DistanceTo(at) < 11);
+            if (near < 0) { _crowds.Add((at, now.Team[i], now.Player[i], size * size, 1, Battle.Selected.Contains(i), now.Kind[i] == Mover.Ship)); continue; }
             var crowd = _crowds[near];
-            _crowds[near] = ((crowd.At * crowd.Count + at) / (crowd.Count + 1), crowd.Team, crowd.Area + size * size, crowd.Count + 1, crowd.Chosen || Battle.Selected.Contains(i), crowd.Ship);
+            _crowds[near] = ((crowd.At * crowd.Count + at) / (crowd.Count + 1), crowd.Team, crowd.Player, crowd.Area + size * size, crowd.Count + 1, crowd.Chosen || Battle.Selected.Contains(i), crowd.Ship);
         }
-        foreach ((Vector2 at, int team, float area, _, bool picked, bool ship) in _crowds)
+        foreach ((Vector2 at, int team, int player, float area, _, bool picked, bool ship) in _crowds)
         {
             float size = Math.Min(17, Mathf.Sqrt(area));
             Color edge = picked ? Colors.White : new Color(0, 0, 0, 0.75f);
             // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
-            if (team != Battle.Player) { Diamond(at, size * 0.74f + 1.8f, edge); Diamond(at, size * 0.74f, TeamColour[team]); continue; }
+            if (team != Sides.Own)
+            {
+                if (Sides.Many) { Sides.Draw(this, at, size * 0.70f, Sides.SignOf(team), Sides.Colour(team), edge); continue; }
+                Diamond(at, size * 0.74f + 1.8f, edge);
+                Diamond(at, size * 0.74f, Sides.Colour(team));
+                continue;
+            }
+            Color mine = player == Battle.Player ? Mine : Sides.ColourOf(player);
             // Buildings are squares, vehicles and squads are round, ships have the shape of a hull.
-            if (ship) { Hull(at, size * 0.62f + 1.8f, edge); Hull(at, size * 0.62f, Mine); }
-            else { DrawCircle(at, size * 0.56f + 1.7f, edge, true, -1, true); DrawCircle(at, size * 0.56f, Mine, true, -1, true); }
+            if (ship) { Hull(at, size * 0.62f + 1.8f, edge); Hull(at, size * 0.62f, mine); }
+            else { DrawCircle(at, size * 0.56f + 1.7f, edge, true, -1, true); DrawCircle(at, size * 0.56f, mine, true, -1, true); }
         }
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)

@@ -83,11 +83,11 @@ public partial class Battle
         if (Pending != null) return (Pending.Value, CellAt(place), later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
-        return Now.Team[HoverUnit] == Player ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
+        return !IsEnemy(HoverUnit) ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }
 
     /// <summary>The selected engineers, when something under the mouse is theirs to repair.</summary>
-    private int[] Helpers(int unit) => unit < 0 || Now.Team[unit] != Player || !Now.Alive[unit] || Now.Kind[unit] == Mover.Foot || Now.Health[unit] >= 0.999f ? []
+    private int[] Helpers(int unit) => unit < 0 || IsEnemy(unit) || !Now.Alive[unit] || Now.Kind[unit] == Mover.Foot || Now.Health[unit] >= 0.999f ? []
         : [.. Selected.Where(i => i != unit && Match.World.Types[Now.Type[i]].Repairs).Order()];
 
     /// <summary>The middle of a cell, on the ground as it is drawn.</summary>
@@ -139,9 +139,9 @@ public partial class Battle
         if (Selected.Count == 0) return;
         OrderKind? pending = Pending;
         EndPending(queue);
-        int unit = UnitAt(screen, force ? null : 1 - Player);
+        int unit = UnitAt(screen, force ? null : team => team != Side);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
-        if (pending == null && !force && UnitAt(screen, Player) is >= 0 and var friend && Helpers(friend) is { Length: > 0 } crews)
+        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && Helpers(friend) is { Length: > 0 } crews)
         {
             Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));
             Mark(Now.Place[friend], new Color("7fd0ff"));
@@ -177,7 +177,7 @@ public partial class Battle
 
     private void Submit(Command order)
     {
-        if (_demo) return;
+        if (_demo || Watching) return;
         (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
         if (Planning && order.Kind == OrderKind.None) TakeFromPlan(order.Units.Contains); // Stop takes back the plan too
