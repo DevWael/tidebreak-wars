@@ -117,6 +117,7 @@ public partial class Battle
         _flash.Color = _flash.Color with { A = Strikes.Flash * most };
         _flash.Visible = Strikes.Flash > 0.004f;
         _sounds.Hush(Strikes.Hush);
+        _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
         TellCountdowns();
     }
 
@@ -157,17 +158,14 @@ public partial class Battle
             case EventKind.Launched:
                 Alerts.Add(AlertKind.Strike, place, type: happened.Other).Text = ours ? "Your strike will hit here" : "The enemy strikes here";
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
-                _sounds.Play("alarm");
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
-                if (PowerSource(happened.Other, happened.Unit) is { } source && LaunchSound(Power.Of(Match.World.Types[happened.Other])!) is { } sound) _sounds.PlayAt(sound, source);
+                if (PowerSource(happened.Other, happened.Unit) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(LaunchSound(launched), source);
                 break;
             case EventKind.CalledOff:
                 Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your strike was stopped" : "The enemy's strike was stopped";
                 Announce(ours ? "Your strike was stopped before it could hit" : "The strike is stopped", ours ? Look.Danger : Look.Good);
-                _sounds.StopAlarm();
                 break;
             case EventKind.Struck:
-                _sounds.StopAlarm();
                 HearHit(Power.Of(Match.World.Types[happened.Other])!, place);
                 break;
         }
@@ -179,10 +177,10 @@ public partial class Battle
         {
             case Works.Wave: _sounds.Play("wave"); break;
             case Works.Hits when power.Aim == Aim.Line: _sounds.PlayAt("hammer", place); break;
-            case Works.Hits when power.Spread > 0: _sounds.PlayAt("blast", place, 90); break;
+            case Works.Hits when power.Spread > 0: _sounds.PlayAt("blast", place, 90, Weight.Big); break;
             case Works.Shells: _sounds.PlayAt("hammer", place); break;
             case Works.Bolts: _sounds.PlayAt("thunder", place, 120); break;
-            case Works.Swarm: _sounds.PlayAt("explode", place, 90); break;
+            case Works.Swarm: _sounds.PlayAt("explode", place, 90, Weight.Big); break;
             case Works.Beam or Works.Storm: break; // they have a sound of their own that moves with them
             default:
                 _sounds.Play("nuke");
@@ -192,12 +190,17 @@ public partial class Battle
     }
 
     /// <summary>What everybody near the building hears when it launches.</summary>
-    private static string? LaunchSound(Power power) => power.Works switch
+    public static string LaunchSound(Power power) => power.Works switch
     {
         Works.Wave => "gates",
-        Works.Hits when power.Aim == Aim.Line || power.Health > 0 => null,
-        Works.Hits => "launch",
-        _ => null,
+        Works.Hits when power.Aim == Aim.Line => "start_hammer",
+        Works.Hits when power.Health > 0 => "start_bomber",
+        Works.Shells => "start_gun",
+        Works.Beam => "start_sun",
+        Works.Bolts => "start_storm",
+        Works.Storm => "start_ash",
+        Works.Swarm => "start_swarm",
+        _ => "launch",
     };
 
     private Vector3? PowerSource(int type, int player)

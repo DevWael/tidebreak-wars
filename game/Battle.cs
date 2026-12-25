@@ -194,6 +194,7 @@ public partial class Battle : Node3D
         FixSubgroup();
         Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
+        HearVolleys();
         Discover();
         LeaveTrails();
         WatchSky();

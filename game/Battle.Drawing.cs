@@ -293,7 +293,7 @@ public partial class Battle
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Air && !Now.Landed[i])
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
-            if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, 900); }
+            if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, 900, again: true); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);

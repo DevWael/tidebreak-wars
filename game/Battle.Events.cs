@@ -81,8 +81,22 @@ public partial class Battle
     private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
     {
         _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
-        string sound = gun.Id switch { "lance-guns" => "bolt", "deck-gun" => "naval", _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", Flight.Torpedo => "torpedo", _ => "naval" } };
-        _sounds.PlayAt(sound, from, gun.Flight switch { Flight.Instant => 90, Flight.Beam => 260, _ => 40 });
+        (string sound, int gap) = Sounds.ShotOf(gun);
+        _sounds.PlayAt(sound, from, gap);
+        // The rest of the volley follows one by one, as each of them is heard where it lands.
+        for (int n = 1; n < gun.Volley; n++) _volleys.Add((_clock + n * gun.Spacing * TickLength, sound, gap, from));
+    }
+
+    private readonly List<(double When, string Sound, int Gap, Vector3 From)> _volleys = [];
+
+    private void HearVolleys()
+    {
+        for (int n = _volleys.Count - 1; n >= 0; n--)
+        {
+            if (_volleys[n].When > _clock) continue;
+            _sounds.PlayAt(_volleys[n].Sound, _volleys[n].From, _volleys[n].Gap, softer: 2);
+            _volleys.RemoveAt(n);
+        }
     }
 
     /// <summary>Where a shot flew that is gone now: the nearest of its kind in the last picture. The rules know no heights.</summary>
@@ -130,7 +144,12 @@ public partial class Battle
                 bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0;
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
                 _effects.Impact(landed, spot2, struck, wet);
-                if (landed.Flight != Flight.Beam) _sounds.PlayAt(landed.Blast > 3000 ? "blast" : landed.Flight == Flight.Instant ? "ping" : struck ? "hit" : "splash", spot2, landed.Flight == Flight.Instant ? 110 : 70);
+                if (landed.Flight != Flight.Beam)
+                {
+                    (string sound, int gap) = Sounds.ImpactOf(landed, struck);
+                    _sounds.PlayAt(sound, spot2, gap);
+                    if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2, 300); // burning fuel, once for a few rockets
+                }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
                 if (!struck) break;
                 if (Now.Team[happened.Other] != Player) break;

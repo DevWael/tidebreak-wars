@@ -1,6 +1,6 @@
 #!/bin/sh
 # Everything that has to pass before a branch goes into main: the build, the documents, the rules, the self-test in groups
-# that four processors can carry, and the graphics budget. About 15 minutes. Do not build or take pictures meanwhile.
+# that four processors can carry, the sound of a large battle, and the graphics budget. About 15 minutes. Do not build or take pictures meanwhile.
 #   tools/test_all.sh [FOLDER]      FOLDER keeps the full reports and the pictures of the self-test
 here=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d)}
@@ -24,6 +24,7 @@ done
 for part in $(sed -n 's/^for part in ${PARTS:-\(.*\)}; do$/\1/p' "$here/tools/selftest.sh" | head -1); do
     case " $known " in *" $part "*) ;; *) echo "FAIL part $part of the self-test is in no group of tools/test_all.sh"; failed=1 ;; esac
 done
+timeout 200 "$GODOT" --headless --path "$here/game" -- --soundtest > "$out/sound.txt" 2>&1; grep -q "^SOUNDTEST PASS" "$out/sound.txt"; say $? "sound of a large battle"; grep "^FAIL" "$out/sound.txt"
 timeout 300 "$GODOT" --headless --path "$here/game" -- --budget > "$out/budget.txt" 2>&1; grep -q "^BUDGET PASS" "$out/budget.txt"; say $? budget; grep "^FAIL" "$out/budget.txt"
 [ $failed = 0 ] && echo "ALL PASS" || echo "NOT READY: reports in $out"
 exit $failed

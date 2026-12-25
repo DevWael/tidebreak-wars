@@ -1,0 +1,127 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// What has to be right, whatever the battle was like.
+public partial class SoundTest
+{
+    private void Judge(Battle battle, SoundCount tally)
+    {
+        int Of(int[] counts, params Weight[] weights) => weights.Sum(w => counts[(int)w]);
+        Weight[] great = [Weight.Warning, Weight.Own, Weight.Big];
+        Check("no sound was cut off by one that matters less", tally.Upside == 0, $"{tally.Upside}");
+        Check("no warning, no answer and no big weapon had to give way", Of(tally.Cut, great) == Of(tally.Renewed, great) && Of(tally.Left, great) == 0, $"{Of(tally.Cut, great) - Of(tally.Renewed, great)} cut, {Of(tally.Left, great)} without room");
+        Check("not more play at once than there is room for", tally.Most <= Mixer.Room, $"{tally.Most}");
+        Check("the sum is not clipped", _out.Peak < Mathf.DbToLinear(-0.4f), $"{Mathf.LinearToDb(_out.Peak):F1} dB");
+        Check("the battle is as loud as a battle, and not louder", _out.Loudness() is > -20 and < -13, $"{_out.Loudness():F1} LUFS");
+        Check("the alarm sounds exactly as long as a strike is on its way", _alarmWrong <= 3 && _alarmed > 300, $"{_alarmWrong} of {_alarmed} pictures wrong");
+        Check("the sounds cost less than a tenth of a millisecond in a picture", Sounds.Spent / System.Diagnostics.Stopwatch.Frequency * 1000 / Math.Max(1, _pictures) < 0.1);
+    }
+
+    private int _alarmWrong, _alarmed, _pictures;
+
+    /// <summary>Call it in every picture.</summary>
+    private void WatchAlarm(Battle battle)
+    {
+        _pictures++;
+        bool due = battle.Now.Strikes.Any(s => s.Done == 0 && battle.Now.Tick < s.Start + s.Power.Warning);
+        if (due) _alarmed++;
+        if (due && !battle.Sounds.AlarmPlaying) _alarmWrong++;
+    }
+
+    private async Task Examine(Battle battle)
+    {
+        Sounds sounds = battle.Sounds;
+        battle.Paused = true;
+        await Frames(2);
+        sounds.Voices.ProcessMode = ProcessModeEnum.Disabled;
+        await Until(() => !sounds.Mixer.Playing.Any(), 8); // the battle fades away
+
+        // A weapon fires at least this often, with its ability and all. What it sounds like must be able to begin as often.
+        var silent = new List<string>();
+        foreach (UnitType type in battle.Match.World.Types.All)
+            foreach (Weapon gun in type.Guns)
+            {
+                int faster = type.Ability == Ability.None ? 100 : Math.Min(100, type.Ability.Reload), tick = 1000 / Tide.TicksPerSecond;
+                (string name, int gap) = Sounds.ShotOf(gun);
+                if (gap >= gun.Reload * tick * faster / 100) silent.Add($"{type.Id} {gun.Id} fires every {gun.Reload * tick * faster / 100} ms, {name} waits {gap}");
+                if (gun.Volley > 1 && gap >= 2 * gun.Spacing * tick) silent.Add($"a volley of {gun.Id}: {name} waits {gap}");
+            }
+        Check("every weapon is heard each time it fires", silent.Count == 0, string.Join("; ", silent));
+
+        string[] starts = [.. Power.All.Select(Battle.LaunchSound)];
+        Check("every weapon of mass destruction is heard when it is launched", starts.All(s => sounds.Has(s) && Sounds.WeightOf(s) == Weight.Big), string.Join(", ", starts));
+        Check("the ten of the countries do not sound like each other", Power.All.Where(p => p.Works != Works.Hits || p.Aim == Aim.Line || p.Health > 0).Select(Battle.LaunchSound).Distinct().Count() == 8);
+
+        // The laser, four times a second for three seconds.
+        int before = sounds.Tally.Played.Sum();
+        Vector3 here = new(_middle.X, 4, _middle.Y);
+        battle.LookFrom(_middle, 205, 0);
+        for (int n = 0; n < 12; n++) { sounds.PlayAt("laser", here, Sounds.ShotOf(battle.Match.World.Types.Weapons.First(w => w.Flight == Flight.Beam)).Gap); await Wait(0.25); }
+        Check("a laser is heard with every shot", sounds.Tally.Played.Sum() - before == 12, $"{sounds.Tally.Played.Sum() - before} of 12");
+
+        // From here on only the test asks for sounds.
+        sounds.ProcessMode = ProcessModeEnum.Always;
+        battle.ProcessMode = ProcessModeEnum.Disabled;
+        sounds.Voices.ProcessMode = ProcessModeEnum.Disabled;
+
+        // The alarm goes on after its end.
+        for (int n = 0; n < 3; n++) { sounds.Alarm(true, false, 1 / 60f); await Frames(1); }
+        AudioStreamPlayer alarm = sounds.GetChildren().OfType<AudioStreamPlayer>().Single(p => p.Stream is AudioStreamOggVorbis { LoopOffset: > 0 });
+        double length = alarm.Stream.GetLength();
+        alarm.Seek((float)length - 0.5f);
+        for (int n = 0; n < 90; n++) { sounds.Alarm(true, false, 1 / 60f); await Frames(1); }
+        Check("the alarm goes on for as long as it has to", sounds.AlarmPlaying && alarm.GetPlaybackPosition() < length, $"{length:F1} s long");
+        for (int n = 0; n < 60; n++) { sounds.Alarm(false, false, 1 / 60f); await Frames(1); }
+        Check("and ends with the hit", !sounds.AlarmPlaying);
+        sounds.Hush(1); // no sea and no music for the rest
+
+        // Room for 32: soft tones everywhere, then something that matters more, and something that matters less.
+        await Until(() => !sounds.Mixer.Playing.Any(), 5);
+        AudioStream[] tone = [Tone(196, 6)], silence = [Tone(196, 2)];
+        void Ask(string name, AudioStream[] clips, Weight weight, int n) => sounds.Mixer.Ask(name, clips, here + new Vector3(n % 8 * 6 - 24, 0, n / 8 * 6 - 12), clips == tone ? -24 : -75, weight, 0.04, false);
+        for (int n = 0; n < Mixer.Room; n++) Ask($"tone{n}", tone, Weight.Near, n);
+        await Wait(1);
+        int[] cut = [.. sounds.Tally.Cut], left = [.. sounds.Tally.Left];
+        _out.Clear();
+        await Wait(0.8);
+        _out.Listen();
+        double calm = Bend();
+        _out.Clear();
+        for (int n = 0; n < 5; n++) { Ask($"great{n}", silence, Weight.Big, n); await Wait(0.15); }
+        _out.Listen();
+        double steal = Bend();
+        Check("what matters more gets its place at once", sounds.Mixer.Playing.Count(p => p.Weight == Weight.Big) == 5 && sounds.Tally.Cut[(int)Weight.Near] - cut[(int)Weight.Near] == 5);
+        Check("a sound that is cut off does not click", calm > 0 && steal < calm * 2.5, $"{steal / calm:F2} times the sharpest bend of the tones themselves");
+        for (int n = 0; n < 5; n++) Ask($"small{n}", silence, Weight.Small, n);
+        await Frames(2);
+        Check("what matters less waits outside", sounds.Tally.Left[(int)Weight.Small] - left[(int)Weight.Small] == 5 && sounds.Mixer.Playing.Count() == Mixer.Room, $"{sounds.Mixer.Playing.Count()}");
+
+        // Forty equal ones at one place are one sound, only louder.
+        int played = sounds.Tally.Played.Sum(), joined = sounds.Tally.Joined.Sum();
+        for (int n = 0; n < 40; n++) sounds.Mixer.Ask("many", silence, here + new Vector3(n % 5, 0, n / 5), -75, Weight.Big, 0.04, false);
+        await Frames(2);
+        Check("forty equal ones at one place become one", sounds.Tally.Played.Sum() - played == 1 && sounds.Tally.Joined.Sum() - joined == 39);
+    }
+
+    /// <summary>The sharpest bend in what was heard. A tone that stops at once bends about 35 times sharper than it does by itself.</summary>
+    private double Bend()
+    {
+        double most = 0;
+        for (int n = 2; n < _out.Heard.Count; n++) most = Math.Max(most, Math.Abs(_out.Heard[n].X - 2 * _out.Heard[n - 1].X + _out.Heard[n - 2].X));
+        return most;
+    }
+
+    private static AudioStreamWav Tone(float pitch, float seconds)
+    {
+        const int rate = 44100;
+        var data = new byte[(int)(rate * seconds) * 2];
+        for (int n = 0; n < data.Length / 2; n++)
+            BitConverter.TryWriteBytes(data.AsSpan(n * 2), (short)(20000 * Math.Min(1, n / 4000.0) * Math.Min(1, (data.Length / 2 - n) / 4000.0) * Math.Sin(Math.Tau * pitch * n / rate)));
+        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data };
+    }
+
+    private async Task Wait(double time) => await ToSignal(GetTree().CreateTimer(time), SceneTreeTimer.SignalName.Timeout);
+    private async Task Until(Func<bool> done, double most) { for (int n = 0; n < most * 60 && !done(); n++) await Frames(1); }
+}
