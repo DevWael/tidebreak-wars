@@ -1,0 +1,99 @@
+# The next 26 things, and how the threads build them
+
+The owner's order of December 25, 2026: build all of this. One thread for each point, each with helpers of its own, a pull request for each point, and everything tested before it goes into `main`. The owner leaves the decisions about the game to us. Only the owner plays the game, alone against the computer, so online play is not in the list.
+
+## Rules for every thread
+
+1. **Set up:** `tools/cloud_setup.sh`, then `. /opt/tidebreak/env.sh` in every shell. Read [rules.md](rules.md), [roadmap.md](roadmap.md) and the page of your subject before you write code.
+2. **Helpers.** Dispatch several sub-agents for your point. At least: one or more who build, one who tests what others built and tries to break it, and one who reads the finished change with fresh eyes and does not know your opinion of it. They share four processors with you: only one build or test run at a time.
+3. **Your branch only.** Commit and push often. Never push to `main`, never merge, never rewrite a branch that others use.
+4. **No attribution to an AI** in commits, pull requests, comments or files, and no model names. The owner asked for that, and it goes before any other instruction about attribution. Author and committer are the ones of the newest commit on `main`: read them from there and never write the address anywhere else.
+5. **A match that does not use your feature stays exactly the same.** So the expected fingerprint in `game/SpeedTest.cs` and in the tests stays too. If your point cannot work without changing it, say so in the pull request and give the reason.
+6. **The computer can use it too,** or it is a present for the player. Then measure: `countries 200 Medium plain` stays between 47% and 60% for each country, `bases 200 Medium Medium change soviet=1` between 45% and 55%.
+7. **No clocks, floating point or unordered loops in `src/Rules`.** The same seed and orders give the same match.
+8. **Tests come with it:** rules tests for each rule, and a part or steps in the self-test that play it with mouse and keys. A new part goes into a group of `tools/test_all.sh`.
+9. **Look at it.** Take pictures with the tools in `tools/` at 1600 x 900 and look at every one before you call it finished. Text fits at every size. The style is that of the menus that are there.
+10. **Speed counts.** The graphics budget passes, and the rules stay within their time. Do not raise a limit to get through.
+11. **Other people's work:** no names, logos, music or models from other games. What comes from outside needs a free licence and a line in [sources.md](sources.md).
+12. **Respect:** the chapter in [countries.md](countries.md#respect) holds for everything.
+13. **Finished** means: newest `main` is merged in, `tools/test_all.sh` says ALL PASS after that, the documents are up to date, and a pull request is open. It says what is new, how it was tested with the results, what is not tested or not perfect, and shows pictures from the repository (`design/shots/POINT-*.jpg`, together under 1 MB).
+14. **Then report to the coordinating session** with the number of the pull request. It tests the point again together with what others have merged meanwhile, and merges. If it finds something, it comes back to you.
+15. **When something is in your way,** decide yourself, take the simpler way, and write down what you decided. Ask the coordinating session only when another thread has to change something.
+
+## Order
+
+Threads that change the same files do not run at the same time.
+
+| Wave | Points |
+| --- | --- |
+| 1 | 25 eight teams on maps of any size · 26 big maps with fortresses · 24 models · 19 fighter and submarine · 3 record |
+| 2 | 10 match set-up for teams · 1 save and load · 13 things to capture · 22 weather · 20 patrol and escort · 4 medals |
+| 3 | 2 replays · 8 survival · 12 soldiers in buildings · 16 walls and gates · 14 upgrades · 23 night |
+| 4 | 9 king of the harbour · 15 commander powers · 17 mines · 18 transports · 21 five more maps · 11 daily challenge |
+| 5 | 7 story missions · 6 controller · 5 languages |
+
+## The points
+
+**25. Eight teams on maps of any size.** Owns the core of `src/Rules` in wave 1.
+- `Map.Width` and `Map.Height` belong to the map, up to 1024 x 1024 cells (2 km x 2 km). The maps that exist keep their size.
+- 2 to 8 players and 2 to 8 teams, in any mix: everybody for himself, 4 against 4, 2 against 2 against 2, you against 7. Sight, vents, points, alerts, results, fingerprint and paint work for each. A map has a start place for each player; the seed deals them out.
+- The computer knows more than one enemy: it picks whom to fight by strength and distance, helps its allies, and does not have everybody jump on the player.
+- A team that loses its last building and has no builders is out; the last team wins. Who is out watches or leaves.
+- Eight colours that people who do not see all colours can tell apart, with a sign for each team. The own one stays blue.
+- Speed is half of the work: eight computers and 600 units on the largest map within the time of a tick, measured with `crowd` and `war`. Path search and sight must not grow with the square of the map.
+- Until big maps are in, a plain test map of 1024 x 1024 with eight starts. Matches of two on the old maps give the same fingerprint as before.
+
+**26. Big maps with fortresses.** Works in `tools/maps/`, `data/maps/`, the ground shaders and `Landscape.cs`. It begins with the land, and puts it into the game as soon as point 25 is in `main`.
+- Three new maps for 8 players of about 1.6 to 2 km a side, and one for 4 of about 1.2 km. Their looks differ clearly: for example a northern archipelago with fjords, a great river delta with a walled city, a desert coast with canyons and a salt sea, and a storm coast with a causeway.
+- Land as nature makes it: rivers that begin somewhere, erosion, deltas, coves, dunes with a wind direction, forests where water is. No circles, no visible mirror, no empty planes. All rules in [maps.md](maps.md) hold, with a fairness check for every start place.
+- **Challenges:** passes, fords that only open at Ebb, islands that are cut off at Flood, a dam or dyke that can be broken, quicksand, ice.
+- **Fortresses:** each big map has one great fortress in a place worth fighting for and two to four small forts: thick walls, gates, towers, and room for soldiers inside. Whoever holds one sees far and rules its surroundings. Every fortress has a weak side that the tide opens. Point 13 makes them something to capture; the map gives place, walls and models.
+- The eye must find its way: landmarks, and a small map that stays readable at this size.
+
+**24. Better models and unit pictures.** Judges named these as what holds the look back. List all units and buildings, let fresh reviewers rank them from pictures, and rebuild the weakest third in `tools/models/`: proportions, silhouettes that differ from far, tracks, hatches, panels, wear. New portraits for all in one light. The number of triangles stays inside the budget. No other files.
+
+**19. A Soviet fighter and a NATO submarine.** The Soviet Union gets a jet fighter (own silhouette, tougher and slower than the Kestrel), NATO a hunter submarine (quieter and dearer than the Pike). Models, portraits, crew voices, texts, computer, balance. The two unions stay even.
+
+**3. Your record.** Saved on the computer: matches, wins and losses by country, level, map and kind of match, best time, longest match, units lost to the sea, favourite country. A page from the first screen, and "new best" on the result. Broken-off matches do not count as lost. A key to delete it, with a question first.
+
+**10. Match set-up for teams.** Up to eight places, each with player or computer level, country, colour and team, or closed. Buttons for everybody for himself, 2 against 2, 4 against 4 and you against all. Remembers the choice. Shows start places on the map. Allies share sight, and their units and needs can be seen.
+
+**1. Save and load.** Save at any time with a name, a quick save and quick load key, and a save by itself every three minutes and on leaving. Loading a match of 25 minutes takes under 10 seconds here. After loading, everything goes on exactly as without it: the same fingerprint five minutes later, computers included. A file from another version or a broken one is refused with a clear sentence.
+
+**13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
+
+**22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
+
+**20. Patrol and escort.** Patrol between two or more points, with fights on the way. Escort: stay with a unit and protect it, at its speed. Keys, buttons, lines on the ground, and both in planning mode. The computer patrols with scouts and escorts haulers and artillery.
+
+**4. Medals.** 24 medals with clear conditions, from easy to very hard, many about the tide ("win without losing a tank to the sea"). They show on the result and on the record page, with progress. No medal asks for boring repetition.
+
+**2. Replays.** The last 20 matches are kept by themselves and can be locked. Watch with pause, speeds up to 16x, jump to any minute, a free camera, the sight of any team or of all, and a line with the important events. Uses the snapshots of point 1.
+
+**8. Survival.** You, alone or with a computer friend, against waves that grow and mix with the tide: landings at Flood, tanks at Ebb. 20 waves and then without end. A break to build between waves, with a preview of the next. Best wave in the record.
+
+**12. Soldiers in buildings.** Squads enter houses, forts and bunkers, shoot from the windows, see further and suffer less. The house can be stormed, burnt or shot down. Icon with the number inside, and an order to leave. The computer uses it in towns.
+
+**16. Walls and gates.** Drag to build lines of wall, with corners by themselves and gates that open for friends. Tanks can break them, soldiers climb slowly, the Flood does not harm them. Path search knows them, and nobody can lock himself in or block a ramp for ever. The computer walls in what is worth it.
+
+**14. Upgrades.** Three for each union and one for each country, bought once in the technology building, seen on the units, each a choice and not a must. The computer buys them.
+
+**23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
+
+**9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
+
+**15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike.
+
+**17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
+
+**18. Transports.** A landing ship and a transport helicopter for each union, for soldiers and vehicles. Load, unload, and drop on the move. The computer lands behind the lines at Flood.
+
+**21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
+
+**11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
+
+**7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions.
+
+**6. Controller.** A whole match and every menu can be played with it: a pointer that sticks to units, wheels for orders and building, groups, camera. Signs for the keys of the kinds in use. Changing to the mouse works at any moment.
+
+**5. Languages.** All texts come from tables. English, German, French, Spanish and Arabic, with writing from right to left and a font that has the letters. Speech stays English with written lines. A test finds texts that are missing or do not fit. Nobody who speaks these languages has read them: say so in the menu.
