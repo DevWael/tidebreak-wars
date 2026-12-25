@@ -9,8 +9,8 @@ public class BridgeTests
     private readonly World _world = new(1, 20, WorldSettings.Match, map: new Map("Nile Delta"));
     private Map Land => _world.Map;
     private static readonly int Speed = Today.Unit(Mover.Tank).Speed;
-    private static int At(int[] mm) => Map.CellAt(mm[0], mm[1]);
-    private static int Middle(Bridge bridge) => Map.CellAt((bridge.Plan.From[0] + bridge.Plan.To[0]) / 2, (bridge.Plan.From[1] + bridge.Plan.To[1]) / 2);
+    private static int At(int[] mm) => Grid.CellAt(mm[0], mm[1]);
+    private static int Middle(Bridge bridge) => Grid.CellAt((bridge.Plan.From[0] + bridge.Plan.To[0]) / 2, (bridge.Plan.From[1] + bridge.Plan.To[1]) / 2);
     private void Run(double seconds) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) _world.Step(); }
     private int Kind(string id) => Array.FindIndex(GroundKind.All, g => g.Id == id);
 
@@ -21,7 +21,7 @@ public class BridgeTests
         return finder.Find(0, Tread.Tracks, Speed, Land.Home(0, Mover.Land), Land.Home(1, Mover.Land), tick, []) ? finder.Duration / Tide.TicksPerSecond : -1;
     }
 
-    private void Break(int bridge) => _world.HurtBridges(Map.CentreX(Middle(Land.Bridges[bridge])), Map.CentreY(Middle(Land.Bridges[bridge])), 1, World.BridgeHealth * 100);
+    private void Break(int bridge) => _world.HurtBridges(Grid.CentreX(Middle(Land.Bridges[bridge])), Grid.CentreY(Middle(Land.Bridges[bridge])), 1, World.BridgeHealth * 100);
 
     [Fact]
     public void Bridges_carry_tanks_at_every_tide_and_stop_ships()
@@ -40,7 +40,7 @@ public class BridgeTests
     [Fact]
     public void Without_bridges_tanks_wait_for_the_Ebb_and_ships_sail_up_the_river()
     {
-        int sea = Land.Home(0, Mover.Ship), river = Map.CellAt(320_000, 560_000);
+        int sea = Land.Home(0, Mover.Ship), river = Grid.CellAt(320_000, 560_000);
         Assert.NotEqual(Land.Region(Mover.Ship, sea), Land.Region(Mover.Ship, river));
         for (int n = 0; n < 3; n++) Break(n);
         Assert.All(Land.Bridges, b => Assert.False(b.Stands));
@@ -64,7 +64,7 @@ public class BridgeTests
     {
         int middle = Middle(Land.Bridges[0]), on = _world.Add(Mover.Tank, 0, middle), beside = _world.Add(Mover.Tank, 0, At(Land.Bridges[0].Plan.From) - 8), ship = _world.Add(Mover.Ship, 1, Land.Home(1, Mover.Ship));
         _world.KeepEvents = true;
-        (_world.X[on], _world.Y[on]) = (Map.CentreX(middle), Map.CentreY(middle)); // new units never appear on a bridge
+        (_world.X[on], _world.Y[on]) = (Grid.CentreX(middle), Grid.CentreY(middle)); // new units never appear on a bridge
         Break(0);
         Assert.Equal((false, true, true), (_world.Alive[on], _world.Alive[beside], _world.Alive[ship]));
         Assert.Contains(_world.Events, e => e.Kind == EventKind.BridgeDown && e.Other == 0);
@@ -75,7 +75,7 @@ public class BridgeTests
     public void Tanks_break_a_bridge_when_they_are_told_to_fire_at_it()
     {
         int middle = Middle(Land.Bridges[0]);
-        int[] tanks = [.. Enumerable.Range(0, 5).Select(n => _world.Add(Mover.Tank, 0, At(Land.Bridges[0].Plan.From) - 14 + (n - 2) * 3 * Map.Width))];
+        int[] tanks = [.. Enumerable.Range(0, 5).Select(n => _world.Add(Mover.Tank, 0, At(Land.Bridges[0].Plan.From) - 14 + (n - 2) * 3 * Grid.Width))];
         _world.Give(new Command(0, OrderKind.ForceFire, middle, -1, tanks));
         Run(8);
         Assert.True(Land.Bridges[0].Stands && _world.Bridges[0] < World.BridgeHealth * 100);
@@ -102,20 +102,20 @@ public class BridgeTests
     public void A_tank_on_its_way_finds_another_when_the_bridge_falls()
     {
         int tank = _world.Add(Mover.Tank, 0, Land.Front(0));
-        _world.Give(new Command(0, OrderKind.Move, Map.CellAt(320_000, 330_000), -1, [tank]));
+        _world.Give(new Command(0, OrderKind.Move, Grid.CellAt(320_000, 330_000), -1, [tank]));
         Run(3);
         Break(0);
         Run(110);
         Assert.True(_world.Alive[tank]);
-        Assert.True(World.DistanceTo(_world.CellOf(tank), Map.CellAt(320_000, 330_000)) < 20_000L * 20_000, $"it is at {_world.X[tank] / 1000} {_world.Y[tank] / 1000}");
+        Assert.True(Grid.Between(_world.CellOf(tank), Grid.CellAt(320_000, 330_000)) < 20_000L * 20_000, $"it is at {_world.X[tank] / 1000} {_world.Y[tank] / 1000}");
     }
 
     [Fact]
     public void Houses_let_only_soldiers_in_and_protect_them()
     {
-        int house = Enumerable.Range(0, Map.Cells).First(c => Land.Kind[c] == Kind("house") && Land.Kind[c + 1] == Kind("house") && Land.Kind[c + Map.Width] == Kind("house") && c % Map.Width > 130);
+        int house = Enumerable.Range(0, Grid.Cells).First(c => Land.Kind[c] == Kind("house") && Land.Kind[c + 1] == Kind("house") && Land.Kind[c + Grid.Width] == Kind("house") && c % Grid.Width > 130);
         Assert.True(Land.IsBarred(Mover.Land, house) && Land.IsBarred(Mover.Hover, house) && !Land.IsBarred(Mover.Foot, house));
-        int inside = _world.Add(_world.Types.Find("riflemen"), 0, house), outside = _world.Add(_world.Types.Find("riflemen"), 0, Map.CellAt(320_000, 330_000));
+        int inside = _world.Add(_world.Types.Find("riflemen"), 0, house), outside = _world.Add(_world.Types.Find("riflemen"), 0, Grid.CellAt(320_000, 330_000));
         Assert.True(_world.Types[_world.Type[inside]].Mover == Mover.Foot && TeamView.EyeOf(_world, inside) > TeamView.EyeOf(_world, outside) + 5000);
         Assert.Equal(50, Land.CoverAt(house));
         Assert.Equal(0, Land.CoverAt(_world.CellOf(outside)));
@@ -124,7 +124,7 @@ public class BridgeTests
     [Fact]
     public void Fields_are_mud_for_a_minute_after_the_Flood()
     {
-        int field = Enumerable.Range(0, Map.Cells).First(c => Land.Kind[c] == Kind("farm") && Land.Ground[c] is > 900 and < 1500);
+        int field = Enumerable.Range(0, Grid.Cells).First(c => Land.Kind[c] == Kind("farm") && Land.Ground[c] is > 900 and < 1500);
         int gone = Enumerable.Range(Tide.FallingAt, Tide.Cycle).First(t => Tide.Level(t) <= Land.Ground[field]);
         int dry = PathFinder.SpeedOn(Land, Tread.Tracks, Speed, field, 0), mud = PathFinder.SpeedOn(Land, Tread.Tracks, Speed, field, gone + 2);
         Assert.Equal(Speed * 90 / 100, dry);
@@ -136,8 +136,8 @@ public class BridgeTests
     [Fact]
     public void The_other_side_is_left_and_right_exchanged()
     {
-        int cell = Map.CellAt(101_000, 331_000);
-        Assert.Equal(Map.CellAt(539_000, 331_000), Land.Mirror(cell));
+        int cell = Grid.CellAt(101_000, 331_000);
+        Assert.Equal(Grid.CellAt(539_000, 331_000), Land.Mirror(cell));
         Assert.Equal(cell, Land.Mirror(Land.Mirror(cell)));
     }
 

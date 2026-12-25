@@ -21,7 +21,7 @@ public class OrderTests
         (World world, int tank) = OneTank();
         int startY = world.Y[tank], faces = world.FaceY[tank];
         Assert.True(faces > 0);
-        world.Give(new Command(0, OrderKind.Reverse, Home - 12 * Map.Width, -1, [tank]));
+        world.Give(new Command(0, OrderKind.Reverse, Home - 12 * Grid.Width, -1, [tank]));
         Run(world, 100);
         Assert.True(world.Y[tank] < startY - 10_000);
         Assert.True(world.FaceY[tank] > 900);
@@ -37,8 +37,8 @@ public class OrderTests
         Assert.Single(world.PlanOf(tank));
         int farthest = 0;
         for (int t = 0; t < 500; t++) { world.Step(); farthest = Math.Max(farthest, world.X[tank]); }
-        Assert.True(farthest > Map.CentreX(Home) + 24_000);
-        Assert.True(world.X[tank] < Map.CentreX(Home) - 24_000);
+        Assert.True(farthest > Grid.CentreX(Home) + 24_000);
+        Assert.True(world.X[tank] < Grid.CentreX(Home) - 24_000);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class OrderTests
         world.Give(new Command(0, OrderKind.Move, Home + 14, -1, [tank]));
         Run(world, 200);
         Assert.False(world.Locked[tank]);
-        Assert.True(world.X[tank] > Map.CentreX(Home) + 20_000);
+        Assert.True(world.X[tank] > Grid.CentreX(Home) + 20_000);
     }
 
     [Fact]

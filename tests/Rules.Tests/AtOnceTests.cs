@@ -62,8 +62,8 @@ public class AtOnceTests
     public void Many_units_that_are_ready_in_the_same_tick_drive_apart()
     {
         int home = World.Map.Home(0, Mover.Land);
-        int hangar = World.Add(Hangar, 0, Enumerable.Range(0, Map.Cells).Where(c => _match.CheckPlace(0, Hangar, c, false) == Site.Fine).MinBy(c => Math.Abs(c % Map.Width - home % Map.Width) + Math.Abs(c / Map.Width - home / Map.Width)));
-        World.Add(Plant, 0, Enumerable.Range(0, Map.Cells).Where(c => _match.CheckPlace(0, Plant, c, false) == Site.Fine).MinBy(c => Math.Abs(c % Map.Width - home % Map.Width) + Math.Abs(c / Map.Width - home / Map.Width)));
+        int hangar = World.Add(Hangar, 0, Enumerable.Range(0, Grid.Cells).Where(c => _match.CheckPlace(0, Hangar, c, false) == Site.Fine).MinBy(c => Math.Abs(c % Grid.Width - home % Grid.Width) + Math.Abs(c / Grid.Width - home / Grid.Width)));
+        World.Add(Plant, 0, Enumerable.Range(0, Grid.Cells).Where(c => _match.CheckPlace(0, Plant, c, false) == Site.Fine).MinBy(c => Math.Abs(c % Grid.Width - home % Grid.Width) + Math.Abs(c / Grid.Width - home / Grid.Width)));
         int before = _match.ArmySize(0);
         Set(30);
         for (int n = 0; n < 12; n++) Build(Skiff, hangar);

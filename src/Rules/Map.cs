@@ -2,7 +2,8 @@ namespace TidebreakWars.Rules;
 
 /// <summary>A place where brine-fire comes out of the seabed: whoever holds it earns by it.</summary>
 /// <param name="X">The middle in mm. The cell is the one where units are sent.</param>
-public sealed record Vent(string Name, int Cell, int X, int Y);
+/// <param name="Start">The start place it belongs to, on a map with more than two of them; -1 when it is nobody's.</param>
+public sealed record Vent(string Name, int Cell, int X, int Y, int Start = -1);
 
 /// <summary>
 /// The ground of a match, from a file of data/maps: heights, kinds of ground, start places, vents and salvage. The grid is
@@ -37,7 +38,10 @@ public sealed partial class Map
     public const int IceBreaks = Tide.RisingAt + 10 * Tide.TicksPerSecond;
     /// <summary>The kind of ground of each cell, a number in GroundKind.All.</summary>
     public readonly byte[] Kind;
-    /// <summary>In this order, and for the other side in the opposite order: vent n of one side is vent Length - 1 - n of the other.</summary>
+    /// <summary>
+    /// On a map with two start places in this order, and for the other side in the opposite order: vent n of one side is vent
+    /// Length - 1 - n of the other. With more start places in the order of the file, and Vent.Start says whose it is.
+    /// </summary>
     public readonly Vent[] Vents;
     /// <summary>Where the sea leaves salvage: on the flats, dry at Ebb. In the same mirrored order as the vents.</summary>
     public readonly int[] Salvage;
@@ -99,6 +103,12 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         for (int team = 0; team < 2; team++)
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
+        if (Plan.Starts.Length > 2)
+        {
+            Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
+            Vents = ManyVents(seed, race: mode == MatchMode.Vents);
+            return;
+        }
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
         Vents = seed is { } match && mode == MatchMode.Vents ? new Places(this, match).Vents() : PlannedVents(seed);
     }
@@ -128,10 +138,32 @@ public sealed partial class Map
     /// <summary>The places the seed chooses, those of side 0 first and those of side 1 in the opposite order.</summary>
     private static List<int[]> Pairs(IEnumerable<int[][][]> groups, ulong? seed)
     {
+        List<int[][]> chosen = Chosen(groups, seed);
+        return [.. chosen.Select(p => p[0]), .. chosen.AsEnumerable().Reverse().Where(p => p.Length > 1).Select(p => p[1])];
+    }
+
+    /// <summary>One of the choices of each group.</summary>
+    private static List<int[][]> Chosen(IEnumerable<int[][][]> groups, ulong? seed)
+    {
         var dice = new Random64((seed ?? 0) * 0x9E3779B97F4A7C15UL + 1703);
         for (int n = 0; n < 8; n++) dice.Next(2);
-        var chosen = groups.Select(g => g[seed == null ? 0 : dice.Next(g.Length)]).ToList();
-        return [.. chosen.Select(p => p[0]), .. chosen.AsEnumerable().Reverse().Where(p => p.Length > 1).Select(p => p[1])];
+        return [.. groups.Select(g => g[seed == null ? 0 : dice.Next(g.Length)])];
+    }
+
+    /// <summary>
+    /// The vents of a map with more than two start places. In a race only those groups count that lie on the seabed, open to
+    /// tanks at Ebb and to ships at Flood: everybody has to be able to take each of them, and none may be safe at home.
+    /// </summary>
+    private Vent[] ManyVents(ulong? seed, bool race)
+    {
+        List<int[][]> chosen = Chosen(Plan.Vents.Select(v => v.Places), seed);
+        var vents = new List<Vent>();
+        for (int g = 0; g < chosen.Count; g++)
+        {
+            if (race && chosen[g].Any(p => IsClosed(Mover.Land, Place(p), 0) || IsClosed(Mover.Ship, Place(p), Tide.FloodAt))) continue;
+            for (int n = 0; n < chosen[g].Length; n++) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], chosen[g].Length == Plan.Starts.Length ? n : -1));
+        }
+        return [.. vents];
     }
 
     private Vent[] PlannedVents(ulong? seed)

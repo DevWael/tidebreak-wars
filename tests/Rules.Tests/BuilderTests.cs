@@ -46,11 +46,11 @@ public class BuilderTests
             if (secret)
             {
                 // A large army and two more buildings in the far corner of the other base, where nobody comes in this time.
-                for (int n = 0; n < 20; n++) match.World.Add(match.World.Types.Find("halberd"), 0, 30 * Map.Width + 25);
-                match.World.Add(match.World.Types.Find("fusion-plant"), 0, 25 * Map.Width + 40);
+                for (int n = 0; n < 20; n++) match.World.Add(match.World.Types.Find("halberd"), 0, 30 * Grid.Width + 25);
+                match.World.Add(match.World.Types.Find("fusion-plant"), 0, 25 * Grid.Width + 40);
             }
             for (int t = 0; t < 3 * Minute / 2; t++) match.Step();
-            Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 0 && match.World.Type[i] == 0 && match.World.Views[1].HasMet(i) && match.World.CellOf(i) % Map.Width < 40);
+            Assert.DoesNotContain(Enumerable.Range(0, match.World.Count), i => match.World.Team[i] == 0 && match.World.Type[i] == 0 && match.World.Views[1].HasMet(i) && match.World.CellOf(i) % Grid.Width < 40);
             return [.. match.Log.Where(l => l.Command.Player == 1).Select(l => (l.Tick, l.Command.Kind, l.Command.Cell, l.Command.Type))];
         }
         List<(int, OrderKind, int, int)> open = Play(false);
