@@ -96,6 +96,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
+| **Moray** | 1,550 | 23 s | 1,400 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
 
 - **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
@@ -103,6 +104,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
   - Beware: Missile teams on the shore, other ships, and falling water.
   - Ebb: Kept to deep water. On the sand it still fires but cannot move. Flood: Its time. It sails over the flats and shells the lowland.
+- **Moray.** Hunter submarine. It hears other submarines from 55 m, stays hidden from sonar for longer than a Pike, and sinks ships and yards with homing torpedoes.
+  - Homing torpedoes: 370 x 2 ap every 8 s, 66 m. Damage a second: 92 to ships.
+  - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
+  - Beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
+  - Ebb: Hides only in the deep channels. When the sea falls it goes there by itself. Flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.
 
 ### Buildings
 
@@ -214,6 +220,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Sparrow Drone** | 120 | 4 s | 90 air | 22 m/s | 115 m | Drill Hall | — |
 | **Hornets** | 380 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
 | **Iron Zeppelin** | 2,400 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
+| **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
 
 - **Sparrow Drone.** The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
@@ -229,6 +236,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Full Steam: Twice as fast for 6 seconds.
   - Beware: Fighters, Skyguards and frigates. It cannot run.
   - Ebb: Leads an attack over the flats. Flood: The sea does not matter to it. It goes for the base.
+- **Comet.** Fighter. Tougher and slower than a Kestrel, with five heavy missiles. It guards the sky over the base and parks beside the Airship Mast.
+  - Heavy air missiles: 150 ap every 1.3 s, 70 m. Damage a second: 115 to aircraft.
+  - F, Head-On: Takes 40% less damage and loads faster for 5 seconds.
+  - Beware: Skyguard batteries and frigates. A Kestrel flies circles around it, and it cannot hit anything on the ground.
+  - Ebb: The tide does not matter to it. It keeps bombers and drones off tanks on the flats. Flood: Covers submarines and airships over the water.
 
 ### Ships
 
@@ -270,7 +282,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Tanks on the shore at Ebb.
 - **Tech Works.** Opens the next stage: heavy tanks, rocket trucks, submarines and airships. Its instruments also find jammers.
   - Beware: Losing it stops what needs it.
-- **Airship Mast.** Launches swarms of drones and the Iron Zeppelin. Airships need no runway.
+- **Airship Mast.** Launches swarms of drones, fighters and the Iron Zeppelin. Two fighters have a place beside it, where they land, load and are repaired.
   - Beware: It is tall, and everybody sees it.
 
 ### Defences

@@ -16,3 +16,4 @@ full-steam,Full Steam,Twice as fast for 6 seconds,burst,0,6000,40000,0,0,200,100
 silent-running,Silent Running,Twice as hard to find for 10 seconds but slow and unarmed,burst,0,10000,40000,0,0,60,100,100,100,100,0,dive,0,1
 sonar-ping,Sonar Ping,Finds hidden submarines and boats within 60 m for 8 seconds,burst,0,8000,35000,0,60,100,100,100,100,100,0,sweep,100,1
 cover-tracks,Cover Tracks,The link cannot be traced for 10 s,burst,0,10000,45000,0,0,100,100,100,100,100,0,hide,0,1
+head-on,Head-On,Takes 40% less damage and loads faster for 5 seconds,burst,0,5000,30000,0,0,100,100,100,70,60,0,none,0,1
