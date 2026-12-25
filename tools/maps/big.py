@@ -457,7 +457,8 @@ def for_the_game(plan):
     out["vents"] = [{"names": names, "places": places} for names, places in vents]
     out["salvage"] = [places for _, places in salvage]
     if plan.get("forts"):
-        out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"])} for f in plan["forts"]]
+        out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"]), "gates": [spot(g) for g in f["gates"]],
+                         **({"weak": [{"place": spot(f["weak"]["place"]), "phase": f["weak"]["opens"]}]} if f.get("weak") else {})} for f in plan["forts"]]
     if plan.get("bridges"):
         out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000))} for b in plan["bridges"]]
     out["lands"] = [list(row) for row in plan["lands"]]
