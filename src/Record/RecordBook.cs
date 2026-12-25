@@ -21,6 +21,7 @@ public sealed class RecordBook
     private readonly HashSet<(DateTime, ulong)> _known = [];
     private readonly List<string> _waiting = []; // lines that could not be written yet
     private Tally? _tally;
+    private MedalState[]? _medals;
     private bool _unread = true; // the file could not be opened yet, so nobody knows what is in it
     private bool _passing; // the trouble is over as soon as something can be saved
     private int _newer; // the version of a file from a later game, until a copy of it is there
@@ -28,6 +29,8 @@ public sealed class RecordBook
     /// <summary>In the order in which they were played.</summary>
     public IReadOnlyList<PlayedMatch> Matches => _matches;
     public Tally Tally => _tally ??= new Tally(_matches);
+    /// <summary>How far every medal is, counted from the matches.</summary>
+    public IReadOnlyList<MedalState> Medals => _medals ??= Medal.Count(_matches);
     /// <summary>The file could not be opened, so what is here may not be all.</summary>
     public bool Unread => _unread;
     /// <summary>Matches that are not in the file yet.</summary>
@@ -46,7 +49,7 @@ public sealed class RecordBook
         PlayedMatch[] since = [.. _matches]; // what was played while the file could not be opened
         _matches.Clear();
         _known.Clear();
-        (_tally, Trouble, _passing) = (null, "", false);
+        (_tally, _medals, Trouble, _passing) = (null, null, "", false);
         try { Read(); _unread = false; }
         catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
         foreach (PlayedMatch match in since) if (_known.Add((match.Ended, match.Seed))) _matches.Add(match);
@@ -141,11 +144,14 @@ public sealed class RecordBook
         if (!_known.Add((match.Ended, match.Seed))) return [];
         Best[] news = _unread ? [] : Best.Of(_matches, match);
         _matches.Add(match);
-        _tally = null;
+        (_tally, _medals) = (null, null);
         _waiting.Add(match.Line());
         Save();
         return news;
     }
+
+    /// <summary>The medals that this match has brought. None while the matches before it are not known.</summary>
+    public Medal[] WonBy(PlayedMatch match) => _unread ? [] : [.. Medals.Where(m => ReferenceEquals(m.Won, match)).Select(m => m.Medal)];
 
     /// <summary>Tries again what did not work before: to open the file, and to save what is not in it yet.</summary>
     public void Retry()
@@ -209,7 +215,7 @@ public sealed class RecordBook
         _matches.Clear();
         _known.Clear();
         _waiting.Clear();
-        (_tally, _newer, _unread, Trouble) = (null, 0, false, "");
+        (_tally, _medals, _newer, _unread, Trouble) = (null, null, 0, false, "");
         _passing = false;
         return true;
     }
