@@ -2,6 +2,8 @@
 import numpy as np
 
 from make_models import Model
+from shapes import Fine
+import parts
 
 
 def wheel(m, x, y, z, radius, wide, material="rubber"):
@@ -12,60 +14,110 @@ def wheel(m, x, y, z, radius, wide, material="rubber"):
 
 def panther():
     """Germany's tank: low and angular, a long 130 mm gun, and small launchers around the turret that shoot down missiles."""
-    m = Model(1024, 21)
+    m = Fine(1024, 21)
     for side in (-1, 1):
-        x = side * 1.48
-        # The track: a flat band around the wheels, higher at the front.
-        band = [(3.75, 0.62), (3.35, 0.10), (-3.3, 0.0), (-3.85, 0.62), (-3.45, 1.05), (3.3, 1.08)]
-        for (z0, y0), (z1, y1) in zip(band, band[1:] + band[:1]):
-            q = [[x + 0.31, y0, z0], [x - 0.31, y0, z0], [x - 0.31, y1, z1], [x + 0.31, y1, z1]]
-            m.face(q[::-1], "rubber")
-        m.face([[x + side * 0.31, y, z] for z, y in (band if side < 0 else band[::-1])], "dark")
-        for n in range(7):
-            wheel(m, x + side * 0.06, 0.40, 2.75 - n * 0.93, 0.36, 0.5)
-        # Skirts with slanted ends, the upper half in the paint of the side.
-        m.box([side * 1.86, 0.98, 0.1], [0.09, 0.62, 7.0], "enamel", bottom=True, taper=(1, 0.97))
-        m.box([side * 1.86, 1.38, -0.2], [0.10, 0.20, 5.6], "team", bottom=True)
-    m.box([0, 0.72, 0], [2.4, 0.7, 7.0], "dark", bottom=True)
-    m.box([0, 1.33, -0.55], [3.66, 0.52, 6.3], "enamel", bottom=True, taper=(0.93, 1))
-    # The front plate, long and flat, and the nose below it.
-    m.face([[-1.83, 1.07, 3.95], [1.83, 1.07, 3.95], [1.70, 1.59, 2.55], [-1.70, 1.59, 2.55]], "enamel")
-    m.face([[-1.4, 0.45, 3.55], [1.4, 0.45, 3.55], [1.83, 1.07, 3.95], [-1.83, 1.07, 3.95]], "enamel")
+        parts.tracks(m, side * 1.50, [2.55, 1.70, 0.85, 0.0, -0.85, -1.70, -2.55], 0.36, 0.58, front=(3.36, 0.70), back=(-3.42, 0.66), ends=0.33, returns=0)
+    for side in m.both("skirt"):
+        # Heavy plates in front, thin ones behind, each with its own gap.
+        for n, (z, long, high) in enumerate([(2.86, 1.20, 0.74), (1.64, 1.14, 0.74), (0.46, 1.10, 0.66), (-0.68, 1.10, 0.60), (-1.82, 1.10, 0.60), (-2.94, 1.04, 0.60)]):
+            thick = 0.12 if n < 2 else 0.05
+            m.box([side * (1.82 + thick / 2), 1.36 - high / 2, z], [thick, high, long], "enamel", bottom=True, bevel=0.022)
+        m.box([side * 1.86, 1.42, -0.30], [0.10, 0.13, 6.3], "team", bottom=True, bevel=0.02)
+    # The hull: a belly between the tracks, sponsons over them, and a long flat front.
+    m.box([0, 0.74, -0.1], [2.36, 0.66, 6.7], "dark", bottom=True)
+    a, b, c, d = [(-1.80, 1.02, -3.72), (1.80, 1.02, -3.72), (1.70, 1.58, -3.66), (-1.70, 1.58, -3.66)]
+    e, f, g, h = [(-1.80, 1.02, 3.98), (1.80, 1.02, 3.98), (1.70, 1.58, 2.30), (-1.70, 1.58, 2.30)]
+    m.solid([[e, f, g, h], [b, a, d, c], [f, b, c, g], [a, e, h, d], [h, g, c, d]], "enamel", bevel=0.05)
+    m.face([[-1.18, 0.46, 3.48], [1.18, 0.46, 3.48], [1.80, 1.02, 3.98], [-1.80, 1.02, 3.98]], "enamel")
     for side in (-1, 1):
-        q = [[side * 1.83, 1.07, 3.95], [side * 1.83, 1.07, 2.55], [side * 1.70, 1.59, 2.55]]
-        m.face(q if side > 0 else q[::-1], "enamel")
-        m.box([side * 1.25, 1.30, 3.42], [0.34, 0.16, 0.14], "white_lamp")
-    m.box([0, 1.64, -2.6], [2.7, 0.12, 1.9], "grille")
-    m.box([0.62, 1.66, 2.1], [0.6, 0.10, 0.6], "steel")
+        with m.only(0, 2), m.same("fender"):
+            m.box([side * 1.50, 1.06, 3.86], [0.60, 0.05, 0.42], "shadow", bottom=True)
+            m.box([side * 1.50, 0.86, 4.05], [0.58, 0.40, 0.04], "rubber", bottom=True)
+        parts.lamp(m, side * 1.30, 1.31, 3.52, 0.10)
+        parts.guard(m, side * 1.30, 1.31, 3.55)
+        # Hooks and spare links on the front plate.
+        with m.only(0, 1), m.same("hook"):
+            m.hose([[side * 0.82, 0.86, 3.84], [side * 0.82, 0.80, 4.02], [side * 0.82, 0.92, 4.05], [side * 0.82, 0.99, 3.95]], 0.035, "gun", 6)
+        with m.only(0, 1), m.same("links"):
+            for n in range(3):
+                m.place(side * 0.62 - 0.32 + n * 0.32, 1.36, 3.02, 0, 0.33)
+                m.box([0, 0, 0], [0.28, 0.07, 0.24], "gun", bevel=0.015)
+            m.place()
+    # The driver's hatch with its periscopes, the engine deck with fans and grilles, and the exhausts.
+    parts.hatch(m, 0.62, 1.58, 1.98, 0.29)
+    with m.only(0, 1), m.same("periscopes"):
+        for x in (0.42, 0.62, 0.82):
+            m.box([x, 1.63, 2.30], [0.15, 0.09, 0.10], "gun", bevel=0.012)
+    with m.only(0, 2):
+        m.box([0, 1.60, -2.75], [2.9, 0.07, 1.62], "pale", bevel=0.02)
+    for side in (-1, 1):
+        with m.same("fan"):
+            with m.only(0, 2):
+                m.lathe([side * 0.72, 1.62, -2.78], [(0.56, 0), (0.56, 0.055), (0.47, 0.06), (0.46, 0.02)], ["pale", "pale", "dark"], 18, cap="mesh")
+            with m.only(0):
+                m.tube([side * 0.72 - 0.45, 1.68, -2.78], [side * 0.72 + 0.45, 1.68, -2.78], 0.018, "gun", 4, ends=False)
+                m.tube([side * 0.72, 1.68, -3.23], [side * 0.72, 1.68, -2.33], 0.018, "gun", 4, ends=False)
+        m.box([side * 1.10, 1.32, -3.74], [0.62, 0.28, 0.08], "grille", bottom=True)
+        parts.lamp(m, side * 1.55, 1.36, -3.72, 0.06, "tail", -1, "red")
+        parts.cable(m, [[side * 1.42, 1.60, -1.55], [side * 1.50, 1.62, -0.4], [side * 1.46, 1.61, 0.9], [side * 1.40, 1.60, 1.75]], 0.025)
     m.part = 1
-    m.slab([(0.85, 2.15), (1.62, 0.55), (1.72, -1.2), (1.45, -2.5), (-1.45, -2.5), (-1.72, -1.2), (-1.62, 0.55), (-0.85, 2.15)], 1.66, 2.42, "enamel", "enamel", inset=0.13)
-    m.slab([(0.62, 0.6), (1.05, -0.4), (1.05, -1.9), (-1.05, -1.9), (-1.05, -0.4), (-0.62, 0.6)], 2.40, 2.62, "enamel", "team", inset=0.08)
-    m.box([0, 2.02, -2.72], [2.3, 0.55, 0.55], "steel", "grille")
+    # The turret: a wedge in front, a long back, everything flat and slanted.
+    low = [(0.62, 2.10), (1.50, 0.75), (1.66, -0.9), (1.44, -2.35), (-1.44, -2.35), (-1.66, -0.9), (-1.50, 0.75), (-0.62, 2.10)]
+    waist = [(0.66, 2.46), (1.66, 0.72), (1.82, -0.95), (1.58, -2.50), (-1.58, -2.50), (-1.82, -0.95), (-1.66, 0.72), (-0.66, 2.46)]
+    roof = [(0.44, 1.10), (1.16, 0.28), (1.34, -0.95), (1.24, -2.36), (-1.24, -2.36), (-1.34, -0.95), (-1.16, 0.28), (-0.44, 1.10)]
+    m.slab(low, 1.62, 1.90, "shadow", high=waist)
+    m.slab(waist, 1.90, 2.46, "enamel", "enamel", high=roof, bevel=0.045)
+    m.box([0, 2.49, -1.55], [1.7, 0.06, 1.0], "team", bevel=0.02)
+    # The basket at the back with rolls and boxes.
+    with m.only(0, 1):
+        for y in (1.80, 2.08, 2.34):
+            parts.handrail(m, [[-1.42, y, -2.50], [-1.42, y, -3.02], [1.42, y, -3.02], [1.42, y, -2.50]], 0, 0.018, "basket", False)
+        for x in (-1.42, -0.7, 0, 0.7, 1.42):
+            m.tube([x, 1.80, -3.02], [x, 2.34, -3.02], 0.016, "gun", 4, False, ends=False)
+    m.box([0, 1.95, -2.75], [2.7, 0.26, 0.44], "dark", "mesh", bottom=True)
+    parts.roll(m, [-1.25, 2.20, -2.74], [0.05, 2.20, -2.74], 0.14)
+    m.box([0.74, 2.17, -2.74], [0.95, 0.24, 0.36], "pale", bevel=0.03)
     # Its protection: four launchers and four flat eyes.
-    for x, z, a in ((1.28, 1.05, 0.7), (-1.28, 1.05, -0.7), (1.42, -1.75, 2.3), (-1.42, -1.75, -2.3)):
-        m.place(x, 2.42, z, a, 0)
-        m.box([0, 0.13, 0], [0.42, 0.26, 0.34], "dark")
-        for dx in (-0.11, 0.11):
-            m.place(x, 2.42, z, a, 1.15)
-            m.tube([dx, 0.05, -0.16], [dx, 0.42, -0.16], 0.075, "steel", 7)
+    for x, z, a in ((1.12, 0.62, 0.7), (-1.12, 0.62, -0.7), (1.24, -2.02, 2.3), (-1.24, -2.02, -2.3)):
+        with m.same("shield"):
             m.place(x, 2.42, z, a, 0)
-        m.box([0, 0.02, 0.24], [0.34, 0.20, 0.06], "blue_glow")
+            m.box([0, 0.11, 0], [0.46, 0.20, 0.34], "gun", bevel=0.025)
+            m.box([0, 0.07, 0.20], [0.30, 0.14, 0.05], "blue_glow")
+            m.place(x, 2.42, z, a, 0.85)
+            for dx in (-0.12, 0.12):
+                m.tube([dx, 0.05, -0.06], [dx, 0.42, -0.06], 0.082, "gun", 10)
+                with m.only(0, 1):
+                    m.disc([dx, 0.425, -0.06], [0, 1, 0], 0.06, "black", 8)
         m.place()
-    m.fine = 1
-    m.lathe([0.52, 2.62, -0.75], [(0.33, 0), (0.33, 0.10), (0.22, 0.16)], "steel", 10, cap="steel")
-    m.box([-0.52, 2.80, -0.35], [0.34, 0.36, 0.40], "enamel")
-    m.box([-0.52, 2.82, -0.14], [0.22, 0.18, 0.03], "window")
-    m.tube([0.52, 2.98, -0.6], [0.52, 2.98, 0.75], 0.04, "dark", 6)
-    m.box([0.52, 2.90, -0.70], [0.24, 0.26, 0.5], "steel")
-    for x in (-1.1, 1.1):
-        m.tube([x, 2.5, -2.3], [x * 1.05, 4.0, -2.6], 0.018, "dark", 4)
-    m.fine = 0
-    m.box([0, 2.02, 2.05], [0.86, 0.50, 0.75], "steel", bottom=True, taper=(0.9, 0.8))
+    for side in (-1, 1):
+        parts.smoke_launchers(m, side * 1.62, 2.02, 0.10, side)
+        parts.aerial(m, side * 1.10, 2.46, -2.15, 1.9, (side * 0.06, -0.16))
+    # Two hatches, the gunner's eye, the commander's eye on its mast, and a gun that is worked from inside.
+    parts.hatch(m, 0.52, 2.46, -0.72, 0.31, "roof hatch")
+    parts.hatch(m, -0.58, 2.46, -0.86, 0.27, "loader")
+    with m.only(0, 2):
+        m.box([0.62, 2.58, 0.34], [0.36, 0.26, 0.44], "enamel", bevel=0.03)
+        m.box([0.62, 2.59, 0.57], [0.24, 0.15, 0.02], "lens")
+        m.lathe([-0.55, 2.46, -0.18], [(0.17, 0), (0.17, 0.10), (0.13, 0.14), (0.13, 0.34), (0.15, 0.36), (0.13, 0.52)], ["gun", "gun", "enamel"], 12, cap="enamel")
+        m.box([-0.55, 2.84, -0.05], [0.16, 0.14, 0.04], "lens")
+    m.place(0.52, 2.80, -0.36)
+    parts.machine_gun(m, 0, 0, 0, 1.1)
+    m.place()
+    # The mantlet and the gun.
+    m.box([0, 2.03, 2.22], [0.92, 0.46, 0.62], "enamel", bottom=True, taper=(0.86, 0.72), bevel=0.05)
     m.part = 2
-    m.tube([0, 2.04, 2.2], [0, 2.04, 7.1], 0.125, "steel", 12)
-    m.tube([0, 2.04, 3.2], [0, 2.04, 4.6], 0.185, "enamel", 12)
-    m.tube([0, 2.04, 6.55], [0, 2.04, 7.15], 0.19, "dark", 12)
+    m.tube([0, 2.04, 2.4], [0, 2.04, 7.02], 0.105, "gun", 14, thin=0.092, ends=False)
+    m.tube([0, 2.04, 2.45], [0, 2.04, 3.25], 0.19, "enamel", 14, thin=0.155)
+    m.tube([0, 2.04, 3.25], [0, 2.04, 4.55], 0.135, "plain", 14)
+    m.tube([0, 2.04, 4.55], [0, 2.04, 5.05], 0.175, "plain", 14)
+    m.tube([0, 2.04, 5.05], [0, 2.04, 6.45], 0.122, "plain", 14)
+    m.tube([0, 2.04, 6.72], [0, 2.04, 7.16], 0.135, "gun", 14)
+    m.disc([0, 2.04, 7.166], [0, 0, 1], 0.075, "black", 10)
+    with m.only(0, 1):
+        m.box([0, 2.20, 6.92], [0.10, 0.08, 0.12], "gun", bevel=0.015)
     m.part = 0
+    for side in (-1, 1):
+        m.write("214", [side * 1.7, 2.17, -1.3], [side, 0.5, 0], [0, 1, 0], 0.34)
     return m
 
 

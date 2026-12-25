@@ -2,13 +2,16 @@
 """Makes the models that the asset pack does not have: the missile silo, the missile and the buildings of the national weapons.
 
     pip install numpy pillow
-    python3 tools/make_models.py [name ...]
+    python3 tools/make_models.py [--quick] [name ...]
 
 A model is put together from simple shapes in tools/models/*.py. Every face gets its own piece of one texture. There it is
 painted at its place on the model: panel lines, rivets, worn edges, dirt that runs down, and the shade that the other parts
 throw on it (measured with rays). So a model made of boxes and cylinders sits beside those of the asset pack.
 The files are the same as those of tools/pack_models.py: levels of detail as meshes, the moving part in UV2.x (1 the part
 that moves, 3 what spins), team paint in UV2.y, and two textures.
+
+Newer models are finer: they are a Fine from tools/shapes.py, with rounded edges and real levels of detail, and share the
+wheels, tracks and hatches of tools/parts.py. tools/model_views.sh shows what came out.
 """
 import importlib.util
 import sys
@@ -467,14 +470,20 @@ def build(model, out, ground=True, larger=1.0):
 
 
 def main():
-    wanted = sys.argv[1:]
+    import shapes
+    quick = "--quick" in sys.argv    # a rough texture, for a first look at the shape
+    wanted = [a for a in sys.argv[1:] if a != "--quick"]
     for file in sorted((Path(__file__).parent / "models").glob("*.py")):
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in module.MODELS.items():
             if not wanted or name in wanted:
-                build(make(), OUT / folder / name, folder != "powers", *larger)
+                model = make()
+                if isinstance(model, shapes.Fine):
+                    shapes.build(model, OUT / folder / name, folder != "powers", *larger, quick=quick)
+                else:
+                    build(model, OUT / folder / name, folder != "powers", *larger)
     write_import_settings()
 
 
