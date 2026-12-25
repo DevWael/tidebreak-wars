@@ -63,7 +63,7 @@ public static class MapFile
         var head = new byte[8];
         file.ReadExactly(head);
         int wide = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(4)), high = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(6));
-        if (!head.AsSpan(0, 4).SequenceEqual("LAND"u8) || wide > Map.Width || high > Map.Height) throw new FormatException($"{id}.land is no map, or too large");
+        if (!head.AsSpan(0, 4).SequenceEqual("LAND"u8) || wide is < 64 or > Map.MostWide || high is < 64 or > Map.MostHigh || (wide | high) % 2 != 0) throw new FormatException($"{id}.land is no map, or its size is not an even number from 64 to {Map.MostWide}");
         var body = new byte[wide * high * 3];
         using (var packed = new GZipStream(file, CompressionMode.Decompress)) packed.ReadExactly(body);
         var ground = new short[wide * high];

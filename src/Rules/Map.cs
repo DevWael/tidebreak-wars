@@ -6,12 +6,17 @@ public sealed record Vent(string Name, int Cell, int X, int Y);
 
 /// <summary>
 /// The ground of a match, from a file of data/maps: heights, kinds of ground, start places, vents and salvage. The grid is
-/// as large as the largest map. A smaller one lies in its north-west corner, and the rest of the grid is closed to everybody.
+/// as large as the map, but never smaller than 320 x 288 cells. A smaller map lies in its north-west corner, and the rest of
+/// the grid is closed to everybody. So a match on one of the first maps still has the numbers for its cells that it always had.
 /// </summary>
 public sealed partial class Map
 {
-    public const int Width = 320, Height = 288, CellSize = 2000; // cells, cells, mm
-    public const int Cells = Width * Height;
+    public const int CellSize = 2000; // mm
+    private const int LeastWidth = 320, LeastHeight = 288;
+    /// <summary>The largest map: 2 km x 2 km.</summary>
+    public const int MostWide = 1024, MostHigh = 1024;
+    /// <summary>The size of the grid in cells. A cell is y * Width + x.</summary>
+    public readonly int Width, Height, Cells;
     public const int WadeDepth = 1200, ShipDraft = 1100, MaxStep = 1400; // mm
     /// <summary>The first natural map, for both kinds of match.</summary>
     public const string WaddenSea = "Wadden Sea";
@@ -23,15 +28,15 @@ public sealed partial class Map
     public readonly MapPlan Plan;
     /// <summary>The size of this map in cells.</summary>
     public readonly int Wide, High;
-    public readonly int[] Ground = new int[Cells]; // height in mm
+    public readonly int[] Ground; // height in mm
     /// <summary>What land units stand on: the ground, or the ice above it. In mm.</summary>
-    public readonly int[] Floor = new int[Cells];
+    public readonly int[] Floor;
     /// <summary>Sea ice lies this high above the line of the Ebb.</summary>
     public const int IceTop = 200;
     /// <summary>The sea freezes when the Ebb begins. It breaks up this many ticks into the tide, when the rising water has lifted it by half a metre.</summary>
     public const int IceBreaks = Tide.RisingAt + 10 * Tide.TicksPerSecond;
     /// <summary>The kind of ground of each cell, a number in GroundKind.All.</summary>
-    public readonly byte[] Kind = new byte[Cells];
+    public readonly byte[] Kind;
     /// <summary>In this order, and for the other side in the opposite order: vent n of one side is vent Length - 1 - n of the other.</summary>
     public readonly Vent[] Vents;
     /// <summary>Where the sea leaves salvage: on the flats, dry at Ebb. In the same mirrored order as the vents.</summary>
@@ -39,11 +44,11 @@ public sealed partial class Map
     public string Title => Plan.Title;
 
     // For each mover: the part of the tide cycle in which a cell is closed.
-    private readonly int[][] _closedFrom = [new int[Cells], new int[Cells], new int[Cells], new int[Cells]];
-    private readonly int[][] _closedTo = [new int[Cells], new int[Cells], new int[Cells], new int[Cells]];
-    private readonly bool[] _blocked = new bool[Cells]; // under a building
-    private readonly byte[] _tight = new byte[Cells];   // how many buildings are less than a cell away: no room for a tank to pass
-    private readonly bool[] _ramp = new bool[Cells];
+    private readonly int[][] _closedFrom;
+    private readonly int[][] _closedTo;
+    private readonly bool[] _blocked; // under a building
+    private readonly byte[] _tight;   // how many buildings are less than a cell away: no room for a tank to pass
+    private readonly bool[] _ramp;
     // The next three have one list for each lane, see Lane.
     private readonly int[][] _region = new int[Lanes][];
     // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
@@ -57,10 +62,15 @@ public sealed partial class Map
     {
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
+        (Width, Height) = (Math.Max(LeastWidth, Wide), Math.Max(LeastHeight, High));
+        Cells = Width * Height;
+        (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);
+        (_closedFrom, _closedTo) = ([new int[Cells], new int[Cells], new int[Cells], new int[Cells]], [new int[Cells], new int[Cells], new int[Cells], new int[Cells]]);
+        (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells]);
         Array.Fill(Ground, Nowhere);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
-        Bridges = [.. (Plan.Bridges ?? []).Select(Bridge.Lay)];
+        Bridges = [.. (Plan.Bridges ?? []).Select(b => Bridge.Lay(b, this))];
         for (int n = 0; n < Bridges.Length; n++) foreach (int cell in Bridges[n].Cells) _deck[cell] = (byte)(n + 1);
         int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice"), quick = Array.FindIndex(GroundKind.All, g => g.Id == "quicksand");
         for (int cell = 0; cell < Cells; cell++)
@@ -93,8 +103,7 @@ public sealed partial class Map
         Vents = seed is { } match && mode == MatchMode.Vents ? new Places(this, match).Vents() : PlannedVents(seed);
     }
 
-    private readonly bool[] _ice = new bool[Cells];
-    private readonly bool[] _quick = new bool[Cells];
+    private readonly bool[] _ice, _quick;
     /// <summary>Quicksand: who stands still on it sinks.</summary>
     public bool IsQuicksand(int cell) => _quick[cell];
     /// <summary>Whether the sea freezes on this map.</summary>
@@ -114,7 +123,7 @@ public sealed partial class Map
     private readonly int[] _home;               // for each side: the cell of its base and of its fleet
     private readonly int[][] _speed = new int[5][]; // for each tread and kind of ground, in percent
 
-    private static int Place(int[] mm) => CellAt(mm[0], mm[1]);
+    private int Place(int[] mm) => CellAt(mm[0], mm[1]);
 
     /// <summary>The places the seed chooses, those of side 0 first and those of side 1 in the opposite order.</summary>
     private static List<int[]> Pairs(IEnumerable<int[][][]> groups, ulong? seed)
@@ -176,11 +185,21 @@ public sealed partial class Map
     /// <summary>The mover whose closed times say where a unit is in trouble: infantry swims, but it does not stay in the water.</summary>
     public static Mover Shore(Mover mover) => mover == Mover.Foot ? Mover.Land : mover;
 
-    public static int CellAt(int x, int y) =>
+    public int CellAt(int x, int y) =>
         Math.Clamp(y / CellSize, 0, Height - 1) * Width + Math.Clamp(x / CellSize, 0, Width - 1);
 
-    public static int CentreX(int cell) => cell % Width * CellSize + CellSize / 2;
-    public static int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
+    public int CentreX(int cell) => cell % Width * CellSize + CellSize / 2;
+    public int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
+
+    /// <summary>The square of the distance between two cells, in mm.</summary>
+    public long Between(int a, int b)
+    {
+        long dx = CentreX(a) - CentreX(b), dy = CentreY(a) - CentreY(b);
+        return dx * dx + dy * dy;
+    }
+
+    /// <summary>Whether a number is a cell of the grid at all. Orders can hold any number.</summary>
+    public bool InGrid(int cell) => (uint)cell < (uint)Cells;
 
     /// <summary>
     /// A building with an even number of cells reaches a cell further to the one side of its middle than to the other. So on
@@ -190,8 +209,8 @@ public sealed partial class Map
     public int ShiftFor(UnitType building, int side) => side == 0 ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !Plan.Facing ? Width : 0);
 
     /// <summary>The middle of a building that is put at a cell, in mm. With an even number of cells it lies between two of them.</summary>
-    public static int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
-    public static int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
+    public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
+    public int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
 
     public bool IsClosed(Mover mover, int cell, int tick)
     {
@@ -247,7 +266,7 @@ public sealed partial class Map
         return Apart(cell, _home[team * 2]) <= start.LandReach + extra || Apart(cell, _home[team * 2 + 1]) <= start.SeaReach + extra;
     }
 
-    private static int Apart(int a, int b)
+    private int Apart(int a, int b)
     {
         int x = a % Width - b % Width, y = a / Width - b / Width;
         return Numbers.Sqrt(x * x + y * y);
@@ -272,7 +291,7 @@ public sealed partial class Map
     /// covers fewer than Wide x Deep.
     /// </summary>
     /// <param name="extra">Cells more on each side.</param>
-    public static IEnumerable<int> Under(UnitType building, int cell, int extra = 0)
+    public IEnumerable<int> Under(UnitType building, int cell, int extra = 0)
     {
         int left = cell % Width - building.Wide / 2 - extra, top = cell / Width - building.Deep / 2 - extra;
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2 * extra); y++)

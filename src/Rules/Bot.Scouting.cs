@@ -158,15 +158,15 @@ public sealed partial class Bot
                     {
                         int sx = x + dx * look, sy = y + dy * look;
                         if ((uint)sx >= wide || (uint)sy >= high) continue;
-                        int at = sy * Sightlines.Wide + sx;
+                        int at = sy * _view.Land.Wide + sx;
                         if (!_view.Vision.KnowsCell(at)) value += hasAll || MayHoldVent(MapCell(sx, sy)) ? 10 : dry;
                         else if (!_view.Vision.SeesCell(at)) value += Math.Min(5, (_world.Tick - _view.Vision.LostSightAt(at)) / (15 * Tide.TicksPerSecond));
                     }
-                foreach (int place in hints) if (World.DistanceTo(place, cell) < 60_000L * 60_000) value += hint;
+                foreach (int place in hints) if (Map.Between(place, cell) < 60_000L * 60_000) value += hint;
                 long wayX = Map.CentreX(cell) - _world.X[scout], wayY = Map.CentreY(cell) - _world.Y[scout];
                 value -= Numbers.Sqrt(wayX * wayX + wayY * wayY) / 4000 + Danger(cell);
                 for (int other = 0; other < _world.Count; other++)
-                    if (_scouts[other] && other != scout && World.DistanceTo(_wayOf[other], cell) < 100_000L * 100_000) value -= 60;
+                    if (_scouts[other] && other != scout && Map.Between(_wayOf[other], cell) < 100_000L * 100_000) value -= 60;
                 if (value > bestValue) { bestValue = value; best = cell; }
             }
         return best;

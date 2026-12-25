@@ -7,26 +7,30 @@ namespace TidebreakWars.Rules;
 public sealed class Sightlines
 {
     public const int CellSize = 4000;               // mm
-    public const int Wide = Map.Width * Map.CellSize / CellSize, High = Map.Height * Map.CellSize / CellSize, Cells = Wide * High;
-    public const int Words = (Wide + 63) / 64;      // a row of the grid, as bits
+    /// <summary>The grid: a cell is y * Wide + x.</summary>
+    public readonly int Wide, High, Cells;
+    public readonly int Words;                      // a row of the grid, as bits
     public const int Farthest = 200_000;            // mm; nobody sees further
     public const int SeesUp = 3000;                 // mm above the eye
     /// <summary>The part of the grid that this map uses.</summary>
     public readonly int UsedWide, UsedHigh;
-    internal const int Border = Farthest / CellSize, Across = Wide + 2 * Border;
+    internal const int Border = Farthest / CellSize;
+    private readonly int _across;
     private const int Wall = int.MaxValue;
 
     // The cells around an eye, the nearest first, so a short view is the first part of a long one. Each cell knows the
     // one before it on the way out from the eye: when that one is closed, this one is too.
-    internal static readonly (sbyte X, sbyte Y, ushort Before, int At)[] Around;
+    internal static readonly (sbyte X, sbyte Y, ushort Before)[] Around;
+    /// <summary>For each of them, how far it is from the eye in Ground.</summary>
+    internal readonly int[] Way;
     private static readonly int[] _within = new int[Border + 1]; // how many of them lie within a number of cells
 
     /// <summary>Heights in mm with a border of walls, so that a view never has to ask where the map ends.</summary>
-    internal readonly int[] Ground = new int[Across * (High + 2 * Border)];
+    internal readonly int[] Ground;
     /// <summary>The same without the trees. One sees into the edge of a wood, but not through it.</summary>
-    internal readonly int[] Low = new int[Across * (High + 2 * Border)];
+    internal readonly int[] Low;
     internal bool Wooded { get; private set; }
-    private readonly int[] _smoke = new int[Across * (High + 2 * Border)], _bare;
+    private readonly int[] _smoke, _bare;
     /// <summary>Goes up when smoke comes or goes: every view must be looked at again.</summary>
     internal int Version { get; private set; }
     private readonly int _top;
@@ -41,7 +45,7 @@ public sealed class Sightlines
         cells = [.. cells.OrderBy(c => c.X * c.X + c.Y * c.Y).ThenBy(c => c.Y).ThenBy(c => c.X)];
         var place = new Dictionary<(int, int), int>();
         for (int n = 0; n < cells.Count; n++) place[cells[n]] = n;
-        Around = [.. cells.Select(c => ((sbyte)c.X, (sbyte)c.Y, (ushort)place[Before(c.X, c.Y)], c.Y * Across + c.X))];
+        Around = [.. cells.Select(c => ((sbyte)c.X, (sbyte)c.Y, (ushort)place[Before(c.X, c.Y)]))];
         for (int reach = 0; reach <= Border; reach++) _within[reach] = cells.Count(c => c.X * c.X + c.Y * c.Y <= reach * reach);
     }
 
@@ -55,6 +59,11 @@ public sealed class Sightlines
 
     public Sightlines(Map map)
     {
+        (Wide, High) = (map.Width * Map.CellSize / CellSize, map.Height * Map.CellSize / CellSize);
+        (Cells, Words, _across) = (Wide * High, (Wide + 63) / 64, Wide + 2 * Border);
+        Way = [.. Around.Select(c => c.Y * _across + c.X)];
+        int size = _across * (High + 2 * Border);
+        (Ground, Low, _smoke) = (new int[size], new int[size], new int[size]);
         Array.Fill(Ground, Wall);
         Array.Fill(Low, Wall);
         _top = int.MinValue;
@@ -65,7 +74,7 @@ public sealed class Sightlines
             {
                 long sum = 0, trees = 0;
                 for (int n = 0; n < fine * fine; n++) {
-                    int cell = (y * fine + n / fine) * Map.Width + x * fine + n % fine;
+                    int cell = (y * fine + n / fine) * map.Width + x * fine + n % fine;
                     sum += map.Floor[cell];
                     trees += GroundKind.All[map.Kind[cell]].Tall;
                 }
@@ -81,8 +90,8 @@ public sealed class Sightlines
     /// <summary>Heights count in half metres, so that a small bump never decides who sees whom.</summary>
     internal static int HalfMetres(int height) => height < 0 ? (height - 499) / 500 * 500 : height / 500 * 500;
 
-    internal static int At(int x, int y) => (y + Border) * Across + x + Border;
-    public static int CellAt(int x, int y) => Math.Clamp(y / CellSize, 0, High - 1) * Wide + Math.Clamp(x / CellSize, 0, Wide - 1);
+    internal int At(int x, int y) => (y + Border) * _across + x + Border;
+    public int CellAt(int x, int y) => Math.Clamp(y / CellSize, 0, High - 1) * Wide + Math.Clamp(x / CellSize, 0, Wide - 1);
     internal static int Within(int reach) => _within[Math.Min(reach / CellSize, Border)];
 
     internal bool IsSmoke(int at) => _smoke[at] > 0;
@@ -97,7 +106,7 @@ public sealed class Sightlines
         int cell = CellAt(x, y), cx = cell % Wide, cy = cell / Wide, count = Within(radius);
         for (int n = 0; n < count; n++)
         {
-            int at = At(cx, cy) + Around[n].At;
+            int at = At(cx, cy) + Way[n];
             _smoke[at] += on ? 1 : -1;
             Ground[at] = _smoke[at] > 0 ? Wall : _bare[at];
         }
@@ -112,7 +121,7 @@ public sealed class Sightlines
 /// </summary>
 public sealed class Vision(Sightlines land)
 {
-    private const int Words = Sightlines.Words, Wide = Sightlines.Wide, High = Sightlines.High;
+    private readonly int Words = land.Words, Wide = land.Wide, High = land.High;
 
     private sealed class Eye
     {
@@ -122,8 +131,8 @@ public sealed class Vision(Sightlines land)
     }
 
     private readonly List<Eye> _eyes = [];
-    private readonly ulong[] _seen = new ulong[High * Words], _found = new ulong[High * Words];
-    private readonly int[] _left = new int[Sightlines.Cells];
+    private readonly ulong[] _seen = new ulong[land.High * land.Words], _found = new ulong[land.High * land.Words];
+    private readonly int[] _left = new int[land.Cells];
     private readonly bool[] _clear = new bool[Sightlines.Around.Length];
 
     /// <summary>One bit for each cell in sight now. A row is Sightlines.Words long.</summary>
@@ -133,14 +142,14 @@ public sealed class Vision(Sightlines land)
     /// <summary>How often an eye had to look again. For measuring.</summary>
     public long Looks { get; private set; }
 
-    public bool Sees(int x, int y) => Has(_seen, Sightlines.CellAt(x, y));
-    public bool Knows(int x, int y) => Has(_found, Sightlines.CellAt(x, y));
+    public bool Sees(int x, int y) => Has(_seen, land.CellAt(x, y));
+    public bool Knows(int x, int y) => Has(_found, land.CellAt(x, y));
     public bool SeesCell(int cell) => Has(_seen, cell);
     public bool KnowsCell(int cell) => Has(_found, cell);
     /// <summary>The tick at which this side last lost sight of a cell. Only useful for a cell it knows and does not see.</summary>
     public int LostSightAt(int cell) => _left[cell];
 
-    private static bool Has(ulong[] bits, int cell) => (bits[cell / Wide * Words + cell % Wide / 64] >> cell % Wide % 64 & 1) != 0;
+    private bool Has(ulong[] bits, int cell) => (bits[cell / Wide * Words + cell % Wide / 64] >> cell % Wide % 64 & 1) != 0;
 
     /// <summary>Opens an eye, or moves it.</summary>
     /// <param name="eye">Any small number; the same one moves the same eye.</param>
@@ -149,7 +158,7 @@ public sealed class Vision(Sightlines land)
     {
         while (_eyes.Count <= eye) _eyes.Add(new Eye());
         Eye e = _eyes[eye];
-        int cell = Sightlines.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
+        int cell = land.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
         if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
         // Another height only matters when it lets the eye see over something, or no longer.
         bool same = e.Cell == cell && e.Reach == reach && e.Version == land.Version && land.IsOpen(e.Limit) && land.IsOpen(limit);
@@ -168,9 +177,9 @@ public sealed class Vision(Sightlines land)
         if (eye.View.Length < eye.Rows * Words) eye.View = new ulong[(2 * cells + 1) * Words];
         Array.Clear(eye.View);
         if (land.IsOpen(eye.Limit)) { FillCircle(eye, cx, cy, cells); return; }
-        int from = Sightlines.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
+        int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
         var around = Sightlines.Around;
-        int[] ground = land.Ground;
+        int[] ground = land.Ground, way = land.Way;
         ulong[] view = eye.View;
         _clear[0] = true; // a unit in the middle of smoke still sees where it stands
         if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit); return; }
@@ -178,7 +187,7 @@ public sealed class Vision(Sightlines land)
         for (int n = 1; n < count; n++)
         {
             ref readonly var next = ref around[n];
-            bool clear = _clear[next.Before] && ground[from + next.At] <= limit;
+            bool clear = _clear[next.Before] && ground[from + way[n]] <= limit;
             _clear[n] = clear;
             if (!clear) continue;
             int x = cx + next.X;
@@ -190,12 +199,13 @@ public sealed class Vision(Sightlines land)
     private void LookAmongTrees(Eye eye, int cx, int cy, int from, int count, int limit)
     {
         var around = Sightlines.Around;
+        int[] way = land.Way;
         int near = Sightlines.Within(TeamView.WoodSight);
         eye.View[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
         for (int n = 1; n < count; n++)
         {
             ref readonly var next = ref around[n];
-            int at = from + next.At;
+            int at = from + way[n];
             bool open = _clear[next.Before], seen = open && land.Low[at] <= limit && !land.IsSmoke(at);
             _clear[n] = seen && (land.Ground[at] <= limit || n < near);
             if (!seen) continue;
@@ -242,7 +252,7 @@ public sealed class Vision(Sightlines land)
     /// <summary>The whole map counts as seen before, for a match with a known map.</summary>
     public void KnowAll()
     {
-        for (int cell = 0; cell < Sightlines.Cells; cell++) _found[cell / Wide * Words + cell % Wide / 64] |= 1UL << cell % Wide % 64;
+        for (int cell = 0; cell < land.Cells; cell++) _found[cell / Wide * Words + cell % Wide / 64] |= 1UL << cell % Wide % 64;
     }
 
     /// <summary>The share of the map that was ever seen, in percent.</summary>

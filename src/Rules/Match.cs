@@ -7,6 +7,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed partial class Match
 {
+    private Map Map => World.Map;
     public const int VentRadius = 16_000;           // mm
     public const int CaptureTime = 6 * Tide.TicksPerSecond;
     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
