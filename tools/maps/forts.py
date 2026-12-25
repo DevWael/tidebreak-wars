@@ -47,7 +47,7 @@ STAND_IN = {"wall": "rampart", "tower": "tower", "bastion": "tower", "gate": "ga
 STYLES = {
     "north": dict(wall="north-wall", tower="north-bastion", gate="north-gate", breach="north-breach", great="north-citadel", small="north-watch", homes=["north-barracks"], into=7.2, wide=20, deep=3.0, front=5.0),
     "delta": dict(wall="delta-wall", tower="delta-tower", gate="delta-gate", breach="delta-breach", great="delta-citadel", small="delta-watch", homes=["delta-barracks"], into=5.0, wide=22, deep=2.4, front=4.0),
-    "desert": dict(wall="desert-wall", tower="desert-tower", gate="desert-gate", breach="desert-breach", great="desert-keep", small="desert-watch", homes=["desert-barracks", "house-a", "house-b", "desert-barracks"], into=4.3, wide=22, deep=2.2, front=3.5),
+    "desert": dict(wall="desert-wall", tower="desert-tower", gate="desert-gate", breach="desert-breach", great="desert-keep", small="desert-watch", homes=["desert-barracks", "desert-barracks", "house-a"], into=4.3, wide=22, deep=2.2, front=3.5),
     "storm": dict(wall="rampart", tower="tower", gate="gatehouse", breach="storm-breach", great="keep", small="storm-watch", homes=["storm-barracks", "norman-b", "norman-a", "storm-barracks"], into=4.4, wide=20, deep=2.0, front=3.0, battery="storm-battery"),
 }
 
@@ -135,7 +135,7 @@ def plan_walls(fort, style):
         if style["tower"].endswith("bastion"):                      # its point looks away from both walls; at a corner that points inwards it looks into the court
             bend = ways[before][0] * b[0] + ways[before][1] * b[1]
             mx, mz = a[0] + b[0], a[1] + b[1]
-            turn = math.atan2(mx, mz) + (math.pi if bend > 0.02 else 0)
+            turn = math.atan2(mx, mz) + (math.pi if bend < -0.02 else 0)
         else:
             turn = math.atan2(*(b if closed[k] else a))
         rows.append((style["tower"], x, z, turn, 0.0))
@@ -249,7 +249,7 @@ def raise_fort(w, height, fort):
     court = nd.binary_fill_holes(inside.reshape(inside.shape[0] // (2 // grid), 2 // grid, -1, 2 // grid).mean((1, 3)) >= 0.5) & ~walls
 
     # ---- The landmark, and houses along the walls ----
-    main = next((h for h in holes if h[0] == "gate"), (holes or [("gate", *corners[0], 0.0)])[0])
+    main = max([h for h in holes if h[0] == "gate"] or holes or [("gate", *corners[0], 0.0)], key=lambda h: math.cos(h[3]))      # its front looks to the gate that the camera sees best
     great = style["great" if fort.get("great") else "small"]
     keep = fort.get("keep")
     room = nd.distance_transform_edt(court) * 2
@@ -306,6 +306,7 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
     side = 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(corners, corners[1:] + corners[:1])) > 0 else -1
     full = ~court | taken
     great, count = bool(fort.get("great")), 0
+    most = max(12, int(court.sum() * 4 / 750)) if great else 3
     for row in range(2 if great else 1):
         for k in dice.permutation(len(corners)):
             (ax, az), (bx, bz) = corners[k], corners[(k + 1) % len(corners)]
@@ -314,12 +315,12 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
             ox, oz = wz * side, -wx * side
             turn, u = math.atan2(-ox, -oz), 9.0
             while u < long - 9:
-                name = style["homes"][int(dice.integers(len(style["homes"])))]
+                name = style["homes"][int(dice.integers(len(style["homes"]))) if count else 0]        # the first one is for soldiers
                 half, deep = reaches(name)
                 back = (style["deep"] if closed[k] else 3.0) + deep + 0.8 + row * (deep * 2 + 9)
                 px, pz = ax + wx * u - ox * back, az + wz * u - oz * back
                 own, wider = (covers(name, *frame(turn, cx, cz, px, pz), more=m) > 0 for m in (0.0, 1.2))
-                if not (own & full).any() and (own.sum() >= half * deep * 0.9) and not (wider & taken).any() and count < (14 if great else 3) and dice.random() < (0.85 if row == 0 else 0.7):
+                if not (own & full).any() and (own.sum() >= half * deep * 0.9) and not (wider & taken).any() and count < most and dice.random() < (0.85 if row == 0 else 0.7):
                     put(name, px, pz, turn)
                     taken |= covers(name, *frame(turn, cx, cz, px, pz), more=5.0 if row or dice.random() < 0.4 else 2.5) > 0
                     full = ~court | taken
@@ -329,10 +330,11 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
     goods = [("crates", 1.0), ("drums", 0.8), ("sandbags", 1.0)]
     for _ in range(24 if great else 9):
         name, size = goods[int(dice.integers(3))]
-        n = np.flatnonzero(court & ~taken & (nd.distance_transform_edt(court) < 3.2))
+        n = np.flatnonzero(~full & ~taken & (nd.distance_transform_edt(court) < 3.2))
         if len(n):
             m = int(dice.choice(n))
             put(name, cx.flat[m], cz.flat[m], dice.uniform(0, math.tau), 0.05, size * dice.uniform(0.8, 1.0))
+            taken |= np.hypot(cx - cx.flat[m], cz - cz.flat[m]) < 5
 
 
 # ---------------------------------------------------------------- the test
@@ -399,9 +401,9 @@ def check(w, fort, result):
         if not outside(walk(h, shut([q for q in holes if q != hole]), start, 3)):
             wrong.append(f"no tank gets through the {hole[0]} at {hole[1:]}")
         u, v = frame(turns[hole], cx, cz, *hole[1:])
-        least = min(int((((np.abs(v - s) < 1.01) & (np.abs(u) < 12)) & (built == 0)).sum()) for s in range(-3, 4))
-        if hole[0] == "gate" and least < 5:
-            wrong.append(f"the gate at {hole[1:]} is only {least * 2} m wide")
+        open_ = ((np.abs(v) < 4) & (np.abs(u) < 7) & (built == 0)).sum() * 4 / 8           # on average, because a gate that stands askew has steps of 2 m
+        if hole[0] == "gate" and open_ < 10:
+            wrong.append(f"the gate at {hole[1:]} is only {open_:.1f} m wide")
     reached = walk(h, built, start, 3)
     share = nd.binary_dilation(reached, np.ones((3, 3)))[court].mean()
     if share < 0.85:
