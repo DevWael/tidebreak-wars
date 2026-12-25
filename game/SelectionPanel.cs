@@ -224,7 +224,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             KeyBox(this, key, Hovers(key), lit);
             Relief(this, icon, new Vector2(key.GetCenter().X, y + 16), 24, lit ? new Color("241400") : Brass.Lightened(0.25f));
             Plain(this, new Vector2(key.GetCenter().X, y + 42), name, 17, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
-            Plain(this, new Vector2(key.GetCenter().X, y + 57), Keys.Name(act).Replace("Shift + ", "Sh+").Replace("Ctrl + ", "Ct+").Replace(" + ", "+"), 16, lit ? Dark : Gold, HorizontalAlignment.Center, Strong);
+            KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 57), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
             Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = key;
             x += side + 4;
@@ -245,19 +245,23 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool calm = by && can && !on;
         if (calm) DrawRect(head, hot ? new Color("3a5666") : new Color("24404f"));
         Color ink = on || !can || calm ? Ink : new Color("1a1200");
-        string name = on ? "LET GO" : type.Ability.Name.ToUpper(), key = Keys.Name(Act.Ability);
+        string name = on ? "LET GO" : type.Ability.Name.ToUpper(), key = Keys.Short(Act.Ability);
         Icon(this, "ability", head.Position + new Vector2(19, 16), 21, ink);
+        // The name of the ability goes first, and the key takes what is left.
+        float cap = CapWide(key, most: Math.Max(46, head.Size.X - 52 - Wide(name, 18, Title)));
         int size = 24;
-        while (size > 18 && Wide(name, size, Title) > head.Size.X - 82) size--;
+        while (size > 14 && Wide(name, size, Title) > head.Size.X - 56 - cap) size--;
         Plain(this, head.Position + new Vector2(36, 25), name, size, ink, font: Title);
-        float cap = Math.Max(26, Wide(key, 16, Strong) + 14);
-        Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key);
+        var keyAt = new Rect2(head.End.X - cap - 7, head.Position.Y + 4, cap, 25);
+        Look.Cap(this, keyAt.Position, key, most: Math.Max(26, cap + 0.1f));
+        KeyNames["SelectionPanel Ability"] = (head, keyAt, key);
         string about = on ? $"{type.Ability.Name} is on." : type.Ability.Text + ".";
         size = 16;
         while (size > 13 && Letters.GetMultilineStringSize(about, HorizontalAlignment.Left, box.Size.X - 22, size).Y > Letters.GetHeight(size) * 2.5f) size--;
         DrawMultilineString(Letters, box.Position + new Vector2(12, 51), about, HorizontalAlignment.Left, box.Size.X - 22, size, 2, Ink);
-        string state = on ? $"Press {Keys.Name(Act.Ability)} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. {key} again ends it";
-        Plain(this, box.Position + new Vector2(12, 93), state, 16, ready == 0 ? Soft : Good, font: Strong);
+        string state = on ? $"Press {key} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. {key} again ends it";
+        (state, size) = Fit(box.Size.X - 22, 16, state, state.Replace($"Press {key}", "Click").Replace($"{key} again", "A click"));
+        Plain(this, box.Position + new Vector2(12, 93), state, size, ready == 0 ? Soft : Good, font: Strong);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));
         _shown[Act.Ability] = box;
         // Whether the units decide themselves.
@@ -355,15 +359,18 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? "Sell" : "Repair", [("Left-click", "a building"), (esc, "cancel")]);
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), (esc, "cancel")]);
         else if (Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
-        else keys = [("Drag", "select"), (Keys.Name(Act.Army), "whole army"), ("Right-click", "move, attack"), (Keys.Name(Act.AttackMove), "attack-move"), (Keys.Name(Act.Retreat), "to safe ground"), ("Esc", "menu")];
+        else keys = [("Drag", "select"), (Keys.Short(Act.Army), "whole army"), ("Right-click", "move, attack"), (Keys.Short(Act.AttackMove), "attack-move"), (Keys.Short(Act.Retreat), "to safe ground"), ("Esc", "menu")];
 
         if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
-            keys = [keys[0], (Keys.Name(Act.Ability), Battle.PlaceOnLegs ? "without legs" : "on legs above the sea"), keys[1]];
-        float head = title == "" ? 0 : Wide(title.ToUpper(), 20, Title) + 22, wide = head + keys.Sum(k => Room(k)) + 16;
+            keys = [keys[0], (Keys.Short(Act.Ability), Battle.PlaceOnLegs ? "without legs" : "on legs above the sea"), keys[1]];
+        float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, most = 200;
+        float head = title == "" ? 0 : Wide(title.ToUpper(), 20, Title) + 22, wide;
+        // Long names of keys get smaller before the strip reaches the small map.
+        while ((wide = head + keys.Sum(k => Room(k)) + 16) > right - 16 && most > 50) most -= 10;
         // What a strike would do here stands below the keys, not over the target.
         float more = about.Count == 0 ? 0 : 30, told = about.Sum(a => Wide(a.Text, 18, Strong) + 34);
         wide = Math.Max(wide, told + 16);
-        float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, y = Battle.Selected.Count > 0 ? Card.Position.Y - GroupBar.High - 64 : Size.Y - 58;
+        float y = Battle.Selected.Count > 0 ? Card.Position.Y - GroupBar.High - 64 : Size.Y - 58;
         y -= more;
         var box = new Rect2(Mathf.Clamp(Size.X / 2 - wide / 2, 16, Math.Max(16, right - wide)), y, wide, 46 + more);
         Box(this, box);
@@ -380,11 +387,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         x += head;
         foreach ((string key, string text) in keys)
         {
-            float cap = Look.Cap(this, new Vector2(x, y + 11), key);
+            float cap = Look.Cap(this, new Vector2(x, y + 11), key, most: most);
             Plain(this, new Vector2(x + cap + 7, y + 29), text, 17, Ink);
             x += Room((key, text));
         }
 
-        static float Room((string Key, string Text) f) => Math.Max(26, Wide(f.Key, 16, Strong) + 14) + Wide(f.Text, 17) + 25;
+        float Room((string Key, string Text) f) => CapWide(f.Key, most: most) + Wide(f.Text, 17) + 25;
     }
 }

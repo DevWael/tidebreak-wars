@@ -91,6 +91,7 @@ public sealed partial class Demo : Control
         }
         else if (_what == "GameSpeed") at.X += 210 * Mathf.PosMod((float)_clock * 0.16f * Mathf.Sqrt((float)Settings.GameSpeed), 1);
         else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f);
+        else if (_what == "Record") (file, at) = ("victory", new Vector3(960, 540, 1080));
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
         if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
@@ -164,6 +165,7 @@ public sealed partial class Demo : Control
             }
             if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; }
             if (demo._what == "NewStance") { Stances(); return; }
+            if (demo._what == "Record") { Kept(); return; }
             if (demo._what == "pace0") { Says($"Scrolling at {Settings.ScrollSpeed * 100:F0}%"); return; }
             if (demo._what == "pace1") { Says($"Zooming at {Settings.ZoomSpeed * 100:F0}%"); return; }
             if (!Enum.TryParse(demo._what, out Habit habit)) return;
@@ -210,6 +212,20 @@ public sealed partial class Demo : Control
                     break;
                 case Habit.BrightFlashes: Says(on ? "On: a white screen" : "Off: a faint flash"); break;
             }
+        }
+
+        /// <summary>The end of a match: what is said about it, and what is written down.</summary>
+        private void Kept()
+        {
+            if (Settings.Recording == Recording.On)
+            {
+                var plate = new Rect2(Size.X / 2 - 160, 34, 320, 58);
+                Look.Part(this, plate, new Color("2b1f07", 0.94f), Menu.Gold, 2);
+                Look.Icon(this, "best", plate.Position + new Vector2(36, 29), 30, Menu.Gold);
+                Look.Plain(this, plate.Position + new Vector2(64, 39), "NEW BEST", 28, Menu.Gold, font: Look.Title);
+                Look.Plain(this, plate.Position + new Vector2(plate.Size.X - 20, 37), "12:34", 24, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
+            }
+            Says(Settings.Recording switch { Recording.On => "On: saved, and praised when it is a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: this match is not saved" });
         }
 
         /// <summary>The clock of a match, as fast as it will run.</summary>
@@ -457,8 +473,10 @@ public sealed partial class Demo : Control
                     bool lit = gold.Contains(key), blue = used.Contains(key);
                     Look.Part(this, box, lit ? new Color("e2931f") : blue ? new Color("1f6f9c") : new Color("14242e"), lit ? new Color("fff0c4") : blue ? Menu.Sea : new Color("33485a"), lit || blue ? 2 : 1);
                     // The letters of the player's own keyboard.
-                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : name;
-                    Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, name.Length > 3 && wide < 1.5f ? 14 : 18, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);
+                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : key == Key.Alt ? Game.Keys.AltName : name;
+                    int size = name.Length > 3 && wide < 1.5f ? 14 : 18;
+                    if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt");
+                    Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, size, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);
                 }
             }
             string text = mouse ? "The numbers are for groups. The mouse stays as it is" : gold.Count > 0 ? "Gold: the key for this" + (pad ? ", or on the number pad" : "") : "Blue: the keys on this page";
