@@ -104,7 +104,7 @@ KNOLLS = [(372, 362, 16), (906, 224, 17), (976, 640, 16), (616, 899, 16)]
 COPSES = [(396, 436, 10), (828, 282, 9), (1012, 600, 9), (618, 860, 9)]
 VILLAGES = [(884, 402, 40), (1404, 212, 36)]
 FARMS = [(470, 144, 16), (520, 1024, 14), (1130, 316, 18), (1096, 636, 14), (1300, 1000, 17), (1040, 110, 18), (704, 890, 12), (1340, 928, 15), (1330, 1150, 13), (1500, 480, 18), (1250, 200, 16), (1560, 330, 22), (1600, 640, 26), (1600, 980, 26), (1540, 1240, 24), (1240, -120, 24), (1520, 20, 24)]
-SIZE = {"norman-a": (8, 8), "norman-b": (12, 8), "farmhouse": (16, 8), "fishing-hut": (8, 6), "lighthouse": (8, 8), "windmill": (8, 8)}
+SIZE = {"norman-a": (8, 8), "norman-b": (12, 8), "farmhouse": (16, 8), "fishing-hut": (8, 6), "lighthouse": (8, 8), "windmill": (8, 8), "storm-watch": (10, 10)}
 DECK_UNDER = 2.4
 
 
@@ -280,8 +280,9 @@ def build():
     height += dunes * (0.6 + 4.6 * np.clip(crest - 0.32, 0, 1) ** 1.3 * 1.35)
     r = dict(shore=shore, wild=wild, muddy=muddy, shelf=shelf, beds=beds, cliff=cliff, rocky=rocky, large=large, middle=middle, small=small, fine=fine, bank=bank, runnel=runnel, marsh=marsh, mcut=mcut, quick=quick, quick_in=qin, isle=isle, stack=stack,
              dyke=-d, on_dyke=dyke, polder=polder, border=border, who=who, ditch=ditch, basin_in=basin, river=river, crest=crest, dunes=dunes, **b)
-    pit = area(*bend(w, SEED + 65, (30, 5), (10, 2)), QUARRY)
-    height = mix(height, np.minimum(height, 6.6 + 0.1 * small), step(-1.5, 1.0, pit))
+    pit = area(*bend(w, SEED + 65, (44, 9), (17, 5), (7, 2)), QUARRY)
+    bench = step(15, 13.5, pit + 5 * middle) * step(1420, 1428, x)                   # steps in the rock at the back of the pit, where they still broke stone last
+    height = mix(height, np.minimum(height, 6.6 + 0.1 * small + 3.2 * bench), step(-1.5, 1.0, pit))
     for hx, hz, radius, high in SPOIL:
         q = np.hypot(bx - hx, bz - hz) / radius
         height = height + high * step(1.15, 0.1, q + 0.15 * middle) * (r["ramp"] < 0.1)
@@ -322,10 +323,10 @@ def build():
             if fort["name"] == "Gun Rock":                  # an island of its own at Flood
                 continue
             # On both sides the sea has eaten the rock up to the wall, so nobody walks around the fort at Flood.
-            bay = step(13.5 + 0.35 * ahead, 16 + 0.35 * ahead, aside + (5 * middle + 2 * small) * step(4, 14, ahead)) * step(46, 36, aside + 9 * middle + 5 * large) * step(2.6, 4.6, ahead) * step(64, 46, ahead + 9 * middle)
+            bay = np.maximum(step(13.5 + 0.35 * ahead, 16 + 0.35 * ahead, aside + (5 * middle + 2 * small) * step(4, 14, ahead)), step(33, 37, ahead) * (kind == "breach")) * step(46, 36, aside + 9 * middle + 5 * large) * step(2.2, 3.2, ahead) * step(64, 46, ahead + 9 * middle)
             height = mix(height, np.minimum(height, 0.9 + 0.3 * small + 0.25 * middle), bay).astype(np.float32)
             if fort["name"] == "Old Narrows Tower":         # around its beach the rock is either above the Flood or below it, and steep between
-                near = step(90, 74, np.hypot(x - px, z - pz)) * step(1.5, 4, ahead) * np.maximum(step(13 + 0.35 * ahead, 17 + 0.35 * ahead, aside), step(40, 44, ahead))
+                near = step(90, 74, np.hypot(x - px, z - pz)) * step(1.5, 2.4, ahead) * np.maximum(step(13 + 0.35 * ahead, 17 + 0.35 * ahead, aside), step(34, 38, ahead))
                 height = mix(height, np.where(height < 3.3, np.minimum(height, 1.2 + 0.15 * small), np.maximum(height, 4.7)), near * (height > 1)).astype(np.float32)
         if fort["great"]:                                   # the rock of the fort falls straight into the sea, except where a way leads up
             lanes = step(16, 22, np.minimum.reduce([near_line(x, z, np.array([q, (2.2 * q[0] - 1.2 * out["plan"]["middle"][0], 2.2 * q[1] - 1.2 * out["plan"]["middle"][1])], float))[0] for q in out["gates"] + out["breaches"]]))
@@ -408,7 +409,7 @@ def settle(w, r):
         beside(*v, ["norman-a", "norman-b", "farmhouse", "fishing-hut"], [.36, .38, .10, .16], 260)
     for f in FARMS:
         beside(*f, ["farmhouse", "norman-b", "norman-a"], [.5, .25, .25], 16)
-    houses.append(("lighthouse", 158, 684, 0.4))
+    houses += [("lighthouse", 158, 684, 0.4), ("storm-watch", 1374, 858, 0.3)]          # the tower with its chimney stands over the shaft of the old mine
     built = r["built"]
     for name, hx, hz, turn in houses:
         c, q = np.cos(turn), np.sin(turn)
@@ -558,7 +559,7 @@ OWN = [("home", "vent", [[(276, 462), (408, 372)], [(900, 160), (800, 200)], [(1
        ("sea", "vent", [[(120, 170), (60, 360)], [(620, 20), (600, -20)], [(960, 1080), (1050, 1080)], [(220, 1130), (400, 1220)]]),
        ("flats", "salvage", [[(420, 560), (250, 640)], [(640, 460), (760, 450)], [(860, 520), (890, 660)], [(560, 750), (690, 740)]]),
        ("flats", "salvage", [[(500, 450), (390, 560)], [(830, 20), (580, 440)], [(1130, 890), (840, 560)], [(700, 1030), (480, 740)]])]
-SHARED = [("Tempest Vent", "field", [(700, 572)]), ("Gun Rock Vent", "flats", [(330, 640), (476, 694)]), ("Narrows Vent", "field", [(472, 236), (408, 178)]), ("Moor Vent", "field", [(1022, 294), (1104, 484)]), ("Polder Vent", "field", [(738, 906), (848, 838)]),
+SHARED = [("Tempest Vent", "field", [(700, 572)]), ("Gun Rock Vent", "flats", [(330, 640), (476, 694)]), ("Narrows Vent", "field", [(472, 236), (408, 178)]), ("Moor Vent", "field", [(1022, 294), (1104, 484)]), ("Polder Vent", "field", [(738, 906)]),
           ("Riverhead Vent", "field", [(1450, 280), (1330, 180)]), ("Mine Vent", "field", [(1442, 896), (1300, 1050)]), ("Reef Vent", "flats", [(700, 1150), (800, 1150)]), ("Lighthouse Vent", "sea", [(60, 760), (180, 790)]), ("South Sea Vent", "sea", [(520, 1240), (100, 1010)])]
 SHARED_SALVAGE = [(560, 560), (320, 730), (860, 460), (780, 700), (1200, 900), (1330, 720), (740, 1180), (300, 1040)]
 NAMES = {"home": ["Cape Vent", "Oakwater Vent", "Farm Vent", "Head Vent"], "field": ["West Field Vent", "Hill Vent", "Dune Vent", "Polder Side Vent"], "flats": ["Cape Sands Vent", "North Sands Vent", "Beach Vent", "South Sands Vent"], "sea": ["Stacks Vent", "Ria Mouth Vent", "Lee Sea Vent", "Cove Sea Vent"]}
@@ -689,6 +690,8 @@ def things(w, r):
     for bx, bz, turn in ((1376, 268, 0.7), (1398, 290, 1.9), (1180, 800, 2.1), (858, 452, 0.5), (874, 470, 2.2), (842, 446, 1.2), (900, 478, 0.2), (786, 420, 1.8), (1012, 836, 1.4), (720, 268, 0.9), (508, 286, 2.7)):
         put("trawler", bx, bz, 1.0, turn, 0.1)
     put("pier", 872, 446, 1.0, 0.9), put("pier", 862, 460, 1.0, 0.9)
+    add("boulder", 0.3 * step(3, 0, np.abs(r["pit"] - 2.5)) * (h > 5) * (x > 1385), 200000, (0.3, 0.9), 0.3, power=1.5, gap=3)
+    put("crates", 1434, 878, 1.0, 0.5), put("drums", 1430, 884, 1.0, 0.2)
     put("shipwreck", 262, 690, 1.0, 0.7, 0.6), put("shipwreck", 756, 1150, 1.0, 2.3, 0.8)
     for n in range(4):
         put("pier", 1010, 768 + 18 * n, 1.0, math.pi / 2)          # the quay of Lee Farms
