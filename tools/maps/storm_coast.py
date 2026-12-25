@@ -201,6 +201,10 @@ def build():
     relief = step(-0.35, 0.45, noise(x, z, 48, SEED + 18, 3))
     reef = area(bx, bz, REEF)
     rocky = np.maximum(rocky, step(-3, 5, reef) * step(-0.25, 0.15, noise(x, z, 58, SEED + 19, 3) + 0.1))
+    # Halfway between two shores the rock of the one met the sand of the other in a straight line. It frays out instead.
+    fx, fz = (x + BEYOND) / big.land.GRID + (24 * middle + 14 * noise(x, z, 27, SEED + 91, 3)) / big.land.GRID, (z + BEYOND) / big.land.GRID + (24 * noise(x, z, 60, SEED + 92, 3) + 14 * noise(x, z, 27, SEED + 93, 3)) / big.land.GRID
+    frayed = blur(nd.map_coordinates(rocky, [fz, fx], order=1, mode="nearest"), 3)
+    rocky = mix(rocky, frayed, step(-14, -34, shore) * (reef < -20) * step(625, 675, x))          # not in the west, where a lane of sand leads to the fort
     flats += rocky * (relief * (0.42 * np.abs(ledge - 0.5) * 2 - 0.15) + 0.28 * small + 0.12 * fine)
     deep = np.interp(-shelf, [-14, 0, 14, 40, 110, 260], [0.6, -0.1, -1.6, -3.4, -5.6, -7.2]) + 0.5 * middle * step(8, 40, -shelf) + 0.3 * large
     flats = np.where(reef > shelf, 0.55 + 0.25 * middle + 0.3 * large + rocky * (relief * (0.42 * np.abs(ledge - 0.5) * 2 - 0.15) + 0.28 * small + 0.12 * fine), flats)
