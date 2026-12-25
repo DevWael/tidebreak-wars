@@ -40,7 +40,7 @@ FOOT = {
     **{f"{q}-post": [(WALL, 4.4 if q == "north" else 3.3)] for q in ("north", "delta", "desert", "storm")}, **{f"{q}-drum": [(HOUSE, 9.6), (SHUT, 4.8)] for q in ("north", "delta", "desert", "storm")},
     **{f"{q}-bank": [(SHUT, -4, 4, -2, 2)] for q in ("north", "delta", "desert", "storm")}, **{f"{q}-ruin": [(SHUT, -4, 4, -2.4, 2.3)] for q in ("north", "delta", "desert", "storm")},
     **{f"{q}-fall": [(SHUT, -2.2, 2.2, -1.5, 1.5)] for q in ("north", "delta", "desert", "storm")},
-    "fort-well": [(SHUT, 1.7)], "fort-stores": [(SHUT, -3, 3, -2, 2)], "fort-mast": [(SHUT, 1.2)], "delta-house": [(SHUT, -4.5, 4.5, -3.5, 3.5)], "delta-store": [(SHUT, -8, 8, -3.5, 3.5)],
+    "fort-well": [(SHUT, 2.1)], "fort-stores": [(SHUT, -3, 3, -2, 2)], "fort-mast": [(SHUT, 1.2)], "delta-house": [(SHUT, -4.5, 4.5, -3.5, 3.5)], "delta-store": [(SHUT, -8, 8, -3.5, 3.5)],
     "house-a": [(HOUSE, -5, 5, -5, 5)], "house-b": [(HOUSE, -7, 7, -5, 5)], "house-c": [(HOUSE, -6, 6, -6, 6)], "apartments": [(HOUSE, -8, 8, -6, 6)], "norman-a": [(SHUT, -4, 4, -4, 4)], "norman-b": [(SHUT, -6, 6, -4, 4)],
     "water-tower": [(SHUT, -4, 4, -4, 4)], "farmhouse": [(SHUT, -8, 8, -4, 4)],
 }
@@ -579,6 +579,12 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
         c, s = math.cos(turn), math.sin(turn)
         spot = lambda u, v: (sx + u * c + v * s, sz - u * s + v * c)
         free = lambda px, pz: (lambda i: bool(mine.flat[i] and not taken.flat[i]))(int(np.argmin(np.hypot(cx - px, cz - pz))))
+        if kind in ("garden", "yard") or n == 0:                    # a well, before trees and houses take its place
+            for near in dice.choice(np.flatnonzero(mine), 40) if mine.any() else ():
+                most += 1
+                if room.flat[near] > 6 and house("fort-well", float(cx.flat[near]), float(cz.flat[near]), turn, 4.0):
+                    break
+                most -= 1
         if kind in ("crowd", "barracks") and great:
             v, row = -30.0, 0
             while v < 32:
@@ -607,12 +613,6 @@ def furnish(fort, style, corners, closed, dice, cx, cz, court, taken, put):
                 if free(px, pz) and dice.random() < 0.8:
                     most += 1
                     house("fort-stores", px, pz, turn, 3.0)
-        if kind in ("garden", "yard") or n == 0:                    # a well
-            for near in dice.choice(np.flatnonzero(mine), 12) if mine.any() else ():
-                most += 1
-                if room.flat[near] > 6 and house("fort-well", float(cx.flat[near]), float(cz.flat[near]), turn, 4.0):
-                    break
-                most -= 1
     edge = nd.distance_transform_edt(court)
     for _ in range(24 if great else 5 if ruined else 9):            # goods in the corners
         name, size = [("crates", 1.0), ("drums", 0.8), ("sandbags", 1.0)][int(dice.integers(3))]
