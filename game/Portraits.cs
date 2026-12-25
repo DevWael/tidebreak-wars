@@ -73,10 +73,10 @@ public partial class Portraits(string folder) : Node3D
     private static readonly string[] Broad = ["ironward-furnace", "ironward-extractor", "ironward-foundry", "bulwark", "mule", "pike", "concord-power", "concord-extractor", "concord-hangar", "halberd", "skiff-lancer", "lamplighter"];
 
     // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
-    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (11.5f, 0.6f, 0.62f), ["nightjar"] = (31, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["desert-raider"] = (15, 1.6f, 0.62f), ["ghost"] = (39, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["desert-shield"] = (20, 2, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f), ["shrike"] = (9f, 0.5f, 0.62f), ["hush"] = (13.6f, 0.8f, 0.62f), ["lightkeeper"] = (13.4f, 1.7f, 0.62f), ["hornets"] = (15.5f, 0.6f, 0.62f), ["static"] = (16.5f, 2.4f, 0.62f), ["zeppelin"] = (40, 0, 0.8f), ["pike"] = (38, 2.6f, 0.74f), ["conscripts"] = (9.5f, 1.3f, 0.4f), ["grenadiers"] = (10.8f, 1.35f, 0.4f), ["engineers"] = (9.8f, 1.3f, 0.4f), ["missile-team"] = (10, 1.35f, 0.4f), ["riflemen"] = (9.8f, 1.3f, 0.62f) };
+    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (11.5f, 0.6f, 0.62f), ["nightjar"] = (27, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["ghost"] = (35, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f), ["shrike"] = (9f, 0.5f, 0.62f), ["hush"] = (13.6f, 0.8f, 0.62f), ["lightkeeper"] = (13.4f, 1.7f, 0.62f), ["hornets"] = (15.5f, 0.6f, 0.62f), ["static"] = (16.5f, 2.4f, 0.62f), ["zeppelin"] = (40, 0, 0.8f), ["pike"] = (38, 2.6f, 0.74f), ["conscripts"] = (9.5f, 1.3f, 0.4f), ["grenadiers"] = (10.8f, 1.35f, 1.05f), ["engineers"] = (9.8f, 1.3f, 0.4f), ["missile-team"] = (10, 1.35f, -0.6f), ["riflemen"] = (9.8f, 1.3f, 0.62f) };
 
     // High ones need more room above. In m.
-    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 19, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19 };
+    private static readonly Dictionary<string, float> Towers = new() { ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 14, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19 };
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');
@@ -86,19 +86,18 @@ public partial class Portraits(string folder) : Node3D
     {
         var picture = new SubViewport { Size = Size, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(picture);
-        // Warm evening light from the front, a cool sky, and a pale light from behind that draws an edge around dark models.
+        // One light for everybody, so that the pictures belong together: warm evening light from the front, a cool sky, and a pale light from behind that draws an edge around dark models.
         DirectionalLight3D[] lights =
         [
-            new() { RotationDegrees = new Vector3(-38, -34, 0), LightColor = new Color("ffe2b8"), LightEnergy = 2.7f, ShadowEnabled = true },
-            new() { RotationDegrees = new Vector3(-24, 152, 0), LightColor = new Color("ffeeda"), LightEnergy = 3.4f },
-            new() { RotationDegrees = new Vector3(-20, -140, 0), LightColor = new Color("a8d4ff"), LightEnergy = 1.6f },
+            new() { RotationDegrees = new Vector3(-38, -34, 0), LightColor = new Color("ffe2b8"), LightEnergy = 1.9f, ShadowEnabled = true },
+            new() { RotationDegrees = new Vector3(-24, 152, 0), LightColor = new Color("ffeeda"), LightEnergy = 2.0f },
+            new() { RotationDegrees = new Vector3(-20, -140, 0), LightColor = new Color("a8d4ff"), LightEnergy = 1.4f },
         ];
-        float[] full = [.. lights.Select(l => l.LightEnergy)];
         foreach (DirectionalLight3D light in lights) picture.AddChild(light);
         Fog.LayGrain(); // the paint of a country gets its patches from it
         var air = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("0d2230"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("a9c0d2"), AmbientLightEnergy = 0.85f,
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("0d2230"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("a9c0d2"), AmbientLightEnergy = 0.55f,
                 TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.1f, TonemapWhite = 6, SsaoEnabled = true,
             };
         picture.AddChild(new WorldEnvironment { Environment = air });
@@ -108,6 +107,8 @@ public partial class Portraits(string folder) : Node3D
         ShaderMaterial ground = Painted(Ground);
         var floor = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = ground } };
         picture.AddChild(floor);
+        sky.SetShaderParameter("cool", 1f);
+        ground.SetShaderParameter("cool", 1f);
         var camera = new Camera3D { Fov = 26, Current = true };
         picture.AddChild(camera);
         // The haze begins behind the model, however far away it stands. Ships and docks stand in the sea, all others on the flats.
@@ -116,7 +117,7 @@ public partial class Portraits(string folder) : Node3D
         picture.AddChild(units);
         if (OS.GetCmdlineUserArgs().Contains("--views"))
         {
-            await Views(picture, camera, lights, air, units, ground, floor);
+            await Views(picture, camera, units, ground, floor);
             GetTree().Quit();
             return;
         }
@@ -129,10 +130,6 @@ public partial class Portraits(string folder) : Node3D
             Clear(far, type.Mover, type.Model == "sea-tigers");
             // As on the field: what belongs to one country wears its paint.
             Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
-            // The coats are paler than the enamel of the works, so they need less light.
-            bool enamel = type.Army == "soviet";
-            for (int n = 0; n < lights.Length; n++) lights[n].LightEnergy = full[n] * (enamel ? 1 : 0.55f);
-            air.AmbientLightEnergy = enamel ? 0.85f : 0.5f;
             for (int n = 0; n < 4; n++)
             {
                 units.Begin(camera, 0.05f);
@@ -148,11 +145,6 @@ public partial class Portraits(string folder) : Node3D
             picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
-        for (int n = 0; n < lights.Length; n++) lights[n].LightEnergy = full[n];
-        air.AmbientLightEnergy = 0.6f;
-        lights[2].LightEnergy = 3.2f;
-        sky.SetShaderParameter("cool", 1f);
-        ground.SetShaderParameter("cool", 1f);
         units.Visible = false;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);
@@ -185,7 +177,7 @@ public partial class Portraits(string folder) : Node3D
     /// For those who build models: each one from the front, from behind, from above, and as small as on the field (3 times
     /// larger). --wear=COUNTRY paints it, --side=1 shows the enemy's, --burnt a wreck, --large twice the size.
     /// </summary>
-    private async Task Views(SubViewport picture, Camera3D camera, DirectionalLight3D[] lights, Godot.Environment air, UnitModels units, ShaderMaterial ground, MeshInstance3D floor)
+    private async Task Views(SubViewport picture, Camera3D camera, UnitModels units, ShaderMaterial ground, MeshInstance3D floor)
     {
         string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         int side = Option("--side")?.ToInt() ?? 0;
@@ -194,9 +186,6 @@ public partial class Portraits(string folder) : Node3D
         picture.Size = room;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);
-        foreach (DirectionalLight3D light in lights) light.LightEnergy *= 0.6f;
-        air.AmbientLightEnergy = 0.55f;
-        ground.SetShaderParameter("cool", 1f);
         (float Turn, float Steep, bool Field)[] sides = [(0.62f, 14, false), (0.62f + Mathf.Pi, 20, false), (0.62f, 62, false), (0.62f, 54, true)];
         foreach (UnitType type in Catalogue.Standard.All.Where(t => (t.IsBuilding ? buildings.Has(t) : UnitModels.Has(t.Model)) && Wants(t.Model)).DistinctBy(t => t.Model))
         {

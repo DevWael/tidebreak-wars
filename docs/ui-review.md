@@ -104,6 +104,18 @@ The last round of each area judged the code after it was merged with eleven othe
 
 Pictures of the screens before and after are in [ui-review](ui-review).
 
+## The models
+
+In December 2026 three judges ranked all 64 units and buildings from four pictures of each, without knowing each other's opinion. They agreed on the weak ones: what had been put together from a few plain boxes. 31 were built again (`tools/shapes.py`, `tools/parts.py`, `tools/models`). Then two new judges saw each old and new version side by side, in mixed order and without being told which was which, and gave points by the scale above.
+
+| | First judge | Second judge |
+| --- | --- | --- |
+| Old versions, mean of 31 | 56 | 55 |
+| New versions, mean of 31 | 77 | 77 |
+| New version better | 31 of 31 | 31 of 31 |
+
+After that the propeller blades, the bow of the Sea Tigers and the glass were put right, which nobody has scored. What the judges still miss: more life in the white aircraft (Ghost, Nightjar, Shrike and Hush got 69 to 76), different poses within a squad, and a job that can be read from far away for the Hacker, the Codebreaker and the Crossing Rig. The other 33 models were not changed.
+
 ## What these numbers cannot say
 
 - The judges are all of one kind. They may share a taste and a blind spot. People who play the game know better.

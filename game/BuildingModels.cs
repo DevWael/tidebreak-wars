@@ -15,6 +15,7 @@ public partial class BuildingModels : Node3D
     /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along, 3 two halves slide apart.</param>
     private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0)
     {
+        public bool Light; // made with tools/shapes.py: its coarsest level keeps the outline, so it is enough from the normal height and for the shadow
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
     }
 
@@ -24,12 +25,14 @@ public partial class BuildingModels : Node3D
         new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
-        new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12), new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
+        new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12) { Light = true }, new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
         new("ironward-techworks", 18), new("ironward-mast", 18), new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
-        new("missile-silo", 16, 3),
-        new("high-dam", 24, 1), new("orbital-uplink", 18), new("thunder-gun", 30) { Recoil = 1.4f }, new("bomber-base", 28),
-        new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ash-mast", 18), new("drone-hive", 18, 1),
+        new("missile-silo", 16, 3) { Light = true },
+        new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
+        new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
     ];
+    /// <summary>All model files, for the budget.</summary>
+    public static IEnumerable<string> Files => Models.Select(m => $"res://assets/buildings/{m.File}.glb");
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 
     /// <summary>How the ground answers in the preview of a new building.</summary>
@@ -66,7 +69,7 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
-            _shadows[m] = Add(_meshes[m][2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+            _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
         var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
         _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, capacity * 12, GeometryInstance3D.ShadowCastingSetting.On);
@@ -132,7 +135,7 @@ public partial class BuildingModels : Node3D
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
-        while (level < Levels - 1 && size < FinerAbove[level]) level++;
+        while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : 0) + Math.Clamp(burnt, 0, 0.99f));
         Color colour = Paint.Of(team, player);

@@ -328,7 +328,7 @@ def sea_tigers():
                      (0.60, 1.55, 1.12, 1.32, 0.48, -0.25, 1.10), (1.90, 1.40, 1.20, 1.08, 0.60, -0.22, 1.18), (3.10, 1.12, 1.31, 0.74, 0.76, -0.10, 1.29),
                      (4.20, 0.74, 1.44, 0.40, 1.00, 0.16, 1.42), (5.10, 0.34, 1.56, 0.14, 1.27, 0.62, 1.54), (5.55, 0.10, 1.62, 0.04, 1.42, 1.05, 1.60)])
     skin = lambda pick, material, coarse=None, crease=30: m.sheet([pick(*row) for row in rows], material, False, crease, coarse=coarse or ([0, 1, 2, 3, 5, 6, 7, 8], range(len(pick(*rows[0])))))
-    skin(lambda z, w, h, c, e, k, f: [(-c, e, z), (0, k, z), (c, e, z)], "shadow")
+    skin(lambda z, w, h, c, e, k, f: [(-c, e, z), (0, k, z), (c, e, z)], "gun")
     for side in m.both("hull side"):
         skin(lambda z, w, h, c, e, k, f: [(c, e, z), (c + 0.10, e + 0.05, z), (c + 0.03 + (w - c) * 0.3, e + 0.13, z), (w, h, z)], "enamel", crease=20)
         skin(lambda z, w, h, c, e, k, f: [(w, h, z), (max(w - 0.22, w * 0.3), h, z), (max(w - 0.24, w * 0.3), f, z)], "enamel", crease=20)

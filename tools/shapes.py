@@ -435,6 +435,11 @@ class Finish(old.Paint):
         return colour, 0.42 + 0.1 * bared, 0.7, 0, 0
 
     @staticmethod
+    def blade(s):
+        """The blades of fans and propellers: dark and even, because spots would flicker when they turn."""
+        return np.broadcast_to(np.array([0.085, 0.088, 0.095]), s.P.shape), 0.5, 0.4, 0, 0
+
+    @staticmethod
     def dark(s):
         return Finish.gun(s, (0.060, 0.063, 0.070))
 
@@ -481,7 +486,7 @@ class Finish(old.Paint):
         sky = smooth(0.15, 0.95, s.b / max(s.high, 0.01) + 0.18 * s.a / max(s.wide, 0.1))
         streak = smooth(0.82, 0.88, np.abs((s.a * 0.8 - s.b) % 1.9 - 0.95) + 0.05) * 0.5
         colour = np.array([0.012, 0.022, 0.030]) + (0.10 * sky + 0.05 * streak)[..., None] * np.array([0.55, 0.85, 1.0])
-        return colour * (1 - frame[..., None]) + 0.045 * frame[..., None], 0.12 + 0.6 * frame, 0.35, 0, 0.006 * frame
+        return colour * (1 - frame[..., None]) + 0.045 * frame[..., None], 0.34 + 0.4 * frame, 0.2, 0, 0.006 * frame
 
     @staticmethod
     def white_lamp(s):

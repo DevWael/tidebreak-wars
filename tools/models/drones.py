@@ -30,7 +30,7 @@ def foil(m, stations, material, end=True):
         m.sheet([row[3::-3] for row in rows], material)
 
 
-def propeller(m, middle, axis, radius, blades, wide, name, way=1, material="gun", root=0.12):
+def propeller(m, middle, axis, radius, blades, wide, name, way=1, material="blade", root=0.12):
     """Twisted blades around an axis. way: 1 or -1, for those that turn against each other."""
     axis = unit(axis)
     side = unit(np.cross(axis, [0, 0, 1.0] if abs(axis[1]) > 0.9 else [0, 1.0, 0]))
@@ -80,7 +80,7 @@ def shrike():
         with m.only(0, 1):
             m.box([x, 0.215, z], [0.05, 0.03, 0.88], "gun", bottom=True)
         m.part = 8 + n
-        propeller(m, [x, 0.29, z], [0, 1, 0], 0.41, 3, 0.12, f"fan {n % 2}", 1 if n % 2 else -1, "steel")
+        propeller(m, [x, 0.29, z], [0, 1, 0], 0.41, 3, 0.12, f"fan {n % 2}", 1 if n % 2 else -1, "blade")
         m.part = 0
     for side in m.both("arms"):
         # Swept arms from the body to the hubs.
@@ -150,7 +150,7 @@ def hush():
             m.place()
         turned(m, [x, 0.60, 0.10], [(0.10, 0), (0.21, 0.08), (0.22, 0.28), (0.15, 0.40), (0.0, 0.46)], "gun", 12, "hub", 2)
         m.part = 9 if n == 0 else 8
-        propeller(m, [x, 0.90, 0.10], [0, 1, 0], 1.08, 6, 0.32, "blade", 1, "steel", 0.18)
+        propeller(m, [x, 0.90, 0.10], [0, 1, 0], 1.08, 6, 0.32, "blade", 1, "blade", 0.18)
         m.part = 0
         # Aerials: two long blades that sweep back from the side.
         foil(m, [([0.62, 0.52, 1.62], [0.62, 0.52, 1.22], 0.045), ([1.72, 0.60, 1.44], [1.72, 0.60, 1.26], 0.02)], "pale")
@@ -217,7 +217,7 @@ def hornets():
         m.box([0, 0.415, 0.12], [0.10, 0.04, 0.22], "gun", taper=(0.8, 0.8))
     m.part = 3
     m.tube([0, 0.24, -0.93], [0, 0.24, -1.13], 0.075, "gun", 8, thin=0.03)
-    propeller(m, [0, 0.24, -1.05], [0, 0, -1], 0.50, 2, 0.15, "propeller", 1, "wood", 0.08)
+    propeller(m, [0, 0.24, -1.05], [0, 0, -1], 0.50, 2, 0.15, "propeller", 1, "blade", 0.08)
     m.part = 0
     return m
 
