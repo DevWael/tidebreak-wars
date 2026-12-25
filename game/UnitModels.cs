@@ -93,10 +93,10 @@ public partial class UnitModels : Node3D
 
     private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length * 2];
     private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length * 2];
-    private readonly float[] _turret = new float[1000], _spin = new float[1000], _shotWay = new float[1000];
-    private readonly Transform3D[] _pose = new Transform3D[1000];
-    private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, 1000)];
-    private readonly int[] _figures = new int[1000], _squad = [.. Enumerable.Repeat(-1, 1000)];
+    private readonly float[] _turret = new float[Snapshot.Capacity], _spin = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
+    private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
+    private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
+    private readonly int[] _figures = new int[Snapshot.Capacity], _squad = [.. Enumerable.Repeat(-1, Snapshot.Capacity)];
     private readonly Godot.Collections.Array<Plane> _noPlanes = [];
     private Godot.Collections.Array<Plane> _edges = [];
     private Vector3 _eye;
@@ -106,8 +106,12 @@ public partial class UnitModels : Node3D
     private readonly List<(int Model, Color Colour, Transform3D Place, float Way, double Born)> _fallen = [];
     private const float FallenStay = 9;
 
-    public UnitModels(int capacity)
+    private readonly Landscape? _land;
+
+    /// <param name="capacity">How many of each there is room for at first. It grows: see Crowds.</param>
+    public UnitModels(int capacity = 500, Landscape? land = null)
     {
+        _land = land;
         for (int m = 0; m < Models.Length; m++)
         {
             Model model = Models[m];
@@ -123,7 +127,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
             paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
-            int most = model.Walks ? capacity * 3 : Math.Min(capacity, 500);
+            int most = model.Walks ? capacity * 3 : capacity;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
             for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, most, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
@@ -145,7 +149,7 @@ public partial class UnitModels : Node3D
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return group;
     }
 
@@ -229,10 +233,10 @@ public partial class UnitModels : Node3D
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
         if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
-        Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+        Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
         int shade = m * 2 + (size < model.CoarseShadow ? 1 : 0);
-        Put(_shadows[shade], _nextShadow[shade]++, where, colour, pose);
+        Crowds.Put(_shadows[shade], _nextShadow[shade]++, where, colour, pose);
     }
 
     public void End()
@@ -245,8 +249,8 @@ public partial class UnitModels : Node3D
             var body = new Basis(Vector3.Up, way) * new Basis(Vector3.Right, -fall) * Basis.FromScale(Vector3.One * Models[m].Scale);
             Put(m, new Transform3D(body, place.Origin + Vector3.Up * (0.25f - gone)), colour, new Color(0, 0, -1, 0.25f));
         }
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = Math.Min(_next[n], _groups[n].InstanceCount);
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = Math.Min(_nextShadow[n], _shadows[n].InstanceCount);
+        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
+        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
@@ -254,14 +258,6 @@ public partial class UnitModels : Node3D
     {
         Draw(unit, type, team, player, place, new Basis(Vector3.Up, heading), heading, null, 0, 0, 0, ground);
         _figures[unit] = 0;
-    }
-
-    private static void Put(MultiMesh group, int index, Transform3D where, Color colour, Color pose)
-    {
-        if (index >= group.InstanceCount) return;
-        group.SetInstanceTransform(index, where);
-        group.SetInstanceColor(index, colour);
-        group.SetInstanceCustomData(index, pose);
     }
 
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>

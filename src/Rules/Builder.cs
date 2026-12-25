@@ -48,6 +48,8 @@ public sealed partial class Builder
     private readonly Match _match;
     private readonly World _world;
     private readonly byte _player, _side;
+    private readonly int _start;                    // its place on the map
+    private readonly bool _turned;                  // and whether that is turned half around
     private readonly BotLevel _level;
     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
     private readonly Habits _habits;
@@ -64,6 +66,8 @@ public sealed partial class Builder
     public Builder(Match match, byte player, BotLevel level, ulong seed)
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
+        _start = _world.StartOf(player);
+        _turned = _world.Map.IsTurned(_start);
         Catalogue types = _world.Types;
         _level = level;
         _plan = [.. _order.Select(role => match.Own(player, role))];
@@ -86,15 +90,15 @@ public sealed partial class Builder
     private TeamView View => _world.Views[_side];
 
     /// <summary>Both sides think in the same corner of the map: this turns a cell of the map round for the second side, and back.</summary>
-    private int Turn(int cell) => _side == 0 ? cell : _world.Map.Mirror(cell);
+    private int Turn(int cell) => !_turned ? cell : _world.Map.Mirror(cell);
 
     /// <summary>The cell in the middle of a unit. That of a building can lie between two cells: then it is the one on the same end for both sides.</summary>
-    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - _world.Team[i], y - (_world.Map.Plan.Facing ? 0 : _world.Team[i]));
+    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - (_world.IsTurned(i) ? 1 : 0), y - (_world.IsTurned(i) && !_world.Map.Plan.Facing ? 1 : 0));
 
     private bool OnMap(int x, int y) => (uint)x < _world.Map.Wide && (uint)y < _world.Map.High;
 
     /// <summary>The same for the place of a building.</summary>
-    private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _side);
+    private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _start);
 
     public void Think()
     {
@@ -150,7 +154,7 @@ public sealed partial class Builder
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_side) : job.Type == _yard ? _world.Map.Harbour(_side) : Base);
+            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : Base);
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -447,7 +451,7 @@ public sealed partial class Builder
     {
         int tick = _world.Tick;
         for (int n = 0; n < _looked.Length; n++) if (LookAt(n) is var cell && (cell < 0 || View.Sees(cell))) _looked[n] = tick;
-        int enemyHome = _world.Map.Mirror(Base);
+        int enemyHome = _world.Map.Plan.Starts.Length == 2 ? _world.Map.Mirror(Base) : EnemyHome(Base);
         foreach (int scout in _mine)
         {
             if (_world.TypeOf(scout).Role != Role.Scout) continue;
@@ -499,7 +503,7 @@ public sealed partial class Builder
         int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
         if (helpers.Length == 0) return;
         int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
-        int goal = out_.Length == 0 ? _world.Map.Front(_side) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+        int goal = out_.Length == 0 ? _world.Map.Front(_start) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
         foreach (int i in far) _way[i] = goal;
         if (far.Length > 0) Give(OrderKind.Move, goal, far);
@@ -604,7 +608,16 @@ public sealed partial class Builder
     /// Its own half of the map. The other half is for the army. What lies in the middle belongs to both: on natural land it is
     /// never equally far, and with a sharp line only one side would ever go there. Far is a square, so this is 5% of the way.
     /// </summary>
-    private bool IsNear(int cell) => Far(Base, cell) * 9 / 10 <= Far(_world.Map.Home(1 - _side, Mover.Land), cell);
+    private bool IsNear(int cell) => Far(Base, cell) * 9 / 10 <= Far(EnemyHome(cell), cell);
+
+    /// <summary>The nearest base of an enemy who is still there. Everybody knows who started where.</summary>
+    private int EnemyHome(int from)
+    {
+        int best = -1;
+        for (int p = 0; p < _match.Players.Length; p++)
+            if (_match.Setup.Players[p].Side != _side && !_match.Players[p].Out && _world.Map.Home(_world.StartOf(p), Mover.Land) is var home && (best < 0 || Far(from, home) < Far(from, best))) best = home;
+        return best >= 0 ? best : _world.Map.Home(_world.Map.Plan.Starts.Length == 2 ? 1 - _start : _start, Mover.Land);
+    }
 
     /// <summary>Whether it knows of enemies at a place that a lone hovercraft should not meet.</summary>
     private bool Guarded(int cell)
@@ -655,7 +668,7 @@ public sealed partial class Builder
                 // It is over, or this one has had enough.
                 _role[i] = Post.Army;
                 _sentAt[i] = _world.Tick;
-                Give(OrderKind.Move, _world.Map.Front(_side), [i]);
+                Give(OrderKind.Move, _world.Map.Front(_start), [i]);
             }
             int[] free = goal < 0 ? [] : [.. fit.Where(i => _world.Aim[i] < 0 && (_world.Order[i] == OrderKind.None || _way[i] != goal))];
             foreach (int i in free) _way[i] = goal;
@@ -726,8 +739,9 @@ public sealed partial class Builder
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land))];
         // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
+        // A very large army goes in any case.
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10));
-        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Me.SupplyLimit * 9 / 10 || ready.Length == 0) return;
+        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
         if (size > _habits.Largest)
@@ -762,22 +776,22 @@ public sealed partial class Builder
         for (int v = 0; v < _world.Map.Vents.Length; v++)
         {
             int cell = _world.Map.Vents[v].Cell;
-            if (ships || _match.Owner[v] != 1 - _side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
+            if (ships || _match.Owner[v] < 0 || _match.Owner[v] == _side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
             nearest = Far(from, cell);
             best = cell;
         }
-        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : _world.Map.Home(1 - _side, Mover.Land);
+        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : EnemyHome(from);
     }
 
     /// <summary>Whether ships, or tanks, can come near enough to a place to shoot at it. Tanks do not get onto an island.</summary>
     private bool CanReach(int cell, bool ships)
     {
         if (ships) return Far(cell, NearestWater(cell)) <= 60_000L * 60_000;
-        int region = _world.Map.Region(Mover.Land, _world.Map.Front(_side));
+        int region = _world.Map.Region(Mover.Land, _world.Map.Front(_start));
         for (int n = 0; n < 500; n++)
         {
             (int x, int y) = Around(n);
-            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
+            if (_turned) (x, y) = (-x, y * _world.Map.South(_start));
             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
             if (OnMap(x, y) && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
         }
@@ -790,7 +804,7 @@ public sealed partial class Builder
         for (int n = 0; n < 1600; n++)
         {
             (int x, int y) = Around(n);
-            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
+            if (_turned) (x, y) = (-x, y * _world.Map.South(_start));
             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
             if (OnMap(x, y) && _world.Map.EverOpen(Mover.Ship, y * Map.Width + x) && !_world.Map.IsBlocked(y * Map.Width + x)) return y * Map.Width + x;
         }

@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 /// needs was lost since it was ordered. WaitsForEbb: a finished tank stays inside, because the water stands around the
 /// factory. NoPad: an aircraft needs a free place on an airfield. Ready: a building that waits for its place on the map.
 /// </remarks>
-public enum JobState : byte { Waiting, Working, NoMoney, ArmyFull, Ready, NeedsBuilding, WaitsForEbb, NoPad }
+public enum JobState : byte { Waiting, Working, NoMoney, MapFull, Ready, NeedsBuilding, WaitsForEbb, NoPad }
 
 /// <summary>One thing a player has ordered to be made.</summary>
 /// <param name="Type">What it will be, in the catalogue.</param>
@@ -32,7 +32,7 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     public int PowerMade, PowerUsed;
     public bool LowPower => PowerUsed > PowerMade;
     /// <summary>What the army counts for, with the units that are being made. Counted anew each tick.</summary>
-    public int Supply, SupplyLimit;
+    public int Supply;
     /// <summary>Brine-fire earned in a minute, by the last half minute. Selling does not count.</summary>
     public int Income { get { int sum = 0; foreach (int part in _earned) sum += part; return sum * 60 / _earned.Length; } }
     /// <summary>Everything earned so far, and everything spent.</summary>
@@ -291,7 +291,7 @@ public sealed partial class Match
         int now = World.Add(type, player, cell, legs, quietly: true);
         if (now < 0) return;
         (World.Health[now], World.Born[now]) = (health, born);
-        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Capture[vent]) = (World.Team[now], World.Team[now] == 0 ? -CaptureTime : CaptureTime);
+        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Taker[vent], Capture[vent]) = (World.Team[now], World.Team[now], CaptureTime);
     }
 
     /// <summary>What a building has cost, with its legs.</summary>

@@ -83,7 +83,7 @@ public sealed partial class World
         Unlock(i);
         if (Order[i] is OrderKind.ForceFire or OrderKind.Attack) Halt(i);
         _guard[i] = -1;
-        int place = FreePlace(i, Team[i], Kind[i], CellOf(i), Map.Region(Kind[i], CellOf(i)));
+        int place = FreePlace(i, Player[i], Kind[i], CellOf(i), Map.Region(Kind[i], CellOf(i)));
         if (place >= 0) Step(i, place);
     }
 
@@ -210,7 +210,7 @@ public sealed partial class World
 
     private void Go(int i, OrderKind order, int cell)
     {
-        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         Unlock(i);
         Reserve(i, place, 60 * Tide.TicksPerSecond);
@@ -225,7 +225,7 @@ public sealed partial class World
     private int Slot(int[] units, int n, int target)
     {
         int columns = Math.Max(1, Numbers.Sqrt(units.Length * 3 / 2)), rows = (units.Length + columns - 1) / columns;
-        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1, down = Map.South(Team[units[n]]); // the two teams line up as mirror images
+        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = IsTurned(units[n]) ? -1 : 1, down = Map.South(StartOf(Player[units[n]])); // two armies that face each other line up as mirror images
         int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
         int y = Math.Clamp(target / Map.Width + down * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
         return y * Map.Width + x;
@@ -268,7 +268,7 @@ public sealed partial class World
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
         bool seen = Shows(i, _target[i]);
-        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;
@@ -333,17 +333,19 @@ public sealed partial class World
     }
 
     /// <summary>The free parking place nearest to a cell, so units do not fight over a spot.</summary>
-    private int FreePlace(int unit, int team, Mover kind, int cell, int region)
+    private int FreePlace(int unit, int player, Mover kind, int cell, int region)
     {
-        // Team 1 looks in the mirrored order, so neither side gets the better places.
-        if (team == 1) cell = Map.Opposite(cell);
+        // Who starts in the south looks in the mirrored order, so neither side gets the better places.
+        int team = _sides[player];
+        bool turned = _turned[player];
+        if (turned) cell = Map.Opposite(cell);
         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
         for (int ring = 0; ring <= 60; ring++)
             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
                 for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
                 {
                     if ((uint)x >= Map.Width) continue;
-                    int place = team == 1 ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
+                    int place = turned ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
                     if (fallback < 0) fallback = place;
                     if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;
@@ -371,7 +373,7 @@ public sealed partial class World
         if (Views.Count > 0)
         {
             // Each side has its own share of the time. So nobody can tell from slow units that a hidden enemy is busy.
-            for (int side = 0; side < 2; side++)
+            for (int side = 0; side < Sides; side++)
             {
                 int left = SearchShare;
                 PathFinder finder = _finders[side];
@@ -383,7 +385,7 @@ public sealed partial class World
                         _queued[next] = false;
                         if (!Alive[next] || _goal[next] == -1) continue;
                         GoBeside(next);
-                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next));
+                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
                         _searching[side] = (IdOf(next), _goal[next]);
                         Searches++;
                     }
@@ -402,10 +404,13 @@ public sealed partial class World
             return;
         }
         // The sides take turns. With one queue, the side that gives its orders first would always set off first.
-        while (CellsSearched < SearchBudget && (_requests[_turn].TryDequeue(out int i) || _requests[1 - _turn].TryDequeue(out i)))
+        while (CellsSearched < SearchBudget)
         {
-            _turn = 1 - Team[i];
-            Search(i);
+            int side = _turn, unit = -1;
+            for (int n = 0; n < Sides; n++, side = (side + 1) % Sides) if (_requests[side].TryDequeue(out unit)) break; else unit = -1;
+            if (unit < 0) break;
+            _turn = (side + 1) % Sides;
+            Search(unit);
         }
 
         void Search(int i)
@@ -420,7 +425,7 @@ public sealed partial class World
     private void FindPath(int i)
     {
         GoBeside(i);
-        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i));
+        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i), IsTurned(i));
         CellsSearched += _finder.Opened;
         TakeWay(i, found, _finder);
     }
@@ -428,7 +433,7 @@ public sealed partial class World
     /// <summary>When somebody has built where a unit was going, it goes beside that.</summary>
     private void GoBeside(int i)
     {
-        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Team[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
+        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
         if (_march[i] == _goal[i]) _march[i] = near;
         _goal[i] = near;
     }
@@ -468,7 +473,7 @@ public sealed partial class World
             _later[i] = _goal[i];
             _laterOrder[i] = Order[i];
             _goal[i] = PathFinder.Safety;
-            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i));
+            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i), IsTurned(i));
             CellsSearched += finder.Opened;
             return;
         }

@@ -8,12 +8,13 @@ public enum MatchMode : byte { Vents, Bases }
 /// <remarks>National: the ten weapons of the countries, but no nuclear missile.</remarks>
 public enum MassWeapons : byte { All, National, None }
 
-/// <param name="Side">0 or 1. Players on one side are allies: they win together.</param>
+/// <param name="Side">0 to 7. Players on one side are allies: they see together and win together.</param>
 /// <param name="Computer">The level of the computer that plays, or null for a person.</param>
 /// <param name="Bonus">Instead of that of the country, for tests and experiments.</param>
 /// <param name="Army">The union, when it does not follow from the country: for tests and experiments.</param>
+/// <param name="Start">His start place on a map with more than two of them, from 0 on. Left out: the seed deals it out, with allies beside each other. On a map with two, each side has its own.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null)
 {
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
@@ -22,7 +23,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 }
 
 /// <summary>Everything that is decided before a match. With the orders it is all that is needed to play the match again.</summary>
-/// <param name="Players">1 to 6. The place in this list is the number of the player in orders and units.</param>
+/// <param name="Players">1 to 8, but not more than the map has start places, unless it has two: then allies share one. The place in this list is the number of the player in orders and units.</param>
 /// <param name="StartMoney">Brine-fire of each player at the start.</param>
 /// <param name="Forbidden">Units and buildings that nobody can make in this match, by their id. The build menu does not show them.</param>
 /// <param name="Weapons">Which weapons of mass destruction can be built.</param>
@@ -36,6 +37,20 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
 
     /// <summary>The same match with a country for each player.</summary>
     public MatchSetup With(params string?[] countries) => this with { Players = [.. Players.Select((p, n) => p with { Country = countries[n] })] };
+
+    /// <summary>
+    /// A match for several teams, written like "4v4", "1v7", "2v2v2" or "1v1v1v1": how many players each side has. The first
+    /// player is the first one of side 0.
+    /// </summary>
+    /// <param name="level">Of all computers.</param>
+    /// <param name="person">Whether the first player is a person.</param>
+    public static MatchSetup Teams(ulong seed, string map, string teams, BotLevel level = BotLevel.Medium, bool person = false, MatchMode mode = MatchMode.Bases)
+    {
+        int[] sizes = [.. teams.Split('v').Select(n => int.TryParse(n, out int size) && size > 0 ? size : throw new ArgumentException($"'{teams}' is not like 1v7 or 2v2v2", nameof(teams)))];
+        PlayerSetup[] players = [.. sizes.SelectMany((size, side) => Enumerable.Repeat(new PlayerSetup((byte)side, level), size))];
+        if (person) players[0] = players[0] with { Computer = null };
+        return new(seed, players, Map: map, Mode: mode);
+    }
 
     /// <summary>One against one, each with a base.</summary>
     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };

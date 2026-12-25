@@ -38,7 +38,9 @@ public sealed partial class Bot
         {
             // Everybody hears who took a vent. How far somebody is with taking one, only those who see it know.
             int owner = _forecast.KnownOwner[v] = _match.Owner[v];
-            _forecast.KnownCapture[v] = _view.Sees(VentCell(v)) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
+            bool sees = _view.Sees(VentCell(v));
+            _forecast.KnownTaker[v] = sees ? _match.Taker[v] : owner;
+            _forecast.KnownCapture[v] = sees ? _match.Capture[v] : owner < 0 ? 0 : Match.CaptureTime;
         }
     }
 
@@ -48,29 +50,38 @@ public sealed partial class Bot
     /// </summary>
     private void GuessTheRest()
     {
+        for (int n = 1; n < _world.Sides; n++) GuessTheRest((_team + n) % _world.Sides);
+    }
+
+    private void GuessTheRest(int side)
+    {
+        int players = _match.Setup.Players.Count(p => p.Side == side);
+        if (players == 0) return;
         int count = 0, missing = 0;
         Span<int> of = stackalloc int[_world.Types.Count];
-        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(1 - _team, type) - _view.Fallen[type];
-        for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] != _team) { count++; of[_world.Type[i]]--; }
+        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(side, type) - _view.FallenOf(side, type);
+        for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] == side) { count++; of[_world.Type[i]]--; }
         foreach (ref int n in of) { n = Math.Max(0, n); missing += n; }
-        int room = Math.Max(0, Match.ArmyLimit * _match.Setup.Players.Count(p => p.Side != _team) - count);
+        int room = Math.Max(0, Match.ArmyLimit * players - count);
         for (int type = 0; type < of.Length; type++)
         {
             UnitType unit = _world.Types[type];
-            int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(1 - _team, unit.Mover), places = 1;
-            bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(VentCell(v)) && !_world.Map.IsClosed(unit.Mover, VentCell(v), _world.Tick);
+            int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(StartOf(side), unit.Mover), places = 1;
+            bool MayGuard(int v) => _match.Owner[v] == side && KnowsVent(v) && !_view.Sees(VentCell(v)) && !_world.Map.IsClosed(unit.Mover, VentCell(v), _world.Tick);
             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) places++;
             int share = left / places;
             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) { Suppose(unit, share, _vents[v].X, _vents[v].Y); left -= share; }
             Suppose(unit, left, Map.CentreX(home), Map.CentreY(home));
         }
 
+        int StartOf(int of) => _world.StartOf(Array.FindIndex(_match.Setup.Players, p => p.Side == of)); // of the first of several allies
+
         void Suppose(UnitType unit, int left, int x, int y)
         {
             for (; left > 0 && _groups.Count - _mine < Half; left -= 6)
             {
                 int size = Math.Min(6, left);
-                _groups.Add(new Group { Team = 1 - _team, Type = unit, Count = size, X = x, Y = y, Health = size * unit.Health * 9 / 10 });
+                _groups.Add(new Group { Team = side, Start = StartOf(side), Type = unit, Count = size, X = x, Y = y, Health = size * unit.Health * 9 / 10 });
                 _members.Add([]);
             }
         }
@@ -143,13 +154,13 @@ public sealed partial class Bot
         int best = -1, bestValue = least, region = _world.Map.Region(_world.Kind[scout], _world.CellOf(scout));
         bool hasAll = Enumerable.Range(0, _vents.Length).All(KnowsVent);
         // Everything comes in pairs, one for each side. So who has found one vent knows about where the other is.
-        int[] hints = [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
+        int[] hints = _world.Map.Plan.Starts.Length > 2 ? [] : [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
         int wide = _view.Land.UsedWide, high = _view.Land.UsedHigh;
         for (int cy = step / 2; cy < high; cy += step)
             for (int cx = step / 2; cx < wide; cx += step)
             {
                 // Both sides count from their own corner.
-                int x = _team == 0 ? cx : wide - 1 - cx, down = _world.Map.South(_team), y = down > 0 ? cy : high - 1 - cy;
+                int x = !_turned ? cx : wide - 1 - cx, down = _world.Map.South(_start), y = down > 0 ? cy : high - 1 - cy;
                 int cell = MapCell(x, y);
                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
                 int value = 0;
@@ -180,7 +191,7 @@ public sealed partial class Bot
 
     /// <summary>The cell of the map in the middle of a cell of sight. That is a corner of four, and each side takes the one on its own side.</summary>
     private int MapCell(int x, int y) =>
-        Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - _team, y * Sightlines.CellSize + Sightlines.CellSize / 2 - (_world.Map.South(_team) > 0 ? 0 : 1));
+        Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - (_turned ? 1 : 0), y * Sightlines.CellSize + Sightlines.CellSize / 2 - (_world.Map.South(_start) > 0 ? 0 : 1));
 
     /// <summary>How much a scout would suffer at a place from the enemies it knows of.</summary>
     private int Danger(int cell)

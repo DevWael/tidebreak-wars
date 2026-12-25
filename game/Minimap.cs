@@ -8,45 +8,82 @@ namespace TidebreakWars.Game;
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
     private const int MapWidth = 336, MapHeight = 300;
+    private const int MostPoints = 800; // along a side of the picture
 
-    private readonly ImageTexture _map = new();
-    // Two points for each cell of the rules, as fine as the landscape that is drawn.
-    private const int Wide = Map.Width * 2, High = Map.Height * 2;
-    private readonly byte[] _pixels = new byte[Wide * High * 3];
-    private readonly Color[] _groundColour = new Color[Wide * High];
-    private readonly float[] _height = new float[Wide * High];
+    private ImageTexture? _map;
+    private Vector2 _size; // of the map in m
+    private int _wide, _high; // of the picture in points: one for each m, as fine as the landscape that is drawn, or fewer on a large map
+    private byte[] _pixels = [], _ground = [], _wade = [];
+    private float[] _height = []; // of all points, the lowest first
+    private int[] _order = [];   // and which points they are
     private float _painted = -1;
     private double _nextMap;
     private bool _onMap;
 
-    public Rect2 MapBox => new(Size.X - MapWidth - 28, 20 + MatchControls.High, MapWidth, MapHeight);
+    /// <summary>What the panel has for a map.</summary>
+    public Rect2 Room => new(Size.X - MapWidth - 28, 20 + MatchControls.High, MapWidth, MapHeight);
+
+    /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
+    public Rect2 MapBox
+    {
+        get
+        {
+            Rect2 room = Room;
+            Vector2 size = _size * Math.Min(room.Size.X / _size.X, room.Size.Y / _size.Y);
+            return size.X > room.Size.X - 4 && size.Y > room.Size.Y - 4 ? room : new Rect2((room.GetCenter() - size / 2).Round(), size.Round());
+        }
+    }
 
     /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
-    public Rect2 Frame => new(MapBox.Position.X - 12, 12, MapWidth + 24, MapBox.End.Y);
+    public Rect2 Frame => new(Room.Position.X - 12, 12, MapWidth + 24, Room.End.Y);
 
     public override void _Ready()
     {
         base._Ready();
-        Landscape land = Landscape.Of(Battle.Match.World.Map);
-        using var picture = new Image();
-        picture.LoadWebpFromBuffer(land.Colour);
-        for (int y = 0; y < High; y++)
-            for (int x = 0; x < Wide; x++)
+        Landscape land = Landscape.Of(Map);
+        _size = new Vector2(land.MapWide, land.MapHigh);
+        int step = (Math.Max(land.MapWide, land.MapHigh) + MostPoints - 1) / MostPoints;
+        (_wide, _high) = (land.MapWide / step, land.MapHigh / step);
+        (_pixels, _ground, _wade, _height, _order) = (new byte[_wide * _high * 3], new byte[_wide * _high * 3], new byte[_wide * _high * 3], new float[_wide * _high], new int[_wide * _high]);
+        using Image picture = land.Picture();
+        picture.Convert(Image.Format.Rgb8);
+        byte[] colours = picture.GetData();
+        var wade = new Color("6d8f90");
+        Parallel.For(0, _high, y =>
+        {
+            for (int x = 0; x < _wide; x++)
             {
-                float height = _height[y * Wide + x] = land.HeightAt(x + 0.5f, y + 0.5f);
+                float atX = (x + 0.5f) * step, atY = (y + 0.5f) * step;
+                _height[y * _wide + x] = land.HeightAt(atX, atY);
+                _order[y * _wide + x] = y * _wide + x;
                 // Light from the upper left makes hills and cliffs stand out.
-                Vector3 up = land.NormalAt(x + 0.5f, y + 0.5f, 1.5f);
+                Vector3 up = land.NormalAt(atX, atY, 1.5f * step);
                 float light = Mathf.Clamp(0.55f + 0.75f * up.Dot(new Vector3(-0.45f, 0.75f, -0.48f)), 0.45f, 1.25f);
-                Color colour = picture.GetPixel(x + Landscape.Beyond, y + Landscape.Beyond).Lightened(0.12f);
-                _groundColour[y * Wide + x] = new Color(colour.R * light, colour.G * light, colour.B * light).Clamp();
+                var colour = new Color(0, 0, 0);
+                for (int n = 0; n < step * step; n++)
+                {
+                    int at = ((y * step + n / step + Landscape.Beyond) * land.Wide + x * step + n % step + Landscape.Beyond) * 3;
+                    colour += new Color(colours[at] / 255f, colours[at + 1] / 255f, colours[at + 2] / 255f);
+                }
+                colour = (colour / (step * step)).Lightened(0.12f);
+                colour = new Color(colour.R * light, colour.G * light, colour.B * light).Clamp();
+                Write(_ground, (y * _wide + x) * 3, colour);
+                Write(_wade, (y * _wide + x) * 3, wade.Lerp(colour, 0.25f));
             }
+        });
+        Array.Sort(_height, _order);
         PaintMap();
     }
+
+    private static readonly float[] Depths = [0, 0.12f, 1.2f, 3]; // where the colour of the water changes
+
+    private static void Write(byte[] into, int at, Color colour) => (into[at], into[at + 1], into[at + 2]) = ((byte)(colour.R * 255), (byte)(colour.G * 255), (byte)(colour.B * 255));
 
     public override void _Process(double delta)
     {
         if (Battle.Paused) _onMap = false;
         if (Clock > _nextMap) { _nextMap = Clock + 0.25; PaintMap(); }
+        else Battle.Fog?.PaintMore();
         base._Process(delta);
     }
 
@@ -78,7 +115,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private Vector2 OnMap(Vector2 point)
     {
         Vector2 part = (point - MapBox.Position) / MapBox.Size;
-        return new Vector2(Mathf.Clamp(part.X, 0, 1) * Map.Width * 2, Mathf.Clamp(part.Y, 0, 1) * Map.Height * 2);
+        return part.Clamp(Vector2.Zero, Vector2.One) * _size;
     }
 
     private void PaintMap()
@@ -86,18 +123,30 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         float level = Tide.Level(Battle.Now.Tick) / 1000f;
         Battle.Fog?.PaintMap();
         if (Math.Abs(level - _painted) < 0.01f) return;
+        Span<byte> foam = stackalloc byte[3], sail = stackalloc byte[3], deep = stackalloc byte[3]; // quiet, so that blue marks stand out on it
+        (foam[0], foam[1], foam[2]) = (0xb9, 0xcc, 0xc8);
+        (sail[0], sail[1], sail[2]) = (0x28, 0x43, 0x4f);
+        (deep[0], deep[1], deep[2]) = (0x12, 0x1f, 0x29);
+        if (_map == null) Colour(0, _height.Length, foam, sail, deep);
+        // The sea has only reached or left what lies between its old and its new line, and the lines of the other depths.
+        else foreach (float depth in Depths) Colour(First(Math.Min(level, _painted) - depth - 0.001f), First(Math.Max(level, _painted) - depth + 0.001f), foam, sail, deep);
         _painted = level;
-        Color foam = new("b9ccc8"), wade = new("6d8f90"), sail = new("28434f"), deep = new("121f29"); // quiet, so that blue marks stand out on it
-        for (int n = 0; n < _pixels.Length / 3; n++)
+        using Image image = Image.CreateFromData(_wide, _high, false, Image.Format.Rgb8, _pixels);
+        if (_map == null) _map = ImageTexture.CreateFromImage(image); else _map.Update(image);
+
+        int First(float height) { int at = Array.BinarySearch(_height, height); return at < 0 ? ~at : at; }
+
+        void Colour(int from, int to, ReadOnlySpan<byte> foam, ReadOnlySpan<byte> sail, ReadOnlySpan<byte> deep)
         {
-            // The same colours say the same as on the battlefield: tanks can wade through the pale water, ships need the dark.
-            float depth = level - _height[n];
-            Color colour = depth <= 0 ? _groundColour[n] : depth < 0.12f ? foam : depth < 1.2f ? wade.Lerp(_groundColour[n], 0.25f) : depth < 3 ? sail : deep;
-            _pixels[n * 3] = (byte)(colour.R * 255);
-            _pixels[n * 3 + 1] = (byte)(colour.G * 255);
-            _pixels[n * 3 + 2] = (byte)(colour.B * 255);
+            for (int n = from; n < to; n++)
+            {
+                // The same colours say the same as on the battlefield: tanks can wade through the pale water, ships need the dark.
+                float depth = level - _height[n];
+                int at = _order[n] * 3;
+                ReadOnlySpan<byte> colour = depth <= 0 ? _ground.AsSpan(at, 3) : depth < Depths[1] ? foam : depth < Depths[2] ? _wade.AsSpan(at, 3) : depth < Depths[3] ? sail : deep;
+                (_pixels[at], _pixels[at + 1], _pixels[at + 2]) = (colour[0], colour[1], colour[2]);
+            }
         }
-        _map.SetImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _pixels));
     }
 
     private readonly List<(Vector2 At, int Team, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
@@ -113,10 +162,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Rect2 box = MapBox;
         Box(this, Frame);
         Area(Frame);
+        if (box != Room) DrawRect(Room, new Color("0a141b"));
         DrawTextureRect(_map, box, false);
         if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
-        Vector2 scale = box.Size / new Vector2(Map.Width * 2, Map.Height * 2);
-        Bridge[] bridges = Battle.Match.World.Map.Bridges;
+        Vector2 scale = box.Size / _size;
+        Bridge[] bridges = Map.Bridges;
         for (int n = 0; n < bridges.Length && n < now.BridgeStands.Length; n++)
         {
             int[] from = bridges[n].Plan.From, to = bridges[n].Plan.To;

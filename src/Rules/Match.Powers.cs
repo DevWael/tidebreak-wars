@@ -177,7 +177,7 @@ public sealed partial class Match
         {
             count++;
             // Its place is no secret. A light that comes from above also shows it behind a hill.
-            if (World.Tick % Tide.TicksPerSecond == 0) World.Views[1 - World.Team[i]].Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
+            if (World.Tick % Tide.TicksPerSecond == 0) foreach (TeamView view in World.Views) if (view.Team != World.Team[i]) view.Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
         }
         if (count == 0) { player.Charge = 0; return; }
         if (player.Charge >= ChargeNeeded(p) || IsHeld(p)) return;

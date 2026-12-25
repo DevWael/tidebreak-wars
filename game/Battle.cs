@@ -15,9 +15,10 @@ public partial class Battle : Node3D
     public const int Player = 0;
 
     public readonly Match Match;
+    public Map Map => Match.World.Map;
     public readonly BotLevel Level;
     public readonly ulong Seed;
-    public Snapshot Now { get; private set; } = new();
+    public Snapshot Now { get; private set; }
     /// <summary>A menu lies over the battle: nothing moves and nothing can be ordered.</summary>
     public bool Paused { get => _paused; set { _paused = value; LetGo(); } }
     private bool _paused;
@@ -35,7 +36,7 @@ public partial class Battle : Node3D
     private readonly bool _demo;
     private bool _started, _done, _follows, _greeted;
     private int _atOnce = 1; // what the rules know of Settings.AtOnce
-    private Snapshot _before = new(), _spare = new();
+    private Snapshot _before, _spare;
     private Task _step = Task.CompletedTask;
     // The battle clock stands still with the match. The time of the player goes on while the match is frozen.
     private double _sinceTick, _clock, _time, _lastOrder, _markTime = -10;
@@ -60,7 +61,10 @@ public partial class Battle : Node3D
         _demo = setup.Players[Player].Computer != null;
         Match = new Match(setup);
         Paint.Choose(setup);
-        if (!open) Fog = new Fog();
+        if (!open) Fog = new Fog(Map);
+        (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map));
+        Landscape land = Landscape.Of(Map);
+        (_units, _buildings, _effects, _missiles, _pontoons) = (new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
@@ -85,10 +89,10 @@ public partial class Battle : Node3D
         {
             Multimesh = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = Snapshot.Capacity + 700, VisibleInstanceCount = 0,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = 1200, VisibleInstanceCount = 0,
                 Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
             },
-            CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            CustomAabb = Landscape.Field(_terrain.Land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
         foreach (VentModel vent in _vents) AddChild(vent);

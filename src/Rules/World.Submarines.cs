@@ -81,7 +81,7 @@ public sealed partial class World
     /// whoever lies in wait must not give himself away for a truck on the shore. Once it is found and hit there is nothing to hide.
     /// </summary>
     private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && Order[i] != OrderKind.AttackMove && Stances[i] != Stance.Aggressive
-        && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && Views.Count > 0 && Views[1 - Team[i]].CanSee(i));
+        && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && IsSeenByEnemy(i));
 
     /// <summary>The weapon that a unit fires at a place. A torpedo needs water there.</summary>
     private Weapon GunForPlace(int i, int cell)
@@ -105,11 +105,11 @@ public sealed partial class World
     /// <summary>The nearest place not far away where it can hide at every tide, or -1. The harbour of the enemy will do as well.</summary>
     private int DeepPlace(int i)
     {
-        int here = Team[i] == 0 ? CellOf(i) : Map.Opposite(CellOf(i)), x = here % Map.Width, y = here / Map.Width, best = -1, nearest = int.MaxValue, region = Map.Region(Mover.Ship, CellOf(i));
+        int here = !IsTurned(i) ? CellOf(i) : Map.Opposite(CellOf(i)), x = here % Map.Width, y = here / Map.Width, best = -1, nearest = int.MaxValue, region = Map.Region(Mover.Ship, CellOf(i));
         for (int cy = Math.Max(0, y - DeepSearch); cy <= Math.Min(Map.Height - 1, y + DeepSearch); cy += 2)
             for (int cx = Math.Max(0, x - DeepSearch); cx <= Math.Min(Map.Width - 1, x + DeepSearch); cx += 2)
             {
-                int far = (cx - x) * (cx - x) + (cy - y) * (cy - y), cell = Team[i] == 0 ? cy * Map.Width + cx : Map.Opposite(cy * Map.Width + cx);
+                int far = (cx - x) * (cx - x) + (cy - y) * (cy - y), cell = !IsTurned(i) ? cy * Map.Width + cx : Map.Opposite(cy * Map.Width + cx);
                 if (far >= nearest || !IsAlwaysDeep(cell) || Map.Region(Mover.Ship, cell) != region || !CanStand(i, cell, far == 0 ? 0 : Numbers.Sqrt(far) * Map.CellSize / SpeedOf(i))) continue;
                 (nearest, best) = (far, cell);
             }
@@ -152,7 +152,7 @@ public sealed partial class World
     /// <summary>It is found and they would lose it again if it went silent, and it has nothing better to do: it loads, or it is losing.</summary>
     private bool WouldEscape(int i)
     {
-        if (!IsUnder(i) || Views.Count == 0 || !Views[1 - Team[i]].CanSee(i)) return false;
+        if (!IsUnder(i) || !IsSeenByEnemy(i)) return false;
         (long gain, long loss, _) = Judge(X[i], Y[i]);
         if (loss == 0 || _reload[i] < 4 * Tide.TicksPerSecond && loss * _caution / 1000 < gain * 3 / 2) return false;
         for (int n = 0; n < _seenCount; n++)

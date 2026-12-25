@@ -30,11 +30,11 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
 /// Hacking, Hacked: Unit is the building, Other the hacker who breaks in or has stopped it. HackOver: it works again.
 /// Promoted: Unit has reached the level Other.
-/// 
+/// SideOut: Unit is the side that has lost its last building, while others go on.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, SideOut }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -51,7 +51,7 @@ public sealed partial class World
     private const int SearchBudget = 15_000;    // map cells searched per tick in the crowd, over all units
     private const int SearchShare = 6_000;      // and in a match, for each side. What is not done by then goes on in the next tick
     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
-    public const int MostPlayers = 6;
+    public const int MostPlayers = 8;
     private const int BucketSize = 26_000;      // mm
     private readonly int BucketsX, BucketsY;
 
@@ -63,7 +63,7 @@ public sealed partial class World
     public readonly int[] Type;             // the number of the unit in the catalogue
     public readonly Mover[] Kind;           // how it moves: always the mover of its type
     public readonly byte[] Player;          // who commands it
-    public readonly byte[] Team;            // the side of that player, 0 or 1: allies share it
+    public readonly byte[] Team;            // the side of that player, 0 to 7: allies share it
     public readonly int[] Generation;       // how many units had this slot before
     public readonly bool[] Alive;
     public readonly int[] Health;           // 1/100 of a hit point
@@ -90,7 +90,7 @@ public sealed partial class World
     // Measurements.
     public int Searches { get; private set; }
     public int CellsSearched { get; private set; }
-    public int Waiting => _requests[0].Count + _requests[1].Count;
+    public int Waiting => _requests.Sum(r => r.Count);
     public long UnitTicks { get; private set; }
     public long CaughtByWater => CaughtByKind.Sum(); // unit ticks spent on a closed cell
     public readonly long[] CaughtByKind = new long[6];
@@ -100,7 +100,7 @@ public sealed partial class World
 
     private readonly PathFinder _finder;            // for side 0, and for the crowd
     private readonly PathFinder[] _finders;         // one for each side, because a long search goes on in the next tick
-    private readonly (int Unit, int Goal)[] _searching = [(-1, 0), (-1, 0)]; // whose way each side is looking for, as an id
+    private readonly (int Unit, int Goal)[] _searching; // whose way each side is looking for, as an id
     private readonly List<PathFinder.Stop>[] _path;
     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
@@ -126,9 +126,13 @@ public sealed partial class World
     private readonly bool[] _queued, _cautious, _moved;
     private readonly Edge[] _edge;                  // what each player does better, for each type
     private readonly byte[] _sides;                 // the side of each player
+    private readonly int[] _starts;                 // his start place
+    private readonly bool[] _turned;                // and whether that is turned half around, see Map.IsTurned
+    /// <summary>How many sides there can be: one more than the highest number of a side, and at least 2.</summary>
+    public readonly int Sides;
     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
     private readonly Queue<(int Slot, int From)> _free = new(); // slots of lost units, and the tick from which a new one may have them
-    private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
+    private readonly Queue<int>[] _requests; // units that wait for a route, for each side
     /// <summary>What each side sees and remembers. Empty in the crowd test, where nobody looks at anybody.</summary>
     public IReadOnlyList<TeamView> Views { get; private set; } = [];
     private int _turn;                      // the side whose route is searched next
@@ -137,23 +141,35 @@ public sealed partial class World
     private Random64 _random;
     private readonly ulong _seed;
 
-    /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
+    /// <param name="sides">The side of each player, 0 to 7. Without it player 0 plays against player 1.</param>
+    /// <param name="starts">The start place of each player. Left out: the number of his side on a map with two of them, and his own number on a larger one.</param>
     /// <param name="bonuses">What each player does better. Left out: nobody anything.</param>
     /// <param name="map">Left out: the test map, with the vents always in the same places.</param>
-    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null)
+    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null, int[]? starts = null)
     {
         Map = map ?? new Map();
         (BucketsX, BucketsY) = (Map.Width * Map.CellSize / BucketSize + 1, Map.Height * Map.CellSize / BucketSize + 1);
         _bucketHead = new int[BucketsX * BucketsY];
-        _reservedBy = [new int[Map.Cells], new int[Map.Cells]];
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _seed = seed;
         _sides = sides ?? [0, 1];
-        if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
+        if (_sides.Length is < 1 or > MostPlayers || _sides.Any(s => s >= MostPlayers)) throw new ArgumentException($"There are 1 to {MostPlayers} players on sides 0 to {MostPlayers - 1}", nameof(sides));
+        bool shared = Map.Plan.Starts.Length == 2;
+        _starts = starts ?? [.. _sides.Select((side, n) => shared ? side : n)];
+        if (_starts.Length != _sides.Length || _starts.Any(s => (uint)s >= Map.Plan.Starts.Length) || (shared ? !_starts.SequenceEqual(_sides.Select(s => (int)s)) : _starts.Distinct().Count() < _starts.Length))
+            throw new ArgumentException($"{Map.Title} has {Map.Plan.Starts.Length} start places: with two, each side has its own, and with more, each player", nameof(starts));
+        _turned = [.. _starts.Select(Map.IsTurned)];
+        Sides = Math.Max(2, _sides.Max() + 1);
+        Map.Seat(_sides, _starts);
+        (LostInBattle, LostToWater) = (new int[Sides], new int[Sides]);
+        _reservedBy = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])];
+        _searching = [.. Enumerable.Repeat((-1, 0), Sides)];
+        _requests = [.. Enumerable.Range(0, Sides).Select(_ => new Queue<int>())];
+        _jammers = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())];
         _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
-        _finder = new PathFinder(Map) { Margin = settings.Margin };
-        _finders = [_finder, new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil }];
+        _finder = new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])] };
+        _finders = [_finder, .. Enumerable.Range(1, Sides - 1).Select(_ => new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil })];
         _random = new Random64(seed);
         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
@@ -197,7 +213,7 @@ public sealed partial class World
     public void OpenEyes(bool mapKnown = false, bool light = true)
     {
         var land = new Sightlines(Map);
-        Views = [new TeamView(this, 0, land, mapKnown, light), new TeamView(this, 1, land, mapKnown, light)];
+        Views = [.. Enumerable.Range(0, Sides).Select(side => new TeamView(this, (byte)side, land, mapKnown, light))];
     }
 
     private delegate ReadOnlySpan<byte> Bytes(int count);
@@ -222,14 +238,14 @@ public sealed partial class World
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;
         X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
         Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
-        FaceY[i] = 1000 * Map.South(team);
+        FaceY[i] = 1000 * Map.South(_starts[player]);
         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
@@ -260,14 +276,17 @@ public sealed partial class World
         int cell = CellOf(building), i = Add(type, Player[building], cell);
         if (i < 0) return i;
         // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
-        int aside = Team[i] == 0 ? 500 : -500;
+        int aside = IsTurned(i) ? -500 : 500;
         X[i] = _checkX[i] = X[building] + aside;
-        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(Team[i]);
+        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(StartOf(Player[i]));
         return i;
     }
 
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
     internal void Remove(int i, EventKind how = EventKind.Sold, int other = -1) => Destroy(i, how, other);
+
+    /// <summary>How many more units and buildings the match has room for. Some of the places may have to wait a little: see TakeSlot.</summary>
+    public int FreeSlots => X.Length - Count + _free.Count;
 
     /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
     private bool TakeSlot(out int i)
@@ -368,14 +387,15 @@ public sealed partial class World
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
             foreach ((OrderKind kind, int cell, int target, int pace) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); hash.Add(pace); }
         }
-        foreach (int[] numbers in (ReadOnlySpan<int[]>)[_joined, LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
+        for (int p = 0; p < Math.Max(6, _sides.Length); p++) hash.Add(_joined[p]); // once there were at most six players, and old matches keep their number
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
         hash.Add(_turn);
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
-        if (Views.Count > 0) for (int side = 0; side < 2; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
-        for (int side = 0; side < (Settings.Combat ? 2 : 1); side++)
+        if (Views.Count > 0) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
+        for (int side = 0; side < (Settings.Combat ? Sides : 1); side++)
             for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
         foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }
         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
@@ -384,6 +404,16 @@ public sealed partial class World
 
     /// <summary>The side of a player.</summary>
     public int SideOf(int player) => _sides[player];
+    /// <summary>The start place of a player on the map.</summary>
+    public int StartOf(int player) => _starts[player];
+    /// <summary>Whether the player of a unit starts at a place that is turned half around: see Map.IsTurned.</summary>
+    public bool IsTurned(int unit) => _turned[Player[unit]];
+    /// <summary>Whether any enemy of a unit has it in sight.</summary>
+    public bool IsSeenByEnemy(int unit)
+    {
+        foreach (TeamView view in Views) if (view.Team != Team[unit] && view.CanSee(unit)) return true;
+        return false;
+    }
     public UnitType TypeOf(int i) => Types[Type[i]];
     /// <summary>What a player does better, worked out for each type. The speed, range and sight of a unit are SpeedOf, RangeOf and SightOf.</summary>
     internal Edge EdgeOf(int player) => _edge[player];

@@ -38,7 +38,7 @@ public partial class Stage(Main main, string folder) : Node
             for (int n = 0, count = wanted.Length > 4 ? wanted[4].ToInt() : 1; n < count; n++)
             {
                 int type = world.Types.Find(wanted[0]);
-                int unit = world.Add(type, (byte)wanted[1].ToInt(), Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
+                int unit = world.Add(type, (byte)wanted[1].ToInt(), world.Map.CellAt((int)(wanted[2].ToFloat() * 1000), (int)(wanted[3].ToFloat() * 1000)));
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
                 if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
                 if (wanted.Length > 7 && Vector2.FromAngle(Mathf.DegToRad(wanted[7].ToFloat())) is var face) (world.FaceX[unit], world.FaceY[unit]) = ((int)(face.X * 1000), (int)(face.Y * 1000));
@@ -49,7 +49,7 @@ public partial class Stage(Main main, string folder) : Node
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];
                 if (own.Length == 0 || other.Length == 0) continue;
-                int there = Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
+                int there = world.Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
