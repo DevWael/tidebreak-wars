@@ -122,6 +122,28 @@ public static partial class Menu
     /// <summary>A panel over the whole screen, for a choice that is not made every time. What is behind it gets dark, and a click there closes it.</summary>
     public static (Control Root, VBoxContainer Body) Window(Control over, string title, string line, float wide, Action close)
     {
+        (Control root, VBoxContainer body) = Over(over, wide, close);
+        HBoxContainer head = Row(body, 18);
+        VBoxContainer words = Column(head, 2, true);
+        Heading(words, title, 34);
+        Words(words, line, 19, new Color("d3e2ea"));
+        Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Line(body);
+        return (root, body);
+    }
+
+    /// <summary>The same panel for a question about something that cannot be undone. Its answers go into the body. A click beside it means no.</summary>
+    public static (Control Root, VBoxContainer Body) Question(Control over, string title, float wide, Action close)
+    {
+        (Control root, VBoxContainer body) = Over(over, wide, close);
+        HBoxContainer head = Row(body, 14);
+        Sign(head, "warning", 36, new Color("ff9a86"));
+        Heading(head, title, 34);
+        return (root, body);
+    }
+
+    private static (Control Root, VBoxContainer Body) Over(Control over, float wide, Action close)
+    {
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         over.AddChild(root);
@@ -132,14 +154,7 @@ public static partial class Menu
         var centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(centre);
-        VBoxContainer body = Panel(centre, Tight ? 10 : 14, wide, sides: 32, above: Tight ? 20 : 26);
-        HBoxContainer head = Row(body, 18);
-        VBoxContainer words = Column(head, 2, true);
-        Heading(words, title, 34);
-        Words(words, line, 19, new Color("d3e2ea"));
-        Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        Line(body);
-        return (root, body);
+        return (root, Panel(centre, Tight ? 10 : 14, wide, sides: 32, above: Tight ? 20 : 26));
     }
 
     /// <summary>A small quiet button without a frame, for what few people need.</summary>

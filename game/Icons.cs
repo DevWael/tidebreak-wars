@@ -55,6 +55,7 @@ public static class Icons
         ["vent"] = "<path fill='#fff' d='M12 1.5c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.6 1.4-4 2.6-5.6.3 1.7 1 2.6 2 3.1C10 7.5 10.5 4 12 1.5z'/>",
         ["warning"] = $"<path {Line} d='M12 3l9.5 17h-19zM12 9.5v5M12 17.3v.2'/>",
         ["lost"] = $"<path {Line} d='M5 5l14 14M19 5L5 19'/>",
+        ["best"] = "<path fill='#fff' d='M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600 1.400-7.200-5.400-5 7.300-.9z'/>",
         ["arrive"] = $"<path {Line} d='M12 4v16M4 12h16'/>",
         ["pause"] = "<path fill='#fff' d='M5.5 3.5h4.5v17H5.5zM14 3.5h4.5v17H14z'/>",
         ["play"] = "<path fill='#fff' d='M6 3l14.5 9L6 21z'/>",
