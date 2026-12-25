@@ -38,6 +38,7 @@ BUILDINGS = 12              # that many must really find a place beside the comm
 YARD_WALL = 90              # m from the walls of the command to the yard: the command builds no further
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
 WAYS = 2                    # into every base, or one turret and one mine close it for good
+STILL_VENTS = 2            # own vents that work for each start in a match whose sea never moves: with fewer nobody can pay for an army
 HIDDEN = 10                 # percent of the last way (60 to 150 m away) that the command does not see, on one way at least. It sees all ground up to 9 m above its own, so that takes a hill or a rock. The maps for two have 2 to 6%
 NEIGHBOURS = 0.25           # how much longer the worst start may drive to a neighbour than the best: at 60 s that is 15 s, one tank out of the factory
 NEARBY = 1.4                # who lies within this many times the usual way to the nearest neighbour counts as nearby
@@ -483,7 +484,7 @@ class Check:
 
     def run(self):
         self.measure()
-        for part in (self.form, self.bases, self.ways_in, self.between, self.wealth, self.ships, self.walls, self.sites, self.look, self.places):
+        for part in (self.form, self.bases, self.ways_in, self.between, self.still, self.wealth, self.ships, self.walls, self.sites, self.look, self.places):
             part()
         return self
 
@@ -742,6 +743,26 @@ class Check:
                 say.spread(rule, f"{what} to the {'great fortress' if rule == 'fortress' else 'nearest small fort'}", values, limit, who=[n + 1 for n in who])
             if forts and rule == "fortress":
                 self.to_fort = np.array([min(min(float(self.times[TANK, 0][n].flat[cell]), 1.5 * float(self.times[HOVER, 2][n].flat[cell])) for cell in inside) for n in everyone])
+
+    def still(self):
+        """A match can have a sea that never moves, at low or at high water. Then nobody may be out of reach, and nobody poorer than the others."""
+        land, count = self.land, self.count
+        for phase, name in ((0, "low"), (2, "high")):
+            bad, rich = [], []
+            for a in range(count):
+                for b in range(a):
+                    lanes = [what for mover, what, key in ((TANK, "tanks", "land"), (HOVER, "hovercraft", "land"), (SHIP, "ships", "sea")) if math.isfinite(self.at(mover, phase, a, self.starts[b][key]))]
+                    if "ships" not in lanes or "hovercraft" not in lanes:
+                        bad.append(f"from start {b + 1} to start {a + 1} only {' and '.join(lanes) or 'nobody'} can go")
+                works = 0
+                for v in self.plan["vents"]:
+                    if v["start"] == a:
+                        good = lambda p: math.isfinite(self.at(SHIP if v["ground"] == "sea" else TANK, phase, a, p)) and (phase == 0 or land.footing(EXTRACTOR, land.cell(p)) != "Floods")
+                        works += all(good(p) for p in v["places"])
+                rich.append(works)
+            if min(rich) < STILL_VENTS or max(rich) - min(rich) > 1:
+                bad.append(f"own vents that work without sea legs: {' '.join(map(str, rich))} (at least {STILL_VENTS} for everybody, at most 1 apart)")
+            self.say.each("still sea", bad, f"when the sea stands at {name} water, ships and hovercraft join all starts, and {' '.join(map(str, rich))} own vents work without sea legs")
 
     def court(self, fort):
         """The cell nearest to the middle of a fort that somebody reaches: in the middle itself often stands a tower."""
@@ -1365,6 +1386,7 @@ def _lake(h, g, gap=0):
 # What is spoiled, the rule that has to say so, and how to do it.
 BROKEN = [
     ("a base with deep water all around it", "cut off", spoil(lambda h, k, p, g: _moat(h, g))),
+    ("vents that all lie under the Flood", "still sea", spoil(lambda h, k, p, g: [v.update(places=[list(q) for f in p["vents"] if f["start"] == 1 and f["ground"] == "flats" for q in f["places"]]) for v in p["vents"] if v["start"] == 1 and v["ground"] in ("home", "field")] and None)),
     ("a harbour filled up with sand", "harbour", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.u > g.ring + 60) & (g.home < 135) & (h < 0), 0.5))),
     ("a harbour behind a dam", "harbour", spoil(lambda h, k, p, g: _lake(h, g))),
     ("a harbour whose way out is 8 m wide", "straits", spoil(lambda h, k, p, g: _lake(h, g, 8))),
