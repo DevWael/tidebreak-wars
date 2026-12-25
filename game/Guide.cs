@@ -67,8 +67,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         bool ordered = job.Type >= 0 || Battle.Waiting(own.Command) > 0, ready = job.Type >= 0 && job.State == JobState.Ready, placing = Battle.Placing == own.Command, poor = job.Type >= 0 && job.State == JobState.NoMoney;
         string maker = own.Maker[own.Command] is >= 0 and var slot ? types[Battle.Now.Type[slot]].Name : "other building";
         const string more = "Salvage, extractors and buildings that you sell bring more.";
-        string text = placing ? "Click level ground inside the blue line. The old place is good. When it is red, the text at the mouse says why." : ready ? "It is finished. Find a place for it near any of your buildings."
-            : poor ? $"The work waits for brine-fire. {more}" : ordered ? "Then you can build everything again. When the building that makes it falls, another one goes on."
+        string text = placing ? "Click level ground near your buildings. The old place is good. When it is red, the text at the mouse says why." : ready ? "It is finished. Find a place for it near any of your buildings."
+            : poor ? $"The work waits for brine-fire. {more}" : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
             : $"Nothing else can be built without it. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
         float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
         var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
@@ -92,7 +92,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), job.Type < 0 ? "ORDERED" : BuildMenu.StateOf(job), 19, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, key.Position.Y + 38, key.End.X - x - 12, 8), Math.Max(0, job.Share), poor ? Gold : Sea);
         }
-        else Plain(this, new Vector2(x, key.Position.Y + 48), ready ? "Click, then click the ground" : $"{own.Price[own.Command]:N0} brine-fire, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", 17, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
+        else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? "Click the ground" : ready ? "Click, then click the ground" : $"{own.Price[own.Command]:N0} brine-fire, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", 17, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
         Button(key, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(own.Command); else if (ready || !ordered) Battle.Build(own.Command); }, new Tip(command.Name, waits ? "A right-click cancels it and pays back." : "One click does what comes next. It is also the first picture of the build menu."));
         Rebuild = key;
     }
