@@ -225,7 +225,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 
 - At low water the Soviet Union wins 61 of 100: probably because a match without a Flood is one of tanks.
 - Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
-- **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again.
+- **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
 
 ## What a new map must know about places, sight and the clouds
 
