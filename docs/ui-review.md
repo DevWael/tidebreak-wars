@@ -54,7 +54,7 @@ The rules stay the same in all rounds. Otherwise the numbers could not be compar
 
 ## A round
 
-1. Make the pictures: `tools/screens.sh FOLDER`. It always shows the same moments, so two versions can be compared. `PARTS="home,start army"` makes only some of them; the first word group and the second run side by side. It needs what `tools/look.sh` needs, and the battle parts take some minutes without a graphics card.
+1. Make the pictures: `tools/screens.sh FOLDER`. It always shows the same moments, so two versions can be compared. `PARTS="home,start army"` makes only some of them, and `tools/screens.sh FOLDER 1600x900 --mac` shows the names that the keys have on a Mac; the first word group and the second run side by side. It needs what `tools/look.sh` needs, and the battle parts take some minutes without a graphics card.
 2. Give three new judges the pictures and the brief.
 3. Check each finding against the pictures. What is not there is not worked on.
 4. Change the game, and make the pictures again.
