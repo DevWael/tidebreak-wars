@@ -50,12 +50,13 @@ public partial class SalvageModels : Node3D
             }
         _fields.VisibleInstanceCount = shown;
         shown = 0;
-        foreach (Vector3 place in wrecks) if (shown < _wrecks.InstanceCount) Put(_wrecks, shown++, place.X, place.Z, place.X * 3.1f + place.Z, 0.42f, 0);
+        foreach (Vector3 place in wrecks) Put(_wrecks, shown++, place.X, place.Z, place.X * 3.1f + place.Z, 0.42f, 0);
         _wrecks.VisibleInstanceCount = shown;
     }
 
     private void Put(MultiMesh group, int index, float x, float z, float turn, float size, float sunk)
     {
+        Crowds.MakeRoom(group, index);
         group.SetInstanceTransform(index, new Transform3D(new Basis(Vector3.Up, turn).Scaled(Vector3.One * size), new Vector3(x, _land.HeightAt(x, z) - sunk, z)));
         group.SetInstanceColor(index, new Color(1, 0, 0));
     }

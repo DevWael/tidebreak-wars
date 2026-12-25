@@ -6,7 +6,6 @@ namespace TidebreakWars.Game;
 /// <summary>Draws what flies slowly enough to be seen: missiles, rockets, bombs and torpedoes. The shapes are made here, they are only some pixels large.</summary>
 public partial class MissileModels : Node3D
 {
-    private const int Capacity = 400;
     private readonly MultiMesh _bodies;
     private int _next;
 
@@ -30,7 +29,7 @@ public partial class MissileModels : Node3D
             foreach (Vector3 point in (Vector3[])[a, b, c, a, c, b]) { shape.SetNormal(flat); shape.AddVertex(point); }
         }
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.5f, Metallic = 0.2f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
-        _bodies = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shape.Commit(), InstanceCount = Capacity, VisibleInstanceCount = 0 };
+        _bodies = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shape.Commit(), InstanceCount = 400, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _bodies, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) });
     }
 
@@ -51,9 +50,10 @@ public partial class MissileModels : Node3D
 
     public void Draw(Weapon gun, Vector3 place, Vector3 way, int team)
     {
-        if (_next >= Capacity || way.LengthSquared() < 0.0001f) return;
+        if (way.LengthSquared() < 0.0001f) return;
         float size = Math.Clamp(gun.Damage / 70f, 1.1f, 3.2f);
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
+        Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
         _bodies.SetInstanceColor(_next++, (team == 0 ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear());
     }
