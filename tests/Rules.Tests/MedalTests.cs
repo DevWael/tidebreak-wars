@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace TidebreakWars.Rules.Tests;
 
@@ -125,6 +127,26 @@ public class MedalTests
         PlayedMatch three = Match(Admiral, bases: false) with { Players = [new(0, "france"), new(1, "iran", Admiral), new(2, "usa", Easy)], Teams = [new(1000), new(400), new(450)] };
         Assert.NotNull(State("two-to-one", three).Won);
         Assert.Null(State("two-to-one", three with { Teams = [new(1000), new(400), new(501)] }).Won);
+        Assert.Null(State("two-to-one", three with { Teams = [new(1000), new(400), new(int.MaxValue)] }).Won);
+    }
+
+    /// <summary>A later version, or somebody with an editor, can bring all of this. The counting must not stop at it.</summary>
+    [Fact]
+    public void Strange_matches_break_nothing_and_win_no_medal_of_a_level()
+    {
+        const int huge = int.MaxValue;
+        var most = new PlayedDeeds { EbbVents = huge, FloodVents = huge, EbbKills = huge, FloodKills = huge, HeldFlood = huge, FloodRaid = huge, AtSea = huge, Wrecks = huge, TopRank = 3, Captured = huge, BuildingsLost = huge, Behind = huge };
+        PlayedMatch great = Match("Grand Admiral", most, seconds: 9_999_999, lost: 0, theirs: huge, country: "atlantis", map: "Nowhere") with { Sea = "Boiling" };
+        PlayedMatch[] strange =
+        [
+            great, great with { Sea = "Normal", Kind = "Survival" }, great with { Players = [new(0)], Teams = [new()] }, great with { Players = [new(0), new(1)] },
+            great with { Players = [new(1, "france"), new(1, "usa", Admiral), new(1, "iran", Admiral)] }, great with { Me = 1, Players = [new(0, null, ""), new(1, "", "7")] },
+            great with { Kind = "Vents", Map = "", Teams = [new(huge, huge, null, huge, 0), new(huge, huge, null, huge, huge)] },
+        ];
+        Assert.All(strange, m => Assert.NotNull(PlayedMatch.Read(m.Line())));
+        MedalState[] states = Medal.Count(strange);
+        Assert.All(states, s => Assert.InRange(s.Progress, 0, s.Medal.Goal));
+        Assert.All(states, s => Assert.True(s.Won == null || s.Medal.Rank == MedalRank.Bronze, s.Medal.Id));
     }
 
     [Fact]
@@ -154,7 +176,7 @@ public class MedalTests
 }
 
 /// <summary>Medals come out of the book of matches.</summary>
-public class MedalBookTests : RecordFolder
+public class MedalBookTests(ITestOutputHelper output) : RecordFolder
 {
     private static PlayedMatch Win(int n) => Played.One(n) with { Deeds = new() { Wrecks = 5 } };
 
@@ -171,6 +193,11 @@ public class MedalBookTests : RecordFolder
         // After a new start they are the same, and the file holds no medal.
         Assert.Equal(["landfall", "two-flags", "beachcomber"], new RecordBook(File).Medals.Where(m => m.Won != null).Select(m => m.Medal.Id));
         Assert.DoesNotContain("medal", Text);
+        // The same match once more brings nothing.
+        PlayedMatch again = PlayedMatch.Read(second.Line())!;
+        Assert.Empty(book.Add(again));
+        Assert.Empty(book.WonBy(again));
+        Assert.Equal(2, book.Matches.Count);
         Assert.True(book.Delete());
         Assert.All(book.Medals, m => Assert.Null(m.Won));
     }
@@ -203,9 +230,26 @@ public class MedalBookTests : RecordFolder
     [Fact]
     public void Deeds_come_back_as_they_were()
     {
-        var deeds = new PlayedDeeds { EbbVents = 1, FloodVents = 2, EbbKills = 3, FloodKills = 4, HeldFlood = 5, FloodRaid = 6, AtSea = 7, Wrecks = 8, TopRank = 3, Captured = 9, BuildingsLost = 10, Behind = 11, Strikes = 12, EnemyStrikes = 13 };
+        var deeds = new PlayedDeeds { EbbVents = 1, FloodVents = 2, EbbKills = 3, FloodKills = 4, HeldFlood = 5, FloodRaid = 6, AtSea = 7, Wrecks = 8, TopRank = 3, Captured = 9, BuildingsLost = 10, Behind = 11 };
         PlayedMatch match = Played.One(1) with { Deeds = deeds };
         Assert.Equal(deeds, PlayedMatch.Read(match.Line())!.Deeds);
         Assert.Equal(match.Line(), PlayedMatch.Read(match.Line())!.Line());
+    }
+
+    /// <summary>The first screen and the result count all medals again, so that has to be quick also after many years. No medal is won here, which takes longest.</summary>
+    [Theory]
+    [InlineData(1_000, 300), InlineData(100_000, 2_000)]
+    public void Many_matches_are_counted_quickly(int many, int most)
+    {
+        var deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 3, FloodRaid = 2, AtSea = 4, Wrecks = 6, TopRank = 2, BuildingsLost = 11, Behind = 0 };
+        System.IO.File.WriteAllText(File, Head + string.Concat(Enumerable.Range(1, many).Select(n => (Played.One(n, PlayedMatch.Loss, level: "Admiral") with { Deeds = deeds }).Line() + "\n")));
+        long read = Stopwatch.GetTimestamp();
+        var book = new RecordBook(File);
+        Assert.Equal((many, ""), (book.Matches.Count, book.Trouble));
+        long start = Stopwatch.GetTimestamp();
+        Assert.All(book.Medals, m => Assert.Null(m.Won));
+        double took = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        output.WriteLine($"{many:N0} matches, {new FileInfo(File).Length / 1024:N0} KB: read in {Stopwatch.GetElapsedTime(read, start).TotalMilliseconds:F0} ms, medals counted in {took:F0} ms");
+        Assert.True(took < most, $"{took:F0} ms");
     }
 }

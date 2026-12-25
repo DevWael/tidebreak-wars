@@ -5,8 +5,10 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 ## The rules for all of them
 
 - Only finished matches count, as for [your record](record.md). Medals are counted from the saved matches again each time. No total is saved, so deleting the record deletes the medals too.
-- Most silver medals ask for Medium or better, and the gold and pearl ones for Hard or an Admiral. With several enemies the level of the best one counts, and your side may not have more players than all enemies together.
+- Silver medals ask for Medium or better, gold and pearl ones for Hard or an Admiral. Only Ten Flags is gold and asks for Medium. With several enemies the level of the best one counts, and your side may not have more players than all enemies together.
 - A medal about the tide needs a sea that moves. A slower sea is fine, one that stands still is not.
+- "Lost to the sea" is what the record counts so: drowned, sunk in quicksand, or fallen with a bridge.
+- With a partner, vents, destroyed enemies and losses to the sea are those of the whole team. Wrecks, ranks, taken and lost buildings are your own.
 - What was won stays won. Later defeats take nothing away.
 - Matches from before the medals count as far as their saved facts go. They do not know some things, such as wrecks or lost buildings, so they cannot win a medal that asks for these.
 - Settings, Gameplay, "Your record": with "On, no praise" medals are won, but the result says nothing about them. With "Off" no match is saved, so none are won.
@@ -19,28 +21,30 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | --- | --- | --- |
 | Bronze | Landfall | Win a match. |
 | Bronze | Both Tides ~ | Win a match that ends at Ebb, and one that ends at Flood. |
-| Bronze | Two Flags | Win with a country of NATO, and with one of the Soviet Union. |
+| Bronze | Two Flags | Win with a NATO country, and with one of the Soviet Union. |
 | Bronze | Turn of the Tide ~ | Take a vent at Ebb and one at Flood, and win that match. |
-| Bronze | Beachcomber | Collect 10 wrecks in one match with bases. |
-| Bronze | New Owner | Take an enemy building with engineers. |
-| Silver | Dry Boots ~ | Win on Medium after a whole Flood, without a unit lost to the sea. |
-| Silver | The Sea as Ally ~ | Win on Medium while the sea takes a unit from the enemy, and none from you. |
-| Silver | Sand and Sea ~ | Shoot down 15 units at Ebb and 15 at Flood, and win that match on Medium. |
-| Silver | Above the Waves ~ | Win on Medium with 5 buildings at work in the sea during one Flood. |
-| Silver | Old Hands | Lead one crew to the highest level in a match on Medium. |
+| Bronze | Beachcomber | Collect 10 wrecks in one match with bases, won or lost. |
+| Bronze | New Owner | Take an enemy building with engineers, in a match won or lost. |
+| Silver | Dry Boots ~ | Win on Medium or better after a whole Flood, with no unit lost to the sea. |
+| Silver | The Sea as Ally ~ | Win on Medium or better. The sea takes a unit from the enemy, and none from you. |
+| Silver | Sand and Sea ~ | Destroy 15 units at Ebb and 15 at Flood, and win on Medium or better. |
+| Silver | Above the Waves ~ | Win on Medium or better with 5 buildings at work in the sea during one Flood. |
+| Silver | Old Hands | Bring one unit to the highest rank on Medium or better, won or lost. |
 | Silver | Five Shores | Win on five different maps, on Medium or better. |
-| Gold | Hard Water | Win a match with bases on Hard. |
-| Gold | Rock in the Surf ~ | Hold 5 vents from the first to the last moment of a Flood, and win on Hard. |
-| Gold | High-Water Raid ~ | Destroy 5 enemy buildings during one Flood, and win on Hard. |
-| Gold | Against the Current | Win a match for vents on Hard after you were 100 points behind. |
-| Gold | From the Ruins | Win with bases on Hard, although you lost 4 buildings on the way. |
+| Gold | Hard Water | Win a match with bases against Hard or better. |
+| Gold | Rock in the Surf ~ | Hold 5 vents through a whole Flood, and win on Hard or better. |
+| Gold | High-Water Raid ~ | Destroy 5 enemy buildings during one Flood, and win on Hard or better. |
+| Gold | Against the Current | Win for vents on Hard or better after you were 100 points behind. |
+| Gold | From the Ruins | Win with bases on Hard or better, although you lost 4 buildings. |
 | Gold | Ten Flags | Win with ten different countries, on Medium or better. |
 | Pearl | Admiral of the Shore | Win a match with bases against an Admiral. |
-| Pearl | Before the Second Flood ~ | Win with bases on Hard in less than 12 minutes, before the sea comes twice. |
+| Pearl | Before the Second Flood ~ | Win with bases on Hard or better in less than 12 minutes. |
 | Pearl | Nothing for the Sea ~ | Beat an Admiral through two whole Floods, without a unit lost to the sea. |
 | Pearl | Not One Stone | Beat an Admiral with bases, without a building lost. |
-| Pearl | Two to One | Win a match for vents against an Admiral with twice his points. |
+| Pearl | Two to One | Win for vents against an Admiral, with at least twice his points. |
 | Pearl | The Long Swell | Win five matches in a row on Hard or better. Easier ones do not count. |
+
+"Before the Second Flood" gets its name from the normal sea, which floods for the second time after 12 minutes. On a slower sea it is 12 minutes too.
 
 ## Can they all be won?
 
@@ -69,8 +73,9 @@ These numbers also changed the medals. A first version of The Sea as Ally asked 
 
 **A new medal** is one entry in `Medal.All`, at the end of its rank, and a picture for its id. An id never changes. If it asks for something new, that is a new property of `PlayedDeeds` that is **null at first**, because old lines do not know it. The numbers there now are never null: every match with a witness has them.
 
-- **Survival** brings a `Kind` and a fact of its own, for example the best wave. A result other than `won` is fine for medals that do not ask for a win.
+- **Survival** brings a `Kind` and a fact of its own, for example the best wave. Its end should be a `Result` of its own and not `lost`, because nearly every such match ends in defeat. The Long Swell only counts matches with bases and for vents.
 - **The daily challenge** needs the day as a fact of the match. A medal for a row of days is a counter like `Row`.
-- **King of the harbour** and **up to eight teams** work with the medals that are there: enemies are everybody on another team. "Beat three enemies alone" can be built from `Players`.
-- **Save and load** has to save the `Witness` with the match. A witness that has missed a single tick says that it knows nothing, and the match then counts like an old one.
-- **Another speed of the sea** needs its number in `PlayedMatch.SeaSlower`. A name that is not there counts as a sea that stands still.
+- **King of the harbour** works with the medals that are there. "Beat three enemies alone" can be built from `Players`.
+- **More than two teams:** the event `Destroyed` does not say who did it. So in such a match destroyed enemies and buildings count for nobody, and Sand and Sea and High-Water Raid cannot be won there. To change that, put the player who fired into the event, and count only those of the own team in `Witness.NoteEvents`.
+- **Save and load** has to save the `Witness` with the match. It has no way to do so yet: its private fields have to be written and read. A witness that has missed a single tick says that it knows nothing, and the match then counts like an old one.
+- **Another speed of the sea** needs two things: its number in `PlayedMatch.SeaSlower` (a name that is not there counts as a sea that stands still), and in `Witness.Note` the phase from the clock of that match and not from `Tide.Phase`.

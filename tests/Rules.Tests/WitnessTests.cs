@@ -158,23 +158,12 @@ public class WitnessTests
     }
 
     [Fact]
-    public void Wrecks_and_the_strikes_of_both_sides_count()
+    public void Wrecks_that_are_collected_count()
     {
         int tank = Add("halberd", 0, Home + 20 * Grid.Width);
         _match.Wrecks.Add(new Match.Wreck(World.X[tank], World.Y[tank], 100, 0));
         _match.Wrecks.Add(new Match.Wreck(World.X[tank] + 2000, World.Y[tank], 100, 0));
         Assert.Equal(2, Run(40).Wrecks);
-        // An enemy who can strike does so, and then loses.
-        int silo = Add("missile-silo", 1, Today.Home(1, Mover.Land) + 24);
-        for (int n = 1; n < 5; n++) Add("fusion-plant", 1, Today.Home(1, Mover.Land) + 24 + n * 14 * Grid.Width);
-        _match.Players[1].Charge = _match.ChargeNeeded(1);
-        Run(3);
-        Assert.True(_match.CanStrike(1, Type("missile-silo")));
-        _match.Give(new Command(1, OrderKind.Strike, Home + 60, -1, [], Type: Type("missile-silo")));
-        Run(3);
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 1 && World.TypeOf(i).IsCore) World.Remove(i);
-        Assert.Equal((1, 0), Run(3) is var deeds ? (deeds.EnemyStrikes, deeds.Strikes) : default);
-        Assert.Equal(0, _match.Winner);
     }
 
     [Fact]

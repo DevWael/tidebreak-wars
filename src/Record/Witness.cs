@@ -37,10 +37,6 @@ public sealed class Witness(int me)
             _deeds = _deeds with { Behind = Math.Max(_deeds.Behind, most - match.Score(team)) };
         }
         else if (phase == TidePhase.Flood && _tick % Tide.TicksPerSecond == 0) NoteBuildings(world);
-        if (match.Winner < 0) return;
-        int theirs = 0;
-        for (int p = 0; p < match.Players.Length; p++) if (match.Setup.Players[p].Side != team) theirs += match.Players[p].Strikes;
-        _deeds = _deeds with { Strikes = match.Players[me].Strikes, EnemyStrikes = theirs };
     }
 
     private void NoteVents(Match match, int team, TidePhase phase)
@@ -73,6 +69,7 @@ public sealed class Witness(int me)
     private void NoteEvents(Match match, int team, TidePhase phase)
     {
         World world = match.World;
+        bool two = match.Setup.Players.All(p => p.Side < 2); // the events do not say who destroyed something
         foreach (Event happened in world.Events)
             switch (happened.Kind)
             {
@@ -82,9 +79,9 @@ public sealed class Witness(int me)
                     if (world.Player[happened.Unit] == me) _deeds = _deeds with { BuildingsLost = _deeds.BuildingsLost + 1 };
                     else if (world.Team[happened.Unit] == team) break;
                     else if (taken && happened.Other == me) _deeds = _deeds with { Captured = _deeds.Captured + 1 };
-                    else if (!taken && phase == TidePhase.Flood) _deeds = _deeds with { FloodRaid = Math.Max(_deeds.FloodRaid, ++_raid) };
+                    else if (!taken && phase == TidePhase.Flood && two) _deeds = _deeds with { FloodRaid = Math.Max(_deeds.FloodRaid, ++_raid) };
                     break;
-                case EventKind.Destroyed when world.Team[happened.Unit] != team && world.TypeOf(happened.Unit) is { OneWay: false, Life: 0 }:
+                case EventKind.Destroyed when two && world.Team[happened.Unit] != team && world.TypeOf(happened.Unit) is { OneWay: false, Life: 0 }:
                     if (phase == TidePhase.Ebb) _deeds = _deeds with { EbbKills = _deeds.EbbKills + 1 };
                     if (phase == TidePhase.Flood) _deeds = _deeds with { FloodKills = _deeds.FloodKills + 1 };
                     break;
@@ -97,7 +94,7 @@ public sealed class Witness(int me)
     {
         int wet = 0;
         for (int i = 0; i < world.Count; i++)
-            if (world.Alive[i] && world.Player[i] == me && world.Kind[i] == Mover.Fixed && !world.IsStopped(i) && world.Map.IsClosed(Mover.Land, world.CellOf(i), world.Tick)) wet++;
+            if (world.Alive[i] && world.Player[i] == me && world.Kind[i] == Mover.Fixed && !world.IsStopped(i) && !world.NoPower[i] && world.Map.IsClosed(Mover.Land, world.CellOf(i), world.Tick)) wet++;
         if (wet > _deeds.AtSea) _deeds = _deeds with { AtSea = wet };
     }
 }

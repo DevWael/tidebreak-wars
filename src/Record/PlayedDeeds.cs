@@ -11,7 +11,7 @@ public sealed record PlayedDeeds
     /// <summary>How often the own team took a vent while the sea was out, and while it was in.</summary>
     public int EbbVents { get; init; }
     public int FloodVents { get; init; }
-    /// <summary>Enemy units shot down at Ebb and at Flood. Drones that only live for a moment do not count.</summary>
+    /// <summary>Enemy units shot down at Ebb and at Flood. Drones that only live for a moment do not count. With more than two teams nobody knows who did it, so then these and FloodRaid stay 0.</summary>
     public int EbbKills { get; init; }
     public int FloodKills { get; init; }
     /// <summary>The most vents that the own team held from the first to the last moment of one Flood.</summary>
@@ -30,10 +30,7 @@ public sealed record PlayedDeeds
     public int BuildingsLost { get; init; }
     /// <summary>The most points that the own team was behind. Always 0 with bases.</summary>
     public int Behind { get; init; }
-    /// <summary>Weapons of mass destruction that were fired, by the player and by his enemies.</summary>
-    public int Strikes { get; init; }
-    public int EnemyStrikes { get; init; }
 
     internal bool MakesSense => EbbVents >= 0 && FloodVents >= 0 && EbbKills >= 0 && FloodKills >= 0 && HeldFlood >= 0 && FloodRaid >= 0 && AtSea >= 0 && Wrecks >= 0
-        && TopRank is >= 0 and <= World.Ranks && Captured >= 0 && BuildingsLost >= 0 && Behind >= 0 && Strikes >= 0 && EnemyStrikes >= 0;
+        && TopRank is >= 0 and <= World.Ranks && Captured >= 0 && BuildingsLost >= 0 && Behind >= 0;
 }

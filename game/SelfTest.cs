@@ -1137,10 +1137,12 @@ public partial class SelfTest(Main main) : Node
         // A match of a person, who does nothing and loses.
         await Press("START");
         Battle battle = await Begun();
-        battle.SkipTo(int.MaxValue);
+        battle.SkipTo(3000);
+        battle.Match.Points[1] = battle.Match.PointsToWin * Tide.TicksPerSecond; // the last ticks are drawn, as when somebody plays
         await Until(() => main.HasScreen, 60);
         await Frames(2);
         PlayedMatch? saved = Again().Matches.SingleOrDefault();
+        Check("the witness for the medals has seen every tick, the skipped and the drawn ones", saved?.Deeds is { Behind: > 900 }, $"{saved?.Deeds}");
         Check("a finished match is counted once and is in the file", Records.Book.Matches.Count == 1 && saved is { Lost: true, Level: "Easy", Kind: nameof(MatchMode.Vents) } && saved.Seed == battle.Seed && saved.Map == battle.Match.Setup.Map && (int)saved.Seconds == battle.Now.Tick / Tide.TicksPerSecond);
         Check("a match without news says nothing about a best", FindButton(main, "Play again") != null && News() == null);
         await Press("Send feedback");
@@ -1284,7 +1286,7 @@ public partial class SelfTest(Main main) : Node
         await Click(more.GetCenter(), MouseButton.Left);
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: every finished match")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: Matches are saved.")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 
@@ -1328,6 +1330,11 @@ public partial class SelfTest(Main main) : Node
                 await Press("Matches");
                 Check("Matches leads back to the first page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
             }
+            Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
+            await Press("Delete the record");
+            await Click(toMedals, MouseButton.Left);
+            await Frames(3);
+            Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
             await Press("Delete the record");
             Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and every best time")) && Inside());
             await Tap(Key.Escape);
@@ -1339,6 +1346,15 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
             Shoot("medals-all-large-end");
             Check("one turn of the wheel moves the medals by one whole row", !bar.Visible || Mathf.IsEqualApprox((float)bar.Value, (float)bar.Step) && Whole(), $"at {bar.Value} of {bar.MaxValue - bar.Page}, a row is {bar.Step}");
+            System.IO.File.AppendAllText(ProjectSettings.GlobalizePath(SampleRecord.Path), "broken\n");
+            Records.Reload();
+            await Tap(Key.Escape);
+            await Press("YOUR RECORD");
+            await Press("Medals");
+            await Frames(3);
+            Shoot("medals-trouble-large");
+            Label? trouble = Find<Label>(main).FirstOrDefault(l => l.Name == "Trouble");
+            Check("the page of the medals says all of what went wrong with the file", trouble != null && trouble.Text == Records.Book.Trouble && trouble.Text != "" && Look.Letters.GetStringSize(trouble.Text, HorizontalAlignment.Left, -1, 18).X <= trouble.Size.X && Fits() && Inside() && Whole());
             await Tap(Key.Escape);
             Check("Esc goes from the medals to the first screen", Find<HomeScreen>(main).Any());
             Video.Set(Setting.InterfaceSize, 2);
@@ -1347,17 +1363,21 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
 
-        // No card is cut at the edge of its list, and what it says is inside it.
+        // What a card says is inside it. Only one row may be cut, to show that the list goes on.
         bool Whole()
         {
-            Rect2 room = Find<ScrollContainer>(main).Single().GetGlobalRect().Grow(1);
+            ScrollContainer list = Find<ScrollContainer>(main).Single();
+            Rect2 room = list.GetGlobalRect().Grow(1);
+            int cut = 0;
             foreach (Control card in Cards().Select(c => c.GetParent().GetParent<Control>()))
             {
                 Rect2 edge = card.GetGlobalRect();
-                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) { GD.Print($"     a medal is cut: {edge} in {room}"); return false; }
+                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) cut++;
                 foreach (Label label in Find<Label>(card)) if (!edge.Encloses(label.GetGlobalRect())) { GD.Print($"     '{label.Text}' leaves its medal"); return false; }
             }
-            return true;
+            if (cut <= (list.GetVScrollBar().Visible ? Enum.GetValues<MedalRank>().Length : 0)) return true;
+            GD.Print($"     {cut} medals are cut");
+            return false;
         }
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()

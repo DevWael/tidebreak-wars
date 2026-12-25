@@ -44,7 +44,7 @@ internal static class MedalCheck
         foreach ((string name, Func<PlayedMatch, int> fact) in (ReadOnlySpan<(string, Func<PlayedMatch, int>)>)[
             ("ebb vents", m => m.Deeds!.EbbVents), ("flood vents", m => m.Deeds!.FloodVents), ("ebb kills", m => m.Deeds!.EbbKills), ("flood kills", m => m.Deeds!.FloodKills), ("held flood", m => m.Deeds!.HeldFlood),
             ("flood raid", m => m.Deeds!.FloodRaid), ("at sea", m => m.Deeds!.AtSea), ("wrecks", m => m.Deeds!.Wrecks), ("top rank", m => m.Deeds!.TopRank), ("captured", m => m.Deeds!.Captured), ("buildings lost", m => m.Deeds!.BuildingsLost),
-            ("behind", m => m.Deeds!.Behind), ("strikes", m => m.Deeds!.Strikes), ("enemy strikes", m => m.Deeds!.EnemyStrikes), ("lost to sea", m => m.OwnTeam.LostToSea), ("theirs to sea", m => (int)m.TheirsToSea), ("their points", m => m.Teams[1 - m.Own.Team].Points)])
+            ("behind", m => m.Deeds!.Behind), ("lost to sea", m => m.OwnTeam.LostToSea), ("theirs to sea", m => (int)m.TheirsToSea), ("their points", m => m.Teams[1 - m.Own.Team].Points)])
             foreach (var kind in won.GroupBy(m => m.Kind))
             {
                 int[] sorted = [.. kind.Select(fact).Order()];

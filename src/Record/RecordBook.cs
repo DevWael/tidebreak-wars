@@ -14,7 +14,7 @@ public sealed class RecordBook
     /// <summary>Goes up only when an old game would misread a new file. A new fact alone does not need it.</summary>
     public const int Version = 1;
     /// <summary>No honest file is larger: it would hold more than 100,000 matches.</summary>
-    private const long Largest = 64 << 20;
+    private const long Largest = 128 << 20;
 
     private readonly string _path;
     private readonly List<PlayedMatch> _matches = [];
