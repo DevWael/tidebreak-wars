@@ -173,6 +173,7 @@ public sealed partial class World
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
+        if (TypeOf(i).OnlySinks && Map.IsClosed(Mover.Ship, cell, Tick)) return; // a torpedo waits for the water
         Weapon gun = GunForPlace(i, cell);
         if (_reload[i] > 0 || !CanFire(i, gun) || RisesToFire(i, gun)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
