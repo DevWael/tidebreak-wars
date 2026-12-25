@@ -58,18 +58,21 @@ public sealed partial class PathFinder(Map map)
 
     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
     /// <param name="turned">Whether the player starts at a place that is turned half around (Map.IsTurned). Left out: whether it is side 1.</param>
-    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false, bool? turned = null)
+    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false, bool? turned = null) => Begin(team, tread, speed, start, goal, tick, wades, turned, known: -1);
+
+    private void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades, bool? turned, int known)
     {
         Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
         _wades = wades;
         Opened = 0;
+        Unsure = false;
         _hopeless = goal != Safety && map.Region(mover, start) != map.Region(mover, goal);
         if (_hopeless) return;
         _mirror = turned ?? team == 1;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
         bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
         _task = (team, tread, mover, speed, start, goal, tick, goal == Safety ? 0 : Margin, crawl);
-        if (map.Blocks != null) { BeginFar(); return; }
+        if (map.Blocks != null) { BeginFar(known); return; }
         _search++;
         _heapSize = 0;
         _time[start] = 0;

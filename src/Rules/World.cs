@@ -50,6 +50,7 @@ public sealed partial class World
 {
     private const int SearchBudget = 15_000;    // map cells searched per tick in the crowd, over all units
     private const int SearchShare = 6_000;      // and in a match, for each side. What is not done by then goes on in the next tick
+    private const int SearchAll = 30_000;       // for all sides together on a large map, where a cell costs three times as much
     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
     public const int MostPlayers = 8;
     private const int BucketSize = 26_000;      // mm
@@ -135,6 +136,11 @@ public sealed partial class World
     private readonly Queue<int>[] _requests; // units that wait for a route, for each side
     /// <summary>What each side sees and remembers. Empty in the crowd test, where nobody looks at anybody.</summary>
     public IReadOnlyList<TeamView> Views { get; private set; } = [];
+    // For large maps: see LookAgain. Goal: where the unit went when it asked. Arrive: when it gets there on the way that it has, or int.MaxValue.
+    private readonly Queue<(int Unit, int Goal, int Arrive)>[] _second;
+    private readonly (int Unit, int Goal, int Arrive)[] _secondNow;
+    private readonly PathFinder?[] _patient;
+    private readonly int[] _waits;          // the goal of a unit that has no way yet and waits for the second look, plus 3, or 0
     private int _turn;                      // the side whose route is searched next
     private readonly List<Command> _commands = [];
     private readonly int[] _bucketHead;
@@ -165,11 +171,12 @@ public sealed partial class World
         (LostInBattle, LostToWater) = (new int[Sides], new int[Sides]);
         _reservedBy = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])];
         _searching = [.. Enumerable.Repeat((-1, 0), Sides)];
+        (_second, _secondNow, _patient, _waits) = ([.. Enumerable.Range(0, Sides).Select(_ => new Queue<(int, int, int)>())], [.. Enumerable.Repeat((-1, 0, 0), Sides)], new PathFinder?[Sides], new int[capacity]);
         _requests = [.. Enumerable.Range(0, Sides).Select(_ => new Queue<int>())];
         _jammers = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())];
         _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
-        _finder = new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])] };
-        _finders = [_finder, .. Enumerable.Range(1, Sides - 1).Select(_ => new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil })];
+        _finder = new PathFinder(Map) { Margin = settings.Margin, Hasty = true, ReservedUntil = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])] };
+        _finders = [_finder, .. Enumerable.Range(1, Sides - 1).Select(_ => new PathFinder(Map) { Margin = settings.Margin, Hasty = true, ReservedUntil = _finder.ReservedUntil })];
         _random = new Random64(seed);
         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
@@ -394,7 +401,14 @@ public sealed partial class World
         hash.Add(_turn);
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
-        if (Views.Count > 0) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
+        if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
+        if (Map.Blocks != null) for (int side = 0; side < Sides; side++)
+        {
+            hash.Add(_finders[side].Memory);
+            hash.Add(_secondNow[side].Unit);
+            hash.Add(_secondNow[side].Unit < 0 ? 0 : _patient[side]!.Opened);
+            foreach ((int unit, int goal, int arrive) in _second[side]) { hash.Add((long)unit << 32 | (uint)goal); hash.Add(arrive); }
+        }
         for (int side = 0; side < (Settings.Combat ? Sides : 1); side++)
             for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
         foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }

@@ -33,6 +33,8 @@ internal sealed class Blocks
 
     private readonly Map _map;
     public readonly int Wide, High, Count;
+    /// <summary>For each tread the best ground of this map, in percent.</summary>
+    public readonly int[] Best = new int[5];
     private readonly Block[][] _blocks = new Block[4][]; // for each mover: land, hover, ship, foot
     private static readonly byte[] _open = new byte[Size * Size]; // most blocks are one part
 
@@ -41,6 +43,11 @@ internal sealed class Blocks
         _map = map;
         (Wide, High) = ((map.Width + Size - 1) >> Shift, (map.Height + Size - 1) >> Shift);
         Count = Wide * High;
+        for (int tread = 0; tread < Best.Length; tread++)
+        {
+            Best[tread] = tread is (int)Tread.Keel or (int)Tread.Hover || map.Bridges.Length > 0 ? 100 : 0;
+            foreach (byte kind in map.Kind.Distinct()) Best[tread] = Math.Max(Best[tread], Math.Min(100, GroundKind.All[kind].Speed[tread]));
+        }
         for (int lane = 0; lane < 4; lane++)
         {
             _blocks[lane] = new Block[Count];

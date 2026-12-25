@@ -244,6 +244,7 @@ public sealed partial class World
     private void Halt(int i)
     {
         Order[i] = OrderKind.None;
+        StopWaiting(i);
         _path[i].Clear();
         _next[i] = 0;
         _goal[i] = _step[i] = _march[i] = -1;
@@ -363,22 +364,27 @@ public sealed partial class World
             _path[unit].Add(new PathFinder.Stop(_goal[unit] == PathFinder.Safety ? HomeOf(unit) : _goal[unit], 0));
             return;
         }
+        if (_waits[unit] > 0 && _waits[unit] != _goal[unit] + 3) StopWaiting(unit); // it wants to go somewhere else now
         if (_queued[unit] || _searching[Team[unit]] == (IdOf(unit), _goal[unit])) return;
         _queued[unit] = true;
         _requests[Team[unit]].Enqueue(unit);
     }
 
+    /// <summary>A search that is not done goes on in the next tick. In the crowd on a small map each one is finished at once.</summary>
+    private bool SearchesGoOn => Views.Count > 0 || Map.Blocks != null;
+
     private void FindPaths()
     {
-        if (Views.Count > 0)
+        if (SearchesGoOn)
         {
             // Each side has its own share of the time. So nobody can tell from slow units that a hidden enemy is busy.
             for (int side = 0; side < Sides; side++)
             {
-                int left = SearchShare;
+                int left = Map.Blocks == null ? SearchShare : Math.Min(SearchShare, SearchAll / Sides), before = 0;
                 PathFinder finder = _finders[side];
                 while (left > 0)
                 {
+                    before = finder.Opened;
                     if (_searching[side].Unit < 0)
                     {
                         if (!_requests[side].TryDequeue(out int next)) break;
@@ -386,20 +392,26 @@ public sealed partial class World
                         if (!Alive[next] || _goal[next] == -1) continue;
                         GoBeside(next);
                         finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
+                        before = 0; // on a large map it has looked at the blocks already
                         _searching[side] = (IdOf(next), _goal[next]);
                         Searches++;
                     }
                     int unit = SlotOf(_searching[side].Unit);
                     // Lost, or it wants to go somewhere else now.
                     if (unit < 0 || _goal[unit] != _searching[side].Goal) { _searching[side].Unit = -1; continue; }
-                    int before = finder.Opened;
                     bool? found = finder.Go(left, _path[unit]);
                     CellsSearched += finder.Opened - before;
                     left -= finder.Opened - before + 1;
                     if (found == null) break;
                     _searching[side].Unit = -1;
+                    if (finder.Unsure)
+                    {
+                        _second[side].Enqueue((IdOf(unit), _goal[unit], found.Value ? Tick + finder.Duration : int.MaxValue));
+                        if (!found.Value) { _queued[unit] = true; _waits[unit] = _goal[unit] + 3; continue; }
+                    }
                     TakeWay(unit, found.Value, finder);
                 }
+                if (Map.Blocks != null) LookAgain(side, Math.Max(left, SearchAll / Sides / 4));
             }
             return;
         }
@@ -420,6 +432,65 @@ public sealed partial class World
             FindPath(i);
             Searches++;
         }
+    }
+
+    /// <summary>
+    /// For those whose quick search was not sure, on a large map: a search over all cells, with what is left of the time. Who
+    /// has a way already drives, and changes it when there is a better one. Who has none waits.
+    /// </summary>
+    private void LookAgain(int side, int left)
+    {
+        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil };
+        while (left > 0)
+        {
+            ref var now = ref _secondNow[side];
+            int before = finder.Opened;
+            if (now.Unit < 0)
+            {
+                if (!_second[side].TryDequeue(out now)) { now.Unit = -1; return; }
+                if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
+                int next = SlotOf(now.Unit);
+                finder.BeginAgain(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
+                before = 0;
+                Searches++;
+            }
+            if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
+            int unit = SlotOf(now.Unit);
+            bool? found = finder.Go(left, _betterWay);
+            CellsSearched += finder.Opened - before;
+            left -= finder.Opened - before + 1;
+            if (found == null) return;
+            bool waited = now.Arrive == int.MaxValue;
+            now.Unit = -1;
+            if (found == false && !waited) continue; // it has the best already
+            int goal = _goal[unit], here = CellOf(unit);
+            if (found == true) _finders[side].Learn(finder, Tick);
+            // The others of its group want the same.
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == unit || !Alive[i] || Team[i] != side || Type[i] != Type[unit] || _goal[i] < 0 || !IsBeside(_goal[i], goal) || !IsBeside(CellOf(i), here)) continue;
+                if (_waits[i] > 0) { StopWaiting(i); if (found == true) Request(i); else { _path[i].Clear(); TakeWay(i, false, finder); } }
+                else if (found == true && IsMoving(i)) Request(i);
+            }
+            if (waited) StopWaiting(unit);
+            _path[unit].Clear();
+            _path[unit].AddRange(_betterWay);
+            TakeWay(unit, found.Value, finder);
+        }
+
+        void GiveUp(int id) { if (SlotOf(id) is >= 0 and var i && _waits[i] != _goal[i] + 3) StopWaiting(i); }
+        bool Holds((int Unit, int Goal, int Arrive) of) => SlotOf(of.Unit) is >= 0 and var i && _goal[i] == of.Goal && (of.Arrive == int.MaxValue ? _waits[i] > 0 : IsMoving(i));
+        bool IsBeside(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) <= GroupReach && Math.Abs(a / Map.Width - b / Map.Width) <= GroupReach;
+    }
+
+    private const int GroupReach = 40;              // cells
+    private readonly List<PathFinder.Stop> _betterWay = [];
+
+    private void StopWaiting(int i)
+    {
+        if (_waits[i] == 0) return;
+        _waits[i] = 0;
+        _queued[i] = false;
     }
 
     private void FindPath(int i)
@@ -473,6 +544,7 @@ public sealed partial class World
             _later[i] = _goal[i];
             _laterOrder[i] = Order[i];
             _goal[i] = PathFinder.Safety;
+            if (Map.Blocks != null) { path.Clear(); Request(i); return; }
             finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i), IsTurned(i));
             CellsSearched += finder.Opened;
             return;

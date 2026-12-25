@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
-//   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
+//   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
@@ -18,7 +18,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
-//   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
+//   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
 //   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 // Add map="White Sea" to play on another map than Wadden Sea.
@@ -28,7 +28,7 @@ string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
-if (mode == "ways") return Ways.Show(map, Number(1, 40), Number(2, 600));
+if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"));
 if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
@@ -147,13 +147,15 @@ int Duels(int money, string[] only, bool eyes)
 
 int War(int units, int minutes)
 {
-    var world = new World(1961, units, WorldSettings.Match, map: new Map(map, 1961, MatchMode.Vents));
+    var land = new Map(map, 1961, MatchMode.Vents);
+    int sides = land.Plan.Starts.Length;
+    var world = new World(1961, units, WorldSettings.Match, map: land, sides: [.. Enumerable.Range(0, sides).Select(n => (byte)n)]);
     int tank = world.Types.Find("halberd"), skiff = world.Types.Find("skiff-lancer"), ship = world.Types.Find("lamplighter");
     for (int i = 0; i < units; i++)
     {
-        int type = (i / 2 % 5) switch { 3 => skiff, 4 => ship, _ => tank };
-        world.Add(type, (byte)(i % 2), world.Map.Home(i % 2, world.Types[type].Mover));
-        world.Give(new Command((byte)(i % 2), OrderKind.SetAuto, 1, -1, [i]));
+        int type = (i / sides % 5) switch { 3 => skiff, 4 => ship, _ => tank };
+        world.Add(type, (byte)(i % sides), world.Map.Home(i % sides, world.Types[type].Mover));
+        world.Give(new Command((byte)(i % sides), OrderKind.SetAuto, 1, -1, [i]));
     }
     var times = new List<double>();
     long inFight = 0;
@@ -161,9 +163,9 @@ int War(int units, int minutes)
     {
         // Everyone is sent to a vent every 40 seconds, and nobody dies, so the fight stays as large as it can be.
         if (t % 800 == 0)
-            for (int team = 0; team < 2; team++)
+            for (int team = 0; team < sides; team++)
                 for (int part = 0; part < 3; part++)
-                    world.Give(new Command((byte)team, OrderKind.AttackMove, world.Map.Vents[(part + t / 800) % world.Map.Vents.Length].Cell, -1, [.. Enumerable.Range(0, units).Where(i => i % 2 == team && i / 2 % 3 == part)]));
+                    world.Give(new Command((byte)team, OrderKind.AttackMove, world.Map.Vents[(part + t / 800 + (sides > 2 ? team * 3 : 0)) % world.Map.Vents.Length].Cell, -1, [.. Enumerable.Range(0, units).Where(i => i % sides == team && i / sides % 3 == part)]));
         for (int i = 0; i < units; i++) { world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * 50); if (world.Aim[i] >= 0) inFight++; }
         long start = Stopwatch.GetTimestamp();
         world.Step();
