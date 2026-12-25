@@ -77,20 +77,20 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The first column was played before the veterans came in, the other two after. Pakistan, Ukraine and North Korea were measured later that day, all three columns with veterans. The Sea Tigers went from 700 to 650 then, because North Korea won only 44% before.
+**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The Sea Tigers went from 700 to 650 then, because North Korea won only 44% before. The first column was measured again on December 25 with the Comet and the Moray in the game; the other two are still from before them.
 
 | Country | No such weapons | National weapons only | All weapons |
 | --- | --- | --- | --- |
-| United States | 55% | 52% | 54% |
+| United States | 59% | 52% | 54% |
 | France | 60% | 58% | 60% |
-| Germany | 55% | 52% | 56% |
-| Pakistan | 52% | 52% | 54% |
-| Ukraine | 55% | 51% | 52% |
-| Russia | 60% | 56% | 56% |
+| Germany | 60% | 52% | 56% |
+| Pakistan | 53% | 52% | 54% |
+| Ukraine | 49% | 51% | 52% |
+| Russia | 53% | 56% | 56% |
 | China | 59% | 56% | 56% |
-| Egypt | 56% | 51% | 50% |
+| Egypt | 57% | 51% | 50% |
 | North Korea | 55% | 56% | 55% |
-| Iran | 48% | 61% | 58% |
+| Iran | 51% | 61% | 58% |
 
 The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
 
