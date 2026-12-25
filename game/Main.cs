@@ -133,7 +133,7 @@ public partial class Main : Node
         ulong seed = demo ? 3 : NewSeed();
         BotLevel? blue = demo ? BotLevel.Medium : null;
         string map = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Map.WaddenSea;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -245,6 +245,8 @@ public partial class Main : Node
 
     internal void Preview(string name)
     {
+        MatchChoice.Load();
+        if (MatchChoice.SeaOption is { } sea) MatchChoice.SetSea(sea);
         switch (name)
         {
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;

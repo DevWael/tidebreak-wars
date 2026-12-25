@@ -21,6 +21,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
         string[]? countries = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',');
         MatchSetup match = OS.GetCmdlineUserArgs().Contains("--bases") ? MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map=")) is { } map) match = match with { Map = map[6..] };
+        if (MatchChoice.SeaOption is { } sea) match = match with { Sea = sea };
         return countries == null ? match : match.With(countries);
     }
 

@@ -48,7 +48,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         ],
     };
 
-    private static string Lasts(SeaClock sea, int from, int to) => (to - from) / Tide.TicksPerSecond * sea.Slower is var seconds && seconds <= 180 ? $"{seconds} seconds" : $"{seconds / 60} minutes";
+    private static string Lasts(SeaClock sea, int from, int to) => (to - from) / Tide.TicksPerSecond * sea.Slower is var seconds && seconds < 180 ? $"{seconds} seconds" : $"{seconds / 60} minutes";
 
     private void AddWar()
     {
@@ -61,7 +61,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         {
             VBoxContainer card = Card(tides);
             card.AddChild(new TidePicture(phase, level, way) { CustomMinimumSize = new Vector2(0, 110), SizeFlagsVertical = SizeFlags.ExpandFill });
-            Title(card, icon, phase.ToString());
+            Title(card, icon, !tide.Still ? phase.ToString() : phase == TidePhase.Ebb ? "Low water" : "High water");
             Text(card, text);
         }
         if (MatchChoice.Bases) Head("From the first building to the first tank", "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
@@ -76,7 +76,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is built at half speed.");
             Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Take a vent: stand on it for 6 seconds. Then build this on it. It digs up brine-fire.");
             Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes your tanks. A yard in deep water makes your ships.");
-            Step(4, Of(Role.Tank), "Attack", "Destroy the headquarters and every factory of the enemy, and you win.");
+            Step(4, Of(tide.Speed == SeaSpeed.HighWater ? Role.Warship : Role.Tank), "Attack", "Destroy the headquarters and every factory of the enemy, and you win.");
         }
         else
         {

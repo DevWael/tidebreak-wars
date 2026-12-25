@@ -37,6 +37,9 @@ public static class MatchChoice
     ];
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
 
+    /// <summary>For development pictures: --sea=LowWater and so on.</summary>
+    public static SeaSpeed? SeaOption => Enum.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--sea="))?[6..], out SeaSpeed speed) ? speed : null;
+
     public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
     public static void SetCountry(string id) { Country = id; Save(); }
     public static void SetEnemy(string id) { Enemy = id; Save(); }

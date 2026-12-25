@@ -991,6 +991,8 @@ public partial class SelfTest(Main main) : Node
         await Press("Gameplay");
         for (int n = 0; n < 2; n++) await Click(Find<Button>(main).Single(b => b.Name == "SeaMore").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
+        Find<Button>(main).Single(b => b.Name == "SeaMore").GetParent().GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
+        await Frames(2);
         Shoot("settings-sea-in-match");
         Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
         await Press("Back");
@@ -1000,6 +1002,12 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Shoot("rules-sea");
         Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(4);
+        Shoot("rules-sea-large");
+        Check("the largest text still fits the rules", Fits());
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(4);
         await Press("Off, high water");
         await Press("Done");
         await Frames(3);
