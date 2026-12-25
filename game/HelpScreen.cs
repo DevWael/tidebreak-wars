@@ -37,7 +37,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     // Level: how high the sea stands in the picture, in m. Way: 1 when it comes in, -1 when it goes out.
     private static (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases(SeaClock sea) => sea.Speed switch
     {
-        SeaSpeed.LowWater => [(TidePhase.Ebb, 0, 0, "tank", "The seabed is dry for the whole match: tanks drive everywhere, and ships sail only in the deep channels. Nobody drowns.")],
+        SeaSpeed.LowWater => [(TidePhase.Ebb, 0, 0, "tank", "The seabed is dry for the whole match: tanks drive everywhere, and ships sail only in the deep channels. No tank has to flee from the sea.")],
         SeaSpeed.HighWater => [(TidePhase.Flood, 3, 0, "ship", "High water for the whole match: ships and hovercraft go everywhere, and tanks stay on high ground. Buildings on the flats need sea legs.")],
         _ =>
         [

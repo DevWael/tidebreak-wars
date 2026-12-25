@@ -94,7 +94,8 @@ public sealed partial class Map
         for (int team = 0; team < 2; team++)
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
-        Vents = seed is { } match && mode == MatchMode.Vents ? new Places(Clock.Still ? new Map(name) : this, match).Vents() : PlannedVents(seed);
+        // Places measures the ways at moments of the normal tide. So the vents are the same, and as fair, at every speed of the sea.
+        Vents = seed is { } match && mode == MatchMode.Vents ? new Places(sea == SeaSpeed.Normal ? this : new Map(name), match).Vents() : PlannedVents(seed);
     }
 
     private readonly bool[] _ice = new bool[Cells];

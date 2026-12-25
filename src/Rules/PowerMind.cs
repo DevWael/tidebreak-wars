@@ -100,7 +100,7 @@ public sealed class PowerMind
         {
             Power power = Power.Of(_world.TypeOf(building))!;
             // A wave is worth waiting for the sea: at Flood it runs up to ground that it never reaches at Ebb.
-            if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Tide.Cycle) continue;
+            if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Math.Min(2 * Tide.Cycle, _world.Map.Clock.Cycle)) continue;
             foreach (int[] cells in Ideas(power))
                 if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
         }

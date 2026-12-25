@@ -229,7 +229,7 @@ public sealed partial class ResultScreen(Battle battle) : Control
 
     private string Tip(bool won, Snapshot now)
     {
-        if (now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
+        if (!battle.Tides.Still && now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
         if (battle.Base != null && battle.Match.Players[0].Earned < battle.Match.Players[1].Earned) return "The enemy earned more brine-fire. Put an extractor on one more vent before you build the second factory.";
         if (now.VentsTaken[0] < now.VentsTaken[1]) return "The enemy took more vents. Send two fast units to the nearest free vents as soon as the match starts.";
         if (now.LostInBattle[0] > now.LostInBattle[1]) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";

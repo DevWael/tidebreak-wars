@@ -197,8 +197,9 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - **Wait for the sea** is done at once when the sea stands still. The game does not even give the order, and says why.
 - **Salvage:** the sea brings 1,000 to each field every eight minutes at every speed, also when it stands still. A field holds as many times 1,500 as the tide is slower, because it lies under water longer. Wrecks stay for one whole tide. At high water nothing is ever dry, so everything floats and hovercraft fish it out.
 - **Buildings** on the flats need no sea legs at low water, and always need them at high water. A factory for vehicles does not stand there then.
-- **A race for vents** has its vents at the same places as with the normal tide: those are fair at Ebb and at Flood. Tanks come instead of ships at low water, and ships instead of tanks at high water, for both sides.
+- **A race for vents** has its vents at the same places as with the normal tide: those are fair at Ebb and at Flood. `Map` measures them on a map with the normal tide. When the sea stands still, tanks come instead of ships at low water, and ships instead of tanks at high water, for both sides.
 - **The computer** attacks in the rhythm of the normal tide when the sea stands still. When it sent its army whenever it was large enough, it lost its units one by one, and Medium won only 3 of 9 matches against Easy at low water. What can never get to the enemy (`Builder.CrossesOver`) only guards the base, and it buys little of it.
+- **Crossing Rig:** at high water no tank gets onto its floats, because the ground around them never opens. It still repairs.
 - **High Dam:** at low water the wave sweeps the flats and does not reach the plateaus. The computer does not wait for a Flood that never comes.
 - The match tool takes `sea=LowWater` and so on in most modes. `check sea=HighWater` lists who gets to the enemy and to the vents on each map.
 

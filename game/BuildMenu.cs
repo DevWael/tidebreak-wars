@@ -281,7 +281,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     // ---- In time for the tide? ----
 
     /// <summary>The sign of a unit that would find the sea against it when it is ready, or nothing.</summary>
-    private string? Late(UnitType type, int ready) => type.Mover switch
+    private string? Late(UnitType type, int ready) => Battle.Tides.Still ? null : type.Mover switch
     {
         Mover.Land when Battle.Tides.Phase(ready) != TidePhase.Ebb => "drowns", Mover.Ship when Battle.Tides.Phase(ready) != TidePhase.Flood => "anchor", _ => null,
     };
@@ -332,7 +332,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.AtFlood != "" && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add(("At Flood", type.AtFlood.TrimEnd('.'), Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
         if (type.Income > 0) lines.Add(("Earns", $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute{(type.OnVent ? ", on a vent that you hold" : "")}", Gold));
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add(("Makes", string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)), Good));
-        if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
+        if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? Battle.Tides.Still ? "Deep water" : "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
 
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)

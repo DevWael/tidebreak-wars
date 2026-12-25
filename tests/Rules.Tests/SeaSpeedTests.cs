@@ -112,16 +112,16 @@ public class SeaSpeedTests
         foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice))
         {
             int[] usual = [.. new Match(MatchSetup.Duel(4) with { Map = plan.Title }).World.Map.Vents.Select(v => v.Cell)];
-            foreach (SeaSpeed speed in new[] { SeaSpeed.LowWater, SeaSpeed.HighWater })
+            foreach (SeaSpeed speed in All.Skip(1))
             {
-                var match = new Match(MatchSetup.Duel(4) with { Map = plan.Title, Sea = speed });
+                var match = new Match(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Medium) with { Map = plan.Title, Sea = speed });
                 Map map = match.World.Map;
                 Assert.Equal(usual, map.Vents.Select(v => v.Cell)); // the same places, which are fair at Ebb and at Flood
                 for (int i = 0; i < match.World.Count; i++)
                     foreach (Vent vent in map.Vents)
                         Assert.Equal(map.Region(match.World.Kind[i], match.World.CellOf(i)), map.Region(match.World.Kind[i], vent.Cell));
-                Assert.Equal(speed == SeaSpeed.LowWater ? 15 : 0, match.Supplied(0, Catalogue.Standard.Find("halberd")));
-                Assert.Equal(speed == SeaSpeed.LowWater ? 0 : 15, match.Supplied(1, Catalogue.Standard.Find("lamplighter")));
+                Assert.Equal(speed switch { SeaSpeed.LowWater => 15, SeaSpeed.HighWater => 0, _ => 10 }, match.Supplied(0, Catalogue.Standard.Find("halberd")));
+                Assert.Equal(speed switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => 15, _ => 5 }, match.Supplied(1, Catalogue.Standard.Find("lamplighter")));
             }
         }
     }
@@ -192,7 +192,7 @@ public class SeaSpeedTests
     {
         Parallel.ForEach(All.Skip(1), speed =>
         {
-            var match = new Match(Today.Duel(11, BotLevel.Medium, BotLevel.Medium) with { Sea = speed });
+            var match = new Match(MatchSetup.Duel(11, BotLevel.Medium, BotLevel.Medium) with { Sea = speed });
             while (match.Winner < 0 && match.World.Tick < 25 * 60 * Tide.TicksPerSecond) match.Step();
             Assert.True(match.Winner >= 0 && match.World.LostInBattle.Sum() > 5, $"{speed}: {match.Winner}, {match.World.LostInBattle.Sum()} lost");
             if (speed >= SeaSpeed.LowWater) Assert.Equal((0, 0L), (match.World.LostToWater.Sum(), match.World.CaughtByWater));
