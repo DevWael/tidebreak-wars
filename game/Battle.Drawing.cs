@@ -8,9 +8,9 @@ public partial class Battle
 {
     private VentModel[] _vents = [];
     private readonly List<(int Unit, UnitType Type, int Team, int Player, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
-    private readonly UnitModels _units = new();
-    private readonly Effects _effects = new();
-    private readonly MissileModels _missiles = new();
+    private readonly UnitModels _units;
+    private readonly Effects _effects;
+    private readonly MissileModels _missiles;
     private MultiMeshInstance3D _ringDraw = null!;
     private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
     private int _rings;
@@ -131,8 +131,8 @@ public partial class Battle
 
     private SalvageModels? _salvage;
     private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
-    private readonly BuildingModels _buildings = new();
-    private readonly Pontoons _pontoons = new();
+    private readonly BuildingModels _buildings;
+    private readonly Pontoons _pontoons;
     private readonly Flags _flags = new();
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
@@ -265,6 +265,7 @@ public partial class Battle
         float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
+        _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);

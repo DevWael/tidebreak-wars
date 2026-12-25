@@ -7,7 +7,7 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Nobody acts on what his side cannot see: not a unit, not an order, not the computer player.</summary>
 public class HiddenTests(ITestOutputHelper output)
 {
-    private static int Cell(int x, int y) => y * Map.Width + x;
+    private static int Cell(int x, int y) => y * Grid.Width + x;
     private static readonly int OnCliff = Cell(80, 45), BelowCliff = Cell(98, 62); // 50 m apart
 
     private static World Two(Mover blue, int blueCell, Mover red, int redCell, Stance stance = Stance.HoldGround)
@@ -189,12 +189,12 @@ public class HiddenTests(ITestOutputHelper output)
         if (hidden.Length == 0) return -1;
         for (int tries = 0; tries < 5000; tries++)
         {
-            int unit = hidden[dice.Next(hidden.Length)], cell = dice.Next(Map.Cells);
-            long dx = Map.CentreX(cell) - world.X[unit], dy = Map.CentreY(cell) - world.Y[unit];
+            int unit = hidden[dice.Next(hidden.Length)], cell = dice.Next(Grid.Cells);
+            long dx = Grid.CentreX(cell) - world.X[unit], dy = Grid.CentreY(cell) - world.Y[unit];
             // Far from its friends too, because blue may see those and they would step aside.
             if (blue.Sees(cell) || world.Map.IsClosed(world.Kind[unit], cell, world.Tick) || dx * dx + dy * dy < 30_000L * 30_000) continue;
-            if (Enumerable.Range(0, world.Count).Any(i => i != unit && world.Alive[i] && (blue.CanSee(i) && Near(world, i, world.X[unit], world.Y[unit], 60_000) || Near(world, i, Map.CentreX(cell), Map.CentreY(cell), world.Team[i] == 0 ? 140_000 : 60_000)))) continue;
-            (world.X[unit], world.Y[unit]) = (Map.CentreX(cell), Map.CentreY(cell));
+            if (Enumerable.Range(0, world.Count).Any(i => i != unit && world.Alive[i] && (blue.CanSee(i) && Near(world, i, world.X[unit], world.Y[unit], 60_000) || Near(world, i, Grid.CentreX(cell), Grid.CentreY(cell), world.Team[i] == 0 ? 140_000 : 60_000)))) continue;
+            (world.X[unit], world.Y[unit]) = (Grid.CentreX(cell), Grid.CentreY(cell));
             return unit;
         }
         return -1;
@@ -220,7 +220,7 @@ public class HiddenTests(ITestOutputHelper output)
             {
                 Command order = match.Log[read].Command;
                 if (order.Kind != OrderKind.AttackMove) continue;
-                for (int v = 0; v < 3; v++) if (!knew[v]) Assert.True(World.DistanceTo(order.Cell, match.World.Map.Vents[v].Cell) > 20_000L * 20_000, $"it sent units to {match.World.Map.Vents[v].Name} before it had found it");
+                for (int v = 0; v < 3; v++) if (!knew[v]) Assert.True(Grid.Between(order.Cell, match.World.Map.Vents[v].Cell) > 20_000L * 20_000, $"it sent units to {match.World.Map.Vents[v].Name} before it had found it");
             }
             if (found < 0 && knew.All(k => k)) found = t;
         }
@@ -237,10 +237,10 @@ public class HiddenTests(ITestOutputHelper output)
         var forecast = new RouteForecast(match.World);
         UnitType tank = Today.Unit(Mover.Tank), ship = Today.Unit(Mover.Ship);
         int start = Today.Home(0, Mover.Tank), blind = 0;
-        for (int goal = 5; goal < Map.Cells; goal += 997)
+        for (int goal = 5; goal < Grid.Cells; goal += 997)
             foreach ((UnitType type, int from) in new[] { (tank, start), (ship, Today.Home(0, Mover.Ship)) })
             {
-                RouteLeg leg = RouteForecast.Veil(forecast.Plan(0, type, from, 1500, [(OrderKind.Move, goal)])[0], view.Knows);
+                RouteLeg leg = forecast.Veil(forecast.Plan(0, type, from, 1500, [(OrderKind.Move, goal)])[0], view.Knows);
                 if (!leg.Blind) { Assert.All(leg.Points, p => Assert.True(view.Knows(p.Cell))); if (!leg.Found) Assert.True(view.Knows(goal)); continue; }
                 blind++;
                 Assert.True(leg.Found);

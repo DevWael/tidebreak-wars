@@ -7,10 +7,10 @@ namespace TidebreakWars.Rules.Tests;
 public class IceTests
 {
     private static readonly Map Ground = new("White Sea");
-    private static IEnumerable<int> Cells => Enumerable.Range(0, Map.Cells).Where(Ground.Has);
+    private static IEnumerable<int> Cells => Enumerable.Range(0, Grid.Cells).Where(Ground.Has);
     // Ice over deep water with nothing but ice around it.
-    private static readonly int Ice = Cells.First(c => Deep(c) && Enumerable.Range(-6, 13).All(d => Ground.IsIce(c + d) && Ground.Ground[c + d] < -3000 && Ground.IsIce(c + d * Map.Width)));
-    private static bool Deep(int cell) => cell % Map.Width is > 8 and < 310 && cell / Map.Width is > 8 and < 278;
+    private static readonly int Ice = Cells.First(c => Deep(c) && Enumerable.Range(-6, 13).All(d => Ground.IsIce(c + d) && Ground.Ground[c + d] < -3000 && Ground.IsIce(c + d * Grid.Width)));
+    private static bool Deep(int cell) => cell % Grid.Width is > 8 and < 310 && cell / Grid.Width is > 8 and < 278;
     private const int Broken = Map.IceBreaks + 1;
 
     [Fact]
@@ -60,7 +60,7 @@ public class IceTests
     public void A_wood_hides_who_stands_in_it()
     {
         // A tank in a wood, and an enemy in the open 40 m away.
-        int wood = Cells.First(c => Deep(c) && Ground.Hides(c) && Enumerable.Range(-4, 9).All(d => Ground.Hides(c + d) && Ground.Hides(c + d * Map.Width)));
+        int wood = Cells.First(c => Deep(c) && Ground.Hides(c) && Enumerable.Range(-4, 9).All(d => Ground.Hides(c + d) && Ground.Hides(c + d * Grid.Width)));
         var world = new World(1, 10, WorldSettings.Match, map: Ground);
         int hidden = world.Add(Mover.Tank, 1, wood), scout = world.Add(Mover.Tank, 0, Ground.Home(0, Mover.Land));
         world.OpenEyes(light: false);

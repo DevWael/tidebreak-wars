@@ -54,7 +54,7 @@ The rules stay the same in all rounds. Otherwise the numbers could not be compar
 
 ## A round
 
-1. Make the pictures: `tools/screens.sh FOLDER`. It always shows the same moments, so two versions can be compared. `PARTS="home,start army"` makes only some of them; the first word group and the second run side by side. It needs what `tools/look.sh` needs, and the battle parts take some minutes without a graphics card.
+1. Make the pictures: `tools/screens.sh FOLDER`. It always shows the same moments, so two versions can be compared. `PARTS="home,start army"` makes only some of them, and `tools/screens.sh FOLDER 1600x900 --mac` shows the names that the keys have on a Mac; the first word group and the second run side by side. It needs what `tools/look.sh` needs, and the battle parts take some minutes without a graphics card.
 2. Give three new judges the pictures and the brief.
 3. Check each finding against the pictures. What is not there is not worked on.
 4. Change the game, and make the pictures again.
@@ -103,6 +103,18 @@ Rounds that brought nothing are in the table too. By the last rule above, round 
 The last round of each area judged the code after it was merged with eleven other changes, so its scenes are not quite those of the rounds before: the tide is longer, and the picture of the fleet comes from a match for the vents. After it a few things that the judges named were still put right: the dots around a fleet, the warning about shallow water, the tile of a building in work, the colour of a price, some labels. Nobody has scored those.
 
 Pictures of the screens before and after are in [ui-review](ui-review).
+
+## The models
+
+In December 2026 three judges ranked all 64 units and buildings from four pictures of each, without knowing each other's opinion. They agreed on the weak ones: what had been put together from a few plain boxes. 31 were built again (`tools/shapes.py`, `tools/parts.py`, `tools/models`). Then two new judges saw each old and new version side by side, in mixed order and without being told which was which, and gave points by the scale above.
+
+| | First judge | Second judge |
+| --- | --- | --- |
+| Old versions, mean of 31 | 56 | 55 |
+| New versions, mean of 31 | 77 | 77 |
+| New version better | 31 of 31 | 31 of 31 |
+
+After that the propeller blades, the bow of the Sea Tigers and the glass were put right, which nobody has scored. What the judges still miss: more life in the white aircraft (Ghost, Nightjar, Shrike and Hush got 69 to 76), different poses within a squad, and a job that can be read from far away for the Hacker, the Codebreaker and the Crossing Rig. The other 33 models were not changed.
 
 ## What these numbers cannot say
 

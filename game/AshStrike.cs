@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Ash Storm: volcanic ash as high as a tower turns around itself and wanders over the map. Nobody sees into it.</summary>
 public sealed partial class AshStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private readonly PuffCloud _cloud = new(260, 11);
+    private readonly PuffCloud _cloud = new(260, 11, terrain.Land);
     private float _blown;
 
     public override void _Ready() => AddChild(_cloud);

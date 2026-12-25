@@ -16,16 +16,16 @@ public sealed class PathFinder(Map map)
     private const int Longest = 2 * Tide.Cycle - 1; // ticks
 
     // The eight neighbours, row by row, and the way to each in mm.
-    private static readonly int[] Offset = [-Map.Width - 1, -Map.Width, -Map.Width + 1, -1, 1, Map.Width - 1, Map.Width, Map.Width + 1];
+    private readonly int[] _offset = [-map.Width - 1, -map.Width, -map.Width + 1, -1, 1, map.Width - 1, map.Width, map.Width + 1];
     private static readonly int[] _leftRight = [2, 1, 0, 4, 3, 7, 6, 5]; // the same neighbours with left and right exchanged
     private static readonly int[] Length = [2828, 2000, 2828, 2000, 2000, 2828, 2000, 2828];
 
     // One entry for each cell and window.
-    private readonly int[] _time = new int[Map.Cells * Windows];
-    private readonly int[] _parent = new int[Map.Cells * Windows];
-    private readonly int[] _seen = new int[Map.Cells * Windows];
-    private readonly int[] _done = new int[Map.Cells * Windows];
-    private readonly bool[] _waited = new bool[Map.Cells * Windows];
+    private readonly int[] _time = new int[map.Cells * Windows];
+    private readonly int[] _parent = new int[map.Cells * Windows];
+    private readonly int[] _seen = new int[map.Cells * Windows];
+    private readonly int[] _done = new int[map.Cells * Windows];
+    private readonly bool[] _waited = new bool[map.Cells * Windows];
     private long[] _heap = new long[4096];
     private int _heapSize, _search;
     private bool _wades;                    // shallow water does not slow the unit down
@@ -35,7 +35,7 @@ public sealed class PathFinder(Map map)
     public int Margin { get; set; } = 400;
 
     /// <summary>For each side and cell, the tick until which a unit has reserved it as a place to stand.</summary>
-    public int[][] ReservedUntil { get; init; } = [new int[Map.Cells], new int[Map.Cells]];
+    public int[][] ReservedUntil { get; init; } = [new int[map.Cells], new int[map.Cells]];
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
@@ -89,12 +89,12 @@ public sealed class PathFinder(Map map)
             if (_done[state] == _search) continue;
             _done[state] = _search;
             Opened++;
-            int cell = state % Map.Cells, now = _time[state] / Sub;
+            int cell = state % map.Cells, now = _time[state] / Sub;
             if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
             {
                 Duration = now;
                 path.Clear();
-                for (; state != start; state = _parent[state]) path.Add(new Stop(state % Map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
+                for (; state != start; state = _parent[state]) path.Add(new Stop(state % map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
                 path.Reverse();
                 WaitOnSafeGround(team, mover, speed, start, tick, path);
                 return true;
@@ -107,7 +107,7 @@ public sealed class PathFinder(Map map)
             {
                 int way = !_mirror ? n : map.Plan.Facing ? _leftRight[n] : 7 - n;
                 if ((steps >> way & 1) == 0) continue;
-                int next = cell + Offset[way], length = Length[way];
+                int next = cell + _offset[way], length = Length[way];
                 bool always = map.NeverCloses(mover, next);
                 if (always && _done[next] == _search) continue;
                 int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
@@ -164,7 +164,7 @@ public sealed class PathFinder(Map map)
             if (opens == 0) opens = Tide.Cycle;
             if (ticks >= opens) window = 1 + (ticks - opens) / Tide.Cycle;
         }
-        int state = window * Map.Cells + cell;
+        int state = window * map.Cells + cell;
         if (_done[state] == _search || (_seen[state] == _search && _time[state] <= arrive)) return;
         _seen[state] = _search;
         _time[state] = arrive;
@@ -187,14 +187,14 @@ public sealed class PathFinder(Map map)
         return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }
 
-    private static int Guess(int cell, int goal, int speed)
+    private int Guess(int cell, int goal, int speed)
     {
         if (goal == Safety) return 0;
-        int dx = Math.Abs(cell % Map.Width - goal % Map.Width), dy = Math.Abs(cell / Map.Width - goal / Map.Width);
+        int dx = Math.Abs(cell % map.Width - goal % map.Width), dy = Math.Abs(cell / map.Width - goal / map.Width);
         return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
     }
 
-    private int Mirror(int state) => _mirror ? state / Map.Cells * Map.Cells + map.Opposite(state % Map.Cells) : state;
+    private int Mirror(int state) => _mirror ? state / map.Cells * map.Cells + map.Opposite(state % map.Cells) : state;
 
     // A binary heap of (cost, state). The state number breaks ties, so the order never varies.
     private void Push(int cost, int state)

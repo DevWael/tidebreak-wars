@@ -7,7 +7,8 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class Whereabouts(Map map)
 {
-    private readonly int[] _arrive = new int[Map.Cells];
+    private readonly int _row = (map.Width * Map.CellSize / Sightlines.CellSize + 63) / 64, _rows = map.Height * Map.CellSize / Sightlines.CellSize; // as in Sightlines
+    private readonly int[] _arrive = new int[map.Cells];
     private readonly PriorityQueue<int, (int, int)> _queue = new();
 
     /// <summary>One bit for each cell of sight (see Vision) that the unit can have reached.</summary>
@@ -16,23 +17,23 @@ public sealed class Whereabouts(Map map)
     /// <param name="knows">Whether the asking side has ever seen a cell of the Map.</param>
     public ulong[] Of(UnitType type, int cell, int seenAt, int now, Func<int, bool> knows)
     {
-        var reached = new ulong[Sightlines.High * Sightlines.Words];
+        var reached = new ulong[_rows * _row];
         Array.Fill(_arrive, int.MaxValue);
         _queue.Clear();
         _queue.Enqueue(cell, (_arrive[cell] = seenAt * 16, cell));
         while (_queue.TryDequeue(out int from, out var time))
         {
             if (time.Item1 != _arrive[from]) continue;
-            int x = from % Map.Width, y = from / Map.Width;
+            int x = from % map.Width, y = from / map.Width;
             int column = x * Map.CellSize / Sightlines.CellSize, row = y * Map.CellSize / Sightlines.CellSize;
-            reached[row * Sightlines.Words + column / 64] |= 1UL << column % 64;
+            reached[row * _row + column / 64] |= 1UL << column % 64;
             bool known = knows(from);
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     int nx = x + dx, ny = y + dy;
                     if ((dx | dy) == 0 || (uint)nx >= map.Wide || (uint)ny >= map.High) continue;
-                    int next = ny * Map.Width + nx, length = dx != 0 && dy != 0 ? 2828 : 2000, arrive;
+                    int next = ny * map.Width + nx, length = dx != 0 && dy != 0 ? 2828 : 2000, arrive;
                     if (known && knows(next))
                     {
                         if (!map.EverOpen(type.Mover, next) || !map.CanStep(type.Mover, from, next)) continue;

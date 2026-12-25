@@ -3,6 +3,7 @@ namespace TidebreakWars.Rules;
 /// <summary>The stage 1 speed test: a crowd of units and stand-in players that keep sending squads around the map.</summary>
 public sealed class Crowd
 {
+    private Map Map => World.Map;
     private const int SquadSize = 10;
     public readonly World World;
     public int OrdersGiven { get; private set; }

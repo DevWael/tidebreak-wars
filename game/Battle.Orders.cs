@@ -13,7 +13,7 @@ public partial class Battle
     public int OrdersGiven { get; private set; }
     public double LongestWait { get; private set; }
     /// <summary>What every unit still has to do, as the player said it.</summary>
-    public OrderBook Book { get; } = new();
+    public OrderBook Book { get; }
     public Routes Routes { get; }
     /// <summary>Show the plans of the selected units with all details: while Shift is held, while planning and while the match stands still.</summary>
     public bool ShowsPlans => Selected.Count > 0 && (Planning || Frozen || Input.IsKeyPressed(Key.Shift));
@@ -154,7 +154,7 @@ public partial class Battle
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
-    private static int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
+    private int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
 
     /// <summary>An order given on the minimap.</summary>
     public void OrderToPlace(Vector3 place, bool queue)

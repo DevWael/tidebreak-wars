@@ -55,9 +55,9 @@ public class FairTests
         foreach (MapPlan plan in MapFile.All)
         {
             var map = new Map(plan.Title);
-            int cell = map.High / 2 * Map.Width + map.Wide / 3;
+            int cell = map.High / 2 * map.Width + map.Wide / 3;
             foreach (UnitType building in Catalogue.Standard.All.Where(t => t.IsBuilding))
-                Assert.Equal(Map.Under(building, cell).Select(map.Mirror).Order(), Map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
+                Assert.Equal(map.Under(building, cell).Select(map.Mirror).Order(), map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
         }
     }
 
@@ -82,7 +82,7 @@ public class FairTests
             for (int vent = 0; vent < map.Vents.Length; vent++)
             {
                 int home = map.Home(side, Mover.Land), late = 0;
-                var group = new Group { Team = side, Type = tank, Count = 6, X = Map.CentreX(home), Y = Map.CentreY(home), Health = 6 * tank.Health };
+                var group = new Group { Team = side, Type = tank, Count = 6, X = Grid.CentreX(home), Y = Grid.CentreY(home), Health = 6 * tank.Health };
                 Assert.True(finder.Find(side, tank.Tread, tank.Speed, home, map.VentCell(side, vent), 0, []));
                 while (forecast.OwnerAtEnd(vent) != side && late < 120 * Tide.TicksPerSecond || late == 0) forecast.Play([group], [new Duty(Goal.Vent, vent)], late += Tide.TicksPerSecond * 3, true);
                 Assert.Equal((title, side, vent, 6 * tank.Cost), (title, side, vent, forecast.Worth[side]));
@@ -98,7 +98,7 @@ public class FairTests
         // comes the second side can no longer drive to its own vent, and the first side won 86 of 100.
         var map = new Map("Bay of the Mount");
         var places = new Places(map, 1);
-        Assert.True(places.Difference(Map.CellAt(297_000, 361_000), Map.CellAt(355_000, 365_000)) > 6);
+        Assert.True(places.Difference(Grid.CellAt(297_000, 361_000), Grid.CellAt(355_000, 365_000)) > 6);
     }
 
     [Theory, MemberData(nameof(Maps))]
@@ -168,8 +168,8 @@ public class FairTests
     {
         var world = new World(1, 20, WorldSettings.Match, map: new Map("Nile Delta"));
         Map map = world.Map;
-        bool Free(int cell) => Enumerable.Range(-8, 17).All(y => Enumerable.Range(-8, 17).All(x => map.CanPark(Mover.Land, cell + y * Map.Width + x) && map.Region(Mover.Land, cell + y * Map.Width + x) == map.Region(Mover.Land, map.Home(0, Mover.Land))));
-        int goal = Enumerable.Range(40, 200).SelectMany(y => Enumerable.Range(20, 120).Select(x => y * Map.Width + x)).First(c => Free(c) && Free(map.Mirror(c)));
+        bool Free(int cell) => Enumerable.Range(-8, 17).All(y => Enumerable.Range(-8, 17).All(x => map.CanPark(Mover.Land, cell + y * Grid.Width + x) && map.Region(Mover.Land, cell + y * Grid.Width + x) == map.Region(Mover.Land, map.Home(0, Mover.Land))));
+        int goal = Enumerable.Range(40, 200).SelectMany(y => Enumerable.Range(20, 120).Select(x => y * Grid.Width + x)).First(c => Free(c) && Free(map.Mirror(c)));
         for (byte side = 0; side < 2; side++)
         {
             int[] units = [.. Enumerable.Range(0, 5).Select(_ => world.Add(Mover.Land, side, map.Home(side, Mover.Land)))]; // five: the last row is not full
@@ -188,8 +188,8 @@ public class FairTests
         for (ulong seed = 1; seed <= 50; seed++)
         {
             var world = new World(seed, 4, WorldSettings.WithBases);
-            for (byte player = 0; player < 2; player++) world.Add(kind, player, 100 * Map.Width + (player == 0 ? 80 : 143));
-            for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, 100 * Map.Width + (player == 0 ? 143 : 80), -1, [player]));
+            for (byte player = 0; player < 2; player++) world.Add(kind, player, 100 * Grid.Width + (player == 0 ? 80 : 143));
+            for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, 100 * Grid.Width + (player == 0 ? 143 : 80), -1, [player]));
             for (int t = 0; t < 1000 && world.Alive[0] && world.Alive[1]; t++) world.Step();
             if (world.Alive[0] == world.Alive[1]) continue;
             ends++;

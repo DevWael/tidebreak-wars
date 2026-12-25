@@ -15,7 +15,7 @@ public class EngineerTests
     /// <summary>A hangar of the enemy beside the base of the player, and a crew near it.</summary>
     private (int Hangar, int Crew) Meet(int percent)
     {
-        int hangar = World.Add(Type("war-hangar"), 1, Home - 22 * Map.Width), crew = World.Add(Type("engineers"), 0, Home - 12 * Map.Width);
+        int hangar = World.Add(Type("war-hangar"), 1, Home - 22 * Grid.Width), crew = World.Add(Type("engineers"), 0, Home - 12 * Grid.Width);
         for (int i = 0; i < World.Count; i++) World.Stances[i] = Stance.HoldFire; // nobody else has a part in this
         World.Health[hangar] = Full(hangar) / 100 * percent;
         Run(0.2);
@@ -57,7 +57,7 @@ public class EngineerTests
     [Fact]
     public void An_idle_crew_repairs_what_is_near_and_goes_back()
     {
-        int crew = World.Add(Type("engineers"), 0, Home + 14 * Map.Width), tank = World.Add(Type("halberd"), 0, Home + 20 * Map.Width);
+        int crew = World.Add(Type("engineers"), 0, Home + 14 * Grid.Width), tank = World.Add(Type("halberd"), 0, Home + 20 * Grid.Width);
         Run(2);
         int x = World.X[crew], y = World.Y[crew];
         World.Stances[tank] = Stance.HoldGround;
@@ -72,8 +72,8 @@ public class EngineerTests
     [Fact]
     public void The_field_workshop_repairs_everything_near()
     {
-        int crew = World.Add(Type("engineers"), 0, Home + 16 * Map.Width);
-        int[] tanks = [.. Enumerable.Range(0, 3).Select(n => World.Add(Type("halberd"), 0, Home + 20 * Map.Width + n * 6 - 6))];
+        int crew = World.Add(Type("engineers"), 0, Home + 16 * Grid.Width);
+        int[] tanks = [.. Enumerable.Range(0, 3).Select(n => World.Add(Type("halberd"), 0, Home + 20 * Grid.Width + n * 6 - 6))];
         foreach (int tank in tanks) World.Health[tank] = Full(tank) / 2;
         World.Auto[crew] = false;
         World.Stances[crew] = Stance.HoldFire;
@@ -86,7 +86,7 @@ public class EngineerTests
     public void A_captured_extractor_brings_its_vent()
     {
         int vent = 3, cell = World.Map.Vents[vent].Cell;
-        int extractor = World.Add(Type("brine-extractor"), 1, cell), crew = World.Add(Type("engineers"), 0, cell + 8 * Map.Width);
+        int extractor = World.Add(Type("brine-extractor"), 1, cell), crew = World.Add(Type("engineers"), 0, cell + 8 * Grid.Width);
         _match.Owner[vent] = 1;
         World.Health[extractor] = Full(extractor) / 4;
         Run(0.2);

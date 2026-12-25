@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -70,7 +71,12 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
-        else ShowHome();
+        else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
+        {
+            MatchChoice.Load();
+            LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+        }
+        else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -132,8 +138,22 @@ public partial class Main : Node
     {
         ulong seed = demo ? 3 : NewSeed();
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        string map = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Map.WaddenSea;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea }, open);
+    }
+
+    /// <summary>
+    /// Development only, --map=NAME: the title of a map or the name of its file, also of the plain ones for tests that nobody
+    /// can choose in the menu. --map=practice-eight is the largest there can be.
+    /// </summary>
+    public static string? WantedMap
+    {
+        get
+        {
+            if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] is not { } name) return null;
+            if (MapFile.All.FirstOrDefault(m => m.Id == name || m.Title == name) is { } plan) return plan.Title;
+            GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
+            return null;
+        }
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -161,6 +181,7 @@ public partial class Main : Node
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
+        if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
@@ -174,7 +195,7 @@ public partial class Main : Node
         Show(screen);
         if (!await Step("Drawing the shore", 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task land = Task.Run(() => Landscape.Of(new Map(setup.Map)));
+        Task land = Task.Run(() => Landscape.Of(setup.Map));
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step("Calling both armies", 0.55f)) return;
         EndBattle();
@@ -222,10 +243,11 @@ public partial class Main : Node
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
+        home.Record += ShowRecord;
         home.Credits += ShowCredits;
         home.Quit += () => GetTree().Quit();
         Show(home);
-        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map))); // so that the first match starts sooner
+        Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -237,11 +259,11 @@ public partial class Main : Node
         setup.Start += LoadMatch;
         setup.Back += ShowHome;
         Show(setup, ShowHome);
-        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map)));
+        Task.Run(() => Landscape.Of(MatchChoice.Map));
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
@@ -254,6 +276,9 @@ public partial class Main : Node
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
+            case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
+            case "record-empty": SampleRecord.Use(); ShowRecord(); break;
+            case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
@@ -273,6 +298,15 @@ public partial class Main : Node
         var credits = new CreditsScreen();
         credits.Closed += ShowHome;
         Show(credits, ShowHome);
+    }
+
+    /// <summary>All finished matches, counted.</summary>
+    internal void ShowRecord()
+    {
+        var record = new RecordScreen();
+        record.Closed += ShowHome;
+        record.Play += ShowStart;
+        Show(record, ShowHome);
     }
 
     private void ShowPause()
@@ -339,11 +373,12 @@ public partial class Main : Node
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
+        Best[] news = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle);
+            var result = new ResultScreen(battle, news);
             result.Again += LoadMatch;
             result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
             result.Home += ShowHome;
