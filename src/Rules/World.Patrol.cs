@@ -60,7 +60,7 @@ public sealed partial class World
 
     private void AddStanding(ref Hash hash, int i)
     {
-        if (!HasStanding(i)) return;
+        if (!_circle[i] && (_leg[i] | _missed[i] | _band[i] | _reached[i] | _left[i] | _restUntil[i] | _ward[i] | _rounds[i].Count) == 0) return;
         foreach (int number in (ReadOnlySpan<int>)[_circle[i] ? 1 : 0, _leg[i], _missed[i], _band[i], _reached[i], _left[i], _restUntil[i], _ward[i], _rounds[i].Count]) hash.Add(number);
         foreach (int cell in _rounds[i]) hash.Add(cell);
     }
