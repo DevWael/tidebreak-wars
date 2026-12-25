@@ -55,6 +55,27 @@ public sealed record WeakSide(int[] Place, string Phase);
 public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false, bool Facing = false, BridgePlan[]? Bridges = null, FortPlace[]? Forts = null)
 {
     public string Id { get; init; } = "";
+
+    /// <summary>The same map with the halves exchanged, for a map of two start places: the first side gets the land of the second. See MatchSetup.Turned.</summary>
+    internal MapPlan Turned(int wide, int high)
+    {
+        if (Starts.Length != 2) throw new ArgumentException($"{Title} has {Starts.Length} start places, and only two can change their land");
+        // A place right on the edge between two cells counts to the one behind it, and the turned place has to be in the turned cell.
+        static int Across(int at, int size) => size * Map.CellSize - at - (at % Map.CellSize == 0 ? 1 : 0);
+        int[] There(int[] p) => [Across(p[0], wide), Facing ? p[1] : Across(p[1], high)];
+        int[][] Swapped(int[][] pair) => [.. pair.Reverse().Select(There)];
+        return this with
+        {
+            Starts = [.. Starts.Reverse().Select(s => s with { Land = There(s.Land), Sea = There(s.Sea), Harbour = There(s.Harbour), Front = There(s.Front) })],
+            Vents = [.. Vents.Select(v => v with { Names = [.. v.Names.Reverse()], Places = [.. v.Places.Select(Swapped)], Cell = v.Cell == null ? null : [wide - 1 - v.Cell[0], Facing ? v.Cell[1] : high - 1 - v.Cell[1]] })],
+            Salvage = [.. Salvage.Select(g => g.Select(Swapped).ToArray())],
+            Bridges = Bridges == null ? null : [.. Bridges.Select(b => b with { From = There(b.To), To = There(b.From) })],
+            Forts = null,
+        };
+    }
+
+    /// <summary>The cells of a land in the order that they have when it is turned.</summary>
+    internal T[] Turned<T>(T[] cells, int wide) => [.. Facing ? Enumerable.Range(0, cells.Length).Select(c => cells[c - c % wide + wide - 1 - c % wide]) : cells.Reverse()];
 }
 
 /// <summary>Maps are files: NAME.json for people, and NAME.land with height and kind of each cell. tools/maps makes them.</summary>

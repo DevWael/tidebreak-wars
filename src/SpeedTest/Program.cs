@@ -11,6 +11,10 @@ using TidebreakWars.Rules;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
+//   dotnet run -c Release --project src/SpeedTest -- fair [matches=400] [maps=White,Nile] [seas=Slow,LowWater] [kinds=Vents,Bases] [levels=Medium,Hard] [unions] [turned] [from=1000] [file=fair.csv]
+//                       how often does the first side win on each map? A table for docs/maps.md. Keeps every result in the file and goes on where it was. turned exchanges the halves of the map:
+//                       an edge that comes from the land changes sides then. unions is NATO against the Soviet Union
+//   dotnet run -c Release --project src/SpeedTest -- mirror [matches] [level] [bases]    the same match with the halves of the map exchanged: when do the two part, and with whom? Finds code that prefers a side
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
@@ -20,6 +24,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, bots, bases, sides, scripts, countries, check).
+string[] allArgs = args;
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
 SeaSpeed sea = Enum.Parse<SeaSpeed>(args.FirstOrDefault(a => a.StartsWith("sea="))?[4..] ?? "Normal", true);
 args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea="))];
@@ -27,6 +32,8 @@ string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
+if (mode == "fair") return Fairness.Run(Number(1, 400), allArgs);
+if (mode == "mirror") return Mirror.Show(map, sea, args.Contains("bases") ? MatchMode.Bases : MatchMode.Vents, Level(2), Number(1, 8), 6000, parallel);
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));

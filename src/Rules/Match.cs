@@ -52,7 +52,7 @@ public sealed partial class Match
     {
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
-        World = new World(setup.Seed, HasBases ? MostThings : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea), [.. Players.Select(p => p.Bonus)]);
+        World = new World(setup.Seed, HasBases ? MostThings : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea, setup.Turned), [.. Players.Select(p => p.Bonus)]);
         int vents = World.Map.Vents.Length;
         (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);

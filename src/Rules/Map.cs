@@ -67,12 +67,14 @@ public sealed partial class Map
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
     /// <param name="mode">In a race for vents all vents lie on the seabed. With bases each side has some at home.</param>
     /// <param name="sea">How fast the sea moves.</param>
-    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal)
+    /// <param name="turned">The sides have changed their halves, see MatchSetup.Turned. Only with two start places.</param>
+    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal, bool turned = false)
     {
         Clock = sea == SeaSpeed.Normal ? SeaClock.Normal : new SeaClock(sea);
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
         MapFile.CheckPlaces(Plan, Wide, High);
+        if (turned) (Plan, ground, kind) = (Plan.Turned(Wide, High), Plan.Turned(ground, Wide), Plan.Turned(kind, Wide));
         (Width, Height) = (Math.Max(LeastWidth, Wide), Math.Max(LeastHeight, High));
         Cells = Width * Height;
         (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);
@@ -112,7 +114,8 @@ public sealed partial class Map
             foreach (Mover m in _movers) FindRetreatTimes(team, m);
         bool race = seed != null && mode == MatchMode.Vents;
         // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
-        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
+        Vent[]? usual = race && (sea != SeaSpeed.Normal || turned) ? new Map(name, seed, mode).Vents : null;
+        if (turned && usual != null) usual = [.. usual.Reverse().Select(v => v with { Cell = Mirror(v.Cell), X = Wide * CellSize - v.X, Y = Plan.Facing ? v.Y : High * CellSize - v.Y })];
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
