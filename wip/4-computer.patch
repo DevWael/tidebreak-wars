@@ -1,0 +1,2968 @@
+diff --git a/docs/rules.md b/docs/rules.md
+index fcb9fdf..f09c8f9 100644
+--- a/docs/rules.md
++++ b/docs/rules.md
+@@ -6,10 +6,28 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
+ 
+ - A unit lives in a **slot**: `world.X[i]`, `world.Health[i]` and so on. `Alive[i]` first, always.
+ - What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]`. Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability.Holds`, `TypeOf(i).Damage == 0`, `TypeOf(i).Role`.
+-- Who commands it: `world.Player[i]` (up to 6). Whose side it is on: `world.Team[i]` (0 or 1). Allies share a side: sight, vents and points go by side; orders, money and army limits go by player.
++- Who commands it: `world.Player[i]` (up to 8). Whose side it is on: `world.Team[i]` (0 to 7; `world.Sides` says how many there can be). Allies share a side: sight, vents and points go by side; orders, money and army limits go by player.
+ - **Slots are used again** 10 seconds after a unit is lost. Whoever keeps something about a unit for longer than a tick has two ways: remember its **id** (`world.IdOf(slot)`; `world.SlotOf(id)` is -1 once the unit is gone), or start afresh when `world.Generation[slot]` changes.
+ - A new list for each unit is made with `Each<T>()` in the constructor of `World`. Then it is emptied for a new unit and counts in the fingerprint by itself.
+ 
++### Sides, players and start places
++
++Three numbers that were the same for a long time and are not any more:
++
++| What | Ask | For |
++| --- | --- | --- |
++| **Player** | `world.Player[i]` | Orders, money, queues, army limit, country |
++| **Side**, or team | `world.Team[i]`, `world.SideOf(player)` | Who is a friend, sight, vents, points, who wins |
++| **Start place** | `world.StartOf(player)` | `Map.Home`, `Harbour`, `Front`, `VentCell`, `IsAtStart` |
++
++- Never write `1 - team` or "the enemy": there can be seven. Compare `Team[a] != Team[b]`, go through `world.Views` and leave out the own one, or ask `world.IsSeenByEnemy(i)`.
++- `Map.InBase(side, cell)`, `InEnemyBase(side, cell)`, `IsSafe(side, ...)` and `RetreatTime(side, ...)` take a **side** and know who sits where. `Map.Home`, `Front` and `Harbour` take a **start place**. With two start places both numbers are the same, so a mistake only shows on a large map: test there.
++- Whatever has an order (first the nearest place, then from one corner on) begins at the other end for a player whose base looks north: `world.IsTurned(i)`, `Map.IsTurned(start)`. That took the place of `Team == 1`.
++- `Match.Taker[v]` is the side that has brought a vent as far as `Match.Capture[v]` says (0 to `CaptureTime`). Another side has to undo that first. Several sides at a vent: `Contested`.
++- **Who is out:** a player when he has nothing left that makes buildings or units. An ally takes over what he had. When a whole side is out and more than one is left, everything it still has goes with it, its vents are free, and `EventKind.SideOut` tells everybody. `match.IsOut(side)`. The last side wins.
++- `MatchSetup.Teams(seed, map, "2v2v2")` makes a match for tests; `teams 1v1v1v1 story` of the match tool plays it. `PlayerSetup.Side` can be any mix, and `PlayerSetup.Start` chooses a start place. Without it `Seating.Deal` lets the seed decide, with allies beside each other. On a map with two start places there are exactly two sides, and allies share a place.
++- A map with more than two start places has room for 1,200 units and buildings instead of 500, and for 600 supply instead of 360, shared by all players (at most 120 for one).
++
+ ### Add a unit
+ 
+ 1. Add a row to `data/game/units.csv`. All cells are whole numbers; the heading says the unit of measure. `turn` is in 1/1000 of a radian for each tick. `hull_mm` lists the middles of the circles that make up the hull, and `reach_mm` is the length from the middle to the bow. `army` is the union, `role` is what it is for: code asks `types.Find("nato", Role.Tank)` and never for a name.
+@@ -124,7 +142,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
+ 
+ ## Matches with bases
+ 
+-`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`).
++`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.
+ 
+ | File | What is in it |
+ | --- | --- |
+@@ -164,11 +182,12 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
+ - **Home ground** for each player: high ground that never floods, room for the Harbour Command and at least 12 more buildings with their streets of 6 m (about 15,000 m²), level enough that two cells side by side differ by less than 0.45 m.
+ - **Two ways up**, each at least 34 m wide. Nobody can build within 8 m of them.
+ - **A harbour**: water that stays at least 1.1 m deep at Ebb, with room for a 30 x 26 m yard and ships around it, joined to the open sea at every tide. The yard must fit within 90 m of the walls of the Harbour Command, and the command must see it.
++- Which entries of the map file say all this, also for more than two players: [maps.md](maps.md#the-map-file).
+ - **Four natural vents for each player**: one on the home ground, one in deep water, one on the lowland and one on the flats. The first is in sight at the start. An extractor needs 10 x 10 m of one kind of ground right at the vent, with 6 m free around it.
+ - **Two salvage fields for each player**, on flats that are dry at Ebb and flooded at Flood, nearer to the middle than the vents.
+ - **Way between the bases** at Ebb: 45 to 70 seconds for a tank.
+ - Ground on which something stands counts with its bumps: `FootingOf` answers "uneven" where slopes begin. A map with too little even lowland takes the choice of sea legs away.
+-- Vents and salvage in mirrored order: thing n of one side is thing Length - 1 - n of the other.
++- With two start places, vents and salvage in mirrored order: thing n of one side is thing Length - 1 - n of the other. With more, `Vent.Start` says whose a vent is.
+ 
+ ## Orders
+ 
+@@ -216,8 +235,8 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
+ - `Seabed(room)` lists the cells that will do: level, open to tanks at Ebb and to ships at Flood, in one piece with both bases, with that much room around, and not visible from where the armies start. That last part uses fixed distances (118 m from the base, 131 m from the fleet).
+ - `Pair(cells, gap)` takes a cell and its partner for the other side, away from everything placed before. On natural land the partner is the place near the mirror image that takes the other side just as long to reach: at most 5% apart, for tanks at Ebb, for tanks when the sea has risen by a third, and for ships at Flood, to the own place and to the other's. And after the Flood both are back at their places within 7 seconds of each other. What the sea does on the way matters: on the Bay of the Mount one side's short way went under water a minute before the other's, and that side lost 86 of 100 races. The vents of a pair are also as far from dry ground as the map allows, within two and a half seconds for a tank, or five where there is no such pair: on the White Sea those of one side lay 14 m nearer to its shore, tanks on the shore held them better through Flood and Falling, and that side won 125 of 200. `Difference(a, b)` measures all of it.
+ - With bases, vents and salvage come from the file: pairs with one or more places each, and the seed chooses. The tool finds fair partners in the same way.
+-- Lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
+-- `map.Home(side, mover)`, `map.Harbour(side)` (where a yard fits) and `map.Front(side)` (towards the enemy: turrets and new units) come from the file. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Home` as known; with several start places the bot has to find it first.
++- On a map with two start places, lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
++- `map.Home(start, mover)`, `map.Harbour(start)` (where a yard fits) and `map.Front(start)` (towards the enemy: turrets and new units) come from the file. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Home` as known; with several start places the bot has to find it first.
+ 
+ **What sight needs from a map (`Sightlines` in `Vision.cs`).**
+ 
+@@ -242,7 +261,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
+ - `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money or unlimited money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
+ - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
+ - **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Two vents never lie so close that one place holds both. The mouth of the Nile has no room for two such pairs, so there it is always three. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
+-- Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
++- Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Taker`, `Capture` and `Contested` have one entry for each of them.
+ - `match.Fingerprint()` covers everything that can differ between two computers. If you keep something new in `Match` or `PlayerState` that can change the result, add it there.
+ 
+ ## The rules of the rules
+diff --git a/src/Rules/Bot.Scouting.cs b/src/Rules/Bot.Scouting.cs
+index 421bb04..39755b7 100644
+--- a/src/Rules/Bot.Scouting.cs
++++ b/src/Rules/Bot.Scouting.cs
+@@ -38,7 +38,9 @@ public sealed partial class Bot
+         {
+             // Everybody hears who took a vent. How far somebody is with taking one, only those who see it know.
+             int owner = _forecast.KnownOwner[v] = _match.Owner[v];
+-            _forecast.KnownCapture[v] = _view.Sees(VentCell(v)) ? _match.Capture[v] : owner < 0 ? 0 : owner == 0 ? -Match.CaptureTime : Match.CaptureTime;
++            bool sees = _view.Sees(VentCell(v));
++            _forecast.KnownTaker[v] = sees ? _match.Taker[v] : owner;
++            _forecast.KnownCapture[v] = sees ? _match.Capture[v] : owner < 0 ? 0 : Match.CaptureTime;
+         }
+     }
+ 
+@@ -48,29 +50,38 @@ public sealed partial class Bot
+     /// </summary>
+     private void GuessTheRest()
+     {
++        for (int n = 1; n < _world.Sides; n++) GuessTheRest((_team + n) % _world.Sides);
++    }
++
++    private void GuessTheRest(int side)
++    {
++        int players = _match.Setup.Players.Count(p => p.Side == side);
++        if (players == 0) return;
+         int count = 0, missing = 0;
+         Span<int> of = stackalloc int[_world.Types.Count];
+-        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(1 - _team, type) - _view.Fallen[type];
+-        for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] != _team) { count++; of[_world.Type[i]]--; }
++        for (int type = 0; type < of.Length; type++) of[type] = _match.Supplied(side, type) - _view.FallenOf(side, type);
++        for (int i = 0; i < _world.Count; i++) if (_knows[i] && _world.Team[i] == side) { count++; of[_world.Type[i]]--; }
+         foreach (ref int n in of) { n = Math.Max(0, n); missing += n; }
+-        int room = Math.Max(0, Match.ArmyLimit * _match.Setup.Players.Count(p => p.Side != _team) - count);
++        int room = Math.Max(0, Match.ArmyLimit * players - count);
+         for (int type = 0; type < of.Length; type++)
+         {
+             UnitType unit = _world.Types[type];
+-            int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(1 - _team, unit.Mover), places = 1;
+-            bool MayGuard(int v) => _match.Owner[v] == 1 - _team && KnowsVent(v) && !_view.Sees(VentCell(v)) && !_world.Map.IsClosed(unit.Mover, VentCell(v), _world.Tick);
++            int left = missing <= room ? of[type] : of[type] * room / missing, home = _world.Map.Home(StartOf(side), unit.Mover), places = 1;
++            bool MayGuard(int v) => _match.Owner[v] == side && KnowsVent(v) && !_view.Sees(VentCell(v)) && !_world.Map.IsClosed(unit.Mover, VentCell(v), _world.Tick);
+             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) places++;
+             int share = left / places;
+             for (int v = 0; v < _vents.Length; v++) if (MayGuard(v)) { Suppose(unit, share, _vents[v].X, _vents[v].Y); left -= share; }
+             Suppose(unit, left, Map.CentreX(home), Map.CentreY(home));
+         }
+ 
++        int StartOf(int of) => _world.StartOf(Array.FindIndex(_match.Setup.Players, p => p.Side == of)); // of the first of several allies
++
+         void Suppose(UnitType unit, int left, int x, int y)
+         {
+             for (; left > 0 && _groups.Count - _mine < Half; left -= 6)
+             {
+                 int size = Math.Min(6, left);
+-                _groups.Add(new Group { Team = 1 - _team, Type = unit, Count = size, X = x, Y = y, Health = size * unit.Health * 9 / 10 });
++                _groups.Add(new Group { Team = side, Start = StartOf(side), Type = unit, Count = size, X = x, Y = y, Health = size * unit.Health * 9 / 10 });
+                 _members.Add([]);
+             }
+         }
+@@ -143,13 +154,13 @@ public sealed partial class Bot
+         int best = -1, bestValue = least, region = _world.Map.Region(_world.Kind[scout], _world.CellOf(scout));
+         bool hasAll = Enumerable.Range(0, _vents.Length).All(KnowsVent);
+         // Everything comes in pairs, one for each side. So who has found one vent knows about where the other is.
+-        int[] hints = [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
++        int[] hints = _world.Map.Plan.Starts.Length > 2 ? [] : [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
+         int wide = _view.Land.UsedWide, high = _view.Land.UsedHigh;
+         for (int cy = step / 2; cy < high; cy += step)
+             for (int cx = step / 2; cx < wide; cx += step)
+             {
+                 // Both sides count from their own corner.
+-                int x = _team == 0 ? cx : wide - 1 - cx, down = _world.Map.South(_team), y = down > 0 ? cy : high - 1 - cy;
++                int x = !_turned ? cx : wide - 1 - cx, down = _world.Map.South(_start), y = down > 0 ? cy : high - 1 - cy;
+                 int cell = MapCell(x, y);
+                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
+                 int value = 0;
+@@ -180,7 +191,7 @@ public sealed partial class Bot
+ 
+     /// <summary>The cell of the map in the middle of a cell of sight. That is a corner of four, and each side takes the one on its own side.</summary>
+     private int MapCell(int x, int y) =>
+-        Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - _team, y * Sightlines.CellSize + Sightlines.CellSize / 2 - (_world.Map.South(_team) > 0 ? 0 : 1));
++        Map.CellAt(x * Sightlines.CellSize + Sightlines.CellSize / 2 - (_turned ? 1 : 0), y * Sightlines.CellSize + Sightlines.CellSize / 2 - (_world.Map.South(_start) > 0 ? 0 : 1));
+ 
+     /// <summary>How much a scout would suffer at a place from the enemies it knows of.</summary>
+     private int Danger(int cell)
+diff --git a/src/Rules/Bot.cs b/src/Rules/Bot.cs
+index fdcf231..aac5018 100644
+--- a/src/Rules/Bot.cs
++++ b/src/Rules/Bot.cs
+@@ -47,13 +47,16 @@ public sealed partial class Bot
+     public readonly BotLevel Level;
+     public Temper Temper { get; private set; }
+     /// <summary>How hard the enemy hits compared with what the commander expected, in percent.</summary>
+-    public int Respect => _forecast.Punch[1 - _team];
++    public int Respect => _forecast.Punch[Other];
+     /// <summary>How many fights that opinion comes from.</summary>
+     public int Lessons { get; private set; }
+     private int _lostInFights, _fearedInFights;
+     private readonly Match _match;
+     private readonly World _world;
+     private readonly byte _player, _team;       // who it is, and its side
++    private readonly int _start;                // where it starts
++    private readonly bool _turned;              // and whether that is turned half around
++    private int Other => _team == 0 ? 1 : 0;    // stands for all enemies together where there is one number for them
+     private readonly Vent[] _vents;
+     private readonly Skill _skill;
+     private readonly Forecast _forecast;
+@@ -77,6 +80,8 @@ public sealed partial class Bot
+         _world = match.World;
+         _player = player;
+         _team = match.Setup.Players[player].Side;
++        _start = _world.StartOf(player);
++        _turned = _world.Map.IsTurned(_start);
+         _vents = _world.Map.Vents;
+         _habit = new int[Slices, _vents.Length + 1];
+         Level = level;
+@@ -128,13 +133,13 @@ public sealed partial class Bot
+         _groups.Clear();
+         _members.Clear();
+         _plan.Clear();
+-        Gather(_team);
++        Gather(own: true);
+         _mine = _groups.Count;
+         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
+         int tanks = 0;
+         for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !_world.Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
+         _forecast.InHand[_team] = tanks * 15;
+-        Gather((byte)(1 - _team));
++        Gather(own: false);
+         _known = _groups.Count;
+         GuessTheRest();
+         _enemyHabit.Clear();
+@@ -149,20 +154,21 @@ public sealed partial class Bot
+         for (int i = 0; i < _world.Count; i++) { _oldX[i] = _x[i]; _oldY[i] = _y[i]; _oldTick[i] = _sees[i] ? _world.Tick : -1; }
+     }
+ 
+-    private void Gather(byte team)
++    /// <param name="own">Its own units, or those of all enemies.</param>
++    private void Gather(bool own)
+     {
+         int first = _groups.Count;
+         for (int i = 0; i < _world.Count; i++)
+         {
+-            if (!_knows[i] || _world.Team[i] != team || _scouts[i] || team == _team && _world.Player[i] != _player) continue;
+-            if (_world.Kind[i] == Mover.Fixed && (team == _team || _world.TypeOf(i).Damage == 0)) continue; // it does not lead buildings, and only counts the enemy's that shoot
++            if (!_knows[i] || _world.Team[i] == _team != own || _scouts[i] || own && _world.Player[i] != _player) continue;
++            if (_world.Kind[i] == Mover.Fixed && (own || _world.TypeOf(i).Damage == 0)) continue; // it does not lead buildings, and only counts the enemy's that shoot
+             int home = -1;
+             long nearest = 28_000L * 28_000;
+             bool full = _groups.Count - first == Forecast.Most;
+             for (int g = first; g < _groups.Count; g++)
+             {
+                 int leader = _members[g][0];
+-                if (_world.Type[leader] != _world.Type[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
++                if (_world.Type[leader] != _world.Type[i] || _world.Team[leader] != _world.Team[i] || own && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || own && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
+                 long dx = _x[i] - _x[leader], dy = _y[i] - _y[leader], far = dx * dx + dy * dy;
+                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
+                 nearest = far;
+@@ -178,7 +184,7 @@ public sealed partial class Bot
+             long x = 0, y = 0, health = 0;
+             foreach (int i in _members[g]) { x += _x[i]; y += _y[i]; health += _health[i]; }
+             int count = _members[g].Count;
+-            _groups[g] = new Group { Team = team, Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
++            _groups[g] = new Group { Team = _world.Team[_members[g][0]], Start = _world.StartOf(_world.Player[_members[g][0]]), Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
+         }
+     }
+ 
+@@ -229,7 +235,7 @@ public sealed partial class Bot
+                 for (int v = 0; v <= _vents.Length; v++)
+                 {
+                     if (!KnowsVent(v)) continue;
+-                    int cell = v < _vents.Length ? _vents[v].Cell : _world.Map.Home(group.Team, group.Kind);
++                    int cell = v < _vents.Length ? _vents[v].Cell : _world.Map.Home(group.Start, group.Kind);
+                     long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
+                     long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
+                     if (along > most) { most = along; best = v; }
+@@ -251,10 +257,10 @@ public sealed partial class Bot
+     }
+ 
+     /// <summary>Counts the vents from its own side of the map, so both sides think alike.</summary>
+-    private int Vent(int n) => _team == 0 ? n : _vents.Length - 1 - n;
++    private int Vent(int n) => !_turned ? n : _vents.Length - 1 - n;
+ 
+     /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
+-    private int VentCell(int vent) => _world.Map.VentCell(_team, vent);
++    private int VentCell(int vent) => _world.Map.VentCell(_start, vent);
+ 
+     private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
+ 
+@@ -284,14 +290,15 @@ public sealed partial class Bot
+                 // It judges by all its fights, the last ones most, because one fight says little.
+                 _lostInFights = _lostInFights * 9 / 10 + Math.Max(0, lost);
+                 _fearedInFights = _fearedInFights * 9 / 10 + feared * 100 / Respect;
+-                _forecast.Punch[1 - _team] = Math.Clamp((_lostInFights + 4000) * 100 / (_fearedInFights + 4000), 60, 180);
++                int respect = Math.Clamp((_lostInFights + 4000) * 100 / (_fearedInFights + 4000), 60, 180);
++                for (int side = 0; side < _world.Sides; side++) if (side != _team) _forecast.Punch[side] = respect;
+                 Lessons++;
+             }
+             _expected.Tick = -1;
+         }
+ 
+         // A way of playing that falls behind is given up for another one.
+-        int lead = _match.Score(_team) - _match.Score(1 - _team);
++        int lead = _match.Score(_team) - BestOf(_match.Points) / Tide.TicksPerSecond;
+         if (_world.Tick - _moodSince > 100 * Tide.TicksPerSecond)
+         {
+             if (lead < _moodLead - 40) Temper = (Temper)(((int)Temper + 1 + _dice.Next(2)) % 3);
+@@ -300,6 +307,14 @@ public sealed partial class Bot
+         }
+     }
+ 
++    /// <summary>The most that any enemy has of something.</summary>
++    private int BestOf(int[] sides)
++    {
++        int most = 0;
++        for (int side = 0; side < sides.Length; side++) if (side != _team) most = Math.Max(most, sides[side]);
++        return most;
++    }
++
+     private int Total(int from, int to)
+     {
+         int worth = 0;
+@@ -399,14 +414,16 @@ public sealed partial class Bot
+         _all.AddRange(mine);
+         _all.AddRange(theirs);
+         _forecast.Play(_groups, _all, _skill.Horizon, _skill.Tide);
+-        int me = _team, other = 1 - _team;
++        // Everybody else counts together where it is about armies, and the one who is ahead where it is about points.
++        int me = _team, others = 0;
++        for (int side = 0; side < _world.Sides; side++) if (side != me) others += _forecast.Worth[side];
+         (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (85, 100, 30), _ => (100, 100, 40) };
+-        int points = (_forecast.Points[me] - _forecast.Points[other]) / Tide.TicksPerSecond;
++        int points = (_forecast.Points[me] - BestOf(_forecast.Points)) / Tide.TicksPerSecond;
+         int kept = 0;
+-        for (int v = 0; v < _vents.Length; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
++        for (int v = 0; v < _vents.Length; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) >= 0 ? -after : 0;
+         // Near the end of the match only points count.
+-        int left = Math.Min(250, _match.PointsToWin - Math.Max(_match.Score(0), _match.Score(1)));
+-        return points + (kept + (_forecast.Worth[me] * own - _forecast.Worth[other] * kill) / 10_000) * left / 250;
++        int left = Math.Min(250, _match.PointsToWin - _match.Points.Max() / Tide.TicksPerSecond);
++        return points + (kept + (_forecast.Worth[me] * own - others * kill) / 10_000) * left / 250;
+     }
+ 
+     /// <summary>Tanks leave the flats before the sea returns, and earlier when there are many of them.</summary>
+@@ -470,7 +487,7 @@ public sealed partial class Bot
+                 foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
+                 {
+                     int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships && !NearestWillDo(i))];
+-                    if (part.Length > 0) Send(OrderKind.Move, _world.Map.Home(_team, _world.Kind[part[0]]), part);
++                    if (part.Length > 0) Send(OrderKind.Move, _world.Map.Home(_start, _world.Kind[part[0]]), part);
+                 }
+             }
+             else Send(OrderKind.AttackMove, duty.Goal == Goal.Vent ? VentCell(duty.Index) : Map.CellAt(_groups[duty.Index].X, _groups[duty.Index].Y), [.. units]);
+@@ -515,7 +532,7 @@ public sealed partial class Bot
+         Duty duty = _plan[g];
+         if (duty.Goal != Goal.Vent || !_skill.Tide) return true;
+         int length = _roads.ToVent(_groups[g].Kind, duty.Index, CellOf(g));
+-        return _forecast.MayArrive(_team, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
++        return _forecast.MayArrive(_team, _start, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
+     }
+ 
+     /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the id of a unit it is after.</summary>
+diff --git a/src/Rules/Builder.Hackers.cs b/src/Rules/Builder.Hackers.cs
+index a005165..6999772 100644
+--- a/src/Rules/Builder.Hackers.cs
++++ b/src/Rules/Builder.Hackers.cs
+@@ -58,10 +58,10 @@ public sealed partial class Builder
+                 Give(OrderKind.AttackMove, best, [hacker], cautious: true);
+             }
+             // Nothing to do: behind the army, or at home.
+-            else if (_world.Tick - _sentAt[hacker] > 8 * Second && Far(here, front < 0 ? _world.Map.Front(_side) : front) > 45_000L * 45_000)
++            else if (_world.Tick - _sentAt[hacker] > 8 * Second && Far(here, front < 0 ? _world.Map.Front(_start) : front) > 45_000L * 45_000)
+             {
+                 (_way[hacker], _sentAt[hacker]) = (-1, _world.Tick);
+-                Give(OrderKind.AttackMove, front < 0 ? _world.Map.Front(_side) : front, [hacker], cautious: true);
++                Give(OrderKind.AttackMove, front < 0 ? _world.Map.Front(_start) : front, [hacker], cautious: true);
+             }
+         }
+     }
+diff --git a/src/Rules/Builder.Rivals.cs b/src/Rules/Builder.Rivals.cs
+new file mode 100644
+index 0000000..85d4009
+--- /dev/null
++++ b/src/Rules/Builder.Rivals.cs
+@@ -0,0 +1,425 @@
++namespace TidebreakWars.Rules;
++
++// Matches with more than two sides, or on a map with more than two start places: whom the computer fights, and how it
++// goes there. It picks one player and stays with him for a while. What it counts of him is what its side has seen, and what
++// everybody hears: who holds how many vents, and who is out. With two sides on a map for two none of this is asked.
++public sealed partial class Builder
++{
++    private const int Minute = 60 * Second;
++    private const int Nearby = 150_000;             // mm: who is this near to a base belongs to the fight there
++    private const int Loyal = 4 * Minute;           // how long a choice counts for more than a new one
++    private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
++
++    private readonly bool _many;
++    private int _rival = -1, _chosenAt, _choose, _sent, _sentTo = -1;
++    // For each player: how strong he is as far as it knows, what he does near its base and near those of its allies, how
++    // many others press him, how often it has failed against him, and how much it likes to fight him without a reason.
++    private readonly int[] _power = new int[World.MostPlayers], _hurts = new int[World.MostPlayers], _hurtsAllies = new int[World.MostPlayers];
++    private readonly int[] _pressed = new int[World.MostPlayers], _failed = new int[World.MostPlayers], _fancy = new int[World.MostPlayers];
++    private readonly Dictionary<int, int> _water = [], _freeSince = []; // only looked up: the nearest water to a cell, and since when a vent waits
++    private readonly Dictionary<int, bool> _reached = [];               // only looked up: whether tanks, or ships, get near a cell
++
++    public byte Player => _player;
++    /// <summary>The player it fights now, or -1.</summary>
++    public int Rival => _rival;
++
++    private bool IsEnemy(int player) => _match.Setup.Players[player].Side != _side && !_match.Players[player].Out;
++    private bool IsAlly(int player) => player != _player && _match.Setup.Players[player].Side == _side && !_match.Players[player].Out;
++    private int HomeOf(int player) => Map.Home(_world.StartOf(player), Mover.Land);
++    private int Metres(int a, int b) => Numbers.Sqrt(Far(a, b)) / 1000;
++
++    // ---- Whom to fight ----
++
++    private void PickRival()
++    {
++        if (_rival >= 0 && !IsEnemy(_rival)) (_rival, _choose, _strikes) = (-1, 0, -1);
++        if (_world.Tick < _choose) return;
++        _choose = _world.Tick + 5 * Second;
++        Compare();
++        int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
++        if (_sentTo >= 0 && _world.Tick - _sent > Minute / 2 && Strength(away) < 3)
++        {
++            // What it sent out is gone or has come home. Somebody else may be easier.
++            if (IsEnemy(_sentTo)) _failed[_sentTo] = Math.Min(4, _failed[_sentTo] + 1);
++            _sentTo = -1;
++        }
++        int front = away.Length < 3 ? -1 : MiddleOf(away), best = -1, most = int.MinValue;
++        int own = Strength(_mine) + 5;
++        for (int p = 0; p < _match.Players.Length; p++)
++        {
++            if (!IsEnemy(p)) continue;
++            int worth = Appeal(p, own, front);
++            if (worth > most) (most, best) = (worth, p);
++        }
++        if (best == _rival) return;
++        (_rival, _chosenAt) = (best, _world.Tick);
++    }
++
++    /// <summary>How much speaks for fighting a player now, in points. Two metres of way count for one.</summary>
++    private int Appeal(int player, int own, int front)
++    {
++        int way = Metres(Base, HomeOf(player));
++        if (front >= 0) way = Math.Min(way, Metres(front, HomeOf(player)) + 150);
++        int points = _fancy[player] - way / 2;
++        // The strong one costs more than he brings. Who is nearly finished shall not recover.
++        points -= Math.Min(130, _power[player] * 60 / own);
++        if (_power[player] * 3 < own && _world.Tick > 8 * Minute) points += 40;
++        // Whoever attacks it, or its friends, comes first.
++        points += Math.Min(300, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
++        // Not everybody at the same one: he would have no chance, and the others grow in peace.
++        points -= 150 * Math.Min(2, _pressed[player]) + 70 * _failed[player];
++        for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 200; break; }
++        if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
++        return points;
++    }
++
++    /// <summary>Whom an ally fights. Computers tell each other. A person shows it by where he sends his units.</summary>
++    private int AimOf(int ally)
++    {
++        if (_match.Setup.Players[ally].Computer != null) return _match.RivalOf(ally);
++        Span<int> toward = stackalloc int[World.MostPlayers];
++        toward.Clear();
++        for (int i = 0; i < _world.Count; i++)
++        {
++            if (!_world.Alive[i] || _world.Player[i] != ally || _world.TypeOf(i).Damage == 0 || _world.GoalOf(i) is not (>= 0 and var goal)) continue;
++            for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && Far(goal, HomeOf(p)) < (long)Nearby * Nearby) toward[p]++;
++        }
++        int best = 0;
++        for (int p = 1; p < toward.Length; p++) if (toward[p] > toward[best]) best = p;
++        return toward[best] >= 4 ? best : -1;
++    }
++
++    /// <summary>Brings up to date what it thinks of each player.</summary>
++    private void Compare()
++    {
++        Span<long> seen = stackalloc long[World.MostPlayers], near = stackalloc long[World.MostPlayers], beside = stackalloc long[World.MostPlayers];
++        Span<int> crowd = stackalloc int[World.MostPlayers]; // for each player: the sides whose units were seen at his base, one bit each
++        seen.Clear(); near.Clear(); beside.Clear(); crowd.Clear();
++        for (int i = 0; i < _world.Count; i++)
++        {
++            if (_world.Team[i] == _side || !View.HasMet(i) || View.SawFall(i) || _world.TypeOf(i) is not { Damage: > 0 } type) continue;
++            (int x, int y, _, int tick) = View.LastSeen(i);
++            int age = _world.Tick - tick, player = _world.Player[i], at = Map.CellAt(x, y);
++            if (!type.Jet && type.Mover != Mover.Ship) seen[player] += Faded(type, age, View.Remembers(i));
++            if (type.IsBuilding || age > Minute) continue;
++            if (age < 8 * Second) { if (IsAtBuilding(at, mine: true)) near[player] += type.Cost; else if (IsAtBuilding(at, mine: false)) beside[player] += type.Cost; }
++            for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.SideOf(p) != _world.Team[i] && Far(at, HomeOf(p)) < (long)Nearby * Nearby) crowd[p] |= 1 << _world.Team[i];
++        }
++        for (int p = 0; p < _match.Players.Length; p++)
++        {
++            if (!IsEnemy(p)) continue;
++            // Everybody hears who holds which vent, and vents make armies. So it has an idea of somebody whom it has never seen.
++            int side = _world.SideOf(p), vents = _match.Owner.Count(o => o == side) / Math.Max(1, _match.Setup.Players.Where((s, n) => s.Side == side && !_match.Players[n].Out).Count());
++            int guess = Math.Min(30, 3 + vents * Math.Min(4, 1 + _world.Tick / (3 * Minute)));
++            _power[p] = Math.Max((int)(seen[p] / OneStrong), guess * 2 / 3);
++            _hurts[p] = _hurts[p] * 9 / 10 + (int)(near[p] / OneStrong);
++            _hurtsAllies[p] = _hurtsAllies[p] * 9 / 10 + (int)(beside[p] / OneStrong);
++            _pressed[p] = System.Numerics.BitOperations.PopCount((uint)crowd[p]);
++            if (_failed[p] > 0 && _world.Tick % Tide.Cycle < 5 * Second) _failed[p]--; // with every tide it is ready to try again
++        }
++    }
++
++    /// <summary>What a unit that was seen some time ago still counts for. It may have fallen where nobody saw it.</summary>
++    private static long Faded(UnitType type, int age, bool remembers) => type.IsBuilding ? remembers || age == 0 ? type.Cost : 0 : age >= Unsure ? 0 : type.Cost * (long)Math.Min(100, 100 - (age - Minute) / (Second * 9 / 4)) / 100;
++
++    /// <summary>Whether a place is at a building of its own, or of an ally.</summary>
++    private bool IsAtBuilding(int cell, bool mine)
++    {
++        foreach (int i in mine ? _buildings : _theirs) if (Far(cell, _world.CellOf(i)) < 80_000L * 80_000) return true;
++        return false;
++    }
++
++    private readonly List<int> _theirs = [];        // the buildings of its allies
++
++    private int MiddleOf(int[] units) => Map.CellAt((int)units.Average(i => (long)_world.X[i]), (int)units.Average(i => (long)_world.Y[i]));
++
++    /// <summary>The strength it has to expect where it goes: that of its rival, and of others who were seen near him.</summary>
++    private int FearedThere()
++    {
++        long others = 0;
++        for (int i = 0; i < _world.Count; i++)
++        {
++            if (_world.Team[i] == _side || _world.Player[i] == _rival || !View.HasMet(i) || View.SawFall(i) || _world.TypeOf(i) is not { Damage: > 0, Jet: false, IsBuilding: false } type || type.Mover == Mover.Ship) continue;
++            (int x, int y, _, int tick) = View.LastSeen(i);
++            if (_world.Tick - tick < Minute && Far(Map.CellAt(x, y), HomeOf(_rival)) < (long)Nearby * Nearby) others += type.Cost;
++        }
++        return _power[_rival] + (int)(others / OneStrong) / 2; // they fight each other too
++    }
++
++    /// <summary>What stays at home while the others are away: enough for those who were seen near it.</summary>
++    private int NeededAtHome()
++    {
++        long near = 0;
++        for (int i = 0; i < _world.Count; i++)
++        {
++            if (_world.Team[i] == _side || !View.HasMet(i) || View.SawFall(i) || _world.TypeOf(i) is not { Damage: > 0, Jet: false, IsBuilding: false } type || type.Mover == Mover.Ship) continue;
++            (int x, int y, _, int tick) = View.LastSeen(i);
++            if (_world.Tick - tick < 20 * Second && Far(Map.CellAt(x, y), Base) < 200_000L * 200_000) near += type.Cost;
++        }
++        return (int)(near / OneStrong);
++    }
++
++    // ---- The way there ----
++
++    private const int FlatsOpen = Tide.FallingAt + 25 * Second, FlatsClose = Tide.RisingAt + 40 * Second; // from when on tanks can set off, and until when they have to be across
++
++    /// <summary>Ticks until tanks have to be off the flats, or 0 when they cannot go there now.</summary>
++    private int TimeToCross()
++    {
++        int t = _world.Tick % Tide.Cycle;
++        return t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0;
++    }
++
++    /// <summary>Ticks that the slowest of some units needs for a way. The real one is a quarter longer than the straight line.</summary>
++    private int TimeFor(int from, int to, IEnumerable<int> units)
++    {
++        int slowest = int.MaxValue;
++        foreach (int i in units) slowest = Math.Min(slowest, Math.Max(1, _world.SpeedOf(i)));
++        return slowest == int.MaxValue ? 0 : Numbers.Sqrt(Far(from, to)) / slowest * 5 / 4;
++    }
++
++    /// <summary>Whether tanks get from one place to another before the sea comes: over the flats in time, or on the same dry ground.</summary>
++    private bool CanCross(int from, int to, IEnumerable<int> units) =>
++        TimeToCross() > TimeFor(from, to, units) + 10 * Second || Far(from, to) < 130_000L * 130_000 && Map.NeverCloses(Mover.Land, from) && Map.NeverCloses(Mover.Land, to);
++
++    /// <summary>Dry ground on the way to a place that is too far for one Ebb, or -1. There an army waits for the next.</summary>
++    private int Camp(int from, int to, IEnumerable<int> units)
++    {
++        int best = -1, region = Map.Region(Mover.Land, from);
++        long nearest = Far(from, to);
++        foreach (int cell in _match.Camps)
++        {
++            long far = Far(cell, to);
++            if (far >= nearest || far < 200_000L * 200_000 || Map.Region(Mover.Land, cell) != region || !Map.IsSafe(_side, Mover.Land, cell) || !CanCross(from, cell, units) || Guarded(cell)) continue;
++            (nearest, best) = (far, cell);
++        }
++        // Less than a good piece of the way is not worth it.
++        return best >= 0 && Metres(from, to) - Metres(best, to) > 150 ? best : -1;
++    }
++
++    // ---- The attack ----
++
++    /// <summary>Like Attack, but against one of many: it goes for his buildings, and waits on dry ground when he is far away.</summary>
++    private void Campaign()
++    {
++        int tick = _world.Tick;
++        int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
++        foreach (int i in away)
++            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i])) _role[i] = Post.Army;
++        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
++        if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
++        foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
++        MendHurt();
++        if (_rival < 0) return;
++
++        TidePhase phase = Tide.Phase(tick);
++        bool sea = phase == TidePhase.Flood && Tide.TicksToNextPhase(tick) > 60 * Second, land = !sea && TimeToCross() > 45 * Second;
++        int tide = (tick + Ahead) / Tide.Cycle;
++        if (phase == TidePhase.Rising && _strikes < tide)
++        {
++            _strikes = tide;
++            if (tide > 0) _army = Math.Max(_habits.Attack * 2 / 3, _army * 80 / 100);
++        }
++        Dbg($"land {land} sea {sea} army {_army} str {Strength(_mine)} sup {Me.Supply} att {Strength(_mine.Where(i=>_role[i]==Post.Attacker))}({_mine.Count(i=>_role[i]==Post.Attacker)}) runners {_mine.Count(i=>_role[i]==Post.Runner)} raid {_mine.Count(i=>_role[i]==Post.Raider)} fear {FearedThere()} rival {_rival} goal {Goal(Base,sea,false)} way {Metres(Base,HomeOf(_rival))} home {NeededAtHome()} fail {_failed[_rival]} at {(_mine.Any(i=>_role[i]==Post.Attacker)?Metres(MiddleOf([.. _mine.Where(i=>_role[i]==Post.Attacker)]),HomeOf(_rival)):-1)}"); //DBG
++        if (!land && !sea) return;
++        int goal = Goal(Base, sea, false);
++        if (goal < 0) return;
++        // Slow ones stay at home when it is far: they would come one by one, or not at all.
++        int far = Metres(Base, goal);
++        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land && (far < 450 || _world.SpeedOf(i) > 250)) && Far(_world.CellOf(i), Base) < 300_000L * 300_000)];
++        int keep = land ? NeededAtHome() * OneStrong : 0;
++        if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
++        if (ready.Length == 0) return;
++        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, FearedThere() * 12 / 10));
++        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Me.SupplyLimit * 9 / 10) return;
++        int target = Goal(Base, sea, size >= Strong);
++        if (target < 0) return;
++        if (land && !CanCross(Base, target, ready)) target = Camp(Base, target, ready);
++        if (target < 0) return;
++        int most = _habits.Largest * 3 / 2 * OneStrong, sent = 0;
++        ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
++        foreach (int i in ready) _role[i] = Post.Attacker;
++        Give(OrderKind.AttackMove, target, ready, cautious: true);
++        if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(30, _habits.Largest), _army * 5 / 4), tide, tick, _rival);
++        _attacks++;
++    }
++
++    /// <summary>Those who are out there and have nothing to do go on to the next place, or wait where it is dry.</summary>
++    private void SendOn(int[] part, bool ships)
++    {
++        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !part.Contains(i))];
++        if (fighting.Length > 2 * part.Length)
++        {
++            int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
++            if (late.Length == 0) return;
++            int others = _world.CellOf(fighting.MinBy(f => _world.DistanceBetween(late[0], f)));
++            if (ships || CanCross(_world.CellOf(late[0]), others, late)) Give(OrderKind.AttackMove, others, late, cautious: true);
++            return;
++        }
++        // Those who stand together go together.
++        while (part.Length > 0)
++        {
++            int first = part[0], here = _world.CellOf(first);
++            int[] group = [.. part.Where(i => _world.DistanceBetween(i, first) < 90_000L * 90_000)];
++            part = [.. part.Except(group)];
++            int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= Strong / 2);
++            if (goal >= 0 && !ships && !CanCross(here, goal, group))
++            {
++                goal = TimeToCross() > 0 ? Camp(here, goal, group) : -1;
++                if (goal < 0 && Map.IsSafe(_side, Mover.Land, here) || Map.NeverCloses(Mover.Land, here)) continue; // here it is dry
++            }
++            if (goal >= 0) Give(OrderKind.AttackMove, goal, group, cautious: true);
++            else foreach (int i in group) _role[i] = Post.Army;
++        }
++    }
++
++    /// <summary>Whoever is hurt goes to a factory, and whoever was left somewhere goes home.</summary>
++    private void MendHurt()
++    {
++        int tick = _world.Tick;
++        foreach (int i in _mine)
++        {
++            if (_role[i] != Post.Army || _world.TypeOf(i).Jet || _world.Order[i] != OrderKind.None || tick - _sentAt[i] < 15 * Second) continue;
++            bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i);
++            int factory = hurt ? _buildings.FirstOrDefault(b => _world.TypeOf(i).MadeBy.Contains(_world.Type[b]), -1) : -1, here = _world.CellOf(i);
++            bool astray = factory < 0 && Far(here, Base) > 260_000L * 260_000 && _world.TypeOf(i).Damage > 0 && _world.Aim[i] < 0;
++            int goal = factory >= 0 ? MiddleOf(factory, _world.X[factory], _world.Y[factory]) : astray ? Map.Front(_start) : -1;
++            if (goal < 0 || astray && _world.Kind[i] == Mover.Ship) continue;
++            _sentAt[i] = tick;
++            if (_world.Kind[i] == Mover.Land && !CanCross(here, goal, [i])) continue;
++            Give(OrderKind.Move, goal, [i], cautious: true);
++        }
++    }
++
++    /// <summary>The place to attack: what is nearest of the rival, or what makes his buildings and units when the army is strong. When it knows nothing of him it goes and looks.</summary>
++    private int Goal(int from, bool ships, bool strong)
++    {
++        int best = -1, side = _world.SideOf(_rival);
++        long nearest = long.MaxValue;
++        for (int round = strong ? 0 : 1; round < 2 && best < 0; round++)
++            foreach ((int enemy, int at) in Enemies())
++            {
++                if (_world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsBuilding: true } type) continue;
++                if (round == 0 ? !type.IsCore : type.Damage > 0 && !strong) continue;
++                long far = Far(from, at);
++                if (far >= nearest || !CanReach(at, ships)) continue;
++                nearest = far;
++                best = ships ? NearestWater(at) : at;
++            }
++        if (ships) return best;
++        for (int v = 0; v < Map.Vents.Length && (!strong || best < 0); v++)
++        {
++            int cell = Map.Vents[v].Cell;
++            if (_match.Owner[v] != side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
++            nearest = Far(from, cell);
++            best = cell;
++        }
++        if (best >= 0) return best;
++        // Everybody knows where he started. When nothing is left there it looks around that place, further and further out.
++        int home = HomeOf(_rival);
++        if (_world.Tick - LookedAt(home) > 3 * Minute) return home;
++        for (int n = 0; n < _looked.Length; n++)
++        {
++            if (_world.Tick - _looked[n] < 3 * Minute || LookAt(n) is not (>= 0 and var cell) || Far(home, cell) >= nearest || Map.Region(Mover.Land, cell) != Map.Region(Mover.Land, home)) continue;
++            nearest = Far(home, cell);
++            best = cell;
++        }
++        return best >= 0 ? best : home;
++    }
++
++    /// <summary>When it last looked at a place.</summary>
++    private int LookedAt(int cell)
++    {
++        cell = Turn(cell);
++        return _looked[Math.Min(LookHigh - 1, cell / Map.Width / LookCell) * LookWide + Math.Min(LookWide - 1, cell % Map.Width / LookCell)];
++    }
++
++    // ---- Defence ----
++
++    /// <summary>Guards go for the nearest intruder at its own base. When there is none, they help an ally who is near enough.</summary>
++    private void DefendAll()
++    {
++        int intruder = -1, own = -1;
++        long nearest = long.MaxValue;
++        foreach ((int enemy, int at) in Enemies())
++        {
++            if (_world.TypeOf(enemy).IsBuilding || !View.CanSee(enemy)) continue;
++            foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < 75_000L * 75_000 && Far(at, Base) is var far && far < nearest) (nearest, intruder) = (far, at);
++        }
++        own = intruder;
++        if (intruder < 0)
++            foreach ((int enemy, int at) in Enemies())
++            {
++                if (_world.TypeOf(enemy) is not { IsBuilding: false, Damage: > 0 } || !View.CanSee(enemy) || Far(at, Base) is var far && (far >= nearest || far > 900_000L * 900_000)) continue;
++                if (IsAtBuilding(at, mine: false)) (nearest, intruder) = (far, at);
++            }
++        if (intruder < 0) return;
++        int danger = 0, sent = 0;
++        foreach ((int enemy, int at) in Enemies()) if (View.CanSee(enemy) && Far(at, intruder) < 110_000L * 110_000 && _world.TypeOf(enemy).Damage > 0) danger += _world.TypeOf(enemy).Cost;
++        bool heart = own >= 0 && danger > 4 * OneStrong && _buildings.Any(b => _world.TypeOf(b).IsCore && Far(_world.CellOf(b), intruder) < 110_000L * 110_000);
++        var guards = new List<int>();
++        foreach (int i in _mine.OrderBy(i => Far(_world.CellOf(i), intruder)).ThenBy(i => i))
++        {
++            UnitType type = _world.TypeOf(i);
++            int here = _world.CellOf(i);
++            if (type.Damage == 0 || type.Jet || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
++            // An army that is away and does not fight comes back when the heart of the base is in danger.
++            if (_role[i] != Post.Army && !(heart && _role[i] == Post.Attacker && sent < danger * 3 / 2)) continue;
++            if (!MayGo(i, intruder) || _world.Kind[i] == Mover.Land && !CanCross(here, intruder, [i])) continue;
++            if (own < 0 && (sent > danger * 3 / 2 || _world.Kind[i] == Mover.Foot && Far(here, intruder) > 300_000L * 300_000)) continue;
++            if (own >= 0 && Far(here, intruder) > 900_000L * 900_000) continue;
++            sent += type.Cost;
++            guards.Add(i);
++        }
++        if (guards.Count == 0) return;
++        foreach (int i in guards) (_role[i], _sentAt[i]) = (Post.Army, _world.Tick);
++        Give(OrderKind.AttackMove, intruder, guards, cautious: true);
++    }
++
++    // ---- Vents and money ----
++
++    /// <summary>Whether a vent, or salvage, is for an ally: his own, or nearer to him than to it.</summary>
++    private bool IsForAlly(int cell, int start)
++    {
++        for (int p = 0; p < _match.Players.Length; p++)
++            if (IsAlly(p) && (start >= 0 ? start == _world.StartOf(p) : start != _start && Far(HomeOf(p), cell) < Far(HomeOf(_player), cell))) return true;
++        return false;
++    }
++
++    /// <summary>What it may build on: its own vents, neutral ones, those of players who are out, and one that an ally has left alone for long.</summary>
++    private bool MayPump(int vent)
++    {
++        if (_match.Owner[vent] != _side || _match.Extractors[vent] >= 0) { _freeSince.Remove(vent); return false; }
++        if (!_freeSince.TryGetValue(vent, out int since)) _freeSince[vent] = since = _world.Tick;
++        return !IsForAlly(Map.Vents[vent].Cell, Map.Vents[vent].Start) || Map.Vents[vent].Start < 0 && _world.Tick - since > 3 * Minute;
++    }
++
++    /// <summary>How many extractors it wants on a large map: as many as it can hold.</summary>
++    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 };
++
++    /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
++    private bool WantsExtractor()
++    {
++        if (Count(_extractor) >= MostExtractors) return false;
++        int free = 0;
++        for (int v = 0; v < Map.Vents.Length; v++) if (MayPump(v) && !Guarded(Map.Vents[v].Cell)) free++;
++        return free > Me.Queue.Count(j => j.Type == _extractor);
++    }
++
++    /// <summary>It earns next to nothing: whatever it has goes into vents first.</summary>
++    private bool Ruined => _world.Tick > 3 * Minute && Count(_extractor) == 0;
++
++    /// <summary>Without income and money it sells what it can do without, and begins again.</summary>
++    private void Recover()
++    {
++        if (!Ruined || Me.Money > _world.Types[_extractor].Cost * 2 / 3 || Me.Income > 600 || _level == BotLevel.Easy) return;
++        foreach (Role role in (ReadOnlySpan<Role>)[Role.Airfield, Role.Yard, Role.AntiAir, Role.Tech])
++            foreach (int i in _buildings)
++            {
++                if (_world.TypeOf(i).Role != role) continue;
++                Give(OrderKind.Sell, -1, [i]);
++                return;
++            }
++    }
++    public static string? DBG = Environment.GetEnvironmentVariable("DBG"); void Dbg(string t) { if (DBG != null && DBG == $"{_match.Setup.Seed}" && _world.Tick % 1200 < 80) Console.WriteLine($"D {_world.Tick/1200.0:F1} p{_player} {t}"); } //DBG
++}
+diff --git a/src/Rules/Builder.Sea.cs b/src/Rules/Builder.Sea.cs
+index 7707aea..d61b4ba 100644
+--- a/src/Rules/Builder.Sea.cs
++++ b/src/Rules/Builder.Sea.cs
+@@ -59,7 +59,7 @@ public sealed partial class Builder
+         int[] boats = [.. _mine.Where(i => _world.TypeOf(i).Dives > 0 && _world.Health[i] > _world.TypeOf(i).Health * (_role[i] switch { Post.Prowler => 55, Post.Army => 90, _ => 101 }))]; // whoever is at the dock stays until it is whole
+         foreach (int i in _mine) if (_role[i] == Post.Prowler && !boats.Contains(i)) _role[i] = Post.Army; // it goes home for repairs
+         if (boats.Length == 0) return;
+-        int first = boats[0], here = _world.CellOf(first), best = -1, home = _world.Map.Harbour(_side);
++        int first = boats[0], here = _world.CellOf(first), best = -1, home = _world.Map.Harbour(_start);
+         long most = 0, ours = boats.Sum(i => (long)_world.TypeOf(i).Cost * _world.Health[i] / (_world.TypeOf(i).Health * 100));
+         foreach ((int enemy, int at) in Enemies())
+         {
+@@ -77,34 +77,13 @@ public sealed partial class Builder
+         if (free.Length > 0) Give(OrderKind.Move, best < 0 ? home : best, free);
+     }
+ 
+-    private int[]? _basins;                         // for each cell that ships can always sail: the number of its piece of sea, from 1 on
+-
+     /// <summary>Whether a submarine gets to a place without having to wait on the way: by water that never dries out, or while it is Flood.</summary>
+     private bool CanSail(int boat, int cell)
+     {
+-        Map map = _world.Map;
+-        if (_basins == null)
+-        {
+-            _basins = new int[Map.Cells];
+-            var queue = new Queue<int>();
+-            for (int start = 0, next = 0; start < Map.Cells; start++)
+-            {
+-                if (_basins[start] > 0 || !IsOpen(start)) continue;
+-                _basins[start] = ++next;
+-                queue.Enqueue(start);
+-                while (queue.TryDequeue(out int from))
+-                    foreach (int to in (ReadOnlySpan<int>)[from - 1, from + 1, from - Map.Width, from + Map.Width])
+-                    {
+-                        if (!Map.InGrid(to) || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
+-                        _basins[to] = next;
+-                        queue.Enqueue(to);
+-                    }
+-            }
+-        }
++        int[] basins = _match.Basins;
+         int here = _world.CellOf(boat);
+-        if (_basins[here] > 0 && _basins[here] == _basins[cell]) return true;
++        if (basins[here] > 0 && basins[here] == basins[cell]) return true;
+         return Tide.Phase(_world.Tick) == TidePhase.Flood && Tide.TicksToNextPhase(_world.Tick) > Numbers.Sqrt(Far(here, cell)) * 3L / 2 / _world.SpeedOf(boat);
+-        bool IsOpen(int c) => map.Has(c) && map.NeverCloses(Mover.Ship, c);
+     }
+ 
+     /// <summary>The place nearest to a submarine from which it reaches its prey and stays hidden, or -1.</summary>
+diff --git a/src/Rules/Builder.cs b/src/Rules/Builder.cs
+index c66af34..d41e0b7 100644
+--- a/src/Rules/Builder.cs
++++ b/src/Rules/Builder.cs
+@@ -48,6 +48,8 @@ public sealed partial class Builder
+     private readonly Match _match;
+     private readonly World _world;
+     private readonly byte _player, _side;
++    private readonly int _start;                    // its place on the map
++    private readonly bool _turned;                  // and whether that is turned half around
+     private readonly BotLevel _level;
+     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
+     private readonly Habits _habits;
+@@ -64,6 +66,10 @@ public sealed partial class Builder
+     public Builder(Match match, byte player, BotLevel level, ulong seed)
+     {
+         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
++        _start = _world.StartOf(player);
++        _turned = _world.Map.IsTurned(_start);
++        _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
++        LookCell = Map.Width > 320 ? 24 : 12;
+         Catalogue types = _world.Types;
+         _level = level;
+         _plan = [.. _order.Select(role => match.Own(player, role))];
+@@ -80,21 +86,24 @@ public sealed partial class Builder
+         _taste = _dice.Next(1000);
+         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
+         _next = 20;
++        if (!_many) return;
++        for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
++        _ = (match.Camps, match.Basins); // measured before the match begins
+     }
+ 
+     private PlayerState Me => _match.Players[_player];
+     private TeamView View => _world.Views[_side];
+ 
+     /// <summary>Both sides think in the same corner of the map: this turns a cell of the map round for the second side, and back.</summary>
+-    private int Turn(int cell) => _side == 0 ? cell : _world.Map.Mirror(cell);
++    private int Turn(int cell) => !_turned ? cell : _world.Map.Mirror(cell);
+ 
+     /// <summary>The cell in the middle of a unit. That of a building can lie between two cells: then it is the one on the same end for both sides.</summary>
+-    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - _world.Team[i], y - (_world.Map.Plan.Facing ? 0 : _world.Team[i]));
++    private int MiddleOf(int i, int x, int y) => Map.CellAt(x - (_world.IsTurned(i) ? 1 : 0), y - (_world.IsTurned(i) && !_world.Map.Plan.Facing ? 1 : 0));
+ 
+     private bool OnMap(int x, int y) => (uint)x < _world.Map.Wide && (uint)y < _world.Map.High;
+ 
+     /// <summary>The same for the place of a building.</summary>
+-    private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _side);
++    private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _start);
+ 
+     public void Think()
+     {
+@@ -102,13 +111,17 @@ public sealed partial class Builder
+         _next = _world.Tick + _habits.Reaction;
+         _mine.Clear();
+         _buildings.Clear();
++        _theirs.Clear();
++        _enemies = null;
+         for (int i = 0; i < _world.Count; i++)
+         {
+-            if (!_world.Alive[i] || _world.Player[i] != _player) continue;
++            if (!_world.Alive[i]) continue;
++            if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
+             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
+             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
+         }
+         if (_buildings.Count == 0) return;
++        if (_many) { PickRival(); Recover(); }
+         PlaceReady();
+         OrderBuildings();
+         OrderUnits();
+@@ -121,11 +134,11 @@ public sealed partial class Builder
+         SendHackers();
+         Mend();
+         SendRunners();
+-        Defend();
++        if (_many) DefendAll(); else Defend();
+         CatchHackers();
+         if (_habits.Thrifty) Raid();
+         Prowl();
+-        Attack();
++        if (_many) Campaign(); else Attack();
+     }
+ 
+     private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>
+@@ -150,7 +163,7 @@ public sealed partial class Builder
+                 continue;
+             }
+             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
+-            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_side) : job.Type == _yard ? _world.Map.Harbour(_side) : Base);
++            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : Base);
+             for (int n = 0; n < 70; n++)
+             {
+                 (int x, int y) = Around(_tried++);
+@@ -186,13 +199,14 @@ public sealed partial class Builder
+     {
+         int best = -1;
+         for (int v = 0; v < _world.Map.Vents.Length; v++)
+-            if (_match.Owner[v] == _side && _match.Extractors[v] < 0 && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
++            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
+         return best;
+     }
+ 
+     /// <summary>Whether there is a vent for one more extractor, with those that it and its allies have ordered.</summary>
+     private bool HasRoomForExtractor()
+     {
++        if (_many) return WantsExtractor();
+         int free = 0;
+         for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0) free++;
+         for (int p = 0; p < _match.Players.Length; p++) if (_match.Setup.Players[p].Side == _side) free -= _match.Players[p].Queue.Count(j => j.Type == _extractor);
+@@ -210,14 +224,15 @@ public sealed partial class Builder
+         if (!guarding && flyers > 0 && Count(_flak) < Math.Min(4, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
+         int turrets = Count(_turret), hangars = Count(_hangar);
+         if (!guarding && turrets < (Me.Money > Rich && !_growing ? Turrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
+-        _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || Count(t) < _habits.Extractors && HasRoomForExtractor()));
++        _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < _habits.Extractors && HasRoomForExtractor()));
++        if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
+         // An army for what it has to guard comes before more to guard.
+-        if (busy || hangars > 0 && !Guarding && Me.Money < 3000) return;
++        if (busy || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
+         var wanted = new Dictionary<int, int>(); // only looked up, never gone through
+         foreach (int type in _plan)
+         {
+             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
+-            if (Count(type) >= so || type == _extractor && (so > _habits.Extractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
++            if (Count(type) >= so || type == _extractor && (_many || so > _habits.Extractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
+             if (_match.WhyNot(_player, type) != Lack.None) continue;
+             // Never more than the power allows.
+             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
+@@ -268,6 +283,7 @@ public sealed partial class Builder
+             bool yard = _world.TypeOf(factory).OnWater;
+             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
+         }
++        if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
+         if (saving || Strength(_mine) >= _habits.Most) return;
+         Consider();
+         // What every factory would make now, and how good that is. A poor choice waits when money is short.
+@@ -297,9 +313,10 @@ public sealed partial class Builder
+         for (int i = 0; i < _world.Count; i++)
+         {
+             if (_world.Team[i] == _side || !View.HasMet(i) || View.SawFall(i) || !View.CanSee(i) && !View.Remembers(i) && _world.TypeOf(i).IsBuilding) continue;
+-            // An old sight counts for less.
++            // An old sight counts for less, and so does somebody with whom it has nothing to do now.
+             int age = View.CanSee(i) ? 0 : _world.Tick - View.LastSeen(i).Tick;
+             int worth = _world.TypeOf(i).Cost * Math.Max(20, 100 - age / (3 * Second)) / 100;
++            if (_many && _world.Player[i] != _rival && _hurts[_world.Player[i]] == 0) worth /= 3;
+             _expects[_world.Type[i]] += _world.TypeOf(i).IsBuilding ? worth / 4 : worth;
+             seen += worth;
+         }
+@@ -413,7 +430,7 @@ public sealed partial class Builder
+ 
+     // ---- Eyes and wings ----
+ 
+-    private const int LookCell = 12;
++    private readonly int LookCell;
+     private readonly int LookWide, LookHigh;
+     private readonly int[] _looked;                 // for each large square of the map: when it saw it last
+ 
+@@ -447,7 +464,7 @@ public sealed partial class Builder
+     {
+         int tick = _world.Tick;
+         for (int n = 0; n < _looked.Length; n++) if (LookAt(n) is var cell && (cell < 0 || View.Sees(cell))) _looked[n] = tick;
+-        int enemyHome = _world.Map.Mirror(Base);
++        int enemyHome = _world.Map.Plan.Starts.Length == 2 ? _world.Map.Mirror(Base) : _many && _rival >= 0 ? HomeOf(_rival) : EnemyHome(Base);
+         foreach (int scout in _mine)
+         {
+             if (_world.TypeOf(scout).Role != Role.Scout) continue;
+@@ -484,6 +501,7 @@ public sealed partial class Builder
+             int blow = _world.Types.Blow(_world.Type[ready[0]], type.Index);
+             // A unit that nobody sees any more has driven on.
+             if (blow == 0 || !type.IsBuilding && !View.CanSee(enemy)) continue;
++            if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000) continue;
+             long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
+             long worth = type.Cost * harm / (type.Health * 100L);
+             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
+@@ -499,7 +517,7 @@ public sealed partial class Builder
+         int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
+         if (helpers.Length == 0) return;
+         int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
+-        int goal = out_.Length == 0 ? _world.Map.Front(_side) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
++        int goal = out_.Length == 0 ? _world.Map.Front(_start) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
+         foreach (int i in far) _way[i] = goal;
+         if (far.Length > 0) Give(OrderKind.Move, goal, far);
+@@ -516,25 +534,32 @@ public sealed partial class Builder
+ 
+     private long Far(int a, int b) => Map.Between(a, b);
+ 
++    private List<(int Unit, int Cell)>? _enemies;   // the world stands still while it thinks, so it lists them once
++
+     /// <summary>The enemies it sees or remembers.</summary>
+-    private IEnumerable<(int Unit, int Cell)> Enemies()
++    private List<(int Unit, int Cell)> Enemies()
+     {
++        if (_enemies != null) return _enemies;
++        _enemies = [];
+         for (int i = 0; i < _world.Count; i++)
+         {
+             if (_world.Team[i] == _side) continue;
+-            if (View.CanSee(i)) yield return (i, MiddleOf(i, _world.X[i], _world.Y[i]));
+-            else if (View.Remembers(i) && View.LastSeen(i) is var last && (_world.TypeOf(i).IsBuilding || _world.Tick - last.Tick < 20 * Second)) yield return (i, MiddleOf(i, last.X, last.Y));
++            if (View.CanSee(i)) _enemies.Add((i, MiddleOf(i, _world.X[i], _world.Y[i])));
++            else if (View.Remembers(i) && View.LastSeen(i) is var last && (_world.TypeOf(i).IsBuilding || _world.Tick - last.Tick < 20 * Second)) _enemies.Add((i, MiddleOf(i, last.X, last.Y)));
+         }
++        return _enemies;
+     }
+ 
+     private void SendRunners()
+     {
+-        int runners = 0;
++        int runners = 0, wanted = _many && _match.Owner.Count(o => o == _side) < MostExtractors ? Runners + 1 : Runners;
++        // Without a hovercraft anybody has to go who can.
++        bool any = _many && !_mine.Any(i => _world.Type[i] == _skiff);
+         foreach (int i in _mine) if (_role[i] == Post.Runner) runners++;
+         foreach (int i in _mine)
+         {
+-            if (runners >= Runners) break;
+-            if (_world.Type[i] != _skiff || _role[i] != Post.Army) continue;
++            if (runners >= (any ? 1 : wanted)) break;
++            if (_world.Type[i] != _skiff && !(any && _world.TypeOf(i).Damage > 0 && _world.Kind[i] is (Mover.Land or Mover.Hover or Mover.Foot)) || _role[i] != Post.Army) continue;
+             _role[i] = Post.Runner;
+             runners++;
+         }
+@@ -562,6 +587,7 @@ public sealed partial class Builder
+         {
+             int cell = _world.Map.Vents[v].Cell;
+             if (_match.Owner[v] == _side || !View.Knows(cell) || !IsNear(cell) || Guarded(cell)) continue;
++            if (_many && IsForAlly(cell, _world.Map.Vents[v].Start)) continue;
+             Consider(cell, Far(Base, cell) / 2);
+         }
+         if (best >= 0) return best;
+@@ -569,14 +595,14 @@ public sealed partial class Builder
+         {
+             int cell = _world.Map.Salvage[f];
+             // What lies there it only knows when it looks. Under water there is nothing to get.
+-            if (!View.Knows(cell) || !IsNear(cell) || View.Sees(cell) && _match.Fields[f] == 0 || !_match.IsDry(cell, _world.Tick + 5 * Second) || Guarded(cell)) continue;
++            if (!View.Knows(cell) || !IsNear(cell) || View.Sees(cell) && _match.Fields[f] == 0 || !_match.IsDry(cell, _world.Tick + 5 * Second) || Guarded(cell) || _many && IsForAlly(cell, -1)) continue;
+             Consider(cell, 0);
+         }
+         // One of them is enough to look at the rest of the map.
+         if (best >= 0 || _mine.Any(i => i != runner && _role[i] == Post.Runner && _way[i] >= 0 && !View.Knows(_way[i]))) return best;
+         if (_way[runner] >= 0 && !View.Knows(_way[runner]) && _world.Order[runner] != OrderKind.None) return _way[runner];
+-        for (int y = 6; y < _world.Map.High; y += 12)
+-            for (int x = 6; x < _world.Map.Wide; x += 12)
++        for (int y = LookCell / 2; y < _world.Map.High; y += LookCell)
++            for (int x = LookCell / 2; x < _world.Map.Wide; x += LookCell)
+             {
+                 int cell = Turn(y * Map.Width + x);
+                 if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && !Guarded(cell)) Consider(cell, Far(here, cell) * Whim(y * Map.Width + x) / 100);
+@@ -604,7 +630,16 @@ public sealed partial class Builder
+     /// Its own half of the map. The other half is for the army. What lies in the middle belongs to both: on natural land it is
+     /// never equally far, and with a sharp line only one side would ever go there. Far is a square, so this is 5% of the way.
+     /// </summary>
+-    private bool IsNear(int cell) => Far(Base, cell) * 9 / 10 <= Far(_world.Map.Home(1 - _side, Mover.Land), cell);
++    private bool IsNear(int cell) => Far(Base, cell) * 9 / 10 <= Far(EnemyHome(cell), cell);
++
++    /// <summary>The nearest base of an enemy who is still there. Everybody knows who started where.</summary>
++    private int EnemyHome(int from)
++    {
++        int best = -1;
++        for (int p = 0; p < _match.Players.Length; p++)
++            if (_match.Setup.Players[p].Side != _side && !_match.Players[p].Out && _world.Map.Home(_world.StartOf(p), Mover.Land) is var home && (best < 0 || Far(from, home) < Far(from, best))) best = home;
++        return best >= 0 ? best : _world.Map.Home(_world.Map.Plan.Starts.Length == 2 ? 1 - _start : _start, Mover.Land);
++    }
+ 
+     /// <summary>Whether it knows of enemies at a place that a lone hovercraft should not meet.</summary>
+     private bool Guarded(int cell)
+@@ -655,7 +690,7 @@ public sealed partial class Builder
+                 // It is over, or this one has had enough.
+                 _role[i] = Post.Army;
+                 _sentAt[i] = _world.Tick;
+-                Give(OrderKind.Move, _world.Map.Front(_side), [i]);
++                Give(OrderKind.Move, _world.Map.Front(_start), [i]);
+             }
+             int[] free = goal < 0 ? [] : [.. fit.Where(i => _world.Aim[i] < 0 && (_world.Order[i] == OrderKind.None || _way[i] != goal))];
+             foreach (int i in free) _way[i] = goal;
+@@ -674,7 +709,7 @@ public sealed partial class Builder
+     {
+         int best = -1;
+         foreach ((int enemy, int at) in Enemies())
+-            if (_world.TypeOf(enemy).OnVent && !Guarded(at) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
++            if (_world.TypeOf(enemy).OnVent && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
+         return best;
+     }
+ 
+@@ -762,22 +797,29 @@ public sealed partial class Builder
+         for (int v = 0; v < _world.Map.Vents.Length; v++)
+         {
+             int cell = _world.Map.Vents[v].Cell;
+-            if (ships || _match.Owner[v] != 1 - _side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
++            if (ships || _match.Owner[v] < 0 || _match.Owner[v] == _side || !View.Knows(cell) || Far(from, cell) >= nearest || !CanReach(cell, false)) continue;
+             nearest = Far(from, cell);
+             best = cell;
+         }
+-        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : _world.Map.Home(1 - _side, Mover.Land);
++        return best >= 0 || ships || _world.Tick < 6 * 60 * Second ? best : EnemyHome(from);
+     }
+ 
+     /// <summary>Whether ships, or tanks, can come near enough to a place to shoot at it. Tanks do not get onto an island.</summary>
+     private bool CanReach(int cell, bool ships)
++    {
++        if (!_many) return Reaches(cell, ships);
++        int key = cell * 2 + (ships ? 1 : 0);
++        return _reached.TryGetValue(key, out bool known) ? known : _reached[key] = Reaches(cell, ships); // the land does not change
++    }
++
++    private bool Reaches(int cell, bool ships)
+     {
+         if (ships) return Far(cell, NearestWater(cell)) <= 60_000L * 60_000;
+-        int region = _world.Map.Region(Mover.Land, _world.Map.Front(_side));
++        int region = _world.Map.Region(Mover.Land, _world.Map.Front(_start));
+         for (int n = 0; n < 500; n++)
+         {
+             (int x, int y) = Around(n);
+-            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
++            if (_turned) (x, y) = (-x, y * _world.Map.South(_start));
+             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
+             if (OnMap(x, y) && _world.Map.Region(Mover.Land, y * Map.Width + x) == region) return true;
+         }
+@@ -786,11 +828,17 @@ public sealed partial class Builder
+ 
+     /// <summary>The nearest place to a cell that ships reach at Flood.</summary>
+     private int NearestWater(int cell)
++    {
++        if (!_many) return FindWater(cell);
++        return _water.TryGetValue(cell, out int known) ? known : _water[cell] = FindWater(cell);
++    }
++
++    private int FindWater(int cell)
+     {
+         for (int n = 0; n < 1600; n++)
+         {
+             (int x, int y) = Around(n);
+-            if (_side == 1) (x, y) = (-x, y * _world.Map.South(1));
++            if (_turned) (x, y) = (-x, y * _world.Map.South(_start));
+             (x, y) = (cell % Map.Width + 2 * x, cell / Map.Width + 2 * y);
+             if (OnMap(x, y) && _world.Map.EverOpen(Mover.Ship, y * Map.Width + x) && !_world.Map.IsBlocked(y * Map.Width + x)) return y * Map.Width + x;
+         }
+diff --git a/src/Rules/Forecast.cs b/src/Rules/Forecast.cs
+index 51369ff..669737c 100644
+--- a/src/Rules/Forecast.cs
++++ b/src/Rules/Forecast.cs
+@@ -33,10 +33,10 @@ public sealed class Roads
+         int[] far = To(group.Kind, vent);
+         int cell = _map.CellAt(group.X, group.Y);
+         if (far[cell] < 0) return false;
+-        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + group.Team] ??= new byte[_map.Cells];
++        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + (_map.IsTurned(group.Start) ? 1 : 0)] ??= new byte[_map.Cells];
+         while (far[cell] > 0)
+         {
+-            if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Team, cell);
++            if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Start, cell);
+             int next = cell + (turns[cell] - 1) / 3 * _map.Width - _map.Width + (turns[cell] - 1) % 3 - 1, part = far[cell] - far[next];
+             if (part > step)
+             {
+@@ -54,9 +54,9 @@ public sealed class Roads
+     }
+ 
+     /// <summary>Where the shortest way goes on from a cell: 1 to 9 for the neighbours from the north-west on, 5 for nowhere. Each side looks around in its own order, so that both go mirrored ways.</summary>
+-    private byte Turn(int[] far, Mover kind, int team, int cell)
++    private byte Turn(int[] far, Mover kind, int start, int cell)
+     {
+-        int best = 5, least = int.MaxValue, x = cell % _map.Width, y = cell / _map.Width, right = team == 0 ? 1 : -1, down = _map.South(team);
++        int best = 5, least = int.MaxValue, x = cell % _map.Width, y = cell / _map.Width, right = _map.IsTurned(start) ? -1 : 1, down = _map.South(start);
+         for (int dy = -down; dy != 2 * down; dy += down)
+             for (int dx = -right; dx != 2 * right; dx += right)
+             {
+@@ -103,14 +103,14 @@ public readonly record struct Duty(Goal Goal, int Index = 0, int Delay = 0);
+ /// <summary>Units of one side and one type that are close together.</summary>
+ public struct Group
+ {
+-    public int Team, X, Y, Count, Health; // mm, units, whole hit points
++    public int Team, Start, X, Y, Count, Health; // Start: where its home is; mm, units, whole hit points
+     public UnitType Type;
+     public readonly Mover Kind => Type.Mover;
+ }
+ 
+ /// <summary>
+ /// Plays a rough version of the match forward in the commander's head: groups drive, meet, shoot, take vents, run
+-/// from the sea and repair. It is a guess, not the real match, and it is cheap enough to try many plans.
++/// from the sea and repair. It knows two parties: the commander's own side and everybody else. It is a guess, not the real match, and it is cheap enough to try many plans.
+ /// </summary>
+ public sealed class Forecast(Match match, Roads roads)
+ {
+@@ -118,17 +118,17 @@ public sealed class Forecast(Match match, Roads roads)
+     private const int Beat = 60;                // ticks for each step
+     private readonly Map _map = match.World.Map;
+     private readonly Group[] _now = new Group[Most * 2];
+-    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
++    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
+     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
+ 
+     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
+-    public readonly int[] Punch = [100, 100];
++    public readonly int[] Punch = [.. Enumerable.Repeat(100, match.World.Sides)];
+     /// <summary>Ticks that each side keeps in hand when it leaves the flats, because a crowd needs time to get up a ramp.</summary>
+-    public readonly int[] InHand = new int[2];
+-    public readonly int[] Points = new int[2];  // earned during the forecast, in ticks
+-    public readonly int[] Worth = new int[2];   // what is left of each army at the end, in brine-fire
++    public readonly int[] InHand = new int[match.World.Sides];
++    public readonly int[] Points = new int[match.World.Sides];  // earned during the forecast, in ticks
++    public readonly int[] Worth = new int[match.World.Sides];   // what is left of each army at the end, in brine-fire
+     /// <summary>Who holds each vent now and how far it is taken, as far as the commander knows.</summary>
+-    public readonly int[] KnownOwner = new int[match.Owner.Length], KnownCapture = new int[match.Owner.Length];
++    public readonly int[] KnownOwner = new int[match.Owner.Length], KnownTaker = new int[match.Owner.Length], KnownCapture = new int[match.Owner.Length];
+     public int OwnerAtEnd(int vent) => _owner[vent];
+ 
+     public static int WorthOf(in Group g) => (int)((long)g.Type.Cost * g.Health / g.Type.Health);
+@@ -141,15 +141,15 @@ public sealed class Forecast(Match match, Roads roads)
+         while (split < groups.Count && groups[split].Team == groups[0].Team) split++;
+         int count = groups.Count, start = match.World.Tick;
+         for (int g = 0; g < count; g++) { _now[g] = groups[g]; _left[g] = duties[g].Delay; _busy[g] = false; }
+-        for (int v = 0; v < _owner.Length; v++) { _capture[v] = KnownCapture[v]; _owner[v] = KnownOwner[v]; }
+-        Points[0] = Points[1] = 0;
++        for (int v = 0; v < _owner.Length; v++) { _capture[v] = KnownCapture[v]; _taker[v] = KnownTaker[v]; _owner[v] = KnownOwner[v]; }
++        Array.Clear(Points);
+         for (int t = 0; t < length; t += Beat)
+         {
+             for (int g = 0; g < count; g++) if (_now[g].Health > 0) Drive(g, duties[g], start + t, tide);
+             Shoot(count, split);
+             Hold(count);
+         }
+-        Worth[0] = Worth[1] = 0;
++        Array.Clear(Worth);
+         for (int g = 0; g < count; g++) if (_now[g].Health > 0) Worth[_now[g].Team] += WorthOf(_now[g]);
+     }
+ 
+@@ -179,12 +179,12 @@ public sealed class Forecast(Match match, Roads roads)
+             case Goal.Vent:
+                 int length = roads.ToVent(me.Kind, duty.Index, cell);
+                 if (length is >= 0 and < 4) return; // there already
+-                if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + Math.Max(0, length) * 1000 / speed)) return;
++                if (tide && !MayArrive(me.Team, me.Start, me.Type, duty.Index, tick + Math.Max(0, length) * 1000 / speed)) return;
+                 // Its middle can lie where nobody stands, on a cliff or in a river. From there it goes straight on until it finds the way.
+                 if (!roads.Follow(ref me, duty.Index, speed * (long)Beat)) Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed);
+                 break;
+             case Goal.Home:
+-                int home = _map.Home(me.Team, me.Kind);
++                int home = _map.Home(me.Start, me.Kind);
+                 Towards(ref me, _map.CentreX(home), _map.CentreY(home), speed);
+                 break;
+             case Goal.Hunt:
+@@ -194,8 +194,8 @@ public sealed class Forecast(Match match, Roads roads)
+     }
+ 
+     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
+-    public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
+-        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(team, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(team, vent), arrive + InHand[team]);
++    public bool MayArrive(int team, int start, UnitType type, int vent, int arrive) =>
++        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(start, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(start, vent), arrive + InHand[team]);
+ 
+     private static void Towards(ref Group me, int x, int y, int speed)
+     {
+@@ -249,19 +249,23 @@ public sealed class Forecast(Match match, Roads roads)
+     {
+         for (int v = 0; v < _owner.Length; v++)
+         {
+-            bool blue = false, red = false;
++            int side = -1;
++            bool several = false;
+             int x = _map.Vents[v].X, y = _map.Vents[v].Y;
+             for (int g = 0; g < count; g++)
+             {
+                 if (_now[g].Health <= 0 || _now[g].Kind == Mover.Fixed) continue;
+                 long dx = _now[g].X - x, dy = _now[g].Y - y;
+                 if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
+-                if (_now[g].Team == 0) blue = true; else red = true;
++                several |= side >= 0 && side != _now[g].Team;
++                side = _now[g].Team;
+             }
+-            if (blue != red)
++            if (side >= 0 && !several)
+             {
+-                _capture[v] = Math.Clamp(_capture[v] + (blue ? -Beat : Beat), -Match.CaptureTime, Match.CaptureTime);
+-                if (Math.Abs(_capture[v]) == Match.CaptureTime) _owner[v] = blue ? 0 : 1;
++                _capture[v] += _taker[v] == side ? Beat : -Beat;
++                if (_capture[v] < 0) (_taker[v], _capture[v]) = (side, -_capture[v]);
++                _capture[v] = Math.Min(_capture[v], Match.CaptureTime);
++                if (_capture[v] == Match.CaptureTime) _owner[v] = _taker[v];
+             }
+             if (_owner[v] >= 0) Points[_owner[v]] += Beat;
+         }
+diff --git a/src/Rules/Map.Bridges.cs b/src/Rules/Map.Bridges.cs
+index f19b2e4..2c0edc3 100644
+--- a/src/Rules/Map.Bridges.cs
++++ b/src/Rules/Map.Bridges.cs
+@@ -69,7 +69,7 @@ public sealed partial class Map
+             foreach (int cell in bridge.Cells)
+                 for (int n = 0; n < 9; n++) FindSteps(mover, cell + (n / 3 - 1) * Width + n % 3 - 1);
+             FindRegions(mover);
+-            for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover);
++            FindRetreatTimes(mover);
+         }
+     }
+ }
+diff --git a/src/Rules/Map.Starts.cs b/src/Rules/Map.Starts.cs
+new file mode 100644
+index 0000000..1553878
+--- /dev/null
++++ b/src/Rules/Map.Starts.cs
+@@ -0,0 +1,106 @@
++namespace TidebreakWars.Rules;
++
++// Who starts where. A side is who wins together; a start place is a piece of the map. With two start places they are the
++// same: side 0 starts at place 0, and allies share it. With more of them every player has a place of his own.
++public sealed partial class Map
++{
++    private readonly int[] _sideAt;             // the side that has each start place in this match, or -1: nobody does
++    // For maps with more than two start places. The ground outside all bases is safe for everybody and is measured once
++    // for each lane. A base adds safe ground for its own side only, which matters near it and nowhere else.
++    private readonly int[][] _open = new int[Lanes][];
++    private readonly Box?[] _own = new Box?[8 * Lanes];
++
++    /// <summary>Times in a part of the map, row by row.</summary>
++    private sealed record Box(int Left, int Top, int Wide, int High, int[] Times);
++
++    /// <summary>Says which sides sit at the start places. The world does it before the first unit comes.</summary>
++    /// <param name="sides">The side of each player.</param>
++    /// <param name="starts">The start place of each player.</param>
++    internal void Seat(byte[] sides, int[] starts)
++    {
++        if (Plan.Starts.Length == 2) return;
++        Array.Fill(_sideAt, -1);
++        for (int p = 0; p < sides.Length; p++) _sideAt[starts[p]] = sides[p];
++    }
++
++    /// <summary>The side that has a start place in this match, or -1.</summary>
++    public int SideAt(int start) => _sideAt[start];
++
++    /// <summary>
++    /// Whether everything of a start place is turned half around: its base lies in the south and looks north. Whatever has an
++    /// order (places around a middle, a block of units, the two halves of a building) begins at its other end then.
++    /// </summary>
++    public bool IsTurned(int start) => Plan.Starts.Length == 2 ? start == 1 : Plan.Starts[start].Front[1] < Plan.Starts[start].Land[1];
++
++    /// <summary>Whether a cell belongs to the base or the harbour of a start place, with some extra cells around them.</summary>
++    public bool IsAtStart(int start, int cell, int extra = 0)
++    {
++        StartPlace place = Plan.Starts[start];
++        return Apart(cell, _home[start * 2]) <= place.LandReach + extra || Apart(cell, _home[start * 2 + 1]) <= place.SeaReach + extra;
++    }
++
++    /// <summary>Whether a cell belongs to a base or a harbour of a side, with some extra cells around them.</summary>
++    public bool InBase(int team, int cell, int extra = 0)
++    {
++        for (int start = 0; start < _sideAt.Length; start++) if (_sideAt[start] == team && IsAtStart(start, cell, extra)) return true;
++        return false;
++    }
++
++    /// <summary>The same for a base of any other side.</summary>
++    public bool InEnemyBase(int team, int cell, int extra = 0)
++    {
++        for (int start = 0; start < _sideAt.Length; start++) if (_sideAt[start] >= 0 && _sideAt[start] != team && IsAtStart(start, cell, extra)) return true;
++        return false;
++    }
++
++    private void FindRetreatTimes() { foreach (Mover m in _movers) FindRetreatTimes(m); }
++
++    private void FindRetreatTimes(Mover mover)
++    {
++        if (Plan.Starts.Length == 2)
++        {
++            for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover);
++            return;
++        }
++        if (mover == Mover.Foot) return; // infantry in trouble is asked about like tanks: see Shore
++        const int near = 14;
++        int[] open = _open[Lane(mover)] ??= new int[Cells], own = new int[Cells];
++        for (int cell = 0; cell < Cells; cell++) open[cell] = IsSafeGround(mover, cell) && !AtAnyStart(cell, near) ? 0 : int.MaxValue;
++        Spread(mover, open);
++        for (int start = 0; start < _sideAt.Length; start++)
++        {
++            Array.Fill(own, int.MaxValue);
++            for (int cell = 0; cell < Cells; cell++) if (IsAtStart(start, cell, near) && IsSafeGround(mover, cell)) own[cell] = 0;
++            Spread(mover, own, open);
++            int left = Width, top = Height, right = -1, bottom = -1;
++            for (int cell = 0; cell < Cells; cell++)
++            {
++                if (own[cell] == int.MaxValue) continue;
++                (left, right) = (Math.Min(left, cell % Width), Math.Max(right, cell % Width));
++                (top, bottom) = (Math.Min(top, cell / Width), Math.Max(bottom, cell / Width));
++            }
++            _own[start * Lanes + Lane(mover)] = null;
++            if (right < 0) continue;
++            var box = new Box(left, top, right - left + 1, bottom - top + 1, new int[(right - left + 1) * (bottom - top + 1)]);
++            for (int y = 0; y < box.High; y++) Array.Copy(own, (top + y) * Width + left, box.Times, y * box.Wide, box.Wide);
++            _own[start * Lanes + Lane(mover)] = box;
++        }
++    }
++
++    private bool IsSafeGround(Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell);
++
++    private bool AtAnyStart(int cell, int extra)
++    {
++        for (int start = 0; start < _sideAt.Length; start++) if (IsAtStart(start, cell, extra)) return true;
++        return false;
++    }
++
++    private int RetreatAmongMany(int team, Mover mover, int cell)
++    {
++        int lane = mover == Mover.Air ? 1 : Lane(mover), time = _open[lane][cell], x = cell % Width, y = cell / Width;
++        for (int start = 0; start < _sideAt.Length; start++)
++            if ((_sideAt[start] == team || _sideAt[start] < 0) && _own[start * Lanes + lane] is { } box && (uint)(x - box.Left) < (uint)box.Wide && (uint)(y - box.Top) < (uint)box.High)
++                time = Math.Min(time, box.Times[(y - box.Top) * box.Wide + x - box.Left]);
++        return time;
++    }
++}
+diff --git a/src/Rules/Map.cs b/src/Rules/Map.cs
+index 6c198f4..a47170d 100644
+--- a/src/Rules/Map.cs
++++ b/src/Rules/Map.cs
+@@ -23,6 +23,8 @@ public sealed partial class Map
+     public const string WaddenSea = "Wadden Sea";
+     /// <summary>Two plain maps for tests, the same when turned half around. Practice has three vents, PracticeBases has a harbour for each side.</summary>
+     public const string Practice = "Practice", PracticeBases = "Practice with bases";
++    /// <summary>A plain map of the largest size with eight start places, for tests.</summary>
++    public const string PracticeEight = "Practice for eight";
+     private const int Never = -1, Always = -2, Nowhere = -20_000;
+     private static readonly int[] Pace = [325, 650, 400]; // mm per tick: the speed that the retreat times below count with, for each mover
+ 
+@@ -57,7 +59,7 @@ public sealed partial class Map
+     private readonly int[][] _region = new int[Lanes][];
+     // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
+     private readonly byte[][] _steps = new byte[Lanes][];
+-    private readonly int[][] _retreat = new int[2 * Lanes][]; // for each team
++    private readonly int[][] _retreat = new int[2 * Lanes][]; // for each side of a map with two start places; Map.Starts.cs has the others
+     private readonly bool[][] _barred = new bool[Lanes][]; // ground that this lane cannot use at all, such as a wood for hovercraft
+ 
+     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
+@@ -101,8 +103,8 @@ public sealed partial class Map
+             for (int cell = 0; cell < Cells; cell++) FindSteps(m, cell);
+         }
+         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
+-        for (int team = 0; team < 2; team++)
+-            foreach (Mover m in _movers) FindRetreatTimes(team, m);
++        _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
++        FindRetreatTimes();
+         if (Plan.Starts.Length > 2)
+         {
+             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
+@@ -160,10 +162,13 @@ public sealed partial class Map
+         var vents = new List<Vent>();
+         for (int g = 0; g < chosen.Count; g++)
+         {
+-            if (race && chosen[g].Any(p => IsClosed(Mover.Land, Place(p), 0) || IsClosed(Mover.Ship, Place(p), Tide.FloodAt))) continue;
+-            for (int n = 0; n < chosen[g].Length; n++) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], chosen[g].Length == Plan.Starts.Length ? n : -1));
++            bool theirs = chosen[g].Length == Plan.Starts.Length;
++            if (race && theirs && !chosen[g].All(IsSeabed)) continue; // for each start place, or for none
++            for (int n = 0; n < chosen[g].Length; n++) if (!race || IsSeabed(chosen[g][n])) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], theirs ? n : -1));
+         }
+         return [.. vents];
++
++        bool IsSeabed(int[] p) => !IsClosed(Mover.Land, Place(p), 0) && IsClosed(Mover.Land, Place(p), Tide.FloodAt) && !IsClosed(Mover.Ship, Place(p), Tide.FloodAt);
+     }
+ 
+     private Vent[] PlannedVents(ulong? seed)
+@@ -188,11 +193,11 @@ public sealed partial class Map
+     /// </summary>
+     internal int Opposite(int cell) => Plan.Facing ? cell - cell % Width + Width - 1 - cell % Width : Cells - 1 - cell;
+ 
+-    /// <summary>The direction across the map that the second side sees when the first looks south: 1 or -1.</summary>
+-    internal int South(int side) => side == 0 || Plan.Facing ? 1 : -1;
++    /// <summary>The direction across the map that a player sees who starts there, when the first one looks south: 1 or -1.</summary>
++    internal int South(int start) => !IsTurned(start) || Plan.Facing ? 1 : -1;
+ 
+-    /// <summary>The cell a side sends its units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
+-    public int VentCell(int side, int vent) => side == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
++    /// <summary>The cell a player who starts there sends his units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
++    public int VentCell(int start, int vent) => start == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
+ 
+     /// <summary>How fast something drives on dry ground here, in percent of its best.</summary>
+     public int SpeedAt(Tread tread, int cell) => _speed[(int)tread][Kind[cell]];
+@@ -202,9 +207,9 @@ public sealed partial class Map
+     public GroundKind KindAt(int cell) => GroundKind.All[Kind[cell]];
+ 
+     /// <summary>Where new units and turrets go: the side of the base towards the enemy.</summary>
+-    public int Front(int team) => Place(Plan.Starts[team].Front);
++    public int Front(int start) => Place(Plan.Starts[start].Front);
+     /// <summary>The middle of the water where a yard fits.</summary>
+-    public int Harbour(int team) => Place(Plan.Starts[team].Harbour);
++    public int Harbour(int start) => Place(Plan.Starts[start].Harbour);
+ 
+     /// <summary>Whose closed times a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
+     private static int Sea(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
+@@ -238,7 +243,7 @@ public sealed partial class Map
+     /// the second side, where everything is turned round, it has to be put this much further to stand on the same ground.
+     /// Where only left and right are exchanged (Plan.Facing), north and south stay as they are.
+     /// </summary>
+-    public int ShiftFor(UnitType building, int side) => side == 0 ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !Plan.Facing ? Width : 0);
++    public int ShiftFor(UnitType building, int start) => !IsTurned(start) ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !Plan.Facing ? Width : 0);
+ 
+     /// <summary>The middle of a building that is put at a cell, in mm. With an even number of cells it lies between two of them.</summary>
+     public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
+@@ -285,18 +290,10 @@ public sealed partial class Map
+     }
+ 
+     /// <summary>A place to sit out the whole tide cycle. The enemy's base does not count.</summary>
+-    public bool IsSafe(int team, Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell) && !InBase(1 - team, cell, 14);
+-
+-
+-    /// <summary>The middle of a side's base, or of its harbour for ships.</summary>
+-    public int Home(int team, Mover mover) => _home[team * 2 + (mover == Mover.Ship ? 1 : 0)];
++    public bool IsSafe(int team, Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell) && !InEnemyBase(team, cell, 14);
+ 
+-    /// <summary>Whether a cell belongs to a side's base or harbour, with some extra cells around them.</summary>
+-    public bool InBase(int team, int cell, int extra = 0)
+-    {
+-        StartPlace start = Plan.Starts[team];
+-        return Apart(cell, _home[team * 2]) <= start.LandReach + extra || Apart(cell, _home[team * 2 + 1]) <= start.SeaReach + extra;
+-    }
++    /// <summary>The middle of the base at a start place, or of its harbour for ships.</summary>
++    public int Home(int start, Mover mover) => _home[start * 2 + (mover == Mover.Ship ? 1 : 0)];
+ 
+     private int Apart(int a, int b)
+     {
+@@ -308,7 +305,7 @@ public sealed partial class Map
+     public int RetreatTime(int team, Mover mover, int speed, int cell)
+     {
+         mover = Shore(mover);
+-        int time = _retreat[team * Lanes + Lane(mover)][cell];
++        int time = Plan.Starts.Length > 2 ? RetreatAmongMany(team, mover, cell) : _retreat[team * Lanes + Lane(mover)][cell];
+         return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(mover)] / speed);
+     }
+ 
+@@ -436,13 +433,18 @@ public sealed partial class Map
+     private void FindRetreatTimes(int team, Mover mover)
+     {
+         int[] time = _retreat[team * Lanes + Lane(mover)] ??= new int[Cells];
++        for (int cell = 0; cell < Cells; cell++) time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
++        Spread(mover, time);
++    }
++
++    /// <summary>Works out the time to the nearest cell that has the time 0, for all cells.</summary>
++    /// <param name="unless">Leaves out what these times beat already.</param>
++    private void Spread(Mover mover, int[] time, int[]? unless = null)
++    {
+         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
+         var queue = new PriorityQueue<int, (int, int)>();
+         for (int cell = 0; cell < Cells; cell++)
+-        {
+-            time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
+             if (time[cell] == 0) queue.Enqueue(cell, (0, cell));
+-        }
+         while (queue.TryDequeue(out int cell, out var cost))
+         {
+             if (cost.Item1 != time[cell]) continue;
+@@ -453,7 +455,7 @@ public sealed partial class Map
+                     int nx = x + dx, ny = y + dy;
+                     if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
+                     int next = ny * Width + nx, arrive = time[cell] + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
+-                    if (arrive >= time[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
++                    if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
+                     time[next] = arrive;
+                     queue.Enqueue(next, (arrive, next));
+                 }
+diff --git a/src/Rules/Match.Bases.cs b/src/Rules/Match.Bases.cs
+index a272ce8..4cea424 100644
+--- a/src/Rules/Match.Bases.cs
++++ b/src/Rules/Match.Bases.cs
+@@ -291,7 +291,7 @@ public sealed partial class Match
+         int now = World.Add(type, player, cell, legs, quietly: true);
+         if (now < 0) return;
+         (World.Health[now], World.Born[now]) = (health, born);
+-        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Capture[vent]) = (World.Team[now], World.Team[now] == 0 ? -CaptureTime : CaptureTime);
++        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Taker[vent], Capture[vent]) = (World.Team[now], World.Team[now], CaptureTime);
+     }
+ 
+     /// <summary>What a building has cost, with its legs.</summary>
+diff --git a/src/Rules/Match.Powers.cs b/src/Rules/Match.Powers.cs
+index 60b1242..b2ee32d 100644
+--- a/src/Rules/Match.Powers.cs
++++ b/src/Rules/Match.Powers.cs
+@@ -177,7 +177,7 @@ public sealed partial class Match
+         {
+             count++;
+             // Its place is no secret. A light that comes from above also shows it behind a hill.
+-            if (World.Tick % Tide.TicksPerSecond == 0) World.Views[1 - World.Team[i]].Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
++            if (World.Tick % Tide.TicksPerSecond == 0) foreach (TeamView view in World.Views) if (view.Team != World.Team[i]) view.Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
+         }
+         if (count == 0) { player.Charge = 0; return; }
+         if (player.Charge >= ChargeNeeded(p) || IsHeld(p)) return;
+diff --git a/src/Rules/Match.Production.cs b/src/Rules/Match.Production.cs
+index f7a5fc0..3ff9549 100644
+--- a/src/Rules/Match.Production.cs
++++ b/src/Rules/Match.Production.cs
+@@ -10,7 +10,7 @@ public sealed partial class Match
+ 
+     private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
+ 
+-    private readonly int[] _debt = new int[500]; // for each building: what its repair has not charged yet, in parts of a brine-fire
++    private readonly int[] _debt; // for each building: what its repair has not charged yet, in parts of a brine-fire
+     private readonly List<(int Maker, bool Defence)> _busy = [];
+     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
+     public int[] Extractors { get; private set; } = [];
+@@ -20,14 +20,15 @@ public sealed partial class Match
+         int players = Setup.Players.Length;
+         for (int n = 0; n < players; n++)
+         {
+-            byte player = (byte)((_first + n) % players), side = Setup.Players[player].Side;
+-            int home = World.Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
+-            // Allies stand beside each other on the same plateau.
++            byte player = (byte)((_first + n) % players);
++            int start = World.StartOf(player), home = World.Map.Home(start, Mover.Land), ally = Enumerable.Range(0, player).Count(p => World.StartOf(p) == start);
++            bool turned = World.Map.IsTurned(start);
++            // On a map with two start places allies stand beside each other on the same plateau.
+             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
+-            int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
+-            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], side);
++            int At(int cell) => !turned ? home + step + cell : home - step - cell;
++            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], start);
+             World.Add(Own(player, Role.Command), player, At(0) + Shift(Role.Command));
+-            World.Add(Own(player, Role.Turret), player, (side == 0 ? step : -step) + World.Map.Front(side) + Shift(Role.Turret)); // between the two ramps
++            World.Add(Own(player, Role.Turret), player, (!turned ? step : -step) + World.Map.Front(start) + Shift(Role.Turret)); // between the two ramps
+             World.Add(Own(player, Role.Tank), player, At(14));
+             for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
+         }
+@@ -51,7 +52,7 @@ public sealed partial class Match
+         for (int p = 0; p < Players.Length; p++)
+         {
+             PlayerState player = Players[p];
+-            player.SupplyLimit = Math.Min(120, 360 / Players.Length);
++            player.SupplyLimit = Math.Min(120, (World.Map.Plan.Starts.Length > 2 ? 600 : 360) / Players.Length); // a large map has room for more
+             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
+             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
+             player.WasShort = player.LowPower;
+@@ -209,7 +210,7 @@ public sealed partial class Match
+         int unit = World.AddInside(type, maker);
+         if (unit < 0) return false;
+         int goal = World.Rally[maker];
+-        if (goal < 0) goal = World.CellOf(maker) + (World.Team[maker] == 0 ? 1 : -1) * (World.TypeOf(maker).Deep / 2 + 6) * Map.Width;
++        if (goal < 0) goal = World.CellOf(maker) + (World.IsTurned(maker) ? -1 : 1) * (World.TypeOf(maker).Deep / 2 + 6) * Map.Width;
+         World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));
+         return true;
+     }
+@@ -281,13 +282,45 @@ public sealed partial class Match
+         return false;
+     }
+ 
+-    /// <summary>A player is out when nothing is left that makes buildings or units, and a side when all its players are.</summary>
++    /// <summary>Whether a side has lost while others go on. With two sides the match ends instead.</summary>
++    public bool IsOut(int side)
++    {
++        for (int p = 0; p < Players.Length; p++) if (Setup.Players[p].Side == side && !Players[p].Out) return false;
++        return true;
++    }
++
++    /// <summary>
++    /// A player is out when nothing is left that makes buildings or units, and a side when all its players are. The last side
++    /// wins. When more than two were left, what the lost one still has goes with it, so that no turret or ship without a
++    /// master stands in the way of the others.
++    /// </summary>
+     private void FindWinner()
+     {
+-        bool blue = false, red = false;
+-        for (int i = 0; i < World.Count; i++)
+-            if (World.Alive[i] && World.TypeOf(i).IsCore) { if (World.Team[i] == 0) blue = true; else red = true; }
+-        if (blue && red) return;
+-        Winner = blue ? 0 : red ? 1 : World.Random(2);
++        Span<bool> stands = stackalloc bool[World.Sides];
++        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.TypeOf(i).IsCore) stands[World.Team[i]] = true;
++        int left = 0, winner = -1;
++        for (int side = 0; side < stands.Length; side++) if (stands[side]) { left++; winner = side; }
++        if (left == 1) { Winner = winner; return; }
++        if (left == 0)
++        {
++            // Everybody who was still there has lost his last building in the same moment.
++            int[] last = World.Sides == 2 ? [0, 1] : [.. Enumerable.Range(0, World.Sides).Where(side => !IsOut(side))];
++            Winner = last[World.Random(last.Length)];
++            return;
++        }
++        for (int side = 0; side < stands.Length; side++) if (!stands[side] && !IsOut(side)) Leave(side);
++    }
++
++    private void Leave(int side)
++    {
++        for (int p = 0; p < Players.Length; p++)
++        {
++            if (Setup.Players[p].Side != side) continue;
++            while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
++            (Players[p].Out, Players[p].Money) = (true, 0);
++        }
++        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side) World.Remove(i, EventKind.Destroyed);
++        for (int v = 0; v < Owner.Length; v++) if (Owner[v] == side) (Owner[v], Taker[v], Capture[v]) = (-1, -1, 0);
++        Tell(EventKind.SideOut, side, -1);
+     }
+ }
+diff --git a/src/Rules/Match.Rivals.cs b/src/Rules/Match.Rivals.cs
+new file mode 100644
+index 0000000..5197a9c
+--- /dev/null
++++ b/src/Rules/Match.Rivals.cs
+@@ -0,0 +1,58 @@
++namespace TidebreakWars.Rules;
++
++// What the computer players of a match with several teams share: whom each of them fights, and what all of them would
++// otherwise measure for themselves on a large map.
++public sealed partial class Match
++{
++    private int[]? _camps, _basins;
++
++    /// <summary>The player whom a computer player fights now, or -1. Allies tell each other, and the match tool counts it.</summary>
++    internal int RivalOf(int player)
++    {
++        foreach (Builder builder in _builders) if (builder.Player == player) return builder.Rival;
++        return -1;
++    }
++
++    /// <summary>Places all over the map that the sea never reaches, with room for an army.</summary>
++    internal int[] Camps => _camps ??= FindCamps();
++
++    private int[] FindCamps()
++    {
++        const int step = 12, room = 6;
++        var camps = new List<int>();
++        for (int y = step / 2; y < Map.High; y += step)
++            for (int x = step / 2; x < Map.Wide; x += step)
++            {
++                bool dry = true;
++                for (int dy = -room; dy <= room && dry; dy += 3)
++                    for (int dx = -room; dx <= room && dry; dx += 3)
++                        dry = (uint)(x + dx) < (uint)Map.Wide && (uint)(y + dy) < (uint)Map.High && (y + dy) * Map.Width + x + dx is var cell && Map.NeverCloses(Mover.Land, cell) && Map.CanPark(Mover.Land, cell);
++                if (dry) camps.Add(y * Map.Width + x);
++            }
++        return [.. camps];
++    }
++
++    /// <summary>For each cell that ships can always sail: the number of its piece of sea, from 1 on.</summary>
++    internal int[] Basins => _basins ??= FindBasins();
++
++    private int[] FindBasins()
++    {
++        var basins = new int[Map.Cells];
++        var queue = new Queue<int>();
++        for (int start = 0, next = 0; start < Map.Cells; start++)
++        {
++            if (basins[start] > 0 || !IsOpen(start)) continue;
++            basins[start] = ++next;
++            queue.Enqueue(start);
++            while (queue.TryDequeue(out int from))
++                foreach (int to in (ReadOnlySpan<int>)[from - 1, from + 1, from - Map.Width, from + Map.Width])
++                {
++                    if (!Map.InGrid(to) || basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
++                    basins[to] = next;
++                    queue.Enqueue(to);
++                }
++        }
++        return basins;
++        bool IsOpen(int c) => Map.Has(c) && Map.NeverCloses(Mover.Ship, c);
++    }
++}
+diff --git a/src/Rules/Match.cs b/src/Rules/Match.cs
+index 261df69..bf55412 100644
+--- a/src/Rules/Match.cs
++++ b/src/Rules/Match.cs
+@@ -12,6 +12,8 @@ public sealed partial class Match
+     public const int CaptureTime = 6 * Tide.TicksPerSecond;
+     public const int ReinforceEvery = 30 * Tide.TicksPerSecond;
+     public const int ArmyLimit = 36;
++    /// <summary>Room for units and buildings of everybody together.</summary>
++    private const int FewSlots = 500, ManySlots = 1200;
+     public const int LimitStep = 6;                 // the army limit moves with the size of the waves
+     // Every reinforcement wave has the same units for every player.
+     private static readonly string[] Units = ["halberd", "skiff-lancer", "lamplighter"];
+@@ -21,11 +23,13 @@ public sealed partial class Match
+     public readonly World World;
+     /// <summary>The side that holds each vent of the map, or -1.</summary>
+     public readonly int[] Owner;
+-    /// <summary>How far each vent is captured: below 0 towards side 0, above 0 towards side 1.</summary>
++    /// <summary>The side that has brought a vent as far as Capture says: whoever comes next has to undo that first. -1 when nobody was there yet.</summary>
++    public readonly int[] Taker;
++    /// <summary>How far each vent is captured by its Taker, from 0 to CaptureTime.</summary>
+     public readonly int[] Capture;
+     public readonly bool[] Contested;
+-    public readonly int[] Points = new int[2];      // of each side, in ticks: 20 are one point
+-    public readonly int[] VentsTaken = new int[2];
++    public readonly int[] Points;      // of each side, in ticks: 20 are one point
++    public readonly int[] VentsTaken;
+     public readonly List<(int Tick, Command Command)> Log = [];
+     public int Winner { get; private set; } = -1;
+     public int LeadChanges { get; private set; }
+@@ -49,10 +53,14 @@ public sealed partial class Match
+     {
+         Setup = setup;
+         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
+-        World = new World(setup.Seed, 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode), [.. Players.Select(p => p.Bonus)]);
++        var map = new Map(setup.Map, setup.Seed, setup.Mode);
++        World = new World(setup.Seed, map.Plan.Starts.Length > 2 ? ManySlots : FewSlots, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan));
+         int vents = World.Map.Vents.Length;
+-        (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
++        (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
+         Array.Fill(Owner, -1);
++        Array.Fill(Taker, -1);
++        (Points, VentsTaken) = (new int[World.Sides], new int[World.Sides]);
++        _debt = new int[World.X.Length];
+         // A weaker or stronger wave, as the menu says: Easy gets a tank less and may have 30 units, Admiral a unit more and 42.
+         _extra = [.. setup.Players.Select(p => p.Computer is { } level ? Skill.Of(level).Extra : 0)];
+         _types = [.. Units.Select(World.Types.Find)];
+@@ -113,7 +121,8 @@ public sealed partial class Match
+     {
+         var hash = new Hash();
+         hash.Add((long)World.Fingerprint());
+-        foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Capture, Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
++        foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Signed(), Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
++        if (World.Sides > 2) foreach (int taker in Taker) hash.Add(taker);
+         foreach (bool contested in Contested) hash.Add(contested ? 1 : 0);
+         foreach (PlayerState player in Players)
+         {
+@@ -135,6 +144,9 @@ public sealed partial class Match
+         return hash.Value;
+     }
+ 
++    // With two sides a vent is one number, below 0 for side 0. So old matches keep their fingerprints.
++    private int[] Signed() => [.. Capture.Select((far, v) => World.Sides == 2 && Taker[v] == 0 ? -far : far)];
++
+     /// <summary>The points of a side.</summary>
+     public int Score(int team) => Points[team] / Tide.TicksPerSecond;
+ 
+@@ -145,7 +157,7 @@ public sealed partial class Match
+         return size;
+     }
+ 
+-    private void Add(int kind, byte player) => World.Add(_types[kind], player, World.Map.Home(Setup.Players[player].Side, World.Types[_types[kind]].Mover));
++    private void Add(int kind, byte player) => World.Add(_types[kind], player, World.Map.Home(World.StartOf(player), World.Types[_types[kind]].Mover));
+ 
+     private void HoldVents()
+     {
+@@ -153,19 +165,24 @@ public sealed partial class Match
+         {
+             Vent vent = World.Map.Vents[v];
+             if (Extractors[v] >= 0 && World.Alive[Extractors[v]]) { Contested[v] = false; continue; } // whoever wants it has to destroy the extractor
+-            int blue = 0, red = 0;
++            int side = -1;
++            bool several = false;
+             for (int i = 0; i < World.Count; i++)
+             {
+                 if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsSwimming(i)) continue;
+                 long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
+                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
+-                if (World.Team[i] == 0) blue++; else red++;
++                several |= side >= 0 && side != World.Team[i];
++                side = World.Team[i];
+             }
+-            Contested[v] = blue > 0 && red > 0;
+-            if (!Contested[v] && blue + red > 0)
++            Contested[v] = several;
++            if (!several && side >= 0)
+             {
+-                Capture[v] = Math.Clamp(Capture[v] + (blue > 0 ? -1 : 1), -CaptureTime, CaptureTime);
+-                int owner = Capture[v] == -CaptureTime ? 0 : Capture[v] == CaptureTime ? 1 : -1;
++                // What another side has done is undone first.
++                if (Taker[v] == side) Capture[v] = Math.Min(Capture[v] + 1, CaptureTime);
++                else if (Capture[v] > 0) Capture[v]--;
++                else (Taker[v], Capture[v]) = (side, 1);
++                int owner = Capture[v] == CaptureTime ? Taker[v] : -1;
+                 if (owner >= 0 && owner != Owner[v])
+                 {
+                     Owner[v] = owner;
+@@ -179,11 +196,12 @@ public sealed partial class Match
+     private void CountPoints()
+     {
+         foreach (int owner in Owner) if (owner >= 0) Points[owner]++;
+-        int leader = Points[0] == Points[1] ? _leader : Points[0] > Points[1] ? 0 : 1;
++        int most = Points.Max(), leader = Points.Count(p => p == most) > 1 ? _leader : Array.IndexOf(Points, most);
+         if (leader != _leader) { if (_leader >= 0) LeadChanges++; _leader = leader; }
+         int goal = PointsToWin * Tide.TicksPerSecond;
+-        if (Points[0] < goal && Points[1] < goal) return;
+-        Winner = Points[0] == Points[1] ? World.Random(2) : Points[0] > Points[1] ? 0 : 1;
++        if (most < goal) return;
++        int[] first = [.. Enumerable.Range(0, Points.Length).Where(side => Points[side] == most)];
++        Winner = first.Length > 1 ? first[World.Random(first.Length)] : first[0];
+     }
+ 
+     private void Reinforce()
+diff --git a/src/Rules/MatchSetup.cs b/src/Rules/MatchSetup.cs
+index 014f234..643b6c3 100644
+--- a/src/Rules/MatchSetup.cs
++++ b/src/Rules/MatchSetup.cs
+@@ -8,12 +8,13 @@ public enum MatchMode : byte { Vents, Bases }
+ /// <remarks>National: the ten weapons of the countries, but no nuclear missile.</remarks>
+ public enum MassWeapons : byte { All, National, None }
+ 
+-/// <param name="Side">0 or 1. Players on one side are allies: they win together.</param>
++/// <param name="Side">0 to 7. Players on one side are allies: they see together and win together.</param>
+ /// <param name="Computer">The level of the computer that plays, or null for a person.</param>
+ /// <param name="Bonus">Instead of that of the country, for tests and experiments.</param>
+ /// <param name="Army">The union, when it does not follow from the country: for tests and experiments.</param>
++/// <param name="Start">His start place on a map with more than two of them, from 0 on. Left out: the seed deals it out, with allies beside each other. On a map with two, each side has its own.</param>
+ /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
+-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null)
++public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null)
+ {
+     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
+     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
+@@ -22,7 +23,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
+ }
+ 
+ /// <summary>Everything that is decided before a match. With the orders it is all that is needed to play the match again.</summary>
+-/// <param name="Players">1 to 6. The place in this list is the number of the player in orders and units.</param>
++/// <param name="Players">1 to 8, but not more than the map has start places, unless it has two: then allies share one. The place in this list is the number of the player in orders and units.</param>
+ /// <param name="StartMoney">Brine-fire of each player at the start.</param>
+ /// <param name="Forbidden">Units and buildings that nobody can make in this match, by their id. The build menu does not show them.</param>
+ /// <param name="Weapons">Which weapons of mass destruction can be built.</param>
+@@ -37,6 +38,20 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
+     /// <summary>The same match with a country for each player.</summary>
+     public MatchSetup With(params string?[] countries) => this with { Players = [.. Players.Select((p, n) => p with { Country = countries[n] })] };
+ 
++    /// <summary>
++    /// A match for several teams, written like "4v4", "1v7", "2v2v2" or "1v1v1v1": how many players each side has. The first
++    /// player is the first one of side 0.
++    /// </summary>
++    /// <param name="level">Of all computers.</param>
++    /// <param name="person">Whether the first player is a person.</param>
++    public static MatchSetup Teams(ulong seed, string map, string teams, BotLevel level = BotLevel.Medium, bool person = false, MatchMode mode = MatchMode.Bases)
++    {
++        int[] sizes = [.. teams.Split('v').Select(n => int.TryParse(n, out int size) && size > 0 ? size : throw new ArgumentException($"'{teams}' is not like 1v7 or 2v2v2", nameof(teams)))];
++        PlayerSetup[] players = [.. sizes.SelectMany((size, side) => Enumerable.Repeat(new PlayerSetup((byte)side, level), size))];
++        if (person) players[0] = players[0] with { Computer = null };
++        return new(seed, players, Map: map, Mode: mode);
++    }
++
+     /// <summary>One against one, each with a base.</summary>
+     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };
+ }
+diff --git a/src/Rules/PathFinder.cs b/src/Rules/PathFinder.cs
+index 4febf85..3ce75a0 100644
+--- a/src/Rules/PathFinder.cs
++++ b/src/Rules/PathFinder.cs
+@@ -29,7 +29,7 @@ public sealed class PathFinder(Map map)
+     private long[] _heap = new long[4096];
+     private int _heapSize, _search;
+     private bool _wades;                    // shallow water does not slow the unit down
+-    private bool _mirror;                   // team 1 looks at the map from the other side, so equal routes are chosen alike
++    private bool _mirror;                   // who starts in the south looks at the map from the other side, so equal routes are chosen alike
+ 
+     /// <summary>Ticks a cell must stay open after arrival: room for traffic jams.</summary>
+     public int Margin { get; set; } = 400;
+@@ -46,9 +46,9 @@ public sealed class PathFinder(Map map)
+     /// <summary>True when the route has a long wait with no safe place to spend it.</summary>
+     public bool WaitsInTheOpen { get; private set; }
+ 
+-    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false)
++    public bool Find(int team, Tread tread, int speed, int start, int goal, int tick, List<Stop> path, bool wades = false, bool? turned = null)
+     {
+-        Begin(team, tread, speed, start, goal, tick, wades);
++        Begin(team, tread, speed, start, goal, tick, wades, turned);
+         return Go(int.MaxValue, path) == true;
+     }
+ 
+@@ -57,7 +57,8 @@ public sealed class PathFinder(Map map)
+     private bool _hopeless;
+ 
+     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
+-    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false)
++    /// <param name="turned">Whether the player starts at a place that is turned half around (Map.IsTurned). Left out: whether it is side 1.</param>
++    public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false, bool? turned = null)
+     {
+         Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
+         _wades = wades;
+@@ -66,7 +67,7 @@ public sealed class PathFinder(Map map)
+         if (_hopeless) return;
+         _search++;
+         _heapSize = 0;
+-        _mirror = team == 1;
++        _mirror = turned ?? team == 1;
+         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
+         bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
+         _time[start] = 0;
+diff --git a/src/Rules/Seating.cs b/src/Rules/Seating.cs
+new file mode 100644
+index 0000000..392d97a
+--- /dev/null
++++ b/src/Rules/Seating.cs
+@@ -0,0 +1,57 @@
++namespace TidebreakWars.Rules;
++
++/// <summary>Who starts where on a map with more than two start places.</summary>
++public static class Seating
++{
++    /// <summary>
++    /// The start place of each player, or null on a map with two: there each side has its own. What the set-up does not say
++    /// the seed decides. Allies sit beside each other, and when places are left over everybody has as much room as he can.
++    /// </summary>
++    public static int[]? Deal(MatchSetup setup, MapPlan plan)
++    {
++        int places = plan.Starts.Length, count = setup.Players.Length;
++        if (places == 2) return null;
++        if (count > places) throw new ArgumentException($"{plan.Title} has {places} start places, too few for {count} players", nameof(setup));
++        var dice = new Random64(setup.Seed * 0x9E3779B97F4A7C15UL + 1704);
++        for (int n = 0; n < 8; n++) dice.Next(2);
++        int first = dice.Next(places);
++        // The sides in a new order, and the players of each side too.
++        int[] order = [.. Enumerable.Range(0, count)];
++        for (int n = count - 1; n > 0; n--) { int other = dice.Next(n + 1); (order[n], order[other]) = (order[other], order[n]); }
++        order = [.. order.GroupBy(p => setup.Players[p].Side).SelectMany(side => side)];
++        var seat = new int[count];
++        if (setup.Players.All(p => p.Start == null))
++        {
++            for (int n = 0; n < count; n++) seat[order[n]] = (first + n * places / count) % places;
++            return seat;
++        }
++        // Some have chosen. The others go beside an ally, or as far from everybody as possible.
++        Array.Fill(seat, -1);
++        for (int p = 0; p < count; p++)
++        {
++            if (setup.Players[p].Start is not { } wanted) continue;
++            if ((uint)wanted >= places || seat.Contains(wanted)) throw new ArgumentException($"{plan.Title} has no free start place {wanted}", nameof(setup));
++            seat[p] = wanted;
++        }
++        foreach (int p in order)
++        {
++            if (seat[p] >= 0) continue;
++            int best = -1, most = int.MinValue;
++            for (int n = 0; n < places; n++)
++            {
++                int place = (first + n) % places, ally = places, enemy = places;
++                if (seat.Contains(place)) continue;
++                for (int other = 0; other < count; other++)
++                {
++                    if (seat[other] < 0) continue;
++                    int apart = Math.Abs(seat[other] - place), around = Math.Min(apart, places - apart);
++                    if (setup.Players[other].Side == setup.Players[p].Side) ally = Math.Min(ally, around); else enemy = Math.Min(enemy, around);
++                }
++                int worth = enemy - ally * places;
++                if (worth > most) (most, best) = (worth, place);
++            }
++            seat[p] = best;
++        }
++        return seat;
++    }
++}
+diff --git a/src/Rules/TeamView.cs b/src/Rules/TeamView.cs
+index 6eca6b3..1962afe 100644
+--- a/src/Rules/TeamView.cs
++++ b/src/Rules/TeamView.cs
+@@ -24,6 +24,9 @@ public sealed class TeamView
+     public readonly Sightlines Land;
+     /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
+     public readonly int[] Fallen;
++    private readonly int[,] _fallen;            // the same for each side alone
++    /// <summary>How many units of a type it has seen a side lose.</summary>
++    public int FallenOf(int side, int type) => _fallen[side, type];
+     private readonly World _world;
+     private readonly int[] _generation, _seenAt, _lastX, _lastY, _lastHealth;
+     private readonly bool[] _met, _gone, _fell;
+@@ -35,12 +38,12 @@ public sealed class TeamView
+     {
+         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
+         int capacity = world.X.Length;
+-        Fallen = new int[world.Types.Count];
++        (Fallen, _fallen) = (new int[world.Types.Count], new int[world.Sides, world.Types.Count]);
+         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
+         Array.Fill(_seenAt, int.MinValue / 2);
+         if (mapKnown) Vision.KnowAll();
+-        int home = world.Map.Home(team, Mover.Tank);
+-        if (light) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
++        for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
++            if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
+         Look();
+     }
+ 
+@@ -62,7 +65,7 @@ public sealed class TeamView
+     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
+     public bool Notices(in Event happened) => happened.Kind switch
+     {
+-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp => true,
++        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut => true,
+         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged => _world.SideOf(happened.Unit) == Team,
+         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
+         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
+@@ -213,7 +216,7 @@ public sealed class TeamView
+             {
+                 _fell[i] = Witnessed(i);
+                 _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
+-                if (_fell[i]) Fallen[world.Type[i]]++;
++                if (_fell[i]) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
+             }
+         }
+     }
+diff --git a/src/Rules/World.Air.cs b/src/Rules/World.Air.cs
+index c5e9094..79963aa 100644
+--- a/src/Rules/World.Air.cs
++++ b/src/Rules/World.Air.cs
+@@ -22,7 +22,7 @@ public sealed partial class World
+         int best = -1;
+         for (int b = 0; b < Count; b++)
+             if (Alive[b] && Team[b] == Team[i] && Kind[b] == Mover.Fixed && (best < 0 || DistanceBetween(i, b) < DistanceBetween(i, best))) best = b;
+-        return best >= 0 ? CellOf(best) : Map.Home(Team[i], Mover.Land);
++        return best >= 0 ? CellOf(best) : Map.Home(StartOf(Player[i]), Mover.Land);
+     }
+ 
+     /// <summary>Free places on the airfields of a player. Aircraft in the air keep theirs.</summary>
+@@ -58,7 +58,7 @@ public sealed partial class World
+     private (int X, int Y) PadOf(int i, int field)
+     {
+         (int x, int y) = PadAt(_pad[i]);
+-        return (Team[i] == 0 ? X[field] + x : X[field] - x, Y[field] + y * Map.South(Team[i]));
++        return (!IsTurned(i) ? X[field] + x : X[field] - x, Y[field] + y * Map.South(StartOf(Player[i])));
+     }
+ 
+     /// <summary>The place on the ground that belongs to an aircraft, or nothing when it has no field.</summary>
+diff --git a/src/Rules/World.Combat.cs b/src/Rules/World.Combat.cs
+index 5d47c88..2a3b5eb 100644
+--- a/src/Rules/World.Combat.cs
++++ b/src/Rules/World.Combat.cs
+@@ -7,8 +7,8 @@ public sealed partial class World
+     private const int LookEvery = 8; // ticks between looks for a better target
+ 
+     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
+-    public readonly int[] LostInBattle = new int[2];
+-    public readonly int[] LostToWater = new int[2];
++    public readonly int[] LostInBattle;
++    public readonly int[] LostToWater;
+ 
+     /// <summary>How far the first weapon of a unit reaches now.</summary>
+     public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);
+diff --git a/src/Rules/World.Drones.cs b/src/Rules/World.Drones.cs
+index 11e2326..e26d4bd 100644
+--- a/src/Rules/World.Drones.cs
++++ b/src/Rules/World.Drones.cs
+@@ -7,12 +7,11 @@ public sealed partial class World
+     private const int JammedLoss = 7;               // percent of its health that it loses in a second
+     private const int JammedAim = 50;               // percent of the hit chance that is left to a missile
+ 
+-    private readonly List<int>[] _jammers = [[], []]; // of each side, found anew in every tick
++    private readonly List<int>[] _jammers; // of each side, found anew in every tick
+ 
+     private void FindJammers()
+     {
+-        _jammers[0].Clear();
+-        _jammers[1].Clear();
++        foreach (List<int> jammers in _jammers) jammers.Clear();
+         for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i]) _jammers[Team[i]].Add(i);
+     }
+ 
+@@ -39,7 +38,12 @@ public sealed partial class World
+     }
+ 
+     /// <summary>Whether an enemy jammer is so near to a drone that it does not obey any more.</summary>
+-    public bool IsJammed(int i) => TypeOf(i).IsDrone && _jammers[1 - Team[i]].Count > 0 && IsCovered(1 - Team[i], X[i], Y[i]);
++    public bool IsJammed(int i)
++    {
++        if (!TypeOf(i).IsDrone) return false;
++        for (int side = 0; side < _jammers.Length; side++) if (side != Team[i] && _jammers[side].Count > 0 && IsCovered(side, X[i], Y[i])) return true;
++        return false;
++    }
+ 
+     /// <summary>Whether missiles at a unit lose their way, because a friend of it jams them.</summary>
+     private bool SpoilsAim(int target) => _jammers[Team[target]].Count > 0 && IsCovered(Team[target], X[target], Y[target]);
+@@ -47,7 +51,7 @@ public sealed partial class World
+     /// <summary>A jammed drone sinks. It is lost when it does not come out in time.</summary>
+     private void SinkDrones()
+     {
+-        if (Tick % WorkEvery != 0 || _jammers[0].Count + _jammers[1].Count == 0) return;
++        if (Tick % WorkEvery != 0 || _jammers.All(j => j.Count == 0)) return;
+         for (int i = 0; i < Count; i++)
+         {
+             if (!Alive[i] || !IsJammed(i)) continue;
+diff --git a/src/Rules/World.Mind.cs b/src/Rules/World.Mind.cs
+index c94589b..95cfe9f 100644
+--- a/src/Rules/World.Mind.cs
++++ b/src/Rules/World.Mind.cs
+@@ -182,12 +182,12 @@ public sealed partial class World
+         if (!holds)
+         {
+             int post = Order[i] == OrderKind.None ? _guard[i] : -1;
+-            int turn = (Tick / MindEvery & 1) + (Team[i] == 0 ? 0 : 8);
++            int turn = (Tick / MindEvery & 1) + (IsTurned(i) ? 8 : 0);
+             for (int n = 0; n <= 16; n++)
+             {
+                 // The last one is the place it is already going to, so it does not change its mind for nothing.
+                 if (n == 16 && _step[i] < 0) break;
+-                int far = n < 8 ? 10_000 : 22_000, way = Team[i] == 1 && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
++                int far = n < 8 ? 10_000 : 22_000, way = IsTurned(i) && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
+                 int x = n == 16 ? Map.CentreX(_step[i]) : X[i] + WayX[way] * (far / 1000), y = n == 16 ? Map.CentreY(_step[i]) : Y[i] + WayY[way] * (far / 1000);
+                 if (post >= 0 && Beyond(post, x, y, Leash(i)))
+                 {
+diff --git a/src/Rules/World.Movement.cs b/src/Rules/World.Movement.cs
+index 556d7ef..f883c96 100644
+--- a/src/Rules/World.Movement.cs
++++ b/src/Rules/World.Movement.cs
+@@ -36,7 +36,7 @@ public sealed partial class World
+             bool caught = Settings.Combat && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
+             if (!caught && (!IsTrap(Team[i], Type[i], cell, Tick) || IsCarried(i)))
+             {
+-                int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
++                int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;
+                 if (aside >= 0) Step(i, aside); else StayDeep(i);
+                 return;
+             }
+@@ -268,7 +268,7 @@ public sealed partial class World
+                             long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
+                             long gap = ox * ox + oy * oy;
+                             if (gap >= (long)radii * radii) continue;
+-                            if (gap == 0) { ox = i < other == (Team[Math.Min(i, other)] == 0) ? -1 : 1; oy = 0; gap = 1; } // two that were made at the same spot; the second side has it turned round
++                            if (gap == 0) { ox = i < other == !IsTurned(Math.Min(i, other)) ? -1 : 1; oy = 0; gap = 1; } // two that were made at the same spot; the second side has it turned round
+                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
+                             Overlap += overlap;
+                             // Parked units step aside for moving ones.
+diff --git a/src/Rules/World.Orders.cs b/src/Rules/World.Orders.cs
+index 46b2eda..2d6617b 100644
+--- a/src/Rules/World.Orders.cs
++++ b/src/Rules/World.Orders.cs
+@@ -83,7 +83,7 @@ public sealed partial class World
+         Unlock(i);
+         if (Order[i] is OrderKind.ForceFire or OrderKind.Attack) Halt(i);
+         _guard[i] = -1;
+-        int place = FreePlace(i, Team[i], Kind[i], CellOf(i), Map.Region(Kind[i], CellOf(i)));
++        int place = FreePlace(i, Player[i], Kind[i], CellOf(i), Map.Region(Kind[i], CellOf(i)));
+         if (place >= 0) Step(i, place);
+     }
+ 
+@@ -210,7 +210,7 @@ public sealed partial class World
+ 
+     private void Go(int i, OrderKind order, int cell)
+     {
+-        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Team[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
++        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+         if (place < 0) return;
+         Unlock(i);
+         Reserve(i, place, 60 * Tide.TicksPerSecond);
+@@ -225,7 +225,7 @@ public sealed partial class World
+     private int Slot(int[] units, int n, int target)
+     {
+         int columns = Math.Max(1, Numbers.Sqrt(units.Length * 3 / 2)), rows = (units.Length + columns - 1) / columns;
+-        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1, down = Map.South(Team[units[n]]); // the two teams line up as mirror images
++        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = IsTurned(units[n]) ? -1 : 1, down = Map.South(StartOf(Player[units[n]])); // two armies that face each other line up as mirror images
+         int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
+         int y = Math.Clamp(target / Map.Width + down * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
+         return y * Map.Width + x;
+@@ -268,7 +268,7 @@ public sealed partial class World
+         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
+         Unlock(i);
+         bool seen = Shows(i, _target[i]);
+-        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Team[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
++        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
+         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
+         _goal[i] = place;
+@@ -333,17 +333,19 @@ public sealed partial class World
+     }
+ 
+     /// <summary>The free parking place nearest to a cell, so units do not fight over a spot.</summary>
+-    private int FreePlace(int unit, int team, Mover kind, int cell, int region)
++    private int FreePlace(int unit, int player, Mover kind, int cell, int region)
+     {
+-        // Team 1 looks in the mirrored order, so neither side gets the better places.
+-        if (team == 1) cell = Map.Opposite(cell);
++        // Who starts in the south looks in the mirrored order, so neither side gets the better places.
++        int team = _sides[player];
++        bool turned = _turned[player];
++        if (turned) cell = Map.Opposite(cell);
+         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
+         for (int ring = 0; ring <= 60; ring++)
+             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
+                 for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
+                 {
+                     if ((uint)x >= Map.Width) continue;
+-                    int place = team == 1 ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
++                    int place = turned ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
+                     if (!Map.CanPark(kind, place) || Map.Region(kind, place) != region) continue;
+                     if (fallback < 0) fallback = place;
+                     if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;
+@@ -371,7 +373,7 @@ public sealed partial class World
+         if (Views.Count > 0)
+         {
+             // Each side has its own share of the time. So nobody can tell from slow units that a hidden enemy is busy.
+-            for (int side = 0; side < 2; side++)
++            for (int side = 0; side < Sides; side++)
+             {
+                 int left = SearchShare;
+                 PathFinder finder = _finders[side];
+@@ -383,7 +385,7 @@ public sealed partial class World
+                         _queued[next] = false;
+                         if (!Alive[next] || _goal[next] == -1) continue;
+                         GoBeside(next);
+-                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next));
++                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
+                         _searching[side] = (IdOf(next), _goal[next]);
+                         Searches++;
+                     }
+@@ -402,10 +404,13 @@ public sealed partial class World
+             return;
+         }
+         // The sides take turns. With one queue, the side that gives its orders first would always set off first.
+-        while (CellsSearched < SearchBudget && (_requests[_turn].TryDequeue(out int i) || _requests[1 - _turn].TryDequeue(out i)))
++        while (CellsSearched < SearchBudget)
+         {
+-            _turn = 1 - Team[i];
+-            Search(i);
++            int side = _turn, unit = -1;
++            for (int n = 0; n < Sides; n++, side = (side + 1) % Sides) if (_requests[side].TryDequeue(out unit)) break; else unit = -1;
++            if (unit < 0) break;
++            _turn = (side + 1) % Sides;
++            Search(unit);
+         }
+ 
+         void Search(int i)
+@@ -420,7 +425,7 @@ public sealed partial class World
+     private void FindPath(int i)
+     {
+         GoBeside(i);
+-        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i));
++        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i), IsTurned(i));
+         CellsSearched += _finder.Opened;
+         TakeWay(i, found, _finder);
+     }
+@@ -428,7 +433,7 @@ public sealed partial class World
+     /// <summary>When somebody has built where a unit was going, it goes beside that.</summary>
+     private void GoBeside(int i)
+     {
+-        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Team[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
++        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
+         if (_march[i] == _goal[i]) _march[i] = near;
+         _goal[i] = near;
+     }
+@@ -468,7 +473,7 @@ public sealed partial class World
+             _later[i] = _goal[i];
+             _laterOrder[i] = Order[i];
+             _goal[i] = PathFinder.Safety;
+-            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i));
++            finder.Find(team, TypeOf(i).Tread, SpeedOf(i), start, PathFinder.Safety, Tick, path, Wades(i), IsTurned(i));
+             CellsSearched += finder.Opened;
+             return;
+         }
+diff --git a/src/Rules/World.Shots.cs b/src/Rules/World.Shots.cs
+index 4f402d3..b770606 100644
+--- a/src/Rules/World.Shots.cs
++++ b/src/Rules/World.Shots.cs
+@@ -68,7 +68,7 @@ public sealed partial class World
+     }
+ 
+     /// <summary>One of the 16 directions as the second side sees it, so that the same dice mean the same for both.</summary>
+-    private int Turned(int i, int way) => Team[i] == 0 ? way : Map.Plan.Facing ? 8 - way & 15 : way + 8 & 15;
++    private int Turned(int i, int way) => !IsTurned(i) ? way : Map.Plan.Facing ? 8 - way & 15 : way + 8 & 15;
+ 
+     private readonly List<int> _spent = [];         // groups of one-way drones that have sent one off in this tick
+ 
+diff --git a/src/Rules/World.Submarines.cs b/src/Rules/World.Submarines.cs
+index 4a2776c..e67cc1f 100644
+--- a/src/Rules/World.Submarines.cs
++++ b/src/Rules/World.Submarines.cs
+@@ -81,7 +81,7 @@ public sealed partial class World
+     /// whoever lies in wait must not give himself away for a truck on the shore. Once it is found and hit there is nothing to hide.
+     /// </summary>
+     private bool KeepsHidden(int i, Weapon gun) => gun.Flight != Flight.Torpedo && IsDeep(CellOf(i), Tick) && Order[i] != OrderKind.AttackMove && Stances[i] != Stance.Aggressive
+-        && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && Views.Count > 0 && Views[1 - Team[i]].CanSee(i));
++        && !(Tick - _lastHit[i] < 5 * Tide.TicksPerSecond && IsSeenByEnemy(i));
+ 
+     /// <summary>The weapon that a unit fires at a place. A torpedo needs water there.</summary>
+     private Weapon GunForPlace(int i, int cell)
+@@ -105,11 +105,11 @@ public sealed partial class World
+     /// <summary>The nearest place not far away where it can hide at every tide, or -1. The harbour of the enemy will do as well.</summary>
+     private int DeepPlace(int i)
+     {
+-        int here = Team[i] == 0 ? CellOf(i) : Map.Opposite(CellOf(i)), x = here % Map.Width, y = here / Map.Width, best = -1, nearest = int.MaxValue, region = Map.Region(Mover.Ship, CellOf(i));
++        int here = !IsTurned(i) ? CellOf(i) : Map.Opposite(CellOf(i)), x = here % Map.Width, y = here / Map.Width, best = -1, nearest = int.MaxValue, region = Map.Region(Mover.Ship, CellOf(i));
+         for (int cy = Math.Max(0, y - DeepSearch); cy <= Math.Min(Map.Height - 1, y + DeepSearch); cy += 2)
+             for (int cx = Math.Max(0, x - DeepSearch); cx <= Math.Min(Map.Width - 1, x + DeepSearch); cx += 2)
+             {
+-                int far = (cx - x) * (cx - x) + (cy - y) * (cy - y), cell = Team[i] == 0 ? cy * Map.Width + cx : Map.Opposite(cy * Map.Width + cx);
++                int far = (cx - x) * (cx - x) + (cy - y) * (cy - y), cell = !IsTurned(i) ? cy * Map.Width + cx : Map.Opposite(cy * Map.Width + cx);
+                 if (far >= nearest || !IsAlwaysDeep(cell) || Map.Region(Mover.Ship, cell) != region || !CanStand(i, cell, far == 0 ? 0 : Numbers.Sqrt(far) * Map.CellSize / SpeedOf(i))) continue;
+                 (nearest, best) = (far, cell);
+             }
+@@ -152,7 +152,7 @@ public sealed partial class World
+     /// <summary>It is found and they would lose it again if it went silent, and it has nothing better to do: it loads, or it is losing.</summary>
+     private bool WouldEscape(int i)
+     {
+-        if (!IsUnder(i) || Views.Count == 0 || !Views[1 - Team[i]].CanSee(i)) return false;
++        if (!IsUnder(i) || !IsSeenByEnemy(i)) return false;
+         (long gain, long loss, _) = Judge(X[i], Y[i]);
+         if (loss == 0 || _reload[i] < 4 * Tide.TicksPerSecond && loss * _caution / 1000 < gain * 3 / 2) return false;
+         for (int n = 0; n < _seenCount; n++)
+diff --git a/src/Rules/World.cs b/src/Rules/World.cs
+index fc8cb08..a048886 100644
+--- a/src/Rules/World.cs
++++ b/src/Rules/World.cs
+@@ -30,11 +30,11 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target,
+ /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
+ /// Hacking, Hacked: Unit is the building, Other the hacker who breaks in or has stopped it. HackOver: it works again.
+ /// Promoted: Unit has reached the level Other.
+-/// 
++/// SideOut: Unit is the side that has lost its last building, while others go on.
+ /// </remarks>
+ public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
+ 
+-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted }
++public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, SideOut }
+ 
+ /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
+ public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
+@@ -51,7 +51,7 @@ public sealed partial class World
+     private const int SearchBudget = 15_000;    // map cells searched per tick in the crowd, over all units
+     private const int SearchShare = 6_000;      // and in a match, for each side. What is not done by then goes on in the next tick
+     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
+-    public const int MostPlayers = 6;
++    public const int MostPlayers = 8;
+     private const int BucketSize = 26_000;      // mm
+     private readonly int BucketsX, BucketsY;
+ 
+@@ -63,7 +63,7 @@ public sealed partial class World
+     public readonly int[] Type;             // the number of the unit in the catalogue
+     public readonly Mover[] Kind;           // how it moves: always the mover of its type
+     public readonly byte[] Player;          // who commands it
+-    public readonly byte[] Team;            // the side of that player, 0 or 1: allies share it
++    public readonly byte[] Team;            // the side of that player, 0 to 7: allies share it
+     public readonly int[] Generation;       // how many units had this slot before
+     public readonly bool[] Alive;
+     public readonly int[] Health;           // 1/100 of a hit point
+@@ -90,7 +90,7 @@ public sealed partial class World
+     // Measurements.
+     public int Searches { get; private set; }
+     public int CellsSearched { get; private set; }
+-    public int Waiting => _requests[0].Count + _requests[1].Count;
++    public int Waiting => _requests.Sum(r => r.Count);
+     public long UnitTicks { get; private set; }
+     public long CaughtByWater => CaughtByKind.Sum(); // unit ticks spent on a closed cell
+     public readonly long[] CaughtByKind = new long[6];
+@@ -100,7 +100,7 @@ public sealed partial class World
+ 
+     private readonly PathFinder _finder;            // for side 0, and for the crowd
+     private readonly PathFinder[] _finders;         // one for each side, because a long search goes on in the next tick
+-    private readonly (int Unit, int Goal)[] _searching = [(-1, 0), (-1, 0)]; // whose way each side is looking for, as an id
++    private readonly (int Unit, int Goal)[] _searching; // whose way each side is looking for, as an id
+     private readonly List<PathFinder.Stop>[] _path;
+     private readonly OrderKind[] _laterOrder;       // the order that waits with _later until the tide lets it go on
+     private readonly int[] _next, _goal, _later, _pushX, _pushY, _slow, _checkX, _checkY, _idle, _spot, _bucketNext;
+@@ -126,9 +126,13 @@ public sealed partial class World
+     private readonly bool[] _queued, _cautious, _moved;
+     private readonly Edge[] _edge;                  // what each player does better, for each type
+     private readonly byte[] _sides;                 // the side of each player
++    private readonly int[] _starts;                 // his start place
++    private readonly bool[] _turned;                // and whether that is turned half around, see Map.IsTurned
++    /// <summary>How many sides there can be: one more than the highest number of a side, and at least 2.</summary>
++    public readonly int Sides;
+     private readonly int[] _joined = new int[MostPlayers]; // units each player ever had
+     private readonly Queue<(int Slot, int From)> _free = new(); // slots of lost units, and the tick from which a new one may have them
+-    private readonly Queue<int>[] _requests = [new(), new()]; // units that wait for a route, for each side
++    private readonly Queue<int>[] _requests; // units that wait for a route, for each side
+     /// <summary>What each side sees and remembers. Empty in the crowd test, where nobody looks at anybody.</summary>
+     public IReadOnlyList<TeamView> Views { get; private set; } = [];
+     private int _turn;                      // the side whose route is searched next
+@@ -137,23 +141,35 @@ public sealed partial class World
+     private Random64 _random;
+     private readonly ulong _seed;
+ 
+-    /// <param name="sides">The side of each player, 0 or 1. Without it player 0 plays against player 1.</param>
++    /// <param name="sides">The side of each player, 0 to 7. Without it player 0 plays against player 1.</param>
++    /// <param name="starts">The start place of each player. Left out: the number of his side on a map with two of them, and his own number on a larger one.</param>
+     /// <param name="bonuses">What each player does better. Left out: nobody anything.</param>
+     /// <param name="map">Left out: the test map, with the vents always in the same places.</param>
+-    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null)
++    public World(ulong seed, int capacity, WorldSettings settings, Catalogue? types = null, byte[]? sides = null, Map? map = null, Bonus[]? bonuses = null, int[]? starts = null)
+     {
+         Map = map ?? new Map();
+         (BucketsX, BucketsY) = (Map.Width * Map.CellSize / BucketSize + 1, Map.Height * Map.CellSize / BucketSize + 1);
+         _bucketHead = new int[BucketsX * BucketsY];
+-        _reservedBy = [new int[Map.Cells], new int[Map.Cells]];
+         Types = types ?? Catalogue.Standard;
+         Settings = settings;
+         _seed = seed;
+         _sides = sides ?? [0, 1];
+-        if (_sides.Length > MostPlayers || _sides.Any(s => s > 1)) throw new ArgumentException("There are 1 to 6 players on side 0 or 1", nameof(sides));
++        if (_sides.Length is < 1 or > MostPlayers || _sides.Any(s => s >= MostPlayers)) throw new ArgumentException($"There are 1 to {MostPlayers} players on sides 0 to {MostPlayers - 1}", nameof(sides));
++        bool shared = Map.Plan.Starts.Length == 2;
++        _starts = starts ?? [.. _sides.Select((side, n) => shared ? side : n)];
++        if (_starts.Length != _sides.Length || _starts.Any(s => (uint)s >= Map.Plan.Starts.Length) || (shared ? !_starts.SequenceEqual(_sides.Select(s => (int)s)) : _starts.Distinct().Count() < _starts.Length))
++            throw new ArgumentException($"{Map.Title} has {Map.Plan.Starts.Length} start places: with two, each side has its own, and with more, each player", nameof(starts));
++        _turned = [.. _starts.Select(Map.IsTurned)];
++        Sides = Math.Max(2, _sides.Max() + 1);
++        Map.Seat(_sides, _starts);
++        (LostInBattle, LostToWater) = (new int[Sides], new int[Sides]);
++        _reservedBy = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])];
++        _searching = [.. Enumerable.Repeat((-1, 0), Sides)];
++        _requests = [.. Enumerable.Range(0, Sides).Select(_ => new Queue<int>())];
++        _jammers = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())];
+         _edge = [.. _sides.Select((_, n) => new Edge(Types, bonuses?[n] ?? Bonus.None))];
+-        _finder = new PathFinder(Map) { Margin = settings.Margin };
+-        _finders = [_finder, new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil }];
++        _finder = new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])] };
++        _finders = [_finder, .. Enumerable.Range(1, Sides - 1).Select(_ => new PathFinder(Map) { Margin = settings.Margin, ReservedUntil = _finder.ReservedUntil })];
+         _random = new Random64(seed);
+         X = Each<int>(); Y = Each<int>(); FaceX = Each<int>(); FaceY = Each<int>();
+         Type = Each<int>(); Kind = Each<Mover>(); Player = Each<byte>(); Team = Each<byte>(); Alive = Each<bool>();
+@@ -197,7 +213,7 @@ public sealed partial class World
+     public void OpenEyes(bool mapKnown = false, bool light = true)
+     {
+         var land = new Sightlines(Map);
+-        Views = [new TeamView(this, 0, land, mapKnown, light), new TeamView(this, 1, land, mapKnown, light)];
++        Views = [.. Enumerable.Range(0, Sides).Select(side => new TeamView(this, (byte)side, land, mapKnown, light))];
+     }
+ 
+     private delegate ReadOnlySpan<byte> Bytes(int count);
+@@ -222,14 +238,14 @@ public sealed partial class World
+         UnitType unit = Types[type];
+         Mover kind = unit.Mover;
+         byte team = _sides[player];
+-        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, team, kind, cell, Map.Region(kind, cell));
++        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
+         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
+         Health[i] = unit.Health * 100;
+         Legs[i] = legs;
+         Born[i] = Tick;
+         X[i] = _checkX[i] = unit.IsBuilding ? Map.MiddleX(unit, cell) : Map.CentreX(cell);
+         Y[i] = _checkY[i] = unit.IsBuilding ? Map.MiddleY(unit, cell) : Map.CentreY(cell);
+-        FaceY[i] = 1000 * Map.South(team);
++        FaceY[i] = 1000 * Map.South(_starts[player]);
+         _guard[i] = _fireAt[i] = _march[i] = _step[i] = _attacker[i] = -1;
+         _lastSeen[i] = _fought[i] = -10_000;
+         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
+@@ -260,9 +276,9 @@ public sealed partial class World
+         int cell = CellOf(building), i = Add(type, Player[building], cell);
+         if (i < 0) return i;
+         // The middle of a building can lie on the edge between two cells. Both sides start in the one nearer to the enemy.
+-        int aside = Team[i] == 0 ? 500 : -500;
++        int aside = IsTurned(i) ? -500 : 500;
+         X[i] = _checkX[i] = X[building] + aside;
+-        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(Team[i]);
++        Y[i] = _checkY[i] = Y[building] + 500 * Map.South(StartOf(Player[i]));
+         return i;
+     }
+ 
+@@ -368,14 +384,15 @@ public sealed partial class World
+             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
+             foreach ((OrderKind kind, int cell, int target, int pace) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); hash.Add(pace); }
+         }
+-        foreach (int[] numbers in (ReadOnlySpan<int[]>)[_joined, LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
++        for (int p = 0; p < Math.Max(6, _sides.Length); p++) hash.Add(_joined[p]); // once there were at most six players, and old matches keep their number
++        foreach (int[] numbers in (ReadOnlySpan<int[]>)[LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);
+         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
+         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
+         hash.Add(_turn);
+         foreach (int left in Bridges) hash.Add(left);
+         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
+-        if (Views.Count > 0) for (int side = 0; side < 2; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
+-        for (int side = 0; side < (Settings.Combat ? 2 : 1); side++)
++        if (Views.Count > 0) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
++        for (int side = 0; side < (Settings.Combat ? Sides : 1); side++)
+             for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
+         foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }
+         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
+@@ -384,6 +401,16 @@ public sealed partial class World
+ 
+     /// <summary>The side of a player.</summary>
+     public int SideOf(int player) => _sides[player];
++    /// <summary>The start place of a player on the map.</summary>
++    public int StartOf(int player) => _starts[player];
++    /// <summary>Whether the player of a unit starts at a place that is turned half around: see Map.IsTurned.</summary>
++    public bool IsTurned(int unit) => _turned[Player[unit]];
++    /// <summary>Whether any enemy of a unit has it in sight.</summary>
++    public bool IsSeenByEnemy(int unit)
++    {
++        foreach (TeamView view in Views) if (view.Team != Team[unit] && view.CanSee(unit)) return true;
++        return false;
++    }
+     public UnitType TypeOf(int i) => Types[Type[i]];
+     /// <summary>What a player does better, worked out for each type. The speed, range and sight of a unit are SpeedOf, RangeOf and SightOf.</summary>
+     internal Edge EdgeOf(int player) => _edge[player];
+diff --git a/src/SpeedTest/Program.cs b/src/SpeedTest/Program.cs
+index 2e80639..e3ffa5a 100644
+--- a/src/SpeedTest/Program.cs
++++ b/src/SpeedTest/Program.cs
+@@ -18,6 +18,8 @@ using TidebreakWars.Rules;
+ //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
+ //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
+ //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
++//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1]   matches of several teams on "Practice for eight" or another large map;
++//                       threads=1 is for measuring the time of a tick, more are for counting wins
+ // Add map="White Sea" to play on another map than Wadden Sea.
+ string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
+ args = [.. args.Where(a => !a.StartsWith("map="))];
+@@ -25,6 +27,11 @@ string mode = args.Length > 0 ? args[0] : "crowd";
+ int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
+ var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+ if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
++if (mode == "teams")
++{
++    string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
++    return Teams.Show(map == Map.WaddenSea ? Map.PracticeEight : map, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")));
++}
+ if (mode == "sides") return Sides(Number(1, 60));
+ if (mode == "growth") return Growth.Show(map, Number(1, 40));
+ if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
+diff --git a/src/SpeedTest/Teams.cs b/src/SpeedTest/Teams.cs
+new file mode 100644
+index 0000000..a4c9b0c
+--- /dev/null
++++ b/src/SpeedTest/Teams.cs
+@@ -0,0 +1,92 @@
++using System.Diagnostics;
++using TidebreakWars.Rules;
++
++/// <summary>Whole matches with more than two teams: who goes out when, who wins, how long a tick takes, and what each start place is worth.</summary>
++internal static class Teams
++{
++    public static int Show(string map, string teams, int matches, BotLevel level, int minutes, MatchMode mode, bool story, ulong from, int threads)
++    {
++        bool person = Environment.GetCommandLineArgs().Contains("person"); // the first player does nothing
++        var results = new (Match Match, double[] Times, Attacks Attacks)[matches];
++        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode), minutes, story && n == 0));
++        int places = results[0].Match.World.Map.Plan.Starts.Length;
++        int[] played = new int[places], won = new int[places], sideWon = new int[results[0].Match.World.Sides];
++        var lengths = new List<double>();
++        long[] suffered = new long[results[0].Match.Players.Length], lived = new long[suffered.Length], waves = new long[suffered.Length];
++        foreach ((Match match, double[] times, Attacks attacks) in results)
++        {
++            World world = match.World;
++            double[] sorted = [.. times.Order()];
++            Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; fingerprint {match.Fingerprint():X16}");
++            if (match.Winner >= 0) { sideWon[match.Winner]++; lengths.Add(world.Tick / 1200.0); }
++            for (int p = 0; p < suffered.Length; p++) { suffered[p] += attacks.On[p]; lived[p] += attacks.Lived[p]; waves[p] += attacks.Waves[p]; }
++            for (int p = 0; p < match.Players.Length; p++)
++            {
++                played[world.StartOf(p)]++;
++                if (match.Winner == world.SideOf(p)) won[world.StartOf(p)]++;
++            }
++        }
++        Console.WriteLine($"wins of each side: {string.Join(" ", sideWon)}");
++        Console.WriteLine($"wins from each start place: {string.Join(" ", won.Select((w, n) => $"{w}/{played[n]}"))}");
++        Console.WriteLine($"finished: {lengths.Count} of {matches}, average {(lengths.Count == 0 ? 0 : lengths.Average()):F1} min, open {matches - lengths.Count}");
++        if (results[0].Match.HasBases)
++        {
++            double all = Math.Max(1, suffered.Sum()), minutesOfAll = Math.Max(1, lived.Sum());
++            Console.WriteLine($"attacked, for each player: share of all enemies at his base {string.Join(" ", suffered.Select(s => $"{100 * s / all:F1}%"))}; that for each minute he was there, 1.0 is fair {string.Join(" ", suffered.Select((s, p) => $"{s / all / Math.Max(1e-9, lived[p] / minutesOfAll):F2}"))}; attacks {string.Join(" ", waves)}; minutes there {string.Join(" ", lived.Select(l => $"{l / 30.0 / matches:F0}"))}");
++        }
++        return 0;
++    }
++
++    /// <summary>Counts who presses whom: every two seconds the armed units of each player near the buildings of another side.</summary>
++    private sealed class Attacks(Match match)
++    {
++        private readonly int _players = match.Players.Length;
++        private readonly int[] _last = [.. Enumerable.Repeat(-9999, match.Players.Length * match.Players.Length)];
++        public readonly long[] On = new long[match.Players.Length], Waves = new long[match.Players.Length], Lived = new long[match.Players.Length];
++
++        public void Look()
++        {
++            World world = match.World;
++            int[] buildings = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i) is { IsBuilding: true, OnVent: false })];
++            var there = new int[_players * _players];
++            for (int i = 0; i < world.Count; i++)
++            {
++                if (!world.Alive[i] || world.TypeOf(i) is not { IsBuilding: false, Damage: > 0, Jet: false }) continue;
++                int near = Array.FindIndex(buildings, b => world.Team[b] != world.Team[i] && world.DistanceBetween(b, i) < 90_000L * 90_000);
++                if (near >= 0) there[world.Player[i] * _players + world.Player[buildings[near]]]++;
++            }
++            for (int p = 0; p < _players; p++) if (!match.Players[p].Out) Lived[p]++;
++            for (int n = 0; n < there.Length; n++)
++            {
++                On[n % _players] += there[n];
++                if (there[n] < 4) continue;
++                if (world.Tick - _last[n] > 1200) Waves[n % _players]++;
++                _last[n] = world.Tick;
++            }
++        }
++    }
++
++    private static (Match, double[], Attacks) Play(MatchSetup setup, int minutes, bool story)
++    {
++        var match = new Match(setup);
++        var times = new List<double>();
++        var outs = new HashSet<int>();
++        var attacks = new Attacks(match);
++        if (story) match.World.KeepEvents = true;
++        while (match.Winner < 0 && match.World.Tick < minutes * 1200)
++        {
++            long start = Stopwatch.GetTimestamp();
++            match.Step();
++            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
++            if (match.HasBases && match.World.Tick % 40 == 0) attacks.Look();
++            if (!story) continue;
++            for (int side = 0; side < match.World.Sides; side++) if (match.HasBases && match.IsOut(side) && outs.Add(side)) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: side {side} is out");
++            match.World.Events.Clear();
++            if (match.World.Tick % 2400 != 0) continue;
++            int units = Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i]);
++            Console.WriteLine($"  {match.World.Tick / 1200,3} min, {units,4} units and buildings, {times.TakeLast(2400).Average():F2} ms a tick, queue {match.World.Waiting}; " +
++                (match.HasBases ? "army and income: " + string.Join("  ", match.Players.Select((p, n) => $"{match.ArmySize(n)}/{p.Income}>{match.RivalOf(n)}")) : "points: " + string.Join(" ", match.Points.Select(p => p / 20))));
++        }
++        return (match, [.. times], attacks);
++    }
++}
+diff --git a/tests/Rules.Tests/EconomyTests.cs b/tests/Rules.Tests/EconomyTests.cs
+index 15a5ff2..60e1a7b 100644
+--- a/tests/Rules.Tests/EconomyTests.cs
++++ b/tests/Rules.Tests/EconomyTests.cs
+@@ -168,7 +168,7 @@ public class EconomyTests
+         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
+         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
+         _match.Owner[vent] = 0;
+-        _match.Capture[vent] = -Match.CaptureTime;
++        (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
+         Assert.Equal(Site.Fine, _match.CheckPlace(0, Extractor, cell, false));
+         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell + 1, false));
+         int extractor = Add(Extractor, cell);
+diff --git a/tests/Rules.Tests/TeamsTests.cs b/tests/Rules.Tests/TeamsTests.cs
+new file mode 100644
+index 0000000..2e1fb1c
+--- /dev/null
++++ b/tests/Rules.Tests/TeamsTests.cs
+@@ -0,0 +1,231 @@
++using Xunit;
++
++namespace TidebreakWars.Rules.Tests;
++
++/// <summary>Matches of more than two teams, on the plain map with eight start places.</summary>
++public class TeamsTests
++{
++    private static readonly Catalogue Types = Catalogue.Standard;
++    private static MapPlan Eight => MapFile.Plan(Map.PracticeEight);
++
++    /// <summary>Everybody is a person, so nothing happens by itself.</summary>
++    private static Match Quiet(string teams, MatchMode mode = MatchMode.Bases, ulong seed = 5)
++    {
++        MatchSetup setup = MatchSetup.Teams(seed, Map.PracticeEight, teams, mode: mode);
++        return new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Computer = null, Start = n })] });
++    }
++
++    private static void Destroy(Match match, int side)
++    {
++        World world = match.World;
++        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Team[i] == side && world.TypeOf(i).IsCore) world.Remove(i, EventKind.Destroyed);
++    }
++
++    [Fact]
++    public void Allies_sit_beside_each_other_and_everybody_has_a_place_of_his_own()
++    {
++        var used = new HashSet<string>();
++        foreach (string teams in new[] { "1v1", "1v1v1", "2v2", "2v2v2", "4v4", "1v7", "3v2v1", "1v1v1v1v1v1v1v1", "2v2v2v2" })
++            for (ulong seed = 0; seed < 40; seed++)
++            {
++                MatchSetup setup = MatchSetup.Teams(seed, Map.PracticeEight, teams);
++                int[] seat = Seating.Deal(setup, Eight)!;
++                Assert.Equal(seat, Seating.Deal(setup, Eight));
++                Assert.Equal(seat.Length, seat.Distinct().Count());
++                Assert.All(seat, s => Assert.InRange(s, 0, 7));
++                used.Add(teams + seat[0]);
++                // Going around the map, each side comes once and in one piece.
++                int[] around = [.. Enumerable.Range(0, 8).Select(s => Array.IndexOf(seat, s)).Where(p => p >= 0).Select(p => (int)setup.Players[p].Side)];
++                int changes = Enumerable.Range(0, around.Length).Count(n => around[n] != around[(n + 1) % around.Length]);
++                Assert.Equal(around.Distinct().Count(), changes);
++                if (seat.Length <= 4) for (int a = 0; a < seat.Length; a++) for (int b = 0; b < a; b++) Assert.InRange(Math.Abs(seat[a] - seat[b]), 2, 6);
++            }
++        Assert.Equal(9 * 8, used.Count); // the first player starts everywhere
++    }
++
++    [Fact]
++    public void Whoever_chooses_a_start_place_gets_it()
++    {
++        MatchSetup setup = MatchSetup.Teams(3, Map.PracticeEight, "2v2v1");
++        setup.Players[3] = setup.Players[3] with { Start = 6 };
++        setup.Players[0] = setup.Players[0] with { Start = 1 };
++        int[] seat = Seating.Deal(setup, Eight)!;
++        Assert.Equal((1, 6), (seat[0], seat[3]));
++        Assert.Contains(seat[1], new[] { 0, 2 });
++        Assert.Contains(seat[2], new[] { 5, 7 });
++        Assert.Equal(5, seat.Distinct().Count());
++        setup.Players[2] = setup.Players[2] with { Start = 6 };
++        Assert.Throws<ArgumentException>(() => Seating.Deal(setup, Eight));
++        Assert.Throws<ArgumentException>(() => Seating.Deal(MatchSetup.Teams(1, Map.PracticeEight, "5v4"), Eight));
++        Assert.Throws<ArgumentException>(() => MatchSetup.Teams(1, Map.PracticeEight, "1vx"));
++        Assert.Null(Seating.Deal(Today.Bases(1), MapFile.Plan(Map.PracticeBases)));
++        Assert.Throws<ArgumentException>(() => new Match(MatchSetup.Teams(1, Map.PracticeBases, "1v1v1"))); // two places, three sides
++    }
++
++    [Fact]
++    public void Every_base_starts_on_good_ground()
++    {
++        Match match = Quiet("1v1v1v1v1v1v1v1");
++        World world = match.World;
++        for (int p = 0; p < 8; p++)
++        {
++            int[] own = [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == p)];
++            Assert.Equal([Role.Command, Role.Turret, Role.Tank, Role.Raider, Role.Raider], own.Select(i => world.TypeOf(i).Role));
++            foreach (int i in own)
++            {
++                if (world.TypeOf(i).IsBuilding) Assert.Equal(Footing.Dry, world.Map.FootingOf(world.TypeOf(i), world.CellOf(i)));
++                Assert.True(world.Map.InBase(p, world.CellOf(i)));
++                Assert.False(world.Map.InEnemyBase(p, world.CellOf(i)));
++                for (int side = 0; side < 8; side++) Assert.Equal(side == p, world.Views[side].CanSee(i));
++            }
++        }
++        Assert.Equal(75, match.Players[0].SupplyLimit);
++    }
++
++    [Fact]
++    public void A_team_without_a_building_is_out_and_the_last_team_wins()
++    {
++        Match match = Quiet("1v2v1");
++        World world = match.World;
++        world.KeepEvents = true;
++        match.Step();
++        Destroy(match, 0);
++        match.Step();
++        Assert.Contains(world.Events, e => e.Kind == EventKind.SideOut && e.Unit == 0);
++        Assert.True(match.IsOut(0) && match.Players[0].Out && match.Winner < 0);
++        Assert.DoesNotContain(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.Team[i] == 0);
++        // One of two allies loses everything: the other takes over what is left, and the side goes on.
++        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).IsCore) world.Remove(i, EventKind.Destroyed);
++        world.Events.Clear();
++        match.Step();
++        Assert.True(match.Players[1].Out && !match.IsOut(1) && match.Winner < 0);
++        Assert.DoesNotContain(world.Events, e => e.Kind == EventKind.SideOut);
++        Assert.Contains(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.Team[i] == 1 && world.StartOf(world.Player[i]) == 2 && world.TypeOf(i).Role == Role.Tank);
++        Destroy(match, 1);
++        match.Step();
++        Assert.Equal(2, match.Winner);
++    }
++
++    [Fact]
++    public void When_the_last_teams_fall_together_one_of_them_wins_and_nobody_who_was_out()
++    {
++        Match match = Quiet("1v1v1");
++        Destroy(match, 1);
++        match.Step();
++        Destroy(match, 0);
++        Destroy(match, 2);
++        match.Step();
++        Assert.Contains(match.Winner, new[] { 0, 2 });
++    }
++
++    [Fact]
++    public void A_vent_changes_hands_among_three_teams()
++    {
++        Match match = Quiet("1v1v1", MatchMode.Vents);
++        World world = match.World;
++        int vent = Array.FindIndex(world.Map.Vents, v => v.Start < 0), cell = world.Map.Vents[vent].Cell;
++        int Tank(byte player) => world.Add(Types.Find("halberd"), player, cell);
++        for (int i = 0; i < world.Count; i++) world.Stances[i] = Stance.HoldFire;
++        void Run(int ticks) { for (int t = 0; t < ticks; t++) match.Step(); }
++        int first = Tank(0);
++        world.Stances[first] = Stance.HoldFire;
++        Run(Match.CaptureTime + 5);
++        Assert.Equal((0, 0, 1), (match.Owner[vent], match.Taker[vent], match.VentsTaken[0]));
++        Assert.True(match.Points[0] > 0 && match.Points[1] == 0);
++        world.Remove(first, EventKind.Destroyed);
++        int second = Tank(2);
++        world.Stances[second] = Stance.HoldFire;
++        Run(Match.CaptureTime); // what the first has done is undone, and he still holds it
++        Assert.Equal((0, 0), (match.Owner[vent], match.Capture[vent]));
++        int third = Tank(1);
++        world.Stances[third] = Stance.HoldFire;
++        Run(3);
++        Assert.True(match.Contested[vent]);
++        world.Remove(third, EventKind.Destroyed);
++        Run(Match.CaptureTime + 1);
++        Assert.Equal((2, 2, 1), (match.Owner[vent], match.Taker[vent], match.VentsTaken[2]));
++    }
++
++    [Fact]
++    public void In_a_race_all_vents_lie_on_the_seabed_and_the_first_with_enough_points_wins()
++    {
++        var map = new Map(Map.PracticeEight, 4, MatchMode.Vents);
++        Assert.InRange(map.Vents.Length, 9, 30);
++        Assert.Contains(map.Vents, v => v.Start < 0);
++        Assert.All(map.Vents, v => Assert.True(!map.IsClosed(Mover.Land, v.Cell, 0) && map.IsClosed(Mover.Land, v.Cell, Tide.FloodAt) && !map.IsClosed(Mover.Ship, v.Cell, Tide.FloodAt)));
++        Match match = Quiet("1v1v1", MatchMode.Vents);
++        match.Points[1] = match.PointsToWin * Tide.TicksPerSecond;
++        match.Points[2] = match.Points[1] - 1;
++        match.Step();
++        Assert.Equal(1, match.Winner);
++    }
++
++    [Fact]
++    public void Any_enemy_counts_for_jammers_and_hidden_boats()
++    {
++        Match match = Quiet("1v1v1");
++        World world = match.World;
++        int here = world.Map.Home(0, Mover.Land), drone = world.Add(Types.Find("gull"), 0, here);
++        Assert.False(world.IsJammed(drone));
++        int jammer = Types.All.First(t => t.Jams > 0).Index;
++        world.Add(jammer, 2, here + 3);
++        match.Step();
++        Assert.True(world.IsJammed(drone));
++        int sea = world.Map.Home(0, Mover.Ship), boat = world.Add(Types.All.First(t => t.Dives > 0).Index, 0, sea);
++        Assert.False(world.IsSeenByEnemy(boat));
++        world.Add(Types.Find("lamplighter"), 2, sea + 4);
++        match.Step();
++        Assert.True(world.IsSeenByEnemy(boat) && world.Views[2].CanSee(boat) && !world.Views[1].CanSee(boat));
++    }
++
++    [Fact]
++    public void Safe_ground_is_that_of_everybody_but_the_enemies_and_the_way_there_is_measured_right()
++    {
++        World world = Quiet("2v1").World; // places 0 and 1 are allies, 2 is the enemy, the rest is empty
++        Map map = world.Map;
++        int[] home = [.. Enumerable.Range(0, 8).Select(s => map.Home(s, Mover.Land) + 12)];
++        Assert.Equal([true, true, false, true], home.Take(4).Select(c => map.IsSafe(0, Mover.Land, c)));
++        Assert.Equal([false, false, true, true], home.Take(4).Select(c => map.IsSafe(1, Mover.Land, c)));
++        for (int cell = 0; cell < map.Cells; cell += 977)
++            for (int side = 0; side < 2; side++)
++            {
++                int time = map.RetreatTime(side, Mover.Land, 325, cell);
++                Assert.Equal(map.IsSafe(side, Mover.Land, cell), time == 0);
++            }
++        // Beside the enemy's base it takes longer than for him.
++        int near = Enumerable.Range(0, map.Cells).First(c => map.EverOpen(Mover.Land, c) && map.RetreatTime(1, Mover.Land, 325, c) is > 0 and < 200 && map.IsAtStart(2, c, 10));
++        Assert.True(map.RetreatTime(0, Mover.Land, 325, near) > map.RetreatTime(1, Mover.Land, 325, near));
++    }
++
++    [Theory]
++    [InlineData("2v2v2", MatchMode.Bases, 3)]
++    [InlineData("1v2v1", MatchMode.Vents, 1)]
++    public void A_match_of_several_teams_can_be_played_again(string teams, MatchMode mode, int minutes)
++    {
++        MatchSetup setup = MatchSetup.Teams(9, Map.PracticeEight, teams, mode: mode);
++        var first = new Match(setup);
++        for (int t = 0; t < minutes * 1200; t++) first.Step();
++        var again = new Match(setup, replay: true);
++        int next = 0;
++        while (again.World.Tick < first.World.Tick)
++        {
++            while (next < first.Log.Count && first.Log[next].Tick == again.World.Tick) again.Give(first.Log[next++].Command);
++            again.Step();
++        }
++        Assert.True(first.Log.Count > 20);
++        Assert.Equal(first.Fingerprint(), again.Fingerprint());
++    }
++
++    [Fact]
++    public void A_map_file_with_a_mistake_is_refused()
++    {
++        MapPlan plan = Eight;
++        Assert.Same(plan, MapFile.Checked(plan));
++        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Starts = [plan.Starts[0]] }));
++        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Mirror = true }));
++        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Vents = [plan.Vents[0] with { Names = ["One"] }] }));
++        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Salvage = [[]] }));
++        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Vents = [.. Enumerable.Repeat(plan.Vents[0], 7)] }));
++        Assert.True(plan.Forts!.Single().Great);
++    }
++}
