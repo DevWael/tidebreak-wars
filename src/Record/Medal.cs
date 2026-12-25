@@ -110,11 +110,11 @@ public sealed class Medal
 
         // Pearl: for the best.
         Once("admiral", "Admiral of the Shore", MedalRank.Pearl, "Win a match with bases against an Admiral.", m => Beat(m, BotLevel.Admiral) && Bases(m)),
-        Once("second-flood", "Before the Second Flood", MedalRank.Pearl, "Win with bases on Hard in less than 12 minutes. Then a normal sea has only come once.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < SecondFlood, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
+        Once("second-flood", "Before the Second Flood", MedalRank.Pearl, "Win with bases on Hard in less than 12 minutes, before the sea comes twice.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < SecondFlood, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
         Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat an Admiral through two whole Floods, without a unit lost to the sea.", m => Dry(m, BotLevel.Admiral, 2), tide: true, near: m => LostToSea(m, BotLevel.Admiral, 2)),
         Once("not-one-stone", "Not One Stone", MedalRank.Pearl, "Beat an Admiral with bases, without a building lost.", m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: 0 }, witness: true, near: m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: var lost } ? (lost, $"{lost:N0} {(lost == 1 ? "building" : "buildings")} lost") : null),
         Once("two-to-one", "Two to One", MedalRank.Pearl, "Win a match for vents against an Admiral with twice his points.", m => Beat(m, BotLevel.Admiral) && Vents(m) && m.OwnTeam.Points >= 2 * TheirPoints(m), near: m => Beat(m, BotLevel.Admiral) && Vents(m) ? (TheirPoints(m), $"{m.OwnTeam.Points:N0} to {TheirPoints(m):N0}") : null),
-        Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win five matches in a row on Hard or better. Easier ones do not count.", 5, "wins in a row", m => Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
+        Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win five matches in a row on Hard or better. Easier ones do not count.", 5, "wins, best row", m => Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
     ];
 
     private static int TheirPoints(PlayedMatch match) => match.Teams.Where((_, team) => team != match.Own.Team).Max(t => t.Points);

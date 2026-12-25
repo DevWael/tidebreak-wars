@@ -255,7 +255,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
         AddHabits(Habit.AllAbilities, Habit.PauseAway);
-        Choice("Record", "Your record", "On: every finished match is saved, and the result says what is a new best. No praise: saved, but without a word about it. Off: new matches are not saved. What is there stays until you delete it on the page Your record.",
+        Choice("Record", "Your record", "On: every finished match is saved, and the result shows new medals and what is a new best. No praise: saved, medals too, but without a word about it. Off: new matches are not saved and bring no medals. What is there stays until you delete it on the page Your record.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";

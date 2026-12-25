@@ -5,20 +5,22 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Your record: what all finished matches come to, a table by country, level, map and kind of match, and the last matches.</summary>
-public sealed partial class RecordScreen : Control
+/// <summary>Your record: what all finished matches come to, a table by country, level, map and kind of match, and the last matches. Its second page shows the medals.</summary>
+/// <param name="medals">It begins with the medals.</param>
+public sealed partial class RecordScreen(bool medals = false) : Control
 {
     public event Action? Closed, Play;
 
     /// <summary>More are saved, but nobody reads further back, and each one costs time to show.</summary>
     private const int MostShown = 50;
-    private const string NotSaved = "New matches are not saved now. Switch it on in Settings, Gameplay.";
+    private const string NotSaved = "New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.";
     private static readonly Color Soft = new("d3e2ea"), Won = new("7fd6a2"), Lost = new("ff9a86");
     private static readonly string[] Groups = ["Countries", "Levels", "Maps", "Kinds of match"];
 
     // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
     private bool _tight;
     private int _group;
+    private bool _medals = medals;
     private Control? _question;
     private VBoxContainer _table = null!;
     private Action _fit = () => { };
@@ -41,9 +43,11 @@ public sealed partial class RecordScreen : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", "Your record", empty ? "Every match that you finish" : $"{Count(tally.All.Matches, "match", "matches")} since {Day(book.Matches.Min(m => m.Ended))}", dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", "Your record", _medals ? "Each medal is won in a match that you play to its end" : empty ? "Every match that you finish" : $"{Count(tally.All.Matches, "match", "matches")} since {Day(book.Matches.Min(m => m.Ended))}", dark: 0.58f);
         AddChild(root);
-        if (empty) AddNothing(body);
+        AddPages(body.GetChild<HBoxContainer>(0), book);
+        if (_medals) AddMedals(body, book);
+        else if (empty) AddNothing(body);
         else
         {
             AddTiles(body, tally);
@@ -54,6 +58,7 @@ public sealed partial class RecordScreen : Control
         }
         HBoxContainer foot = Menu.Row(body, 18);
         Menu.Key(foot, "Back", () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        if (_medals) { AddMedalNotes(foot, book); return; }
         // What went wrong with the file, or else what counts here.
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
         HBoxContainer line = Menu.Row(foot, 12);
@@ -72,6 +77,162 @@ public sealed partial class RecordScreen : Control
         key.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         key.OffsetRight = -18;
         if (asked) Ask();
+    }
+
+    private void AddPages(HBoxContainer head, RecordBook book)
+    {
+        Menu.Gap(head);
+        VBoxContainer right = Menu.Column(head, 0);
+        right.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Button[] pages = Menu.Choice(right, ["Matches", "Medals"], _medals ? 1 : 0, page => { if (_medals == (page == 1)) return; _medals = page == 1; Callable.From(Build).CallDeferred(); }, 250, 50, 22);
+        string[] says = [$"{book.Matches.Count:N0}", $"{book.Medals.Count(m => m.Won != null)} of {book.Medals.Count}"];
+        for (int n = 0; n < 2; n++)
+        {
+            pages[n].Alignment = HorizontalAlignment.Left;
+            Label count = Menu.Words(pages[n], says[n], 19, (n == 1) == _medals ? Menu.Ink : Soft, Look.Strong);
+            count.HorizontalAlignment = HorizontalAlignment.Right;
+            count.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            count.OffsetRight = -18;
+        }
+    }
+
+    // ---- The medals ----
+
+    /// <summary>A column for each rank. When there are more medals than fit, it always shows whole rows.</summary>
+    private void AddMedals(VBoxContainer into, RecordBook book)
+    {
+        const int between = 10;
+        VBoxContainer panel = Menu.Panel(into, _tight ? 4 : 8, 0, false, _tight ? 14 : 20, _tight ? 10 : 16);
+        ((Control)panel.GetParent()).SizeFlagsVertical = SizeFlags.ExpandFill;
+        MedalState[][] ranks = [.. Enum.GetValues<MedalRank>().Select(rank => book.Medals.Where(m => m.Medal.Rank == rank).ToArray())];
+        var edge = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        panel.AddChild(edge);
+        HBoxContainer heads = Menu.Row(edge, between);
+        foreach (MedalState[] rank in ranks)
+        {
+            MedalRank which = (MedalRank)Array.IndexOf(ranks, rank);
+            HBoxContainer head = Menu.Row(heads, 10);
+            (head.SizeFlagsHorizontal, head.CustomMinimumSize) = (SizeFlags.ExpandFill, new Vector2(100, 34));
+            head.AddChild(new Control { CustomMinimumSize = new Vector2(0, 0), MouseFilter = MouseFilterEnum.Ignore });
+            head.AddChild(new MedalPicture("", which, true) { CustomMinimumSize = new Vector2(32, 32) });
+            Menu.Heading(head, which.ToString(), 27, MedalArt.Light(which)).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Words(head, $"{rank.Count(m => m.Won != null)} of {rank.Length} won", 19, Menu.Ink, Look.Strong);
+            head.AddChild(new Control { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+        }
+        (ScrollContainer scroll, VBoxContainer list) = Scroll(panel, 0);
+        int rows = ranks.Max(r => r.Length), gap = _tight ? 5 : 8;
+        list.AddThemeConstantOverride("separation", gap);
+        var cards = new List<Card>();
+        for (int n = 0; n < rows; n++)
+        {
+            HBoxContainer row = Menu.Row(list, between);
+            foreach (MedalState[] rank in ranks)
+                if (n < rank.Length) cards.Add(new Card(row, rank[n], _tight));
+                else row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(100, 0), MouseFilter = MouseFilterEnum.Ignore });
+        }
+        VScrollBar bar = scroll.GetVScrollBar();
+        bar.VisibilityChanged += () => edge.AddThemeConstantOverride("margin_right", bar.Visible ? 10 : 0);
+        scroll.Resized += Fit;
+        scroll.GuiInput += input =>
+        {
+            // One turn of the wheel is one row.
+            if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel || !bar.Visible) return;
+            bar.Value += bar.Step * (wheel.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
+            scroll.AcceptEvent();
+        };
+
+        void Fit()
+        {
+            float wide = (scroll.Size.X - 10 - 3 * between) / 4, room = scroll.Size.Y + gap, side = _tight ? 68 : Mathf.Clamp(Mathf.Round(wide * 0.23f), 68, 124);
+            float least = Mathf.Ceil(cards.Max(c => c.High(wide, side))) + gap, high = Mathf.Floor(room / Mathf.Clamp(Mathf.Floor(room / least), 1, rows));
+            foreach (Card card in cards) card.Fit(high - gap, side);
+            list.CustomMinimumSize = new Vector2(0, rows * high - gap + Mathf.PosMod(room, high)); // so that the last row can come to the lower edge
+            bar.Step = high;
+        }
+    }
+
+    /// <summary>One medal: its picture, its name, what it asks for, and how far it is.</summary>
+    private sealed class Card
+    {
+        private const int Sides = 9, Above = 3, Space = 11, Letters = 18;
+        private readonly PanelContainer _field;
+        private readonly MedalPicture _picture;
+        private readonly string _about;
+
+        public Card(HBoxContainer into, MedalState state, bool tight)
+        {
+            Medal medal = state.Medal;
+            bool won = state.Won != null;
+            Color light = MedalArt.Light(medal.Rank);
+            _about = medal.About;
+            _field = Menu.Field(into, Sides, Above, won ? new Color(light, 0.55f) : null);
+            (_field.Name, _field.SizeFlagsHorizontal, _field.CustomMinimumSize) = ("Medal", SizeFlags.ExpandFill, new Vector2(100, 0));
+            if (_field.GetThemeStylebox("panel") is StyleBoxFlat style) style.BgColor = won ? new Color(light, 0.13f) : new Color(0, 0, 0, 0.22f);
+            HBoxContainer row = Menu.Row(_field, Space);
+            row.AddChild(_picture = new MedalPicture(medal, won) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            // The names of a row stand in one line, and so does how far each medal is.
+            VBoxContainer words = Menu.Column(row, 0, true);
+            HBoxContainer head = Menu.Row(words, 6);
+            Cut(Menu.Words(head, medal.Name, 20, won ? light : Menu.Ink, Look.Strong));
+            if (medal.Tide) Menu.Sign(head, "wave", 20, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Label about = Menu.Words(words, medal.About, Letters, won ? Menu.Ink : Soft, wrap: 60);
+            about.AddThemeConstantOverride("line_spacing", -1);
+            Menu.Gap(words);
+            HBoxContainer foot = Menu.Row(words, 8);
+            if (state.Won is { } match)
+            {
+                Menu.Sign(foot, "check", 18, Won).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+                Cut(Menu.Words(foot, $"{Date(match.Ended)}, {NameOf(2, match.Map)}", Letters, Won));
+                if (!tight) foot.AddChild(new Sign(0, match.Own.Country ?? "") { CustomMinimumSize = new Vector2(30, 19), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            }
+            else if (medal.Goal > 1)
+            {
+                foot.AddChild(new Way(state.Progress / (float)medal.Goal) { CustomMinimumSize = new Vector2(40, 10), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+                Menu.Words(foot, $"{state.Progress:N0} of {medal.Goal:N0} {medal.Counts}", Letters, state.Progress > 0 ? Menu.Gold : Menu.Quiet);
+            }
+            else Cut(Menu.Words(foot, state.Closest == "" ? "Not yet" : $"Closest: {state.Closest}", Letters, state.Closest == "" ? Menu.Quiet : Menu.Gold));
+        }
+
+        /// <summary>How high it has to be when it is so wide.</summary>
+        public float High(float wide, float side)
+        {
+            float room = wide - 2 * Sides - Space - side - 3, line = Look.Letters.GetHeight(Letters);
+            float about = Look.Letters.GetMultilineStringSize(_about, HorizontalAlignment.Left, room, Letters).Y, lines = Mathf.Round(about / line);
+            return Mathf.Max(side, Look.Strong.GetHeight(20) + about - lines + 1 + line) + 2 * Above + 2;
+        }
+
+        public void Fit(float high, float side) => (_field.CustomMinimumSize, _picture.CustomMinimumSize) = (new Vector2(100, high), Vector2.One * Mathf.Min(side, high - 2 * Above));
+    }
+
+    /// <summary>How far a medal is.</summary>
+    private sealed partial class Way(float share) : Control
+    {
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+
+        public override void _Draw()
+        {
+            var box = new Rect2(0, Mathf.Floor(Size.Y / 2) - 5, Size.X, 10);
+            Look.Bar(this, box, share, Menu.Gold);
+            DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.30f), false, 1);
+        }
+    }
+
+    // What the small wave means, and below it the one thing that is most worth knowing.
+    private static void AddMedalNotes(HBoxContainer foot, RecordBook book)
+    {
+        VBoxContainer notes = Menu.Column(foot, 0, true);
+        notes.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        HBoxContainer tide = Menu.Row(notes, 8);
+        Menu.Sign(tide, "wave", 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Words(tide, "Medals with this sign need a sea that comes and goes. They cannot be won while it stands still.", 18, Soft);
+        bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
+        string more = trouble ? book.Trouble : off ? NotSaved : book.Matches.Any(m => m.Deeds == null) && book.Medals.Any(m => m.Won == null && m.Medal.NeedsWitness) ? "Matches from before the medals did not note everything, so they cannot count for some of them." : "";
+        if (more == "") return;
+        HBoxContainer line = Menu.Row(notes, 8);
+        if (trouble || off) Menu.Sign(line, "warning", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        else line.AddChild(new Control { CustomMinimumSize = new Vector2(22, 0), MouseFilter = MouseFilterEnum.Ignore });
+        Label words = Cut(Menu.Words(line, more, 18, trouble || off ? new Color("ffdf9e") : Soft));
+        words.Name = trouble ? "Trouble" : "Counts";
     }
 
     // ---- Nothing yet ----
@@ -323,10 +484,11 @@ public sealed partial class RecordScreen : Control
     /// <summary>Nothing is deleted without this question.</summary>
     public void Ask()
     {
-        if (_question != null || Records.Book.Matches.Count == 0) return;
+        if (_question != null || _medals || Records.Book.Matches.Count == 0) return;
         Sum all = Records.Book.Tally.All;
+        int medals = Records.Book.Medals.Count(m => m.Won != null);
         (_question, VBoxContainer body) = Menu.Question(this, "Delete the record?", 760, Keep);
-        Menu.Words(body, $"{Count(all.Matches, "match", "matches")}, {Count(all.Won, "win", "wins")} and every best time will be gone.\nThey cannot be brought back.", 21);
+        Menu.Words(body, $"{Count(all.Matches, "match", "matches")}, {Count(all.Won, "win", "wins")}{(medals == 0 ? "" : $", {Count(medals, "medal", "medals")}")} and every best time will be gone.\nThey cannot be brought back.", 21);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
         Menu.Key(row, "Delete", Delete, 280, 58, Menu.Kind.Danger, 24);

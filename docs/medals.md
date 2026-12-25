@@ -36,7 +36,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Gold | From the Ruins | Win with bases on Hard, although you lost 4 buildings on the way. |
 | Gold | Ten Flags | Win with ten different countries, on Medium or better. |
 | Pearl | Admiral of the Shore | Win a match with bases against an Admiral. |
-| Pearl | Before the Second Flood ~ | Win with bases on Hard in less than 12 minutes. Then a normal sea has only come once. |
+| Pearl | Before the Second Flood ~ | Win with bases on Hard in less than 12 minutes, before the sea comes twice. |
 | Pearl | Nothing for the Sea ~ | Beat an Admiral through two whole Floods, without a unit lost to the sea. |
 | Pearl | Not One Stone | Beat an Admiral with bases, without a building lost. |
 | Pearl | Two to One | Win a match for vents against an Admiral with twice his points. |
