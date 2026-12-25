@@ -246,7 +246,7 @@ public sealed partial class RecordScreen : Control
             Menu.Words(row, "not played yet", 18, new Color(Menu.Quiet, 0.75f));
             return (field, picture, null);
         }
-        Label about = Cut(Menu.Words(words, $"Last played {Date(sum.Last!.Ended)}", 18, Soft));
+        Label about = Cut(Menu.Words(words, $"Last {Date(sum.Last!.Ended)}", 18, Soft));
         Right(Menu.Words(row, $"{sum.Matches:N0}", 20), Small);
         Right(Menu.Words(row, $"{sum.Won:N0}", 20, sum.Won > 0 ? Won : Menu.Quiet), Small);
         Right(Menu.Words(row, $"{sum.Lost:N0}", 20, sum.Lost > 0 ? Lost : Menu.Quiet), Small);

@@ -99,6 +99,8 @@ The first match with a base shows hints from the first power plant to the first 
 
 **Your record** is on the first screen: matches, wins and losses by country, level, map and kind of match, the fastest win, the longest match, what the sea took, and your last matches. The result says when something was a new best. A match that you leave does not count. It is saved [on your computer](docs/record.md), and you can delete it there.
 
+![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
+
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
 | Level | How it leads | Units in each wave | Largest army |
