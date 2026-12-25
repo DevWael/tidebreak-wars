@@ -105,7 +105,7 @@ public sealed class Medal
         Most("rock-in-the-surf", "Rock in the Surf", MedalRank.Gold, "Hold 5 vents from the first to the last moment of a Flood, and win on Hard.", 5, "vents", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.HeldFlood ?? 0, tide: true),
         Most("high-water-raid", "High-Water Raid", MedalRank.Gold, "Destroy 5 enemy buildings during one Flood, and win on Hard.", 5, "buildings", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.FloodRaid ?? 0, tide: true),
         Once("against-the-current", "Against the Current", MedalRank.Gold, "Win a match for vents on Hard after you were 100 points behind.", m => Beat(m, BotLevel.Hard) && Vents(m) && m.Deeds is { Behind: >= 100 }, witness: true),
-        Once("clean-hands", "Clean Hands", MedalRank.Gold, "The enemy fires a weapon of mass destruction. You fire none, and win on Hard.", m => Beat(m, BotLevel.Hard) && m.Deeds is { EnemyStrikes: > 0, Strikes: 0 }, witness: true),
+        Most("from-the-ruins", "From the Ruins", MedalRank.Gold, "Win with bases on Hard, although you lost 4 buildings on the way.", 4, "buildings", m => Beat(m, BotLevel.Hard) && Bases(m), m => m.Deeds?.BuildingsLost ?? 0),
         Each("ten-flags", "Ten Flags", MedalRank.Gold, "Win with ten different countries, on Medium or better.", 10, "countries", m => Beat(m, BotLevel.Medium) ? m.Own.Country : null),
 
         // Pearl: for the best.
