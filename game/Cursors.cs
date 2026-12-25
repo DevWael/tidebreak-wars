@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The mouse pointer says what a click will do, and whether the sea will be in the way.</summary>
 public static class Cursors
 {
-    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn, Sell, Repair }
+    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn, Sell, Repair, Patrol, Circle, Escort }
 
     private const string Edge = "stroke='#06121a' stroke-linejoin='round' stroke-linecap='round'";
 
@@ -65,6 +65,10 @@ public static class Cursors
         Shape.Dries => Arrows("#ff5a48") + Badge("anchor", "#f0d28a"),
         Shape.Sell => Tooled("sell", "#f5b041"),
         Shape.Repair => Tooled("repair", "#7df08f"),
+        // A dot in the middle says which point is meant.
+        Shape.Patrol => Twice("<path d='M4 7.500h15M15.500 3.500l4 4-4 4M20 16.500H5M8.500 12.500l-4 4 4 4'/>", "#f5d76e") + "<circle cx='12' cy='12' r='1.700' fill='#f5d76e'/>",
+        Shape.Circle => Twice("<path d='M19.500 12a7.500 7.500 0 1 1-2.300-5.400M18.500 2.500v5h-5'/>", "#f5d76e") + "<circle cx='12' cy='12' r='1.700' fill='#f5d76e'/>",
+        Shape.Escort => Twice("<path d='M8.500 3.500L3.500 5.500v6.500c0 4.200 2 6.700 5 8.500M15.500 3.500l5 2v6.500c0 4.200-2 6.700-5 8.500'/>", "#5cf07a") + "<circle cx='12' cy='12' r='2.200' fill='#5cf07a' stroke='#06121a'/>",
         Shape.Turn => Twice("<path d='M5 12a7 7 0 1 1 2.5 5.4M5 7v5h5'/>", "#eaf4f8"),
         _ => $"<path d='M2.5 2l15.5 9.4-6.8 1.5-3.7 6z' fill='#eaf4f8' {Edge} stroke-width='1.3'/>",
     } + (later && shape is not (Shape.Floods or Shape.Dries) ? "<circle cx='19' cy='19' r='4.6' fill='#06121a'/><path d='M19 16.4v5.2M16.4 19h5.2' fill='none' stroke='#eaf4f8' stroke-width='1.6' stroke-linecap='round'/>" : "");

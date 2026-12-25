@@ -127,6 +127,8 @@ The first match with a base shows hints from the first power plant to the first 
 | **B** | Units go back to safe ground |
 | Hold **V** | Shows what floods and what dries |
 | **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
+| **M** | Patrol: click a point, with Shift more of them. They go there and back and fight on the way. A click on the start makes it a circle. What the sea closes is left out |
+| **/**, or right-click a friend | Escort: they stay with him, at his speed, and protect him. With the key also a building |
 | **P** | The match stands still while you look around and give orders |
 | **,** and **.** | Slower and faster: 0.5, 0.75, 1, 1.5, 2, 4, 8 and 16 times. A computer that cannot keep up plays as fast as it can |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |

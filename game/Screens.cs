@@ -31,6 +31,7 @@ public partial class Screens(Main main, string folder) : Node
         await LargeBase();
         await Army();
         await Fleet();
+        await Patrol();
         await Strike();
         await Ends();
         await NewMedals();
@@ -176,6 +177,44 @@ public partial class Screens(Main main, string folder) : Node
         await Mouse(960, 470);
         await Pass(1);
         await Save("fleet");
+    }
+
+    /// <summary>A patrol there and back, a circle, an escort, and a plan with all of them.</summary>
+    private async Task Patrol()
+    {
+        if (!Wants("patrol")) return;
+        Open(MatchSetup.Duel(3));
+        await Settle();
+        Map map = _battle.Map;
+        Snapshot now = _battle.Now;
+        int home = map.Home(0, Mover.Land);
+        Vector3 tanks = now.Place[Mine(i => now.Kind[i] == Mover.Tank)];
+        // Dry places in front of the tanks, towards the enemy.
+        int At(float right, float down) => Enumerable.Range(0, map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)).MinBy(c => new Vector2(Map.CentreX(c) / 1000f, Map.CentreY(c) / 1000f).DistanceSquaredTo(new Vector2(tanks.X + right, tanks.Z + down)));
+        int a = At(45, -22), b = At(62, 30), c = At(16, 46);
+        _battle.LookFrom(new Vector2(tanks.X + 28, tanks.Z + 14), 125, 0);
+        int[] army = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] == Mover.Tank)];
+        int first = _battle.CellOf(now.Place[army[0]]);
+        await Pass(7); // the words of the start go away
+        void Points(int[] units, params int[] cells) { _battle.SelectOnly(units.Contains<int>); _battle.SelectAll(Mover.Land); _battle.SelectOnly(units.Contains<int>); foreach (int cell in cells) _battle.Give(OrderKind.Patrol, cell, -1, true); }
+        Points(army[..4], a, b);
+        await Mouse(300, 700);
+        await Pass(4);
+        await Save("patrol-there-and-back");
+        _battle.Submit(new Command(Battle.Player, OrderKind.Patrol, first, -1, army[..4], CellEnd: first, Queue: true));
+        await Pass(4);
+        await Save("patrol-circle");
+        _battle.SelectOnly(army[^1]);
+        _battle.Give(OrderKind.Escort, _battle.CellOf(_battle.Now.Place[army[0]]), army[0]);
+        await Pass(9);
+        await Save("patrol-escort");
+        _battle.SelectOnly(army[^2]);
+        await Tap(Key.Z);
+        _battle.Give(OrderKind.Move, c, -1);
+        Points([army[^2]], a, b);
+        _battle.Give(OrderKind.Escort, _battle.CellOf(_battle.Now.Place[army[^3]]), army[^3], true);
+        await Pass(2);
+        await Save("patrol-planned");
     }
 
     /// <summary>Choosing the target of a weapon of mass destruction.</summary>

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 // Turns what the player wants into orders for the rules.
 public partial class Battle
 {
-    /// <summary>The order that waits for a click, after A, D or G.</summary>
+    /// <summary>The order that waits for a click, after A, D, G, M or /.</summary>
     public OrderKind? Pending { get; private set; }
     public bool Planning { get; private set; }
     public Command? LastOrder { get; private set; }
@@ -80,9 +80,10 @@ public partial class Battle
         if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Placing >= 0 || Tool != Tool.None || Selected.All(i => Now.Kind[i] == Mover.Fixed) || Pointer is not { } place) return (OrderKind.None, -1, false);
         bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
         if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
-        if (Pending != null) return (Pending.Value, CellAt(place), later);
+        if (Pending != null) return (Pending.Value, Pending == OrderKind.Escort && Friend(HoverUnit) ? CellAt(Now.Place[HoverUnit]) : CellAt(place), later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
+        if (Followed(HoverUnit)) return (OrderKind.Escort, CellAt(Now.Place[HoverUnit]), later);
         return Now.Team[HoverUnit] == Player ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }
 
@@ -139,6 +140,7 @@ public partial class Battle
     {
         if (Selected.Count == 0) return;
         OrderKind? pending = Pending;
+        if (pending == OrderKind.Escort && !force) { EscortAt(UnitAt(screen, Player), queue); return; }
         EndPending(queue);
         int unit = UnitAt(screen, force ? null : 1 - Player);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
@@ -148,20 +150,25 @@ public partial class Battle
             Mark(Now.Place[friend], new Color("7fd0ff"));
             return;
         }
+        if (pending == null && !force && UnitAt(screen, Player) is var ally && Followed(ally)) { EscortAt(ally, queue); return; }
         if (GroundUnder(screen) is not { } place) return;
+        if (pending == OrderKind.Patrol && !force) { PatrolTo(place, queue); return; }
         if (pending == null && !force && SetRally(CellAt(place))) return;
         OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
         Give(kind, CellAt(place), -1, queue);
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
+    /// <summary>The cell of a place on the ground.</summary>
+    public int CellOf(Vector3 place) => CellAt(place);
     private int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
 
     /// <summary>An order given on the minimap.</summary>
     public void OrderToPlace(Vector3 place, bool queue)
     {
         if (Selected.Count == 0 || Pending == null && SetRally(CellAt(place))) return;
-        Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
+        if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
+        if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
     }
 
@@ -176,13 +183,13 @@ public partial class Battle
         if (Selected.Count > 0) Submit(new Command(Player, kind, cell, target, [.. Selected.Order()], Queue: queue || Planning && kind is not (OrderKind.SetStance or OrderKind.None)));
     }
 
-    private void Submit(Command order)
+    public void Submit(Command order)
     {
         if (_demo) return;
         (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
         if (Planning && order.Kind == OrderKind.None) TakeFromPlan(order.Units.Contains); // Stop takes back the plan too
-        if (Book.Note(order) is { } step) _notes[order] = step;
+        if (Book.Note(order) is { } step) { _notes[order] = step; if (order.Kind == OrderKind.Escort) step.TargetId = Now.Id[order.Target]; }
         _orderTime = _time;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
@@ -192,7 +199,7 @@ public partial class Battle
         string? answer = order.Kind switch
         {
             OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire => "attack",
-            OrderKind.Move or OrderKind.Scatter => "move",
+            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort => "move",
             OrderKind.Retreat or OrderKind.Reverse => "retreat",
             // Tanks that are locked down drive off again, so they answer as if told to move.
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",

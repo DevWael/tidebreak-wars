@@ -298,9 +298,9 @@ Units are equally clever on both sides and at every difficulty level.
 | Attack | Right-click an enemy | Pursues that target. When it is lost from sight, the unit goes to where it was last seen, and gives up there. Ignores others unless it cannot reach the target. |
 | Force fire | Ctrl + click | Fires at a unit, an ally or the ground. Splash weapons shell the spot. The only way to fire at a radar contact. Goes on until told otherwise, or for 10 s when more orders wait. |
 | Force move | G, then click | Moves even if an enemy is under the mouse. |
-| Patrol | KEYP, then click | Goes there and back for ever and fights on the way. Shift + click adds points; a click on the first point makes it a circle. A point that the sea has closed is left out. |
-| Escort | Right-click a friend, or KEYE, then click | Stays beside him at his speed and fights what attacks him. |
 | Reverse | D, then click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
+| Patrol | M, then click | Goes there and back for ever and fights on the way. Shift adds points, and a click on the first one closes the way into a circle. Points that the sea closes are left out. With other orders behind it, it goes round once. |
+| Escort | / and click a friend, or right-click a friend | Stays with a unit or a building, at its speed, and fights what comes near. Ends when the friend is lost. |
 | Stop | S | Cancels all orders and keeps the stance. |
 | Scatter | X | The group spreads out 10 m from its centre. |
 | Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |

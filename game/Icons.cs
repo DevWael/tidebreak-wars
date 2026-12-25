@@ -12,6 +12,8 @@ public static class Icons
     private static readonly Dictionary<string, string> Shapes = new()
     {
         ["o-attack"] = "<path fill='#fff' d='M3 2l4.500 1L16.500 13l1.800-1.800 1.900 1.900-2.900 2.900 4.200 4.200-1.800 1.800-4.200-4.200-2.900 2.900-1.900-1.900L12.500 17 3.900 7zM21 2l-4.500 1-3.300 3.700 2.700 3L20 6.500zM8.300 12.200L7.500 13l-1.800-1.800-1.900 1.900L6.700 16l-4.200 4.200L4.300 22l4.200-4.200 2.900 2.900 1.900-1.900L11 16.500z'/>",
+        ["o-patrol"] = "<path fill='#fff' d='M15 1.500L22.500 7.500 15 13.500V9.800H2.500V5.200H15zM9 10.500v3.700h12.500v4.600H9v3.700L1.500 16.500z'/>",
+        ["o-escort"] = "<path fill='#fff' d='M7.500 2L1.500 4.300v7.200c0 5 2.300 8.300 6 10.500zM16.500 2l6 2.300v7.200c0 5-2.300 8.300-6 10.500zM12 4.500l2.800 5.500v8.500H9.200V10z'/>",
         ["o-back"] = "<path fill='#fff' d='M9.500 2.500L1.500 10.500l8 8v-5.200h5c2.200 0 3.500 1.300 3.500 3.500v5h4.500v-5.500c0-4.500-3-7.800-7.500-7.800H9.500z'/>",
         ["o-stop"] = "<path fill='#fff' fill-rule='evenodd' d='M8 1.500h8L22.500 8v8L16 22.500H8L1.500 16V8zM7 7v10h10V7z'/>",
         ["o-spread"] = "<path fill='#fff' d='M2 2h7.500L7.200 4.300 10.500 7.600 7.600 10.500 4.300 7.200 2 9.500zM22 2v7.500l-2.300-2.300-3.300 3.300-2.900-2.900 3.300-3.300L14.500 2zM2 22v-7.500l2.300 2.300 3.300-3.300 2.900 2.900-3.300 3.300L9.500 22zM22 22h-7.500l2.300-2.300-3.300-3.300 2.900-2.900 3.300 3.300 2.300-2.300z'/><circle fill='#fff' cx='12' cy='12' r='1.900'/>",
@@ -43,6 +45,8 @@ public static class Icons
         ["attack"] = $"<circle {Line} cx='12' cy='12' r='7'/><path {Line} d='M12 1.6v6M12 16.4v6M1.6 12h6M16.4 12h6'/>",
         ["fight"] = $"<path {Line} d='M4 5l8 7-8 7M12 5l8 7-8 7'/>",
         ["reverse"] = $"<path {Line} d='M20 18v-5c0-3-2-5-5-5H4M4 8l5-5M4 8l5 5'/>",
+        ["patrol"] = $"<path {Line} d='M3.500 8h16M15 3.500L19.500 8 15 12.500M20.500 16h-16M9 11.500L4.500 16 9 20.500'/>",
+        ["escort"] = $"<path {Line} d='M8 3L3 5v7c0 4.300 2 7 5 9M16 3l5 2v7c0 4.300-2 7-5 9'/><circle fill='#fff' cx='12' cy='12' r='3'/>",
         ["home"] = $"<path {Line} d='M3 12l9-8 9 8M6 10v10h12V10'/>",
         ["scatter"] = $"<path {Line} d='M9 9L3 3M3 3v5M3 3h5M15 9l6-6M21 3v5M21 3h-5M9 15l-6 6M3 21v-5M3 21h5M15 15l6 6M21 21v-5M21 21h-5'/>",
         ["ability"] = "<path fill='#fff' d='M13.6 1.5L4.5 13.6h6L9 22.5l10-13h-6.4z'/>",
@@ -120,6 +124,6 @@ public static class Icons
     public static string Of(OrderKind kind) => kind switch
     {
         OrderKind.AttackMove => "fight", OrderKind.Attack or OrderKind.ForceFire => "attack", OrderKind.Reverse => "reverse",
-        OrderKind.Retreat => "home", OrderKind.Scatter => "scatter", OrderKind.Ability => "ability", OrderKind.AwaitTide => "wave", _ => "move",
+        OrderKind.Retreat => "home", OrderKind.Scatter => "scatter", OrderKind.Ability => "ability", OrderKind.AwaitTide => "wave", OrderKind.Patrol => "patrol", OrderKind.Escort => "escort", _ => "move",
     };
 }
