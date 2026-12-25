@@ -95,8 +95,8 @@ public sealed partial class Builder
         var taken = new HashSet<int>();             // only asked, never gone through. Orders of this look count from the next tick on
         foreach (int gun in _mine)
         {
-            if (_role[gun] != Post.Attacker || !NeedsCompany(_world.TypeOf(gun)) || (escorts + 1) * 5 > attackers || HasEscort(gun)) continue;
-            int best = _mine.Where(i => _role[i] == Post.Attacker && _world.TypeOf(i).Role is Role.Tank or Role.Raider && _world.Kind[i] is Mover.Land or Mover.Hover && !taken.Contains(i) && !_world.HasStanding(i) && _world.Aim[i] < 0
+            if (_role[gun] != Post.Attacker || !NeedsCompany(_world.TypeOf(gun)) || (escorts + 1) * 4 > attackers || HasEscort(gun)) continue;
+            int best = _mine.Where(i => _role[i] == Post.Attacker && _world.TypeOf(i) is { Damage: > 0, OneWay: false } type && !NeedsCompany(type) && _world.Kind[i] is Mover.Land or Mover.Hover && _world.SpeedOf(i) * 5 >= _world.SpeedOf(gun) * 4 && !taken.Contains(i) && !_world.HasStanding(i) && _world.Aim[i] < 0
                 && _world.DistanceBetween(i, gun) < 60_000L * 60_000 && _world.Health[i] > _world.TypeOf(i).Health * 50).OrderBy(i => _world.DistanceBetween(i, gun)).FirstOrDefault(-1);
             if (best < 0) continue;
             escorts++;
@@ -107,7 +107,7 @@ public sealed partial class Builder
         {
             if (_role[runner] != Post.Runner || _way[runner] < 0 || Far(Base, _way[runner]) < 90_000L * 90_000 || HasEscort(runner)) continue;
             int[] spare = Spare();
-            if (spare.Length < RaidParty + 1) break;
+            if (spare.Length < 2) break;
             int best = spare.MinBy(i => _world.DistanceBetween(i, runner));
             _role[best] = Post.Escort;
             GoWith(best, runner);
