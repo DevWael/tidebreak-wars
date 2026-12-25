@@ -17,7 +17,7 @@ internal static class Played
     public static PlayedMatch One(int n, string result = PlayedMatch.Win, double seconds = 600, string? country = "france", string level = "Medium", string map = "Wadden Sea", string kind = "Bases") => new()
     {
         Ended = Start.AddHours(n), Seed = (ulong)n, Game = "0.15", Kind = kind, Map = map, Result = result, Seconds = seconds, Weapons = "All",
-        Players = [new(0, country), new(1, "russia", level)], Teams = [new(LostInBattle: 3, LostToSea: 1), new(LostInBattle: 7, LostToSea: 2)],
+        Players = [new(0, country), new(1, "russia", level)], Teams = [new(MostVents: 0, LostInBattle: 3, LostToSea: 1), new(MostVents: 0, LostInBattle: 7, LostToSea: 2)],
     };
 }
 
@@ -362,7 +362,65 @@ public class RecordFileTests(ITestOutputHelper output) : RecordFolder
         Assert.Equal(damaged, Text);
         book.Add(Played.One(2));
         Assert.Equal(damaged + "\n" + Line(2), Text);
-        Assert.Single(Copies());
+        Assert.Empty(Copies()); // nothing was replaced, and a copy at every start would fill the folder
+    }
+
+    // ---- Trying again, and deleting only what was seen ----
+
+    [Fact]
+    public void Coming_back_to_a_screen_opens_the_file_and_saves_what_waits()
+    {
+        System.IO.File.WriteAllText(File, Head + Line(1));
+        RecordBook book;
+        using (new FileStream(File, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            book = new RecordBook(File);
+            book.Add(Played.One(2));
+            book.Retry();
+            Assert.Equal((true, true), (book.Unread, book.Unsaved));
+        }
+        book.Retry();
+        Assert.Equal((false, false, ""), (book.Unread, book.Unsaved, book.Trouble));
+        Assert.Equal([1UL, 2UL], Seeds(book));
+        Assert.Equal(Head + Line(1) + Line(2), Text);
+    }
+
+    [Fact]
+    public void Matches_that_nobody_has_seen_are_not_deleted()
+    {
+        System.IO.File.WriteAllText(File, Head + Line(1));
+        RecordBook book;
+        using (new FileStream(File, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { book = new RecordBook(File); book.Add(Played.One(2)); }
+        Assert.False(book.Delete());
+        Assert.NotEqual("", book.Trouble);
+        Assert.Equal([1UL, 2UL], Seeds(book));
+        Assert.Equal(Head + Line(1), Text);
+        Assert.True(book.Delete());
+        Assert.False(System.IO.File.Exists(File));
+    }
+
+    [Fact]
+    public void A_newer_file_is_copied_before_it_is_deleted()
+    {
+        string newer = "{\"tidebreak_record\":3}\n" + Line(1) + "{\"new\":1}\n";
+        Assert.True(Book(newer).Delete());
+        Assert.False(System.IO.File.Exists(File));
+        Assert.Equal(newer, System.IO.File.ReadAllText(Assert.Single(Copies("version-3"))));
+    }
+
+    [Fact]
+    public void The_share_of_wins_is_never_all_or_nothing_when_that_is_not_true()
+    {
+        Assert.Equal(99, new Tally(Enumerable.Range(1, 200).Select(n => Played.One(n, n == 1 ? PlayedMatch.Loss : PlayedMatch.Win))).All.Percent);
+        Assert.Equal(1, new Tally(Enumerable.Range(1, 300).Select(n => Played.One(n, n == 1 ? PlayedMatch.Win : PlayedMatch.Loss))).All.Percent);
+    }
+
+    [Fact]
+    public void Several_enemies_are_compared_by_all_their_levels()
+    {
+        PlayedMatch Against(params string[] levels) => Played.One(1) with { Players = [new(0, "france"), .. levels.Select((l, n) => new PlayedPlace(1 + n, null, l))], Teams = [.. Enumerable.Repeat(new PlayedTeam(), 1 + levels.Length)] };
+        Assert.NotEqual(Against("Admiral", "Easy").Course, Against("Admiral", "Admiral").Course);
+        Assert.Equal(Against("Admiral", "Easy").Course, Against("Easy", "Admiral").Course);
     }
 
     // ---- Other versions ----
@@ -652,7 +710,7 @@ public class RecordBestTests
         PlayedPlace me = same.Players[0], enemy = same.Players[1];
         foreach (PlayedMatch other in (PlayedMatch[])
         [
-            same with { Kind = "Vents" }, same with { Map = "Other" }, same with { UnlimitedMoney = true }, same with { Players = [me, enemy, enemy] }, same with { Players = [me, new(0, null, "Medium"), enemy] },
+            same with { Kind = "Vents" }, same with { Map = "Other" }, same with { UnlimitedMoney = true }, same with { Sea = "LowWater" }, same with { Players = [me, enemy, enemy] }, same with { Players = [me, new(0, null, "Medium"), enemy] },
             Played.One(2, Won, level: "Easy"), same with { Result = "draw" },
         ])
             Assert.DoesNotContain(BestKind.Faster, Kinds(fast, other));

@@ -363,6 +363,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
         Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "PLAY") != null, $"{units} units, {tree.CurrentScene?.Name}");
+        Check("the record of the player is never opened by the test", !Records.IsOwn);
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>

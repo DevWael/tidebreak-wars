@@ -170,8 +170,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         course.AddChild(new Chart(battle.Course) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         Menu.Line(panel);
         HBoxContainer tip = Menu.Row(panel, 14);
-        Menu.Heading(tip, "Next time", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        Menu.Words(tip, Tip(won, now), 20, wrap: 1200);
+        bool unsaved = Records.Book.Unsaved; // more important than a tip: who quits now loses this match
+        Menu.Heading(tip, unsaved ? "Your record" : "Next time", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        Menu.Words(tip, unsaved ? Records.Book.Trouble : Tip(won, now), 20, wrap: 1200);
 
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
@@ -238,11 +239,14 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         }
     }
 
+    // Of several enemies the best one, as the record counts it.
+    private BotLevel? Level => battle.Match.Setup.Players.Where(p => p.Side != battle.Match.Setup.Players[Battle.Player].Side).Max(p => p.Computer);
+
     private string InWords(Best best) => best.Kind switch
     {
         BestKind.FirstWin => "Your first victory",
-        BestKind.FirstOnLevel => $"Your first win on {battle.Level}",
-        BestKind.Faster => $"Fastest win on {battle.Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})",
+        BestKind.FirstOnLevel => $"Your first win on {Level}",
+        BestKind.Faster => $"Fastest win on {Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})",
         _ => $"{best.Count:N0} wins in a row, more than ever before",
     };
 

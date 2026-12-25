@@ -40,8 +40,9 @@ public sealed partial class HomeScreen : Control
         Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {MatchChoice.Level}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
+        Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
-        Entry(left, "YOUR RECORD", all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost", () => Record?.Invoke());
+        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost", () => Record?.Invoke());
         Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
         Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
         Entry(left, "QUIT", "", () => Quit?.Invoke());

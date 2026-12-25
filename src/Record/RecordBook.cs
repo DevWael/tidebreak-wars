@@ -22,11 +22,16 @@ public sealed class RecordBook
     private readonly List<string> _waiting = []; // lines that could not be written yet
     private Tally? _tally;
     private bool _unread = true; // the file could not be opened yet, so nobody knows what is in it
+    private bool _passing; // the trouble is over as soon as something can be saved
     private int _newer; // the version of a file from a later game, until a copy of it is there
 
     /// <summary>In the order in which they were played.</summary>
     public IReadOnlyList<PlayedMatch> Matches => _matches;
     public Tally Tally => _tally ??= new Tally(_matches);
+    /// <summary>The file could not be opened, so what is here may not be all.</summary>
+    public bool Unread => _unread;
+    /// <summary>Matches that are not in the file yet.</summary>
+    public bool Unsaved => _waiting.Count > 0;
     /// <summary>A sentence for the player about something that went wrong, or nothing.</summary>
     public string Trouble { get; private set; } = "";
 
@@ -41,7 +46,7 @@ public sealed class RecordBook
         PlayedMatch[] since = [.. _matches]; // what was played while the file could not be opened
         _matches.Clear();
         _known.Clear();
-        (_tally, Trouble) = (null, "");
+        (_tally, Trouble, _passing) = (null, "", false);
         try { Read(); _unread = false; }
         catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
         foreach (PlayedMatch match in since) if (_known.Add((match.Ended, match.Seed))) _matches.Add(match);
@@ -90,9 +95,17 @@ public sealed class RecordBook
         }
         if (broken == 0 && !foreign) return;
         string copy = FreeName("damaged");
+        string what = broken == 0 ? "The file of your record had another encoding." : $"{(broken == 1 ? "One line" : $"{broken:N0} lines")} of your record could not be read.";
         File.Copy(_path, copy);
-        Replace(good);
-        Trouble = $"{(broken == 0 ? "The file of your record had another encoding." : $"{(broken == 1 ? "One line" : $"{broken:N0} lines")} of your record could not be read.")} The old file is kept as {Path.GetFileName(copy)}.";
+        try { Replace(good); }
+        catch (Exception problem) when (Expected(problem) && !foreign)
+        {
+            // The old file is still whole, so it needs no copy at every start.
+            File.Delete(copy);
+            Trouble = what + " The file was left as it is.";
+            return;
+        }
+        Trouble = $"{what} The old file is kept as {Path.GetFileName(copy)}.";
     }
 
     private static int? VersionOf(string line)
@@ -123,26 +136,42 @@ public sealed class RecordBook
     /// <summary>Adds a finished match and saves it. It says what is new about it, if the matches before it are known.</summary>
     public Best[] Add(PlayedMatch match)
     {
-        if (!match.MakesSense) return [];
+        if (!match.MakesSense) { Trouble = "Your last match was not saved: its facts make no sense."; return []; }
         if (_unread) Open();
         if (!_known.Add((match.Ended, match.Seed))) return [];
         Best[] news = _unread ? [] : Best.Of(_matches, match);
         _matches.Add(match);
         _tally = null;
         _waiting.Add(match.Line());
+        Save();
+        return news;
+    }
+
+    /// <summary>Tries again what did not work before: to open the file, and to save what is not in it yet.</summary>
+    public void Retry()
+    {
+        if (_unread) Open();
+        if (Unsaved) Save();
+        else if (_passing) (Trouble, _passing) = ("", false);
+    }
+
+    private void Save()
+    {
         try
         {
             if (_unread) throw new IOException("Nothing is added to a file that cannot be read.");
-            if (_newer > 0)
-            {
-                string copy = NameOf($"version-{_newer}");
-                if (File.Exists(_path) && !File.Exists(copy)) File.Copy(_path, copy);
-                _newer = 0;
-            }
+            KeepNewer();
+            _newer = 0;
             Append();
+            if (_passing) (Trouble, _passing) = ("", false);
         }
-        catch (Exception problem) when (Expected(problem)) { Trouble = "Your last match could not be saved. The game tries again after the next one."; }
-        return news;
+        catch (Exception problem) when (Expected(problem)) { (Trouble, _passing) = ("Your last match could not be saved yet. The game tries again on the first screen and after the next match.", true); }
+    }
+
+    // A file from a later game is copied before it changes.
+    private void KeepNewer()
+    {
+        if (_newer > 0 && File.Exists(_path) && NameOf($"version-{_newer}") is var copy && !File.Exists(copy)) File.Copy(_path, copy);
     }
 
     private void Append()
@@ -160,21 +189,28 @@ public sealed class RecordBook
         stream.Seek(0, SeekOrigin.End);
         stream.Write(Encoding.UTF8.GetBytes(start + string.Concat(_waiting.Select(line => line + "\n"))));
         stream.Flush(true);
-        if (Trouble.StartsWith("Your last match", StringComparison.Ordinal)) Trouble = "";
         _waiting.Clear();
     }
 
-    /// <summary>Deletes all matches, because the player wants it. Copies of damaged files stay.</summary>
+    /// <summary>Deletes all matches, because the player wants it. Copies of damaged files stay, and one of a file from a later game is made.</summary>
     /// <returns>Whether the file is gone.</returns>
     public bool Delete()
     {
-        try { File.Delete(_path); }
+        if (_unread)
+        {
+            // Nobody has seen these matches, so nobody can want to delete them.
+            Open();
+            if (!_unread && Trouble == "") Trouble = "Your record could only be opened now. Nothing was deleted: look at it first.";
+            return false;
+        }
+        try { KeepNewer(); File.Delete(_path); }
         catch (DirectoryNotFoundException) { }
-        catch (Exception problem) when (Expected(problem)) { Trouble = "The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again."; return false; }
+        catch (Exception problem) when (Expected(problem)) { (Trouble, _passing) = ("The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again.", true); return false; }
         _matches.Clear();
         _known.Clear();
         _waiting.Clear();
         (_tally, _newer, _unread, Trouble) = (null, 0, false, "");
+        _passing = false;
         return true;
     }
 

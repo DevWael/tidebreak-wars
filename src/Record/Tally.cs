@@ -10,8 +10,8 @@ public sealed class Sum
     public PlayedMatch? Fastest, Longest;
     /// <summary>The last match in the order of the file.</summary>
     public PlayedMatch? Last;
-    /// <summary>Of the matches that were won or lost, how many of a hundred were won.</summary>
-    public int Percent => Won + Lost == 0 ? 0 : (int)Math.Round(100.0 * Won / (Won + Lost), MidpointRounding.AwayFromZero);
+    /// <summary>Of the matches that were won or lost, how many of a hundred were won. All or nothing is only said when it is true.</summary>
+    public int Percent => Won == 0 ? 0 : Lost == 0 ? 100 : Math.Clamp((int)Math.Round(100.0 * Won / (Won + Lost), MidpointRounding.AwayFromZero), 1, 99);
 
     internal void Add(PlayedMatch match)
     {

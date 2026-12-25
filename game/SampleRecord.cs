@@ -16,6 +16,7 @@ internal static class SampleRecord
         string file = ProjectSettings.GlobalizePath(Path);
         File.Delete(file);
         if (matches.Length > 0) File.WriteAllLines(file, matches.Select(m => m.Line()));
+        Records.Reload();
     }
 
     /// <summary>One match against a computer.</summary>

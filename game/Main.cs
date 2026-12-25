@@ -71,7 +71,7 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
-        else { Records.Use(Records.Own); ShowHome(); }
+        else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;

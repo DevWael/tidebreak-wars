@@ -11,10 +11,13 @@ public static class Records
     // Tests and development pictures never touch the record of the player.
     private static string _path = "user://record-test.jsonl";
 
+    public static bool IsOwn => _path == Own;
     public static RecordBook Book => _book ??= new RecordBook(ProjectSettings.GlobalizePath(_path));
 
-    /// <summary>Another file from now on. Main calls it for the player's own one.</summary>
-    public static void Use(string path) => (_path, _book) = (path, null);
+    /// <summary>Another file from now on. The same one again changes nothing: a match can still wait to be saved.</summary>
+    public static void Use(string path) { if (path != _path) (_path, _book) = (path, null); }
+    /// <summary>For tests and pictures: reads the file again.</summary>
+    public static void Reload() => _book = null;
     public const string Own = "user://record.jsonl";
 
     /// <summary>Saves a match that is over. A match that the computer played for both sides does not count.</summary>

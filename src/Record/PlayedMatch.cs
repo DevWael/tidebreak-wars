@@ -11,7 +11,8 @@ namespace TidebreakWars.Record;
 public sealed record PlayedPlace(int Team, string? Country = null, string? Computer = null, int Earned = 0);
 
 /// <summary>What a whole team did in a finished match. Allies lose their units together, as the rules count them.</summary>
-public sealed record PlayedTeam(int Points = 0, int VentsTaken = 0, int MostVents = 0, int LostInBattle = 0, int LostToSea = 0);
+/// <param name="MostVents">At the same time. Null when nobody has counted them.</param>
+public sealed record PlayedTeam(int Points = 0, int VentsTaken = 0, int? MostVents = null, int LostInBattle = 0, int LostToSea = 0);
 
 /// <summary>
 /// The facts of one finished match, as they are saved: one line of the file. Every total is counted from these again, so
@@ -65,11 +66,14 @@ public sealed record PlayedMatch
     /// <summary>How many play on each side, the own one first: "1v1", "2v3v3".</summary>
     [JsonIgnore] public string Sides => string.Join("v", Players.GroupBy(p => p.Team).OrderBy(g => g.Key == Own.Team ? 0 : 1).ThenBy(g => g.Count()).Select(g => g.Count()));
 
+    // Every computer counts: seven Admirals are not one Admiral and six on Easy.
+    private string Levels => string.Join("v", Players.GroupBy(p => p.Team).Select(g => (Own: g.Key == Own.Team, Names: string.Join("+", g.Select(p => p.Computer ?? "").Order(StringComparer.Ordinal)))).OrderBy(t => !t.Own).ThenBy(t => t.Names, StringComparer.Ordinal).Select(t => t.Names));
+
     /// <summary>Two wins can be compared by their time only when all of this was the same.</summary>
-    [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Level, Sides, UnlimitedMoney, Sea);
+    [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Levels, Sides, UnlimitedMoney, Sea);
 
     /// <summary>Reads the facts from a match that is over.</summary>
-    /// <param name="mostVents">For each team, how many vents it held at once at its best.</param>
+    /// <param name="mostVents">By the number of the team, how many vents it held at once at its best. What is missing is saved as not known.</param>
     public static PlayedMatch Of(Match match, int me, int[] mostVents, DateTime ended, string game, int orders)
     {
         if (match.Winner < 0) throw new ArgumentException("The match is not over.");
@@ -79,7 +83,7 @@ public sealed record PlayedMatch
             Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = setup.Mode.ToString(), Map = setup.Map,
             Result = match.Winner == setup.Players[me].Side ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
-            Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : 0, match.World.LostInBattle[t], match.World.LostToWater[t]))],
+            Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
             Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders,
         };
@@ -104,5 +108,5 @@ public sealed record PlayedMatch
         // Null can stand in a file even where the type does not allow it.
         (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null
         && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0
-        && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents >= 0 && t.Points >= 0);
+        && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents is null or >= 0 && t.Points >= 0);
 }

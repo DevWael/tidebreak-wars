@@ -25,6 +25,7 @@ public sealed partial class RecordScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Records.Book.Retry();
         Build();
         Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
     }
@@ -83,8 +84,9 @@ public sealed partial class RecordScreen : Control
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(104, 104) });
         VBoxContainer words = Menu.Column(head, 2, true);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Heading(words, "No matches yet", 46);
-        Menu.Words(words, "Finish your first match, won or lost, and this page begins to fill.", 20, Menu.Gold, Look.Strong);
+        bool unread = Records.Book.Unread;
+        Menu.Heading(words, unread ? "Not readable now" : "No matches yet", 46);
+        Menu.Words(words, unread ? "Your matches are still in the file. Close other programs that use it." : "Finish your first match, won or lost, and this page begins to fill.", 20, Menu.Gold, Look.Strong);
         Menu.Line(panel);
         Will("flag", "Your matches", "Won and lost, by country, level, map and kind of match");
         Will("best", "Your best", "The fastest win, the longest match, the most wins in a row");
