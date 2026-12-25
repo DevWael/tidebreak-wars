@@ -301,13 +301,13 @@ public class RecordFileTests(ITestOutputHelper output) : RecordFolder
     public void A_file_that_is_far_too_large_is_put_aside()
     {
         System.IO.File.WriteAllText(File, Head + Line(1));
-        using (FileStream stream = System.IO.File.OpenWrite(File)) stream.SetLength((64L << 20) + 1); // it takes no room on the disk
+        using (FileStream stream = System.IO.File.OpenWrite(File)) stream.SetLength((128L << 20) + 1); // it takes no room on the disk
         var book = new RecordBook(File);
         Assert.Empty(book.Matches);
         Assert.NotEqual("", book.Trouble);
         book.Add(Played.One(2));
         Assert.Equal(Head + Line(2), Text);
-        Assert.Equal((64L << 20) + 1, new FileInfo(Assert.Single(Copies())).Length);
+        Assert.Equal((128L << 20) + 1, new FileInfo(Assert.Single(Copies())).Length);
     }
 
     [Fact]

@@ -42,6 +42,9 @@ public sealed class BaseView(Match match)
     public bool[] NoPower { get; } = new bool[Snapshot.Capacity];
     public bool[] Legs { get; } = new bool[Snapshot.Capacity];
     private int _asked = -AskEvery, _buildings;
+    /// <summary>The command structure of the player's union, and whether he has lost his last one and has to build it anew.</summary>
+    public int Command { get; } = match.Own(Battle.Player, Role.Command);
+    public bool LacksCommand { get; private set; }
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
     public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).Select(t => t.Index)];
@@ -68,6 +71,7 @@ public sealed class BaseView(Match match)
         // A new or lost building changes at once what can be made.
         if (world.Tick - _asked < AskEvery && world.Tick >= _asked && buildings == _buildings) return;
         (_asked, _buildings) = (world.Tick, buildings);
+        LacksCommand = match.LacksCommand(Battle.Player);
         for (int type = 0; type < _types.Count; type++)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
@@ -79,13 +83,15 @@ public sealed class BaseView(Match match)
     }
 
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
-    public string Why(int type) => Lack[type] switch
+    /// <param name="brief">For the narrow strip on the picture.</param>
+    public string Why(int type, bool brief = false) => Lack[type] switch
     {
+        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? $"{_types[Command].Name.Split(' ')[^1]} first" : $"First build a new {_types[Command].Name}",
         Rules.Lack.Forbidden => "Not in this match",
         Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
         Rules.Lack.QueueFull => "The queue is full",
-        Rules.Lack.OnlyOne => "Only one each",
+        Rules.Lack.OnlyOne => LacksCommand && type == Command ? "One is on its way" : "Only one each",
         _ => "",
     };
 }
