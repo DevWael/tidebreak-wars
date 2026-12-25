@@ -7,9 +7,9 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1]   whole matches with bases;
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
-//                       from plays other matches than the first ones, without leaves units or buildings out
+//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
@@ -254,7 +254,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
 {
     string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
     var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
-    var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells)[count];
+    var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells, int Things, int Army)[count];
     // soviet=1: every match is NATO against the Soviet Union, with the sides changed each time. soviet=2: both are Soviet.
     int soviet = int.Parse(args.FirstOrDefault(a => a.StartsWith("soviet="))?[7..] ?? "0");
     int SovietOf(ulong seed) => (int)(seed / 2 % 2);
@@ -273,19 +273,20 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units, to water {Each(m => m.World.LostToWater.Sum()):F1}");
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
     Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms; most cells searched in one tick {played.Max(p => p.Cells)}");
+    Console.WriteLine($"  most at one time   {played.Max(p => p.Things)} units and buildings, {played.Average(p => p.Things):F0} on average; largest army {played.Max(p => p.Army)}, on average {played.Average(p => p.Army):F0}");
     foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())
         Console.WriteLine($"  first {id,-16} {TimeSpan.FromSeconds(played.Where(p => p.First.ContainsKey(id)).Average(p => p.First[id]) / Tide.TicksPerSecond):m\\:ss} (in {played.Count(p => p.First.ContainsKey(id))} matches)");
     Console.WriteLine($"  all matches        fingerprint {played.Aggregate(0UL, (sum, p) => sum * 1099511628211UL ^ p.Match.Fingerprint()):X16}");
     return 0;
 
-    (Match, double, double, Dictionary<string, int>, int) PlayBases(ulong seed, List<string>? tell)
+    (Match, double, double, Dictionary<string, int>, int, int, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
-        int lost = 0, cells = 0;
+        int lost = 0, cells = 0, things = 0, army = 0;
         while (match.Winner < 0 && world.Tick < 45 * 60 * Tide.TicksPerSecond)
         {
             long start = Stopwatch.GetTimestamp();
@@ -294,6 +295,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
             total += time;
             cells = Math.Max(cells, world.CellsSearched);
             worst = Math.Max(worst, time);
+            (things, army) = (Math.Max(things, world.Alive.AsSpan(0, world.Count).Count(true)), Math.Max(army, match.Players.Max(p => p.Supply)));
             if (time > 40 && tell != null) tell.Add($"  slow tick {world.Tick}: {time:F0} ms, {world.CellsSearched} cells searched");
             if (world.Tick % 20 == 0) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Born[i] > 0) first.TryAdd(world.TypeOf(i).Id, world.Born[i]);
             if (world.LostInBattle.Sum() > 0 && lost == 0) { lost = 1; first.TryAdd("loss in battle", world.Tick); }
@@ -304,7 +306,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
                 return $" {p.Money,5} +{p.Income,4} power {p.PowerMade - p.PowerUsed,3}: {string.Join(" ", own)}";
             })) + $"   vents {string.Concat(match.Owner.Select((o, v) => o < 0 ? "." : match.Extractors[v] < 0 ? "br"[o].ToString() : "BR"[o].ToString()))} lost {string.Join("/", world.LostInBattle)}");
         }
-        return (match, total / world.Tick, worst, first, cells);
+        return (match, total / world.Tick, worst, first, cells, things, army);
     }
 }
 

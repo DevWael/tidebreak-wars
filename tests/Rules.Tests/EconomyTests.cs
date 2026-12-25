@@ -201,14 +201,51 @@ public class EconomyTests
     }
 
     [Fact]
-    public void A_full_army_makes_the_factory_wait()
+    public void An_army_has_no_limit()
     {
         Add(Plant, Home - 20);
         int hangar = Add(Hangar, Home + 20);
-        for (int n = 0; n < 116; n++) Add(Skiff, Home + 30 * Grid.Width);
+        for (int n = 0; n < 700; n++) Add(Skiff, Home + 30 * Grid.Width);
+        int before = World.Count;
+        Build(Skiff, hangar);
+        Run(Types[Skiff].BuildTicks + 2);
+        Assert.Equal((before + 1, 700, 0), (World.Count, Me.Spent, Me.Queue.Count));
+        Assert.True(Me.Supply > 700 && World.Alive[before], $"{Me.Supply}");
+    }
+
+    [Fact]
+    public void When_the_match_has_no_place_left_a_factory_waits_and_nothing_is_paid()
+    {
+        Add(Plant, Home - 20);
+        int hangar = Add(Hangar, Home + 20), gull = Types.Find("gull"), last = -1;
+        while (World.FreeSlots > 100) last = Add(gull, Home);
         Build(Skiff, hangar);
         Run(5);
-        Assert.Equal((120, JobState.ArmyFull, 6000), (Me.Supply, Me.Queue[0].State, Me.Money));
+        Assert.Equal((JobState.MapFull, 6000), (Me.Queue[0].State, Me.Money));
+        Assert.True(Add(Plant, Home - 40) >= 0); // buildings still have room
+        World.Remove(last);
+        World.Remove(last - 1);
+        Run(5);
+        Assert.Equal(JobState.Working, Me.Queue[0].State);
+    }
+
+    [Fact]
+    public void A_match_with_a_thousand_units_plays_and_can_be_played_again()
+    {
+        ulong Play()
+        {
+            var match = new Match(Today.Bases(3));
+            int[] types = [match.World.Types.Find("skiff-lancer"), match.World.Types.Find("halberd"), match.World.Types.Find("gull")];
+            for (int n = 0; n < 1000; n++) Assert.True(match.World.Add(types[n / 2 % 3], (byte)(n % 2), match.World.Map.Home(n % 2, Mover.Land)) >= 0);
+            for (byte side = 0; side < 2; side++)
+                match.Give(new Command(side, OrderKind.AttackMove, match.World.Map.Vents[0].Cell, -1, [.. Enumerable.Range(0, match.World.Count).Where(i => match.World.Player[i] == side && !match.World.TypeOf(i).IsBuilding).Select(match.World.IdOf)]));
+            for (int t = 0; t < 10 * Second; t++) match.Step();
+            Assert.True(match.World.Count > 1000 && match.Players.All(p => p.Supply > 400));
+            return match.Fingerprint();
+        }
+        var prints = new ulong[2];
+        Parallel.For(0, 2, n => prints[n] = Play());
+        Assert.Equal(prints[0], prints[1]);
     }
 
     [Fact]

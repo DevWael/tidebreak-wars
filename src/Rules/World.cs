@@ -269,6 +269,9 @@ public sealed partial class World
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
     internal void Remove(int i, EventKind how = EventKind.Sold, int other = -1) => Destroy(i, how, other);
 
+    /// <summary>How many more units and buildings the match has room for. Some of the places may have to wait a little: see TakeSlot.</summary>
+    public int FreeSlots => X.Length - Count + _free.Count;
+
     /// <summary>The slot of a unit that was lost some time ago, or a new one.</summary>
     private bool TakeSlot(out int i)
     {
