@@ -97,7 +97,7 @@ public sealed class Medal
         Once("sea-as-ally", "The Sea as Ally", MedalRank.Silver, "Win on Medium while the sea takes a unit from the enemy, and none from you.", m => Beat(m, BotLevel.Medium) && Moves(m) && m.OwnTeam.LostToSea == 0 && m.TheirsToSea > 0, tide: true),
         Most("sand-and-sea", "Sand and Sea", MedalRank.Silver, "Shoot down 15 units at Ebb and 15 at Flood, and win that match on Medium.", 30, "units", m => Beat(m, BotLevel.Medium) && Moves(m), m => Math.Min(15, m.Deeds?.EbbKills ?? 0) + Math.Min(15, m.Deeds?.FloodKills ?? 0), tide: true),
         Most("above-the-waves", "Above the Waves", MedalRank.Silver, "Win on Medium with 5 buildings at work in the sea during one Flood.", 5, "buildings", m => Beat(m, BotLevel.Medium) && Moves(m) && Bases(m), m => m.Deeds?.AtSea ?? 0, tide: true),
-        Most("old-hands", "Old Hands", MedalRank.Silver, "Lead one crew to the highest level, and win that match on Medium.", World.Ranks, "levels", m => Beat(m, BotLevel.Medium), m => m.Deeds?.TopRank ?? 0),
+        Most("old-hands", "Old Hands", MedalRank.Silver, "Lead one crew to the highest level in a match on Medium.", World.Ranks, "levels", m => Against(m, BotLevel.Medium), m => m.Deeds?.TopRank ?? 0),
         Each("five-shores", "Five Shores", MedalRank.Silver, "Win on five different maps, on Medium or better.", 5, "maps", m => Beat(m, BotLevel.Medium) ? m.Map : null),
 
         // Gold: against Hard or better.
