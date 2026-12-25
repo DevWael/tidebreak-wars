@@ -38,7 +38,7 @@ public partial class SelfTest
         // Units of two teams stand in front of the own tank.
         int home = world.Map.Home(world.StartOf(Battle.Player), Mover.Land), tank = -1, first = -1, second = -1;
         int Dry(int from) => Enumerable.Range(0, 400).Select(n => from + n % 20 - 10 + (n / 20 - 10) * Map.Width).First(c => world.Map.NeverCloses(Mover.Land, c));
-        await Quietly(() => (tank, first, second) = (Put("halberd", 0, Dry(home)), Put("halberd", 1, Dry(home + 24)), Put("halberd", 2, Dry(home - 24))));
+        await Quietly(() => (tank, first, second) = (Put("halberd", 0, Dry(home)), Put("halberd", 1, Dry(home + 24)), Put("halberd", 2, Dry(home + 14))));
         battle.LookFrom(new Vector2(Map.CentreX(home), Map.CentreY(home)) / 1000, 130, 0);
         await Frames(6);
         battle.SelectOnly(tank);

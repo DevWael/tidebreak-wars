@@ -54,7 +54,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         HBoxContainer vents = Fact("vent", "Vents", $"{now.Owner.Count(o => o == Sides.Own)} yours, {now.Owner.Count(o => o >= 0 && o != Sides.Own)} {(Sides.Many ? "of the others" : "the enemy's")}, {now.Owner.Count(o => o < 0)} free");
         if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o)) // more have no room, and nobody counts them
             vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
-        if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply:N0}");
+        if (battle.Base is { } mine) Fact("tank", "Army", battle.Watching ? "None. You are watching" : $"{mine.Supply:N0}");
         else Fact("flag", "Points", $"You {now.Score[Sides.Own]:N0}, {Best(now)}. {battle.Match.PointsToWin:N0} win");
         Fact("person", "Enemy", Sides.Many ? $"{now.Out.Where((o, side) => !o && side != Sides.Own).Count()} teams, the computer, {battle.Level}" : $"The computer, {battle.Level}");
         Fact("attack", "Your goal", battle.Base != null ? Sides.Many ? "Be the last team with a headquarters or a factory" : "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
@@ -142,9 +142,9 @@ public static class TeamList
         foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))
         {
             HBoxContainer cell = Menu.Row(grid, 8);
-            cell.Modulate = new Color(1, 1, 1, gone[side] ? 0.4f : 1);
+            cell.Modulate = new Color(1, 1, 1, gone[side] ? 0.6f : 1);
             cell.AddChild(new SignMark(side, 8));
-            Label name = Menu.Words(cell, Sides.Name(side) + (gone[side] ? ", out" : ""), 19, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.25f), Look.Strong);
+            Label name = Menu.Words(cell, Sides.Name(side) + (gone[side] ? ", out" : ""), 19, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
             (name.ClipText, name.TextOverrunBehavior, name.CustomMinimumSize) = (true, TextServer.OverrunBehavior.TrimEllipsis, new Vector2(148, 0));
         }
     }
@@ -168,7 +168,7 @@ public sealed partial class OutScreen(Battle battle) : Control
         bool all = now.Out[Sides.Own];
         int rank = now.Out.Count(o => !o) + 1;
         Menu.Heading(panel, "You are out", 60, new Color("ff8a75"));
-        Menu.Words(panel, all ? $"You have no headquarters and no factory left. You came {ResultScreen.Place(rank - 1)} of {Sides.Count}." : "You have no headquarters and no factory left. Your allies have what remained of your army, and they can still win.", 21, wrap: 560);
+        Menu.Words(panel, all ? $"You have no headquarters and no factory left.\nYou came {ResultScreen.Place(rank - 1)} of {Sides.Count}." : "You have no headquarters and no factory left. Your allies have what remained of your army, and they can still win.", 21, wrap: 560);
         Menu.Line(panel);
         Menu.Tag(panel, all ? $"{rank - 1} teams fight on" : "Your allies fight on", Menu.Gold, 21);
         TeamList.Add(panel, battle, 3);
@@ -306,7 +306,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
             Color ink = side == Sides.Own ? Menu.Ink : new Color("c3d5de");
             Menu.Words(grid, Place(rank++), 20, rank == 1 ? Menu.Gold : ink, Look.Title);
             grid.AddChild(new SignMark(side, 8));
-            Label name = Menu.Words(grid, Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.25f), Look.Strong);
+            Label name = Menu.Words(grid, Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
             (name.ClipText, name.TextOverrunBehavior, name.CustomMinimumSize) = (true, TextServer.OverrunBehavior.TrimEllipsis, new Vector2(176, 27));
             foreach (int value in (ReadOnlySpan<int>)[Course.WorthOf(battle.Match, side), now.VentsTaken[side], battle.Course.MostVents(side), now.LostInBattle[side], now.LostToWater[side]])
                 Menu.Words(grid, $"{value:N0}", 20, ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right;

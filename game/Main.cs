@@ -250,6 +250,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
     }

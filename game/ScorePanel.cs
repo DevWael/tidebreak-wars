@@ -77,7 +77,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             float room = vents - x - 26;
             int size = 19;
             while (size > 13 && Wide(name, size, Title) > room) size--;
-            Plain(this, new Vector2(x + 18, y), name, size, new Color(own ? Ink : Sides.Colour(side).Lightened(0.25f), strength), font: Title);
+            Plain(this, new Vector2(x + 18, y), name, size, new Color(own ? Ink : Sides.Colour(side).Lightened(0.35f), strength), font: Title);
             _rows.Add((side, name, Wide(name, size, Title), room, gone));
             string tip = $"{Sides.FullName(side)}{(own ? ": you" : "")}";
             Button(row, _ => { }, new Tip(tip, gone ? "This team has lost everything." : string.Join(", ", Sides.NationsOf(side).Select(n => n.Name)) + (bases ? ". Of the others it says only what you have seen." : $". The first to {Battle.Match.PointsToWin:N0} points wins. Each vent earns one a second.")));
