@@ -91,6 +91,7 @@ public sealed partial class World
     {
         EndStanding(i);
         if (place < 0) return false; // a circle needs points first
+        Unlock(i);
         Halt(i);
         Release(i);
         _rounds[i].Add(CellOf(i));

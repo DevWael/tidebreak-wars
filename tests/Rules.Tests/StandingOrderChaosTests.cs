@@ -60,4 +60,36 @@ public class StandingOrderChaosTests
         Assert.Equal(OrderKind.None, world.OrderOf(unit));
         Assert.True(Grid.Between(world.CellOf(unit), last) < 6000L * 6000);
     }
+
+    [Theory]
+    [InlineData("halberd", false)]
+    [InlineData("halberd", true)]
+    [InlineData("riflemen", false)]
+    public void Who_is_locked_down_lets_go_and_sets_off(string type, bool queue)
+    {
+        World world = New();
+        int unit = world.Add(Type(type), 0, Home), start = world.X[unit];
+        world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(unit)]));
+        Run(world, 100);
+        Assert.True(world.Locked[unit]);
+        Patrol(world, Home + 40, queue, unit);
+        Run(world, 200);
+        Assert.False(world.Locked[unit]);
+        Assert.True(world.X[unit] > start + 15_000);
+    }
+
+    [Fact]
+    public void A_patrol_planned_behind_a_lock_waits_until_the_player_lets_go()
+    {
+        World world = New();
+        int unit = world.Add(Type("halberd"), 0, Home), start = world.X[unit] + 12_000;
+        world.Give(new Command(0, OrderKind.Move, Home + 12, -1, [world.IdOf(unit)], Queue: true));
+        world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(unit)], Queue: true));
+        Patrol(world, Home + 40, true, unit);
+        Run(world, 400);
+        Assert.True(world.Locked[unit]);
+        world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(unit)]));
+        Run(world, 200);
+        Assert.True(world.IsOnPatrol(unit) && world.X[unit] > start + 15_000);
+    }
 }
