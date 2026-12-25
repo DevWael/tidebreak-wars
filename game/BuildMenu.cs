@@ -68,8 +68,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             bool ready = jobs.Any(j => j.State == JobState.Ready);
             Part(this, key, open ? new Color("24506f") : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0.07f), open ? new Color("5aa9d6") : new Color(Line, some ? 0.45f : 0.15f), open ? 1.5f : 1);
             if (ready && Clock % 1 < 0.5) DrawRect(key.Grow(-1), new Color(Good, 0.35f));
-            Icon(this, icon, key.Position + new Vector2(wide / 2 - 7, 22), 25, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
-            Plain(this, new Vector2(key.End.X - 6, key.Position.Y + 20), Keys.Name(act), 16, new Color(Gold, some ? 1 : 0.5f), HorizontalAlignment.Right, Strong);
+            // One letter stands beside the sign. A longer name gets a line of its own above it.
+            bool beside = Wide(Keys.Short(act), 16, Strong) <= wide / 2 - 12;
+            Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 22) : new Vector2(wide / 2, 29)), beside ? 25 : 20, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
+            KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Gold, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, beside ? 16 : 14);
             Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, 16, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
@@ -271,7 +273,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         KeyBox(this, box, Hovers(box), lit);
         Icon(this, icon, box.Position + new Vector2(24, 18), 21, lit ? Dark : Ink);
         Plain(this, box.Position + new Vector2(42, 25), name, 19, lit ? Dark : Ink, font: Title);
-        Plain(this, new Vector2(box.End.X - 10, box.Position.Y + 24), Keys.Name(act), 16, lit ? Dark : Gold, HorizontalAlignment.Right, Strong);
+        KeyName(this, act, box, new Vector2(box.End.X - 10, box.Position.Y + 24), box.Size.X - 60 - Wide(name, 19, Title), lit ? Dark : Gold, HorizontalAlignment.Right);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, text, act));
         _keys[act] = box;
     }
@@ -332,6 +334,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index])}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : "Shift-click: order 5.  Alt: more about it");
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : $"Shift-click: order 5.  {Keys.AltName}: more about it");
     }
 }

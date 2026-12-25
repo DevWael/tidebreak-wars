@@ -30,8 +30,8 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         (string title, string text, Act? act, TipCard? card) = shown.Tip;
         string key = act is { } a ? Keys.Name(a) : "";
         Said = $"{title} {key}";
-        float cap = key == "" ? 0 : Math.Max(26, Wide(key, 16, Strong) + 14) + 14;
-        float wide = card != null ? Most : Math.Max(Wide(title, 23, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, 17))) + 2 * Side;
+        float cap = key == "" ? 0 : CapWide(key) + 14;
+        float wide = card != null ? Math.Max(Most, Wide(title.ToUpper(), 23, Title) + cap + 2 * Side) : Math.Max(Wide(title.ToUpper(), 23, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, 17))) + 2 * Side;
         // First how high everything is, then where it goes.
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;

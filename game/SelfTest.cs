@@ -553,6 +553,7 @@ public partial class SelfTest(Main main) : Node
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
         await Frames(3);
         Shoot("risk");
+        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.HoldFire and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
         if (risk == null) return;
         int warned = risk.Count;
         await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);
@@ -563,6 +564,49 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.B);
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 0, 100);
         Check("B sends them home", battle.LastOrder?.Kind == OrderKind.Retreat && battle.Selected.Any(i => battle.Now.Moving[i]));
+    }
+
+    /// <summary>The names of a Mac, then the longest keys there are, at the normal and the largest size: none of them is wider than its button.</summary>
+    /// <param name="wanted">The buttons that have to be there.</param>
+    private async Task CheckKeyNames(string where, Battle battle, IEnumerable<string> wanted)
+    {
+        string[] all = [.. wanted];
+        bool mac = Keys.IsMac;
+        Keys.IsMac = true;
+        foreach (bool longest in (bool[])[false, true])
+        {
+            if (longest) LongestKeys();
+            foreach (int size in (int[])[2, 4])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                await Frames(3);
+                Look.KeyNames.Clear();
+                await Frames(4);
+                Shoot($"mac-{where}{(longest ? "-longest" : "")}{(size == 4 ? "-large" : "")}");
+                (Rect2 On, Rect2 Text, string Says)[] stances = [.. Look.KeyNames.Where(k => k.Key is "SelectionPanel Aggressive" or "SelectionPanel Guard" or "SelectionPanel HoldGround" or "SelectionPanel HoldFire").Select(k => k.Value)];
+                string[] wrong = [.. all.Where(n => !Look.KeyNames.ContainsKey(n)).Select(n => n + " is missing"), .. Look.KeyNames.Where(k => !k.Value.On.Encloses(k.Value.Text)).Select(k => $"{k.Key} \"{k.Value.Says}\" {k.Value.Text} leaves {k.Value.On}")];
+                Check($"{(longest ? "the longest keys" : "the names of a Mac")} stay on their buttons, {where}, size {size}", wrong.Length == 0, string.Join("; ", wrong));
+                Check($"and each stance shows another key, {where}, size {size}", stances.Length == 4 && stances.Select(s => s.Says).Distinct().Count() == 4, string.Join(" ", stances.Select(s => s.Says)));
+                if (!longest) Check("and the stances have their whole names", Look.KeyNames["SelectionPanel Aggressive"].Says == "Opt+A" && Look.KeyNames["SelectionPanel HoldFire"].Says == "Opt+F", Look.KeyNames["SelectionPanel Aggressive"].Says);
+            }
+        }
+        Keys.Reset();
+        Keys.IsMac = mac;
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+    }
+
+    /// <summary>Gives every action a key that is as long as a player can make it.</summary>
+    private static void LongestKeys()
+    {
+        Key[] codes = [Key.Pagedown, Key.Pageup, Key.Backspace, Key.KpMultiply, Key.KpSubtract, Key.KpPeriod, Key.KpDivide, Key.Kp0, Key.Kp1, Key.Insert, Key.Delete];
+        int n = 0;
+        // The stances come first and get the longest of them.
+        foreach (Act act in Enum.GetValues<Act>().OrderBy(a => a is >= Act.Aggressive and <= Act.HoldFire ? 0 : 1))
+        {
+            int held = n / codes.Length;
+            Keys.Set(act, 0, new Combo(codes[n++ % codes.Length], Ctrl: held is 0 or 1 or 2 or 4, Alt: held is 0 or 2 or 3 or 5, Shift: held is 0 or 1 or 3 or 6));
+        }
     }
 
     /// <summary>Plays like somebody who knows nothing: clicks only what the hints point at, until the first tank drives out.</summary>
@@ -765,6 +809,10 @@ public partial class SelfTest(Main main) : Node
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
         await Frames(3);
+
+        battle.SelectAll(null);
+        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        battle.Selected.Clear();
 
         // Power: order it, wait, find a place.
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
@@ -1078,6 +1126,41 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
     }
 
+    /// <summary>The pages with all keys, with the names of a Mac and with the longest keys: nothing leaves its button, its column or the picture.</summary>
+    private async Task CheckKeysInMenus()
+    {
+        bool mac = Keys.IsMac;
+        Keys.IsMac = true;
+        foreach (bool longest in (bool[])[false, true])
+        {
+            if (longest) LongestKeys();
+            foreach (int size in (int[])[2, 4])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                string name = $"{(longest ? "-longest" : "")}{(size == 4 ? "-large" : "")}";
+                main.Preview("keys");
+                await Frames(4);
+                Shoot("mac-help" + name);
+                Rect2 screen = GetViewport().GetVisibleRect();
+                HBoxContainer[] lines = [.. Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf"))];
+                string[] wrong = [.. lines.Where(l => !screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60).Select(l => $"{l.Name} {l.GetGlobalRect()}")];
+                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", lines.Length > 30 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                main.Preview("orders");
+                Find<SettingsScreen>(main).Single().OpenKeys(Act.Aggressive);
+                await Frames(4);
+                Shoot("mac-settings" + name);
+                Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
+                wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
+                Check($"and so has Settings, size {size}", keys.Length == 4 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+            }
+        }
+        Keys.Reset();
+        Keys.IsMac = mac;
+        Video.Set(Setting.InterfaceSize, 2);
+        main.Preview("pause");
+        await Frames(3);
+    }
+
     /// <summary>All buttons of the menu are inside the picture.</summary>
     private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
 
@@ -1115,6 +1198,7 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Reset controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings the standard keys back", Keys.AllStandard);
         await Tap(Key.Escape);
+        await CheckKeysInMenus();
 
         async Task Press(string name, Key key, bool ctrl = false)
         {
