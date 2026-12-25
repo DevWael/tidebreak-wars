@@ -89,6 +89,7 @@ public abstract partial class HudPart(Hud hud) : Control
 
     public override void _Draw()
     {
+        if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         _areas.Clear();
         _buttons.Clear();
         if (!Battle.HudHidden) Paint(Battle.Now);
