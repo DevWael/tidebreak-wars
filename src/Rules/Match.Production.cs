@@ -249,7 +249,10 @@ public sealed partial class Match
     {
         for (int f = 0; f < World.Count; f++)
         {
-            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.IsStopped(f) || !World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
+            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.IsStopped(f)) continue;
+            // A jet is repaired where it lands, also on a field that was taken from the other union.
+            if (World.Air[unit] == AirState.Landed && World.TypeOf(unit).NeedsPad && World.FieldOf(unit) == f) return true;
+            if (!World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
             UnitType factory = World.TypeOf(f);
             if (Math.Abs(World.X[f] - World.X[unit]) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
         }

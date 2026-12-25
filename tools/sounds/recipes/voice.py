@@ -1,4 +1,4 @@
-"""Builds all speech of Tidebreak Wars: eleven crews on the radio and the announcer Harbour Control.
+"""Builds all speech of Tidebreak Wars: twelve crews on the radio, ten of the countries and the announcer Harbour Control.
 
   voice.py pick <tank|hover|ship|infantry|...|control|file name ...>   makes several takes of each line, transcribes them after processing, keeps the best in voice_takes.json
   voice.py build [names ...]                              rebuilds the .wav files in ../out from voice_takes.json, plus voice_lines.tsv and voice_sources.tsv
@@ -6,14 +6,17 @@
   voice.py check [names ...]                              transcribes and measures the finished files
 
 Speech: Kokoro-82M (Apache 2.0), run locally. Timbre and delivery come from different blends of its voices, so no crew sounds like a stock voice.
-Radio: real walkie-talkie clicks and squelch, a real armoured-vehicle and car cabin response (deconvolved from sweep recordings), real cabin noise."""
+Radio: real walkie-talkie clicks and squelch, a real armoured-vehicle and car cabin response (deconvolved from sweep recordings), real cabin noise.
+The crew of the hunter submarine (sub) came later, without those recordings: it borrows click and squelch from finished files of the game, has no cabin response, and its noise is made here.
+Folders: SOUND_SOURCES holds dl, index and out (default: the folder above this one), KOKORO the two model files."""
 import glob, json, os, re, sys, functools, warnings
 os.environ['HF_HUB_OFFLINE'] = '1'; warnings.filterwarnings('ignore')
 import numpy as np, scipy.signal as sig, soundfile as sf, pyloudnorm, librosa, numba
 
-HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.environ.get('SOUND_SOURCES', os.path.dirname(HERE))
 OUT, DL, TAKES = BASE + '/out/', BASE + '/dl/', HERE + '/voice_takes.json'
-KOKORO = '/home/ahmad/.local/opt/audio/kokoro/'
+KOKORO = os.environ.get('KOKORO', '/home/ahmad/.local/opt/audio/kokoro').rstrip('/') + '/'
+GAME = os.path.join(HERE, '../../../game/sounds/')
 R = 44100
 
 # ---------------------------------------------------------------- the lines
@@ -157,6 +160,15 @@ LINES |= {
   'attack': ["Fly, all four!", "Over the wall they go.", "One will find it. Or the next."],
   'retreat': ["Close the nest! We leave!", "Home, before they look up."]}}
 
+# The hunter submarine of NATO. It stands last, because the place of a line in this list decides which click and which noise it gets.
+LINES |= {
+ 'sub': {
+  'select': ["Moray. Keep your voice down.", "Headphones on. Go ahead.", "I can hear you smiling.", "Captain speaking. Softly.", "Somebody out there is humming."],
+  'move': ["Creeping along.", "Slippers on, everyone.", "Slow ahead. Don't wake the fish.", "A nice, quiet stroll.", "Nobody drop a spoon."],
+  'attack': ["Torpedo away. It knows the way.", "Found you. Fire.", "It will follow them home.", "That one is far too noisy.", "Tube one. Thank you."],
+  'ability': ["Everything off. Even the fridge.", "Ten seconds of nothing.", "Hush, now. Hands off the torpedoes."],
+  'retreat': ["Let's slip away.", "Leaving by the back door.", "Too loud here. Heading home."]}}
+
 def lines():
     for who, acts in LINES.items():
         for act, said in acts.items():
@@ -192,6 +204,8 @@ COUNTRIES = {
  'ukraine':        dict(lang='en-us', timbre={'am_liam': .6, 'am_eric': .4}, manner={'am_puck': .6, 'am_liam': .4}, push=1.15, shift=.3, speed=1.1, lively=9, pitch=140),
  'iran':         dict(lang='en-gb', timbre={'bf_isabella': .5, 'af_aoede': .5}, manner={'bf_emma': .6, 'af_aoede': .4}, push=1.0, shift=-.5, speed=1.03, lively=7, pitch=195)}
 WHO |= {who: c | dict(tries=(1.0, 1.07)) for who, c in COUNTRIES.items()}
+# A calm captain who speaks close to the microphone, half whispering.
+WHO |= {'sub': dict(lang='en-gb', timbre={'bf_isabella': .55, 'af_nicole': .45}, manner={'bf_emma': .6, 'af_nicole': .4}, push=.85, shift=-.4, speed=1.04, lively=5, pitch=178, tries=(1.0, 1.07))}
 # Orders to shoot are quicker and higher; the emergency lines of the announcer too.
 MOOD = {'attack': (1.05, .6), 'retreat': (1.04, .3), 'ability': (1, .1), 'flood_soon': (1.08, .5), 'ebb_soon': (1.08, .5), 'attacked': (1.06, .5), 'losing': (1.06, .4), 'strike': (1.08, .5), 'launched': (.97, -.3), 'enemy_ready': (1.02, .2), 'victory': (.98, .5), 'defeat': (.95, -.5)}
 
@@ -258,6 +272,8 @@ def trim(x, floor=-36):
 USED = {}
 @functools.lru_cache(None)
 def rec(number, start, length):
+    if isinstance(number, str):  # a finished file of the game; a start below zero counts from its end
+        x, r = sf.read(GAME + number + '.ogg'); assert r == R; a = round(start * R) % len(x); return x[a:a + int(length * R)]
     f = glob.glob(f'{DL}{number}_*.flac')[0]; i = sf.info(f)
     x, r = sf.read(f, start=int(start * i.samplerate), frames=int(length * i.samplerate), always_2d=True)
     return librosa.resample(x.mean(1), orig_sr=r, target_sr=R, res_type='soxr_hq')
@@ -270,6 +286,9 @@ def cabin(number):
     h = np.roll(np.fft.irfft(X * np.conj(S) / (np.abs(S) ** 2 + 1e-3 * np.abs(S).max() ** 2) * ((hz > 150) & (hz < 15000)), n), R // 2)
     p = np.abs(h[:R]).argmax(); h = h[p - 60:p + int(.16 * R)]; h[:50] *= np.linspace(0, 1, 50); h *= np.concatenate([np.ones(400), np.exp(-np.arange(len(h) - 400) / (.05 * R))])
     return h / np.sqrt((h ** 2).sum())
+def hush(number, length):
+    """Made noise for a crew without a recording of its cabin: a soft rush of air, darker towards the top."""
+    return filt(np.random.default_rng(number).standard_normal(length), 'low', 700, 1)
 def cut(number, start, length, fade_in=.0008, fade_out=.012):
     """A click or a burst of squelch, levelled to its own peak."""
     x = rec(number, start, length).copy(); x -= x.mean(); a, b = int(fade_in * R), int(fade_out * R)
@@ -292,6 +311,10 @@ RADIO |= {'infantry': dict(RADIO['hover'], low=300, high=4400, amount=2.4), 'eng
 RADIO |= {'usa': dict(RADIO['pilot'], amount=1.7, wet=-26), 'france': dict(RADIO['engineer'], amount=2.0), 'germany': dict(RADIO['tank'], amount=1.9, high=4900), 'pakistan': dict(RADIO['drone'], amount=1.6, high=5000),
           'north-korea': dict(RADIO['hover'], amount=1.7), 'russia': dict(RADIO['redtank'], amount=2.6), 'china': dict(RADIO['drone'], high=5200), 'egypt': dict(RADIO['engineer'], low=230), 'ukraine': dict(RADIO['hover'], amount=2.5, high=4400), 'iran': dict(RADIO['drone'], amount=1.7)}
 
+# Click: the first 30 ms of a line of the ship, before anybody speaks. Squelch: its last part, after the key is let go (as long as in RADIO['ship'], plus the 32 samples that radio() adds).
+RADIO |= {'sub': dict(key=[('v_ship_select0', 0, .03), ('v_ship_select1', 0, .03), ('v_ship_select2', 0, .03)], end=[('v_ship_select0', -.1607, .16), ('v_ship_select1', -.1607, .16), ('v_ship_select2', -.1407, .14)], key_db=-15, end_db=-16,
+                      low=200, high=5200, amount=1.35, room=None, wet=None, noise=None, noise_db=-36, tone=[(320, 2., .8), (2800, 2., .9)])}
+
 def radio(who, x, number, act):
     c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
     x = filt(filt(x, 'high', c['low'], 4), 'low', c['high'], 4)
@@ -300,14 +323,14 @@ def radio(who, x, number, act):
     strained = act in ('attack', 'retreat')  # a raised voice has more edge, and pushes the set harder
     if strained: x = bell(x, 2500, 2.5, .7)
     x = drive(x / np.abs(x).max(), c['amount'] * (1.25 if strained else 1)); x = filt(x, 'low', c['high'] * 1.05, 3)
-    room = sig.fftconvolve(x, cabin(c['room']))[:len(x) + int(.05 * R)]; dry = np.pad(x, (0, len(room) - len(x)))
-    x = filt(dry + room * db(c['wet']), 'high', c['low'] * .8, 2); x = tame(x, 9); speech, top = spoken(x), burst(x, .02)
+    dry = np.pad(x, (0, int(.05 * R))); room = sig.fftconvolve(x, cabin(c['room']))[:len(dry)] * db(c['wet']) if c['room'] else 0
+    x = filt(dry + room, 'high', c['low'] * .8, 2); x = tame(x, 9); speech, top = spoken(x), burst(x, .02)
     key = filt(cut(*c['key'][number % 3]), 'high', 200); key *= db(top + c['key_db'] - burst(key, .01)); end = filt(cut(*c['end'][(number + number // 3) % 3], .003, .05 if who == 'ship' else .012), 'high', 250)
     end = filt(end, 'low', 3000 if who == 'ship' else 5500, 2); end *= db(top + c['end_db'] - burst(end, .01))
     at = int(.03 * R); stop = at + len(x) + int((.045 if who == 'ship' else .01) * R); y = np.zeros(stop + len(end) + 32)
     y[:len(key)] += key; y[at:at + len(x)] += x
     # Cabin noise rides behind the voice while the key is down, ducked like a real set with automatic gain.
-    d, s, l = c['noise']; bed = rec(d, s, l); i = (number * 7919 * 13) % (len(bed) - len(y) - 1); bed = filt(filt(bed[i:i + stop].copy(), 'high', 280, 2), 'low', c['high'], 2)
+    bed = rec(*c['noise']) if c['noise'] else hush(number, 10 * R); i = (number * 7919 * 13) % (len(bed) - len(y) - 1); bed = filt(filt(bed[i:i + stop].copy(), 'high', 280, 2), 'low', c['high'], 2)
     bed *= db(speech + c['noise_db'] - 10 * np.log10((weigh(bed) ** 2).mean())); n = int(.02 * R); bed[:n] *= np.linspace(0, 1, n); y[:stop] += bed
     y[stop:stop + len(end)] += end; return y
 
@@ -385,13 +408,20 @@ if __name__ == '__main__':
         t = takes()
         for i, n, who, act, words in chosen(names): write(n, finish(who, say(who, act, words, t[n]['speed'], t[n]['row']), i, act))
         with open(HERE + '/voice_lines.tsv', 'w') as f:
-            f.write('file\tspeaker\twords\n'); [f.write(f"{n}.wav\t{dict(tank='Halberd', hover='Skiff', ship='Lamplighter', control='Harbour Control').get(who, who.title())}\t{words}\n") for n, who, _, words in lines()]
-        index = [l.rstrip('\n').split('\t') for l in open(BASE + '/index/orig.tsv')]
+            f.write('file\tspeaker\twords\n'); [f.write(f"{n}.wav\t{dict(tank='Halberd', hover='Skiff', ship='Lamplighter', sub='Moray', control='Harbour Control').get(who, who.title())}\t{words}\n") for n, who, _, words in lines()]
+        # Without the index of the recordings the crews that use them keep the rows they have.
+        path = BASE + '/index/orig.tsv'; index = [l.rstrip('\n').split('\t') for l in open(path)] if os.path.exists(path) else None; had = {}
+        for row in open(HERE + '/voice_sources.tsv').readlines()[1:]: had.setdefault(row.split('\t')[0], []).append(row)
         with open(HERE + '/voice_sources.tsv', 'w') as f:
             f.write('sound\tsource year\tsource path\tlicence\n')
             for i, n, who, _, _ in chosen([]):
-                f.write(f'{n}\t2025\tKokoro-82M v1.0 text to speech (hexgrad), run locally\tApache 2.0\n'); c = RADIO.get(who)
-                for d in dict.fromkeys([2640, 1294] if c is None else [c['key'][i % 3][0], c['end'][(i + i // 3) % 3][0], c['room'], c['noise'][0]]): f.write(f'{n}\t{index[d][0]}\t{index[d][1]}\tSonniss GDC bundle, royalty free\n')
+                c = RADIO.get(who); key, end = (c[k][j % 3][0] for k, j in (('key', i), ('end', i + i // 3))) if c else (2640, 1294)
+                if index is None and not isinstance(key, str): f.writelines(had.get(n, [])); continue
+                f.write(f'{n}\t2025\tKokoro-82M v1.0 text to speech (hexgrad), run locally\tApache 2.0\n')
+                if isinstance(key, str):  # borrowed: the second row of a finished line is its click, the third its squelch
+                    for what, file, row in ('click', key, 1), ('squelch', end, 2): _, year, source, licence = had[file][row].rstrip('\n').split('\t'); f.write(f'{n}\t{year}\t{source} ({what} taken from the finished {file}.ogg)\t{licence}\n')
+                    continue
+                for d in dict.fromkeys([key, end] + ([c['room'], c['noise'][0]] if c else [])): f.write(f'{n}\t{index[d][0]}\t{index[d][1]}\tSonniss GDC bundle, royalty free\n')
     elif job == 'levels':  # squelch against speech for the crews, sharpness of s and t for the announcer
         for i, n, who, act, words in chosen(names):
             y, _ = sf.read(OUT + n + '.wav'); c = RADIO.get(who)

@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Voices : Node
 {
-    private static readonly string[] Crews = ["tank", "hover", "ship", "infantry", "engineer", "pilot", "drone", "redfoot", "redtank", "redboat", "redpilot"];
+    private static readonly string[] Crews = ["tank", "hover", "ship", "infantry", "engineer", "pilot", "drone", "redfoot", "redtank", "redboat", "redpilot", "sub"];
     private static readonly (string Action, int Count)[] Actions = [("select", 5), ("move", 5), ("attack", 5), ("ability", 3), ("retreat", 3)];
     // The special unit of each country has a crew of its own. For its ability it says what the others say.
     private static readonly (string Action, int Count)[] CountryActions = [("select", 4), ("move", 3), ("attack", 3), ("retreat", 2)];
@@ -49,7 +49,7 @@ public partial class Voices : Node
     /// <summary>Whose voice a type of unit has.</summary>
     public static string CrewOf(UnitType type) => type.Army == "soviet" && !type.IsDrone
         ? type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
-        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
+        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
 
     /// <summary>The name of the lines that a type of unit speaks for an action.</summary>
     public static string SpeakerOf(UnitType type, string action) => $"v_{(Country.Find(type.Army) != null && CountryActions.Any(a => a.Action == action) ? type.Army : CrewOf(type))}_{action}";

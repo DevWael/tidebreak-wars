@@ -250,7 +250,13 @@ public sealed class Snapshot
         float height = type.Height + 5;     // above the sea at Ebb, so that it does not jump over every bump
         if (!type.Jet) return height * Mathf.SmoothStep(0, 1, Math.Min(1, 0.35f + (world.Tick - world.Born[i]) / 40f));
         (int x, int y)? pad = world.PadPlace(i);
-        float floor = pad is { } p ? Math.Max(GroundAt(world.Map, p.x, p.y), water) + 1.3f : height;
+        // On sea legs or floats the field is higher than the ground.
+        float floor = height;
+        if (pad is { } p && world.FieldOf(i) is >= 0 and var field)
+        {
+            bool floats = world.Legs[field] && world.Map.NeverCloses(Mover.Ship, world.CellOf(field));
+            floor = Math.Max(BuildingModels.HeightOf(GroundAt(world.Map, world.X[field], world.Y[field]), water, world.Legs[field] && !floats, floats), Math.Max(GroundAt(world.Map, p.x, p.y), water)) + 1.3f;
+        }
         if (world.Air[i] == AirState.Landed) return floor;
         float up = Mathf.SmoothStep(0, 1, Math.Min(1, (world.Tick - world.AirSince[i]) / 50f));
         if (world.Air[i] == AirState.Returning && pad is { } place)

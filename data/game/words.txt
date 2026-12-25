@@ -197,7 +197,7 @@ beware: Tanks on the shore at Ebb.
 job: Opens the next stage: heavy tanks, rocket trucks, submarines and airships. Its instruments also find jammers.
 beware: Losing it stops what needs it.
 [mast]
-job: Launches swarms of drones and the Iron Zeppelin. Airships need no runway.
+job: Launches swarms of drones, fighters and the Iron Zeppelin. Two fighters have a place beside it, where they land, load and are repaired.
 beware: It is tall, and everybody sees it.
 [pillbox]
 job: A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
@@ -270,3 +270,13 @@ job: Breaks into enemy buildings from 75 m away. After 4 seconds the building st
 beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
 ebb: Walks over the flats and opens the way through turrets for the tanks.
 flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+[comet]
+job: Fighter. Tougher and slower than a Kestrel, with five heavy missiles. It guards the sky over the base and parks beside the Airship Mast.
+beware: Skyguard batteries and frigates. A Kestrel flies circles around it, and it cannot hit anything on the ground.
+ebb: The tide does not matter to it. It keeps bombers and drones off tanks on the flats.
+flood: Covers submarines and airships over the water.
+[moray]
+job: Hunter submarine. It hears other submarines from 55 m, stays hidden from sonar for longer than a Pike, and sinks ships and yards with homing torpedoes.
+beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
+ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
+flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.

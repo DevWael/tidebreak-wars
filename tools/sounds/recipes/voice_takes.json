@@ -2138,5 +2138,215 @@
   "sure": -0.38,
   "hz": 192,
   "move": 4.9
+ },
+ "v_sub_select0": {
+  "words": "Moray. Keep your voice down.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Moray, keep your voice down.",
+  "right": true,
+  "sure": -0.41,
+  "hz": 165,
+  "move": 4.8
+ },
+ "v_sub_select1": {
+  "words": "Headphones on. Go ahead.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Headphones on, go ahead.",
+  "right": true,
+  "sure": -0.39,
+  "hz": 177,
+  "move": 4.9
+ },
+ "v_sub_select2": {
+  "words": "I can hear you smiling.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "I can hear you smiling.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 161,
+  "move": 5.4
+ },
+ "v_sub_select3": {
+  "words": "Captain speaking. Softly.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Captain speaking, softly.",
+  "right": true,
+  "sure": -0.48,
+  "hz": 152,
+  "move": 5.3
+ },
+ "v_sub_select4": {
+  "words": "Somebody out there is humming.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Somebody out there is humming.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 170,
+  "move": 5.5
+ },
+ "v_sub_move0": {
+  "words": "Creeping along.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "creeping along.",
+  "right": true,
+  "sure": -0.59,
+  "hz": 167,
+  "move": 5.7
+ },
+ "v_sub_move1": {
+  "words": "Slippers on, everyone.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Slippers on, everyone.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 169,
+  "move": 4.7
+ },
+ "v_sub_move2": {
+  "words": "Slow ahead. Don't wake the fish.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Slow ahead, don't wake the fish.",
+  "right": true,
+  "sure": -0.29,
+  "hz": 172,
+  "move": 3.9
+ },
+ "v_sub_move3": {
+  "words": "A nice, quiet stroll.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "a nice quiet stroll.",
+  "right": true,
+  "sure": -0.46,
+  "hz": 178,
+  "move": 4.6
+ },
+ "v_sub_move4": {
+  "words": "Nobody drop a spoon.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Nobody drop a spoon.",
+  "right": true,
+  "sure": -0.43,
+  "hz": 167,
+  "move": 5.4
+ },
+ "v_sub_attack0": {
+  "words": "Torpedo away. It knows the way.",
+  "speed": 1.07,
+  "row": 60,
+  "heard": "Torpedo away, it knows the way.",
+  "right": true,
+  "sure": -0.3,
+  "hz": 173,
+  "move": 5.2
+ },
+ "v_sub_attack1": {
+  "words": "Found you. Fire.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Found you, Fire.",
+  "right": true,
+  "sure": -0.55,
+  "hz": 167,
+  "move": 4.5
+ },
+ "v_sub_attack2": {
+  "words": "It will follow them home.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "It will follow them home.",
+  "right": true,
+  "sure": -0.38,
+  "hz": 166,
+  "move": 5.6
+ },
+ "v_sub_attack3": {
+  "words": "That one is far too noisy.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "That one is far too noisy.",
+  "right": true,
+  "sure": -0.31,
+  "hz": 162,
+  "move": 4.2
+ },
+ "v_sub_attack4": {
+  "words": "Tube one. Thank you.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "Tube 1, thank you.",
+  "right": true,
+  "sure": -0.54,
+  "hz": 171,
+  "move": 4.9
+ },
+ "v_sub_ability0": {
+  "words": "Everything off. Even the fridge.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "everything off, even the fridge.",
+  "right": true,
+  "sure": -0.36,
+  "hz": 178,
+  "move": 5.3
+ },
+ "v_sub_ability1": {
+  "words": "Ten seconds of nothing.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Ten seconds of nothing.",
+  "right": true,
+  "sure": -0.5,
+  "hz": 165,
+  "move": 5.0
+ },
+ "v_sub_ability2": {
+  "words": "Hush, now. Hands off the torpedoes.",
+  "speed": 1.0,
+  "row": null,
+  "heard": "Hush now, hands off the torpedoes.",
+  "right": true,
+  "sure": -0.31,
+  "hz": 175,
+  "move": 4.0
+ },
+ "v_sub_retreat0": {
+  "words": "Let's slip away.",
+  "speed": 1.0,
+  "row": 60,
+  "heard": "Let's slip away.",
+  "right": true,
+  "sure": -0.44,
+  "hz": 171,
+  "move": 5.0
+ },
+ "v_sub_retreat1": {
+  "words": "Leaving by the back door.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "leaving by the back door.",
+  "right": true,
+  "sure": -0.4,
+  "hz": 177,
+  "move": 5.0
+ },
+ "v_sub_retreat2": {
+  "words": "Too loud here. Heading home.",
+  "speed": 1.07,
+  "row": null,
+  "heard": "too loud here heading home.",
+  "right": true,
+  "sure": -0.42,
+  "hz": 172,
+  "move": 6.1
  }
 }
