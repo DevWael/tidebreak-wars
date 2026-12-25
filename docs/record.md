@@ -17,9 +17,9 @@ Settings, Gameplay has the line "Your record". It also works in the middle of a 
 
 | Choice | What it does |
 | --- | --- |
-| On | Every finished match is saved, and the result says what is a new best. So it is at first |
-| On, no praise | It is saved, but the result says nothing about it |
-| Off | New matches are not saved. Those that are there stay, and the page says that it is off |
+| On | Every finished match is saved, and the result says what is a new best and which medals are new. So it is at first |
+| On, no praise | It is saved, and medals are won, but the result says nothing about it |
+| Off | New matches are not saved, so no medals are won. Those that are there stay, and the page says that it is off |
 
 Deleting stays on the page, where you see what you delete.
 
@@ -50,7 +50,9 @@ Tests and development pictures use `record-test.jsonl`, never your file.
 | `game/RecordScreen.cs` | The page. `game/SampleRecord.cs` invents matches for its pictures and tests |
 | `tests/Rules.Tests/RecordTests.cs` | The tests |
 
-**A new fact** (medals, best wave, day of the challenge) is a new property of `PlayedMatch` whose first value means "not known". Old lines stay readable, and old games pass over it. `RecordBook.Version` goes up only when an old game would misread the new file.
+**Medals** are counted from the same matches: see [medals.md](medals.md).
+
+**A new fact** (best wave, day of the challenge) is a new property of `PlayedMatch` whose first value means "not known". Old lines stay readable, and old games pass over it. `RecordBook.Version` goes up only when an old game would misread the new file.
 
 **A new kind of match** needs a name of its own in `Kind`. It gets its own line in the table by itself. A result other than `won` and `lost` counts as played only.
 

@@ -42,7 +42,8 @@ public sealed partial class HomeScreen : Control
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
-        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost", () => Record?.Invoke());
+        int medals = Records.Book.Medals.Count(m => m.Won != null);
+        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost{(medals == 0 ? "" : medals == 1 ? ", 1 medal" : $", {medals} medals")}", () => Record?.Invoke());
         Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
         Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
         Entry(left, "QUIT", "", () => Quit?.Invoke());

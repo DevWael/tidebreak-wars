@@ -146,7 +146,8 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
-        foreach (Job job in Me.Queue.Where(j => j.Ready).ToArray())
+        // A new command structure comes before everything else that waits.
+        foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
         {
             if (job.Type == _extractor)
             {
@@ -156,7 +157,7 @@ public sealed partial class Builder
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : Base);
+            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -168,6 +169,9 @@ public sealed partial class Builder
             return;
         }
     }
+
+    /// <summary>Where a new command structure goes: the high ground of the start, or beside what is left when that is too far away. From middle to middle: 90 m between the walls.</summary>
+    private int OldPlace => _world.Map.Home(_start, Mover.Land) is var home && _buildings.Any(i => Far(_world.CellOf(i), home) < 125_000L * 125_000) ? home : Base;
 
     private bool TryPlace(int type, int cell)
     {
@@ -207,6 +211,12 @@ public sealed partial class Builder
 
     private void OrderBuildings()
     {
+        if (_match.LacksCommand(_player))
+        {
+            // Nothing else can be built without it, so it does not wait for anything, not even for the money.
+            if (_match.WhyNot(_player, _command) == Lack.None) _match.Give(new Command(_player, OrderKind.Build, -1, -1, [_match.MakerFor(_player, _command)], Type: _command));
+            return;
+        }
         if (_world.Tick < _restUntil) return;
         int maker = _match.MakerFor(_player, _plant);
         if (maker < 0) return;
@@ -267,7 +277,7 @@ public sealed partial class Builder
     private void OrderUnits()
     {
         // A building that waits for money comes first, unless there are too few to guard it.
-        bool saving = Me.Queue.Any(j => _world.Types[j.Type].IsBuilding && (j.State == JobState.NoMoney && Guarding || j.Ready && Me.Money < 500));
+        bool saving = Me.Queue.Any(j => _world.Types[j.Type].IsBuilding && (j.State == JobState.NoMoney && (Guarding || j.Type == _command) || j.Ready && Me.Money < (j.Type == _command ? 1500 : 500)));
         int[] factories = [.. _buildings.Where(b => _world.TypeOf(b).Makes.Any(t => !_world.Types[t].IsBuilding))];
         foreach (int factory in factories)
         {
