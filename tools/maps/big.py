@@ -244,7 +244,8 @@ def homes(w, height, starts, seed):
     """
     Makes room for the bases. Each start is a dictionary with "land", "harbour", "sea" and
         ramps     lines from the base down to the land: [(x, z), ...], at least two of them; each is 40 m wide and ends on the ground that is there
-        channel   the way of the ships from the harbour to deep water: [(x, z), ...], about 60 m wide
+        channel   the way of the ships from the harbour to deep water: [(x, z), ...], about 60 m wide, or (x, z, width) for one that is wider here and narrower there
+        water     points around the harbour, or nothing for a round basin of about 37 m around "harbour": draw a cove, a bend of the river, a quay
         shape     points around the high ground, or nothing for an uneven shape of about `room` metres around "land"
         room, high, edge   default 86, 7.0 and 5: edge is how wide the slope at the rim is; 5 is a cliff, 16 and more a hillside
     Returns the new height and a dictionary of fields: base (metres inside the high ground), top (0 to 1), ramp (0 to 1), fall (0 up to 1 down a ramp), basin (0 to 1).
@@ -254,7 +255,7 @@ def homes(w, height, starts, seed):
     height = np.array(height, np.float32)
     grid = lambda v: int((v + BEYOND) / land.GRID)
     for n, s in enumerate(starts):
-        lines = [s["land"], s["harbour"], *s.get("channel", []), *s.get("shape", []), *[p for line in s["ramps"] for p in line]]
+        lines = [s["land"], s["harbour"], *s.get("channel", []), *s.get("shape", []), *s.get("water", []), *[p for line in s["ramps"] for p in line]]
         xs, zs = [p[0] for p in lines], [p[1] for p in lines]
         part = (slice(max(0, grid(min(zs) - 150)), grid(max(zs) + 150)), slice(max(0, grid(min(xs) - 150)), grid(max(xs) + 150)))
         px, pz, h = x[part], z[part], height[part]
@@ -273,7 +274,14 @@ def homes(w, height, starts, seed):
         h = mix(h, high, top)
         basin = np.hypot(px - s["harbour"][0], pz - s["harbour"][1]) + 9 * noise(px, pz, 36, k + 9, 3)
         water = step(43, 31, basin)
-        if "channel" in s:
+        if "water" in s:
+            water = step(-7, 5, area(px + 5 * noise(px, pz, 40, k + 13, 3), pz + 5 * noise(px, pz, 40, k + 14, 3), s["water"]))
+        if "channel" in s and any(len(q) > 2 for q in s["channel"]):
+            c = curve([(*s["harbour"][:2], 60), *[(*q[:2], q[2] if len(q) > 2 else 60) for q in s["channel"]]])
+            far, at, _ = near_line(px + 7 * noise(px, pz, 60, k + 10, 2), pz + 7 * noise(px, pz, 60, k + 11, 2), c)
+            half = land.along(c, at, 2) / 2
+            water = np.maximum(water, step(half + 3, half - 9, far))
+        elif "channel" in s:
             far = near_line(px + 7 * noise(px, pz, 60, k + 10, 2), pz + 7 * noise(px, pz, 60, k + 11, 2), curve([s["harbour"], *s["channel"]]))[0]
             water = np.maximum(water, step(33, 21, far))
         h = mix(h, np.minimum(h, -2.5 + 0.25 * noise(px, pz, 24, k + 12, 2)), water)
