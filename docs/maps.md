@@ -73,6 +73,44 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 - **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place) and survival against waves.
 - **Different every time:** vents, salvage and useful buildings move between fair places from match to match, and start places can swap, so a map does not become a routine.
 
+## The map file
+
+For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` reads them.
+
+**`data/maps/NAME.land`**: four letters `LAND`, width and height in cells (two bytes each, the low one first), then packed with gzip the height of each cell in mm (two bytes, as the difference to the cell on its left) and after all heights the kind of ground of each cell (one byte, the row in `data/game/ground.csv`).
+
+- A cell is 2 m. Width and height are even numbers from 64 to 1024, and need not be equal: 1024 x 1024 cells are 2048 m x 2048 m.
+- Everything inside is ground. There is no border to leave free; the screen draws the land outside from `game/maps/NAME.view`.
+
+**`data/maps/NAME.json`**: all places are `[x, y]` in **mm** from the north-west corner, x to the east and y to the south. The middle of cell (cx, cy) is `[cx * 2000 + 1000, cy * 2000 + 1000]`. An entry with a name that is not listed here is refused, so nothing is lost by a slip of the pen.
+
+| Entry | What it is |
+| --- | --- |
+| `title`, `about` | The name for the player and one or two sentences |
+| `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. (Matches of more than two teams come next. Until they are in, a match uses place 0 and place 1, and at most six players share them.) Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
+| `vents` | Groups of vents, see below. At most 48 vents on a map |
+| `salvage` | Groups of fields, like vents without names |
+| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
+| `lands` | The environments for the map card: a name and one line each |
+| `bridges` | See `Map.Bridges.cs` |
+| `mirror` | Both halves are exactly the same when turned. Only for test maps with two starts |
+| `facing` | Only with two starts: left and right are exchanged, instead of the map turned half around |
+| `wet` | More sea or more land than usual, on purpose |
+| `practice` | Only for tests; the player cannot choose it |
+
+A start place: `{"land": [x, y], "sea": [x, y], "harbour": [x, y], "front": [x, y], "landReach": 40, "seaReach": 40}`. `land` is the middle of the high ground where the command structure stands, `sea` where ships start, `harbour` the middle of the water where a yard fits, `front` the side towards the enemies (turrets and new units go there), and the two reaches say how far base and harbour go from their middles, in cells. What the ground around them must offer is in [the rules](rules.md#what-a-map-for-bases-needs).
+
+**Groups with two starts** stay as they are: each group is a pair, `"places": [[place of side 0, place of side 1], ...]`, and the seed chooses one of the pairs. One place instead of two is a vent in the middle.
+
+**Groups with three starts and more:** `{"names": ["A", "B", ...], "places": [[place of A, place of B, ...], ...]}`. The inner lists are choices of the whole group, and the seed takes one of them for the whole group, so everything in one choice must be fair together.
+
+- A group with **as many names as there are start places** belongs to the starts: thing n is for start place n. Home vents, harbour vents and the salvage near a base are such groups.
+- A group with **any other number** of names belongs to nobody, like vents around the middle or at a fortress. (A group for nobody with exactly as many things as starts is no harm: write it in the order of the start places that are nearest.)
+- `salvage` is the same without names: a list of groups, each a list of choices, each a list of places.
+- Every start place needs at least four vents and two salvage fields in groups of its own.
+
+A sketch of a map with eight places is `data/maps/practice-eight.json` with its land, 1024 x 1024 cells, made by `tools/maps/practice.py`.
+
 ## Rules for every map
 
 Measured by a checker in all four phases, before anyone plays it (`dotnet run -c Release --project src/SpeedTest -- check`):

@@ -230,11 +230,11 @@ public partial class SpeedTest : Node3D
             {
                 // Where this one can stand now: ships in deep water, tanks on dry ground. The next ones find a place around it.
                 Vector2 wanted = vent + new Vector2(player == 0 ? -38 : 38, player == 0 ? 26 : -26);
-                places[(mover, player)] = cell = Enumerable.Range(0, Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => new Vector2(Map.CentreX(c) / 1000f, Map.CentreY(c) / 1000f).DistanceSquaredTo(wanted));
+                places[(mover, player)] = cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => new Vector2(world.Map.CentreX(c) / 1000f, world.Map.CentreY(c) / 1000f).DistanceSquaredTo(wanted));
             }
             world.Add(type, player, cell, quietly: true);
         }
-        int there = Map.CellAt((int)(vent.X * 1000), (int)(vent.Y * 1000));
+        int there = world.Map.CellAt((int)(vent.X * 1000), (int)(vent.Y * 1000));
         for (byte player = 0; player < 2; player++)
             battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player).Select(world.IdOf)]));
         battle.SkipTo(tick + 1);

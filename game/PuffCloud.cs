@@ -12,14 +12,14 @@ public sealed partial class PuffCloud : MultiMeshInstance3D
     // Far puffs are drawn before near ones, or the cloud has no depth.
     private readonly List<(float Far, Transform3D Where, Color Colour, Color Kind)> _drawn;
 
-    public PuffCloud(int count, int seed)
+    public PuffCloud(int count, int seed, Landscape land)
     {
         var random = new Random(seed);
         _puffs = [.. Enumerable.Range(0, count).Select(_ => new Puff(random.NextSingle(), random.NextSingle(), random.NextSingle(), random.NextSingle()))];
         _drawn = new(count);
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Effects.PuffPaint() }, InstanceCount = count, VisibleInstanceCount = 0 };
         CastShadow = ShadowCastingSetting.Off;
-        CustomAabb = new Aabb(new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400));
+        CustomAabb = Landscape.Field(land, new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400));
     }
 
     /// <param name="put">For each puff its place, its size and its colour.</param>

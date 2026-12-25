@@ -51,7 +51,7 @@ public sealed class Places(Map map, ulong seed)
             Way.TankAtRising => (Tide.RisingAt * 2 + Tide.FloodAt) / 3,
             _ => 0,
         };
-        var time = new int[Map.Cells];
+        var time = new int[map.Cells];
         Array.Fill(time, int.MaxValue);
         var queue = new PriorityQueue<int, (int, int)>();
         queue.Enqueue(start, (time[start] = 0, start));
@@ -62,7 +62,7 @@ public sealed class Places(Map map, ulong seed)
             for (int bit = 0; bit < 8; bit++)
             {
                 if ((steps >> bit & 1) == 0) continue;
-                int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * Map.Width + turn % 3 - 1, from = far.So, now = waits ? tick + from / 16 : tick;
+                int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * map.Width + turn % 3 - 1, from = far.So, now = waits ? tick + from / 16 : tick;
                 if (map.IsClosed(mover, next, now))
                 {
                     if (!waits) continue;
@@ -106,11 +106,11 @@ public sealed class Places(Map map, ulong seed)
     {
         int there = map.Mirror(cell);
         if (map.Plan.Mirror) return there;
-        int best = -1, least = Unfair + 1, reach = 14, x = there % Map.Width, y = there / Map.Width;
+        int best = -1, least = Unfair + 1, reach = 14, x = there % map.Width, y = there / map.Width;
         for (int cy = Math.Max(0, y - reach); cy <= Math.Min(map.High - 1, y + reach); cy += 2)
             for (int cx = Math.Max(0, x - reach); cx <= Math.Min(map.Wide - 1, x + reach); cx += 2)
             {
-                int other = cy * Map.Width + cx;
+                int other = cy * map.Width + cx;
                 if (fits(other) && Math.Abs(ToDry(cell) - ToDry(other)) <= off && Difference(cell, other) is var so && so < least) (least, best) = (so, other);
             }
         return best;
@@ -131,12 +131,12 @@ public sealed class Places(Map map, ulong seed)
             for (int tries = 0; tries < 200; tries++)
             {
                 int cell = from[_dice.Next(from.Count)];
-                if (_taken.Exists(t => World.DistanceTo(cell, t) < apart * apart)) continue;
+                if (_taken.Exists(t => map.Between(cell, t) < apart * apart)) continue;
                 int home = map.Home(0, Mover.Land), other = Partner(cell, fit.Contains, off);
-                if (other < 0 || World.DistanceTo(cell, other) < apart * apart || _taken.Exists(t => World.DistanceTo(other, t) < apart * apart)) continue;
+                if (other < 0 || map.Between(cell, other) < apart * apart || _taken.Exists(t => map.Between(other, t) < apart * apart)) continue;
                 _taken.Add(cell);
                 _taken.Add(other);
-                return World.DistanceTo(cell, home) <= World.DistanceTo(other, home) ? (cell, other) : (other, cell);
+                return map.Between(cell, home) <= map.Between(other, home) ? (cell, other) : (other, cell);
             }
         return (-1, -1);
     }
@@ -151,12 +151,12 @@ public sealed class Places(Map map, ulong seed)
         const int tankSight = 118_000, shipSight = 131_000; // from the middle of the base and of the fleet: what hovercraft and ships see from the edge
         int cells = room * 1000 / Map.CellSize, dry = map.Region(Mover.Land, map.Home(0, Mover.Land)), wet = map.Region(Mover.Ship, map.Home(0, Mover.Ship));
         var found = new List<int>();
-        for (int cell = 0; cell < Map.Cells; cell++)
+        for (int cell = 0; cell < map.Cells; cell++)
         {
             if (map.Region(Mover.Land, cell) != dry || map.Region(Mover.Ship, cell) != wet || !IsFlats(cell)) continue;
             bool seen = false;
             for (int side = 0; side < 2; side++)
-                seen |= World.DistanceTo(cell, map.Home(side, Mover.Land)) < (long)tankSight * tankSight || World.DistanceTo(cell, map.Home(side, Mover.Ship)) < (long)shipSight * shipSight;
+                seen |= map.Between(cell, map.Home(side, Mover.Land)) < (long)tankSight * tankSight || map.Between(cell, map.Home(side, Mover.Ship)) < (long)shipSight * shipSight;
             if (!seen && HasRoom(cell, cells)) found.Add(cell);
         }
         return found;
@@ -168,12 +168,12 @@ public sealed class Places(Map map, ulong seed)
 
     private bool HasRoom(int cell, int reach)
     {
-        int cx = cell % Map.Width, cy = cell / Map.Width;
+        int cx = cell % map.Width, cy = cell / map.Width;
         for (int y = cy - reach; y <= cy + reach; y++)
             for (int x = cx - reach; x <= cx + reach; x++)
             {
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach) continue;
-                if (x < 2 || y < 2 || x >= map.Wide - 2 || y >= map.High - 2 || !IsFlats(y * Map.Width + x)) return false;
+                if (x < 2 || y < 2 || x >= map.Wide - 2 || y >= map.High - 2 || !IsFlats(y * map.Width + x)) return false;
             }
         return true;
     }
@@ -190,9 +190,9 @@ public sealed class Places(Map map, ulong seed)
     public Vent[] Vents()
     {
         const int room = Match.VentRadius / 1000;
-        int gap = map.Plan.Mirror ? 74 : 90, x = map.Wide * Map.CellSize / 2, y = map.High * Map.CellSize / 2, middle = Map.CellAt(x - 1, y - 1);
+        int gap = map.Plan.Mirror ? 74 : 90, x = map.Wide * Map.CellSize / 2, y = map.High * Map.CellSize / 2, middle = map.CellAt(x - 1, y - 1);
         List<int> seabed = Seabed(room);
-        if (!map.Plan.Mirror) (middle, x, y) = Middle(seabed) is >= 0 and var fair ? (fair, Map.CentreX(fair), Map.CentreY(fair)) : (-1, 0, 0);
+        if (!map.Plan.Mirror) (middle, x, y) = Middle(seabed) is >= 0 and var fair ? (fair, map.CentreX(fair), map.CentreY(fair)) : (-1, 0, 0);
         bool centre = Next(2) == 0 && middle >= 0;
         if (centre) { Take(middle); Take(map.Mirror(middle)); }
         (int first, int turned) = Find(seabed);
@@ -217,9 +217,9 @@ public sealed class Places(Map map, ulong seed)
     /// <summary>The place nearest to the middle of natural land that both sides reach equally fast, or -1.</summary>
     private int Middle(List<int> seabed)
     {
-        int centre = Map.CellAt(map.Wide * Map.CellSize / 2, map.High * Map.CellSize / 2), best = -1;
+        int centre = map.CellAt(map.Wide * Map.CellSize / 2, map.High * Map.CellSize / 2), best = -1;
         foreach (int cell in seabed)
-            if (World.DistanceTo(cell, centre) < 40_000L * 40_000 && Difference(cell, cell) <= Unfair && (best < 0 || World.DistanceTo(cell, centre) < World.DistanceTo(best, centre))) best = cell;
+            if (map.Between(cell, centre) < 40_000L * 40_000 && Difference(cell, cell) <= Unfair && (best < 0 || map.Between(cell, centre) < map.Between(best, centre))) best = cell;
         return best;
     }
 
@@ -231,12 +231,12 @@ public sealed class Places(Map map, ulong seed)
         return [.. vents];
     }
 
-    private Vent At(int cell) => new($"{Winds[Wind(cell)]} Vent", cell, Map.CentreX(cell), Map.CentreY(cell));
+    private Vent At(int cell) => new($"{Winds[Wind(cell)]} Vent", cell, map.CentreX(cell), map.CentreY(cell));
 
     /// <summary>In which of eight directions a cell lies from the middle of the map.</summary>
     private int Wind(int cell)
     {
-        int x = 2 * (cell % Map.Width) + 1 - map.Wide, y = 2 * (cell / Map.Width) + 1 - map.High, wide = Math.Abs(x), high = Math.Abs(y);
+        int x = 2 * (cell % map.Width) + 1 - map.Wide, y = 2 * (cell / map.Width) + 1 - map.High, wide = Math.Abs(x), high = Math.Abs(y);
         if (wide * 5 > high * 12) return x > 0 ? 0 : 4;
         if (high * 5 > wide * 12) return y > 0 ? 2 : 6;
         return y > 0 ? x > 0 ? 1 : 3 : x > 0 ? 7 : 5;

@@ -20,12 +20,12 @@ public partial class Effects : Node3D
     private readonly Random _random = new(7);
     private double _clock;
 
-    public Effects()
+    public Effects(Landscape land)
     {
         // Drawn after the water, which would otherwise cover what floats above it.
         ShaderMaterial paint = PuffPaint();
         _draw = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = paint }, InstanceCount = Capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = _draw, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = _draw, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
     }
 
     /// <summary>The material of all puffs, also for a cloud that moves in its own way.</summary>

@@ -7,6 +7,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed partial class Builder
 {
+    private Map Map => _world.Map;
     /// <param name="Reaction">Ticks between two looks at everything.</param>
     /// <param name="Rest">Ticks it waits after it has placed a building, before it orders the next.</param>
     /// <param name="Extractors">How many it wants.</param>
@@ -69,6 +70,7 @@ public sealed partial class Builder
         int Own(Role role) => match.Own(player, role);
         (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
         int slots = _world.X.Length;
+        (LookWide, LookHigh) = (Map.Width / LookCell, Map.Height / LookCell);
         _looked = new int[LookWide * LookHigh];
         Array.Fill(_looked, -10_000);
         (_role, _generation, _way, _sentAt, _busyAt) = (new Post[slots], new int[slots], new int[slots], new int[slots], new int[slots]);
@@ -411,7 +413,8 @@ public sealed partial class Builder
 
     // ---- Eyes and wings ----
 
-    private const int LookCell = 12, LookWide = Map.Width / LookCell, LookHigh = Map.Height / LookCell;
+    private const int LookCell = 12;
+    private readonly int LookWide, LookHigh;
     private readonly int[] _looked;                 // for each large square of the map: when it saw it last
 
     private int LookAt(int n) => (n / LookWide * LookCell + LookCell / 2) * Map.Width + n % LookWide * LookCell + LookCell / 2 is var cell && _world.Map.Has(cell) ? Turn(cell) : -1;
@@ -431,7 +434,7 @@ public sealed partial class Builder
     }
 
     /// <summary>The square of the distance from a place to the line between two others.</summary>
-    private static long Beside(int at, int from, int to)
+    private long Beside(int at, int from, int to)
     {
         long ax = Map.CentreX(from), ay = Map.CentreY(from), dx = Map.CentreX(to) - ax, dy = Map.CentreY(to) - ay, px = Map.CentreX(at) - ax, py = Map.CentreY(at) - ay;
         long all = dx * dx + dy * dy, part = all == 0 ? 0 : Math.Clamp((px * dx + py * dy) * 1000 / all, 0, 1000);
@@ -444,7 +447,7 @@ public sealed partial class Builder
     {
         int tick = _world.Tick;
         for (int n = 0; n < _looked.Length; n++) if (LookAt(n) is var cell && (cell < 0 || View.Sees(cell))) _looked[n] = tick;
-        int enemyHome = _world.Map.Mirror(Base);
+        int enemyHome = _world.Map.Plan.Starts.Length == 2 ? _world.Map.Mirror(Base) : _world.Map.Home(1 - _side, Mover.Land);
         foreach (int scout in _mine)
         {
             if (_world.TypeOf(scout).Role != Role.Scout) continue;
@@ -511,7 +514,7 @@ public sealed partial class Builder
 
     // ---- The army ----
 
-    private static long Far(int a, int b) => World.DistanceTo(a, b);
+    private long Far(int a, int b) => Map.Between(a, b);
 
     /// <summary>The enemies it sees or remembers.</summary>
     private IEnumerable<(int Unit, int Cell)> Enemies()
