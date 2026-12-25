@@ -134,7 +134,7 @@ ROADS = [
     [(1370, 395), (1405, 440), (1435, 490), (1424, 560), (1400, 640), (1330, 712), (1236, 742), (1150, 762)], [(1300, 405), (1270, 455), (1220, 492), (1160, 540), (1124, 576)], [(1640, 675), (1585, 690), (1530, 703), (1400, 690), (1330, 712)],
     [(1695, 715), (1702, 775), (1718, 832), (1770, 860), (1788, 892), (1785, 970), (1752, 1032), (1664, 1064), (1655, 1130), (1640, 1190)], [(1540, 1225), (1476, 1222), (1415, 1245), (1350, 1302), (1270, 1330), (1232, 1362), (1190, 1400), (1150, 1440)],
     [(1060, 1460), (1010, 1425), (965, 1385), (932, 1362), (896, 1348), (872, 1346)], [(965, 1385), (956, 1316), (956, 1220), (1010, 1124)], [(620, 1405), (680, 1420), (742, 1424), (782, 1402), (806, 1370)], [(610, 1350), (635, 1300), (640, 1240), (624, 1196)], [(310, 920), (370, 880), (430, 860), (474, 838)], [(310, 985), (350, 1030), (354, 1100)],
-    [(1424, 560), (1470, 596), (1560, 640), (1600, 684)], [(1664, 1064), (1560, 1050), (1450, 1056), (1396, 1100), (1390, 1200), (1415, 1245)], [(1680, 1740), (1700, 1900), (1760, 2100)], [(1130, 1500), (1146, 1552), (1180, 1610), (1210, 1640)], [(1434, 1642), (1480, 1628), (1568, 1650), (1640, 1614)],
+    [(1424, 560), (1470, 596), (1560, 640), (1600, 684)], [(1664, 1064), (1560, 1050), (1450, 1056), (1396, 1100), (1390, 1200), (1415, 1245)], [(1680, 1740), (1700, 1900), (1760, 2100)], [(1130, 1500), (1146, 1552), (1180, 1610), (1210, 1640)], [(1418, 1646), (1440, 1640), (1480, 1628), (1568, 1650), (1640, 1614)],
     [(1722, 838), (1796, 812), (1950, 800), (2150, 780), (2300, 760)], [(1700, 330), (1800, 330), (1960, 320), (2300, 340)], [(1390, 280), (1420, 240), (1500, 226)],
 ]
 # Small places on the shore: x, z, how many huts, how far they spread.
@@ -465,7 +465,8 @@ def paint(w, r):
     # Roads of gravel with two ruts and grass between them, white banks where the snow was cleared.
     lying = step(0.6, 1.2, h) * step(-1, -5, r["lane"])
     pic = lerp(pic, c3("b4bfc6"), 0.6 * step(4.2, 5.0, r["road"]) * step(7.6, 5.8, r["road"]) * snow * lying)
-    way = np.maximum(step(4.4, 3.2, r["road"] + 0.7 * fine) * lying, r["way"] * step(0.6, 1.2, h))
+    fade = step(20, -4, r["base"] + 9 * middle + 3 * small)          # a road does not end with a round edge in a base: it is lost in the trodden ground
+    way = np.maximum(step(4.4, 3.2, r["road"] + 0.7 * fine) * lying * fade, r["way"] * step(0.6, 1.2, h))
     pic = lerp(pic, c3("867d6e"), 0.9 * way)
     pic = lerp(pic, c3("5d5546"), 0.6 * way * step(0.8, 0.2, np.abs(r["road"] - 1.6)))
     pic = lerp(pic, c3("7d7564"), 0.50 * step(0.45, 1.0, r["ramp"] + 0.35 * middle + 0.2 * small) * step(0.01, 0.06, r["fall"]) * step(1.0, 0.7, r["fall"]))
@@ -560,7 +561,7 @@ def plan(w, r, h, kind):
     fort = cells(r["level"], w) > 0.02
     frozen = kind == KINDS.index("ice")
     never_sea = [deep & (harbour < 0.05), free & never & (base < -14) & ~fort, free & (h < 1.6) & (h > 0.1) & ~frozen & ~fort, free & never & (base > 6), free & court]
-    fits = {"sea": room(never_sea[0]) > 17, "field": room(never_sea[1]) > 12.5, "flats": room(never_sea[2]) > 9.5, "home": room(never_sea[3]) > 9, "court": room(never_sea[4]) > 11, "yard": room(never_sea[4]) > 8, "any": room(never_sea[1] | never_sea[2]) > 8.5}
+    fits = {"sea": room(never_sea[0]) > 17, "field": room(never_sea[1]) > 12.5, "flats": room(never_sea[2]) > 9.5, "home": room(never_sea[3]) > 9, "court": room(never_sea[4]) > 11, "yard": nd.minimum_filter(never_sea[4], check_big.EXTRACTOR[0] + 6), "any": room(never_sea[1] | never_sea[2]) > 8.5}
     small_fits = room(never_sea[2]) > 5
     taken = [s[k] for s in STARTS for k in ("land", "harbour", "front")]
     middle = np.mean([s["land"] for s in STARTS], 0)
@@ -622,7 +623,7 @@ def plan(w, r, h, kind):
         if not good.any():
             print("no place for", name)
             continue
-        p = spot(int(np.where(good, np.hypot(land_.x - place[0], land_.z - place[1]) - 4 * np.minimum(room(never_sea[4]) if ground == "yard" else 0, 16), 1e9).argmin()))
+        p = spot(int(np.where(good, np.hypot(land_.x - place[0], land_.z - place[1]), 1e9).argmin()))
         taken.append(p)
         out["vents"].append({"name": name, "ground": "field" if ground in ("court", "yard") else ground, "start": None, "places": [p]})
     for place in ((900, 960), (1060, 760), (780, 880), (960, 640), (24, 160), (656, 52), (836, 1716), (1130, 640)):
