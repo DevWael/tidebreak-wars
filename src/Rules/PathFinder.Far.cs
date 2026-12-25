@@ -49,7 +49,7 @@ public sealed partial class PathFinder
 
     private const int FarWindows = 6;
     /// <summary>The longest way on a large map: slow units need more than two tides for two kilometres.</summary>
-    private readonly int _farthest = (FarWindows - 1) * Tide.Cycle - 1;
+    private readonly int _farthest = (FarWindows - 1) * map.Clock.Cycle - 1;
 
     private readonly Notes _notes = new(map.Blocks == null ? 0 : map.Cells * FarWindows);
     private readonly Dictionary<int, int> _entry = []; // only asked, never gone through: the cell in which the rough search came into a part
@@ -67,14 +67,17 @@ public sealed partial class PathFinder
     // How long it takes to the goal from each part, when no tide is in the way: from its last cell, and the pace up to there.
     private (int Left, int Last, int Slow)[] _field = [];
 
-    private enum Look : byte { Follow, Strip, Careful, Field, Plain, Safety }
+    private enum Look : byte { Follow, Strip, Careful, Stay, Field, Plain, Safety }
     private Look _look;
+    private bool _followed;                         // the way is the one of somebody else, a little to the side
+    private bool _cut;                              // Strip has stopped because the tide was faster; Stay is the same strip to its end
     private int _limit, _best, _late;               // _best: when it arrives on a way that it has already. _late: later than this it is worth another look
     private readonly List<Stop> _bestPath = [];
 
     // The last long way: the next unit of a group goes nearly the same one.
     private (int Team, Tread Tread, int Speed, bool Wades, int Start, int Goal, int Tick, int Duration) _lead;
-    private readonly List<(int Cell, int Time, bool Waited)> _leadWay = [], _trail = [];
+    private readonly List<(int Cell, int Time, bool Waited)> _leadWay = [];
+    private List<(int Cell, int Time, bool Waited)> _trail = [], _bestTrail = [];
 
     /// <summary>A number for what the last search has left behind for the next one.</summary>
     internal long Memory => _leadWay.Count == 0 ? 0 : ((long)_lead.Start << 40 ^ (long)_lead.Goal << 20 ^ _leadUntil) * 31 + _lead.Duration;
@@ -101,7 +104,7 @@ public sealed partial class PathFinder
     {
         _notes.Clear();
         _best = _late = _limit = int.MaxValue;
-        Unsure = false;
+        Unsure = _cut = false;
         ClearStrip();
         if (_task.Goal == Safety) Open(Look.Safety);
         else if (Everywhere) Open(Look.Plain);
@@ -177,23 +180,41 @@ public sealed partial class PathFinder
             _legs++;
         }
         _legs--;
+        int aside = (Way(start % width - _lead.Start % width, start / width - _lead.Start / width) + Way(goal % width - _lead.Goal % width, goal / width - _lead.Goal / width)) * 2 / speed;
         int end = _after[_legs], gate = 0;
+        (_pointX[_legs], _pointY[_legs]) = (goal % width, goal / width);
         for (int n = _legs; n >= 0; n--)
         {
             int time = _after[n], opens = _gate[n];
             _gate[n] = gate;
-            if (opens > 0) gate = Math.Max(gate, end + late * Sub);
+            if (opens > 0) gate = Math.Max(gate, end + (late + aside) * Sub);
             _after[n] = end - time;
             if (n == _legs) continue;
             int far = Way(_pointX[n] - _pointX[n + 1], _pointY[n] - _pointY[n + 1]);
             _slow[n] = Math.Min(((long)(_after[n] - _after[n + 1]) << 20) / Math.Max(1, far), ((long)Sub << 20) * 4 / speed);
         }
         MarkStrip(n => map.Blocks!.BlockAt(_pointX[n], _pointY[n]));
-        int aside = (Way(start % width - _lead.Start % width, start / width - _lead.Start / width) + Way(goal % width - _lead.Goal % width, goal / width - _lead.Goal / width)) * 2 / speed;
+        // From its own place to that way, and from there to its own goal.
+        MarkCorner(start, Math.Min(3, _legs - 1), 0);
+        MarkCorner(goal, Math.Max(0, _legs - 3), _legs - 1);
         Expected = _lead.Duration;
         _late = _lead.Duration + aside + _lead.Duration / 20 + 100;
         Open(Look.Follow);
         return true;
+
+        void MarkCorner(int cell, int point, int leg)
+        {
+            Blocks blocks = map.Blocks!;
+            int x = cell % width / Blocks.Size, y = cell / width / Blocks.Size, toX = _pointX[point] / Blocks.Size, toY = _pointY[point] / Blocks.Size;
+            for (int by = Math.Max(0, Math.Min(y, toY) - 1); by <= Math.Min(blocks.High - 1, Math.Max(y, toY) + 1); by++)
+                for (int bx = Math.Max(0, Math.Min(x, toX) - 1); bx <= Math.Min(blocks.Wide - 1, Math.Max(x, toX) + 1); bx++)
+                {
+                    int block = by * blocks.Wide + bx;
+                    if (_leg[block * Blocks.Most] != 0) continue;
+                    _strip.Add(block);
+                    _leg.AsSpan(block * Blocks.Most, Blocks.Most).Fill((ushort)(leg + 1));
+                }
+        }
 
         int Apart(int a, int b) => Math.Max(Math.Abs(a % map.Width - b % map.Width), Math.Abs(a / map.Width - b / map.Width));
     }
@@ -215,7 +236,7 @@ public sealed partial class PathFinder
     private bool Measure()
     {
         (_, _, _, int speed, int start, int goal, int tick, _, _) = _task;
-        int width = map.Width, to = PartAt(goal), from = PartAt(start), looked = 0, span = Math.Min(_best / 3, Tide.Cycle / 4);
+        int width = map.Width, to = PartAt(goal), from = PartAt(start), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
         if (_field.Length == 0) _field = new (int, int, int)[map.Blocks!.Count * Blocks.Most];
         Array.Fill(_field, (int.MaxValue, 0, 0));
         if (to < 0) return false;
@@ -313,8 +334,8 @@ public sealed partial class PathFinder
                     if (!map.NeverCloses(mover, cell))
                     {
                         int opens = map.UntilOpen(mover, cell, tick);
-                        if (opens == 0) opens = Tide.Cycle;
-                        if (ticks >= opens) window = 1 + (ticks - opens) / Tide.Cycle;
+                        if (opens == 0) opens = _cycle;
+                        if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
                     }
                     int reached = window * parts + next;
                     ref Node note = ref _notes[reached];
@@ -401,7 +422,7 @@ public sealed partial class PathFinder
             _slow[n] = ((long)Sub << 20) / PaceIn(_blocks[_part[n] / Blocks.Most].Parts[_part[n] % Blocks.Most], tick + _at[n] / Sub);
             _after[n] = _after[n + 1] + (int)(Way(_pointX[n] - _pointX[n + 1], _pointY[n] - _pointY[n + 1]) * _slow[n] >> 20);
             _gate[n] = gate;
-            if (_opens[n] > 0) gate = Math.Max(gate, _opens[n] + Blocks.Slack * Sub + _after[n]);
+            if (_opens[n] > 0) gate = Math.Max(gate, _opens[n] + Blocks.Slack * map.Clock.Slower * Sub + _after[n]);
         }
         Expected = Math.Max(gate, _after[0]) / Sub;
     }
@@ -438,6 +459,7 @@ public sealed partial class PathFinder
             while (_heapSize > 0 && _limit > 0)
             {
                 if (cells-- <= 0) return null;
+                if (_look == Look.Strip && (_heap[0] >> 32) / Sub > _late + (_late >> 2)) { _cut = true; break; }
                 int state = Pop();
                 ref Node here = ref _notes[state];
                 if ((here.Parent & Done) != 0) continue;
@@ -449,11 +471,13 @@ public sealed partial class PathFinder
                 {
                     Trace(state, path);
                     Duration = now;
-                    if (now <= _late || _look >= Look.Field) return Finish(true);
+                    if (now <= _late || _look >= Look.Field) { _followed = _look == Look.Follow; return Finish(); }
                     // Much later than it looked from afar: the tide was faster. Perhaps there is a way that does not cut it so fine.
                     _best = now;
+                    _followed = _look == Look.Follow;
                     _bestPath.Clear();
                     _bestPath.AddRange(path);
+                    (_trail, _bestTrail) = (_bestTrail, _trail);
                     break;
                 }
                 bool caught = map.IsClosed(mover, cell, tick + now);
@@ -503,8 +527,8 @@ public sealed partial class PathFinder
                         if (!always)
                         {
                             int opens = map.UntilOpen(mover, next, tick);
-                            if (opens == 0) opens = Tide.Cycle;
-                            if (ticks >= opens) window = 1 + (ticks - opens) / Tide.Cycle;
+                            if (opens == 0) opens = _cycle;
+                            if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
                         }
                         int reached = window * all + next;
                         ref Node note = ref _notes[reached];
@@ -515,13 +539,14 @@ public sealed partial class PathFinder
                 }
             }
             // No way, or a late one. After the way of somebody else its own, and then everywhere.
-            if (_look == Look.Follow && TryStrip(Look.Strip) || _look < Look.Careful && TryStrip(Look.Careful)) continue;
+            if (_look == Look.Follow && TryStrip(Look.Strip) || _look < Look.Careful && TryStrip(Look.Careful) || _look < Look.Stay && _cut && TryStrip(Look.Stay)) continue;
             if (_look < Look.Field) { LookEverywhere(); continue; }
             if (_best == int.MaxValue || _bestPath.Count == 0) { path.Clear(); return false; }
             Duration = _best;
             path.Clear();
             path.AddRange(_bestPath);
-            return Finish(false);
+            (_trail, _bestTrail) = (_bestTrail, _trail);
+            return Finish();
         }
 
         int PartOf(int x, int y)
@@ -530,9 +555,9 @@ public sealed partial class PathFinder
             return block * Blocks.Most + Math.Min(Blocks.Most - 1, (int)_blocks[block].Of[Blocks.Inside(x, y)]);
         }
 
-        bool Finish(bool fresh)
+        bool Finish()
         {
-            if (fresh && _look != Look.Follow && _look != Look.Safety && path.Count > LeadFrom)
+            if (!_followed && _look != Look.Safety && path.Count > LeadFrom)
             {
                 _lead = (team, tread, speed, _wades, start, goal, tick, Duration);
                 _leadUntil = tick + LeadHolds;

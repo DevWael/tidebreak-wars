@@ -15,6 +15,8 @@ public static class Budget
     private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2 };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
+    /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
+    public const int Near = 37_000, Far = 1_800;
 
     public static List<string> Check()
     {
@@ -43,6 +45,14 @@ public static class Budget
             if (shadow > GroundShadow) wrong.Add($"the ground of {plan.Title} throws shadows with {shadow:N0} triangles, {GroundShadow:N0} are allowed");
             if (full > Scenery) wrong.Add($"plants, rocks and houses of {plan.Title} have {full:N0} triangles around {where.X:F0}, {where.Y:F0}, {Scenery:N0} are allowed");
         }
+        int near = 0, far = 0;
+        foreach (string file in UnitModels.Files.Concat(BuildingModels.Files))
+        {
+            int[] triangles = [.. UnitModels.LoadLevels(file).Take(4).Select(m => ((ArrayMesh)m).SurfaceGetArrayIndexLen(0) / 3)];
+            (near, far) = (Math.Max(near, triangles[0]), Math.Max(far, triangles[3]));
+            if (triangles[0] > Near || triangles[3] > Far || triangles.Zip(triangles.Skip(1)).Any(t => t.Second > t.First)) wrong.Add($"{file} has {string.Join(", ", triangles)} triangles; {Near:N0} from near and {Far:N0} from far are allowed, and no level may have more than the one before");
+        }
+        GD.Print($"     models: up to {near:N0} of {Near:N0} triangles from near, {far:N0} of {Far:N0} from far");
         return wrong;
     }
 

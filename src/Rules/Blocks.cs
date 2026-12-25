@@ -11,7 +11,7 @@ internal sealed class Blocks
     /// <summary>Parts of one block, at most. What is more goes into the last one: too many small holes to tell them apart.</summary>
     public const int Most = 32;
     private const int Bands = 6;                    // that ground which the tide closes is divided into, by when it does
-    /// <summary>Ticks between the first and the last cell of a part to open.</summary>
+    /// <summary>Ticks of the normal tide between the first and the last cell of a part to open.</summary>
     public const int Slack = (Tide.FloodAt - Tide.RisingAt) / Bands;
     private const byte None = 255;
 
@@ -82,7 +82,7 @@ internal sealed class Blocks
         if (_map.NeverCloses(mover, cell)) return 0;
         if (!_map.EverOpen(mover, cell)) return 1;
         if (lane is 1 or 3) return 2;
-        int turn = lane == 0 ? _map.UntilClosed(mover, cell, 0) : _map.UntilOpen(mover, cell, 0);
+        int turn = (lane == 0 ? _map.UntilClosed(mover, cell, 0) : _map.UntilOpen(mover, cell, 0)) / _map.Clock.Slower;
         return 3 + Math.Clamp((turn - Tide.RisingAt) / Slack, 0, Bands - 1) + (_map.IsIce(cell) ? Bands : 0);
     }
 
@@ -164,7 +164,7 @@ internal sealed class Blocks
             }
         return new Part(best, longest, shortest);
 
-        int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + Tide.Cycle) % Tide.Cycle;
+        int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + _map.Clock.Cycle) % _map.Clock.Cycle;
     }
 
     private readonly List<Link> _links = [];

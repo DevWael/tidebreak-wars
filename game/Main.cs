@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -75,7 +76,7 @@ public partial class Main : Node
             MatchChoice.Load();
             LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
         }
-        else ShowHome();
+        else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -137,7 +138,7 @@ public partial class Main : Node
     {
         ulong seed = demo ? 3 : NewSeed();
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
     }
 
     /// <summary>
@@ -242,6 +243,7 @@ public partial class Main : Node
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
+        home.Record += ShowRecord;
         home.Credits += ShowCredits;
         home.Quit += () => GetTree().Quit();
         Show(home);
@@ -261,10 +263,12 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
+        MatchChoice.Load();
+        if (MatchChoice.SeaOption is { } sea) MatchChoice.SetSea(sea);
         switch (name)
         {
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
@@ -274,6 +278,9 @@ public partial class Main : Node
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
+            case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
+            case "record-empty": SampleRecord.Use(); ShowRecord(); break;
+            case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
@@ -283,7 +290,7 @@ public partial class Main : Node
 
     private void ShowHelp(bool keys, Action back)
     {
-        var help = new HelpScreen(keys, _battle != null);
+        var help = new HelpScreen(keys, _battle != null, _battle?.Tides);
         help.Closed += back;
         Show(help, back);
     }
@@ -293,6 +300,15 @@ public partial class Main : Node
         var credits = new CreditsScreen();
         credits.Closed += ShowHome;
         Show(credits, ShowHome);
+    }
+
+    /// <summary>All finished matches, counted.</summary>
+    internal void ShowRecord()
+    {
+        var record = new RecordScreen();
+        record.Closed += ShowHome;
+        record.Play += ShowStart;
+        Show(record, ShowHome);
     }
 
     private void ShowPause()
@@ -357,13 +373,14 @@ public partial class Main : Node
             $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
             (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
-            $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
+            $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
+        Best[] news = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle);
+            var result = new ResultScreen(battle, news);
             result.Again += LoadMatch;
             result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
             result.Home += ShowHome;
@@ -384,7 +401,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} fingerprint {battle.Match.Fingerprint():X16}");
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} fingerprint {battle.Match.Fingerprint():X16}");
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

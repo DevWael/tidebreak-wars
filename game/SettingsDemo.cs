@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -91,6 +92,7 @@ public sealed partial class Demo : Control
         }
         else if (_what == "GameSpeed") at.X += 210 * Mathf.PosMod((float)_clock * 0.16f * Mathf.Sqrt((float)Settings.GameSpeed), 1);
         else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f);
+        else if (_what == "Record") (file, at) = ("victory", new Vector3(960, 540, 1080));
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
         if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
@@ -119,6 +121,7 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else if (demo._what == "GameSpeed") Fast();
+            else if (demo._what == "Sea") Tides();
             else if (demo._what == "AtOnce") Yard();
             else if (demo._what == "Tilt") Lookout();
             else if (demo._what == "Turn") Compass();
@@ -164,6 +167,7 @@ public sealed partial class Demo : Control
             }
             if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; }
             if (demo._what == "NewStance") { Stances(); return; }
+            if (demo._what == "Record") { Kept(); return; }
             if (demo._what == "pace0") { Says($"Scrolling at {Settings.ScrollSpeed * 100:F0}%"); return; }
             if (demo._what == "pace1") { Says($"Zooming at {Settings.ZoomSpeed * 100:F0}%"); return; }
             if (!Enum.TryParse(demo._what, out Habit habit)) return;
@@ -212,6 +216,20 @@ public sealed partial class Demo : Control
             }
         }
 
+        /// <summary>The end of a match: what is said about it, and what is written down.</summary>
+        private void Kept()
+        {
+            if (Settings.Recording == Recording.On)
+            {
+                var plate = new Rect2(Size.X / 2 - 160, 34, 320, 58);
+                Look.Part(this, plate, new Color("2b1f07", 0.94f), Menu.Gold, 2);
+                Look.Icon(this, "best", plate.Position + new Vector2(36, 29), 30, Menu.Gold);
+                Look.Plain(this, plate.Position + new Vector2(64, 39), "NEW BEST", 28, Menu.Gold, font: Look.Title);
+                Look.Plain(this, plate.Position + new Vector2(plate.Size.X - 20, 37), "12:34", 24, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
+            }
+            Says(Settings.Recording switch { Recording.On => "On: saved, and praised when it is a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: this match is not saved" });
+        }
+
         /// <summary>The clock of a match, as fast as it will run.</summary>
         private void Fast()
         {
@@ -226,8 +244,30 @@ public sealed partial class Demo : Control
             DrawCircle(middle, 5, Menu.Gold, true, -1, true);
             float x = middle.X + r + 26;
             Look.Plain(this, new Vector2(x, middle.Y + 8), $"{Settings.GameSpeed:0.##}x", 52, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle.Y + 38), $"A tide in {Rules.Tide.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes", 19, new Color("d3e2ea"));
+            Look.Plain(this, new Vector2(x, middle.Y + 38), new SeaClock(MatchChoice.Sea) is { Still: false } sea ? $"A tide in {sea.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes" : "The sea stands still", 19, new Color("d3e2ea"));
             Says(Settings.GameSpeed == 1 ? "Normal speed" : Settings.GameSpeed < 1 ? "Slower: more time to think" : "Faster");
+        }
+
+        /// <summary>How high the sea stands in the first half hour of a match.</summary>
+        private void Tides()
+        {
+            Ground();
+            const int minutes = 32;
+            var sea = new SeaClock(MatchChoice.Sea);
+            var box = new Rect2(30, 44, Size.X - 60, Size.Y - 142);
+            float now = (float)(demo._clock / 12 % 1);
+            Look.Plain(this, new Vector2(box.Position.X, 31), "High water", 18, Menu.Sea);
+            var line = new Vector2[321];
+            for (int n = 0; n < line.Length; n++) line[n] = new Vector2(box.Position.X + box.Size.X * n / 320, Mathf.Lerp(box.End.Y - 12, box.Position.Y + 4, sea.Level(minutes * 60 * Rules.Tide.TicksPerSecond * n / 320) / (float)Rules.Tide.FloodLevel));
+            DrawColoredPolygon([.. line, box.End, new Vector2(box.Position.X, box.End.Y)], new Color("2583b8", 0.75f));
+            DrawPolyline(line, Menu.Sea, 3, true);
+            DrawRect(new Rect2(box.Position.X, box.End.Y, box.Size.X, 3), new Color("8c7440"));
+            for (int minute = 0; minute <= minutes; minute += 8)
+                Look.Plain(this, new Vector2(box.Position.X + box.Size.X * minute / minutes, box.End.Y + 25), minute == 0 ? "0" : $"{minute} min", 18, new Color("d3e2ea"), minute == 0 ? HorizontalAlignment.Left : minute == minutes ? HorizontalAlignment.Right : HorizontalAlignment.Center);
+            Vector2 at = line[(int)(now * 320)];
+            DrawRect(new Rect2(at.X - 1.5f, box.Position.Y, 3, box.Size.Y), Menu.Gold);
+            DrawCircle(at, 7, Menu.Gold, true, -1, true);
+            Says(sea.Speed switch { SeaSpeed.LowWater => "Tanks everywhere, ships only in deep channels", SeaSpeed.HighWater => "Ships everywhere, tanks only on high ground", _ => $"A whole tide in {sea.Cycle / Rules.Tide.TicksPerSecond / 60} minutes" });
         }
 
         /// <summary>What waits in a factory, and how many of them are worked on together.</summary>
@@ -457,8 +497,10 @@ public sealed partial class Demo : Control
                     bool lit = gold.Contains(key), blue = used.Contains(key);
                     Look.Part(this, box, lit ? new Color("e2931f") : blue ? new Color("1f6f9c") : new Color("14242e"), lit ? new Color("fff0c4") : blue ? Menu.Sea : new Color("33485a"), lit || blue ? 2 : 1);
                     // The letters of the player's own keyboard.
-                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : name;
-                    Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, name.Length > 3 && wide < 1.5f ? 14 : 18, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);
+                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : key == Key.Alt ? Game.Keys.AltName : name;
+                    int size = name.Length > 3 && wide < 1.5f ? 14 : 18;
+                    if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt");
+                    Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, size, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);
                 }
             }
             string text = mouse ? "The numbers are for groups. The mouse stays as it is" : gold.Count > 0 ? "Gold: the key for this" + (pad ? ", or on the number pad" : "") : "Blue: the keys on this page";

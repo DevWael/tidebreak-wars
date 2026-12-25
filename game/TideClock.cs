@@ -23,7 +23,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         if (Clock - _counted < 0.3 && Clock >= _counted) return _danger;
         _counted = Clock;
-        Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
+        Mover mover = Battle.Tides.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
         _danger = 0;
         for (int i = 0; i < now.Count; i++)
         {
@@ -37,7 +37,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     public bool Warns(Snapshot now, int i)
     {
         if (!_alarmed || now.Player[i] != Battle.Player) return false;
-        Mover mover = Tide.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
+        Mover mover = Battle.Tides.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
         return now.Kind[i] == mover && Takes(now, i, mover);
     }
 
@@ -50,13 +50,32 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         return map.IsClosed(mover, cell, now.Tick) || map.UntilClosed(mover, cell, now.Tick) < 80 * Tide.TicksPerSecond;
     }
 
+    /// <summary>A sea that never moves: at which height it stands, and what that means. No time and no marker, because nothing comes.</summary>
+    private void PaintStill(Rect2 box, TidePhase phase)
+    {
+        bool low = phase == TidePhase.Ebb;
+        string name = low ? "LOW WATER" : "HIGH WATER";
+        Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), low ? "Tanks cross everywhere" : "Ships cross the flats", 17, Quiet);
+        Plain(this, box.Position + new Vector2(580, 40), "The sea stands still", 19, Ink, HorizontalAlignment.Right);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 65), low ? "THE FLATS STAY DRY FOR THE WHOLE MATCH" : "THE FLATS STAY UNDER WATER FOR THE WHOLE MATCH", 16, PhaseColour[(int)phase], HorizontalAlignment.Center, Strong);
+        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
+        DrawRect(bar, new Color(0, 0, 0, 0.45f));
+        float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
+        DrawRect(new Rect2(bar.Position.X, level, bar.Size.X, bar.End.Y - level), new Color("2e9be0", 0.42f));
+        DrawRect(new Rect2(bar.Position.X, level - 1, bar.Size.X, 2), new Color(Sea, 0.9f));
+        DrawRect(bar, new Color(Line, 0.6f), false, 1);
+    }
+
     protected override void Paint(Snapshot now)
     {
         Rect2 box = Box;
         Look.Box(this, box);
         Area(box);
-        TidePhase phase = Tide.Phase(now.Tick);
-        int left = Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
+        SeaClock sea = Battle.Tides;
+        TidePhase phase = sea.Phase(now.Tick);
+        if (sea.Still) { _alarmed = false; PaintStill(box, phase); return; }
+        int left = sea.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
         // Who would be lost when the sea comes or goes: counted in the last half minute.
         const int soon = 30 * Tide.TicksPerSecond;
         int danger = left < soon || phase is TidePhase.Rising or TidePhase.Falling ? InDanger(now) : 0;
@@ -70,21 +89,25 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
         if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats";
         Plain(this, box.Position + new Vector2(34 + Wide(phase.ToString().ToUpper(), 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
+        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" }, time = Minutes(left);
         if (danger > 0) {
             // The key that saves them, and what it does.
             float x = 44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong);
-            x += Look.Cap(this, box.Position + new Vector2(x, 21), Keys.Name(Act.Retreat));
-            Plain(this, box.Position + new Vector2(x + 6, 40), "to safety", 17, Colors.White);
+            // A long name of a key needs the room of the words behind it.
+            string key = Keys.Short(Act.Retreat);
+            float room = 556 - Wide(time, 35, Title) - Wide(next, 19) - x, words = Wide("to safety", 17) + 6;
+            bool told = CapWide(key) + words <= room;
+            float cap = Look.Cap(this, box.Position + new Vector2(x, 21), key, most: Math.Max(40, told ? room - words : room));
+            KeyNames["TideClock Retreat"] = (new Rect2(box.Position + new Vector2(x, 0), Math.Max(40, room), box.Size.Y), new Rect2(box.Position + new Vector2(x, 21), cap, 25), key);
+            if (told) Plain(this, box.Position + new Vector2(x + cap + 6, 40), "to safety", 17, Colors.White);
         }
-        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
         Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
-        string time = Minutes(left);
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
         Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
 
         var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
-        float at = now.Tick % Tide.Cycle / (float)Tide.Cycle;
+        float at = now.Tick % sea.Cycle / (float)sea.Cycle;
         // The height of the water: flat, up, flat, down.
         float X(int tick) => bar.Position.X + bar.Size.X * tick / Tide.Cycle;
         float low = bar.End.Y - 4, high = bar.Position.Y + 3;

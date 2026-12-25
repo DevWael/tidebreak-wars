@@ -4,9 +4,9 @@ using TidebreakWars.Rules;
 /// <summary>Compares the quick search for ways on large maps with one that looks everywhere: when they arrive, and what they cost.</summary>
 internal static class Ways
 {
-    public static int Show(string name, int trips, int least, bool story, ulong from)
+    public static int Show(string name, int trips, int least, bool story, ulong from, SeaSpeed sea)
     {
-        var map = new Map(name);
+        var map = new Map(name, sea: sea);
         Catalogue types = Catalogue.Standard;
         var dice = new Random64(from + 7);
         Console.WriteLine($"{trips} trips of {least} m and more on {name} for each kind and each part of the tide. Late: how much later the quick way arrives, in percent");
@@ -23,7 +23,7 @@ internal static class Ways
                 double time = 0, slowest = 0, full = 0, hope = 0;
                 for (int n = 0; n < trips; n++)
                 {
-                    int tick = Tide.Cycle + Tide.TicksUntil(phase, 0) + dice.Next(1700), start, goal;
+                    int tick = map.Clock.Cycle + (map.Clock.Still ? 0 : map.Clock.TicksUntil(phase, 0)) + dice.Next(1700 * map.Clock.Slower), start, goal;
                     do start = dice.Next(map.Cells); while (!map.CanPark(type.Mover, start) || map.IsClosed(type.Mover, start, tick));
                     do goal = dice.Next(map.Cells); while (!map.CanPark(type.Mover, goal) || map.Region(type.Mover, goal) != map.Region(type.Mover, start) || !map.EverOpen(type.Mover, goal) || map.Between(start, goal) < least * 1000L * least * 1000);
                     long clock = Stopwatch.GetTimestamp();

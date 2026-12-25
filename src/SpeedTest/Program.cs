@@ -21,18 +21,19 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
 //   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
-// Add map="White Sea" to play on another map than Wadden Sea.
+// Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (bots, bases, sides, scripts, countries, check, teams).
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
-args = [.. args.Where(a => !a.StartsWith("map="))];
+SeaSpeed sea = Enum.Parse<SeaSpeed>(args.FirstOrDefault(a => a.StartsWith("sea="))?[4..] ?? "Normal", true);
+args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
-if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"));
-if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"));
+if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
+if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
 if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
-    return Teams.Show(map == Map.WaddenSea ? Map.PracticeEight : map, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")));
+    return Teams.Show(map == Map.WaddenSea ? Map.PracticeEight : map, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
 }
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
@@ -179,7 +180,7 @@ int War(int units, int minutes)
 
 Match Play(ulong seed, BotLevel blue, BotLevel red)
 {
-    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map });
+    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map, Sea = sea });
     while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
     return match;
 }
@@ -216,7 +217,7 @@ int Scripts(int count, bool known)
             Parallel.For(0, count, parallel, n =>
             {
                 byte me = (byte)(n % 2);
-                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null) with { MapKnown = known, Map = map });
+                var match = new Match(MatchSetup.Duel((ulong)(n / 2) + 1, me == 0 ? null : level, me == 0 ? level : null) with { MapKnown = known, Map = map, Sea = sea });
                 World world = match.World;
                 while (match.Winner < 0)
                 {
@@ -293,7 +294,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int, int, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Sea = sea, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
@@ -311,7 +312,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
             if (world.Tick % 20 == 0) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Born[i] > 0) first.TryAdd(world.TypeOf(i).Id, world.Born[i]);
             if (world.LostInBattle.Sum() > 0 && lost == 0) { lost = 1; first.TryAdd("loss in battle", world.Tick); }
             if (tell == null || world.Tick % (60 * Tide.TicksPerSecond) != 0 && match.Winner < 0) continue;
-            tell.Add($"{world.Tick / 1200,3} min {Tide.Phase(world.Tick),-8}" + string.Join("  |", match.Players.Select((p, n) =>
+            tell.Add($"{world.Tick / 1200,3} min {world.Map.Clock.Phase(world.Tick),-8}" + string.Join("  |", match.Players.Select((p, n) =>
             {
                 var own = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == n).GroupBy(i => world.TypeOf(i)).OrderBy(g => g.Key.Index).Select(g => $"{g.Count()} {string.Concat(g.Key.Name.Where(char.IsUpper))}{string.Concat(g.Key.Name.Where(char.IsLower).Take(2))}");
                 return $" {p.Money,5} +{p.Income,4} power {p.PowerMade - p.PowerUsed,3}: {string.Join(" ", own)}";
@@ -349,7 +350,7 @@ int Countries(int count, BotLevel level)
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons }, types: types);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Sea = sea }, types: types);
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
@@ -403,7 +404,7 @@ int Powers(int count)
     {
         (int p, int m) = (n % tested.Length, n / tested.Length);
         byte me = (byte)(m % 2), other = (byte)(1 - me);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map, Weapons = MassWeapons.None });
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map, Sea = sea, Weapons = MassWeapons.None });
         World world = match.World;
         while (match.Winner < 0 && world.Tick < minute * 1200) match.Step();
         if (match.Winner >= 0) { none[p]++; return; }
@@ -456,7 +457,7 @@ int Sides(int count)
     int from = int.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0");
     Parallel.For(0, count, parallel, n =>
     {
-        var match = new Match(MatchSetup.Bases((ulong)(n + from) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map });
+        var match = new Match(MatchSetup.Bases((ulong)(n + from) + 1, BotLevel.Medium, BotLevel.Medium) with { Map = map, Sea = sea });
         World w = match.World;
         born[n] = [];
         var seen = new HashSet<(int, int)>();

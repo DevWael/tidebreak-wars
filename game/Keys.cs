@@ -27,7 +27,13 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     public static Combo Of(InputEventKey key) => new(key.PhysicalKeycode, key.CtrlPressed || key.MetaPressed, key.AltPressed, key.ShiftPressed);
 
     /// <summary>As it is written on the keyboard of the player.</summary>
-    public override string ToString() => Code == Key.None ? "none" : (Ctrl ? "Ctrl + " : "") + (Alt ? OS.GetName() == "macOS" ? "Option + " : "Alt + " : "") + (Shift ? "Shift + " : "") + Name(Code);
+    public override string ToString() => Code == Key.None ? "none" : (Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code);
+
+    /// <summary>The same in few letters, for a button or a strip with little room.</summary>
+    public string Short => Code == Key.None ? "none" : (Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
+    {
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "),
+    };
 
     private static string Name(Key code)
     {
@@ -37,7 +43,8 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         return label switch
         {
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",
-            >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}", _ => OS.GetKeycodeString(label),
+            >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}",
+            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter", _ => OS.GetKeycodeString(label),
         };
     }
 
@@ -59,6 +66,11 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
 /// </summary>
 public static class Keys
 {
+    /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
+    public static bool IsMac { get; set; } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
+
+    public static string AltName => IsMac ? "Option" : "Alt";
+
     public sealed record Info(string Name, Combo First, Combo Second, string Note = "");
 
     public static readonly (string Name, Act First)[] Parts =
@@ -122,8 +134,11 @@ public static class Keys
 
     public static Info Of(Act act) => _info[act];
     public static Combo Get(Act act, int which = 0) => _set[act][which];
-    /// <summary>The first key that an action has, as a short text for the screen.</summary>
-    public static string Name(Act act) => (_set[act][0].Code == Key.None ? _set[act][1] : _set[act][0]).ToString();
+    /// <summary>The first key that an action has, in full: for sentences, tooltips and menus.</summary>
+    public static string Name(Act act) => Main(act).ToString();
+    /// <summary>The first key that an action has, in few letters: for buttons and strips. <see cref="Look.Fit"/> makes it as small as its place.</summary>
+    public static string Short(Act act) => Main(act).Short;
+    private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);
     private static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
 

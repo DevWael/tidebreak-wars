@@ -32,6 +32,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
+| [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
@@ -92,9 +93,15 @@ The first match with a base shows hints from the first power plant to the first 
 
 **News** come in at the left. Bad news are red and come first; a click goes there and selects the units.
 
-**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, and a pause when another window is in front. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, the speed of the sea, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, a pause when another window is in front, and whether your matches are saved in your record. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+
+**The speed of the sea** is in Settings, Gameplay, and in the rules of the match set-up. Both change the same choice, and it holds for the next match that starts, for you and for the computer. A whole tide takes 8 minutes (Normal), 16 (Slow, which the game chooses until you change it) or 32 (Very slow). Or switch it off: at low water tanks go everywhere and ships only in deep channels, at high water ships and hovercraft go everywhere and tanks stay on high ground.
 
 **After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
+
+**Your record** is on the first screen: matches, wins and losses by country, level, map and kind of match, the fastest win, the longest match, what the sea took, and your last matches. The result says when something was a new best. A match that you leave does not count. It is saved [on your computer](docs/record.md), and you can delete it there.
+
+![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
 
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
@@ -124,10 +131,11 @@ The first match with a base shows hints from the first power plant to the first 
 | Folder | What it is |
 | --- | --- |
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
+| `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py` or from the scripts in `tools/models` by `tools/make_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
@@ -203,6 +211,14 @@ godot --headless --path game --import                                   # then l
 
 The script joins the parts of a model into one mesh for each level of detail, so that hundreds of units are drawn in a few calls, and packs four textures into two. Units and scenery to include are listed at its top.
 
+**Models without the pack.** 31 units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
+
+```sh
+python3 tools/make_models.py panther                 # one model; --quick for a first look
+tools/model_views.sh FOLDER panther --wear=egypt     # from the front, behind, above, and as small as on the field
+tools/portraits.sh                                   # then new pictures for the menus: MODELS=panther takes only this one
+```
+
 ### Release
 
 ```sh
@@ -239,6 +255,5 @@ python3 tools/pacing.py         # estimate when each faction reaches each tier
 
 ## Known gaps
 
-- **3D models:** only the three units of the tide toy and the scenery are in the game. The pack has models for every other unit and building; add them to `tools/pack_models.py` when a stage needs them.
 - **Name:** another game called TIDEBREAK is already on Steam. Get a trademark check for Tidebreak Wars before anything goes public.
 - **Balance:** all numbers come from calculation. Nothing has been playtested by people.

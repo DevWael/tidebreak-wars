@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -247,14 +248,20 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddGameplay()
     {
+        MatchChoice.Load();
         Head("The match");
         Choice("GameSpeed", "Speed at the start", $"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
+        // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
+        Choice("Sea", overBattle ? "Speed of the sea, next match" : "Speed of the sea", overBattle ? "For the next match that you start. This one keeps the sea that it began with." : "How fast the sea comes and goes, for you and the computer. It is also in the rules of the match.",
+            [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.Sea, n => MatchChoice.SetSea((SeaSpeed)n));
         Choice("AtOnce", "Build queue", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
         AddHabits(Habit.AllAbilities, Habit.PauseAway);
+        Choice("Record", "Your record", "On: every finished match is saved, and the result says what is a new best. No praise: saved, but without a word about it. Off: new matches are not saved. What is there stays until you delete it on the page Your record.",
+            [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
         Choice("Zoom", "Distance", back, [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
@@ -297,7 +304,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     // ---- Controls and keys ----
 
-    private const string KeyHelp = "Click a key and press the new one, alone or with Ctrl, Alt or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+    private static string KeyHelp => $"Click a key and press the new one, alone or with Ctrl, {Keys.AltName} or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
 
     /// <summary>Opens the page on which the keys of an action stand.</summary>
     public void OpenKeys(Act act)
@@ -442,6 +449,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         _asks = place;
         ShowKeys();
         _keys[place].Text = "Press a key";
+        _keys[place].AddThemeFontSizeOverride("font_size", 18);
         _keys[place].SetPressedNoSignal(true);
         Explain(Keys.Of(place.Act).Name, "Press the new key. Esc leaves it as it is.", "key" + place.Act);
     }
@@ -452,7 +460,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             Combo combo = Keys.Get(act, which);
             bool none = combo.Code == Godot.Key.None;
-            key.Text = none ? "Add" : combo.ToString() switch { "," => "Comma", "." => "Full stop", ";" => "Semicolon", string other => other };
+            string says = none ? "Add" : combo.ToString() switch { "," => "Comma", "." => "Full stop", ";" => "Semicolon", string other => other };
+            (key.Text, int size) = Look.Fit(KeyWide - 18, 18, says, none ? says : combo.Short);
+            key.AddThemeFontSizeOverride("font_size", size);
             key.SetPressedNoSignal(false);
             // An action without any key stands out.
             Color colour = !none ? Menu.Ink : Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? new Color("ff8a78") : new Color("93abb8");

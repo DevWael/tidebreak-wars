@@ -187,7 +187,7 @@ public sealed partial class Bot
     /// Vents lie where the tide comes and goes, so that is where a scout looks first. When all unknown land counted alike, the
     /// nearest hill decided which way he went, in every match the same, and on some maps one side found its vents much later.
     /// </summary>
-    private bool MayHoldVent(int cell) => _world.Map.EverOpen(Mover.Land, cell) && _world.Map.EverOpen(Mover.Ship, cell);
+    private bool MayHoldVent(int cell) => _world.Map.IsTidal(cell);
 
     /// <summary>The cell of the map in the middle of a cell of sight. That is a corner of four, and each side takes the one on its own side.</summary>
     private int MapCell(int x, int y) =>
