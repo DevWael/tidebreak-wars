@@ -132,6 +132,7 @@ public partial class SelfTest(Main main) : Node
         SetupScreen setup = Find<SetupScreen>(main).Single();
         await Click(Find<Button>(main).Single(b => b.Name == "Opponent").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
+        Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
         Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
