@@ -608,7 +608,7 @@ def plan(w, r, h, kind):
     return out
 
 
-WEAK = ["A fallen piece of the western wall. At Ebb tanks drive up to it over the ice; at Flood it is a shore for hovercraft.", "The wall fell on the side of the island, where the sound freezes at Ebb.", "The wall towards the sound has a gap: the ice leads up to it at Ebb.", "The wall towards the southern valley has fallen.", "The gap looks at the bar towards Birch Island, dry at Ebb."]
+WEAK = ["A fallen piece of the western wall. At Ebb tanks drive up to it over the ice; at Flood it is a shore for hovercraft.", "The wall fell on the side of the island, where the sound freezes at Ebb.", "The wall towards the sound has a gap: the ice leads up to it at Ebb.", "The gap looks at the flats at the head of the Long Fjord, which fall dry at Ebb.", "The gap looks at the bar towards Birch Island, dry at Ebb."]
 
 
 def ice(w, r):
