@@ -65,7 +65,7 @@ public partial class UnitModels : Node3D
         new("zeppelin", 3, 22, 7) { House = 1, Scale = 0.66f, Muzzle = new(0, -6.4f, -0.6f), Turns = false, FinerAbove = [700, 260, 90], CoarseShadow = 120, Smoke = new(0, -3, -9), Circle = 11 },
         new("static", 3, 7.6f, 5) { House = 1, Axle = new(0, 3, -2.26f), Spin = 1.1f, Turns = false, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.5f, -0.2f), Circle = 5.4f },
         new("hornets", 3, 2.4f * 1.5f, 1.5f) { House = 1, Scale = 1.5f, Axle = new(0, 0.24f, -1.05f), SpinForward = true, Spin = 38, Turns = false, Muzzle = new(0, 0.2f, 1), FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5 },
-        new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 7.4f, Jets = [new(2.1f, 0.35f, -2.9f), new(-2.1f, 0.35f, -2.9f)] },
+        new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.6f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.72f, 0.6f, -2), Circle = 7.4f, Jets = [new(1.72f, 0.35f, -2.2f), new(-1.72f, 0.35f, -2.2f)] },
         // Special units of the countries.
         new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
         new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.44f, 2.38f, 1.25f), Recoil = 0.1f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 1.4f, 1.8f), Circle = 4.9f },
@@ -76,7 +76,7 @@ public partial class UnitModels : Node3D
         new("furnace", 3, 7.8f, 4.2f) { Ring = new(0, 0, -0.9f), Muzzle = new(0.51f, 3.4f, 1.66f), Recoil = 0.1f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.7f, -2.9f), Circle = 6.2f },
         new("sea-tigers", 3, 10.8f, 3) { Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
         new("crossing-rig", 3, 11.4f, 4.3f) { Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 60], CoarseShadow = 60, Smoke = new(0, 2, -4.9f), Circle = 7 },
-        new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.8f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(0, 0.6f, -2), Circle = 8.6f, Jets = [new(2.2f, 0.3f, -2.4f), new(-2.2f, 0.3f, -2.4f)] },
+        new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.5f, -0.6f, -0.4f), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(2.35f, 0.6f, -1.4f), Circle = 8.6f, Jets = [new(2.35f, 0.4f, -1.65f), new(-2.35f, 0.4f, -1.65f)] },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>The pictures for the build menu are made of these.</summary>
