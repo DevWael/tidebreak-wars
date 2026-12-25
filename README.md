@@ -172,7 +172,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 **Before the game is shared or sold:** the recordings were taken from copies on archive.org, and Sonniss does not license copies uploaded by others. Download the bundles from sonniss.com/gameaudiogdc and rebuild the effects from those. Check too whether the shop asks you to mention computer-made voices.
 
-`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`; what gives way when too much happens at once in `Weights` beside it: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
+`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
 `bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 

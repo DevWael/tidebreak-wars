@@ -1,9 +1,9 @@
-"""Builds what is heard from the building when a weapon of mass destruction is started, and the alarm that can go on for as long as it has to.
-   starts.py             build all        starts.py start_gun0 alarm     build only these
-No recordings are needed here: the layers are finished files of game/sounds, and tones that are calculated. Everything is in mono, only the alarm keeps its two sides.
+"""Builds what is heard from the building when a weapon of mass destruction is started.
+   starts.py             build all        starts.py launch_thunder-gun0     build only these
+No recordings are needed here: the layers are finished files of game/sounds, and tones that are calculated. Everything is in mono.
 The files go to $SOUND_SOURCES/out (default ~/sound-sources/out), from there install.sh takes them. Also writes starts_sources.tsv: which finished files are in a sound,
 and which recordings those were made from."""
-import io, os, subprocess, sys, numpy as np, soundfile as sf, librosa
+import os, sys, numpy as np, soundfile as sf, librosa
 from scipy.ndimage import map_coordinates
 from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(HERE, '../../../game/sounds/')
@@ -140,16 +140,7 @@ def swarm():
     x = level(cut(x, 'hp', 160), -12); air = level(shape(cut(rng.standard_normal(6 * R), 'bp', [900, 5000]), [(0, 0), (3.5, 1), (6, 0.4)]), -22)
     return finish(shape(lay(L, (0, x), (1.2, air)), [(0, 1), (5.2, 1), (6.4, 0.45), (L, 0)]), 1.3, 1.0)
 
-# The siren of powers.py repeats itself every 2.6 / 0.74 - 0.5 s, on the sample. The first repeats still hold the rise and its echo, and after 14.8 s it fades out.
-PERIOD, LOOP = 132896, int(6.5 * R)
-def alarm():
-    # Run this after powers.py alarm, which makes the one of 16 s. The alarm of powers.py without its end: the game plays it from the start and jumps from its last sample back to LOOP (6.5 s), as often as it has to.
-    old = subprocess.run(['git', '-C', HERE, 'show', '0031164:game/sounds/alarm.ogg'], capture_output=True, check=True).stdout  # the one of 16 s, so that running this twice gives the same
-    x, r = sf.read(io.BytesIO(old), always_2d=True); assert r == R and len(x) == 16 * R; used.setdefault(NOW, {})['alarm.ogg'] = 1
-    end, n = LOOP + 2 * PERIOD, int(0.05 * R); ramp = np.linspace(0, 1, n)[:, None]; y = x[:end].copy()
-    y[-n:] = y[-n:] * (1 - ramp) + x[LOOP - n:LOOP] * ramp; return y  # the last 50 ms melt into what stands before LOOP
-
-MAKE = {'start_hammer0': hammer, 'start_gun0': gun, 'start_sun0': sun, 'start_storm0': storm, 'start_bomber0': bomber, 'start_ash0': ash, 'start_swarm0': swarm, 'alarm': alarm}
+MAKE = {'launch_orbital-hammer0': hammer, 'launch_thunder-gun0': gun, 'launch_sunflower0': sun, 'launch_monsoon0': storm, 'launch_tsar-bomb0': bomber, 'launch_ash-storm0': ash, 'launch_thousand-wings0': swarm}
 # These finished files have no rows of their own in the lists. The numbers are those of powers.py.
 UNLISTED = {'thunder0.ogg': '520 and 1140', 'thunder1.ogg': '519 and 1140', 'thunder2.ogg': '522 and 1140', 'sunbeam.ogg': '6534, 2156, 5637 and 1140'}
 LICENCE = 'Sonniss GameAudioGDC bundle licence (royalty-free, commercial use, no attribution needed)'
@@ -163,7 +154,7 @@ def origins(name):
 
 if __name__ == '__main__':
     want = sys.argv[1:] or list(MAKE)
-    for NOW in want: sf.write(f'{B}/out/{NOW}.wav', MAKE[NOW](), R, subtype='PCM_24' if NOW == 'alarm' else 'PCM_16'); print(NOW)
+    for NOW in want: sf.write(f'{B}/out/{NOW}.wav', MAKE[NOW](), R, subtype='PCM_16'); print(NOW)
     notes = HERE + '/starts_sources.tsv'; old = [l for l in open(notes).read().splitlines()[1:] if l.split('\t')[0] not in want] if os.path.exists(notes) else []
     rows = old + [f'{n}\t\tcalculated in starts.py, no recording\t' for n in want if not used.get(n)] + [f'{n}\t{year}\t{path} (taken from the finished {f})\t{licence}' for n in want for f in used.get(n, {}) for year, path, licence in origins(f)]
     open(notes, 'w').write('sound\tsource year\tsource path\tlicence\n' + '\n'.join(sorted(rows)) + '\n')

@@ -121,7 +121,7 @@ public partial class Battle
             if (!_crashed.Add((unit, place))) return;
             _effects.Explode(new Vector3(here.X, ground, here.Z), type.Jet ? 1.3f : 0.5f);
             if (ground <= level) _effects.Splash(new Vector3(here.X, level, here.Z), 2); else _terrain.Trails.Stain(here, type.Jet ? 6 : 2.5f, false, 255);
-            _sounds.PlayAt("explode", here, 60);
+            _sounds.PlayAt("explode", here);
             return;
         }
         _units.Draw(unit, type, team, player, here, new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Min(0.9f, age * 0.6f)) * new Basis(Vector3.Back, age * 2.2f), heading, null, 0, 0.6f);
@@ -198,7 +198,7 @@ public partial class Battle
     {
         float wanted = Now.Depths[i] != Depth.Under ? 0 : Now.Silent[i] ? SilentDepth : HiddenDepth;
         if (_sunkId[i] != Now.Id[i]) (_sunkId[i], _sunk[i]) = (Now.Id[i], wanted); // another one has the slot now
-        if (Math.Abs(wanted - _sunk[i]) >= HiddenDepth && _sunk[i] is 0 or HiddenDepth or SilentDepth) _sounds.PlayAt("dive", place, 400);
+        if (Math.Abs(wanted - _sunk[i]) >= HiddenDepth && _sunk[i] is 0 or HiddenDepth or SilentDepth) _sounds.PlayAt("dive", place);
         _sunk[i] = Mathf.MoveToward(_sunk[i], wanted, delta * 2.6f);
         if (_sunk[i] > 0 && _sunk[i] != wanted && _zoom < 220) _effects.Bubble(new Vector3(place.X, level, place.Z), 7, delta * 2);
         return _sunk[i];
@@ -235,7 +235,7 @@ public partial class Battle
         _swept[i] = _clock + 1.9;
         bool ship = Now.Kind[i] == Mover.Ship;
         _effects.Ping(new Vector3(place.X, Math.Max(level, HeightAt(place.X, place.Z)) + 0.8f, place.Z), radius, ship ? new Color(0.25f, 1.2f, 0.9f) : new Color(0.5f, 0.8f, 1.4f));
-        _sounds.PlayAt("sonar", place, 1500);
+        _sounds.PlayAt("sonar", place);
     }
 
     /// <summary>The salvage on the seabed. A thin golden ring says that it lies dry and can be collected.</summary>
@@ -293,7 +293,7 @@ public partial class Battle
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Air && !Now.Landed[i])
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
-            if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, 900, again: true); }
+            if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);

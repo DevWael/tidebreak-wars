@@ -780,7 +780,7 @@ public partial class SelfTest(Main main) : Node
         Check($"{world.Types[type].Name}: aimed and launched with the mouse", shown && battle.Now.Strikes.Count == 1 && battle.Aiming < 0, $"{shown} {battle.Now.Strikes.Count} {battle.Aiming}");
         if (battle.Now.Strikes.Count == 0) return;
         await Frames(2);
-        bool heard = battle.Sounds.Mixer.Playing.Any(p => p.Name == Battle.LaunchSound(power)), alarm = false;
+        bool heard = battle.Sounds.Mixer.Playing.Any(p => p.Name == battle.Sounds.LaunchOf(power)), alarm = false;
         int start = battle.Now.Strikes[0].Start, before = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
         foreach (float part in new[] { -0.2f, 0.05f, 0.3f, 0.6f, 0.95f })
         {

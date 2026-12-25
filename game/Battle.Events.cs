@@ -54,7 +54,7 @@ public partial class Battle
             if (Now.Team[i] != Player && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("air_raid");
             if (_clock < _nextPass || (Now.Place[i] - _focus).Length() > _zoom * 0.5f + 20) continue;
             _nextPass = _clock + 2.6;
-            _sounds.PlayAt("passby", Now.Place[i], 1500);
+            _sounds.PlayAt("passby", Now.Place[i]);
         }
     }
 
@@ -81,20 +81,20 @@ public partial class Battle
     private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
     {
         _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
-        (string sound, int gap) = Sounds.ShotOf(gun);
-        _sounds.PlayAt(sound, from, gap);
+        string sound = _sounds.ShotOf(gun);
+        _sounds.PlayAt(sound, from);
         // The rest of the volley follows one by one, as each of them is heard where it lands.
-        for (int n = 1; n < gun.Volley; n++) _volleys.Add((_clock + n * gun.Spacing * TickLength, sound, gap, from));
+        for (int n = 1; n < gun.Volley; n++) _volleys.Add((_clock + n * gun.Spacing * TickLength, sound, from));
     }
 
-    private readonly List<(double When, string Sound, int Gap, Vector3 From)> _volleys = [];
+    private readonly List<(double When, string Sound, Vector3 From)> _volleys = [];
 
     private void HearVolleys()
     {
         for (int n = _volleys.Count - 1; n >= 0; n--)
         {
             if (_volleys[n].When > _clock) continue;
-            _sounds.PlayAt(_volleys[n].Sound, _volleys[n].From, _volleys[n].Gap, softer: 2);
+            _sounds.PlayAt(_volleys[n].Sound, _volleys[n].From, softer: 2);
             _volleys.RemoveAt(n);
         }
     }
@@ -136,7 +136,7 @@ public partial class Battle
                 if (guards) stopped = InTheAir(happened.Other, stopped);
                 if (guards) _effects.Beam(FireOf(happened.Unit, stopped), stopped, new Color("8fd8ff"));
                 _effects.Burst(guards ? stopped : stopped + new Vector3(GD.Randf() * 6 - 3, 0, GD.Randf() * 6 - 3));
-                _sounds.PlayAt(guards ? "laser" : "flak", stopped, 60);
+                _sounds.PlayAt(guards ? "laser" : "flak", stopped);
                 break;
             case EventKind.Impact:
                 Weapon landed = Match.World.Types.Weapons[happened.Unit];
@@ -146,9 +146,8 @@ public partial class Battle
                 _effects.Impact(landed, spot2, struck, wet);
                 if (landed.Flight != Flight.Beam)
                 {
-                    (string sound, int gap) = Sounds.ImpactOf(landed, struck);
-                    _sounds.PlayAt(sound, spot2, gap);
-                    if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2, 300); // burning fuel, once for a few rockets
+                    _sounds.PlayAt(_sounds.ImpactOf(landed, struck), spot2);
+                    if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
                 if (!struck) break;
@@ -178,7 +177,7 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] == Mover.Foot)
                 {
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
-                    _sounds.PlayAt("fall", spot, 120);
+                    _sounds.PlayAt("fall", spot);
                     if (Now.Team[happened.Unit] != Player) break;
                     _sounds.Voices.Announce("unit_lost");
                     Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
@@ -199,13 +198,13 @@ public partial class Battle
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
-                if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
+                if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
                 _sounds.Excite(0.12f);
                 if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
                 if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
             case EventKind.Capturing:
-                _sounds.PlayAt("capture", Now.Place[happened.Unit], 400);
+                _sounds.PlayAt("capture", Now.Place[happened.Unit]);
                 if (Now.Player[happened.Unit] != Player) break;
                 Alerts.Add(AlertKind.Capturing, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
                 _sounds.Play("alert");
@@ -213,25 +212,25 @@ public partial class Battle
                 break;
             case EventKind.Promoted:
                 _effects.Promote(Now.Place[happened.Unit] + Vector3.Up * 2, happened.Other);
-                if (Now.Player[happened.Unit] == Player) _sounds.PlayAt("promote", Now.Place[happened.Unit], 900);
+                if (Now.Player[happened.Unit] == Player) _sounds.PlayAt("promote", Now.Place[happened.Unit]);
                 break;
-            case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit], 700); break;
+            case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
-                _sounds.PlayAt("rail", Now.Place[happened.Unit], 300);
+                _sounds.PlayAt("rail", Now.Place[happened.Unit]);
                 if (Now.Player[happened.Unit] != Player) break;
                 // The way there leads to the hacker, not to the building.
                 bool traced = happened.Other >= 0 && Now.Alive[happened.Other];
                 Alerts.Add(AlertKind.Hacked, traced ? Now.Place[happened.Other] : Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
                 _sounds.Play("alert");
                 break;
-            case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit], 500); break;
+            case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit]); break;
             case EventKind.Captured:
                 bool mine = happened.Other == Player;
                 Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);
                 _sounds.Play(mine ? "taken" : "lost");
                 _sounds.Voices.Announce(mine ? "captured" : "building_lost");
                 break;
-            case EventKind.Used when Match.World.Types[Now.Type[happened.Unit]].Ability is { Effect: Effect.Mend }: _sounds.PlayAt("weld", Now.Place[happened.Unit], 300); break;
+            case EventKind.Used when Match.World.Types[Now.Type[happened.Unit]].Ability is { Effect: Effect.Mend }: _sounds.PlayAt("weld", Now.Place[happened.Unit]); break;
             case EventKind.Ready when happened.Unit == Player:
                 Alerts.Add(AlertKind.Ready, HomePlace, type: happened.Other);
                 _sounds.Play("arrive");
@@ -252,7 +251,7 @@ public partial class Battle
             case EventKind.BridgeDown or EventKind.BridgeUp:
                 bool down = happened.Kind == EventKind.BridgeDown;
                 Alerts.Add(down ? AlertKind.BridgeLost : AlertKind.BridgeUp, place).Text = $"The {Match.World.Map.Bridges[happened.Other].Name} {(down ? "has fallen" : "carries again")}";
-                if (down) { _sounds.PlayAt("explode", place, 60); _sounds.PlayAt("sink", place, 60); _sounds.Excite(0.3f); } else _sounds.Play("taken");
+                if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Player;

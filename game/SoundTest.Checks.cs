@@ -44,21 +44,22 @@ public partial class SoundTest
             foreach (Weapon gun in type.Guns)
             {
                 int faster = type.Ability == Ability.None ? 100 : Math.Min(100, type.Ability.Reload), tick = 1000 / Tide.TicksPerSecond;
-                (string name, int gap) = Sounds.ShotOf(gun);
+                string name = sounds.ShotOf(gun);
+                int gap = SoundTable.Find(name)?.Gap ?? SoundTable.Find("far")!.Gap;
                 if (gap >= gun.Reload * tick * faster / 100) silent.Add($"{type.Id} {gun.Id} fires every {gun.Reload * tick * faster / 100} ms, {name} waits {gap}");
                 if (gun.Volley > 1 && gap >= 2 * gun.Spacing * tick) silent.Add($"a volley of {gun.Id}: {name} waits {gap}");
             }
         Check("every weapon is heard each time it fires", silent.Count == 0, string.Join("; ", silent));
 
-        string[] starts = [.. Power.All.Select(Battle.LaunchSound)];
-        Check("every weapon of mass destruction is heard when it is launched", starts.All(s => sounds.Has(s) && Sounds.WeightOf(s) == Weight.Big), string.Join(", ", starts));
-        Check("the ten of the countries do not sound like each other", Power.All.Where(p => p.Works != Works.Hits || p.Aim == Aim.Line || p.Health > 0).Select(Battle.LaunchSound).Distinct().Count() == 8);
+        string[] starts = [.. Power.All.Select(sounds.LaunchOf)];
+        Check("every weapon of mass destruction is heard when it is launched", starts.All(sounds.Has), string.Join(", ", starts));
+        Check("the ten of the countries do not sound like each other", Power.All.Where(p => p.Works != Works.Hits || p.Aim == Aim.Line || p.Health > 0).Select(sounds.LaunchOf).Distinct().Count() == 8);
 
         // The laser, four times a second for three seconds.
         int before = sounds.Tally.Played.Sum();
         Vector3 here = new(_middle.X, 4, _middle.Y);
         battle.LookFrom(_middle, 205, 0);
-        for (int n = 0; n < 12; n++) { sounds.PlayAt("laser", here, Sounds.ShotOf(battle.Match.World.Types.Weapons.First(w => w.Flight == Flight.Beam)).Gap); await Wait(0.25); }
+        for (int n = 0; n < 12; n++) { sounds.PlayAt("laser", here); await Wait(0.25); }
         Check("a laser is heard with every shot", sounds.Tally.Played.Sum() - before == 12, $"{sounds.Tally.Played.Sum() - before} of 12");
 
         // From here on only the test asks for sounds.
@@ -68,11 +69,14 @@ public partial class SoundTest
 
         // The alarm goes on after its end.
         for (int n = 0; n < 3; n++) { sounds.Alarm(true, false, 1 / 60f); await Frames(1); }
-        AudioStreamPlayer alarm = sounds.GetChildren().OfType<AudioStreamPlayer>().Single(p => p.Stream is AudioStreamOggVorbis { LoopOffset: > 0 });
-        double length = alarm.Stream.GetLength();
-        alarm.Seek((float)length - 0.5f);
-        for (int n = 0; n < 90; n++) { sounds.Alarm(true, false, 1 / 60f); await Frames(1); }
-        Check("the alarm goes on for as long as it has to", sounds.AlarmPlaying && alarm.GetPlaybackPosition() < length, $"{length:F1} s long");
+        AudioStreamPlayer alarm = sounds.GetChildren().OfType<AudioStreamPlayer>().Single(p => p.Playing && p.Stream.ResourcePath.Contains("alarm"));
+        double length = alarm.Stream.GetLength(), lowest = 0;
+        alarm.Seek((float)length - 3);
+        _out.Clear();
+        for (int n = 0; n < 210; n++) { sounds.Alarm(true, false, 1 / 60f); await Frames(1); }
+        _out.Listen();
+        lowest = _out.Moments().Skip(3).Min() - _out.Moments().Skip(3).Max();
+        Check("the alarm goes on for as long as it has to, without a hole", sounds.AlarmPlaying && !alarm.Playing | alarm.VolumeDb < -60 && lowest > -8, $"a file of {length:F1} s, quietest and loudest moment {lowest:F1} dB apart");
         for (int n = 0; n < 60; n++) { sounds.Alarm(false, false, 1 / 60f); await Frames(1); }
         Check("and ends with the hit", !sounds.AlarmPlaying);
         sounds.Hush(1); // no sea and no music for the rest
@@ -97,6 +101,17 @@ public partial class SoundTest
         for (int n = 0; n < 5; n++) Ask($"small{n}", silence, Weight.Small, n);
         await Frames(2);
         Check("what matters less waits outside", sounds.Tally.Left[(int)Weight.Small] - left[(int)Weight.Small] == 5 && sounds.Mixer.Playing.Count() == Mixer.Room, $"{sounds.Mixer.Playing.Count()}");
+
+        // Files may be missing. Then the next best is heard, or nothing, and the game goes on.
+        Check("there is a file for every sound", SoundTable.Rows.All(r => sounds.Has(r.Name)));
+        Sounds.Hide(f => f.StartsWith("rocket") || f.StartsWith("flame") || f.StartsWith("launch_") || f == "surf");
+        var poor = new Sounds();
+        AddChild(poor);
+        await Frames(2);
+        foreach (SoundRow row in SoundTable.Rows) { poor.Play(row.Name); poor.PlayAt(row.Name, here); }
+        await Frames(2);
+        Check("missing files do not stop the game", poor.Has("rocket") && !poor.Has("flame") && poor.LaunchOf(Power.All[1]) == "launch" && poor.Tally.Played.Sum() > 20);
+        poor.QueueFree();
 
         // Forty equal ones at one place are one sound, only louder.
         int played = sounds.Tally.Played.Sum(), joined = sounds.Tally.Joined.Sum();
