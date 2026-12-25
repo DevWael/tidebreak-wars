@@ -45,13 +45,55 @@ public static class Look
         Plain(on, place, text, size, colour, font: Strong);
     }
 
-    /// <summary>A key of the keyboard with its letters. Says how wide it is.</summary>
-    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16)
+    /// <summary>The smallest letters that can still be read on a small screen.</summary>
+    public const int Least = 13;
+
+    /// <summary>Makes a text fit: smaller letters first, then the next shorter text, and at last its beginning is cut off, because the key itself stands behind the keys that are held with it.</summary>
+    /// <param name="texts">The same thing in fewer and fewer letters.</param>
+    public static (string Text, int Size) Fit(float room, int size, params ReadOnlySpan<string> texts)
     {
-        var cap = new Rect2(place, Math.Max(size + 10, Wide(key, size, Strong) + 14), size + 9);
+        foreach (string text in texts)
+            for (int s = size; s >= Least; s--)
+                if (Wide(text, s, Strong) <= room) return (text, s);
+        string cut = texts[^1];
+        while (cut != "" && Wide("…" + cut, Least, Strong) > room)
+        {
+            int held = cut.IndexOf('+', 0, cut.Length - 1); // first the keys that are held, one by one, then letters
+            cut = cut[Math.Max(held + 1, 1)..];
+        }
+        return ("…" + cut, Least);
+    }
+
+    /// <summary>Where the names of keys were drawn last, and on what, for the self-test.</summary>
+    public static readonly Dictionary<string, (Rect2 On, Rect2 Text, string Says)> KeyNames = [];
+
+    /// <summary>The short name of a key on a button, never wider than its room there.</summary>
+    public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = 16)
+    {
+        (string text, size) = Fit(room, size, Keys.Short(act));
+        Vector2 from = Aligned(place, text, size, align, Strong);
+        KeyNames[$"{on.GetType().Name} {act}"] = (button, new Rect2(from.X, from.Y - size * 0.75f, Wide(text, size, Strong), size * 0.75f), text);
+        Plain(on, from, text, size, colour, font: Strong);
+    }
+
+    private const float CapSide = 14;
+
+    /// <summary>How wide a key of the keyboard is with its letters.</summary>
+    public static float CapWide(string key, int size = 16, float most = float.MaxValue)
+    {
+        (key, int letters) = Fit(most - CapSide, size, key);
+        return Math.Max(size + 10, Wide(key, letters, Strong) + CapSide);
+    }
+
+    /// <summary>A key of the keyboard with its letters. Says how wide it is.</summary>
+    /// <param name="most">It never gets wider than this.</param>
+    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16, float most = float.MaxValue)
+    {
+        var cap = new Rect2(place, CapWide(key, size, most), size + 9);
+        (key, int letters) = Fit(most - CapSide, size, key);
         Part(on, cap, new Color(Dark, 0.7f), new Color(Gold, 0.65f));
         on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Gold, 0.35f));
-        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1), key, size, Gold, HorizontalAlignment.Center, Strong);
+        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, Gold, HorizontalAlignment.Center, Strong);
         return cap.Size.X;
     }
 

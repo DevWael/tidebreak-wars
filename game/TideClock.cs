@@ -70,15 +70,19 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
         if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} on the flats";
         Plain(this, box.Position + new Vector2(34 + Wide(phase.ToString().ToUpper(), 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
+        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" }, time = Minutes(left);
         if (danger > 0) {
             // The key that saves them, and what it does.
             float x = 44 + Wide(phase.ToString().ToUpper(), 35, Title) + Wide(means, 19, Strong);
-            x += Look.Cap(this, box.Position + new Vector2(x, 21), Keys.Name(Act.Retreat));
-            Plain(this, box.Position + new Vector2(x + 6, 40), "to safety", 17, Colors.White);
+            // A long name of a key needs the room of the words behind it.
+            string key = Keys.Short(Act.Retreat);
+            float room = 556 - Wide(time, 35, Title) - Wide(next, 19) - x, words = Wide("to safety", 17) + 6;
+            bool told = CapWide(key) + words <= room;
+            float cap = Look.Cap(this, box.Position + new Vector2(x, 21), key, most: Math.Max(40, told ? room - words : room));
+            KeyNames["TideClock Retreat"] = (new Rect2(box.Position + new Vector2(x, 0), Math.Max(40, room), box.Size.Y), new Rect2(box.Position + new Vector2(x, 21), cap, 25), key);
+            if (told) Plain(this, box.Position + new Vector2(x + cap + 6, 40), "to safety", 17, Colors.White);
         }
-        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => "Flood in", TidePhase.Flood => "Sea leaves in", _ => "Ebb in" };
         Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
-        string time = Minutes(left);
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
         Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, 19, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
 
