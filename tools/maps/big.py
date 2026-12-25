@@ -415,6 +415,46 @@ def mark(picture, plan, corner=(-BEYOND, -BEYOND), scale=1.0):
     return im
 
 
+# ---- The plan as the game reads it ----
+
+def for_the_game(plan):
+    """
+    The plan in the form of docs/maps.md, chapter "The map file": places in mm in the middle of a cell, starts in order around the map,
+    and vents and salvage in groups that hold one thing for each start. What belongs to nobody is a group by itself.
+    """
+    spot = lambda p: [int(v // 2) * 2000 + 1000 for v in p[:2]]
+    exact = lambda p: [int(round(v * 1000)) for v in p[:2]]
+    starts = plan["starts"]
+    mx, mz = np.mean([s["land"] for s in starts], axis=0)
+    order = sorted(range(len(starts)), key=lambda n: math.atan2(starts[n]["land"][1] - mz, starts[n]["land"][0] - mx))      # clockwise from the west
+    def groups(things, kind_of):
+        out = []
+        for kind in dict.fromkeys(kind_of(t) for t in things if t.get("start") is not None):
+            own = [[t for t in things if t.get("start") == n and kind_of(t) == kind] for n in order]
+            assert len({len(o) for o in own}) == 1, f"the starts have different numbers of {kind or 'salvage'}: {[len(o) for o in own]}, in the order {[n + 1 for n in order]}"
+            for row in zip(*own):
+                choices = min(len(t["places"]) for t in row)
+                out.append(([t.get("name") for t in row], [[spot(t["places"][c]) for t in row] for c in range(choices)]))
+        return out + [([t.get("name")], [[spot(p)] for p in t["places"]]) for t in things if t.get("start") is None]
+    vents = groups(plan["vents"], lambda v: v["ground"])
+    salvage = groups(plan["salvage"], lambda v: "")
+    own = lambda things: sum(t.get("start") is not None for t in things) / len(starts)
+    assert own(plan["vents"]) >= 4 and own(plan["salvage"]) >= 2, "each start needs four vents and two fields of salvage of its own"
+    assert len(plan["vents"]) <= 48, f"{len(plan['vents'])} vents, and a map can have 48"
+    out = {"title": plan["title"], "about": plan["about"], "practice": False, "mirror": False}
+    if plan.get("wet"):
+        out["wet"] = True
+    out["starts"] = [{**{k: spot(starts[n][k]) for k in ("land", "sea", "harbour", "front")}, "landReach": int(starts[n]["landReach"]), "seaReach": int(starts[n]["seaReach"])} for n in order]
+    out["vents"] = [{"names": names, "places": places} for names, places in vents]
+    out["salvage"] = [places for _, places in salvage]
+    if plan.get("forts"):
+        out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"])} for f in plan["forts"]]
+    if plan.get("bridges"):
+        out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000))} for b in plan["bridges"]]
+    out["lands"] = [list(row) for row in plan["lands"]]
+    return out
+
+
 # ---- All together ----
 
 def main(m):
@@ -459,6 +499,7 @@ def main(m):
             pack.ROOT = folder / "files"
             for part in ("data/maps", "game/maps"):
                 (pack.ROOT / part).mkdir(parents=True, exist_ok=True)
+        pack.write_plan(m.NAME, for_the_game(plan))
         pack.write_land(m.NAME, rules, kind)
         lit = colour * (light(h, strong=1.3) * 1.25)[..., None]
         pack.write_card(m.NAME, rules, np.stack([cells(lit[..., c], w) for c in range(3)], -1), None if ice is None else cells(ice, w))
