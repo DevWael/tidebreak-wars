@@ -433,7 +433,8 @@ def for_the_game(plan):
             own = [[t for t in things if t.get("start") == n and kind_of(t) == kind] for n in order]
             assert len({len(o) for o in own}) == 1, f"the starts have different numbers of {kind or 'salvage'}: {[len(o) for o in own]}, in the order {[n + 1 for n in order]}"
             for row in zip(*own):
-                choices = min(len(t["places"]) for t in row)
+                choices = len(row[0]["places"])
+                assert all(len(t["places"]) == choices for t in row), f"{kind or 'salvage'}: the starts have different numbers of choices, {[len(t['places']) for t in row]}"
                 out.append(([t.get("name") for t in row], [[spot(t["places"][c]) for t in row] for c in range(choices)]))
         return out + [([t.get("name")], [[spot(p)] for p in t["places"]]) for t in things if t.get("start") is None]
     vents = groups(plan["vents"], lambda v: v["ground"])

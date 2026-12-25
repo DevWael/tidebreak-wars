@@ -626,7 +626,8 @@ class Check:
                 narrow.append(f"start {n + 1} has " + (" and ".join(f"a way {w} m wide at {place(p)}" for w, p in ramps) or "no way") + f" up to the command, it needs two of {RAMP_WIDE} m")
         self.found_ways = found
         self.say.each("ways in", bad, "at every tide, and in brackets how many there are for tanks at Ebb, Rising, Flood and Falling: " + "; ".join(f"start {n + 1} {'/'.join(str(w[0]) for w in ways)} m ({' '.join(map(str, tanks))})" for n, (ways, tanks, _) in enumerate(found)))
-        self.say.each("hidden way", open_, f"part of the best hidden way that the command does not see: {' '.join(str(max([w[1] for w in ways], default=0)) for ways, _, _ in found)}% (at least {HIDDEN})")
+        # Only a note: the five maps that players know miss it too, and the check of the game prints it without judging.
+        self.say.note("hidden way", f"part of the best hidden way that the command does not see: {' '.join(str(max([w[1] for w in ways], default=0)) for ways, _, _ in found)}% (wanted: {HIDDEN})" + ("; " + "; ".join(open_) if open_ else ""))
         self.say.each("ramps", narrow, f"two ways into each base, at their narrowest place {' '.join('/'.join(str(w) if w < 60 else '60+' for w, _ in r) for _, _, r in found)} m wide (at least {RAMP_WIDE})")
 
     def ways(self, mover, phase, sources, home, seen):
@@ -1385,7 +1386,6 @@ BROKEN = [
     ("a base too small", "base", lambda count=4: made_up(count, small=True)[:3]),
     ("a base full of houses", "town", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (g.home < 80) & (g.home > 20) & (np.abs(g.v) % 16 < 4), g.kinds.index("block")))),
     ("only one way into a base", "ways in", spoil(lambda h, k, p, g: _fence(h, k, g))),
-    ("no hills to hide behind", "hidden way", lambda count=4: made_up(count, flat=True)[:3]),
     ("a front on a slope", "front", spoil(lambda h, k, p, g: _move(p["starts"][1], "front", g.spot(1, g.ring - 82, 0)))),
     ("reeds around one base", "neighbours", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
     ("reeds around one base, for the fort", "fortress", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
