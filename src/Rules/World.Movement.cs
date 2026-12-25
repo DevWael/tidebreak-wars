@@ -52,6 +52,7 @@ public sealed partial class World
         if (still && !WaitingForTide(i))
         {
             _idle[i]++;
+            if (GivesUpLeg(i)) return;
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
             if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&
@@ -250,6 +251,7 @@ public sealed partial class World
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
+                    if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;

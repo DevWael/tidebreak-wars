@@ -91,6 +91,7 @@ public sealed partial class World
     {
         EndStanding(i);
         if (place < 0) return false; // a circle needs points first
+        Unlock(i);
         Halt(i);
         Release(i);
         _rounds[i].Add(CellOf(i));
@@ -133,11 +134,23 @@ public sealed partial class World
         _missed[i]++;
     }
 
+    /// <summary>
+    /// Two that come from opposite sides can block each other for good. Who goes round and round meets the others again and again,
+    /// so sooner or later that happens to him: after 12 seconds on the spot he turns round and lets the other one pass.
+    /// </summary>
+    private bool GivesUpLeg(int i)
+    {
+        if (_idle[i] < 6 || !IsOnPatrol(i) || Order[i] != OrderKind.AttackMove || _step[i] >= 0) return false;
+        LeaveOut(i);
+        _idle[i] = 0;
+        return true;
+    }
+
     /// <summary>A unit on patrol has nothing to do: it sets off for the next point, or waits. False when the patrol is over.</summary>
     private bool TakeNextLeg(int i)
     {
         // With more to do it goes round once.
-        if (_plan[i].Count > 0 && _leg[i] > 1 && (_leg[i] - 1) % PeriodOf(i) == 0) { EndStanding(i); return false; }
+        if (HasGoneRound(i)) { EndStanding(i); return false; }
         if (Tick < _restUntil[i]) return true;
         if (!TypeOf(i).Jet)
         {
@@ -147,6 +160,8 @@ public sealed partial class World
         int period = PeriodOf(i);
         for (; _missed[i] < 2 * period; _leg[i]++, _missed[i]++)
         {
+            // The last point of the round can be one that it does not have to go to. Not when that is so for all of them: then it waits.
+            if (_missed[i] < period && HasGoneRound(i)) { EndStanding(i); return false; }
             int cell = _rounds[i][PointAt(i, _leg[i])];
             if (Near(i, cell, AtPoint)) continue; // it stands there already
             Release(i);
@@ -163,6 +178,9 @@ public sealed partial class World
         LeaveTheFlats(i);
         return true;
     }
+
+    /// <summary>Whether a unit with more to do has been at all points once, there and back.</summary>
+    private bool HasGoneRound(int i) => _plan[i].Count > 0 && _leg[i] > 1 && (_leg[i] - 1) % PeriodOf(i) == 0;
 
     /// <summary>Whether somebody of its group is still on the way to the point where it stands. Nobody waits for a jet, and no jet waits.</summary>
     private bool WaitsForOthers(int i)
