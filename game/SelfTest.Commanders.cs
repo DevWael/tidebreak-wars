@@ -103,6 +103,33 @@ public partial class SelfTest
         Shoot("commander-result");
         CommanderVoice.Folder = "res://sounds/";
 
+        // With bases, when the command structure is lost: its card, much news and the unit card at the same time, in the largest letters.
+        battle = main.StartMatch(MatchSetup.Bases(Seed).With("russia", "usa"));
+        await Frames(6);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        int hall = Enumerable.Range(0, world.Count).First(i => world.Player[i] == Battle.Player && world.TypeOf(i).Role == Role.Command), home = world.Map.Home(0, Mover.Land);
+        world.Add(world.Types.Find("drill-hall"), 0, home + 22);
+        world.Add(world.Types.Find("bulwark"), 0, home - 16);
+        world.Health[hall] = 1;
+        world.Add(world.Types.Find("halberd"), 1, home + 16);
+        await Until(() => battle.Base!.LacksCommand, 900);
+        for (int n = 0; n < 4; n++) battle.Alerts.Add(AlertKind.Lost, new Vector3(100 + 120 * n, 0, 100), type: n);
+        await Tap(Key.Q);
+        card = main.Hud!.Part<CommanderCard>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(3);
+            Say("usa", Occasion.Greeting, 0);
+            await Until(() => battle.Spoken is { } now && battle.Seconds > now.From + 0.4, 60);
+            Guide guide = main.Hud!.Part<Guide>();
+            HudPart[] others = [guide, main.Hud!.Part<ResourcePanel>(), main.Hud!.Part<AlertList>(), main.Hud!.Part<SelectionPanel>(), main.Hud!.Part<BuildMenu>(), main.Hud!.Part<Minimap>()];
+            Check($"the card leaves the button for a new command structure free, size {size}", guide.Rebuild != null && card.Box is { } free && !others.Any(o => o.Touches(free)), $"{guide.Rebuild} {card.Box} {string.Join(", ", others.Where(o => card.Box is { } b && o.Touches(b)).Select(o => o.GetType().Name))}");
+            Shoot($"commander-rebuild-{size}");
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+
         void Say(string country, Occasion on, int number) => battle.Speak(new Said(1, Commander.Lines.First(l => l.Country == country && l.On == on && l.Number == number)));
     }
 }

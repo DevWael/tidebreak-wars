@@ -239,19 +239,8 @@ public sealed partial class Demo : Control
             Nation nation = Nation.Find(MatchChoice.Enemy) ?? Nation.Find(Country.Find(MatchChoice.Country)?.Union == Union.Nato ? "russia" : "france")!;
             if (talk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
             {
-                float wide = Math.Min(480, Size.X - 48);
-                var card = new Rect2(24, 24, wide, 116);
-                Look.Part(this, card, new Color("0b1d28", 0.94f), Look.Brass, 2);
-                CommanderFace.Draw(this, nation, new Rect2(card.Position + new Vector2(10, 10), new Vector2(96, 96)));
-                float x = card.Position.X + 122, room = card.End.X - x - 14;
-                Look.Plain(this, new Vector2(x, card.Position.Y + 32), commander.Name.ToUpper(), 22, Menu.Gold, font: Look.Title);
-                DrawMultilineString(Look.Letters, new Vector2(x, card.Position.Y + 59), Commander.Lines.First(l => l.Country == nation.Id && l.On == Occasion.Greeting).Text, HorizontalAlignment.Left, room, 19, 2, Menu.Ink);
-                // The voice as bars that go up and down.
-                for (int n = 0; n < 5 && talk == CommanderTalk.Voice; n++)
-                {
-                    float high = 6 + 14 * Mathf.Abs(Mathf.Sin((float)demo._clock * (5 + n * 0.9f) + n * 1.7f));
-                    DrawRect(new Rect2(card.End.X - 46 + n * 7, card.Position.Y + 25 - high / 2, 4, high), Menu.Sea);
-                }
+                Line line = Commander.Lines.First(l => l.Country == nation.Id && l.On == Occasion.Greeting);
+                CommanderCard.Show(this, new Rect2(24, 24, CommanderCard.WideCard, CommanderCard.HighOf(line.Text)), new Battle.Speech(1, nation, commander, line, 0, 0), Look.TeamColour[1], 1, talk == CommanderTalk.Voice ? (float)demo._clock : null);
             }
             Says(talk switch { CommanderTalk.Voice => "They write and speak to you", CommanderTalk.Text => "They only write to you", _ => "Off: nobody writes or speaks" });
         }

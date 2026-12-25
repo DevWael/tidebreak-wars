@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class CommanderFace(Nation nation) : Control
 {
-    /// <summary>Off where the flag already stands beside it: then the plate has only the stars.</summary>
+    /// <summary>Off where the flag already stands beside it: then the plate has a figure in its place.</summary>
     public bool WithFlag { get; init; } = true;
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];
@@ -38,16 +38,17 @@ public sealed partial class CommanderFace(Nation nation) : Control
         {
             Color above = new Color("1b3d50") * see, below = new Color("06121a") * see;
             on.DrawPolygon([box.Position, new Vector2(box.End.X, box.Position.Y), box.End, new Vector2(box.Position.X, box.End.Y)], [above, above, below, below]);
-            // The flag over the stars, both together in the middle.
-            float star = Math.Min(box.Size.X * (flag ? 0.17f : 0.2f), box.Size.Y * (flag ? 0.18f : 0.36f)), gap = flag ? star * 0.45f : 0;
-            Vector2 cloth = flag ? nation.Flag.GetSize() : Vector2.Zero;
-            if (flag) cloth *= Math.Min(box.Size.X * 0.76f / cloth.X, box.Size.Y * 0.56f / cloth.Y);
+            // The flag, or somebody who cannot be made out yet, over the stars, both together in the middle.
+            float star = Math.Min(box.Size.X * 0.17f, box.Size.Y * 0.18f), gap = star * 0.45f;
+            Vector2 cloth = flag ? nation.Flag.GetSize() : Vector2.One;
+            cloth *= Math.Min(box.Size.X * 0.76f / cloth.X, box.Size.Y * 0.56f / cloth.Y);
             var place = new Rect2(box.GetCenter() - new Vector2(cloth.X, cloth.Y + gap + star) / 2, cloth);
             if (flag)
             {
                 on.DrawRect(place.Grow(1), new Color(0, 0, 0, 0.5f * strength));
                 on.DrawTextureRect(nation.Flag, place, false, see);
             }
+            else Look.Icon(on, "person", place.GetCenter(), place.Size.Y, new Color(new Color("7fa3b5"), strength));
             for (int n = -1; n <= 1; n++) Look.Relief(on, "best", new Vector2(box.GetCenter().X + n * star * 1.25f, place.End.Y + gap + star / 2), star, new Color(Look.Brass, strength));
         }
         on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f);

@@ -25,7 +25,9 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         Rect2 units = Hud.Part<SelectionPanel>().Card;
         float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
-        Show(this, box, speech, TeamColour[Math.Min(1, (int)Battle.Match.Setup.Players[speech.Player].Side)], strength);
+        // Never over the news. It has the whole left side only when very much happens at once.
+        if (Math.Max(Hud.LeftBottom, Hud.Part<AlertList>().Cards.Select(c => c.Box.End.Y).DefaultIfEmpty().Max()) > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
+        Show(this, box, speech, TeamColour[Math.Min(1, (int)Battle.Match.Setup.Players[speech.Player].Side)], strength, Battle.Commanders.Speaks != "" ? (float)Battle.Seconds : null);
         Button(box, _ => Battle.DropSpeech());
         Box = box;
     }
@@ -44,19 +46,29 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         return lines;
     }
 
-    /// <summary>Draws a card, here and on the result.</summary>
-    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1)
+    /// <summary>Draws a card, here, on the result and in the settings.</summary>
+    /// <param name="voice">While he is heard: a clock for the bars beside his name.</param>
+    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null)
     {
         Look.Box(on, box, strength);
+        // Red at the edge, as all news from the enemy.
+        on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
         CommanderFace.Draw(on, speech.Nation, face, strength);
         float x = face.End.X + 14, y = box.Position.Y + Pad + 19;
         Plain(on, new Vector2(x, y), speech.Commander.Name, 22, new Color(colour.Lightened(0.25f), strength), font: Title);
+        float end = box.End.X - Pad - 6;
         // The flag stands beside the name when a portrait has its place.
         if (CommanderFace.Portrait(speech.Nation) != null)
         {
             Vector2 flag = speech.Nation.Flag.GetSize() * (20 / speech.Nation.Flag.GetSize().Y);
-            on.DrawTextureRect(speech.Nation.Flag, new Rect2(box.End.X - Pad - 4 - flag.X, y - 17, flag), false, new Color(1, 1, 1, strength));
+            on.DrawTextureRect(speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), false, new Color(1, 1, 1, strength));
+            end -= flag.X + 12;
+        }
+        for (int n = 0; n < 5 && voice != null; n++)
+        {
+            float loud = 5 + 13 * Mathf.Abs(Mathf.Sin(voice.Value * (5 + n * 0.9f) + n * 1.7f));
+            on.DrawRect(new Rect2(end - 32 + n * 7, y - 7 - loud / 2, 4, loud), new Color(Sea, strength));
         }
         foreach (string line in Lines(speech.Line.Text)) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
     }
@@ -65,7 +77,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 /// <summary>The last word of a commander, in the upper right corner of the result.</summary>
 public sealed partial class LastWordCard(Battle.Speech speech) : Control
 {
-    private double _age = -0.6; // the word VICTORY comes first
+    private double _age = -0.2; // the word VICTORY comes first
 
     public override void _Ready()
     {

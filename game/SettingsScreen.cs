@@ -167,7 +167,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     private static readonly string[] VolumeNotes =
-        ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots.", "What the generals of the other side say."];
+        ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots.", "What they say to you in a match."];
     private static readonly string[] SwitchNotes =
         ["A few words when you select them or give an order.", "A voice tells you what happens on the whole shore.", "No sound from the game while you use another program."];
 
@@ -263,7 +263,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddHabits(Habit.AllAbilities, Habit.PauseAway);
         Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
-        Choice("Commanders", "Enemy commanders", "Voice and text: they speak to you a few times in a match, on a card and with a voice where there is one. Text only: just the card. Off: nobody writes or speaks, and the loading screen does not name them.",
+        Choice("Commanders", "Enemy commanders", "They speak to you a few times in a match. Text only: on a card, without the voice. Off: not at all, and the loading screen does not name them.",
             [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
