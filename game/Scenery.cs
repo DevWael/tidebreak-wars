@@ -151,12 +151,13 @@ public partial class Scenery : Node3D
         const float back = 252 * 0.585f, up = 252 * 0.811f; // where the camera of a battle stands at the normal height
         int most = 0;
         where = Vector2.Zero;
-        for (int z = 0; z <= Landscape.MapHigh; z += 48)
-            for (int x = 0; x <= Landscape.MapWide; x += 48)
+        for (int z = 0; z <= land.MapHigh; z += 48)
+            for (int x = 0; x <= land.MapWide; x += 48)
             {
                 int all = 0;
                 foreach ((string name, bool small, Landscape.Thing[] things, Vector2 middle) in groups)
                 {
+                    if (Math.Abs(middle.X - x) > 340 || Math.Abs(middle.Y - z) > 460) continue; // much too far to be seen
                     if (!things.Any(t => Sees(t.X - x, z + back - t.Z))) continue;
                     (int[] triangles, int least, float near, float far) = kinds[name];
                     float away = new Vector3(middle.X - x, up, z + back - middle.Y).Length();

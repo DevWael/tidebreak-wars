@@ -19,7 +19,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
         {
             var paint = new StandardMaterial3D { AlbedoColor = new Color("b9bcae"), Roughness = 0.5f, Metallic = 0.3f };
             _rockets = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.10f, BottomRadius = 0.42f, Height = 6, RadialSegments = 7, Rings = 0, Material = paint }, InstanceCount = strike.Power.Shots * 2, VisibleInstanceCount = 0 };
-            AddChild(new MultiMeshInstance3D { Multimesh = _rockets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-300, -50, -300), new Vector3(1400, 700, 1400)) });
+            AddChild(new MultiMeshInstance3D { Multimesh = _rockets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-300, -50, -300), new Vector3(1400, 700, 1400)) });
         }
         int shown = 0;
         Vector3 middle = strike.Places[0];

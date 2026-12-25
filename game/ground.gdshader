@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://clouds.gdshaderinc"
+#include "res://trails.gdshaderinc"
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
 // materials add what the eye sees from near: grains, blades, bumps. The water level makes the ground dark and shiny.
@@ -11,7 +12,6 @@ uniform int palette[8];                                       // which of the si
 uniform sampler2DArray colour_layers : filter_linear_mipmap, repeat_enable; // brightness (0.5: as around it), height
 uniform sampler2DArray detail_layers : filter_linear_mipmap, repeat_enable; // normal, normal, roughness, shade
 uniform sampler2D form_map : filter_linear, repeat_disable;   // height, lean to the east and south, shade: dark in hollows
-uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
 uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
 uniform vec4 world;      // corner and size of the painted world
 uniform vec2 map_size;
@@ -146,9 +146,9 @@ void fragment() {
 	}
 	vec3 colour = land * bright * mix(1.0, shade, 0.7) * mix(1.0, detail.a, 0.5);
 
-	vec2 on_map = place.xz / map_size;
-	float inside = step(0.0, min(min(on_map.x, on_map.y), min(1.0 - on_map.x, 1.0 - on_map.y)));
-	float track = texture(trails, on_map).r * inside;
+	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
+	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
+	float track = trail_at(on_map).r * inside;
 	colour *= 1.0 - 0.55 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
 
 	float wet = smoothstep(wet_line + 0.18, wet_line - 0.12, height + 0.10 * uneven);

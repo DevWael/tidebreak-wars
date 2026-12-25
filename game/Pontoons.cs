@@ -13,12 +13,12 @@ public sealed partial class Pontoons : MultiMeshInstance3D
     private readonly int[] _whose = new int[Snapshot.Capacity];
     private int _next;
 
-    public Pontoons()
+    public Pontoons(Landscape land)
     {
         var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new BoxMesh { Size = new Vector3(Piece - 0.25f, 0.7f, Piece - 0.25f) }, InstanceCount = 800, VisibleInstanceCount = 0 };
         MaterialOverride = steel;
-        CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(Landscape.MapWide + 100, 60, Landscape.MapHigh + 100));
+        CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(land.MapWide + 100, 60, land.MapHigh + 100));
     }
 
     public void Begin() => _next = 0;

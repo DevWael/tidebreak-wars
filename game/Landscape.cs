@@ -16,14 +16,17 @@ public sealed record Air(float[]? Sun = null, string SunColour = "ffe9c8", float
 
 /// <summary>
 /// The ground as the player sees it, one point for each metre, over the map and the land and sea around it. It comes from
-/// maps/NAME.view, which tools/maps draws together with the ground of the rules; Check proves that both say the same.
+/// maps/NAME.view, which tools/maps draws together with the ground of the rules; Check proves that both say the same. A map
+/// without such a file, for tests, gets a plain one made out of the ground of the rules: see PlainLand.
 /// </summary>
 public sealed class Landscape
 {
     /// <summary>How far the world goes on outside the map, in m.</summary>
     public const int Beyond = 320;
-    public const int MapWide = Map.Width * 2, MapHigh = Map.Height * 2;
-    public const int Wide = MapWide + 2 * Beyond, High = MapHigh + 2 * Beyond; // one point for each m, in the middle of its square
+    /// <summary>The size of the map in m.</summary>
+    public readonly int MapWide, MapHigh;
+    /// <summary>The size of the whole painted world: one point for each m, in the middle of its square.</summary>
+    public readonly int Wide, High;
     public const int Materials = 8;
     /// <summary>Above the highest water. The grass of dry ground only grows here, so its green means "never floods".</summary>
     public const float FloodLine = Tide.FloodLevel / 1000f;
@@ -33,28 +36,36 @@ public sealed class Landscape
     /// <param name="Sink">How deep it stands in the ground, in m.</param>
     public readonly record struct Thing(string Name, float X, float Z, float Size, float Turn, float Sink);
 
+    /// <summary>Where something that is drawn as one thing can be, all over the map: the numbers for a map of 640 x 576 m, and more on a larger one.</summary>
+    /// <param name="land">Nothing where there is no map, in the pictures of units.</param>
+    public static Aabb Field(Landscape? land, Vector3 from, Vector3 size) => new(from, land == null ? size : size + new Vector3(Math.Max(0, land.MapWide - 640), 0, Math.Max(0, land.MapHigh - 576)));
+
     private static readonly object _door = new();
     private static readonly Dictionary<string, Landscape> _made = [];
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
-    public static Landscape Of(Map map)
+    public static Landscape Of(Map map) => Of(map.Title);
+
+    /// <summary>The same without the map of the rules, which takes a while to work out. For getting ready early.</summary>
+    /// <param name="title">See MapFile.All.</param>
+    public static Landscape Of(string title)
     {
         lock (_door)
         {
-            if (_made.TryGetValue(map.Title, out Landscape? land)) return land;
+            if (_made.TryGetValue(title, out Landscape? land)) return land;
             _made.Clear();
-            return _made[map.Title] = new Landscape(map.Plan.Id);
+            return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }
     }
 
-    private readonly float[] _height = new float[Wide * High];
-    /// <summary>The colour of the ground from above, as a WebP picture.</summary>
-    public readonly byte[] Colour;
+    private readonly float[] _height;
+    private readonly byte[] _colour; // a WebP picture, or three bytes for each point
+    private readonly bool _packed;
     /// <summary>How much of each of the eight materials of this map lies at each point: two pictures with four of them each.</summary>
-    public readonly byte[][] Share;
+    private byte[][]? _share;
     /// <summary>Which of the sixteen materials of assets/terrain they are. 255: none.</summary>
     public readonly byte[] Palette;
-    public readonly Half[] Shape = new Half[Wide * High * 2];  // height; the slope, wider and softer, for the shore
-    public readonly Half[] Form = new Half[Wide * High * 4];   // for the ground itself: height, how it leans to the east and to the south, and its shade, less in hollows
+    public readonly Half[] Shape;  // height; the slope, wider and softer, for the shore
+    private Half[]? _form;   // for the ground itself: height, how it leans to the east and to the south, and its shade, less in hollows
     public readonly Thing[] Things;
     /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
     public readonly byte[]? Ice;
@@ -62,9 +73,22 @@ public sealed class Landscape
 
     private Landscape(string id)
     {
-        byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.view");
-        if (file.Length < 16 || !file.AsSpan(0, 4).SequenceEqual("VIEW"u8) || BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)) != Wide || BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)) != High)
-            throw new FormatException($"maps/{id}.view is missing or has another size");
+        string path = $"res://maps/{id}.view";
+        if (!Godot.FileAccess.FileExists(path))
+        {
+            var plain = new PlainLand(id);
+            (Wide, High, _height, _colour, _share, Palette, Things, Ice, Air) = (plain.Wide, plain.High, plain.Height, plain.Colour, plain.Share, plain.Palette, plain.Things, plain.Ice, new Air());
+            (MapWide, MapHigh) = (Wide - 2 * Beyond, High - 2 * Beyond);
+            (Shape, _form) = (new Half[Wide * High * 2], new Half[Wide * High * 4]);
+            LeanAll();
+            return;
+        }
+        byte[] file = Godot.FileAccess.GetFileAsBytes(path);
+        if (file.Length < 16 || !file.AsSpan(0, 4).SequenceEqual("VIEW"u8)) throw new FormatException($"maps/{id}.view is no picture of a map");
+        (Wide, High) = (BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)), BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)));
+        (MapWide, MapHigh, _packed) = (Wide - 2 * Beyond, High - 2 * Beyond, true);
+        if (MapWide < 128 || MapHigh < 128) throw new FormatException($"maps/{id}.view is too small");
+        (_height, Shape, _form) = (new float[Wide * High], new Half[Wide * High * 2], new Half[Wide * High * 4]);
         Palette = file[8..16];
         int at = 16;
         byte[] Next()
@@ -74,8 +98,8 @@ public sealed class Landscape
             return file[(at - length)..at];
         }
         byte[] heights = Unpack(Next(), Wide * High * 2);
-        Colour = Next();
-        Share = [Unpack(Next(), Wide * High * 4), Unpack(Next(), Wide * High * 4)];
+        _colour = Next();
+        _share = [Unpack(Next(), Wide * High * 4), Unpack(Next(), Wide * High * 4)];
         Things = ReadThings(Unpack(Next()));
         Air = at < file.Length ? System.Text.Json.JsonSerializer.Deserialize<Air>(Next(), Air.Names)! : new Air();
         byte[] ice = at < file.Length ? Next() : [];
@@ -90,7 +114,41 @@ public sealed class Landscape
             short so = 0;
             for (int column = 0, n = row * Wide; column < Wide; column++, n++) _height[n] = (so += BinaryPrimitives.ReadInt16LittleEndian(heights.AsSpan(n * 2))) / 100f;
         });
-        Share = [Woven(Share[0]), Woven(Share[1])];
+        _share = [Woven(_share[0]), Woven(_share[1])];
+        LeanAll();
+    }
+
+    /// <summary>The colour of the ground from above.</summary>
+    public Image Picture()
+    {
+        if (!_packed) return Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _colour);
+        var picture = new Image();
+        picture.LoadWebpFromBuffer(_colour);
+        return picture;
+    }
+
+    private Texture2D? _formPicture;
+    private Texture2D[]? _sharePictures;
+
+    /// <summary>The form of the ground for the shader. Made once: after that only the graphics card has it, because a map of 2 km has 58 MB of it.</summary>
+    public Texture2D FormPicture()
+    {
+        _formPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
+        _form = null;
+        return _formPicture;
+    }
+
+    /// <summary>The materials for the shader, four in each of the two pictures. Made once, like the form.</summary>
+    public Texture2D[] SharePictures()
+    {
+        _sharePictures ??= [.. _share!.Select(s => ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
+        _share = null;
+        return _sharePictures;
+    }
+
+    /// <summary>What follows from the heights: how the ground leans.</summary>
+    private void LeanAll()
+    {
         float[] near = Blur(_height, 4), wide = Blur(_height, 7);
         Parallel.For(0, High, row =>
         {
@@ -103,7 +161,7 @@ public sealed class Landscape
                 float still = Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
                 Shape[n * 2 + 1] = (Half)(SlopeOf(near, column, row) * (1 - 0.75f * still));
                 Vector3 lean = NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
-                (Form[n * 4], Form[n * 4 + 1], Form[n * 4 + 2], Form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
+                (_form![n * 4], _form[n * 4 + 1], _form[n * 4 + 2], _form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
         });
     }
@@ -117,7 +175,7 @@ public sealed class Landscape
     }
 
     // Each row of the picture is four rows in the file, one for each material, as differences.
-    private static byte[] Woven(byte[] rows)
+    private byte[] Woven(byte[] rows)
     {
         var picture = new byte[Wide * High * 4];
         Parallel.For(0, High * 4, line =>
@@ -154,7 +212,7 @@ public sealed class Landscape
     // ---- Numbers ----
 
     // The average of a square around each point. A running sum makes a wide one as quick as a narrow one.
-    private static float[] Blur(float[] from, int reach)
+    private float[] Blur(float[] from, int reach)
     {
         var half = new float[from.Length];
         var done = new float[from.Length];
@@ -190,7 +248,7 @@ public sealed class Landscape
         return done;
     }
 
-    private static float SlopeOf(float[] height, int column, int row)
+    private float SlopeOf(float[] height, int column, int row)
     {
         int left = Math.Max(column - 1, 0), right = Math.Min(column + 1, Wide - 1), up = Math.Max(row - 1, 0), down = Math.Min(row + 1, High - 1);
         float dx = (height[row * Wide + right] - height[row * Wide + left]) / 2, dz = (height[down * Wide + column] - height[up * Wide + column]) / 2;
@@ -225,16 +283,17 @@ public sealed class Landscape
     {
         int dryButFloods = 0, wetButSafe = 0, off = 0, level = 0, sail = 0;
         float worst = 0;
-        for (int cell = 0; cell < Map.Cells; cell++)
+        if ((MapWide, MapHigh) != (map.Wide * 2, map.High * 2)) return [$"the landscape is {MapWide} x {MapHigh} m and the map {map.Wide * 2} x {map.High * 2} m"];
+        for (int cell = 0; cell < map.Cells; cell++)
         {
             if (!map.Has(cell)) continue;
-            float x = Map.CentreX(cell) / 1000f, z = Map.CentreY(cell) / 1000f, seen = HeightAt(x, z), real = map.Ground[cell] / 1000f;
+            float x = map.CentreX(cell) / 1000f, z = map.CentreY(cell) / 1000f, seen = HeightAt(x, z), real = map.Ground[cell] / 1000f;
             // Along a cliff the picture may be one cell off: a tank is three cells long. So only count what no neighbour explains.
-            if (seen > FloodLine && !Around(cell, c => map.NeverCloses(Mover.Tank, c))) dryButFloods++;
-            if (real > FloodLine && seen < FloodLine - 0.4f && !Around(cell, c => !map.NeverCloses(Mover.Tank, c))) wetButSafe++;
+            if (seen > FloodLine && !Around(map, cell, c => map.NeverCloses(Mover.Tank, c))) dryButFloods++;
+            if (real > FloodLine && seen < FloodLine - 0.4f && !Around(map, cell, c => !map.NeverCloses(Mover.Tank, c))) wetButSafe++;
             // At Ebb the colour of the water shows where ships fit.
             bool deep = map.IsClosed(Mover.Ship, cell, 0) == false;
-            if (deep != seen < -Map.ShipDraft / 1000f && !Around(cell, c => map.IsClosed(Mover.Ship, c, 0) == deep, 2)) sail++;
+            if (deep != seen < -Map.ShipDraft / 1000f && !Around(map, cell, c => map.IsClosed(Mover.Ship, c, 0) == deep, 2)) sail++;
             if (!map.CanPark(Mover.Tank, cell)) continue;
             level++;
             float gap = Math.Max(seen - Highest(map, cell), -seen - Highest(map, cell, -1));
@@ -255,17 +314,17 @@ public sealed class Landscape
     private static float Highest(Map map, int cell, int sign = 1)
     {
         int best = int.MinValue;
-        Around(cell, c => { best = Math.Max(best, sign * map.Ground[c]); return false; });
+        Around(map, cell, c => { best = Math.Max(best, sign * map.Ground[c]); return false; });
         return best / 1000f;
     }
 
     /// <summary>Whether a cell close by is like this.</summary>
-    private static bool Around(int cell, Func<int, bool> like, int reach = 1)
+    private static bool Around(Map map, int cell, Func<int, bool> like, int reach = 1)
     {
-        int x = cell % Map.Width, y = cell / Map.Width;
-        for (int cy = Math.Max(0, y - reach); cy <= Math.Min(Map.Height - 1, y + reach); cy++)
-            for (int cx = Math.Max(0, x - reach); cx <= Math.Min(Map.Width - 1, x + reach); cx++)
-                if (like(cy * Map.Width + cx)) return true;
+        int x = cell % map.Width, y = cell / map.Width;
+        for (int cy = Math.Max(0, y - reach); cy <= Math.Min(map.Height - 1, y + reach); cy++)
+            for (int cx = Math.Max(0, x - reach); cx <= Math.Min(map.Width - 1, x + reach); cx++)
+                if (like(cy * map.Width + cx)) return true;
         return false;
     }
 }

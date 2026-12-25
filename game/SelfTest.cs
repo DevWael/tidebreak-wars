@@ -6,6 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>Development only: uses the mouse and keys like a player and checks that the game reacts.</summary>
 public partial class SelfTest(Main main) : Node
 {
+    private Map Map => main.Hud!.Battle.Map;
     /// <summary>The test itself comes back to the menu once, and must not start again then.</summary>
     public static bool Started { get; private set; }
     /// <summary>A match with the vents in the north, the middle and the south.</summary>
@@ -700,7 +701,7 @@ public partial class SelfTest(Main main) : Node
         battle.SkipTo(battle.Now.Tick);
         foreach (int kind in new[] { world.Types.Find("fusion-plant"), world.Types.Find("fusion-plant"), type })
         {
-            int cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => World.DistanceTo(c, home));
+            int cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => map.Between(c, home));
             world.Add(kind, 0, cell);
         }
         // At Ebb the plateaus are safe from a wave.
@@ -1284,11 +1285,11 @@ public partial class SelfTest(Main main) : Node
     {
         Map map = battle.Match.World.Map;
         int front = map.Front(0);
-        return Enumerable.Range(0, Map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
-            .OrderBy(c => World.DistanceTo(c, front)).FirstOrDefault(front);
+        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
+            .OrderBy(c => map.Between(c, front)).FirstOrDefault(front);
     }
 
-    private static bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
+    private bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
 
     private void Check(string what, bool good, string detail = "")
     {

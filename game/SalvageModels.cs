@@ -28,7 +28,7 @@ public partial class SalvageModels : Node3D
     private MultiMesh Add(Mesh mesh, Material paint, int count)
     {
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = count, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return group;
     }
 

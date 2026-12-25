@@ -41,6 +41,10 @@ fog_on={
 "type": "float",
 "value": 0.0
 }
+fog_size={
+"type": "vec2",
+"value": Vector2(640, 576)
+}
 paper_map={
 "type": "sampler2D",
 "value": ""
