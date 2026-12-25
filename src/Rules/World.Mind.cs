@@ -259,17 +259,13 @@ public sealed partial class World
         return -(long)distance * zeal / 1_000_000;
     }
 
-    private static bool Beyond(int cell, long x, long y, long limit)
+    private bool Beyond(int cell, long x, long y, long limit)
     {
         long dx = Map.CentreX(cell) - x, dy = Map.CentreY(cell) - y;
         return dx * dx + dy * dy > limit * limit;
     }
 
-    public static long DistanceTo(int a, int b)
-    {
-        long dx = Map.CentreX(a) - Map.CentreX(b), dy = Map.CentreY(a) - Map.CentreY(b);
-        return dx * dx + dy * dy;
-    }
+    public long DistanceTo(int a, int b) => Map.Between(a, b);
 
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
     private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ||

@@ -70,7 +70,7 @@ public partial class Battle
         float before = _zoom;
         _zoom = Mathf.Lerp(_zoom, _wantedZoom, 1 - Mathf.Exp(-12 * delta));
         if (_zoomTo is { } target && way == Vector2.Zero && ScrollFrom == null) _focus += (target with { Y = 0 } - _focus) * (1 - _zoom / before);
-        _focus = new Vector3(Mathf.Clamp(_focus.X, 10, Map.Width * 2 - 10), 0, Mathf.Clamp(_focus.Z, 10, Map.Height * 2 - 10));
+        _focus = new Vector3(Mathf.Clamp(_focus.X, 10, Map.Wide * 2 - 10), 0, Mathf.Clamp(_focus.Z, 10, Map.High * 2 - 10));
         // From above everything is judged best. Close to the ground the view tips up, at the same distance.
         float low = Settings.Has(Habit.LowView) ? Mathf.SmoothStep(125, 55, _zoom) : 0, steep = Mathf.DegToRad(Mathf.Lerp(ChosenTilt, 38, low)), far = _zoom * 1.232f;
         Camera.Position = _focus + new Vector3(0, far * Mathf.Sin(steep), far * Mathf.Cos(steep)).Rotated(Vector3.Up, _yaw);
@@ -87,7 +87,7 @@ public partial class Battle
         for (float t = (from.Y - 9) / -way.Y; t < 1200; t += 0.8f)
         {
             Vector3 point = from + way * t;
-            if (point.X < 0 || point.Z < 0 || point.X >= Map.Width * 2 || point.Z >= Map.Height * 2) { if (point.Y < 0) return null; continue; }
+            if (point.X < 0 || point.Z < 0 || point.X >= Map.Wide * 2 || point.Z >= Map.High * 2) { if (point.Y < 0) return null; continue; }
             if (point.Y <= Math.Max(water, Snapshot.GroundAt(Match.World.Map, (int)(point.X * 1000), (int)(point.Z * 1000)))) return point;
         }
         return null;

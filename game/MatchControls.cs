@@ -14,7 +14,7 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        Rect2 map = Hud.MapBox;
+        Rect2 map = Hud.MapRoom;
         var box = new Rect2(map.Position.X - 5, map.Position.Y - 5 - High, map.Size.X + 10, High);
         Area(box);
         Plain(this, box.Position + new Vector2(14, 29), Minutes(now.Tick), 23, Ink, font: Title);

@@ -151,7 +151,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             at -= new Vector2(0, 62 + 9 * Mathf.Sin((float)Clock * 5));
             DrawColoredPolygon([at, at + new Vector2(-15, -26), at + new Vector2(0, -19), at + new Vector2(15, -26)], Gold);
         }
-        Vector2 map = Hud.MapBox.Position + new Vector2(place.X / (Map.Width * 2), place.Z / (Map.Height * 2)) * Hud.MapBox.Size;
+        Vector2 map = Hud.MapBox.Position + new Vector2(place.X, place.Z) / new Vector2(Map.Wide * 2, Map.High * 2) * Hud.MapBox.Size;
         DrawArc(map, 12 + 6 * Mathf.Sin((float)Clock * 5), 0, Mathf.Tau, 28, Gold, 2.5f, true);
     }
 

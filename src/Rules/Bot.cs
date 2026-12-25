@@ -38,6 +38,7 @@ public sealed record Skill(int OrdersPerMinute, int Reaction, int Futures, int H
 /// </summary>
 public sealed partial class Bot
 {
+    private Map Map => _world.Map;
     private const int Slices = 10;              // parts of the tide cycle for the habits
     private const int Commitment = 60;         // points a new plan must win to call back a group that has just set off
     private const int ChangeCost = 4;           // and to call back any other

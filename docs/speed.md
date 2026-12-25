@@ -52,8 +52,22 @@ What was done about it after version 0.13.1:
 
 - The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
 - The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
-- The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.Form`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
+- The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.FormPicture`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
 - The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They keep every fourth leaf, twice as large. The fullest view there went from 1,150,000 to 564,000 triangles.
+
+## A map of 2 km
+
+Measured on December 25, 2026 without a graphics card, on four processors, with the plain map of 1024 x 1024 cells (`--map=practice-eight`) beside Wadden Sea:
+
+| What | Wadden Sea | 2 km |
+| --- | --- | --- |
+| Start of a match with bases | 4.6 s | 30 s |
+| Memory of the whole program, software graphics included | 2.6 GB | 3.2 GB |
+| Fog, 60 units drive in 60 places, each frame | 0.2 ms | 2.3 ms |
+| The land of the minimap, four times a second | 2.6 ms | 1.8 ms |
+| Tracks of 300 tanks, each tick | 5 ms | 11 ms |
+
+The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km is still too slow.
 
 ## The budget
 
@@ -66,7 +80,7 @@ What was done about it after version 0.13.1:
 | Units and buildings | 9 | 4 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
-| Triangles of the ground of a map | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
+| Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
 | The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
 | Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 

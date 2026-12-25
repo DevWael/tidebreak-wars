@@ -34,7 +34,7 @@ public class WeaponTests
         int fired = -1, landed = -1;
         Run(4, () =>
         {
-            if (fired < 0 && _world.Shots.Count > 0) { fired = _world.Tick; _world.Give(new Command(1, OrderKind.Move, Home + 15 * Map.Width, -1, [target])); }
+            if (fired < 0 && _world.Shots.Count > 0) { fired = _world.Tick; _world.Give(new Command(1, OrderKind.Move, Home + 15 * Grid.Width, -1, [target])); }
             if (landed < 0 && _world.Health[target] < Full(target)) landed = _world.Tick;
         });
         Assert.InRange(landed - fired, 25, 40); // about 60 m at 40 m a second
@@ -45,7 +45,7 @@ public class WeaponTests
     [Fact]
     public void Artillery_hurts_everybody_near_the_place_but_not_who_has_driven_on()
     {
-        int cannon = Add(Cannon, 0, Home - 20), near = Add(Skiff, 1, Home + 15), beside = Add(Skiff, 1, Home + 15 + 3 * Map.Width), friend = Add(Skiff, 0, Home + 15 - 4 * Map.Width);
+        int cannon = Add(Cannon, 0, Home - 20), near = Add(Skiff, 1, Home + 15), beside = Add(Skiff, 1, Home + 15 + 3 * Grid.Width), friend = Add(Skiff, 0, Home + 15 - 4 * Grid.Width);
         _world.Give(new Command(0, OrderKind.Attack, -1, near, [cannon]));
         Run(2);
         Assert.True(_world.Health[near] < Full(near) && _world.Health[beside] < Full(beside) && _world.Health[friend] < Full(friend));
@@ -55,7 +55,7 @@ public class WeaponTests
         // The next shell is in the air when the target turns away from where it was going.
         int before = _world.Health[near];
         _world.Give(new Command(1, OrderKind.Move, Home + 40, -1, [near]));
-        Run(4, () => { if (_world.Shots.Count == 1 && _world.Tick - _world.Shots[0].Start == 1) _world.Give(new Command(1, OrderKind.Move, Home - 20 * Map.Width + 15, -1, [near])); });
+        Run(4, () => { if (_world.Shots.Count == 1 && _world.Tick - _world.Shots[0].Start == 1) _world.Give(new Command(1, OrderKind.Move, Home - 20 * Grid.Width + 15, -1, [near])); });
         Assert.True(before - _world.Health[near] < 200 * 75 / 2, "it should get away from most of the blast");
     }
 
@@ -85,7 +85,7 @@ public class WeaponTests
         int Harm(int health)
         {
             var world = new World(1, 10, WorldSettings.Match, Types);
-            int squad = world.Add(Rifles, 0, 96 * Map.Width + 60), enemy = world.Add(Tank, 1, 96 * Map.Width + 72); // away from home, where they would be healed
+            int squad = world.Add(Rifles, 0, 96 * Grid.Width + 60), enemy = world.Add(Tank, 1, 96 * Grid.Width + 72); // away from home, where they would be healed
             world.Stances[enemy] = Stance.HoldFire;
             world.Health[squad] = health * 100;
             for (int t = 0; t < 200; t++) world.Step();
@@ -107,10 +107,10 @@ public class WeaponTests
 
     private static int Winner(int blue, int blues, int red, int reds)
     {
-        const int flats = 100 * Map.Width + 112; // where nobody is repaired
+        const int flats = 100 * Grid.Width + 112; // where nobody is repaired
         var world = new World(3, 40, WorldSettings.WithBases, Types);
         foreach ((int type, int count, byte player) in new[] { (blue, blues, (byte)0), (red, reds, (byte)1) })
-            for (int n = 0; n < count; n++) world.Add(type, player, flats + (player == 0 ? -18 : 18) + (n - count / 2) * 3 * Map.Width);
+            for (int n = 0; n < count; n++) world.Add(type, player, flats + (player == 0 ? -18 : 18) + (n - count / 2) * 3 * Grid.Width);
         for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, flats + (player == 0 ? 10 : -10), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == player)]));
         bool Lives(int player) => Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.Player[i] == player);
         for (int t = 0; t < 1700 && Lives(0) && Lives(1); t++) world.Step();
@@ -127,7 +127,7 @@ public class WeaponTests
         Run(14);
         Assert.False(_world.Alive[enemy]);
         Assert.Equal(Full(friend), _world.Health[friend]);
-        Assert.True(_world.X[tank] > Map.CentreX(Home + 20));
+        Assert.True(_world.X[tank] > Grid.CentreX(Home + 20));
     }
 
     [Fact]
@@ -145,19 +145,19 @@ public class WeaponTests
     {
         // The middle of the flats, under water at Flood.
         while (Tide.Phase(_world.Tick) != TidePhase.Flood) _world.Step();
-        int flats = 100 * Map.Width + 112;
+        int flats = 100 * Grid.Width + 112;
         int squad = Add(Rifles, 0, flats, quiet: false), skiff = Add(Skiff, 1, flats + 12);
         Assert.True(_world.IsSwimming(squad));
         _world.Give(new Command(0, OrderKind.Move, flats - 20, -1, [squad]));
         Run(20);
         Assert.Equal((Full(squad), Full(skiff)), (_world.Health[squad], _world.Health[skiff]));
-        Assert.InRange(Map.CentreX(flats) - _world.X[squad], 18_000, 32_000); // 40% of 3.2 m a second
+        Assert.InRange(Grid.CentreX(flats) - _world.X[squad], 18_000, 32_000); // 40% of 3.2 m a second
     }
 
     [Fact]
     public void Idle_infantry_leaves_the_flats_before_the_flood()
     {
-        int squad = Add(Rifles, 0, 96 * Map.Width + 60);
+        int squad = Add(Rifles, 0, 96 * Grid.Width + 60);
         Run(Tide.FloodAt / Tide.TicksPerSecond);
         Assert.False(_world.IsSwimming(squad));
         Assert.True(_world.Map.NeverCloses(Mover.Land, _world.CellOf(squad)));

@@ -26,7 +26,7 @@ public class MindTests
     private int Metres(int a, int b) => Numbers.Sqrt(_world.DistanceBetween(a, b)) / 1000;
     private int MetresFrom(int unit, int cell)
     {
-        long dx = _world.X[unit] - Map.CentreX(cell), dy = _world.Y[unit] - Map.CentreY(cell);
+        long dx = _world.X[unit] - Grid.CentreX(cell), dy = _world.Y[unit] - Grid.CentreY(cell);
         return Numbers.Sqrt(dx * dx + dy * dy) / 1000;
     }
 
@@ -43,8 +43,8 @@ public class MindTests
     [Fact]
     public void A_group_does_not_waste_its_shots_on_one_dying_enemy()
     {
-        for (int n = 0; n < 6; n++) Add(Mover.Tank, 0, Home + n * 6 * Map.Width);
-        int dying = Add(Mover.Tank, 1, Home + 18, 8), healthy = Add(Mover.Tank, 1, Home + 18 + 12 * Map.Width);
+        for (int n = 0; n < 6; n++) Add(Mover.Tank, 0, Home + n * 6 * Grid.Width);
+        int dying = Add(Mover.Tank, 1, Home + 18, 8), healthy = Add(Mover.Tank, 1, Home + 18 + 12 * Grid.Width);
         Run(1);
         Assert.False(_world.Alive[dying]);
         Assert.True(_world.Health[healthy] <= Today.Unit(Mover.Tank).Health * 100 - 3 * Today.Unit(Mover.Tank).Damage * 125, "most of the first shots should go to the other tank");
@@ -82,9 +82,9 @@ public class MindTests
                 world.Stances[unit] = stance;
                 return unit;
             }
-            int[] healthy = [Tank(0, Home), Tank(0, Home + 8 * Map.Width), Tank(0, Home - 8 * Map.Width)];
+            int[] healthy = [Tank(0, Home), Tank(0, Home + 8 * Grid.Width), Tank(0, Home - 8 * Grid.Width)];
             int hurt = Tank(0, Home + 3, 55), start = world.X[hurt];
-            for (int n = 0; n < 2; n++) Tank(1, Home + 27 + (n * 2 - 1) * 8 * Map.Width, 100, Stance.HoldGround);
+            for (int n = 0; n < 2; n++) Tank(1, Home + 27 + (n * 2 - 1) * 8 * Grid.Width, 100, Stance.HoldGround);
             for (int t = 0; t < 8 * Tide.TicksPerSecond; t++) world.Step();
             if (world.Alive[hurt]) saved++;
             Assert.All(healthy, i => Assert.True(world.Alive[i] && world.X[i] > start - 16_000));
@@ -102,7 +102,7 @@ public class MindTests
         Assert.True(Metres(alone, tank) > 50, $"{Metres(alone, tank)} {_world.Health[alone]} {_world.Health[tank]}");
         Assert.True( _world.Health[alone] == Today.Unit(Mover.Hover).Health * 100, "alone it keeps away");
         Assert.Equal(full, _world.Health[tank]);
-        for (int n = 0; n < 5; n++) Add(Mover.Hover, 0, Home + (n - 2) * 5 * Map.Width);
+        for (int n = 0; n < 5; n++) Add(Mover.Hover, 0, Home + (n - 2) * 5 * Grid.Width);
         Run(12);
         Assert.True(_world.Health[tank] < full / 2 || !_world.Alive[tank], "together they go in");
     }
@@ -145,8 +145,8 @@ public class MindTests
     {
         for (int t = 0; t < Tide.RisingAt + 100; t++) _world.Step();
         // At the foot of the southern ramp, with a hurt skiff out on the flats that will soon be under water.
-        int tank = Add(Mover.Tank, 0, 102 * Map.Width + 50, 100, Stance.Aggressive);
-        Add(Mover.Hover, 1, 130 * Map.Width + 50, 40, Stance.HoldFire);
+        int tank = Add(Mover.Tank, 0, 102 * Grid.Width + 50, 100, Stance.Aggressive);
+        Add(Mover.Hover, 1, 130 * Grid.Width + 50, 40, Stance.HoldFire);
         Run(90);
         Assert.True(_world.Alive[tank]);
         Assert.Equal(0, _world.CaughtByKind[0]);
@@ -166,7 +166,7 @@ public class MindTests
     [Fact]
     public void Hold_ground_does_not_move_and_hold_fire_does_not_shoot()
     {
-        int still = Add(Mover.Hover, 0, Home, 40, Stance.HoldGround), quiet = Add(Mover.Tank, 0, Home + 8 * Map.Width, 100, Stance.HoldFire);
+        int still = Add(Mover.Hover, 0, Home, 40, Stance.HoldGround), quiet = Add(Mover.Tank, 0, Home + 8 * Grid.Width, 100, Stance.HoldFire);
         int enemy = Add(Mover.Hover, 1, Home + 22, 100, Stance.HoldGround);
         int x = _world.X[still], y = _world.Y[still];
         Run(2, () => Assert.Equal(-1, _world.Aim[quiet]));
@@ -198,10 +198,10 @@ public class MindTests
     [Fact]
     public void A_tank_never_locks_itself_down_when_the_flood_is_near()
     {
-        const int flats = 102 * Map.Width + 50;
+        const int flats = 102 * Grid.Width + 50;
         while (_world.Map.UntilClosed(Mover.Land, flats, _world.Tick) > 30 * Tide.TicksPerSecond) _world.Step();
         int tank = Add(Mover.Tank, 0, flats);
-        Add(Mover.Hover, 1, 134 * Map.Width + 50, 100, Stance.HoldGround);
+        Add(Mover.Hover, 1, 134 * Grid.Width + 50, 100, Stance.HoldGround);
         _world.Give(new Command(0, OrderKind.SetAuto, 1, -1, [tank]));
         Run(90, () => Assert.False(_world.Locked[tank] && !_world.Map.IsSafe(0, Mover.Tank, _world.CellOf(tank))));
         Assert.True(_world.Alive[tank]);
@@ -210,10 +210,10 @@ public class MindTests
     [Fact]
     public void A_skiff_under_fire_uses_its_boost_to_get_away_and_saves_it_when_it_is_safe()
     {
-        int hurt = Add(Mover.Hover, 0, Home + 4, 60), calm = Add(Mover.Hover, 0, Home - 25 * Map.Width);
+        int hurt = Add(Mover.Hover, 0, Home + 4, 60), calm = Add(Mover.Hover, 0, Home - 25 * Grid.Width);
         Add(Mover.Tank, 1, Home + 24, 100, Stance.HoldGround);
         _world.Give(new Command(0, OrderKind.Move, Home - 25, -1, [hurt]));
-        _world.Give(new Command(0, OrderKind.Move, Home - 25 * Map.Width - 20, -1, [calm]));
+        _world.Give(new Command(0, OrderKind.Move, Home - 25 * Grid.Width - 20, -1, [calm]));
         Run(4);
         Assert.True(_world.AbilityReady[hurt] > 0);
         Assert.Equal(0, _world.AbilityReady[calm]);
@@ -296,8 +296,8 @@ public class MindTests
     public void An_order_that_must_wait_for_the_tide_is_carried_out_afterwards()
     {
         for (int t = 0; t < 2000; t++) _world.Step();
-        int[] tanks = [.. Enumerable.Range(0, 4).Select(n => Add(Mover.Tank, 0, (94 + n * 3) * Map.Width + 60))];
-        int goal = 99 * Map.Width + 150;
+        int[] tanks = [.. Enumerable.Range(0, 4).Select(n => Add(Mover.Tank, 0, (94 + n * 3) * Grid.Width + 60))];
+        int goal = 99 * Grid.Width + 150;
         _world.Give(new Command(0, OrderKind.Move, goal, -1, tanks));
         int arrived = 0;
         for (int t = 0; t < 7000 && arrived < 4; t++) { _world.Step(); arrived = tanks.Count(i => _world.Alive[i] && MetresFrom(i, goal) < 25); }
@@ -337,7 +337,7 @@ public class MindTests
     [InlineData(30, 85)]
     public void Nobody_gets_stuck_at_the_side_of_a_ramp(int x, int y)
     {
-        int goal = y * Map.Width + x;
+        int goal = y * Grid.Width + x;
         int[] units = [Add(Mover.Hover, 0, Home), Add(Mover.Tank, 0, Home + 6)];
         _world.Give(new Command(0, OrderKind.Move, goal, -1, units));
         Run(75);
@@ -360,8 +360,8 @@ public class MindTests
     [Fact]
     public void An_attack_order_given_on_a_ramp_holds()
     {
-        int tank = Add(Mover.Tank, 0, 70 * Map.Width + 50), enemy = Add(Mover.Ship, 1, Sea, 100, Stance.HoldFire);
-        _world.Give(new Command(0, OrderKind.Move, 104 * Map.Width + 50, -1, [tank]));
+        int tank = Add(Mover.Tank, 0, 70 * Grid.Width + 50), enemy = Add(Mover.Ship, 1, Sea, 100, Stance.HoldFire);
+        _world.Give(new Command(0, OrderKind.Move, 104 * Grid.Width + 50, -1, [tank]));
         while (_world.Y[tank] < 92 * Map.CellSize) _world.Step();
         void Near() { _world.X[enemy] = _world.X[tank] + 30_000; _world.Y[enemy] = _world.Y[tank] + 25_000; _world.Health[enemy] = 150_000; }
         Near();
@@ -374,8 +374,8 @@ public class MindTests
     {
         for (int t = 0; t < (Tide.FallingAt + 3 * Tide.Cycle) / 4; t++) _world.Step();
         int ship = Add(Mover.Ship, 0, Today.Vent(0));
-        _world.X[ship] = Map.CentreX(Today.Vent(1));
-        _world.Y[ship] = Map.CentreY(Today.Vent(1));
+        _world.X[ship] = Grid.CentreX(Today.Vent(1));
+        _world.Y[ship] = Grid.CentreY(Today.Vent(1));
         _world.Give(new Command(0, OrderKind.Move, Sea, -1, [ship]));
         Run((Tide.Cycle + Tide.FloodAt - _world.Tick) / Tide.TicksPerSecond + 65);
         Assert.True(MetresFrom(ship, Sea) < 20, $"{MetresFrom(ship, Sea)} m from the basin");

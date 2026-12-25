@@ -16,6 +16,7 @@ public sealed record PointerRoute(UnitType Type, int Cell, int Tick, RouteLeg Le
 public sealed class Routes(Battle battle)
 {
     private const int MostGroups = 6;
+    private Map Map => battle.Map;
 
     public IReadOnlyList<GroupRoute> Groups { get; private set; } = [];
     public IReadOnlyList<PointerRoute> Pointers { get; private set; } = [];
@@ -71,7 +72,7 @@ public sealed class Routes(Battle battle)
                 var lines = new Vector3[legs.Count][];
                 for (int n = 0; n < legs.Count; n++)
                 {
-                    legs[n] = RouteForecast.Veil(legs[n], now.Knows, blind: n > 0 && legs[n - 1].Blind);
+                    legs[n] = _forecast.Veil(legs[n], now.Knows, blind: n > 0 && legs[n - 1].Blind);
                     lines[n] = Smooth(from, legs[n]);
                     if (legs[n].Points.Count > 0) from = legs[n].Points[^1].Cell;
                 }
@@ -80,7 +81,7 @@ public sealed class Routes(Battle battle)
             var pointers = looks.Select(look =>
             {
                 List<RouteLeg> legs = _forecast.Plan(Battle.Player, look.Type, look.Start, tick, [.. look.Before, (kind, cell)]);
-                return new PointerRoute(look.Type, cell, tick, RouteForecast.Veil(legs[^1], now.Knows, blind: legs.SkipLast(1).Any(l => RouteForecast.Veil(l, now.Knows).Blind)));
+                return new PointerRoute(look.Type, cell, tick, _forecast.Veil(legs[^1], now.Knows, blind: legs.SkipLast(1).Any(l => _forecast.Veil(l, now.Knows).Blind)));
             }).ToList();
             return (routes, pointers);
         });
@@ -97,7 +98,6 @@ public sealed class Routes(Battle battle)
     /// <summary>The places of a leg as a soft line on the ground, one for the start and one for each point.</summary>
     private Vector3[] Smooth(int start, RouteLeg leg)
     {
-        Map map = battle.Match.World.Map;
         int[] cells = [start, .. leg.Points.Select(p => p.Cell)];
         var line = new Vector3[cells.Length];
         for (int n = 0; n < cells.Length; n++)
@@ -108,7 +108,7 @@ public sealed class Routes(Battle battle)
             for (int k = n - reach; k <= n + reach; k++) { x += Map.CentreX(cells[k]) / 1000f; z += Map.CentreY(cells[k]) / 1000f; }
             x /= reach * 2 + 1;
             z /= reach * 2 + 1;
-            line[n] = new Vector3(x, Snapshot.GroundAt(map, (int)(x * 1000), (int)(z * 1000)), z);
+            line[n] = new Vector3(x, Snapshot.GroundAt(Map, (int)(x * 1000), (int)(z * 1000)), z);
         }
         return line;
     }

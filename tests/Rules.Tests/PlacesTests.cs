@@ -46,7 +46,7 @@ public class PlacesTests
         Assert.True(all.SelectMany(v => v).Select(v => v.Cell).Distinct().Count() > 100);
         Assert.InRange(all.Count(v => v.Length == 3), 60, 140); // nothing in the middle in about every second match
         // Not two matches in a row with everything in the same corner of the map.
-        int alike = all.Zip(all.Skip(1)).Count(p => p.First.Length == p.Second.Length && World.DistanceTo(p.First[0].Cell, p.Second[0].Cell) < 30_000L * 30_000);
+        int alike = all.Zip(all.Skip(1)).Count(p => p.First.Length == p.Second.Length && Grid.Between(p.First[0].Cell, p.Second[0].Cell) < 30_000L * 30_000);
         Assert.InRange(alike, 0, 90);
     }
 
@@ -55,7 +55,7 @@ public class PlacesTests
     {
         foreach (Vent[] vents in Matches(200))
             for (int a = 0; a < vents.Length; a++)
-                for (int b = 0; b < a; b++) Assert.True(World.DistanceTo(vents[a].Cell, vents[b].Cell) > 55_000L * 55_000, $"{vents[a]} and {vents[b]}");
+                for (int b = 0; b < a; b++) Assert.True(Grid.Between(vents[a].Cell, vents[b].Cell) > 55_000L * 55_000, $"{vents[a]} and {vents[b]}");
     }
 
     [Theory, MemberData(nameof(MapTests.Maps), MemberType = typeof(MapTests))]
@@ -67,7 +67,7 @@ public class PlacesTests
             Vent[] vents = new Places(map, seed).Vents();
             Assert.InRange(vents.Length, 3, 4);
             for (int a = 0; a < vents.Length; a++)
-                for (int b = 0; b < a; b++) Assert.True(World.DistanceTo(vents[a].Cell, vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {vents[a]} and {vents[b]}");
+                for (int b = 0; b < a; b++) Assert.True(Grid.Between(vents[a].Cell, vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {vents[a]} and {vents[b]}");
         }
     }
 

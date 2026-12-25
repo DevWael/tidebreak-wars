@@ -39,7 +39,7 @@ public class VeteranTests
     [Fact]
     public void Two_who_share_the_work_share_the_credit()
     {
-        int one = Add("halberd", 0, Home, Stance.Guard), other = Add("halberd", 0, Home + 4 * Map.Width, Stance.Guard), prey = Add("bulwark", 1, Home + 22);
+        int one = Add("halberd", 0, Home, Stance.Guard), other = Add("halberd", 0, Home + 4 * Grid.Width, Stance.Guard), prey = Add("bulwark", 1, Home + 22);
         for (int t = 0; t < 900 && _world.Alive[prey]; t++) _world.Step();
         Assert.False(_world.Alive[prey]);
         int cost = _world.Types[_world.Types.Find("bulwark")].Cost;
@@ -77,7 +77,7 @@ public class VeteranTests
     {
         int best = Add("halberd", 0, Home, Stance.Guard);
         _world.Rank[best] = World.Ranks;
-        for (int n = 0; n < 2; n++) Add("halberd", 1, Home + 22 + n * 5 * Map.Width, Stance.Guard);
+        for (int n = 0; n < 2; n++) Add("halberd", 1, Home + 22 + n * 5 * Grid.Width, Stance.Guard);
         Run(60 * Tide.TicksPerSecond);
         Assert.False(_world.Alive[best]);
     }

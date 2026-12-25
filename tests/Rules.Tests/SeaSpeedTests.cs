@@ -45,7 +45,7 @@ public class SeaSpeedTests
             var map = new Map("White Sea", sea: speed); // it has ice, too
             int seen = 0;
             foreach (Mover mover in new[] { Mover.Land, Mover.Ship })
-                for (int cell = 5; cell < Map.Cells; cell += 1009)
+                for (int cell = 5; cell < map.Cells; cell += 1009)
                     for (int tick = 3; tick < map.Clock.Cycle; tick += 3331)
                     {
                         if (map.NeverCloses(mover, cell) || !map.EverOpen(mover, cell)) continue;
@@ -71,7 +71,7 @@ public class SeaSpeedTests
             Assert.Equal(SeaClock.Never, sea.TicksUntil(phase == TidePhase.Ebb ? TidePhase.Flood : TidePhase.Ebb, tick));
         }
         var map = new Map(Map.Practice, sea: speed);
-        for (int cell = 0; cell < Map.Cells; cell += 7)
+        for (int cell = 0; cell < map.Cells; cell += 7)
             foreach (Mover mover in new[] { Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot })
                 Assert.True(map.NeverCloses(mover, cell) == map.EverOpen(mover, cell) && map.IsClosed(mover, cell, 5000) != map.EverOpen(mover, cell) && map.UntilClosed(mover, cell, 5000) == int.MaxValue);
 
@@ -148,9 +148,9 @@ public class SeaSpeedTests
 
         Map map = world.Map;
         UnitType plant = Type("heat-plant"), hangar = Type("war-hangar");
-        int flat = Enumerable.Range(0, Map.Cells).First(c => map.Ground[c] is > 200 and < 1200 && map.SiteFor(plant, c, true, 0) == Site.Fine);
+        int flat = Enumerable.Range(0, map.Cells).First(c => map.Ground[c] is > 200 and < 1200 && map.SiteFor(plant, c, true, 0) == Site.Fine);
         Assert.Equal(Site.NeedsLegs, map.SiteFor(plant, flat, false, 0));
-        for (int cell = 0; cell < Map.Cells; cell++) if (map.IsClosed(Mover.Land, cell, 0)) Assert.NotEqual(Site.Fine, map.SiteFor(hangar, cell, true, 0)); // its tanks would never get out
+        for (int cell = 0; cell < map.Cells; cell++) if (map.IsClosed(Mover.Land, cell, 0)) Assert.NotEqual(Site.Fine, map.SiteFor(hangar, cell, true, 0)); // its tanks would never get out
     }
 
     [Fact]

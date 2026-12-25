@@ -28,6 +28,7 @@ public partial class Terrain : Node3D
     {
         Tides = map.Clock;
         Land = Landscape.Of(map);
+        if ((Land.MapWide, Land.MapHigh) != (map.Wide * 2, map.High * 2)) throw new FormatException($"maps/{map.Plan.Id}.view and the map of the rules have different sizes");
         Trails = new Trails(Land);
         Air look = Land.Air;
         // The sun is a point: with LightAngularDistance, Godot looks 24 to 48 times into the shadows for every point of the ground,
@@ -63,7 +64,7 @@ public partial class Terrain : Node3D
         AddGround();
         SetTextures();
         // The sea reaches further than the ground, to beyond what the camera can see.
-        AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(3000, 3000), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(new Scenery(Land));
     }
 
@@ -89,7 +90,7 @@ public partial class Terrain : Node3D
     public void Show(float level, float tick, float preview, float warning, float zoom)
     {
         level = HeldLevel ?? level;
-        _surface.Position = new Vector3(Map.Width, level, Map.Height);
+        _surface.Position = new Vector3(Land.MapWide / 2f, level, Land.MapHigh / 2f);
         float cycle = Tides.Still ? Tides.At(0) : tick / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
         float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
@@ -120,29 +121,29 @@ public partial class Terrain : Node3D
     public void Teach(ShaderMaterial paint)
     {
         paint.SetShaderParameter("shape_map", _shapes!);
-        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Landscape.Wide, Landscape.High));
+        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
     }
 
     private void SetTextures()
     {
-        const int wide = Landscape.Wide, high = Landscape.High;
-        byte[] shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan()).ToArray();
+        int wide = Land.Wide, high = Land.High;
+        ReadOnlySpan<byte> shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan());
         Texture2D shapes = _shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgh, shape));
-        var colour = new Image();
-        colour.LoadWebpFromBuffer(Land.Colour);
+        using Image colour = Land.Picture();
         colour.GenerateMipmaps();
         var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("shape_map", shapes);
             part.SetShaderParameter("trails", Trails.Texture);
+            part.SetShaderParameter("trails_across", Trails.Across);
             part.SetShaderParameter("foam_map", foam);
             part.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
-            part.SetShaderParameter("map_size", new Vector2(Landscape.MapWide, Landscape.MapHigh));
+            part.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
         _ground.SetShaderParameter("land_colour", ImageTexture.CreateFromImage(colour));
-        _ground.SetShaderParameter("form_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Form.AsSpan()).ToArray())));
-        for (int n = 0; n < 2; n++) _ground.SetShaderParameter($"share_{n}", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, Land.Share[n])));
+        _ground.SetShaderParameter("form_map", Land.FormPicture());
+        for (int n = 0; n < 2; n++) _ground.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
         _ground.SetShaderParameter("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
         _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
         _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
@@ -164,14 +165,15 @@ public partial class Terrain : Node3D
         var shape = new GroundShape(Land);
         // For the shadows of the cliffs a much coarser ground, a little lower, is enough.
         float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
+        float more = shape.Fit(fine, Budget.Ground), moreShadow = shape.Fit(coarse, Budget.GroundShadow);
+        GroundShape.Part[] seen = shape.Parts(fine, h => GroundShape.Sink(h) * more, more), dark = shape.Parts(coarse, h => GroundShape.ForShadows(h) * moreShadow, moreShadow);
         int triangles = 0;
-        for (int top = 0; top < shape.PiecesAlong; top++)
-            for (int left = 0; left < shape.PiecesAcross; left++)
-            {
-                triangles += Add(shape.Mesh(left, top, fine, GroundShape.Sink), GeometryInstance3D.ShadowCastingSetting.Off);
-                Add(shape.Mesh(left, top, coarse, GroundShape.ForShadows), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-            }
-        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles");
+        for (int n = 0; n < seen.Length; n++)
+        {
+            triangles += Add(GroundShape.Mesh(seen[n]), GeometryInstance3D.ShadowCastingSetting.Off);
+            Add(GroundShape.Mesh(dark[n]), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles, {more:F2} times coarser, its shadow {moreShadow:F2}");
 
         int Add(ArrayMesh mesh, GeometryInstance3D.ShadowCastingSetting shadow)
         {

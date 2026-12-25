@@ -33,10 +33,10 @@ public sealed class Bridge(BridgePlan plan, int[] cells)
         return ((int)((dx * wayX + dy * wayY) / length), (int)((dy * wayX - dx * wayY) / length), length / 2);
     }
 
-    internal static Bridge Lay(BridgePlan plan)
+    internal static Bridge Lay(BridgePlan plan, Map map)
     {
         var bridge = new Bridge(plan, []);
-        return new Bridge(plan, [.. Enumerable.Range(0, Map.Cells).Where(cell => bridge.FarFrom(Map.CentreX(cell), Map.CentreY(cell)) == 0)]);
+        return new Bridge(plan, [.. Enumerable.Range(0, map.Cells).Where(cell => bridge.FarFrom(map.CentreX(cell), map.CentreY(cell)) == 0)]);
     }
 }
 
@@ -45,7 +45,7 @@ public sealed partial class Map
 {
     /// <summary>The bridges of this map. They are in the order of the file, not in pairs.</summary>
     public readonly Bridge[] Bridges;
-    private readonly byte[] _deck = new byte[Cells];    // the number of the bridge over a cell, plus one
+    private readonly byte[] _deck;    // the number of the bridge over a cell, plus one
 
     /// <summary>The road of a bridge that stands.</summary>
     public bool IsDeck(int cell) => _deck[cell] > 0 && Bridges[_deck[cell] - 1].Stands;

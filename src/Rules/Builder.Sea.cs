@@ -95,7 +95,7 @@ public sealed partial class Builder
                 while (queue.TryDequeue(out int from))
                     foreach (int to in (ReadOnlySpan<int>)[from - 1, from + 1, from - Map.Width, from + Map.Width])
                     {
-                        if (to is < 0 or >= Map.Cells || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
+                        if (!Map.InGrid(to) || _basins[to] > 0 || Math.Abs(to % Map.Width - from % Map.Width) > 1 || !IsOpen(to)) continue;
                         _basins[to] = next;
                         queue.Enqueue(to);
                     }

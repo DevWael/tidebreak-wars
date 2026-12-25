@@ -52,7 +52,7 @@ public sealed partial class Match
     /// </summary>
     public (int X, int Y)[]? AimAt(Power power, IReadOnlyList<int> cells)
     {
-        if (cells.Count < power.Clicks || cells.Any(c => c is < 0 or >= Map.Cells)) return null;
+        if (cells.Count < power.Clicks || cells.Any(c => !Map.InGrid(c))) return null;
         (int X, int Y)[] places = [.. cells.Take(power.Clicks).Select(c => (Map.CentreX(c), Map.CentreY(c)))];
         if (power.Aim is not (Aim.Line or Aim.Way)) return places;
         if (power.Works == Works.Wave)
@@ -158,7 +158,7 @@ public sealed partial class Match
     /// <summary>The player moves the shells or the beam of the strike that he steers. It follows as fast as it can.</summary>
     private void Steer(Command order)
     {
-        if (order.Cell is < 0 or >= Map.Cells) return;
+        if (!Map.InGrid(order.Cell)) return;
         foreach (Strike strike in Strikes)
             if (strike.Player == order.Player && strike.Power.Aim == Aim.Steered && World.Tick < strike.Ends) (strike.WantX, strike.WantY) = (Map.CentreX(order.Cell), Map.CentreY(order.Cell));
     }

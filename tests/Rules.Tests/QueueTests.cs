@@ -28,12 +28,12 @@ public class QueueTests
         Assert.False(world.Locked[tank]);
         Run(world, 300);
         Assert.True(world.Locked[tank]);
-        Assert.True(world.X[tank] > Map.CentreX(Home) + 20_000);
+        Assert.True(world.X[tank] > Grid.CentreX(Home) + 20_000);
         Assert.Single(world.PlanOf(tank)); // the rest waits until the player lets it go
         world.Give(new Command(0, OrderKind.Ability, -1, -1, [tank]));
         Run(world, 400);
         Assert.False(world.Locked[tank]);
-        Assert.True(world.X[tank] < Map.CentreX(Home) - 20_000);
+        Assert.True(world.X[tank] < Grid.CentreX(Home) - 20_000);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class QueueTests
         Queue(world, OrderKind.Move, Home + 30, skiff);
         Run(world, 200);
         Assert.True(world.AbilityReady[skiff] > 0);
-        Assert.True(world.X[skiff] > Map.CentreX(Home) + 50_000);
+        Assert.True(world.X[skiff] > Grid.CentreX(Home) + 50_000);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class QueueTests
     {
         var world = new World(1, 20, WorldSettings.Match);
         int[] tanks = [.. Enumerable.Range(0, 3).Select(_ => world.Add(Mover.Land, 0, Home))];
-        world.Give(new Command(0, OrderKind.Move, Home - 5 * Map.Width, -1, tanks));
+        world.Give(new Command(0, OrderKind.Move, Home - 5 * Grid.Width, -1, tanks));
         world.Give(new Command(0, OrderKind.Move, Home - 20, -1, tanks, CellEnd: Home + 20, Queue: true));
         Run(world, 700);
         Assert.True(tanks.Max(i => world.X[i]) - tanks.Min(i => world.X[i]) > 60_000);
@@ -85,7 +85,7 @@ public class QueueTests
         Run(world, 5);
         Assert.NotEqual(OrderKind.ForceFire, world.Order[tank]);
         Run(world, 300);
-        Assert.True(world.X[tank] < Map.CentreX(Home) - 20_000);
+        Assert.True(world.X[tank] < Grid.CentreX(Home) - 20_000);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class QueueTests
         world.Give(new Command(0, OrderKind.ForceFire, Home + 16, -1, tanks, Queue: true));
         var spots = new HashSet<(int, int)>();
         for (int t = 0; t < 400; t++) { world.Events.Clear(); world.Step(); foreach (Event e in world.Events) if (e.Kind == EventKind.GroundShot) spots.Add((e.X, e.Y)); }
-        Assert.Equal((Map.CentreX(Home + 16), Map.CentreY(Home + 16)), Assert.Single(spots));
+        Assert.Equal((Grid.CentreX(Home + 16), Grid.CentreY(Home + 16)), Assert.Single(spots));
     }
 
     [Fact]

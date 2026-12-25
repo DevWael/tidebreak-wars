@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>Development only: uses the mouse and keys like a player and checks that the game reacts.</summary>
 public partial class SelfTest(Main main) : Node
 {
+    private Map Map => main.Hud!.Battle.Map;
     /// <summary>The test itself comes back to the menu once, and must not start again then.</summary>
     public static bool Started { get; private set; }
     /// <summary>A match with the vents in the north, the middle and the south.</summary>
@@ -83,6 +84,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
@@ -749,7 +751,7 @@ public partial class SelfTest(Main main) : Node
         battle.SkipTo(battle.Now.Tick);
         foreach (int kind in new[] { world.Types.Find("fusion-plant"), world.Types.Find("fusion-plant"), type })
         {
-            int cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => World.DistanceTo(c, home));
+            int cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => map.Between(c, home));
             world.Add(kind, 0, cell);
         }
         // At Ebb the plateaus are safe from a wave.
@@ -965,6 +967,9 @@ public partial class SelfTest(Main main) : Node
         Shoot("fast");
         Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
 
+        // At 16 times a fast computer has the plant ready before one can look at it.
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
+        Check("and the one for slower back again", battle.Speed == Battle.Speeds[0], $"{battle.Speed}");
         int plant = battle.Match.Own(Battle.Player, Role.Power), extractor = battle.Match.Own(Battle.Player, Role.Extractor); // each union has its own
         await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
         await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Left);
@@ -975,6 +980,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(6);
         Shoot("two-at-once");
         Check("two buildings are made at the same time as soon as the player wants it", waits && own.Jobs.Count == 2 && own.Jobs.All(j => j.State == JobState.Working), string.Join(" ", own.Jobs.Select(j => j.State)));
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Period);
         Settings.SetAtOnce(1);
         await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
@@ -1633,11 +1639,11 @@ public partial class SelfTest(Main main) : Node
     {
         Map map = battle.Match.World.Map;
         int front = map.Front(0);
-        return Enumerable.Range(0, Map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
-            .OrderBy(c => World.DistanceTo(c, front)).FirstOrDefault(front);
+        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
+            .OrderBy(c => map.Between(c, front)).FirstOrDefault(front);
     }
 
-    private static bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
+    private bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
 
     private void Check(string what, bool good, string detail = "")
     {

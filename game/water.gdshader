@@ -2,10 +2,10 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://fog.gdshaderinc"
 #include "res://clouds.gdshaderinc"
+#include "res://trails.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
-uniform sampler2D trails : filter_linear, repeat_disable;     // tracks, foam
 uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray waves : filter_linear_mipmap, repeat_enable; // 16 frames: normal, normal, whitecaps
 uniform vec4 world;
@@ -65,9 +65,9 @@ void fragment() {
 	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * uneven);
 	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.g);
 	foam += 0.35 * smoothstep(0.55, 1.0, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth);
-	vec2 on_map = place.xz / map_size;
-	float inside = step(0.0, min(min(on_map.x, on_map.y), min(1.0 - on_map.x, 1.0 - on_map.y)));
-	float wake = texture(trails, on_map).g * inside;
+	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
+	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
+	float wake = trail_at(on_map).g * inside;
 	foam += smoothstep(0.12, 0.75, wake * (0.45 + 1.1 * max(bubbles, lace)));
 	foam = clamp(foam, 0.0, 1.0);
 
@@ -94,7 +94,7 @@ void fragment() {
 			ice = mix(vec3(0.17, 0.37, 0.47), vec3(0.62, 0.71, 0.77), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
 			ice *= mix(vec3(0.30, 0.42, 0.50), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
-			float marks = texture(trails, on_map).r * inside;
+			float marks = trail_at(on_map).r * inside;
 			ice *= 1.0 - 0.40 * marks;
 			foam *= 1.0 - smoothstep(0.1, 0.6, field) * mix(1.0, 0.5, loose);
 			colour *= mix(1.0, 0.75, field * (1.0 - loose));

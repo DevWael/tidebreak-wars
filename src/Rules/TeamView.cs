@@ -6,6 +6,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed class TeamView
 {
+    private Map Map => _world.Map;
     /// <summary>150 m on the large maps to come. On this small one that would show half of it at the start.</summary>
     public const int BaseSight = 95_000;
     /// <summary>How high above the ground, or above the water it floats on, a unit has its eyes.</summary>

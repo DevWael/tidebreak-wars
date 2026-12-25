@@ -6,11 +6,12 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: saves chosen views of a match between two bots, without panels.
 /// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
-/// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" on another map, --countries=ID,ID between two countries. --warm=N first plays N frames of each view without the 3D picture, so that
+/// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" or --map=practice-eight on another map, --countries=ID,ID between two countries. --warm=N first plays N frames of each view without the 3D picture, so that
 /// wakes, smoke and fights are there to see. --war-on=0 breaks bridge 0, and puts soldiers into houses and tanks onto the other bridges. Graphics.ReadOptions has more options.
 /// </summary>
 public partial class Views(Main main, string folder, string wanted) : Node
 {
+    private Map Map => _battle.Map;
     private readonly string[][] _views = [.. wanted.Split(';').Select(v => v.Split(','))];
     private readonly bool _showTimes = OS.GetCmdlineUserArgs().Contains("--times");
     private Battle _battle = null!;
@@ -20,7 +21,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
     {
         string[]? countries = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',');
         MatchSetup match = OS.GetCmdlineUserArgs().Contains("--bases") ? MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium);
-        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map=")) is { } map) match = match with { Map = map[6..] };
+        if (Main.WantedMap is { } map) match = match with { Map = map };
         if (MatchChoice.SeaOption is { } sea) match = match with { Sea = sea };
         return countries == null ? match : match.With(countries);
     }

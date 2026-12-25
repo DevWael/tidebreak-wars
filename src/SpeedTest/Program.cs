@@ -109,7 +109,7 @@ int Duels(int money, string[] only, bool eyes)
             {
                 bool swims = sides[player].Mover is Mover.Ship or Mover.Hover or Mover.Air;
                 int x = !ships ? 112 + (player == 0 ? -20 : 20) : swims ? 116 : 84, y = (ships ? 60 : 100) + (n - count / 2) * 3;
-                world.Add(sides[player].Index, player, y * Map.Width + (ships && sides[0].Mover == sides[1].Mover ? 116 + (player == 0 ? -18 : 18) : x));
+                world.Add(sides[player].Index, player, y * world.Map.Width + (ships && sides[0].Mover == sides[1].Mover ? 116 + (player == 0 ? -18 : 18) : x));
             }
         for (int i = 0; i < world.Count; i++) world.Auto[i] = true;
         int[] start = [Worth(0), Worth(1)];
@@ -120,7 +120,7 @@ int Duels(int money, string[] only, bool eyes)
                 for (byte player = 0; player < 2; player++)
                 {
                     int[] own = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player)], foes = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] != player)];
-                    int there = Map.CellAt((int)foes.Average(i => world.X[i]), (int)foes.Average(i => world.Y[i]));
+                    int there = world.Map.CellAt((int)foes.Average(i => world.X[i]), (int)foes.Average(i => world.Y[i]));
                     world.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
                 }
             world.Step();
@@ -402,7 +402,7 @@ int Powers(int count)
             int home = world.Map.Home(me, Mover.Land);
             foreach (string id in new[] { "fusion-plant", "fusion-plant", "fusion-plant", power.Id })
             {
-                int type = world.Types.Find(id), cell = Enumerable.Range(0, Map.Cells).Where(c => World.DistanceTo(c, home) < 260_000L * 260_000 && world.CanPlace(type, c)).OrderBy(c => World.DistanceTo(c, home)).FirstOrDefault(-1);
+                int type = world.Types.Find(id), cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.Between(c, home) < 260_000L * 260_000 && world.CanPlace(type, c)).OrderBy(c => world.Map.Between(c, home)).FirstOrDefault(-1);
                 if (cell >= 0) world.Add(type, me, cell);
             }
             match.Players[me].Charge = match.ChargeNeeded(me);

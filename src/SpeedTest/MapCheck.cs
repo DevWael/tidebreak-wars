@@ -21,7 +21,7 @@ internal static class MapCheck
         var map = new Map(plan.Title);
         void Say(bool good, string what) { if (!good) wrong++; Console.WriteLine($"  {(good ? "ok   " : "WRONG")} {what}"); }
         Console.WriteLine($"{plan.Title}, {map.Wide * 2} x {map.High * 2} m");
-        int[] cells = [.. Enumerable.Range(0, Map.Cells).Where(map.Has)];
+        int[] cells = [.. Enumerable.Range(0, map.Cells).Where(map.Has)];
         double Share(Func<int, bool> like) => 100.0 * cells.Count(like) / cells.Length;
 
         double ebb = Share(c => map.Ground[c] > 0), flood = Share(c => map.Ground[c] > Tide.FloodLevel);
@@ -38,9 +38,9 @@ internal static class MapCheck
             int home = map.Home(side, Mover.Land), enemy = map.Home(1 - side, Mover.Land), harbour = map.Harbour(side);
             int seconds = places.TimeTo(side, false, enemy) / 16 / Tide.TicksPerSecond;
             Say(seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to the enemy's base at Ebb");
-            int level = cells.Count(c => World.DistanceTo(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
+            int level = cells.Count(c => map.Between(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
             Say(level >= 15_000 && map.SiteFor(command, home, false, 0) == Site.Fine, $"{who}: {level} m² of level ground that never floods within 130 m, the command stands on {map.FootingOf(command, home)}");
-            long wall = Math.Max(Math.Abs(harbour % Map.Width - home % Map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / Map.Width - home / Map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
+            long wall = Math.Max(Math.Abs(harbour % map.Width - home % map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / map.Width - home / map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
             Say(map.SiteFor(yard, harbour, false, 0) == Site.Fine && wall <= 90 && map.Region(Mover.Ship, harbour) == map.Region(Mover.Ship, map.Home(side, Mover.Ship)), $"{who}: a yard in the harbour is {map.SiteFor(yard, harbour, false, 0)}, {wall} m from the command");
             Say(map.CanPark(Mover.Land, map.Front(side)) && map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0) == Site.Fine, $"{who}: a turret at the front is {map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0)}");
             foreach ((string name, int tick) in _phases)
@@ -60,7 +60,7 @@ internal static class MapCheck
             var chosen = new Map(plan.Title, seed);
             foreach (int field in chosen.Salvage)
                 foreach (Vent vent in chosen.Vents)
-                    if (World.DistanceTo(field, vent.Cell) < 16_000L * 16_000) Say(false, $"with seed {seed} salvage lies on top of {vent.Name}");
+                    if (map.Between(field, vent.Cell) < 16_000L * 16_000) Say(false, $"with seed {seed} salvage lies on top of {vent.Name}");
         }
         // The race for vents, with many seeds.
         int fewest = int.MaxValue, worst = 0;
@@ -132,7 +132,7 @@ internal static class MapCheck
     private static List<(int Metres, int Hidden)> Ways(Map map, int from, int home, int tick)
     {
         var land = new Vision(new Sightlines(map));
-        land.Look(0, Map.CentreX(home), Map.CentreY(home), map.Ground[home] + 6000, 150_000);
+        land.Look(0, map.CentreX(home), map.CentreY(home), map.Ground[home] + 6000, 150_000);
         land.Combine(0);
         const long near = 74_000, guard = 60_000;
         var closed = new List<int>();
@@ -140,10 +140,10 @@ internal static class MapCheck
         while (ways.Count < 5)
         {
             // Hovercraft: they go wherever the ground lets anybody go, at every tide. At Ebb tanks go there too.
-            var before = new int[Map.Cells];
+            var before = new int[map.Cells];
             Array.Fill(before, -1);
             var queue = new PriorityQueue<(int Cell, int From), (int, int)>();
-            var far = new int[Map.Cells];
+            var far = new int[map.Cells];
             queue.Enqueue((from, from), (0, from));
             while (before[home] < 0 && queue.TryDequeue(out var next, out var so))
             {
@@ -153,8 +153,8 @@ internal static class MapCheck
                 int steps = map.StepsFrom(Mover.Hover, next.Cell);
                 for (int n = 0; n < 8; n++)
                 {
-                    int way = n < 4 ? n : n + 1, to = next.Cell + (way / 3 - 1) * Map.Width + way % 3 - 1;
-                    if ((steps >> n & 1) == 0 || before[to] >= 0 || closed.Exists(c => World.DistanceTo(c, to) < guard * guard && World.DistanceTo(to, home) > 40_000L * 40_000)) continue;
+                    int way = n < 4 ? n : n + 1, to = next.Cell + (way / 3 - 1) * map.Width + way % 3 - 1;
+                    if ((steps >> n & 1) == 0 || before[to] >= 0 || closed.Exists(c => map.Between(c, to) < guard * guard && map.Between(to, home) > 40_000L * 40_000)) continue;
                     queue.Enqueue((to, next.Cell), (so.Item1 + (way % 2 == 0 ? 28 : 20), to));
                 }
             }
@@ -162,11 +162,11 @@ internal static class MapCheck
             int gate = -1, seen = 0, all = 0;
             for (int cell = home; cell != from; cell = before[cell])
             {
-                long distance = World.DistanceTo(cell, home);
+                long distance = map.Between(cell, home);
                 if (gate < 0 && distance > near * near) gate = cell;
                 if (distance < 60_000L * 60_000 || distance > 150_000L * 150_000) continue;
                 all++;
-                if (land.Sees(Map.CentreX(cell), Map.CentreY(cell))) seen++;
+                if (land.Sees(map.CentreX(cell), map.CentreY(cell))) seen++;
             }
             if (far[home] / 10 > 1400) break; // nobody goes that far round
             ways.Add((far[home] / 10, all == 0 ? 0 : 100 - 100 * seen / all));
@@ -179,7 +179,7 @@ internal static class MapCheck
     private static int Targets(Map map, int side, int tick)
     {
         const long range = 70_000;
-        var reached = new bool[Map.Cells];
+        var reached = new bool[map.Cells];
         var queue = new Queue<int>();
         int start = map.Home(side, Mover.Ship);
         reached[start] = true;
@@ -187,21 +187,21 @@ internal static class MapCheck
         while (queue.TryDequeue(out int cell))
             for (int n = 0; n < 8; n++)
             {
-                int way = n < 4 ? n : n + 1, to = cell + (way / 3 - 1) * Map.Width + way % 3 - 1;
+                int way = n < 4 ? n : n + 1, to = cell + (way / 3 - 1) * map.Width + way % 3 - 1;
                 if ((map.StepsFrom(Mover.Ship, cell) >> n & 1) == 0 || reached[to] || map.IsClosed(Mover.Ship, to, tick)) continue;
                 reached[to] = true;
                 queue.Enqueue(to);
             }
         int[] targets = [.. map.Vents.Where((_, v) => side == 0 ? v >= map.Vents.Length / 2 : v < map.Vents.Length / 2).Select(v => v.Cell), .. map.Salvage, map.Home(1 - side, Mover.Land), map.Front(1 - side)];
-        int[] water = [.. Enumerable.Range(0, Map.Cells).Where(c => reached[c] && c % 3 == 0)];
-        return targets.Count(t => water.Any(c => World.DistanceTo(c, t) < range * range));
+        int[] water = [.. Enumerable.Range(0, map.Cells).Where(c => reached[c] && c % 3 == 0)];
+        return targets.Count(t => water.Any(c => map.Between(c, t) < range * range));
     }
 
     /// <summary>How much of the land is the same when turned, from 0 to 1. A map of circles has 1.</summary>
     private static double Alike(Map map)
     {
         int same = 0, all = 0;
-        for (int cell = 0; cell < Map.Cells; cell++)
+        for (int cell = 0; cell < map.Cells; cell++)
         {
             if (!map.Has(cell)) continue;
             int other = map.Mirror(cell);

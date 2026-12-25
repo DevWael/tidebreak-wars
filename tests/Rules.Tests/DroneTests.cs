@@ -33,8 +33,8 @@ public class DroneTests
     [Fact]
     public void Riflemen_beat_attack_drones_for_less_money()
     {
-        for (int n = 0; n < 2; n++) Add("shrike", 0, Home + n * 4 * Map.Width);
-        int[] squads = [.. Enumerable.Range(0, 4).Select(n => Add("riflemen", 1, Home + 20 + (n - 1) * 3 * Map.Width))];
+        for (int n = 0; n < 2; n++) Add("shrike", 0, Home + n * 4 * Grid.Width);
+        int[] squads = [.. Enumerable.Range(0, 4).Select(n => Add("riflemen", 1, Home + 20 + (n - 1) * 3 * Grid.Width))];
         Assert.True(4 * _world.Types[_world.Types.Find("riflemen")].Cost < 2 * _world.Types[_world.Types.Find("shrike")].Cost);
         // Left alone they would fly away, so somebody sends them in again and again.
         for (int n = 0; n < 8; n++) { _world.Give(new Command(0, OrderKind.AttackMove, Home + 20, -1, [0, 1])); Run(5); }
@@ -51,7 +51,7 @@ public class DroneTests
         world.Stances[tank] = Stance.HoldFire;
         if (laser) world.Add(world.Types.Find("lightkeeper"), 0, Home - 8);
         if (jammer) world.Add(world.Types.Find("hush"), 0, Home - 5);
-        for (int n = 0; n < teams; n++) world.Stances[world.Add(world.Types.Find("missile-team"), 1, Home + 27 + (n - teams / 2) * 3 * Map.Width)] = Stance.HoldGround;
+        for (int n = 0; n < teams; n++) world.Stances[world.Add(world.Types.Find("missile-team"), 1, Home + 27 + (n - teams / 2) * 3 * Grid.Width)] = Stance.HoldGround;
         for (int t = 0; t < 9 * Tide.TicksPerSecond && world.Alive[tank]; t++) world.Step();
         return world.TypeOf(tank).Health * 100 - world.Health[tank];
     }
@@ -100,7 +100,7 @@ public class DroneTests
         _world.OpenEyes(light: false);
         Run(1);
         Assert.False(_world.Views[0].CanSee(far));
-        Add("radar-uplink", 0, Home + 20 * Map.Width);
+        Add("radar-uplink", 0, Home + 20 * Grid.Width);
         Run(1);
         Assert.True(_world.Views[0].CanSee(far));
         Assert.False(_world.Views[0].CanSee(tank));
@@ -121,12 +121,12 @@ public class DroneTests
     {
         // Sent along with two tanks, and faster than they are.
         int truck = Add("lightkeeper", 0, Home - 35);
-        int[] tanks = [Add("halberd", 0, Home - 30), Add("halberd", 0, Home - 30 + 5 * Map.Width)], teams = [.. Enumerable.Range(0, 4).Select(n => Add("missile-team", 1, Home + 25 + (n - 1) * 3 * Map.Width, Stance.HoldGround))];
+        int[] tanks = [Add("halberd", 0, Home - 30), Add("halberd", 0, Home - 30 + 5 * Grid.Width)], teams = [.. Enumerable.Range(0, 4).Select(n => Add("missile-team", 1, Home + 25 + (n - 1) * 3 * Grid.Width, Stance.HoldGround))];
         _world.Give(new Command(0, OrderKind.AttackMove, Home + 30, -1, [truck, .. tanks]));
         long nearest = long.MaxValue;
         Run(20, () => { foreach (int team in teams) if (_world.Alive[team]) nearest = Math.Min(nearest, _world.DistanceBetween(truck, team)); });
         Assert.True(nearest > 40_000L * 40_000, $"it came as near as {Numbers.Sqrt(nearest) / 1000} m");
         Assert.True(_world.Alive[truck]);
-        Assert.True(_world.X[truck] > Map.CentreX(Home - 35) + 20_000, "it should come along"); 
+        Assert.True(_world.X[truck] > Grid.CentreX(Home - 35) + 20_000, "it should come along"); 
     }
 }

@@ -94,7 +94,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.SetShaderParameter("start", from);
         _water.SetShaderParameter("ahead", new Vector2(way.X, way.Z));
         _water.SetShaderParameter("half_wide", power.Outer / 1000f);
-        AddChild(_wave = new MeshInstance3D { Mesh = _sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(Landscape.MapWide + 200, 60, Landscape.MapHigh + 200)) });
+        AddChild(_wave = new MeshInstance3D { Mesh = _sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(Terrain.Land.MapWide + 200, 60, Terrain.Land.MapHigh + 200)) });
     }
 
     /// <summary>Spray along the crest and at the foot, and fountains where it runs against a cliff.</summary>
