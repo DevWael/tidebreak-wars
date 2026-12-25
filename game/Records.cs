@@ -1,0 +1,31 @@
+using Godot;
+using TidebreakWars.Record;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The record of the player: every finished match, in record.jsonl in the game's user data folder.</summary>
+public static class Records
+{
+    private static RecordBook? _book;
+    // Tests and development pictures never touch the record of the player.
+    private static string _path = "user://record-test.jsonl";
+
+    public static RecordBook Book => _book ??= new RecordBook(ProjectSettings.GlobalizePath(_path));
+
+    /// <summary>Another file from now on. Main calls it for the player's own one.</summary>
+    public static void Use(string path) => (_path, _book) = (path, null);
+    public const string Own = "user://record.jsonl";
+
+    /// <summary>Saves a match that is over. A match that the computer played for both sides does not count.</summary>
+    public static Best[] Save(Battle battle)
+    {
+        if (battle.Match.Winner < 0 || battle.Match.Setup.Players[Battle.Player].Computer != null) return [];
+        Best[] news = Book.Add(PlayedMatch.Of(battle.Match, Battle.Player, [battle.Course.MostVents(0), battle.Course.MostVents(1)], DateTime.UtcNow, Main.Version, battle.OrdersGiven));
+        if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
+        return news;
+    }
+
+    /// <summary>Minutes and seconds, or hours and minutes from one hour on.</summary>
+    public static string Time(double seconds) => seconds < 3600 ? $"{(int)seconds / 60}:{(int)seconds % 60:00}" : $"{(int)seconds / 3600}:{(int)seconds / 60 % 60:00}:{(int)seconds % 60:00}";
+}
