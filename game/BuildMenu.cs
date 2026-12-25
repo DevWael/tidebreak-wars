@@ -121,7 +121,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (!can)
         {
             // What is missing, on a solid strip, and a small lock in the corner.
-            string why = own.Why(index);
+            string why = own.Why(index, brief: true);
             var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
             DrawRect(strip, new Color("33260f"));
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, box.Size.X - 6), Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
@@ -158,6 +158,15 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             float left = wet.GetCenter().X - (Wide(says, 15, Title) + 18) / 2;
             Icon(this, sea, new Vector2(left + 7, wet.GetCenter().Y), 15, Sea);
             Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, 15, new Color("cdefff"), font: Title);
+        }
+        // Without a command structure this is what everything waits for.
+        if (own.LacksCommand && index == own.Command && count == 0)
+        {
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
+            var strip = new Rect2(picture.Position.X, picture.End.Y - 22, picture.Size.X, 22);
+            DrawRect(strip, Gold.Darkened(0.05f));
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 6), "BUILD THIS", 17, Dark, HorizontalAlignment.Center, Title);
+            DrawRect(box.Grow(1), new Color(Gold, 0.5f + 0.5f * beat), false, 3);
         }
         DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : new Color(Line, can ? 0.6f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
         Button(box, press =>
@@ -332,7 +341,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
 
         string why = why0;
-        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
+        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Any building that makes something can build it now", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index])}", Sea) : ("", soft);
         return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : $"Shift-click: order 5.  {Keys.AltName}: more about it");
     }

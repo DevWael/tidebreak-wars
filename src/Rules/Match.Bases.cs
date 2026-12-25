@@ -51,6 +51,7 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     private readonly int[] _earned = new int[30]; // in each of the last seconds
     internal int Owed;                      // parts of a brine-fire that extractors and salvage have brought, in 1/120000
     internal bool WasShort, WasPoor;        // so that an alert comes once
+    internal bool HadCommand;               // whether a command structure of his own stood in the last tick
 
     internal void Earn(int amount, int tick)
     {
@@ -88,9 +89,32 @@ public sealed partial class Match
 
     private bool Owns(int player, int slot) => World.Alive[slot] && World.Player[slot] == player;
 
+    private bool HasCommand(int player)
+    {
+        int command = Own(player, Role.Command);
+        for (int i = 0; i < World.Count; i++) if (World.Type[i] == command && Owns(player, i)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a player has lost his last command structure and may order a new one from any building that makes something.
+    /// One of the other union does not count: it cannot make his buildings.
+    /// </summary>
+    public bool LacksCommand(int player) => HasBases && !Players[player].Out && Own(player, Role.Command) is >= 0 and var command && IsFor(player, command) && !HasCommand(player);
+
+    /// <summary>Whether a type is the command structure that a player has lost and may build anew: without what it needs otherwise, one at a time.</summary>
+    public bool IsRebuilt(int player, int type) => type == Own(player, Role.Command) && LacksCommand(player);
+
+    /// <summary>Whether a building of a player can make a type for him now.</summary>
+    private bool CanMake(int player, int slot, int type) => World.Types[type].MadeBy.Contains(World.Type[slot]) || TypeAt(slot).IsCore && IsRebuilt(player, type);
+
+    /// <summary>A building that somebody else than its usual maker looks after: a new command structure, or what was finished when the old one fell.</summary>
+    private bool IsGuest(int type, int maker) => World.Types[type].IsBuilding && World.SlotOf(maker) is >= 0 and var slot && !World.Types[type].MadeBy.Contains(World.Type[slot]);
+
     /// <summary>A building the player needs for a type and does not have, as a number in the catalogue, or -1.</summary>
     public int Missing(int player, int type)
     {
+        if (IsRebuild(player, World.Types[type])) return -1;
         foreach (int need in World.Types[type].Needs)
         {
             bool there = false;
@@ -107,7 +131,7 @@ public sealed partial class Match
         int best = -1, least = int.MaxValue;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!Owns(player, i) || !World.Types[type].MadeBy.Contains(World.Type[i])) continue;
+            if (!Owns(player, i) || !CanMake(player, i, type)) continue;
             int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? Tide.Cycle : 0) + World.HackLeft(i);
             // Of two that are as soon, the one that was built first: that does not depend on slots.
             if (left > least || left == least && World.Born[i] >= World.Born[World.SlotOf(best)]) continue;
@@ -123,9 +147,12 @@ public sealed partial class Match
         int maker = MakerFor(player, type);
         if (maker < 0) return Lack.NoMaker;
         if (Missing(player, type) >= 0) return Lack.NeedsBuilding;
-        if (HasTheOne(player, type)) return Lack.OnlyOne;
-        return Jobs(player, maker) >= LongestQueue ? Lack.QueueFull : Lack.None;
+        if (HasTheOne(player, type) || IsOnItsWay(player, type)) return Lack.OnlyOne;
+        return Jobs(player, maker) >= LongestQueue && !IsRebuilt(player, type) ? Lack.QueueFull : Lack.None;
     }
+
+    /// <summary>One new command structure at a time: two would only take each other's money.</summary>
+    private bool IsOnItsWay(int player, int type) => World.Types[type].Role == Role.Command && Players[player].Queue.Exists(j => j.Type == type) && IsRebuilt(player, type);
 
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
@@ -164,7 +191,7 @@ public sealed partial class Match
         UnitType building = World.Types[type];
         byte side = Setup.Players[player].Side;
         if (cell is < 0 or >= Map.Cells) return Site.Uneven;
-        if (!SeesAll(side, building, cell)) return Site.Unseen;
+        if (!SeesAll(side, building, cell, IsRebuild(player, building))) return Site.Unseen;
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
@@ -174,22 +201,28 @@ public sealed partial class Match
         return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
     }
 
-    private bool SeesAll(byte side, UnitType building, int cell)
+    /// <summary>Whether a place is for the command structure that is built anew. From the harbour nobody sees the old high ground, so there it is enough to know the ground.</summary>
+    private bool IsRebuild(int player, UnitType building) => building.Role == Role.Command && IsRebuilt(player, building.Index);
+
+    private bool SeesAll(byte side, UnitType building, int cell, bool known)
     {
-        if (World.Views.Count > 0) foreach (int under in Map.Under(building, cell)) if (!World.Views[side].Sees(under)) return false;
+        if (World.Views.Count > 0) foreach (int under in Map.Under(building, cell)) if (!(known ? World.Views[side].Knows(under) : World.Views[side].Sees(under))) return false;
         return true;
     }
 
     /// <summary>Buildings go near the others of the player. The distance counts from wall to wall.</summary>
     private bool InReach(int player, UnitType building, int cell)
     {
+        // A new command structure reaches as far as it will itself, so that the old place is in reach even from the yard in the harbour.
+        int least = IsRebuild(player, building) ? building.BuildRange : 0;
         for (int i = 0; i < World.Count; i++)
         {
             if (!Owns(player, i) || !TypeAt(i).IsBuilding) continue;
             UnitType from = TypeAt(i);
             long dx = Math.Max(0, Math.Abs(World.X[i] - Map.MiddleX(building, cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
             long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
-            if (dx * dx + dy * dy <= (long)from.BuildRange * from.BuildRange) return true;
+            long reach = Math.Max(from.BuildRange, least);
+            if (dx * dx + dy * dy <= reach * reach) return true;
         }
         return false;
     }
@@ -213,19 +246,39 @@ public sealed partial class Match
         foreach (Command order in _baseOrders) Obey(order);
         _baseOrders.Clear();
         CountPower();
-        // Nobody works for a building that is gone.
-        foreach (PlayerState player in Players) player.Queue.RemoveAll(job => !job.Ready && World.SlotOf(job.Maker) < 0);
-        // A finished building goes over to another that could have made it, or its price comes back.
+        for (int p = 0; HasBases && p < Players.Length; p++) WatchCommand(p);
+        // Nobody works for a building that is gone. Only a new command structure goes on in another building.
+        for (int p = 0; p < Players.Length; p++) Players[p].Queue.RemoveAll(job => !job.Ready && World.SlotOf(job.Maker) < 0 && !IsRebuilt(p, job.Type));
+        // A finished building goes over to another that could have made it or can look after it, or its price comes back.
         for (int p = 0; p < Players.Length; p++)
             for (int n = Players[p].Queue.Count - 1; n >= 0; n--)
             {
                 Job job = Players[p].Queue[n];
                 if (World.SlotOf(job.Maker) >= 0) continue;
                 int maker = MakerFor(p, job.Type);
+                if (maker < 0 && job.Ready && LacksCommand(p)) maker = MakerFor(p, Own(p, Role.Command));
                 if (maker >= 0) Players[p].Queue[n] = job with { Maker = maker }; else GiveBack(Players[p], n);
             }
         if (HasBases) RunEconomy();
         if (UnlimitedMoney) foreach (PlayerState player in Players) player.Money = Plenty;
+    }
+
+    /// <summary>
+    /// The last command structure of a player is gone. What it was working on stops, and the money that is in it comes back:
+    /// he needs it for the new one. What was finished still waits for its place.
+    /// </summary>
+    private void WatchCommand(int p)
+    {
+        PlayerState player = Players[p];
+        bool had = player.HadCommand;
+        player.HadCommand = HasCommand(p);
+        if (!had || player.HadCommand || !LacksCommand(p)) return;
+        int stopped = 0, before = player.Money, command = Own(p, Role.Command);
+        for (int n = player.Queue.Count - 1; n >= 0; n--)
+            if (player.Queue[n] is { Ready: false } job && World.SlotOf(job.Maker) < 0 && job.Type != command && World.Types[job.Type].IsBuilding) { GiveBack(player, n); stopped++; }
+        // Two were in the queue: one is enough now.
+        while (player.Queue.FindAll(j => j.Type == command).Count > 1) GiveBack(player, player.Queue.FindLastIndex(j => j.Type == command));
+        Tell(EventKind.CommandLost, p, command, stopped, player.Money - before);
     }
 
     private void Obey(Command order)
@@ -241,7 +294,7 @@ public sealed partial class Match
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;
             case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)
-                    if (World.Types[order.Type].MadeBy.Contains(World.Type[maker]) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && Jobs(order.Player, World.IdOf(maker)) < LongestQueue)
+                    if (CanMake(order.Player, maker, order.Type) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && !IsOnItsWay(order.Player, order.Type) && (Jobs(order.Player, World.IdOf(maker)) < LongestQueue || IsRebuilt(order.Player, order.Type)))
                         player.Queue.Add(new Job(order.Type, World.IdOf(maker)));
                 break;
             case OrderKind.Cancel:

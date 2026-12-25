@@ -145,6 +145,16 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
+**A lost command structure.** Only the command structure makes buildings, so a player who loses his last one may order a new one from anything he has that makes something (`IsCore`), at the usual price and time and without its `needs`. `match.LacksCommand(player)` says whether that is so now; `MakerFor`, `WhyNot`, `Missing` and `CheckPlace` answer for it by themselves, so nobody has to ask twice. What we decided about it:
+
+- One at a time. It has a line of its own in the building that makes it, as defences do, and goes over to another when that one falls.
+- It may stand within 90 m of any building, on ground that the player knows but does not see now: from a yard in the harbour that is the old high ground, on every map.
+- Buildings that the old one had begun stop, and what was paid comes back. One that was finished waits for its place in another building and keeps nobody from working. `CommandLost` tells the player.
+- The staff goes on earning the 150 a minute of the lost structure, so nobody is stuck for good without money and extractors. A side is beaten when nothing it has makes anything, as before.
+- One of the other union does not count: it cannot make his buildings. But it makes something, so it can make his own command structure.
+- While one stands nothing of this is so: a second one is made by the first, with its needs.
+- The computer orders it before everything else, on every level, and saves for it.
+
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 
 **Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.

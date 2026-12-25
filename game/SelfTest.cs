@@ -80,6 +80,7 @@ public partial class SelfTest(Main main) : Node
         await Press("PLAY");
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
@@ -933,6 +934,96 @@ public partial class SelfTest(Main main) : Node
         {
             Input.WarpMouse(Window(place));
             Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(place), GlobalPosition = Window(place) });
+            await Frames(3);
+        }
+    }
+
+    /// <summary>The last command structure is shot down. The player finds the button for a new one, builds and places it with the mouse, and then builds something else.</summary>
+    private async Task CheckRebuild(string country)
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With(country, country == "china" ? "france" : "china"));
+        await Frames(6);
+        HideWorld(battle);
+        Match match = battle.Match;
+        World world = match.World;
+        BaseView own = battle.Base!;
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        Guide guide = main.Hud!.Part<Guide>();
+        int command = match.Own(Battle.Player, Role.Command), plant = match.Own(Battle.Player, Role.Power), barracks = match.Own(Battle.Player, Role.Barracks), home = world.Map.Home(0, Mover.Land);
+        string name = world.Types[command].Name;
+        int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
+        Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
+        battle.LookFrom(Flat(battle.GroundOf(home)) + new Vector2(9, 14), 190, 0);
+        await Frames(3);
+        battle.SkipTo(battle.Now.Tick);
+        Check($"{country}: nothing speaks of a lost command structure while it stands", guide.Rebuild == null && !own.LacksCommand && own.Why(command).StartsWith("Needs"), own.Why(command));
+        world.Add(barracks, 0, Near(barracks));
+        // A finished power plant waits for its place, and another one is begun.
+        match.Players[0].Queue.Add(new Job(plant, world.IdOf(Mine(command)[0]), match.PriceOf(0, plant), 0, JobState.Ready));
+        match.Players[0].Queue.Add(new Job(plant, world.IdOf(Mine(command)[0]), 200, 100));
+        // An enemy tank finishes it off.
+        int hall = Mine(command)[0];
+        world.Health[hall] = 1;
+        world.Add(match.Own(1, Role.Tank), 1, home + 16);
+        battle.OpenPage(Tab.Vehicles);
+        battle.Selected.Clear();
+        await Until(() => own.LacksCommand, 900);
+        await Frames(4);
+        Shoot($"rebuild-{country}-lost");
+        Check($"{country}: the loss is told at once, with a button and the page of the buildings", own.LacksCommand && guide.Rebuild != null && battle.OpenTab == Tab.Structures && menu.Pictures.Keys.First() == command, $"{own.LacksCommand} {guide.Rebuild} {battle.OpenTab}");
+        Check($"{country}: other buildings say what to do", own.Why(plant) == $"First build a new {name}" && own.Lack[command] == Lack.None, own.Why(plant));
+        Check($"{country}: what was finished still waits, what was begun is paid back", own.Jobs.Count == 1 && own.Jobs[0] is { State: JobState.Ready } kept && kept.Type == plant, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && !world.TypeOf(i).IsBuilding) world.Health[i] = 1; // the turret or the first tank ends it
+
+        // Any page may be open: the button is always there. The second time the picture of the menu does the same.
+        if (country == "china") { await Click(menu.PageBox(Tab.Infantry).GetCenter(), MouseButton.Left); await Click(guide.Rebuild!.Value.GetCenter(), MouseButton.Left); }
+        else await Click(menu.Pictures[command].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Any(j => j.Type == command), 60);
+        await Frames(4);
+        Shoot($"rebuild-{country}-work");
+        Check($"{country}: one click orders a new {name}", battle.Selected.Count == 0 && own.Jobs.Count(j => j.Type == command && j.State == JobState.Working) == 1, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
+        battle.SkipTo(battle.Now.Tick + own.Jobs.First(j => j.Type == command).TicksLeft - 8);
+        await Until(() => own.Jobs.Any(j => j.Type == command && j.State == JobState.Ready), 150);
+        await Frames(3);
+        await Click(guide.Rebuild!.Value.GetCenter(), MouseButton.Left);
+        Check($"{country}: the same button takes it up when it is ready", battle.Placing == command);
+        int place = Near(command);
+        await Point(At(place));
+        await Until(() => battle.PlaceState == Site.Fine, 60);
+        Shoot($"rebuild-{country}-place");
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(command).Length == 1, 60);
+        await Frames(4);
+        Check($"{country}: it stands, and the button is gone", Mine(command).Length == 1 && !own.LacksCommand && guide.Rebuild == null, $"{battle.PlaceState} {Mine(command).Length}");
+
+        // Now everything goes on: first what was waiting, then something new.
+        await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
+        if (battle.Placing != plant) await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        place = Near(plant);
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(plant).Length == 1, 60);
+        match.Players[0].Money += 5000;
+        await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Count == 1, 60);
+        if (own.Jobs.Count > 0) battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 8);
+        await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 150);
+        await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        place = Near(plant);
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(plant).Length == 2, 60);
+        Check($"{country}: the kept building and a new one can be placed again", Mine(plant).Length == 2, $"{Mine(plant).Length} {battle.PlaceState}");
+
+        // The nearest free dry place to the start that is on the screen and under no panel. The rules must stand still while they are asked.
+        int Near(int type)
+        {
+            battle.SkipTo(battle.Now.Tick);
+            return Enumerable.Range(0, Map.Cells).Where(c => World.DistanceTo(c, home) < 70_000L * 70_000).OrderBy(c => World.DistanceTo(c, home)).FirstOrDefault(c => new Rect2(460, 180, 1040, 660).HasPoint(At(c)) && ((int[])[0, 1, -1, Map.Width, -Map.Width]).All(near => match.CheckPlace(Battle.Player, type, c + near, false) == Site.Fine) && match.GroundUnder(type, c) == Footing.Dry, -1);
+        }
+
+        async Task Point(Vector2 to)
+        {
+            Input.WarpMouse(Window(to));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(to), GlobalPosition = Window(to) });
             await Frames(3);
         }
     }

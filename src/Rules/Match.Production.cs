@@ -27,6 +27,7 @@ public sealed partial class Match
             int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
             int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], side);
             World.Add(Own(player, Role.Command), player, At(0) + Shift(Role.Command));
+            Players[player].HadCommand = true;
             World.Add(Own(player, Role.Turret), player, (side == 0 ? step : -step) + World.Map.Front(side) + Shift(Role.Turret)); // between the two ramps
             World.Add(Own(player, Role.Tank), player, At(14));
             for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
@@ -87,6 +88,8 @@ public sealed partial class Match
             int owner = World.HackerOf(i) is >= 0 and var hacker ? World.Player[hacker] : World.Player[i];
             if (!World.Offline[i]) Players[owner].Owed += World.TypeOf(i).Income * Players[owner].Bonus.Income / 100 * (vent >= 0 ? Players[owner].Bonus.Vents : 100);
         }
+        // The staff of a lost command structure gets away and goes on earning the little it did, so nobody is stuck for good.
+        for (int p = 0; p < Players.Length; p++) if (LacksCommand(p)) Players[p].Owed += World.Types[Own(p, Role.Command)].Income * Players[p].Bonus.Income / 100 * 100;
         const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
         {
@@ -109,7 +112,7 @@ public sealed partial class Match
     public int TicksLeft(int player, int index)
     {
         Job job = Players[player].Queue[index];
-        int work = WorkBefore(player, job.Maker, IsDefence(job.Type), index + 1).Last;
+        int work = WorkBefore(player, job.Maker, IsBeside(job.Type, job.Maker), index + 1).Last;
         return (work + Pace(player, job.Type) - 1) / Pace(player, job.Type);
     }
 
@@ -122,13 +125,13 @@ public sealed partial class Match
 
     private int QueueTicks(int player, int maker, int type)
     {
-        int work = WorkBefore(player, maker, IsDefence(type), Players[player].Queue.Count).Free;
+        int work = WorkBefore(player, maker, IsBeside(type, maker), Players[player].Queue.Count).Free;
         return (work + Pace(player, type) - 1) / Pace(player, type);
     }
 
     /// <summary>Goes through the first jobs of a queue as the building will: whatever is next starts where something is done first.</summary>
     /// <returns>The work until the building can start one more, and until the last of these jobs is done.</returns>
-    private (int Free, int Last) WorkBefore(int player, int maker, bool defence, int jobs)
+    private (int Free, int Last) WorkBefore(int player, int maker, bool beside, int jobs)
     {
         Span<int> places = stackalloc int[Players[player].AtOnce];
         places.Clear();
@@ -136,7 +139,7 @@ public sealed partial class Match
         for (int n = 0; n < jobs; n++)
         {
             Job job = Players[player].Queue[n];
-            if (job.Maker != maker || IsDefence(job.Type) != defence) continue;
+            if (job.Maker != maker || IsBeside(job.Type, maker) != beside) continue;
             int next = 0;
             for (int p = 1; p < places.Length; p++) if (places[p] < places[next]) next = p;
             if (!job.Ready) places[next] += WorkIn(job.Type) - job.Work;
@@ -152,6 +155,9 @@ public sealed partial class Match
 
     private bool IsDefence(int type) => World.Types[type].Tab == Tab.Defences;
 
+    /// <summary>What a building works on beside its first job: defences, and a new command structure, which must not wait for ten squads.</summary>
+    private bool IsBeside(int type, int maker) => IsDefence(type) || IsGuest(type, maker);
+
     /// <summary>Every building works on its first job, or on the first few (PlayerState.AtOnce), and the one that makes buildings also on its first defences. The price is taken bit by bit.</summary>
     private void Work(int p)
     {
@@ -161,7 +167,8 @@ public sealed partial class Match
         for (int n = 0; n < player.Queue.Count; n++)
         {
             Job job = player.Queue[n];
-            (int, bool) line = (job.Maker, IsDefence(job.Type));
+            if (job.Ready && IsGuest(job.Type, job.Maker)) continue; // it only waits here for its place and is in nobody's way
+            (int, bool) line = (job.Maker, IsBeside(job.Type, job.Maker));
             int before = 0;
             foreach ((int, bool) other in _busy) if (other == line) before++;
             if (before >= player.AtOnce)
