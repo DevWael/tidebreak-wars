@@ -13,7 +13,7 @@ public sealed class PathFinder(Map map)
     public const int Safety = -2;           // goal: the nearest free place that is safe all cycle
     private const int Sub = 16;             // search time is in 1/16 ticks
     private const int Windows = 3;
-    private const int Longest = 2 * Tide.Cycle - 1; // ticks
+    private readonly int _cycle = map.Clock.Cycle, _longest = 2 * map.Clock.Cycle - 1; // ticks
 
     // The eight neighbours, row by row, and the way to each in mm.
     private readonly int[] _offset = [-map.Width - 1, -map.Width, -map.Width + 1, -1, 1, map.Width - 1, map.Width, map.Width + 1];
@@ -157,13 +157,13 @@ public sealed class PathFinder(Map map)
     private void Reach(Mover mover, int from, int cell, int arrive, bool waited, int goal, int speed, int tick)
     {
         int ticks = arrive / Sub;
-        if (ticks > Longest) return;
+        if (ticks > _longest) return;
         int window = 0;
         if (!map.NeverCloses(mover, cell))
         {
             int opens = map.UntilOpen(mover, cell, tick);
-            if (opens == 0) opens = Tide.Cycle;
-            if (ticks >= opens) window = 1 + (ticks - opens) / Tide.Cycle;
+            if (opens == 0) opens = _cycle;
+            if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
         }
         int state = window * map.Cells + cell;
         if (_done[state] == _search || (_seen[state] == _search && _time[state] <= arrive)) return;
@@ -181,9 +181,9 @@ public sealed class PathFinder(Map map)
         if (tread == Tread.Keel) return speed;
         if (map.IsFrozen(cell, tick)) return speed * map.SpeedAt(tread, cell) / 100;
         if (map.IsDeck(cell)) return speed;
-        int depth = Tide.Level(tick) - map.Ground[cell];
+        int depth = map.Clock.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
-        if (depth <= 0 && map.KindAt(cell) is { Dries: > 0 } soft && Tide.SinceLeft(map.Ground[cell], tick) < soft.Dries) speed = speed * soft.Wet / 100;
+        if (depth <= 0 && map.KindAt(cell) is { Dries: > 0 } soft && map.Clock.SinceLeft(map.Ground[cell], tick) < soft.Dries) speed = speed * soft.Wet / 100;
         if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
         return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }

@@ -6,7 +6,7 @@ public sealed partial class Match
 {
     public const int SalvageRadius = 12_000, WreckRadius = 7_000; // mm
     public const int FieldFull = 1500;          // brine-fire in a whole field
-    private const int FieldGrows = 1000;        // what each Flood adds
+    private const int FieldGrows = 1000;        // what the sea adds every eight minutes, the time of a normal tide
     private const int CollectEvery = 4, CollectPart = 5; // 25 a second
     private const int WreckPercent = 15, WreckCools = 5 * Tide.TicksPerSecond, MostWrecks = 80;
 
@@ -19,13 +19,19 @@ public sealed partial class Match
     public readonly List<Wreck> Wrecks = [];
     private readonly int[] _near = new int[World.MostPlayers];
 
-    /// <summary>Whether a field lies dry, so that it can be collected.</summary>
-    public bool IsDry(int cell, int tick) => !World.Map.IsClosed(Mover.Land, cell, tick);
+    /// <summary>
+    /// Whether a field lies dry, so that it can be collected. When the sea stands high for the whole match it never would, so
+    /// then everything floats, and hovercraft fish it out.
+    /// </summary>
+    public bool IsDry(int cell, int tick) => Setup.Sea == SeaSpeed.HighWater || !World.Map.IsClosed(Mover.Land, cell, tick);
+
+    /// <summary>What can lie in one field. The sea brings the same in a minute at every speed (also a sea that stands still washes salvage ashore), so with a longer Flood more gathers under it.</summary>
+    public int FieldHolds => FieldFull * World.Map.Clock.Slower;
 
     private void CollectSalvage()
     {
         int tick = World.Tick;
-        if (tick > 0 && tick % Tide.Cycle == Tide.FallingAt) for (int f = 0; f < Fields.Length; f++) Fields[f] = Math.Min(FieldFull, Fields[f] + FieldGrows);
+        if (tick > 0 && tick % Tide.Cycle == Tide.FallingAt) for (int f = 0; f < Fields.Length; f++) Fields[f] = Math.Min(FieldHolds, Fields[f] + FieldGrows);
         if (tick % CollectEvery != 0) return;
         for (int f = 0; f < Fields.Length; f++)
         {
@@ -38,7 +44,7 @@ public sealed partial class Match
         for (int n = Wrecks.Count - 1; n >= 0; n--)
         {
             Wreck wreck = Wrecks[n];
-            if (tick - wreck.From > Tide.Cycle) { Wrecks.RemoveAt(n); continue; } // sand and sea have covered it
+            if (tick - wreck.From > World.Map.Clock.Cycle) { Wrecks.RemoveAt(n); continue; } // sand and sea have covered it
             if (tick < wreck.From || !IsDry(Map.CellAt(wreck.X, wreck.Y), tick) || Finder(wreck.X, wreck.Y, WreckRadius) is not (>= 0 and var player)) continue;
             int amount = wreck.Amount * Players[player].Bonus.Income / 100;
             Players[player].Earn(amount, tick);
