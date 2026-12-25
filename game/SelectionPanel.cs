@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
-    private const int WideCard = 1064, Orderly = 628, High = 164, Pad = 16, Between = 14, AbilityWide = 220, PictureWide = 156, WorkWide = 330, BuildingWide = 340;
+    private const int WideCard = 1120, Orderly = 684, High = 164, Pad = 16, Between = 14, AbilityWide = 220, PictureWide = 156, WorkWide = 330, BuildingWide = 340;
     private const int HelpTicks = 150 * Tide.TicksPerSecond;
     private static readonly Color Soft = new("c9dae2");
 

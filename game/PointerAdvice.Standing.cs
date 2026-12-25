@@ -17,7 +17,7 @@ public sealed partial class PointerAdvice
             if (!Battle.CanEscort(friend)) return ("click a friend: a unit or a building", Quiet);
             return ($"{(later && Battle.Selected.Any(i => Battle.Book.Of(i).Count > 0) ? "then " : "")}stays with {Battle.Match.World.Types[now.Type[friend]].Name}", Good);
         }
-        if (kind != OrderKind.Patrol) return Battle.Selected.Any(i => later && Battle.Book.Of(i).Any(s => s.Order.Kind == OrderKind.Escort)) ? ("when the friend is gone", Quiet) : null;
+        if (kind != OrderKind.Patrol) return Battle.Selected.Any(i => later && Battle.Book.Of(i).Any(s => s.Order.Kind == OrderKind.Escort)) ? ("only when the friend is gone", Quiet) : null;
         if (Battle.ClosesHere) return ("closes the circle", Of(OrderKind.Patrol));
         bool more = later && Battle.Selected.Any(i => Battle.Book.Of(i) is [.., { Order.Kind: OrderKind.Patrol }]);
         string text = more ? "one more point" : "patrol there and back";

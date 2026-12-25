@@ -159,6 +159,8 @@ public partial class Battle
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
     }
 
+    /// <summary>The cell of a place on the ground.</summary>
+    public int CellOf(Vector3 place) => CellAt(place);
     private int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
 
     /// <summary>An order given on the minimap.</summary>
@@ -181,7 +183,7 @@ public partial class Battle
         if (Selected.Count > 0) Submit(new Command(Player, kind, cell, target, [.. Selected.Order()], Queue: queue || Planning && kind is not (OrderKind.SetStance or OrderKind.None)));
     }
 
-    private void Submit(Command order)
+    public void Submit(Command order)
     {
         if (_demo) return;
         (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);

@@ -6,8 +6,11 @@ namespace TidebreakWars.Game;
 // --only=patrol: patrol and escort, given with mouse and keys, and what the screen shows of them.
 public partial class SelfTest
 {
-    private async Task CheckPatrol(Battle battle)
+    private async Task CheckPatrol()
     {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed)); // nobody else gives orders, and it does not end by itself
+        HideWorld(battle);
+        await Frames(6);
         World world = battle.Match.World;
         Map map = world.Map;
         OrderLines lines = main.Hud!.Part<OrderLines>();
@@ -16,12 +19,15 @@ public partial class SelfTest
         Vector2 Of(int unit) => At(battle.PlaceOf(unit) + Vector3.Up * 1.5f);
         Vector3 Ground(int cell) => battle.GroundOf(cell);
         int home = map.Home(0, Mover.Land);
-        battle.LookFrom(Flat(Ground(home)), 130, 0);
+        battle.LookFrom(Flat(Ground(home)), 150, 0);
         await Frames(8);
 
-        // Two tanks near each other in the middle of the picture, and dry places around them where nobody stands.
-        int[] tanks = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank).OrderBy(i => battle.Now.Place[i].DistanceTo(Ground(home)))];
-        int unit = tanks[0], friend = tanks[1];
+        // Two tanks in the middle of the picture, and dry places around them where nobody stands. The rules run beside the drawing, so what is put on the map waits until they stand still.
+        battle.Paused = true;
+        await Frames(3);
+        int tank = world.Types.Find("halberd"), unit = world.Add(tank, 0, home + 8 * Map.Width), friend = world.Add(tank, 0, home + 10 * Map.Width + 8), house = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == Battle.Player && world.TypeOf(i).IsBuilding);
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > friend && battle.Now.Alive[friend], 60);
         IReadOnlyList<Step> steps = battle.Book.Of(unit);
         var places = new List<int>();
         var room = new Rect2(440, 190, 1000, 560);
@@ -65,7 +71,7 @@ public partial class SelfTest
         await Click(At(Ground(a)), MouseButton.Left, shift: true);
         await Click(At(Ground(b)), MouseButton.Left, shift: true);
         Hold(Key.Shift, false);
-        await Until(() => Patrol().Count == 3, 60);
+        await Until(() => Patrol().Count == 3 && battle.Pending == null, 60);
         Check("M and two clicks with Shift make a patrol of three points", waits && Patrol() is { Count: 3, Circle: false } && steps.Count == 2 && battle.Pending == null, $"{waits} {Patrol()} {steps.Count}");
         int answers = battle.Routes.Answers;
         await Until(() => battle.Routes.Answers > answers + 1, 120);
@@ -131,12 +137,6 @@ public partial class SelfTest
         Check("Stop ends the escort", battle.Now.Ward[unit] < 0 && lines.StandingShown.Friends == 0);
 
         // By key, on a building. A click on the ground is refused.
-        battle.Paused = true;
-        await Frames(3);
-        int site = Enumerable.Range(0, map.Cells).Where(cell => world.CanPlace(world.Types.Find("barracks"), cell) && room.HasPoint(At(Ground(cell)))).MinBy(cell => map.Between(cell, a));
-        int house = world.Add(world.Types.Find("barracks"), 0, site);
-        battle.Paused = false;
-        await Until(() => battle.Now.Count > house && battle.Now.Alive[house], 60);
         await Tap(Key.Slash);
         waits = battle.Pending == OrderKind.Escort;
         int given = battle.OrdersGiven;
@@ -206,7 +206,7 @@ public partial class SelfTest
         battle.SelectOnly(unit);
         battle.SkipTo(Tide.FloodAt + 200);
         await Frames(6);
-        await Points(places.MaxBy(p => map.Between(p, map.CellAt((int)(battle.Now.Place[unit].X * 1000), (int)(battle.Now.Place[unit].Z * 1000)))), flat);
+        await Points(places.Where(p => room.HasPoint(At(Ground(p)))).MaxBy(p => Ground(p).DistanceTo(battle.Now.Place[unit])), flat);
         await Until(() => lines.StandingShown.LeftOut == 1, 200);
         Check("a point under water is left out, and there is no false alarm", lines.StandingShown is { Points: 3, LeftOut: 1 } && !lines.RedShown, $"{lines.StandingShown} {lines.RedShown}");
         Shoot("patrol-left-out");
