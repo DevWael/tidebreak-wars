@@ -30,6 +30,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// ShotAtStrike: Unit is who shoots, Other the number of the strike.
 /// Hacking, Hacked: Unit is the building, Other the hacker who breaks in or has stopped it. HackOver: it works again.
 /// Promoted: Unit has reached the level Other.
+/// Destroyed: Other is the player who did it, also when he hit his own unit, or -1 when nobody did.
 /// SideOut: Unit is the side that has lost its last building, while others go on.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);

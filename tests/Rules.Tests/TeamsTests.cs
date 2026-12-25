@@ -196,6 +196,29 @@ public class TeamsTests
         Assert.True(map.RetreatTime(0, Mover.Land, 325, near) > map.RetreatTime(1, Mover.Land, 325, near));
     }
 
+    [Fact]
+    public void Everybody_hears_who_destroyed_something()
+    {
+        Match match = Quiet("1v1v1");
+        World world = match.World;
+        world.KeepEvents = true;
+        int tank = Types.Find("halberd"), home = world.Map.Front(world.StartOf(0));
+        int victim = world.Add(tank, 0, home), hunter = world.Add(tank, 2, home + 6);
+        world.Mend(hunter, 10_000);
+        world.Health[victim] = 100;
+        int by = -2;
+        for (int t = 0; t < 600 && by == -2; t++)
+        {
+            world.Events.Clear();
+            match.Step();
+            foreach (Event e in world.Events) if (e.Kind == EventKind.Destroyed && e.Unit == victim) by = e.Other;
+        }
+        Assert.Equal(2, by);
+        world.Events.Clear();
+        world.Harm(hunter, int.MaxValue, 1);
+        Assert.Contains(world.Events, e => e.Kind == EventKind.Destroyed && e.Unit == hunter && e.Other == 1);
+    }
+
     [Theory]
     [InlineData("2v2v2", MatchMode.Bases, 3)]
     [InlineData("1v2v1", MatchMode.Vents, 1)]

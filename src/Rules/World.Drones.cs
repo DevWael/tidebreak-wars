@@ -27,22 +27,27 @@ public sealed partial class World
         return false;
     }
 
-    private bool IsCovered(int side, int x, int y)
+    private bool IsCovered(int side, int x, int y) => JammerAt(side, x, y) >= 0;
+
+    /// <summary>The first jammer of a side that covers a place, or -1.</summary>
+    private int JammerAt(int side, int x, int y)
     {
         foreach (int jammer in _jammers[side])
         {
             long dx = X[jammer] - x, dy = Y[jammer] - y, reach = JamsWithin(jammer);
-            if (dx * dx + dy * dy < reach * reach) return true;
+            if (dx * dx + dy * dy < reach * reach) return jammer;
         }
-        return false;
+        return -1;
     }
 
     /// <summary>Whether an enemy jammer is so near to a drone that it does not obey any more.</summary>
-    public bool IsJammed(int i)
+    public bool IsJammed(int i) => JammerOf(i) >= 0;
+
+    private int JammerOf(int i)
     {
-        if (!TypeOf(i).IsDrone) return false;
-        for (int side = 0; side < _jammers.Length; side++) if (side != Team[i] && _jammers[side].Count > 0 && IsCovered(side, X[i], Y[i])) return true;
-        return false;
+        if (!TypeOf(i).IsDrone) return -1;
+        for (int side = 0; side < _jammers.Length; side++) if (side != Team[i] && _jammers[side].Count > 0 && JammerAt(side, X[i], Y[i]) is >= 0 and var jammer) return jammer;
+        return -1;
     }
 
     /// <summary>Whether missiles at a unit lose their way, because a friend of it jams them.</summary>
@@ -54,12 +59,12 @@ public sealed partial class World
         if (Tick % WorkEvery != 0 || _jammers.All(j => j.Count == 0)) return;
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || !IsJammed(i)) continue;
+            if (!Alive[i] || JammerOf(i) is not (>= 0 and var jammer)) continue;
             Health[i] -= TypeOf(i).Health * JammedLoss * WorkEvery / Tide.TicksPerSecond;
             _lastHit[i] = Tick;
             if (Health[i] > 0) continue;
             LostInBattle[Team[i]]++;
-            Destroy(i, EventKind.Destroyed);
+            Destroy(i, EventKind.Destroyed, Player[jammer]);
         }
     }
 }

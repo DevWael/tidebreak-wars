@@ -224,11 +224,11 @@ public sealed partial class World
         if (Ammo[i] == 0) { Halt(i); NextWaypoint(i); } // one sortie for one order
     }
 
-    /// <summary>Aircraft that stand on a field burn with it.</summary>
-    private void BurnPads(int field)
+    /// <summary>Aircraft that stand on a field burn with it, by the hand of the same player.</summary>
+    private void BurnPads(int field, int by)
     {
         int id = IdOf(field);
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { LostInBattle[Team[i]]++; Destroy(i, EventKind.Destroyed); }
+            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { LostInBattle[Team[i]]++; Destroy(i, EventKind.Destroyed, by); }
     }
 }

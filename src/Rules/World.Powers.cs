@@ -4,7 +4,8 @@ namespace TidebreakWars.Rules;
 public sealed partial class World
 {
     /// <summary>Takes health away, in 1/100 of a hit point. Whoever has none left is lost in battle.</summary>
-    internal void Harm(int i, long amount)
+    /// <param name="by">The player who does it.</param>
+    internal void Harm(int i, long amount, int by = -1)
     {
         if (!Alive[i] || amount <= 0) return;
         Health[i] = (int)Math.Max(0, Health[i] - amount);
@@ -13,7 +14,7 @@ public sealed partial class World
         if (Health[i] > 0) return;
         if (Kind[i] != Mover.Fixed) LostInBattle[Team[i]]++;
         Shake(i);
-        Destroy(i, EventKind.Destroyed);
+        Destroy(i, EventKind.Destroyed, by);
     }
 
     private readonly int[] _blindUntil;     // the tick from which it can aim again
