@@ -9,6 +9,7 @@ uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               /
 uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
 uniform int house; // the paint that the model comes with and that becomes the team colour: 0 blue, 1 red, 2 teal
 uniform vec3 joints[8]; // the hip and knee of each leg, or the masts of the rotors
+uniform float fine; // 1: a model of tools/blender. Its shade is baked in, so paint may be darker than on the others and is still paint
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
@@ -118,7 +119,7 @@ void fragment() {
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
-	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
+	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
 	// Paint in the colour of the army that the model was made for.
 	float own = house == 0 ? colour.b - 1.35 * max(colour.r, colour.g * 0.8) : house == 1 ? colour.r - 1.7 * max(colour.g, colour.b) : (colour.g - 1.25 * colour.r) * 2.0;
 	if (walks > 0.5 && house == 1) own *= step(1.71, body.y); // the helmet, not the face
@@ -148,10 +149,10 @@ void fragment() {
 	if (country < 9.5) {
 		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.
 		float coarse = kind == 2 ? 2.6 : 1.0;
-		vec3 coat = coat_of(country, body, facing, coarse, far) * (0.30 + 1.25 * min(bright, 0.75));
+		vec3 coat = coat_of(country, body, facing, coarse, far) * mix(0.30 + 1.25 * min(bright, 0.75), 0.10 + 1.60 * min(bright, 0.85), fine);
 		coat = mix(colour.rgb * (walks > 0.5 ? vec3(1.25) : vec3(0.62, 0.62, 0.60)), coat, pale);
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
-		vec3 mark = side_mark(team, enemy, body, coarse, far) * (0.46 + 1.25 * min(bright * bright, 0.55)) + 0.02;
+		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.16 + 1.35 * min(bright, 0.75), fine) + 0.02;
 		painted = mix(coat, mark, trim) * (walks > 0.5 ? 2.3 : 1.15);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);

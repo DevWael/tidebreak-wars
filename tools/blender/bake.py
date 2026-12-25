@@ -1,0 +1,183 @@
+"""The second half of tools/blender: puts the shapes together, bakes them, paints the result and writes the files of the game."""
+import time
+
+import bpy
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from PIL import Image
+
+from kit import DENSE, FAR, FARTHER, NEAR, Oven, Soup, _object, save, seen_faces, soup_of, unwrap, write_glb
+from make_models import Spot, noise, smooth
+import paints
+
+
+DULL = {"dark", "rubber", "gun", "black", "rope", "blade", "tread"}    # even and dark: half as many points do
+
+
+def meet(model, quality):
+    """The shapes of one quality: a list of (shape, soup, number of the shape whose texture it wears)."""
+    made, where = [], {id(s): n for n, s in enumerate(model.shapes)}
+    for n, shape in enumerate(model.shapes):
+        first, last = shape.levels
+        if quality == DENSE and first > 0 or quality == NEAR and (shape.baked or first > 1) or quality == FAR and (shape.baked or last < 2):
+            made.append(None)
+        elif shape.mirror:
+            of = where[id(shape.mirror)]
+            base = made[of]
+            made.append((shape, base[1].mirrored(), base[2]))
+        else:
+            made.append((shape, soup_of(model, shape, quality), n if shape.stamp is None else shape.stamp))
+    return made
+
+
+def drop_hidden(made, below):
+    """Leaves out what nobody can see. Shapes that share a texture lose a triangle only when it is hidden on all of them."""
+    seen = {}
+    for part in {m[0].part for m in made if m}:
+        mine = [m for m in made if m and m[0].part == part]
+        places = np.concatenate([m[1].places for m in mine])
+        tree = BVHTree.FromPolygons(places.reshape(-1, 3).tolist(), np.arange(len(places) * 3).reshape(-1, 3).tolist())
+        shown, start = seen_faces(places, tree, below), 0
+        for _, soup, of in mine:
+            now = shown[start:start + len(soup.places)]
+            start += len(soup.places)
+            assert of not in seen or len(seen[of]) == len(now), "with m.same(...): two shapes are cut into different triangles"
+            seen[of] = seen.get(of, False) | now
+    for m in made:
+        if m:
+            m[1].shown = seen[m[2]]
+
+
+def grown(picture, known):
+    """Fills what is empty between the pieces with the colours beside it, so that small versions of the picture stay clean."""
+    levels, side = [(picture * known[..., None], known.astype(float))], len(picture)
+    while side > 1:
+        side //= 2
+        p, k = levels[-1]
+        fold = lambda x: x.reshape(side, 2, side, 2, -1).sum((1, 3))
+        p, k = fold(p), fold(k)[..., 0]
+        levels.append((p / np.maximum(k, 1e-9)[..., None] * (k > 0)[..., None], (k > 0).astype(float)))
+    full = levels[-1][0]
+    for p, k in levels[-2::-1]:
+        full = full.repeat(2, 0).repeat(2, 1)
+        full = np.where(k[..., None] > 0, p, full)
+    return full
+
+
+def build(model, out, ground=True, larger=1.0, quick=False, below=None):
+    """larger: a small thing is painted as if it were so many times its size. quick: a rough texture, to look at the shape."""
+    began = time.time()
+    model.hold = []
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    near, far, dense = meet(model, NEAR), meet(model, FAR), meet(model, DENSE)
+    below = not ground if below is None else below
+    drop_hidden(near, below)
+    drop_hidden(far, below)
+    side = model.size // (2 if quick else 1)
+    # One layout for both.
+    unique, starts, weights = [], [0], []
+    for made, fine in ((near, 1.0), (far, 0.62)):
+        for n, m in enumerate(made):
+            if m and m[2] == n and m[1].shown.any():
+                unique.append((made, n))
+                starts.append(starts[-1] + int(m[1].shown.sum()))
+                names = [model.paints[p].removeprefix("edge:") for p in np.unique(m[1].patch)]
+                weights.append(fine * (0.55 if all(name in DULL for name in names) else 1.0))
+    laid = unwrap(np.concatenate([made[n][1].places[made[n][1].shown] for made, n in unique]), np.array(starts), np.array(weights), side)
+    for (made, n), a, b in zip(unique, starts[:-1], starts[1:]):
+        soup = made[n][1]
+        soup.uv = np.zeros(soup.places.shape[:2] + (2,))
+        soup.uv[soup.shown] = laid[a:b]
+    for made in (near, far):
+        for m in made:
+            if m and m[1].uv is None and m[1].shown.any():
+                first = made[m[2]][1].uv
+                m[1].uv = first[:, ::-1] if m[0].mirror else first
+                if m[0].mirror and m[0].mirror.stamp is not None:
+                    m[1].uv = first[:, ::-1]
+    # What is baked, and what it is baked onto.
+    over = 1 if quick else 2
+    oven = Oven(side * over)
+    tags = lambda soup: np.concatenate([soup.local, np.repeat(soup.patch[:, None, None] + 1.0, 3, 1)], 2)
+    join = lambda soups, get: np.concatenate([get(s) for s in soups])
+
+    def dense_object(name, soups):
+        thing = _object(name, join(soups, lambda s: s.places), join(soups, lambda s: s.normals), join(soups, tags))
+        thing.data.materials.append(oven.paint)
+        return thing
+    everything = dense_object("dense", [m[1] for m in dense if m])
+    solid = dense_object("solid", [m[1] for m in dense if m and not m[0].thin])
+    if ground:
+        oven.ground = _object("ground", np.array([[[-90, 0, -90], [0, 0, 180], [90, 0, -90]]], float), np.zeros((1, 3, 3)) + [0, 1, 0])
+    size = (side * over,) * 2
+    data = {name: np.zeros(size + (3,), "f4") for name in ("place", "normal", "local", "edges", "shade", "bumps")}
+    far_away = np.zeros(size, bool)
+    for made, source, reach, rim, deep in ((near, everything, 0.035, 0.035, 0.12), (far, solid, 0.20, 0.10, 0.35)):
+        soups = [m[1] for n, m in enumerate(made) if m and m[2] == n and m[1].shown.any()]
+        if not soups:
+            continue
+        pick = lambda get: join(soups, lambda s: get(s)[s.shown])
+        light = _object("light", pick(lambda s: s.places), pick(lambda s: s.normals), pick(tags), pick(lambda s: s.uv))
+        oven.rim.inputs["Distance"].default_value, oven.deep.inputs["Distance"].default_value = rim / larger, deep / larger
+        own = oven.bake("local", light)
+        covered = own[..., 2] > FARTHER / 2
+        found = oven.bake("local", light, source, reach=reach / larger)
+        hit = (found[..., 2] > FARTHER + 0.5) & covered
+        put = lambda name, new, where: np.copyto(data[name], new, where=where[..., None])
+        put("local", own, covered)
+        put("local", found, hit)
+        for name in ("place", "normal"):
+            put(name, oven.bake(name, light), covered)
+            put(name, oven.bake(name, light, source, reach=reach / larger), hit)
+        data["edges"][covered], data["shade"][covered], data["bumps"][covered] = 1, 0.7, (0.5, 0.5, 1)
+        rims = oven.bake("edges", light, source, 4 if quick else 8, reach / larger, side).repeat(over, 0).repeat(over, 1)
+        put("edges", rims, hit & (rims[..., 0] > 0))
+        put("bumps", oven.bake("BUMPS", light, source, 1, reach / larger), hit)
+        bpy.context.scene.world = bpy.context.scene.world or bpy.data.worlds.new("sky")
+        bpy.context.scene.world.light_settings.distance = 5.0 / larger
+        # Shade is soft: half the size with more rays is quieter in the same time.
+        small = oven.bake("SHADE", light, source, 16 if quick else 48, reach / larger, side)
+        put("shade", small.repeat(over, 0).repeat(over, 1), hit & (small.repeat(over, 0).repeat(over, 1)[..., 0] > 0.004))
+        far_away |= covered & (made is far)
+        bpy.data.objects.remove(light)
+    baked = time.time()
+    colour, detail = paints.cover(model, data, far_away, larger, density=np.sqrt(area_of(unique)) * side * over)
+    known = data["local"][..., 2] > 0
+    if over > 1:
+        fold = lambda x: x.reshape(side, over, side, over, -1).mean((1, 3))
+        share = fold(known.astype(float))[..., 0]
+        colour, detail = (fold(p * known[..., None]) / np.maximum(share, 1e-9)[..., None] for p in (colour, detail))
+        known = share > 0
+    colour, detail = grown(colour, known)[::-1], grown(detail, known)[::-1]    # pictures begin at the top, Blender at the bottom
+    levels = []
+    for level in range(4):
+        rows = []
+        for m in (near if level < 2 else far):
+            if m and m[0].levels[0] <= level <= m[0].levels[1] and m[1].shown.any():
+                shape, s, _ = m
+                team = np.array([model.paints[p].endswith("team") for p in s.patch], float)
+                extra = np.stack([np.full(len(team), float(shape.part)), team], 1)[:, None].repeat(3, 1)
+                rows.append(np.concatenate([s.places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
+        if not rows:
+            continue
+        rows = np.concatenate(rows).reshape(-1, 10).astype("<f4")
+        _, first, same = np.unique(np.round(rows, 5), axis=0, return_index=True, return_inverse=True)
+        one = rows[first]
+        levels.append((level, [one[:, :3].copy(), one[:, 3:6].copy(), one[:, 6:8].copy(), one[:, 8:].copy(), same.reshape(-1).astype("<u4")]))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_glb(out.with_suffix(".glb"), levels, True)
+    byte = lambda p: (np.clip(p, 0, 1) * 255 + 0.5).astype("u1")
+    save(out.with_name(out.name + "_colour.webp"), byte(colour))
+    save(out.with_name(out.name + "_detail.webp"), byte(detail), 92)
+    bytes_ = sum(p.stat().st_size for p in out.parent.glob(out.name + "[._]*") if p.suffix in (".glb", ".webp"))
+    print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", dense {sum(len(m[1].places) for m in dense if m)}, "
+          f"{np.sqrt(area_of(unique)) * side:.0f} points a m, {bytes_ // 1024} KB, {baked - began:.0f} s + {time.time() - baked:.0f} s", flush=True)
+
+
+def area_of(unique):
+    """How much of the picture a square metre gets on the near levels."""
+    flat = lambda p: np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1).sum()
+    made, n = max((u for u in unique if u[0] is unique[0][0]), key=lambda u: flat(u[0][u[1]][1].places[u[0][u[1]][1].shown]))
+    soup = made[n][1]
+    uv = soup.uv[soup.shown]
+    return flat(np.concatenate([uv, np.zeros(uv.shape[:2] + (1,))], 2)) / flat(soup.places[soup.shown])
