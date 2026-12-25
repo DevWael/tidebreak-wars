@@ -102,10 +102,11 @@ STARTS = [
 # ---- Fortresses ----
 FORTS = [
     dict(name="Fortress of the Salt", style="desert", great=True, floor=9.6, corners=[(902, 902), (944, 868), (1012, 876), (1056, 914), (1052, 980), (986, 1010), (926, 996)], gates=[(3, 0.5), (4, 0.5), (1, 0.5)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
-    dict(name="Customs Rock", style="desert", great=False, floor=5.6, corners=[(690, 392), (732, 384), (752, 416), (738, 456), (694, 446)], gates=[(4, 0.5)], breaches=[(2, 0.5)], keep=None, inside=None, skirt=7),
-    dict(name="Cistern Cliff", style="desert", great=False, floor=8.6, corners=[(1492, 612), (1540, 600), (1562, 636), (1552, 676), (1494, 672)], gates=[(3, 0.5)], breaches=[(0, 0.5)], keep=None, inside=None, skirt=7),
-    dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1270, 1512), (1254, 1556), (1212, 1552)], gates=[(1, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
-    dict(name="Fort of the Wells", style="desert", great=False, floor=7.6, corners=[(356, 1168), (404, 1156), (428, 1186), (416, 1226), (362, 1222)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7)]
+    dict(name="Customs Rock", style="desert", kind="battery", to=(790, 420), great=False, floor=5.6, middle=(716, 424), size=33, gates=[(680, 424)], breaches=[(726, 462)], keep=None, inside=None, skirt=7),
+    dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=8.6, middle=(1524, 638), size=33, gates=[(1524, 680)], breaches=[(1520, 604)], keep=None, inside=None, skirt=7),
+    dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1262, 1506), (1262, 1572), (1218, 1578)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
+    dict(name="Fort of the Wells", style="desert", kind="ruin", great=False, floor=7.0, corners=[(354, 1168), (390, 1146), (432, 1164), (438, 1206), (404, 1232), (358, 1224)], gates=[(2, 0.5)], breaches=[(5, 0.5)], keep=None, inside=None, skirt=7)]
+SIDES = [(900, 950), (726, 462), (1520, 604), (1206, 1530), (354, 1196)]          # where each has its weak side
 WEAK = ["The western wall has fallen towards the ford. Tanks climb the breach from the salt at Ebb, and at Flood the sea stands in front of it.", "A gap in the wall towards the sill. At Flood the rock is an island.", "The creek below the cliff has undercut the northern wall. The tide fills it.",
         "The dry river has washed the western wall away. The Flood comes up the canyon.", "A gap in the wall towards the flats of the bay."]
 
@@ -125,9 +126,6 @@ CLOSED = {"dovecote", "water-tower", "clock-tower"}
 # Vents that belong to nobody: around the great fortress, in the mangroves and in the canyons of the south
 FREE_VENTS = [("Spur Vent", "field", (1100, 1036)), ("Island Vent", "flats", (1064, 740)), ("Mesa Vent", "flats", (700, 940)), ("Shoal Vent", "flats", (1050, 1190)), ("Mangrove Vent", "flats", (1272, 286)), ("East Canyon Vent", "field", (1480, 1656)), ("South Vent", "field", (1296, 1830)), ("West Canyon Vent", "field", (690, 1880))]
 MIDDLE_VENTS = ["Customs Vent", "Lagoon Vent", "Cistern Vent", "Slot Vent", "Caravan Vent", "Old Shore Vent", "Wells Vent", "Dune Vent"]      # one between each start and the next
-
-# How high the pieces of the fortresses stand in the pictures of the tool: wide, deep, high, colour
-big.BLOCKS.update({"desert-wall": (8, 4.4, 8, "a5714c"), "desert-tower": (10.4, 10.4, 11, "8f5c3c"), "desert-gate": (22, 10, 13, "7d4c32"), "desert-breach": (5, 4, 3, "a5714c"), "desert-keep": (30, 24, 17, "e6dcc8"), "desert-watch": (9.6, 9.6, 15, "e6dcc8"), "desert-barracks": (16, 8, 7, "d9c8a8")})
 
 
 # ---- Tools ----
@@ -390,11 +388,11 @@ def build():
         # They stand on crags: the ground falls away within one cell of the rules, so that nobody drives along the face of the rock from a gate to the gap.
         near, level = f["level"] > 0, f["level"] > 0.985
         crag = in_cells(near & (nd.distance_transform_edt(~level) * tools.GRID < np.maximum(0.1, 6 * noise(x, z, 17, SEED + 38, 2))))
-        on_way = nd.distance_transform_edt(f["way"] < 0.3) * tools.GRID < 13
+        on_way = nd.distance_transform_edt((np.maximum(f["way"], f["rubble"]) < 0.3) | level) * tools.GRID < 13
         height = np.where(near & ~on_way, np.where(crag, fort["floor"], height), f["height"]).astype(np.float32)
         built = np.maximum(built, f["built"])
         r["forts"].append({q: f[q] for q in ("things", "gates", "breaches", "plan")})
-        for q, field in (("way", f["way"]), ("level", crag.astype(np.float32)), ("court", f["court"].astype(np.float32))):
+        for q, field in (("way", f["way"]), ("level", crag.astype(np.float32)), ("court", f["court"].astype(np.float32)), ("rubble", f["rubble"]), ("grass", f["grass"])):
             r["fort_" + q] = np.maximum(r.get("fort_" + q, 0), field)
     # ---- Quicksand: where the salt is wet below, around the brine pools and in patches along the shore of the lake ----
     soft = step(0.30, 0.42, noise(x, z, 58, SEED + 36, 3)) * step(2, 9, lake) * step(44, 26, lake)
@@ -537,11 +535,14 @@ def paint(w, r):
     pic = lerp(pic, country("4e2f22", "4e2f22", "4e2f22", "4e2f22", "4e2f22", "5c4630"), 0.75 * step(0, 1, blur(r["fort_level"], 3) * 2) * (1 - court) * (r["fort_way"] < 0.3))            # a dark foot of shadow and rubble makes them stand out
     pic = lerp(pic, lerp(c3("cdbd9e") * ones, c3("ece2cc"), 0.5 + ragged), 0.92 * court)
     pic = lerp(pic, c3("a08258"), 0.7 * r["fort_way"] * (1 - 0.6 * court))
+    pic = lerp(pic, lerp(c3("6f7038") * ones, c3("8e8a4a"), 0.5 + ragged), 0.8 * r["fort_grass"])
+    heap = step(0.25, 0.65, r["fort_rubble"] + 0.25 * fine)
+    pic = lerp(pic, lerp(c3("8a5638") * ones, c3("c08a62"), 0.5 + 0.9 * fine + 0.3 * small), 0.92 * heap)             # stones in the colour of the walls
     pic *= (1 + 0.05 * fine)[..., None]
     r["high"] = high
     inland = step(4, 24, ashore) * (1 - white)
     more = dict(steep=np.maximum(face, 0.6 * high * cracks), white=white * (1 - q), sand=sand, plain=inland, stones=np.maximum(stones * inland, 0.7 * talus), bed=bed * (1 - white), damp=np.clip(np.maximum(step(0.3, -0.2, h) * step(0, 10, np.maximum(lake, r["lagoon"])), 0.6 * damp * (1 - white)), 0, 1),
-                trodden=np.clip(np.maximum.reduce([track, r["fort_way"], people, 0.6 * yard]), 0, 1), shallow=step(10, -4, ashore) * step(-3.5, -1.5, h) * (1 - white), court=court)
+                trodden=np.clip(np.maximum.reduce([track, r["fort_way"], people, 0.6 * yard]), 0, 1), court=court * (1 - r["fort_grass"]), heap=heap)
     return np.clip(pic, 0, 1).astype(np.float32), more
 
 
@@ -567,6 +568,7 @@ def ground(w, r):
     lay("rock", (share(r["high"]) > 0.5) & (share(noise(w.x, w.z, 44, SEED + 80, 3)) > 0.20))
     lay("rock", (share(slope(blur(r["height"], 1))) > 0.42) & (h > 1.6) & (share(r["sandy"]) < 0.4) & (share(r["crescent"]) < 0.3))
     lay("sand", share(r["tongue"]) > 0.5)
+    lay("rock", share(r["fort_rubble"]) > 0.5)
     lay("road", (lake > 0) & (share(r["lanes"]) < 5) & (h > 0.1))                # caravans have beaten tracks over the salt
     lay("quicksand", share(r["quick"]) > 0.5)
     lay("mangrove", share(r["mangrove"]) > 0.5)
@@ -586,7 +588,7 @@ def plan(w, r, h, kind):
     from concurrent.futures import ThreadPoolExecutor
     out = {"title": "Salt Coast", "about": "A desert coast. Canyons and dry rivers run down to a salt lake that the sea fills through one narrow inlet. At Ebb it is a white plain and the fastest way to everybody, with quicksand at its rims. At Flood it is a sea, and tanks take the roads around it.",
            "starts": [{**{k: s[k] for k in ("name", "land", "sea", "harbour", "front")}, "landReach": 42, "seaReach": 24} for s in STARTS],
-           "forts": [{**f["plan"], "breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)], "bridges": [], "vents": [], "salvage": [],
+           "forts": [{**f["plan"], "breaches": f["breaches"], "weak": {"place": min(f["breaches"], key=lambda b: math.dist(b, want)), "opens": "Ebb", "how": how}} for f, how, want in zip(r["forts"], WEAK, SIDES)], "bridges": [], "vents": [], "salvage": [],
            "lands": [["Salt lake", "White salt carries everybody at Ebb. At Flood it is a sea."], ["Quicksand", "Dark patches at the rims of the lake and around brine pools. Never stop there."], ["Sills and strands", "Shallow bars where tanks wade through and ships just float over: sills at Ebb, strands at Flood."],
                      ["Dunes", "Loose sand slows everybody. The crests hide you from the other side."], ["Tableland", "High and dry. Up lead canyons, and tongues of sand that the wind has heaped against the cliffs."], ["Reef and mangrove", "Ships cross the reef only at Flood. Hovercraft and soldiers hide in the mangrove."]]}
     field = check.Land(h, kind, out)
@@ -676,7 +678,7 @@ def stuff(w, r, more):
     lay("salt", more["white"])
     lay("mud", np.maximum(0.85 * more["damp"], r["quick"]))
     lay("soil", np.maximum(0.8 * more["trodden"], 0.7 * r["grove"]))
-    lay("rock", np.maximum(more["steep"], 0.8 * r["reef"]))
+    lay("rock", np.maximum.reduce([more["steep"], 0.8 * r["reef"], more["heap"]]))
     lay("paving", 0.9 * more["court"])
     return share
 
@@ -696,12 +698,12 @@ def things(w, r):
     add("palm", 0.95 * r["grove"] * away, 420000, (0.75, 1.25), 0.1, gap=5.0)
     walls = blur((r["built"] > 0).astype(np.float32), 1.5) < 0.02
     add("palm", np.where((r["mound"] > -8) & walls & (r["road"] < -7) & (h > 2) & away, 0.12, 0), 260000, (0.7, 1.1), 0.1, gap=8)
-    add("palm", np.where((r["fort_court"] > 0.5) & walls & (r["fort_way"] < 0.02) & (noise(x, z, 16, SEED + 86, 2) > 0.25), 0.22, 0), 300000, (0.7, 1.0), 0.1, gap=6)
     add("mangrove", 0.95 * r["mangrove"], 420000, (0.7, 1.2), 0.1, gap=4.2)
     dots = np.where((r["land"] > 24) & (r["sandy"] < 0.2) & (r["lake"] < -8) & (r["above"] < 0.5) & (h > 2.2) & clear, 0.02 + 0.10 * step(0.1, 0.6, noise(x, z, 50, SEED + 85, 3)) + 0.12 * (r["valley"] > -12), 0)
     add("shrub", dots, 260000, (0.2, 0.42), 0.03)
     add("rocks", foot * 0.35 * away, 90000, (0.4, 1.0), 0.2, power=2, gap=6)
     add("boulder", foot * 0.40 * away, 90000, (0.4, 1.3), 0.3, power=2, gap=5)
+    add("rocks", 0.5 * step(0.4, 0.7, r["fort_rubble"]), 90000, (0.18, 0.5), 0.3, power=2, gap=3.4)
     add("stone", foot * 0.8, 200000, (0.3, 1.1), 0.1, power=2)
     add("stone", np.where((r["above"] > 1) & clear & (lean < 0.4), 0.10, 0), 200000, (0.3, 0.9), 0.1, power=2)
     add("coral", np.where((r["reef"] > 0.5) & (h < 0.9), 0.35, 0), 160000, (0.7, 1.8), 0.1, gap=4)
