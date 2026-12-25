@@ -48,9 +48,9 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 
 `dotnet run -c Release --project src/SpeedTest -- medals 14 Admiral` plays whole matches, with a computer in the place of the player, and says which medals each match would have brought.
 
-With a computer on Hard or Admiral as the player, 466 matches on the normal sea and 126 on Slow, on Wadden Sea and White Sea, brought this:
+With a computer on Hard or Admiral as the player, 437 matches on the normal sea and 126 on Slow, on Wadden Sea and White Sea, brought this:
 
-- 18 of the 19 medals for a single match were won by a computer at least once, on each of the two seas. The rarest on the normal sea were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5). On Slow it was Swift as the Tide (1 of 23 wins with bases on Hard, in 11.9 minutes; on the normal sea the fastest took 8.8 minutes).
+- 18 of the 19 medals for a single match were won by a computer at least once, on each of the two seas. The rarest on the normal sea were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5). On Slow it was Swift as the Tide (1 of 34 wins with bases on Hard or better, in 11.9 minutes; on the normal sea the fastest took 8.8 minutes).
 - **New Owner** never came up, because the computer takes no buildings with engineers. `WitnessTests` plays it.
 - **The Long Swell** came up by itself. **Both Tides, Two Flags, Five Shores and Ten Flags** need several matches and ask for nothing else than wins.
 
