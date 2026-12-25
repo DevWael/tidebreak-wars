@@ -1004,10 +1004,16 @@ public partial class SelfTest(Main main) : Node
         Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
         Video.Set(Setting.InterfaceSize, 4);
         await Frames(4);
+        Shoot("setup-sea-large");
+        Check("the largest text still fits the line with the rules", Fits());
+        await Press("Change rules");
+        await Frames(3);
         Shoot("rules-sea-large");
         Check("the largest text still fits the rules", Fits());
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(4);
+        await Press("Change rules");
+        await Frames(3);
         await Press("Off, high water");
         await Press("Done");
         await Frames(3);

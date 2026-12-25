@@ -161,15 +161,15 @@ public sealed partial class SetupScreen : Control
     private void AddRules(VBoxContainer into)
     {
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
-        HBoxContainer row = Menu.Row(panel, 20);
+        HBoxContainer row = Menu.Row(panel, _tight ? 11 : 20);
         Menu.Heading(row, "Rules", 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
         foreach (string icon in (ReadOnlySpan<string>)["base", "wave", "vent", "fog", "nuclear"])
         {
             row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
-            HBoxContainer rule = Menu.Row(row, 12);
+            HBoxContainer rule = Menu.Row(row, _tight ? 7 : 12);
             rule.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            Menu.Sign(rule, icon, 26, Menu.Sea);
-            _rules.Add(Menu.Words(rule, "", 20, Menu.Ink, Look.Strong));
+            Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
+            _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
         }
         Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear");
     }
@@ -308,7 +308,7 @@ public sealed partial class SetupScreen : Control
         _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
         _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
         _marks.QueueRedraw();
-        _rules[0].Text = MatchChoice.Bases ? "With bases, 20 to 25 minutes" : "Vents only, 8 to 10 minutes";
+        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 8 to 10 minutes");
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
