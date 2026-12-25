@@ -143,7 +143,7 @@ public sealed partial class Bot
         int best = -1, bestValue = least, region = _world.Map.Region(_world.Kind[scout], _world.CellOf(scout));
         bool hasAll = Enumerable.Range(0, _vents.Length).All(KnowsVent);
         // Everything comes in pairs, one for each side. So who has found one vent knows about where the other is.
-        int[] hints = [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
+        int[] hints = _world.Map.Plan.Starts.Length > 2 ? [] : [.. Enumerable.Range(0, _vents.Length).Where(v => !KnowsVent(v) && KnowsVent(_vents.Length - 1 - v)).Select(v => _world.Map.Mirror(VentCell(_vents.Length - 1 - v)))];
         int wide = _view.Land.UsedWide, high = _view.Land.UsedHigh;
         for (int cy = step / 2; cy < high; cy += step)
             for (int cx = step / 2; cx < wide; cx += step)

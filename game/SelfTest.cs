@@ -81,6 +81,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.

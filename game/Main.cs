@@ -70,7 +70,11 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
-        else if (arguments.Contains("--skirmish")) LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map }); // straight into a match, for example with --map=practice-eight
+        else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
+        {
+            MatchChoice.Load();
+            LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+        }
         else ShowHome();
     }
 

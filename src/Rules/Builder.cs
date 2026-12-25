@@ -447,7 +447,7 @@ public sealed partial class Builder
     {
         int tick = _world.Tick;
         for (int n = 0; n < _looked.Length; n++) if (LookAt(n) is var cell && (cell < 0 || View.Sees(cell))) _looked[n] = tick;
-        int enemyHome = _world.Map.Mirror(Base);
+        int enemyHome = _world.Map.Plan.Starts.Length == 2 ? _world.Map.Mirror(Base) : _world.Map.Home(1 - _side, Mover.Land);
         foreach (int scout in _mine)
         {
             if (_world.TypeOf(scout).Role != Role.Scout) continue;
