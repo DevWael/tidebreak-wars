@@ -43,7 +43,7 @@ public sealed record PlayedMatch
     public string Weapons { get; init; } = "";
     public bool UnlimitedMoney { get; init; }
     public bool MapKnown { get; init; }
-    /// <summary>How fast the sea came and went, or that it stood still. Until there is a choice, it is always the normal tide.</summary>
+    /// <summary>How fast the sea came and went, or that it stood still: the name of a <see cref="SeaSpeed"/>. Matches from before the choice had the normal tide.</summary>
     public string Sea { get; init; } = "Normal";
     public int PointsToWin { get; init; }
     public int LeadChanges { get; init; }
@@ -60,12 +60,13 @@ public sealed record PlayedMatch
     [JsonIgnore] public long TheirsToSea => Teams.Where((_, team) => team != Own.Team).Sum(t => (long)t.LostToSea);
     [JsonIgnore] public long TheirsInBattle => Teams.Where((_, team) => team != Own.Team).Sum(t => (long)t.LostInBattle);
 
-    /// <summary>How many times slower than the normal tide the sea came and went. 0 when it stood still, or when this version does not know that sea.</summary>
-    [JsonIgnore] public int SeaSlower => Sea switch { "Normal" => 1, "Slow" => 2, "VerySlow" => 4, _ => 0 };
+    /// <summary>The tide of this match, or null when the sea stood still or when this version does not know that sea.</summary>
+    [JsonIgnore] public SeaClock? Clock => Enum.TryParse(Sea, out SeaSpeed speed) && speed.ToString() == Sea && new SeaClock(speed) is { Still: false } clock ? clock : null;
+    private int Ticks => (int)Math.Round(Seconds * Tide.TicksPerSecond);
     /// <summary>What the sea did when the match ended, or null when it stood still.</summary>
-    [JsonIgnore] public TidePhase? LastPhase => SeaSlower == 0 ? null : Tide.Phase((int)Math.Round(Seconds * Tide.TicksPerSecond) / SeaSlower);
+    [JsonIgnore] public TidePhase? LastPhase => Clock?.Phase(Ticks);
     /// <summary>How many Floods the match has seen from their first to their last moment.</summary>
-    [JsonIgnore] public int Floods => SeaSlower == 0 ? 0 : (int)(((long)Math.Round(Seconds * Tide.TicksPerSecond) / SeaSlower + Tide.Cycle - Tide.FallingAt) / Tide.Cycle);
+    [JsonIgnore] public int Floods => Clock is { } clock ? (Ticks / clock.Slower + Tide.Cycle - Tide.FallingAt) / Tide.Cycle : 0;
 
     /// <summary>The level of the best computer among the enemies, or nothing.</summary>
     [JsonIgnore] public string Level => Enemies.Select(e => e.Computer).OfType<string>().MaxBy(Rank) ?? "";
@@ -94,7 +95,7 @@ public sealed record PlayedMatch
             Result = match.Winner == setup.Players[me].Side ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
-            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
+            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders, Deeds = deeds,
         };
     }

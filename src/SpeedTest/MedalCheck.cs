@@ -8,7 +8,7 @@ using TidebreakWars.Rules;
 internal static class MedalCheck
 {
     /// <param name="only">Matches with bases or for vents, or all when empty.</param>
-    public static int All(int count, ulong from, string map, string only, BotLevel level, ParallelOptions parallel)
+    public static int All(int count, ulong from, string map, SeaSpeed sea, string only, BotLevel level, ParallelOptions parallel)
     {
         BotLevel[] enemies = [BotLevel.Medium, BotLevel.Hard, BotLevel.Admiral];
         var played = new PlayedMatch?[enemies.Length * count * 2];
@@ -21,7 +21,7 @@ internal static class MedalCheck
             string[] countries = [.. Country.All.Select(c => c.Id)];
             var levels = new BotLevel[2];
             (levels[me], levels[1 - me]) = (level, enemies[e]);
-            MatchSetup setup = (bases ? MatchSetup.Bases(seed, levels[0], levels[1]) : MatchSetup.Duel(seed, levels[0], levels[1])) with { Map = map };
+            MatchSetup setup = (bases ? MatchSetup.Bases(seed, levels[0], levels[1]) : MatchSetup.Duel(seed, levels[0], levels[1])) with { Map = map, Sea = sea };
             var match = new Match(setup.With(countries[m % countries.Length], countries[(m * 3 + 5) % countries.Length]));
             match.World.KeepEvents = true;
             var witness = new Witness(me);
@@ -29,7 +29,7 @@ internal static class MedalCheck
             if (match.Winner >= 0) played[n] = PlayedMatch.Of(match, me, [], DateTime.UnixEpoch.AddHours(n), "", 0, witness.Deeds);
         });
         PlayedMatch[] all = [.. played.OfType<PlayedMatch>()];
-        Console.WriteLine($"{all.Length} matches on {map}, a computer on {level} as the player: {all.Count(m => m.Won)} won");
+        Console.WriteLine($"{all.Length} matches on {map} with the sea on {sea}, a computer on {level} as the player: {all.Count(m => m.Won)} won");
         foreach (var group in all.GroupBy(m => (m.Kind, m.Level)))
             Console.WriteLine($"  {group.Key.Kind} against {group.Key.Level}: {group.Count(m => m.Won)} of {group.Count()} won, {group.Min(m => m.Seconds) / 60:F1} to {group.Max(m => m.Seconds) / 60:F1} minutes");
         foreach (Medal medal in Medal.All)

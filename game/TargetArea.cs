@@ -24,7 +24,7 @@ public sealed partial class TargetArea(Terrain terrain, Color colour) : Node3D
         if (line)
         {
             var top = new Vector2(1000, 1000);
-            if (power.Works == Works.Wave) top = new Vector2(Match.TopOfWave(power, hits, 0), Match.TopOfWave(power, hits + power.Lasts, power.Length)) / 1000;
+            if (power.Works == Works.Wave) top = new Vector2(Match.TopOfWave(terrain.Tides, power, hits, 0), Match.TopOfWave(terrain.Tides, power, hits + power.Lasts, power.Length)) / 1000;
             _spots[0].ShowLine(places[0], places[1], power.Aim == Aim.Way, power.Inner / 1000f, power.Outer / 1000f, level, strength, turn, top);
             return;
         }

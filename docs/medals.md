@@ -6,7 +6,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 
 - Only finished matches count, as for [your record](record.md). Medals are counted from the saved matches again each time. No total is saved, so deleting the record deletes the medals too.
 - Silver medals ask for Medium or better, gold and pearl ones for Hard or an Admiral. Only Ten Flags is gold and asks for Medium. With several enemies the level of the best one counts, and your side may not have more players than all enemies together.
-- A medal about the tide needs a sea that moves. A slower sea is fine, one that stands still is not.
+- A medal about the tide needs a sea that moves. It can be won on Slow, the usual one, as well as on Normal, but not on one that stands still. Times in a medal are the same for every sea.
 - "Lost to the sea" is what the record counts so: drowned, sunk in quicksand, or fallen with a bridge.
 - With a partner, vents, destroyed enemies and losses to the sea are those of the whole team. Wrecks, ranks, taken and lost buildings are your own.
 - What was won stays won. Later defeats take nothing away.
@@ -38,13 +38,11 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Gold | From the Ruins | Win with bases on Hard or better, although you lost 4 buildings. |
 | Gold | Ten Flags | Win with ten different countries, on Medium or better. |
 | Pearl | Admiral of the Shore | Win a match with bases against an Admiral. |
-| Pearl | Before the Second Flood ~ | Win with bases on Hard or better in less than 12 minutes. |
-| Pearl | Nothing for the Sea ~ | Beat an Admiral through two whole Floods, without a unit lost to the sea. |
+| Pearl | Swift as the Tide ~ | Win with bases on Hard or better in less than 12 minutes. |
+| Pearl | Nothing for the Sea ~ | Beat an Admiral with bases after a whole Flood, with no unit lost to the sea. |
 | Pearl | Not One Stone | Beat an Admiral with bases, without a building lost. |
 | Pearl | Two to One | Win for vents against an Admiral, with at least twice his points. |
 | Pearl | The Long Swell | Win five matches in a row on Hard or better. Easier ones do not count. |
-
-"Before the Second Flood" gets its name from the normal sea, which floods for the second time after 12 minutes. On a slower sea it is 12 minutes too.
 
 ## Can they all be won?
 
@@ -54,7 +52,7 @@ In 437 such matches on two maps, with a computer on Hard or Admiral as the playe
 
 - 18 of the 19 medals for a single match were won by a computer at least once. The rarest were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5).
 - **New Owner** never came up, because the computer takes no buildings with engineers. `WitnessTests` plays it.
-- **Before the Second Flood** was won in 12 matches. The fastest win on Hard took 8.8 minutes.
+- **Swift as the Tide** was won in 12 matches. The fastest win on Hard took 8.8 minutes.
 - **The Long Swell** came up by itself. **Both Tides, Two Flags, Five Shores and Ten Flags** need several matches and ask for nothing else than wins.
 
 These numbers also changed the medals. A first version of The Sea as Ally asked for four enemy units, and no computer ever loses that many to the sea. Another medal asked for a win after the enemy had fired a weapon of mass destruction. In 113 wins with bases that did not happen once, so From the Ruins took its place.
@@ -77,5 +75,5 @@ These numbers also changed the medals. A first version of The Sea as Ally asked 
 - **The daily challenge** needs the day as a fact of the match. A medal for a row of days is a counter like `Row`.
 - **King of the harbour** works with the medals that are there. "Beat three enemies alone" can be built from `Players`.
 - **More than two teams:** the event `Destroyed` does not say who did it. So in such a match destroyed enemies and buildings count for nobody, and Sand and Sea and High-Water Raid cannot be won there. To change that, put the player who fired into the event, and count only those of the own team in `Witness.NoteEvents`.
-- **Save and load** has to save the `Witness` with the match. It has no way to do so yet: its private fields have to be written and read. A witness that has missed a single tick says that it knows nothing, and the match then counts like an old one.
-- **Another speed of the sea** needs two things: its number in `PlayedMatch.SeaSlower` (a name that is not there counts as a sea that stands still), and in `Witness.Note` the phase from the clock of that match and not from `Tide.Phase`.
+- **Save and load** has to save the `Witness` with the match. It has no way to do so yet: its private fields have to be written and read. A witness that has missed a single tick says that it knows nothing, and the match then counts like an old one. A medal that must not be won in a loaded match needs a fact such as `Loaded` in `PlayedMatch`, and asks for it in its condition.
+- **Another speed of the sea** needs nothing here: `PlayedMatch.Clock` and the witness ask `SeaClock`. A name that this version does not know counts as a sea that stands still.

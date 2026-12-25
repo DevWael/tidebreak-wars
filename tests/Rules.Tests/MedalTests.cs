@@ -10,7 +10,7 @@ namespace TidebreakWars.Rules.Tests;
 public class MedalTests
 {
     private const string Easy = "Easy", Medium = "Medium", Hard = "Hard", Admiral = "Admiral";
-    private const double AtFlood = 300, AtEbb = 540, OneFlood = 391, TwoFloods = 480 + 391;
+    private const double AtFlood = 300, AtEbb = 540, OneFlood = 391;
 
     private static PlayedMatch Match(string level, PlayedDeeds? deeds = null, bool bases = true, bool won = true, double seconds = 1300, int lost = 1, int theirs = 0, int points = 0, int against = 0, string country = "france", string map = "Wadden Sea") =>
         Played.One(1, won ? PlayedMatch.Win : PlayedMatch.Loss, seconds, country, level, map, bases ? "Bases" : "Vents") with
@@ -42,8 +42,8 @@ public class MedalTests
         ["from-the-ruins"] = ([Match(Hard, new() { BuildingsLost = 4 })], [[Match(Hard, new() { BuildingsLost = 3 }), Match(Hard, new() { BuildingsLost = 3 })], [Match(Medium, new() { BuildingsLost = 4 })], [Match(Hard, new() { BuildingsLost = 4 }, bases: false)], [Match(Hard, new() { BuildingsLost = 4 }, won: false)]]),
         ["ten-flags"] = (Many(10, n => Match(Medium, country: Flags[n])), [Many(20, n => Match(Medium, country: Flags[n % 9])), Many(10, n => Match(n == 5 ? Easy : Medium, country: Flags[n]))]),
         ["admiral"] = ([Match(Admiral)], [[Match(Hard)], [Match(Admiral, bases: false)], [Match(Admiral, won: false)]]),
-        ["second-flood"] = ([Match(Hard, seconds: 719)], [[Match(Hard, seconds: 720)], [Match(Medium, seconds: 500)], [Match(Hard, seconds: 500, bases: false)], [Match(Hard, seconds: 500, won: false)]]),
-        ["nothing-for-the-sea"] = ([Match(Admiral, seconds: TwoFloods, lost: 0)], [[Match(Admiral, seconds: 868, lost: 0)], [Match(Admiral, lost: 1)], [Match(Hard, lost: 0)], [Match(Admiral, lost: 0, won: false)]]),
+        ["swift-tide"] = ([Match(Hard, seconds: 719)], [[Match(Hard, seconds: 720)], [Match(Medium, seconds: 500)], [Match(Hard, seconds: 500, bases: false)], [Match(Hard, seconds: 500, won: false)]]),
+        ["nothing-for-the-sea"] = ([Match(Admiral, seconds: OneFlood, lost: 0)], [[Match(Admiral, seconds: 389, lost: 0)], [Match(Admiral, lost: 0, bases: false)], [Match(Admiral, lost: 1)], [Match(Hard, lost: 0)], [Match(Admiral, lost: 0, won: false)]]),
         ["not-one-stone"] = ([Match(Admiral, new())], [[Match(Admiral, new() { BuildingsLost = 1 })], [Match(Hard, new())], [Match(Admiral, new(), bases: false)], [Match(Admiral, new(), won: false)]]),
         ["two-to-one"] = ([Match(Admiral, bases: false, points: 1000, against: 500)], [[Match(Admiral, bases: false, points: 1000, against: 501)], [Match(Hard, bases: false, points: 1000)], [Match(Admiral, points: 1000)]]),
         ["long-swell"] = ([.. Many(4, _ => Match(Hard)), Match(Easy, won: false), Match(Hard) with { Result = "left" }, Match(Admiral, bases: false)], [[.. Many(4, _ => Match(Hard)), Match(Hard, won: false), .. Many(4, _ => Match(Hard))], Many(9, n => Match(n % 5 == 4 ? Medium : Hard))[..5]]),
@@ -95,10 +95,10 @@ public class MedalTests
     {
         PlayedMatch[] wins = Cases[id].Wins;
         bool tide = Medal.Find(id)!.Tide;
-        foreach (string still in new[] { "LowWater", "HighWater", "Unknown", "" }) Assert.Equal(!tide, State(id, At(still, wins)).Won != null);
+        foreach (string still in new[] { "LowWater", "HighWater", "Unknown", "0", "" }) Assert.Equal(!tide, State(id, At(still, wins)).Won != null);
         // A slower sea moves too. A match that long has seen as many tides as the one on a normal sea.
         foreach ((string sea, int slower) in new[] { ("Slow", 2), ("VerySlow", 4) })
-            Assert.NotNull(State(id, [.. wins.Select(m => m with { Sea = sea, Seconds = id == "second-flood" ? m.Seconds : m.Seconds * slower })]).Won);
+            Assert.NotNull(State(id, [.. wins.Select(m => m with { Sea = sea, Seconds = id == "swift-tide" ? m.Seconds : m.Seconds * slower })]).Won);
     }
 
     [Theory, MemberData(nameof(Ids))]
@@ -156,7 +156,7 @@ public class MedalTests
         Assert.Equal(22, State("sand-and-sea", Match(Medium, new() { EbbKills = 40, FloodKills = 7 })).Progress);
         Assert.Equal(4, State("long-swell", [.. Many(4, _ => Match(Hard)), Match(Hard, won: false), Match(Hard)]).Progress);
         Assert.Equal("1 unit lost to the sea", State("dry-boots", Match(Medium, lost: 3), Match(Medium, lost: 1), Match(Easy, lost: 0), Match(Medium, lost: 2)).Closest);
-        Assert.Equal("12:05 minutes", State("second-flood", Match(Hard, seconds: 900), Match(Hard, seconds: 725.9), Match(Hard, seconds: 100, won: false)).Closest);
+        Assert.Equal("12:05 minutes", State("swift-tide", Match(Hard, seconds: 900), Match(Hard, seconds: 725.9), Match(Hard, seconds: 100, won: false)).Closest);
         Assert.Equal("2 buildings lost", State("not-one-stone", Match(Admiral, new() { BuildingsLost = 2 }), Match(Admiral)).Closest);
         Assert.Equal("1,000 to 640", State("two-to-one", Match(Admiral, bases: false, points: 1000, against: 640)).Closest);
         Assert.All(Medal.Count([]), s => Assert.Equal((null, 0, ""), (s.Won, s.Progress, s.Closest)));

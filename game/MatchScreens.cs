@@ -58,10 +58,11 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Fact("person", "Enemy", $"The computer, {battle.Level}");
         Fact("attack", "Your goal", battle.Base != null ? "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
         // The sea now, as it looks in this phase, and what to do about it.
-        TidePhase phase = Tide.Phase(now.Tick);
+        SeaClock clock = battle.Tides;
+        TidePhase phase = clock.Phase(now.Tick);
         TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
         sea.SizeFlagsVertical = SizeFlags.ExpandFill;
-        sea.AddChild(new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(Tide.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
+        sea.AddChild(clock.Still ? new SeaNow(MatchChoice.NameOf(clock.Speed), "The sea stands still", phase == TidePhase.Ebb ? "The seabed stays dry. Tanks cross it all the time, ships keep to the channels." : "Open sea all the time. Ships reach the shore, tanks stay on high ground.") : new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
         {
             TidePhase.Ebb => "The seabed is dry. Now your tanks can cross it.",
             TidePhase.Rising => "The water comes in. Get your tanks off the sand.",
@@ -168,7 +169,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         HBoxContainer over = Menu.Row(course, 12);
         Menu.Tag(over, battle.Base == null ? "Points over time" : "Brine-fire over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Level}", 18, new Color("d3e2ea"));
-        course.AddChild(new Chart(battle.Course) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
+        course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         // With large text the news need the room of the tip.
         if (!tight || medals.Length == 0 || news.Length == 0 || Records.Book.Unsaved) AddTip();
 
@@ -312,12 +313,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
     private string Tip(bool won, Snapshot now)
     {
-        if (now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
+        if (!battle.Tides.Still && now.LostToWater[0] > 0 && now.LostToWater[0] * 4 >= now.LostInBattle[0]) return $"The sea took {now.LostToWater[0]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
         if (battle.Base != null && battle.Match.Players[0].Earned < battle.Match.Players[1].Earned) return "The enemy earned more brine-fire. Put an extractor on one more vent before you build the second factory.";
         if (now.VentsTaken[0] < now.VentsTaken[1]) return "The enemy took more vents. Send two fast units to the nearest free vents as soon as the match starts.";
         if (now.LostInBattle[0] > now.LostInBattle[1]) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";
         if (won && battle.Level < BotLevel.Admiral) return $"A clear win. On {battle.Level + 1} the computer gives you a better fight.";
-        return won ? "Try another country. Each one likes another part of the tide." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
+        return won ? "Try another country. Each one likes another part of the tide." : battle.Tides.Still ? "Attack where the enemy cannot help, and where nothing stands in your way." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
     }
 
     /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
@@ -379,7 +380,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     }
 
     /// <summary>Points or brine-fire of both sides from the start to the end, and behind them the sea: it shows at which tide somebody got ahead.</summary>
-    private sealed partial class Chart(Course course) : Control
+    private sealed partial class Chart(Course course, SeaClock tides) : Control
     {
         public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
@@ -392,12 +393,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             DrawRect(box, new Color(0, 0, 0, 0.30f));
             // The tide, one wave for every cycle. High water has its name.
             var sea = new List<Vector2>();
-            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * Tide.Level((int)(end * n / 160)) / Tide.FloodLevel));
+            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * tides.Level((int)(end * n / 160)) / Tide.FloodLevel));
             DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
             DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
-            for (int from = Tide.FloodAt; from < end; from += Tide.Cycle)
+            for (int from = Tide.FloodAt * tides.Slower; !tides.Still && from < end; from += tides.Cycle)
             {
-                float middle = (from + Math.Min(end, from + Tide.FallingAt - Tide.FloodAt)) / 2 / end * box.Size.X;
+                float middle = (from + Math.Min(end, from + (Tide.FallingAt - Tide.FloodAt) * tides.Slower)) / 2 / end * box.Size.X;
                 if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), "FLOOD", 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
             }
             // Minutes along the foot.

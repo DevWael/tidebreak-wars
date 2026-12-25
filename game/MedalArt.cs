@@ -81,9 +81,9 @@ public static class MedalArt
         // The cap of an admiral.
         ["admiral"] = Fill("$a", "M22 39C27 24 69 24 74 39L65 49H31z") + Fill("$b", "M31 49H65V56H31z") + Fill("$a", "M29 57Q48 52 67 57 65 68 48 68T29 57z") + "<circle cx='48' cy='31.500' r='2.200' fill='none' stroke='$d' stroke-width='1.800'/>" + Stroke("$d", 2.2f, "M48 34V46M43.500 37H52.500M40.500 40Q41.500 46 48 46.500 54.500 46 55.500 40") + Wave(73),
         // A stopwatch with one Flood in it.
-        ["second-flood"] = Fill("$a", "M44 20H52V24H50.500V29H45.500V24H44z") + Stroke("$a", 4, "M65 32L69 36") + Fill("$s", "M29 54q4.750-5 9.500 0t9.500 0 9.500 0 9.500 0A19.500 19.500 0 0 1 29 54z") + Stroke("$w", 2.4f, "M30 54q4.600-5 9 0t9 0 9 0 9 0") + "<circle cx='48' cy='51' r='21' fill='none' stroke='$a' stroke-width='4.400'/>" + Stroke("$b", 2, "M48 34V36.500M31 51H33.500M65 51H62.500") + Stroke("$a", 3.4f, "M48 51L56 39") + "<circle cx='48' cy='51' r='3' fill='$a'/>",
-        // A tank behind a shield, and two Floods below.
-        ["nothing-for-the-sea"] = Fill("$b", "M29.500 26H66.500V43C66.500 54 59 60 48 65 37 60 29.500 54 29.500 43z") + Fill("$d", "M32 47L36 41H60L64 47 60 53H36z") + Fill("$d", "M39 40L41 32H53L55 40z") + Stroke("$d", 3.4f, "M53 36H64") + Wave(67) + Wave(73),
+        ["swift-tide"] = Fill("$a", "M44 20H52V24H50.500V29H45.500V24H44z") + Stroke("$a", 4, "M65 32L69 36") + Fill("$s", "M29 54q4.750-5 9.500 0t9.500 0 9.500 0 9.500 0A19.500 19.500 0 0 1 29 54z") + Stroke("$w", 2.4f, "M30 54q4.600-5 9 0t9 0 9 0 9 0") + "<circle cx='48' cy='51' r='21' fill='none' stroke='$a' stroke-width='4.400'/>" + Stroke("$b", 2, "M48 34V36.500M31 51H33.500M65 51H62.500") + Stroke("$a", 3.4f, "M48 51L56 39") + "<circle cx='48' cy='51' r='3' fill='$a'/>",
+        // A tank behind a shield, and the Flood below.
+        ["nothing-for-the-sea"] = Fill("$b", "M29.500 26H66.500V43C66.500 54 59 60 48 65 37 60 29.500 54 29.500 43z") + Fill("$d", "M32 47L36 41H60L64 47 60 53H36z") + Fill("$d", "M39 40L41 32H53L55 40z") + Stroke("$d", 3.4f, "M53 36H64") + Wave(70, 4, "$w", 4.4f),
         // A wall without a gap.
         ["not-one-stone"] = Fill("$a", "M26 66V31H34V37H42V31H54V37H62V31H70V66z") + Stroke("$d", 1.7f, "M26 44H70M26 51H70M26 58H70M34 37V44M48 37V44M62 37V44M41 44V51M55 44V51M34 51V58M62 51V58M41 58V66M55 58V66") + Fill("$b", "M43 66V56A5 5 0 0 1 53 56V66z") + Edge("M43 66V56A5 5 0 0 1 53 56V66", 1.6f),
         // Scales: two are more than one.

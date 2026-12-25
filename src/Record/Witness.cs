@@ -27,7 +27,7 @@ public sealed class Witness(int me)
         if (world.Tick != _tick + 1 || !world.KeepEvents) { _missed = true; return; }
         _tick = world.Tick;
         byte team = match.Setup.Players[me].Side;
-        TidePhase phase = Tide.Phase(_tick);
+        TidePhase phase = world.Map.Clock.Phase(_tick);
         NoteVents(match, team, phase);
         NoteEvents(match, team, phase);
         if (!match.HasBases)

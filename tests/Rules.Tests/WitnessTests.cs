@@ -62,6 +62,35 @@ public class WitnessTests
         Assert.True(both[1 - watched.Winner].Deeds!.Behind > 0);
     }
 
+    /// <summary>Whole matches on every sea. The record works out from the time what the sea did, and that has to be what the match really had.</summary>
+    [Theory]
+    [InlineData(SeaSpeed.Normal), InlineData(SeaSpeed.Slow), InlineData(SeaSpeed.VerySlow), InlineData(SeaSpeed.LowWater), InlineData(SeaSpeed.HighWater)]
+    public void The_record_of_a_match_knows_the_same_sea_as_the_match(SeaSpeed sea)
+    {
+        var match = new Match(Today.Duel(3, BotLevel.Hard, BotLevel.Admiral) with { Sea = sea, PointsToWin = 3000 });
+        match.World.KeepEvents = true;
+        Witness[] both = [new(0), new(1)];
+        int floods = 0;
+        for (TidePhase before = TidePhase.Ebb; match.Winner < 0;)
+        {
+            match.World.Events.Clear();
+            match.Step();
+            foreach (Witness witness in both) witness.Note(match);
+            TidePhase now = match.World.Map.Clock.Phase(match.World.Tick);
+            if (before == TidePhase.Flood && now == TidePhase.Falling) floods++;
+            before = now;
+        }
+        bool still = sea >= SeaSpeed.LowWater;
+        PlayedMatch played = PlayedMatch.Read(PlayedMatch.Of(match, match.Winner, [], DateTime.UtcNow, "", 0, both[match.Winner].Deeds).Line())!;
+        Assert.Equal((sea.ToString(), still, still ? null : match.World.Map.Clock.Phase(match.World.Tick), floods), (played.Sea, played.Clock == null, played.LastPhase, played.Floods));
+        PlayedDeeds deeds = played.Deeds!;
+        Assert.True(sea != SeaSpeed.LowWater || (deeds.FloodVents, deeds.FloodKills, deeds.HeldFlood) == default);
+        Assert.True(sea != SeaSpeed.HighWater || (deeds.EbbVents, deeds.EbbKills, deeds.HeldFlood) == default);
+        // Even the greatest deeds win nothing about the tide where there is none.
+        PlayedMatch great = played with { Deeds = deeds with { EbbVents = 9, FloodVents = 9, EbbKills = 99, FloodKills = 99, HeldFlood = 9, FloodRaid = 9, AtSea = 9 } };
+        if (still) Assert.DoesNotContain(Medal.Count([great, great]), s => s.Medal.Tide && (s.Won != null || s.Progress > 0 || s.Closest != ""));
+    }
+
     [Fact]
     public void Who_missed_a_part_of_the_match_says_nothing()
     {
@@ -166,20 +195,21 @@ public class WitnessTests
         Assert.Equal(2, Run(40).Wrecks);
     }
 
-    [Fact]
-    public void Vents_that_are_held_through_a_whole_flood()
+    [Theory]
+    [InlineData(SeaSpeed.Normal, 1), InlineData(SeaSpeed.Slow, 2)]
+    public void Vents_that_are_held_through_a_whole_flood(SeaSpeed sea, int slower)
     {
-        var match = new Match(Today.Duel(5));
+        var match = new Match(Today.Duel(5) with { Sea = sea, PointsToWin = 9000 });
         match.World.KeepEvents = true;
         var witness = new Witness(0);
         for (int v = 0; v < 2; v++) (match.Owner[v], match.Capture[v]) = (0, -Match.CaptureTime);
-        Run(match, witness, Tide.FloodAt + 10);
+        Run(match, witness, Tide.FloodAt * slower + 10);
         Assert.Equal((2, 0, 0), (witness.Deeds!.EbbVents, witness.Deeds.FloodVents, witness.Deeds.HeldFlood));
         // One is lost for a moment. It counts as taken again, but not as held.
         match.Owner[1] = 1;
         Run(match, witness, 5);
         match.Owner[1] = 0;
-        Run(match, witness, Tide.FallingAt - Tide.FloodAt);
+        Run(match, witness, (Tide.FallingAt - Tide.FloodAt) * slower);
         Assert.Equal((2, 1, 1), (witness.Deeds.EbbVents, witness.Deeds.FloodVents, witness.Deeds.HeldFlood));
     }
 

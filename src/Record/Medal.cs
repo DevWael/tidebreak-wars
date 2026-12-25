@@ -72,7 +72,7 @@ public sealed class Medal
 
     private static bool Bases(PlayedMatch match) => match.Kind == nameof(MatchMode.Bases);
     private static bool Vents(PlayedMatch match) => match.Kind == nameof(MatchMode.Vents);
-    private static bool Moves(PlayedMatch match) => match.SeaSlower > 0;
+    private static bool Moves(PlayedMatch match) => match.Clock != null;
     /// <summary>The level of the best enemy, and the own side has no more players than all enemies together.</summary>
     private static bool Against(PlayedMatch match, BotLevel level) => PlayedMatch.Rank(match.Level) >= (int)level && match.Enemies.Count() * 2 >= match.Players.Length;
     private static bool Beat(PlayedMatch match, BotLevel level) => match.Won && Against(match, level);
@@ -81,7 +81,7 @@ public sealed class Medal
     private static (double, string)? LostToSea(PlayedMatch match, BotLevel level, int floods) =>
         Beat(match, level) && match.Floods >= floods && match.OwnTeam.LostToSea is var lost ? (lost, $"{lost:N0} {(lost == 1 ? "unit" : "units")} lost to the sea") : null;
     private static string Clock(double seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
-    private const int SecondFlood = (Rules.Tide.Cycle + Rules.Tide.FloodAt) / Rules.Tide.TicksPerSecond;
+    private const int Swift = 12 * 60; // the same on every sea
 
     /// <summary>All medals, in the order of the page. New ones go to the end of their rank.</summary>
     public static readonly IReadOnlyList<Medal> All =
@@ -112,8 +112,8 @@ public sealed class Medal
 
         // Pearl: for the best.
         Once("admiral", "Admiral of the Shore", MedalRank.Pearl, "Win a match with bases against an Admiral.", m => Beat(m, BotLevel.Admiral) && Bases(m)),
-        Once("second-flood", "Before the Second Flood", MedalRank.Pearl, "Win with bases on Hard or better in less than 12 minutes.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < SecondFlood, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
-        Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat an Admiral through two whole Floods, without a unit lost to the sea.", m => Dry(m, BotLevel.Admiral, 2), tide: true, near: m => LostToSea(m, BotLevel.Admiral, 2)),
+        Once("swift-tide", "Swift as the Tide", MedalRank.Pearl, "Win with bases on Hard or better in less than 12 minutes.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < Swift, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
+        Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat an Admiral with bases after a whole Flood, with no unit lost to the sea.", m => Bases(m) && Dry(m, BotLevel.Admiral, 1), tide: true, near: m => Bases(m) ? LostToSea(m, BotLevel.Admiral, 1) : null),
         Once("not-one-stone", "Not One Stone", MedalRank.Pearl, "Beat an Admiral with bases, without a building lost.", m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: 0 }, witness: true, near: m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: var lost } ? (lost, $"{lost:N0} {(lost == 1 ? "building" : "buildings")} lost") : null),
         Once("two-to-one", "Two to One", MedalRank.Pearl, "Win for vents against an Admiral, with at least twice his points.", m => Beat(m, BotLevel.Admiral) && Vents(m) && m.OwnTeam.Points >= 2L * TheirPoints(m), near: m => Beat(m, BotLevel.Admiral) && Vents(m) ? (TheirPoints(m), $"{m.OwnTeam.Points:N0} to {TheirPoints(m):N0}") : null),
         Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win five matches in a row on Hard or better. Easier ones do not count.", 5, "wins, best row", m => (Bases(m) || Vents(m)) && Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
