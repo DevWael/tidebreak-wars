@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -121,7 +122,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
 }
 
 /// <summary>Who won, both sides next to each other, and one thing to do better.</summary>
-public sealed partial class ResultScreen(Battle battle) : Control
+/// <param name="news">What this match did better than all before it, or nothing.</param>
+public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
 {
     public event Action? Again, Harder, Home, Change, Notes;
 
@@ -139,6 +141,8 @@ public sealed partial class ResultScreen(Battle battle) : Control
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, battle.EnemyNation, Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
+
+        if (news.Length > 0) AddNews(all);
 
         VBoxContainer panel = Menu.Panel(all, tight ? 8 : 14, wide, sides: 36, above: tight ? 16 : 26);
         HBoxContainer both = Menu.Row(panel, 36);
@@ -214,6 +218,33 @@ public sealed partial class ResultScreen(Battle battle) : Control
             label.CustomMinimumSize = new Vector2(84, 0);
         }
     }
+
+    /// <summary>One line in gold with at most two pieces of news.</summary>
+    private void AddNews(VBoxContainer into)
+    {
+        var plate = new PanelContainer { Name = "News", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        var style = new StyleBoxFlat { BgColor = new Color("2b1f07", 0.94f), BorderColor = Menu.Gold, ContentMarginLeft = 22, ContentMarginRight = 24, ContentMarginTop = 6, ContentMarginBottom = 7 };
+        style.SetCornerRadiusAll(4);
+        style.SetBorderWidthAll(2);
+        plate.AddThemeStyleboxOverride("panel", style);
+        into.AddChild(plate);
+        HBoxContainer line = Menu.Row(plate, 14);
+        Menu.Sign(line, "best", 28, Menu.Gold);
+        Menu.Heading(line, "New best", 28, Menu.Gold);
+        foreach (Best best in news.Take(2))
+        {
+            line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+            Menu.Words(line, InWords(best), 21, Menu.Ink, Look.Strong);
+        }
+    }
+
+    private string InWords(Best best) => best.Kind switch
+    {
+        BestKind.FirstWin => "Your first victory",
+        BestKind.FirstOnLevel => $"Your first win on {battle.Level}",
+        BestKind.Faster => $"Fastest win on {battle.Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)}, before {Records.Time(best.Before!.Seconds)}",
+        _ => $"{best.Count:N0} wins in a row, more than ever before",
+    };
 
     // How it was decided, and what the sea had to do with it. Only what the figures say.
     private string Reason(bool won, Snapshot now)

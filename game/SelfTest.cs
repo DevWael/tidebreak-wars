@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -82,6 +83,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
         foreach (Power power in national) await CheckNational(power);
@@ -1025,6 +1027,167 @@ public partial class SelfTest(Main main) : Node
         bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);
         async Task OpenPage() { await Press("Settings"); await Press("Gameplay"); }
         Task Choose(string name) => Click(Find<Button>(main).Single(b => b.Name == name).GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
+
+    /// <summary>The page Your record, what counts for it, how it is deleted, and "new best" on the result.</summary>
+    private async Task CheckRecord()
+    {
+        SampleRecord.Use();
+        await Press("Easy");
+        await PressRule("Vents only");
+        await Press("Back");
+        Check("the first screen says that there is no match yet", Says("No matches yet"));
+        await Press("YOUR RECORD");
+        await Frames(2);
+        Check("without a match the page says what will be there, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
+        await Tap(Key.Delete);
+        Check("the key Del does nothing then", FindButton(main, "Keep it") == null);
+        await Press("Play");
+        Check("Play leads to the set-up", Find<SetupScreen>(main).Any());
+
+        // A match of a person, who does nothing and loses.
+        await Press("START");
+        Battle battle = await Begun();
+        battle.SkipTo(int.MaxValue);
+        await Until(() => main.HasScreen, 60);
+        await Frames(2);
+        PlayedMatch? saved = Again().Matches.SingleOrDefault();
+        Check("a finished match is counted once and is in the file", Records.Book.Matches.Count == 1 && saved is { Lost: true, Level: "Easy", Kind: nameof(MatchMode.Vents) } && saved.Seed == battle.Seed && saved.Map == battle.Match.Setup.Map && (int)saved.Seconds == battle.Now.Tick / Tide.TicksPerSecond);
+        Check("a match without news says nothing about a best", FindButton(main, "Play again") != null && News() == null);
+        await Press("Send feedback");
+        await Press("Back");
+        await Press("Send feedback");
+        await Tap(Key.Escape);
+        await Frames(2);
+        Check("coming back from the feedback does not count it again", FindButton(main, "Play again") != null && Records.Book.Matches.Count == 1 && Again().Matches.Count == 1);
+        await Press("Play again");
+        await Begun();
+        await Tap(Key.Escape);
+        await Press("Leave the match");
+        await Frames(3);
+        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1 && Says("0 won, 1 lost"));
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-one");
+        Check("the page shows the one match", Find<Label>(main).Any(l => l.Text.StartsWith("1 match since ")) && Says("0%") && Fits() && Inside());
+        await Tap(Key.Escape);
+        Check("Esc goes back to the first screen", Find<HomeScreen>(main).Any());
+
+        // Many matches, some of them with long names that this version does not know, at every size of the text.
+        SampleRecord.Use(SampleRecord.Varied(1000, true));
+        await Press("YOUR RECORD");
+        foreach ((int size, string name) in new[] { (4, "large"), (0, "small"), (2, "normal") })
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(4);
+            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Maps", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
+            {
+                await Press(group);
+                await Frames(3);
+                Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says("1,000") && Says(first) && Says(strange) && Fits() && Inside());
+            }
+            Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
+            Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
+            await Tap(Key.Delete);
+            await Frames(2);
+            Shoot($"record-delete-{name}");
+            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => l.Text.StartsWith("1,000 matches, ")) && Fits() && Inside());
+            await Tap(Key.Escape);
+            await Frames(2);
+            Check("Esc closes only the question", FindButton(main, "Keep it") == null && Find<RecordScreen>(main).Any() && Again().Matches.Count == 1000);
+        }
+
+        // The question: keep, a click beside it, a file that cannot be deleted, and delete.
+        await Press("Delete the record");
+        await Press("Keep it");
+        await Frames(2);
+        bool kept = FindButton(main, "Keep it") == null;
+        await Press("Delete the record");
+        await Click(new Vector2(30, 500), MouseButton.Left);
+        await Frames(2);
+        Check("Keep it and a click beside the question delete nothing", kept && FindButton(main, "Keep it") == null && Records.Book.Matches.Count == 1000 && Again().Matches.Count == 1000);
+        string file = ProjectSettings.GlobalizePath(SampleRecord.Path), aside = file + ".aside";
+        File.Move(file, aside);
+        Directory.CreateDirectory(file); // a folder in its place cannot be deleted like a file
+        await Press("Delete the record");
+        await Press("Delete");
+        await Frames(3);
+        Shoot("record-trouble");
+        Check("when it cannot be deleted the page says so and keeps the matches", Says("The record could not be deleted.") && Records.Book.Matches.Count == 1000 && FindButton(main, "Delete the record") != null && Fits() && Inside());
+        Directory.Delete(file);
+        File.Move(aside, file);
+        await Tap(Key.Delete);
+        await Press("Delete");
+        await Frames(3);
+        Check("Delete deletes everything and the page is empty", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Records.Book.Matches.Count == 0 && !File.Exists(file));
+
+        // A broken line, and the longest words about it, with the largest text.
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(4);
+        Shoot("record-empty-large");
+        SampleRecord.Use(SampleRecord.Varied(3));
+        File.AppendAllText(file, "{\"ended\":\n");
+        await Press("Back");
+        await Press("YOUR RECORD");
+        await Frames(4);
+        Shoot("record-damaged-large");
+        Check("the page says that the file was damaged", Records.Book.Trouble != "" && Says(Records.Book.Trouble) && Records.Book.Matches.Count == 3 && Fits() && Inside());
+
+        // A win that is faster than before and the third in a row. The computer plays it, and then it counts as the player's.
+        SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
+        battle = main.StartMatch(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy).With("egypt", "germany"));
+        HideWorld(battle);
+        battle.SkipTo(int.MaxValue);
+        battle.Match.Setup.Players[Battle.Player] = battle.Match.Setup.Players[Battle.Player] with { Computer = null };
+        await Until(() => main.HasScreen, 60);
+        await Frames(3);
+        Shoot("result-best-large");
+        string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
+        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time}, before 15:00") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
+        await Press("Send feedback");
+        await Press("Back");
+        await Frames(2);
+        Check("the news stay after the feedback", News() != null && Records.Book.Matches.Count == 3);
+        await Press("Main menu");
+        await Frames(2);
+        Shoot("home-record-large");
+        Check("the first screen counts it and still fits", Says("3 won, 0 lost") && Fits() && Inside());
+        Video.Set(Setting.InterfaceSize, 2);
+        SampleRecord.Use();
+
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
+        RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
+        async Task<Battle> Begun()
+        {
+            await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen, 900);
+            Battle begun = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+            HideWorld(begun);
+            await Frames(4);
+            return begun;
+        }
+    }
+
+    /// <summary>No words reach over the edge of the screen, a panel or a list. Only the height of a list may go on below.</summary>
+    private bool Inside()
+    {
+        foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != ""))
+        {
+            Rect2 words = label.GetGlobalRect();
+            bool listed = false;
+            for (Node? node = label.GetParent(); node is Control room; node = node.GetParent())
+            {
+                if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
+                listed |= room is ScrollContainer;
+                Rect2 edge = room.GetGlobalRect().Grow(1);
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && words.Size.X >= 20 && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
+                return false;
+            }
+            if (!listed && !GetViewport().GetVisibleRect().Grow(1).Encloses(words)) { GD.Print($"     '{label.Text}' {words} is not on the screen"); return false; }
+        }
+        return true;
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
