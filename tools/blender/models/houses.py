@@ -98,9 +98,9 @@ def barracks():
     # Joints of the slabs with their holes, and rain pipes.
     for wall, spots in ((front, (0.12, 0.39, 0.66)), (back, (0.18, 0.5, 0.82)), (right, (0.45, 0.74)), (left, (0.3, 0.6))):
         normal = np.cross(np.subtract(wall[1], wall[0]), np.subtract(wall[3], wall[0]))
-        m.gap([d.on(wall, 0.01, 0.52, 0.0), d.on(wall, 0.99, 0.52, 0.0)], normal, 0.045)
+        m.gap([d.on(wall, 0.01, 0.52, 0.0), d.on(wall, 0.99, 0.52, 0.0)], normal, 0.05, "seam")
         for a in spots:
-            m.gap([d.on(wall, a, 0.12, 0.0), d.on(wall, a, 0.86, 0.0)], normal, 0.045)
+            m.gap([d.on(wall, a, 0.12, 0.0), d.on(wall, a, 0.86, 0.0)], normal, 0.05, "seam")
     with m.only(0, 1):
         for x, z in ((-3.35, z1 + 0.10), (3.0, z0 - 0.10), (-3.0, z0 - 0.10)):
             m.tube([x, 0.5, z], [x, 4.3, z], 0.075, "gun", 8, ends=False)
@@ -164,8 +164,6 @@ def barracks():
         c, s = np.cos(t), np.sin(t)
         with m.only(0, 1), m.same("rib"):
             m.hose([[dx + r * c * 1.005, y1 + y, dz + r * s * 1.005] for r, y in bow], 0.075, "enamel", 5)
-        with m.baked():
-            m.hose([[dx + r * c * 1.005, y1 + y, dz + r * s * 1.005] for r, y in bow], 0.085, "enamel", 8)
         u = t + np.pi / 8
         n = np.array([np.cos(u), 0, np.sin(u)])
         with m.baked():
@@ -218,6 +216,15 @@ def barracks():
         for y in np.arange(5.0, 7.4, 0.35):
             m.hose([[-0.58 + (y - 4.6) * 0.04, y, -4.12], [-0.22 - (y - 4.6) * 0.04, y + 0.17, -4.12], [-0.4, y + 0.1, -3.85]], 0.016, "gun", 3)
         m.lathe([-0.4, 7.4, -4.02], [(0.10, 0), (0.10, 0.2)], "red", 6, cap="red")
+    for x in (-5.55, -2.7, -1.3, 0.2, 4.7):
+        with m.only(0, 2), m.same("wall lamp"):
+            m.tube([x, 3.98, z1], [x, 3.98, z1 + 0.30], 0.035, "gun", 6, ends=False)
+            m.lathe([x, 3.80, z1 + 0.30], [(0.07, 0), (0.12, 0.06), (0.12, 0.16), (0.17, 0.18), (0.05, 0.26)], ["white_lamp", "white_lamp", "gun", "gun"], 10)
+    for x in (-6.75, 6.75):
+        with m.only(0, 2), m.same("flood light"):
+            m.tube([x, 5.2, 3.45], [x, 5.65, 3.45], 0.04, "gun", 6)
+            m.tube([x, 5.78, 3.28], [x, 5.74, 3.62], 0.25, "gun", 14, bevel=0.03)
+            m.disc([x, 5.739, 3.63], [0, -0.1, 1], 0.21, "white_lamp", 14)
     # In front: sandbags, boxes, lamps, a board, and a flag.
     bags(m, [-3.4, 0.42, 5.1], [0.15, 0.42, 5.1], 4)
     d.crate(m, -4.6, 0.42, 4.85, (1.0, 0.7, 0.8), "green", "ammo", 0.12)

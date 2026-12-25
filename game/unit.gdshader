@@ -120,6 +120,7 @@ void fragment() {
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
+	pale *= 1.0 - fine * smoothstep(0.45, 0.66, (colour.r - colour.b) / max(colour.r, 0.01)); // skin, wood and dust are no paint
 	// Paint in the colour of the army that the model was made for.
 	float own = house == 0 ? colour.b - 1.35 * max(colour.r, colour.g * 0.8) : house == 1 ? colour.r - 1.7 * max(colour.g, colour.b) : (colour.g - 1.25 * colour.r) * 2.0;
 	if (walks > 0.5 && house == 1) own *= step(1.71, body.y); // the helmet, not the face

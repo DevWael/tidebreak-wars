@@ -41,7 +41,7 @@ FARTHER = 100.0    # added to what is baked, because light is never below 0
 class Shape:
     def __init__(self, make, bevel, crease, part, levels, stamp, flags):
         self.make, self.bevel, self.crease, self.part, self.levels, self.stamp = make, bevel, crease, part, levels, stamp
-        self.baked, self.thin = flags
+        self.baked, self.thin, self.keep = flags
         self.mirror, self.carved = None, []
 
 
@@ -49,6 +49,7 @@ class Forge(shapes.Fine):
     def __init__(self, size=1024, seed=1):
         super().__init__(size, seed)
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
+        self._whole = False
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
 
@@ -67,6 +68,13 @@ class Forge(shapes.Fine):
         self._thin = before
 
     @contextmanager
+    def whole(self):
+        """Nothing of it is left out, even where something lies over it: for skins that show between the parts on them."""
+        before, self._whole = self._whole, True
+        yield self
+        self._whole = before
+
+    @contextmanager
     def carve(self):
         self._carving = self.shapes[-1]
         yield self
@@ -77,7 +85,7 @@ class Forge(shapes.Fine):
         start = len(self.shapes)
         yield 1
         for shape in self.shapes[start:]:
-            twin = Shape(shape.make, shape.bevel, shape.crease, shape.part, shape.levels, None, (shape.baked, shape.thin))
+            twin = Shape(shape.make, shape.bevel, shape.crease, shape.part, shape.levels, None, (shape.baked, shape.thin, shape.keep))
             twin.mirror, twin.carved = shape, shape.carved
             self.shapes.append(twin)
         marks = [mark for mark in self.marks if mark.setdefault("first", start) == start and "twin" not in mark]
@@ -90,7 +98,7 @@ class Forge(shapes.Fine):
 
         def placed(quality):
             return [(np.asarray(points, float) @ way.T + at, *rest) for points, *rest in make(quality)]
-        shape = Shape(placed, bevel, crease, self.part, self._shown() if self._levels else (0, 3), self._next_stamp(), (self._baked, self._thin))
+        shape = Shape(placed, bevel, crease, self.part, self._shown() if self._levels else (0, 3), self._next_stamp(), (self._baked, self._thin, self._whole))
         if self._carving:
             self._carving.carved.append(shape)
         else:
@@ -502,7 +510,7 @@ def _choose(*things):
     bpy.context.view_layer.objects.active = things[-1]
 
 
-def unwrap(places, starts, weights, size, margin=2.6):
+def unwrap(places, starts, weights, size):
     """Lays the triangles out in one square. starts: the first triangle of each shape, weights: how fine its texture is."""
     # Shapes that touch must not be sewn together, so each one is moved away from the others.
     away = np.repeat(np.arange(len(starts) - 1) * 100.0, np.diff(starts))
@@ -518,15 +526,84 @@ def unwrap(places, starts, weights, size, margin=2.6):
     uv = np.empty(len(layer) * 2, "f4")
     layer.foreach_get("uv", uv)
     uv = uv.reshape(-1, 3, 2) * np.repeat(weights, np.diff(starts))[:, None, None]
-    layer.foreach_set("uv", uv.reshape(-1))
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=margin / size, shape_method="AABB")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    layer = thing.data.uv_layers.active.data
-    layer.foreach_get("uv", out := np.empty(len(layer) * 2, "f4"))
     bpy.data.objects.remove(thing)
-    return out.reshape(-1, 3, 2).astype(float)
+    return lay(uv.astype(float), np.repeat(np.arange(len(starts) - 1), np.diff(starts)), size)
+
+
+def lay(uv, shape, size, gutter=2.0):
+    """Puts the pieces of texture into one square, turned to their smallest box, with a gutter of so many points around them."""
+    corners = np.concatenate([uv.reshape(-1, 2), np.repeat(shape, 3)[:, None]], 1)
+    _, same = np.unique(np.round(corners, 6), axis=0, return_inverse=True)
+    corner = same.reshape(-1, 3)
+    group = np.arange(corner.max() + 1)
+    while True:
+        before, low = group.copy(), group[corner].min(1)
+        for side in range(3):
+            np.minimum.at(group, corner[:, side], low)
+        group = group[group]
+        if (group == before).all():
+            break
+    piece = np.unique(group[corner[:, 0]], return_inverse=True)[1]
+    order = np.argsort(piece, kind="stable")
+    members = np.split(order, np.flatnonzero(np.diff(piece[order])) + 1)
+    turned, boxes = uv.copy(), []
+    for mine in members:
+        points = uv[mine].reshape(-1, 2)
+        edges = (uv[mine] - np.roll(uv[mine], 1, 1)).reshape(-1, 2)
+        edges = edges[np.argsort(-np.linalg.norm(edges, axis=1))[:14]]
+        best = None
+        for angle in {0.0, *np.round(-np.arctan2(edges[:, 1], edges[:, 0]), 5)}:
+            c, s = np.cos(angle), np.sin(angle)
+            at = points @ np.array([[c, s], [-s, c]])
+            span = np.ptp(at, 0)
+            if best is None or span[0] * span[1] < best[0] - 1e-12:
+                best = (span[0] * span[1], at, span)
+        at, span = best[1], best[2]
+        if span[0] < span[1]:    # lying down
+            at, span = np.stack([at[:, 1], -at[:, 0]], 1), span[::-1]
+        turned[mine] = (at - at.min(0)).reshape(-1, 3, 2)
+        boxes.append(span)
+    boxes = np.array(boxes)
+    low, high, found = 0.0, size / np.sqrt((boxes[:, 0] * boxes[:, 1]).sum()), None
+    while found is None or high - low > 0.004 * high:
+        scale = (low + high) / 2 if found is not None or low else high * 0.7
+        spots = skyline(np.ceil(boxes * scale + 2 * gutter).astype(int), size)
+        if spots is None:
+            high = scale
+        else:
+            low, found = scale, (scale, spots)
+    scale, spots = found
+    for mine, spot, box in zip(members, spots, boxes):
+        at = turned[mine] * scale
+        if spot[2]:
+            at = np.stack([box[1] * scale - at[..., 1], at[..., 0]], -1)
+        turned[mine] = (at + spot[:2] + gutter) / size
+    return turned
+
+
+def skyline(boxes, size):
+    """Places boxes (whole points, wide ones) from the bottom up, each where it ends lowest. Returns x, y and whether it stands, or None when there is no room."""
+    top, spots = np.zeros(size, int), np.zeros((len(boxes), 3), int)
+    windows = np.lib.stride_tricks.sliding_window_view
+    for n in np.lexsort((-boxes[:, 0], -np.minimum(boxes[:, 1], boxes[:, 0]))):
+        best = None
+        for stands in (0, 1):
+            w, h = boxes[n][::-1] if stands else boxes[n]
+            if w > size or h > size:
+                continue
+            step = max(1, size // 512)
+            under = windows(top, w)[::step].max(1)
+            x = int(np.argmin(under))
+            end = int(under[x]) + h
+            # Of two equal places the one that leaves less air below.
+            if best is None or end < best[0]:
+                best = (end, x * step, int(under[x]), stands, w, h)
+        if best is None or best[0] > size:
+            return None
+        end, x, y, stands, w, h = best
+        spots[n] = x, y, stands
+        top[x:x + w] = end
+    return spots
 
 
 class Oven:

@@ -43,8 +43,8 @@ def drop_hidden(model, made, below):
         places = np.concatenate([m[1].places for m in mine])
         tree = BVHTree.FromPolygons(places.reshape(-1, 3).tolist(), np.arange(len(places) * 3).reshape(-1, 3).tolist())
         shown, start = seen_faces(places, tree, below), 0
-        for _, soup, of in mine:
-            now = shown[start:start + len(soup.places)]
+        for shape, soup, of in mine:
+            now = shown[start:start + len(soup.places)] | shape.keep
             start += len(soup.places)
             assert of not in seen or len(seen[of]) == len(now), "with m.same(...): two shapes are cut into different triangles"
             seen[of] = seen.get(of, False) | now

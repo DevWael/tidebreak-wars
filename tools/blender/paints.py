@@ -7,8 +7,8 @@ from make_models import Spot, lines, noise, smooth
 
 BARE = dict(gun=0.5, bolt=0.6, steel=0.5, dark=0.4, brass=0.4, blade=0.2)    # how much brighter an edge gets
 GROUND = [True]    # stands on the ground
-PAINTED = {"enamel", "plain", "team", "pale", "shadow", "bolt", "weld", "seam", "concrete", "roofing", "deck"}
-SOFT = {"pane", "lantern", "rubber", "tread", "track", "canvas", "rope", "glass", "lens", "blue_glow", "white_lamp", "skin", "wood", "black", "gap"}
+PAINTED = {"armour", "enamel", "plain", "team", "pale", "shadow", "bolt", "weld", "seam", "concrete", "roofing", "deck"}
+SOFT = {"uniform", "strap", "boots", "lip", "visor", "sack", "pane", "lantern", "rubber", "tread", "track", "canvas", "rope", "glass", "lens", "blue_glow", "white_lamp", "skin", "wood", "black", "gap"}
 
 
 def enamel(s, base):
@@ -70,13 +70,36 @@ def pane(s):
     """A row of windows that mirror the sky."""
     sky = smooth(0.1, 1.0, s.b / np.maximum(s.high, 0.01))
     glint = smooth(0.80, 0.90, np.abs((s.a * 0.8 - s.b) % 1.7 - 0.85) + 0.1) * 0.35
-    return np.array([0.030, 0.055, 0.075]) + (0.16 * sky + 0.12 * glint)[..., None] * np.array([0.6, 0.88, 1.0]), 0.22, 0.2, 0, 0
+    return np.array([0.075, 0.120, 0.160]) + (0.26 * sky + 0.16 * glint)[..., None] * np.array([0.6, 0.88, 1.0]), 0.22, 0.2, 0, 0
 
 
 def lantern(s):
     """Warm light behind thick glass."""
     ring = np.abs((s.b / 0.17) % 1 - 0.5) * 2
     return np.array([1.0, 0.80, 0.42]) * (0.75 + 0.25 * ring)[..., None], 0.2, 0.0, 0.55, 0.01 * ring
+
+
+def cloth(s, base):
+    """Strong cloth: folds, and a little dust below the knees."""
+    fold = noise(s.P * [1, 0.6, 1], 0.16, 33) - 0.5
+    colour = np.array(base) * (1 + 0.34 * fold + 0.10 * (noise(s.P, 0.02, 34, 1) - 0.5))[..., None]
+    foot = smooth(0.75, 0.1, s.P[..., 1]) * 0.35 * smooth(0.3, 0.7, noise(s.P, 0.2, 19))
+    return colour * (1 - foot[..., None]) + np.array([0.46, 0.39, 0.29]) * foot[..., None], 0.95, 0.0, 0, 0.006 * fold
+
+
+def plastic(s, base, rough=0.55):
+    """Hard plates that soldiers wear."""
+    return np.array(base) * (0.95 + 0.10 * noise(s.P, 0.3, 3))[..., None], rough, 0.0, 0, 0
+
+
+def visor(s):
+    return np.array([0.05, 0.09, 0.14]) + 0.5 * (smooth(0.62, 0.72, s.b / np.maximum(s.high, 1e-3)) * smooth(0.95, 0.85, s.b / np.maximum(s.high, 1e-3)))[..., None] * np.array([0.35, 0.55, 0.75]), 0.12, 0.3, 0, 0
+
+
+WORN = dict(uniform=(cloth, (0.30, 0.38, 0.52)), strap=(cloth, (0.27, 0.27, 0.24)), boots=(cloth, (0.44, 0.33, 0.22)), skin=(plastic, (0.76, 0.56, 0.44), 0.7),
+            lip=(plastic, (0.52, 0.32, 0.27), 0.7), armour=(plastic, (0.80, 0.82, 0.84)), gunmetal=(plastic, (0.20, 0.21, 0.22), 0.5))
+for _name, (_kind, *_rest) in WORN.items():
+    setattr(Paint, _name, staticmethod(lambda s, kind=_kind, rest=_rest: kind(s, *rest)))
 
 
 def scorched(s):
@@ -87,7 +110,7 @@ def scorched(s):
 
 
 def sack(s):
-    return np.array([0.50, 0.44, 0.32]) * (0.82 + 0.3 * noise(s.P, 0.3, 33))[..., None] * (0.94 + 0.12 * noise(s.P, 0.03, 34, 1))[..., None], 0.95, 0.0, 0, 0
+    return np.array([0.66, 0.58, 0.42]) * (0.86 + 0.3 * noise(s.P, 0.3, 33))[..., None] * (0.94 + 0.12 * noise(s.P, 0.03, 34, 1))[..., None], 0.95, 0.0, 0, 0
 
 
 def green(s):
@@ -97,11 +120,11 @@ def green(s):
 def panes(s):
     """Windows of a house: dark glass, and somebody is at home."""
     colour, rough, metal, _, lift = pane(s)
-    warm = smooth(0.55, 0.0, s.b / np.maximum(s.high, 0.01)) * 0.55
+    warm = smooth(0.60, 0.0, s.b / np.maximum(s.high, 0.01)) * 0.75
     return colour + warm[..., None] * np.array([0.55, 0.36, 0.13]), rough, metal, 0, lift
 
 
-for _paint in (scorched, concrete, sack, green, panes, roofing, deck, orange, pane, lantern):
+for _paint in (visor, scorched, concrete, sack, green, panes, roofing, deck, orange, pane, lantern):
     setattr(Paint, _paint.__name__, staticmethod(_paint))
 
 
@@ -135,7 +158,7 @@ def cover(model, data, far, larger, density):
             if inside.any():
                 tall, broad = mark["picture"].shape
                 i, j = ((0.5 - up / mark["height"]) * tall).clip(0, tall - 1).astype(int), ((across / mark["wide"] + 0.5) * broad).clip(0, broad - 1).astype(int)
-                strong = (mark["picture"][i, j] * inside * mark["strong"] * smooth(0.25, 0.40, noise(s.P, 0.12, 8)))[:, None]
+                strong = (mark["picture"][i, j] * inside * mark["strong"] * (1 if mark.get("whole") else smooth(0.25, 0.40, noise(s.P, 0.12, 8))))[:, None]
                 rgb = rgb * (1 - strong) + mark["colour"] * strong
         lit = glow > 0.1
         # Edges catch the light and lose their paint first; corners keep the dirt.
