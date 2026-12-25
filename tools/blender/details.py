@@ -128,7 +128,7 @@ def roll(m, a, b, radius=0.14, name="roll", straps=3):
         rows = []
         for n, t in enumerate(np.linspace(0, 1, 7)):
             r = radius * (0.86 if n in (0, 6) else 1.0 + 0.07 * np.sin(n * 2.6))
-            rows.append([a + (b - a) * t + side * np.cos(k) * r + up * np.sin(k) * r for k in np.linspace(0, 2 * np.pi, 10, endpoint=False)])
+            rows.append([a + (b - a) * t + up * np.cos(k) * r + side * np.sin(k) * r for k in np.linspace(0, 2 * np.pi, 10, endpoint=False)])
         m.loft(rows, "canvas")
         with m.baked():
             for t in np.linspace(0.18, 0.82, straps):

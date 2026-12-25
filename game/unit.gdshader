@@ -149,10 +149,10 @@ void fragment() {
 	if (country < 9.5) {
 		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.
 		float coarse = kind == 2 ? 2.6 : 1.0;
-		vec3 coat = coat_of(country, body, facing, coarse, far) * mix(0.30 + 1.25 * min(bright, 0.75), 0.10 + 1.60 * min(bright, 0.85), fine);
+		vec3 coat = coat_of(country, body, facing, coarse, far) * mix(0.30 + 1.25 * min(bright, 0.75), 0.06 + 1.38 * min(bright, 0.85), fine);
 		coat = mix(colour.rgb * (walks > 0.5 ? vec3(1.25) : vec3(0.62, 0.62, 0.60)), coat, pale);
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
-		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.16 + 1.35 * min(bright, 0.75), fine) + 0.02;
+		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.13 + 1.18 * min(bright, 0.75), fine) + 0.02;
 		painted = mix(coat, mark, trim) * (walks > 0.5 ? 2.3 : 1.15);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);

@@ -8,7 +8,12 @@ from PIL import Image
 
 from kit import DENSE, FAR, FARTHER, NEAR, Oven, Soup, _object, save, seen_faces, soup_of, unwrap, write_glb
 from make_models import Spot, noise, smooth
+import fast
+import make_models
 import paints
+import shapes
+
+make_models.noise = shapes.noise = paints.noise = fast.noise
 
 
 DULL = {"dark", "rubber", "gun", "black", "rope", "blade", "tread"}    # even and dark: half as many points do
@@ -30,7 +35,7 @@ def meet(model, quality):
     return made
 
 
-def drop_hidden(made, below):
+def drop_hidden(model, made, below):
     """Leaves out what nobody can see. Shapes that share a texture lose a triangle only when it is hidden on all of them."""
     seen = {}
     for part in {m[0].part for m in made if m}:
@@ -46,6 +51,17 @@ def drop_hidden(made, below):
     for m in made:
         if m:
             m[1].shown = seen[m[2]]
+    lost = [(model.paints[m[1].patch[0]], m[1].places.mean((0, 1)).round(1).tolist()) for m in made if m and not m[1].shown.any()]
+    if lost:
+        print(f"  nobody can see {len(lost)} shapes (inside of others, or inside out), such as {lost[:8]}")
+
+
+def quiet(picture):
+    """Takes the grain out of the shade: each point becomes the middle one of the nine around it that were measured."""
+    p = picture[..., 0]
+    around = np.stack([np.roll(p, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    around = np.where(around > 0, around, p)
+    return np.where(p > 0, np.sort(around, 0)[2:7].mean(0), 0)[..., None].repeat(3, 2)
 
 
 def grown(picture, known):
@@ -71,12 +87,12 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     near, far, dense = meet(model, NEAR), meet(model, FAR), meet(model, DENSE)
     below = not ground if below is None else below
-    drop_hidden(near, below)
-    drop_hidden(far, below)
+    drop_hidden(model, near, below)
+    drop_hidden(model, far, below)
     side = model.size // (2 if quick else 1)
     # One layout for both.
     unique, starts, weights = [], [0], []
-    for made, fine in ((near, 1.0), (far, 0.62)):
+    for made, fine in ((near, 1.0), (far, 0.48)):
         for n, m in enumerate(made):
             if m and m[2] == n and m[1].shown.any():
                 unique.append((made, n))
@@ -96,7 +112,7 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
                 if m[0].mirror and m[0].mirror.stamp is not None:
                     m[1].uv = first[:, ::-1]
     # What is baked, and what it is baked onto.
-    over = 1 if quick else 2
+    over = 1 if quick or side > 1024 else 2
     oven = Oven(side * over)
     tags = lambda soup: np.concatenate([soup.local, np.repeat(soup.patch[:, None, None] + 1.0, 3, 1)], 2)
     join = lambda soups, get: np.concatenate([get(s) for s in soups])
@@ -117,30 +133,35 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
         if not soups:
             continue
         pick = lambda get: join(soups, lambda s: get(s)[s.shown])
-        light = _object("light", pick(lambda s: s.places), pick(lambda s: s.normals), pick(tags), pick(lambda s: s.uv))
+        light = _object("light", pick(lambda s: s.places), pick(lambda s: s.normals), None, pick(lambda s: s.uv))
         oven.rim.inputs["Distance"].default_value, oven.deep.inputs["Distance"].default_value = rim / larger, deep / larger
-        own = oven.bake("local", light)
-        covered = own[..., 2] > FARTHER / 2
+        # Where a point is on the model, the light shape knows as well as the dense one.
+        own, covered = fast.draw(pick(lambda s: s.uv), pick(lambda s: np.concatenate([s.places, s.normals, tags(s)], 2)), side * over)
         found = oven.bake("local", light, source, reach=reach / larger)
         hit = (found[..., 2] > FARTHER + 0.5) & covered
         put = lambda name, new, where: np.copyto(data[name], new, where=where[..., None])
-        put("local", own, covered)
+        put("local", own[..., 6:] + FARTHER, covered)
         put("local", found, hit)
-        for name in ("place", "normal"):
-            put(name, oven.bake(name, light), covered)
-            put(name, oven.bake(name, light, source, reach=reach / larger), hit)
+        put("place", own[..., :3] + FARTHER, covered)
+        put("normal", own[..., 3:6] + FARTHER, covered)
         data["edges"][covered], data["shade"][covered], data["bumps"][covered] = 1, 0.7, (0.5, 0.5, 1)
-        rims = oven.bake("edges", light, source, 4 if quick else 8, reach / larger, side).repeat(over, 0).repeat(over, 1)
-        put("edges", rims, hit & (rims[..., 0] > 0))
         put("bumps", oven.bake("BUMPS", light, source, 1, reach / larger), hit)
+        # Edges and shade are soft: half the size with more rays is quieter in the same time.
+        double = lambda p: p.repeat(over, 0).repeat(over, 1)
+        rims = double(oven.bake("edges", light, source, 3 if quick else 6, reach / larger, side))
+        put("edges", rims, hit & (rims[..., 0] > 0))
         bpy.context.scene.world = bpy.context.scene.world or bpy.data.worlds.new("sky")
         bpy.context.scene.world.light_settings.distance = 5.0 / larger
-        # Shade is soft: half the size with more rays is quieter in the same time.
-        small = oven.bake("SHADE", light, source, 16 if quick else 48, reach / larger, side)
-        put("shade", small.repeat(over, 0).repeat(over, 1), hit & (small.repeat(over, 0).repeat(over, 1)[..., 0] > 0.004))
+        rough = oven.bake("SHADE", light, source, 12 if quick else 32, reach / larger, side // 2)
+        real = rough[..., 0] > 0.004
+        if real.any():
+            soft = grown(quiet(rough * real[..., None]), real)[..., 0]
+            soft = np.asarray(Image.fromarray(soft.astype("f4")).resize((side * over,) * 2, Image.BICUBIC)).clip(0, 1)
+            put("shade", soft[..., None].repeat(3, 2), covered)
         far_away |= covered & (made is far)
         bpy.data.objects.remove(light)
     baked = time.time()
+    paints.GROUND[0] = ground and model.dusty
     colour, detail = paints.cover(model, data, far_away, larger, density=np.sqrt(area_of(unique)) * side * over)
     known = data["local"][..., 2] > 0
     if over > 1:

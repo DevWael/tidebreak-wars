@@ -6,8 +6,9 @@ import shapes
 from make_models import Spot, lines, noise, smooth
 
 BARE = dict(gun=0.5, bolt=0.6, steel=0.5, dark=0.4, brass=0.4, blade=0.2)    # how much brighter an edge gets
-PAINTED = {"enamel", "plain", "team", "pale", "shadow", "bolt", "weld"}
-SOFT = {"rubber", "tread", "track", "canvas", "rope", "glass", "lens", "blue_glow", "white_lamp", "skin", "wood", "black", "gap"}
+GROUND = [True]    # stands on the ground
+PAINTED = {"enamel", "plain", "team", "pale", "shadow", "bolt", "weld", "seam", "concrete", "roofing", "deck"}
+SOFT = {"pane", "lantern", "rubber", "tread", "track", "canvas", "rope", "glass", "lens", "blue_glow", "white_lamp", "skin", "wood", "black", "gap"}
 
 
 def enamel(s, base):
@@ -16,8 +17,11 @@ def enamel(s, base):
     wall = 1 - np.abs(s.N[1])
     run = smooth(0.50, 0.78, noise(s.P * [1, 0.10, 1], 0.26, 9)) * wall
     cloud = noise(s.P, 1.5, 3) - 0.5
-    blot = smooth(0.58, 0.74, noise(s.P, 0.55, 23)) * 0.10
-    colour *= (1 + 0.16 * cloud - 0.17 * run - blot)[..., None]
+    blot = smooth(0.58, 0.74, noise(s.P, 0.55, 23)) * 0.05
+    colour *= (1 + 0.09 * cloud - 0.14 * run - blot)[..., None]
+    if GROUND[0]:    # what the wheels and the rain throw up
+        foot = smooth(1.15, 0.15, s.P[..., 1]) * wall * (0.25 + 0.75 * smooth(0.30, 0.70, noise(s.P, 0.45, 19))) * 0.42
+        colour = colour * (1 - foot[..., None]) + np.array([0.44, 0.37, 0.27]) * foot[..., None]
     return colour, 0.50 + 0.25 * noise(s.P, 0.35, 27), 0.05, 0, 0
 
 
@@ -30,9 +34,75 @@ class Paint(shapes.Finish):
     bolt = staticmethod(lambda s: enamel(s, (0.62, 0.63, 0.64)))
     weld = staticmethod(lambda s: enamel(s, (0.70, 0.71, 0.71)))
 
+    seam = staticmethod(lambda s: enamel(s, (0.40, 0.41, 0.42)))
+
     @staticmethod
     def gap(s):
         return np.broadcast_to(np.array([0.16, 0.165, 0.17]), s.P.shape), 0.85, 0.0, 0, 0
+
+
+def concrete(s):
+    """Warm grey, cast in boards, with stains."""
+    made = list(shapes.Finish.concrete(s, (0.63, 0.59, 0.52)))
+    return made
+
+
+def roofing(s):
+    """Grey sheets on a flat roof, their joints sealed, with dry puddles."""
+    colour = np.broadcast_to(np.array([0.56, 0.55, 0.53]), s.P.shape).copy()
+    joint = lines(s.P[..., 0], 1.15, 0.03)
+    puddle = smooth(0.52, 0.60, noise(s.P, 2.2, 61)) * 0.14
+    return colour * (1 - 0.22 * joint - puddle + 0.12 * (noise(s.P, 0.5, 62) - 0.5))[..., None], 0.92, 0.0, 0, 0.012 * joint
+
+
+def deck(s):
+    """Rough paint on the deck of a ship, in a dark tone, with its plates."""
+    colour, rough, metal, glow, _ = enamel(s, (0.45, 0.46, 0.47))
+    seam = np.maximum(lines(s.P[..., 0], 1.4, 0.03), lines(s.P[..., 2], 2.1, 0.03))
+    return colour * (1 - 0.30 * seam)[..., None], 0.95, metal, glow, -0.01 * seam
+
+
+def orange(s):
+    return enamel(s, (0.80, 0.36, 0.08))
+
+
+def pane(s):
+    """A row of windows that mirror the sky."""
+    sky = smooth(0.1, 1.0, s.b / np.maximum(s.high, 0.01))
+    glint = smooth(0.80, 0.90, np.abs((s.a * 0.8 - s.b) % 1.7 - 0.85) + 0.1) * 0.35
+    return np.array([0.030, 0.055, 0.075]) + (0.16 * sky + 0.12 * glint)[..., None] * np.array([0.6, 0.88, 1.0]), 0.22, 0.2, 0, 0
+
+
+def lantern(s):
+    """Warm light behind thick glass."""
+    ring = np.abs((s.b / 0.17) % 1 - 0.5) * 2
+    return np.array([1.0, 0.80, 0.42]) * (0.75 + 0.25 * ring)[..., None], 0.2, 0.0, 0.55, 0.01 * ring
+
+
+def scorched(s):
+    """Metal behind an engine: straw, blue and brown from the heat."""
+    hot = smooth(1.0, 0.0, s.b / np.maximum(s.high, 0.01) * -1 + 1.0)
+    colour = np.array([0.34, 0.31, 0.28]) * (1 - hot)[..., None] + np.array([0.20, 0.17, 0.17]) * hot[..., None]
+    return colour * (0.85 + 0.3 * noise(s.P * [3, 1, 0.3], 0.3, 51))[..., None], 0.62, 0.35, 0, 0
+
+
+def sack(s):
+    return np.array([0.50, 0.44, 0.32]) * (0.82 + 0.3 * noise(s.P, 0.3, 33))[..., None] * (0.94 + 0.12 * noise(s.P, 0.03, 34, 1))[..., None], 0.95, 0.0, 0, 0
+
+
+def green(s):
+    return enamel(s, (0.31, 0.35, 0.22))
+
+
+def panes(s):
+    """Windows of a house: dark glass, and somebody is at home."""
+    colour, rough, metal, _, lift = pane(s)
+    warm = smooth(0.55, 0.0, s.b / np.maximum(s.high, 0.01)) * 0.55
+    return colour + warm[..., None] * np.array([0.55, 0.36, 0.13]), rough, metal, 0, lift
+
+
+for _paint in (scorched, concrete, sack, green, panes, roofing, deck, orange, pane, lantern):
+    setattr(Paint, _paint.__name__, staticmethod(_paint))
 
 
 def cover(model, data, far, larger, density):

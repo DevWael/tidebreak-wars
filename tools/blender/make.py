@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-sys.path[:0] = [str(here), str(here.parent)]
+sys.path[:0] = [str(here), str(here.parent), str(here / "models")]
 import bake  # noqa: E402
 import kit  # noqa: E402
 import shapes  # noqa: E402

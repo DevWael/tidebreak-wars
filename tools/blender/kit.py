@@ -21,8 +21,8 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+import bpy  # first: it brings bmesh and mathutils with it
 import bmesh
-import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -49,6 +49,7 @@ class Forge(shapes.Fine):
     def __init__(self, size=1024, seed=1):
         super().__init__(size, seed)
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
+        self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
 
     # ---- How it is kept ----
@@ -210,7 +211,8 @@ class Forge(shapes.Fine):
         paints = [paints[min(n, len(paints) - 1)] for n in range(len(profile) - 1)]
 
         def make(q):
-            count = sides if not smooth or q == NEAR else max(40, sides * 2) if q == DENSE else max(5, int(np.ceil(sides / 2)))
+            large = max(r for r, _ in profile) > 1.1    # large round things keep their outline to the end
+            count = sides if not smooth or q == NEAR else max(40, sides * 2) if q == DENSE else max(5, int(np.ceil(sides * (0.72 if large else 0.5))))
             angles = np.linspace(0, 2 * np.pi * half, count + 1)
             ring = lambda r, y: np.stack([base[0] + np.sin(angles) * r, np.full(count + 1, base[1] + y), base[2] + np.cos(angles) * r], 1)
             faces, start = [], 0
@@ -453,7 +455,13 @@ def seen_faces(places, tree, below):
     seen = np.zeros(len(places), bool)
     for n in range(len(places)):
         good = [Vector(w) for w in ways[ways @ flat[n] > 0.08]]
-        for start in (middle[n], *(middle[n] * 0.15 + places[n] * 0.85)):
+        # A large triangle is looked at in more places, or a wall behind a porch would vanish.
+        long = max(np.linalg.norm(places[n] - places[n][[1, 2, 0]], axis=1))
+        steps = min(12, 1 + int(long / 0.5))
+        spots = [middle[n], *(middle[n] * 0.15 + places[n] * 0.85)]
+        if steps > 1:
+            spots += [places[n][0] + (places[n][1] - places[n][0]) * (i + 0.33) / steps + (places[n][2] - places[n][0]) * (j + 0.33) / steps for i in range(steps) for j in range(steps - i)]
+        for start in spots:
             start = Vector(start + flat[n] * 0.002)
             if any(tree.ray_cast(start, w, 80)[0] is None for w in good):
                 seen[n] = True

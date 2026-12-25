@@ -72,14 +72,14 @@ void fragment() {
 		colour.rgb = mix(colour.rgb, vec3(2.70, 2.36, 1.92) * bright + vec3(0.030, 0.026, 0.020), red_paint * (1.0 - keep));
 		trim = max(trim, red_paint * keep);
 	}
-	float worn = mix(0.34 + 1.25 * min(bright * bright, 0.55), 0.16 + 1.35 * min(bright, 0.75), fine);
+	float worn = mix(0.34 + 1.25 * min(bright * bright, 0.55), 0.13 + 1.25 * min(bright, 0.75), fine);
 	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
-		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.10 + 1.55 * min(bright, 0.85), fine);
+		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.06 + 1.42 * min(bright, 0.85), fine);
 		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * 0.78, 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
