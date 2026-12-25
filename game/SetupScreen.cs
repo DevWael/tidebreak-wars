@@ -22,7 +22,7 @@ public sealed partial class SetupScreen : Control
     private readonly List<Label> _rules = [];
     private Control? _window;
 
-    // What the computer does better at each level. In a match with bases it has the money, prices and army limit of the player.
+    // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
     [
         "Long rests, small attacks",
@@ -230,10 +230,10 @@ public sealed partial class SetupScreen : Control
         panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
         HBoxContainer row = Menu.Row(panel, 20);
         row.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         row.AddChild(_map);
         _map.Texture = _mapPicture;
-        _map.AddChild(_marks = new MapMarks());
+        _map.AddChild(_marks = new MapMarks(_mapPicture));
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _map.AddChild(edge);
@@ -286,7 +286,10 @@ public sealed partial class SetupScreen : Control
         _sea = sea;
         _tide.Text = $"{Tide.Phase((int)_tideClock)}".ToUpper();
         MapPlan? plan = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map);
-        if (plan != null) _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
+        if (plan == null) return;
+        Vector2 before = _mapPicture.GetSize();
+        _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
+        if (_mapPicture.GetSize() != before) _marks.QueueRedraw();
     }
 
     // ---- What changes ----
@@ -399,21 +402,25 @@ public sealed partial class SetupScreen : Control
         {
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - 37);
             Vector2 size = _picture.GetSize();
-            float high = size.X * room.Size.Y / room.Size.X;
-            DrawTextureRectRegion(_picture, room, new Rect2(0, (size.Y - high) / 2, size.X, high));
+            Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
+            DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
             Title(plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
         }
     }
 
     /// <summary>Where both sides start and where the vents are.</summary>
-    private sealed partial class MapMarks : Control
+    private sealed partial class MapMarks(Texture2D picture) : Control
     {
         public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
 
         public override void _Draw()
         {
             if (MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
-            Vector2 On(int[] place) => new Vector2(place[0] / (float)(Map.Width * Map.CellSize), place[1] / (float)(Map.Height * Map.CellSize)) * Size;
+            // The picture has a point for each cell, and keeps its proportions in the middle of its place.
+            Vector2 cells = picture.GetSize();
+            if (cells.X <= 0) return;
+            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y);
+            Vector2 On(int[] place) => (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / Map.CellSize * scale;
             // In a match for the vents their places are new each time.
             if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 1);
             for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);

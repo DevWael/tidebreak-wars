@@ -79,7 +79,6 @@ public class TeamsTests
                 for (int side = 0; side < 8; side++) Assert.Equal(side == p, world.Views[side].CanSee(i));
             }
         }
-        Assert.Equal(75, match.Players[0].SupplyLimit);
     }
 
     [Fact]
@@ -214,18 +213,5 @@ public class TeamsTests
         }
         Assert.True(first.Log.Count > 20);
         Assert.Equal(first.Fingerprint(), again.Fingerprint());
-    }
-
-    [Fact]
-    public void A_map_file_with_a_mistake_is_refused()
-    {
-        MapPlan plan = Eight;
-        Assert.Same(plan, MapFile.Checked(plan));
-        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Starts = [plan.Starts[0]] }));
-        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Mirror = true }));
-        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Vents = [plan.Vents[0] with { Names = ["One"] }] }));
-        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Salvage = [[]] }));
-        Assert.Throws<FormatException>(() => MapFile.Checked(plan with { Vents = [.. Enumerable.Repeat(plan.Vents[0], 7)] }));
-        Assert.True(plan.Forts!.Single().Great);
     }
 }

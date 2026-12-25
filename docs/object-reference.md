@@ -458,7 +458,7 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 - **Repairs**: a building repairs 2% a second for half its price from nothing to whole, so repairing before a sale wins nothing. A factory repairs the units it makes within 28 m of its walls for nothing, 2% a second, once they have been left alone for 5 s.
 - **Losing**: a player is out when nothing is left that makes buildings or units. In a team everything he still has goes to an ally.
 - **What a job needs** is asked again when its turn comes: without a Radar Uplink the next Halberd waits, and the one that was begun is finished.
-- **Supply**: armies are capped at 120 supply.
+- **Supply**: what a unit counts for in the size of the army. There is no cap.
 
 **Where a building may stand.** The ground must be level, free and in sight, and near the player's other buildings: within 90 m of the Harbour Command, 80 m of a Radar Uplink, 30 m of an extractor and 25 m of any other, from wall to wall. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
 

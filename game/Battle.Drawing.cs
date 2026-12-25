@@ -8,9 +8,9 @@ public partial class Battle
 {
     private VentModel[] _vents = [];
     private readonly List<(int Unit, UnitType Type, int Team, int Player, Vector3 Place, float Heading, double Born, bool Drowned)> _wrecks = [];
-    private readonly UnitModels _units = new(Snapshot.Capacity);
-    private readonly Effects _effects = new();
-    private readonly MissileModels _missiles = new();
+    private readonly UnitModels _units;
+    private readonly Effects _effects;
+    private readonly MissileModels _missiles;
     private MultiMeshInstance3D _ringDraw = null!;
     private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
     private int _rings;
@@ -131,8 +131,8 @@ public partial class Battle
 
     private SalvageModels? _salvage;
     private float[] _fieldSeen = []; // what was left in each salvage field when the player last saw it
-    private readonly BuildingModels _buildings = new();
-    private readonly Pontoons _pontoons = new();
+    private readonly BuildingModels _buildings;
+    private readonly Pontoons _pontoons;
     private readonly Flags _flags = new();
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
@@ -207,7 +207,7 @@ public partial class Battle
     /// <summary>The hull under the dark water: green while nobody knows, red when it is found. That of an enemy is always red.</summary>
     private void Outline(int i, Vector3 place, float level, float heading, UnitType type)
     {
-        if (_rings >= _ringDraw.Multimesh.InstanceCount) return;
+        Crowds.MakeRoom(_ringDraw.Multimesh, _rings);
         bool seen = Now.Team[i] != Player || Now.Exposed[i];
         Color colour = seen ? new Color(1f, 0.30f, 0.20f, 0.65f + 0.35f * Mathf.Sin((float)_clock * 6)) : new Color(0.45f, 1f, 0.80f, Now.Silent[i] ? 0.35f : 0.7f);
         float half = type.Reach / 1000f, wide = 3.6f;
@@ -265,6 +265,7 @@ public partial class Battle
         float left = Tide.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tide.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide ? 1 : 0, warning, _zoom);
+        _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
@@ -381,7 +382,7 @@ public partial class Battle
     /// <param name="slim">How wide the ring is across the heading, as a part of its length.</param>
     private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour, float heading = 0, float slim = 1)
     {
-        if (_rings >= _ringDraw.Multimesh.InstanceCount) return;
+        Crowds.MakeRoom(_ringDraw.Multimesh, _rings);
         // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
         Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
         _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius * slim + 1), up, across.Cross(up) * (radius + 1)), place));

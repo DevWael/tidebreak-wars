@@ -70,6 +70,11 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
+        else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
+        {
+            MatchChoice.Load();
+            LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+        }
         else ShowHome();
     }
 
@@ -132,8 +137,22 @@ public partial class Main : Node
     {
         ulong seed = demo ? 3 : NewSeed();
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        string map = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Map.WaddenSea;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = map }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea }, open);
+    }
+
+    /// <summary>
+    /// Development only, --map=NAME: the title of a map or the name of its file, also of the plain ones for tests that nobody
+    /// can choose in the menu. --map=practice-eight is the largest there can be.
+    /// </summary>
+    public static string? WantedMap
+    {
+        get
+        {
+            if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] is not { } name) return null;
+            if (MapFile.All.FirstOrDefault(m => m.Id == name || m.Title == name) is { } plan) return plan.Title;
+            GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
+            return null;
+        }
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -161,6 +180,7 @@ public partial class Main : Node
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
+        if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
@@ -174,7 +194,7 @@ public partial class Main : Node
         Show(screen);
         if (!await Step("Drawing the shore", 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task land = Task.Run(() => Landscape.Of(new Map(setup.Map)));
+        Task land = Task.Run(() => Landscape.Of(setup.Map));
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step("Calling both armies", 0.55f)) return;
         EndBattle();
@@ -225,7 +245,7 @@ public partial class Main : Node
         home.Credits += ShowCredits;
         home.Quit += () => GetTree().Quit();
         Show(home);
-        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map))); // so that the first match starts sooner
+        Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -237,7 +257,7 @@ public partial class Main : Node
         setup.Start += LoadMatch;
         setup.Back += ShowHome;
         Show(setup, ShowHome);
-        Task.Run(() => Landscape.Of(new Map(MatchChoice.Map)));
+        Task.Run(() => Landscape.Of(MatchChoice.Map));
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>

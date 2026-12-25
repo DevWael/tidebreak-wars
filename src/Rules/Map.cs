@@ -68,6 +68,7 @@ public sealed partial class Map
     {
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
+        MapFile.CheckPlaces(Plan, Wide, High);
         (Width, Height) = (Math.Max(LeastWidth, Wide), Math.Max(LeastHeight, High));
         Cells = Width * Height;
         (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);

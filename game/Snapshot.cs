@@ -36,7 +36,9 @@ public sealed record StrikeState(int Number, Power Power, int Player, int Team, 
 /// </summary>
 public sealed class Snapshot
 {
-    public const int Capacity = 500;
+    private readonly Map _map;
+    private readonly Sightlines _grid; // of sight: cells of 4 m
+    public const int Capacity = Match.MostThings;
     public readonly Vector3[] Place = new Vector3[Capacity];
     public readonly float[] Heading = new float[Capacity];
     public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
@@ -69,7 +71,7 @@ public sealed class Snapshot
     public bool[] Contested = [];
     public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
     public bool[] Found = [];              // vents the player has seen
-    public readonly ulong[] InSight = new ulong[Sightlines.High * Sightlines.Words], Known = new ulong[Sightlines.High * Sightlines.Words]; // see Vision
+    public readonly ulong[] InSight, Known; // see Vision
     /// <summary>An enemy building that is out of sight. Everything about it is as the player saw it last, also when it is gone by now.</summary>
     public readonly bool[] Remembered = new bool[Capacity];
     /// <summary>Shows everything: development pictures, and the end of a match.</summary>
@@ -100,6 +102,12 @@ public sealed class Snapshot
     /// <summary>Strikes on their way or at work. Everybody sees where they will hit.</summary>
     public readonly List<StrikeState> Strikes = [];
     public int Count, Tick, Winner, LeadChanges;
+
+    public Snapshot(Match match)
+    {
+        (_map, _grid) = (match.World.Map, match.World.Views[Battle.Player].Land);
+        (InSight, Known) = (new ulong[_grid.High * _grid.Words], new ulong[_grid.High * _grid.Words]);
+    }
 
     /// <param name="before">The snapshot of the last tick: what is remembered comes from there.</param>
     public void Read(Match match, Snapshot? before = null)
@@ -184,7 +192,7 @@ public sealed class Snapshot
         for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
         foreach (Match.Wreck wreck in match.Wrecks)
-            if (Tick >= wreck.From && (all || view.Sees(Map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
+            if (Tick >= wreck.From && (all || view.Sees(_map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
         for (int team = 0; team < 2; team++)
         {
             Score[team] = match.Score(team);
@@ -288,21 +296,21 @@ public sealed class Snapshot
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Knows(Vector3 place) => KnowsAt((int)(place.X * 1000), (int)(place.Z * 1000));
     /// <param name="cell">A cell of the Map.</param>
-    public bool Knows(int cell) => KnowsAt(Map.CentreX(cell), Map.CentreY(cell));
+    public bool Knows(int cell) => KnowsAt(_map.CentreX(cell), _map.CentreY(cell));
 
     private bool KnowsAt(int x, int y)
     {
-        int cell = Sightlines.CellAt(x, y), column = cell % Sightlines.Wide;
-        return (Known[cell / Sightlines.Wide * Sightlines.Words + column / 64] >> column % 64 & 1) != 0;
+        int cell = _grid.CellAt(x, y), column = cell % _grid.Wide;
+        return (Known[cell / _grid.Wide * _grid.Words + column / 64] >> column % 64 & 1) != 0;
     }
 
     /// <summary>Height of what is under a unit as it is drawn, in m: the ground, or the road of a bridge.</summary>
-    public static float GroundAt(Map map, int x, int y) => map.BridgeAt(Map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+    public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
     public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>
-        new(Map.CentreX(cell) / 1000f, map.IsIce(cell) ? Map.IceTop / 1000f : GroundAt(map, Map.CentreX(cell), Map.CentreY(cell)), Map.CentreY(cell) / 1000f);
+        new(map.CentreX(cell) / 1000f, map.IsIce(cell) ? Map.IceTop / 1000f : GroundAt(map, map.CentreX(cell), map.CentreY(cell)), map.CentreY(cell) / 1000f);
 }

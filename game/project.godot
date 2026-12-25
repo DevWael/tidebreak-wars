@@ -2,9 +2,12 @@ config_version=5
 
 [application]
 config/name="Tidebreak Wars Tide Test"
-config/version="0.14"
+config/version="0.15"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+config/icon="res://icon/icon.png"
+config/macos_native_icon="res://icon/icon.icns"
+config/windows_native_icon="res://icon/icon.ico"
 
 [display]
 window/size/viewport_width=1920
@@ -37,6 +40,10 @@ fog_map={
 fog_on={
 "type": "float",
 "value": 0.0
+}
+fog_size={
+"type": "vec2",
+"value": Vector2(640, 576)
 }
 paper_map={
 "type": "sampler2D",

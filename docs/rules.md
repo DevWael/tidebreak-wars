@@ -6,7 +6,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 - A unit lives in a **slot**: `world.X[i]`, `world.Health[i]` and so on. `Alive[i]` first, always.
 - What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]`. Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability.Holds`, `TypeOf(i).Damage == 0`, `TypeOf(i).Role`.
-- Who commands it: `world.Player[i]` (up to 8). Whose side it is on: `world.Team[i]` (0 to 7; `world.Sides` says how many there can be). Allies share a side: sight, vents and points go by side; orders, money and army limits go by player.
+- Who commands it: `world.Player[i]` (up to 8). Whose side it is on: `world.Team[i]` (0 to 7; `world.Sides` says how many there can be). Allies share a side: sight, vents and points go by side; orders and money go by player.
 - **Slots are used again** 10 seconds after a unit is lost. Whoever keeps something about a unit for longer than a tick has two ways: remember its **id** (`world.IdOf(slot)`; `world.SlotOf(id)` is -1 once the unit is gone), or start afresh when `world.Generation[slot]` changes.
 - A new list for each unit is made with `Each<T>()` in the constructor of `World`. Then it is emptied for a new unit and counts in the fingerprint by itself.
 
@@ -16,7 +16,7 @@ Three numbers that were the same for a long time and are not any more:
 
 | What | Ask | For |
 | --- | --- | --- |
-| **Player** | `world.Player[i]` | Orders, money, queues, army limit, country |
+| **Player** | `world.Player[i]` | Orders, money, queues, country |
 | **Side**, or team | `world.Team[i]`, `world.SideOf(player)` | Who is a friend, sight, vents, points, who wins |
 | **Start place** | `world.StartOf(player)` | `Map.Home`, `Harbour`, `Front`, `VentCell`, `IsAtStart` |
 
@@ -26,7 +26,6 @@ Three numbers that were the same for a long time and are not any more:
 - `Match.Taker[v]` is the side that has brought a vent as far as `Match.Capture[v]` says (0 to `CaptureTime`). Another side has to undo that first. Several sides at a vent: `Contested`.
 - **Who is out:** a player when he has nothing left that makes buildings or units. An ally takes over what he had. When a whole side is out and more than one is left, everything it still has goes with it, its vents are free, and `EventKind.SideOut` tells everybody. `match.IsOut(side)`. The last side wins.
 - `MatchSetup.Teams(seed, map, "2v2v2")` makes a match for tests; `teams 1v1v1v1 story` of the match tool plays it. `PlayerSetup.Side` can be any mix, and `PlayerSetup.Start` chooses a start place. Without it `Seating.Deal` lets the seed decide, with allies beside each other. On a map with two start places there are exactly two sides, and allies share a place.
-- A map with more than two start places has room for 1,200 units and buildings instead of 500, and for 600 supply instead of 360, shared by all players (at most 120 for one).
 
 ### Add a unit
 
@@ -163,7 +162,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `SetAtOnce` | | | how many | On how many jobs each building of the player works at the same time, 1 at first. Defences count for themselves |
 | `SetRally` | buildings | | where | Sets `world.Rally[i]`, where new units go |
 
-**In a job's way.** `job.State` says why it does not go on: no money, army full, a needed building was lost, or a tank that waits inside for the Ebb.
+**In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 
 **Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
 
@@ -210,9 +209,9 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 **A map is a file.**
 
-- `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree.
+- `data/maps/NAME.json` says in words where everything is: start places, vents, salvage, and the text for the map card. `data/maps/NAME.land` holds height and kind of ground for each cell of 2 m. `game/maps/NAME.view` is what the player sees, one point for each metre, also outside the map. The tool draws all three from the same land, and `Landscape.Check` in the self-test proves that they agree. A map without a `.view`, such as the practice maps, gets a plain picture made from its `.land` (`PlainLand.cs`), so it can be played at once: `godot --path game -- --skirmish --map=practice-eight`, and `--map=` works for `tools/look.sh` as well.
 - `python3 tools/maps/wadden_sea.py FOLDER` draws a quick sketch into FOLDER in about 20 seconds, `... FOLDER full` writes the real files, and `... FOLDER again full` keeps the land of the last run and only paints and places anew. It needs numpy, scipy, numba and Pillow. `tools/maps/land.py` is the toolbox: noise, shores, channels, creeks that drain like real ones, dunes, dykes, fair places.
-- `Map.Width` and `Height` (320 x 288 cells) are the size of the grid, for all maps. `map.Wide` and `map.High` are the size of this map; the rest of the grid is closed to everybody. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself. Whatever searches in an order (rings, neighbours, a grid from a corner) starts for the second side from the opposite place: `Map.Opposite`, `Map.South`.
+- `map.Wide` and `map.High` are the size of this map: 64 to 1024 cells a side, and it need not be square. `map.Width` and `map.Height` are the size of its grid, in which a cell is `y * map.Width + x`: as large as the map, but never smaller than 320 x 288. The rest of the grid of a smaller map is closed to everybody. Both belong to the map, so whatever works with cells needs the map. Ask `map.Has(cell)`, and use `map.Mirror(cell)` for the place on the other side: the map turned half around, or with left and right exchanged where the plan says `facing`. Never work it out yourself. Whatever searches in an order (rings, neighbours, a grid from a corner) starts for the second side from the opposite place: `Map.Opposite`, `Map.South`.
 - `new Map(name, seed, mode)`: the names are in `MapFile.All`. Those with `Practice` are for tests only. The rule tests play on them (`Today.Duel`, `Today.Bases`), and `MapTests` goes over the real ones.
 - **Route searches are spread out.** In a match each side looks at 6,000 cells a tick at most; a longer search goes on in the next tick, and until then the unit keeps its old way. The crowd test still finishes every search at once.
 - `dotnet run -c Release --project src/SpeedTest -- check` measures every rule of [maps.md](maps.md) and prints WRONG where a map breaks one. All other modes take `map="Wadden Sea"`.
@@ -243,12 +242,12 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Only `map.Ground`. It makes cells of 4 m out of it, each the mean of four map cells, rounded down to half metres. So a bump below half a metre never blocks a view, and a wall one map cell thick may vanish: make cliffs, ridges and dunes that should hide something at least 4 m wide.
 - The rule is: ground more than 3 m above the eye is a wall, and the eye is 2 m above the ground, or above the water for what floats. So a step of more than 5 m hides a base from tanks. A ship sees over everything up to 5 m above the water: 8 m at Flood. Hills of 5 to 8 m are the ones that the tide opens and closes, and they make the best scouting. Above 8 m nobody but aircraft looks over.
 - Gentle slopes hide nothing from somebody on them. Forests do not block sight yet; `Land.Smoke` can do that for a place, at the price of looking again through all eyes.
-- `Sightlines.Wide` and `High` come from `Map.Width` and `Map.Height`. A larger grid needs `FOG_SIZE` in `game/fog.gdshaderinc` as well. The clouds repeat without a seam, so they fit every size.
+- `Wide` and `High` of a `Sightlines` follow the grid of its map. The screen follows too: `Fog.cs` tells the shaders the size of the map in m with the global value `fog_size`. The clouds repeat without a seam, so they fit every size.
 - A look from low ground costs about 5 microseconds, one from high ground much less. Hilly maps cost more than today's; `VisionTests.Looking_is_cheap_with_300_units` measures it.
 
 **How the fog and the clouds are drawn.**
 
-- `Fog.cs` paints one small picture, a point for each 4 m: red is "ever seen" (it falls off a few cells before the rim, so that wisps of cloud hang over it), green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
+- `Fog.cs` paints one small picture of the map, a point for each 4 m and only the rows that change: red is "ever seen" (it falls off a few cells before the rim, so that wisps of cloud hang over it), green is "in sight now", both faded over time. It is a global shader value (`fog_map`), so every material can read it. `fog_on` is 0 where nothing is hidden.
 - A new shader on the battlefield takes three lines: `#include "res://fog.gdshaderinc"`, then `fog_of(root)` for a whole object (in `vertex`) or `fog_at(place.xz)` for ground and water, and `remembered(colour, sight)` for the grey of ground out of sight. Objects of the scenery also grow out of the clouds: see `scenery.gdshader`. **Whatever stands on the map without this betrays hidden ground.**
 - The clouds (`clouds.gdshaderinc`) are drawn by ground and water alike on one flat sheet 14 m above the zero level (`on_sheet`), so no hill, cliff or shore shows through. Keep the ground of all maps well below the camera, whose lowest eye is about 40 m up. The picture is `clouds.webp`, made by `tools/make_clouds.py`: red is how high a cloud stands, green how much light it gives back. Two layers of it drift over each other. They must never show anything real.
 - `cloud_cover` says how much cloud lies over a place: they pull back in round heads, not along a straight line. `under_clouds` puts the ground beside them into their shadow. The minimap has the same clouds, painted by `Fog.PaintClouds`.
