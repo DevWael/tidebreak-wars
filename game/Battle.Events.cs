@@ -240,6 +240,15 @@ public partial class Battle
                 _sounds.Play("deny");
                 if (Placing < 0) StartPlacing(happened.Other);
                 break;
+            case EventKind.CommandLost when happened.Unit == Player:
+                UnitType command = Match.World.Types[happened.Other];
+                OpenTab = command.Tab;
+                Announce($"{command.Name} lost. Without a new one you can build no other buildings", Look.Danger);
+                if (happened.X > 0) Announce($"{(happened.X == 1 ? "One building was" : $"{happened.X} buildings were")} not finished: {happened.Y:N0} brine-fire came back", Look.Gold);
+                if (Base!.Jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } kept) Announce($"The finished {Match.World.Types[kept.Type].Name} still waits for its place", Look.Good);
+                _sounds.Play("lost");
+                _sounds.Voices.Announce("building_lost");
+                break;
             case EventKind.NoMoney when happened.Unit == Player: Alerts.Add(AlertKind.NoMoney, HomePlace); _sounds.Play("deny"); break;
             case EventKind.LowPower when happened.Unit == Player: Alerts.Add(AlertKind.NoPower, HomePlace); _sounds.Play("alert"); break;
             case EventKind.PowerBack when happened.Unit == Player: Alerts.Add(AlertKind.Power, HomePlace); _sounds.Play("taken"); break;
