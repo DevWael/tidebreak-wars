@@ -67,7 +67,7 @@ public class WitnessTests
     [InlineData(SeaSpeed.Normal), InlineData(SeaSpeed.Slow), InlineData(SeaSpeed.VerySlow), InlineData(SeaSpeed.LowWater), InlineData(SeaSpeed.HighWater)]
     public void The_record_of_a_match_knows_the_same_sea_as_the_match(SeaSpeed sea)
     {
-        var match = new Match(Today.Duel(3, BotLevel.Hard, BotLevel.Admiral) with { Sea = sea, PointsToWin = 3000 });
+        var match = new Match(Today.Duel(3, BotLevel.Hard, BotLevel.Admiral) with { Sea = sea, PointsToWin = sea == SeaSpeed.Slow ? 3000 : 1000 });
         match.World.KeepEvents = true;
         Witness[] both = [new(0), new(1)];
         int floods = 0;
@@ -81,6 +81,7 @@ public class WitnessTests
             before = now;
         }
         bool still = sea >= SeaSpeed.LowWater;
+        Assert.True(sea != SeaSpeed.Slow || floods > 0, "This match has to be long enough for a whole Flood.");
         PlayedMatch played = PlayedMatch.Read(PlayedMatch.Of(match, match.Winner, [], DateTime.UtcNow, "", 0, both[match.Winner].Deeds).Line())!;
         Assert.Equal((sea.ToString(), still, still ? null : match.World.Map.Clock.Phase(match.World.Tick), floods), (played.Sea, played.Clock == null, played.LastPhase, played.Floods));
         PlayedDeeds deeds = played.Deeds!;

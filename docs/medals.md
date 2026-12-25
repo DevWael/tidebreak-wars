@@ -25,7 +25,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Bronze | Turn of the Tide ~ | Take a vent at Ebb and one at Flood, and win that match. |
 | Bronze | Beachcomber | Collect 10 wrecks in one match with bases, won or lost. |
 | Bronze | New Owner | Take an enemy building with engineers, in a match won or lost. |
-| Silver | Dry Boots ~ | Win on Medium or better after a whole Flood, with no unit lost to it. |
+| Silver | Dry Boots ~ | Win on Medium or better after a whole Flood, losing nothing to the sea. |
 | Silver | The Sea as Ally ~ | Win on Medium or better. The sea takes a unit from the enemy, and none from you. |
 | Silver | Sand and Sea ~ | Destroy 15 units at Ebb and 15 at Flood, and win on Medium or better. |
 | Silver | Above the Waves ~ | Win on Medium or better with 5 buildings at work in the sea during one Flood. |
@@ -39,7 +39,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Gold | Ten Flags | Win with ten different countries, on Medium or better. |
 | Pearl | Admiral of the Shore | Win a match with bases against an Admiral. |
 | Pearl | Swift as the Tide ~ | Win with bases on Hard or better in less than 12 minutes. |
-| Pearl | Nothing for the Sea ~ | Beat an Admiral with bases after a whole Flood, with no unit lost to it. |
+| Pearl | Nothing for the Sea ~ | Beat an Admiral with bases after a whole Flood, losing nothing to the sea. |
 | Pearl | Not One Stone | Beat an Admiral with bases, without a building lost. |
 | Pearl | Two to One | Win for vents against an Admiral, with at least twice his points. |
 | Pearl | The Long Swell | Win five matches in a row on Hard or better. Easier ones do not count. |

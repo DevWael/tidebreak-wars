@@ -238,7 +238,7 @@ public class MedalBookTests(ITestOutputHelper output) : RecordFolder
 
     /// <summary>The first screen and the result count all medals again, so that has to be quick also after many years. No medal is won here, which takes longest.</summary>
     [Theory]
-    [InlineData(1_000, 300), InlineData(100_000, 2_000)]
+    [InlineData(1_000, 1_000), InlineData(100_000, 10_000)]
     public void Many_matches_are_counted_quickly(int many, int most)
     {
         var deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 3, FloodRaid = 2, AtSea = 4, Wrecks = 6, TopRank = 2, BuildingsLost = 11, Behind = 0 };

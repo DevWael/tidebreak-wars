@@ -104,6 +104,10 @@ The first match with a base shows hints from the first power plant to the first 
 
 ![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
 
+**Medals:** 24 of them, from bronze to pearl, and many are about the tide. New ones show on the result, and the page of your record says how far you are with each. [All medals and how to win them](docs/medals.md).
+
+![The medals: four ranks of six, some won and some with a bar for what is still missing](design/shots/medals-page.jpg)
+
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
 | Level | How it leads | Units in each wave | Largest army |
