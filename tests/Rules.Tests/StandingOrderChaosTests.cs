@@ -111,7 +111,7 @@ public class StandingOrderChaosTests
         int[] units = [.. Enumerable.Range(0, 24).Select(_ => world.Add(Type(type), 0, home))], since = new int[24];
         var place = new (int X, int Y)[24];
         foreach (int unit in units)
-            for (int n = 0, points = 1 + random.Next(3); n < points; n++) Patrol(world, Reachable(), n > 0, unit);
+            for (int n = 0, points = 1 + random.Next(3); n < points; n++) Patrol(world, Reachable(map, mover, home, random), n > 0, unit);
         for (int t = 0; t < 8000; t++)
         {
             world.Step();
@@ -122,13 +122,34 @@ public class StandingOrderChaosTests
                 Assert.True(t - since[n] < 60 * Tide.TicksPerSecond, $"unit {i} stands at {world.CellOf(i)} since tick {since[n]}");
             }
         }
+    }
 
-        int Reachable()
+    private static int Reachable(Map map, Mover mover, int home, Random random)
+    {
+        while (true)
         {
-            while (true)
+            int x = Math.Clamp(home % map.Width + random.Next(-90, 91), 0, map.Wide - 1), y = Math.Clamp(home / map.Width + random.Next(-90, 91), 0, map.High - 1), cell = y * map.Width + x;
+            if (map.CanPark(mover, cell) && map.EverOpen(mover, cell) && map.Region(mover, cell) == map.Region(mover, home)) return cell;
+        }
+    }
+
+    /// <summary>He turns round, and those who escort him come towards him. They must not hold him up: he could stand there until they had another order.</summary>
+    [Fact]
+    public void Escorts_do_not_block_their_friend()
+    {
+        var map = new Map("Bay of the Mount", 1, MatchMode.Bases, SeaSpeed.LowWater);
+        for (ulong seed = 1; seed < 4; seed++)
+        {
+            var world = new World(seed, 60, WorldSettings.WithBases, map: map);
+            var random = new Random((int)seed);
+            int home = map.Home(0, Mover.Land), friend = world.Add(Type("halberd"), 0, home), x = 0, y = 0, since = 0;
+            Escort(world, friend, false, [.. Enumerable.Range(0, 10).Select(_ => world.Add(Type("halberd"), 0, home))]);
+            for (int t = 0; t < 7000; t++)
             {
-                int x = Math.Clamp(home % map.Width + random.Next(-90, 91), 0, map.Wide - 1), y = Math.Clamp(home / map.Width + random.Next(-90, 91), 0, map.High - 1), cell = y * map.Width + x;
-                if (map.CanPark(mover, cell) && map.EverOpen(mover, cell) && map.Region(mover, cell) == map.Region(mover, home)) return cell;
+                if (t % 700 == 0) world.Give(new Command(0, OrderKind.Move, Reachable(map, Mover.Land, home, random), -1, [world.IdOf(friend)]));
+                world.Step();
+                if (!world.IsMoving(friend) || Math.Abs(world.X[friend] - x) + Math.Abs(world.Y[friend] - y) > 2500) (x, y, since) = (world.X[friend], world.Y[friend], t);
+                Assert.True(t - since < 20 * Tide.TicksPerSecond, $"seed {seed}: he stands at {world.CellOf(friend)} since tick {since}");
             }
         }
     }
