@@ -5,6 +5,7 @@ Every match that you play to its end is saved on your computer. The page YOUR RE
 ## What counts
 
 - A match that somebody won. The player must have played it: a match of two computers does not count.
+- With more than two teams: when your team is out while others play on, the match is lost and saved at that moment, once, whether you then watch or leave. As long as an ally fights on, nothing is decided.
 - A match that you leave or start again does not count, not as lost either.
 - "New best" on the result compares only what can be compared: the time of a win is measured against wins of the same kind of match, on the same map, against computers of the same levels, with as many players, and with the same rules for money and the sea. A second less is better, a part of a second is not.
 - "New best" also says your first win, your first win at a level, and a row of three or more wins that is longer than every row before.
@@ -43,7 +44,7 @@ Tests and development pictures use `record-test.jsonl`, never your file.
 
 | Code | What it does |
 | --- | --- |
-| `src/Record/PlayedMatch.cs` | The facts of one match, read from a finished `Match`, and its line in the file |
+| `src/Record/PlayedMatch.cs` | The facts of one match, read from a `Match` that is over or that the team of the player has lost, and its line in the file |
 | `src/Record/Tally.cs` | All totals, and what is new about a match (`Best`) |
 | `src/Record/RecordBook.cs` | The file. It never throws |
 | `game/Records.cs` | The one book that the game uses |
@@ -56,6 +57,6 @@ Tests and development pictures use `record-test.jsonl`, never your file.
 
 **A new kind of match** needs a name of its own in `Kind`. It gets its own line in the table by itself. A result other than `won` and `lost` counts as played only.
 
-**Several teams** fit into the file: it holds any number of players and teams, and times are compared only between equal sides and levels. Two things are left for the thread that brings them. `Records.Save` knows the most vents of two teams only (the others are saved as not known), because `Course` counts no more. And a match is saved when somebody has won it: a player who is out while others go on needs a call of `Records.Save` at that moment, and `PlayedMatch.Of` has to take it as lost.
+**Several teams** fit into the file: it holds any number of players and teams, with the most vents of each, and times are compared only between equal sides and levels. When the player's team is out while others play on, `Battle.SideFell` calls `Records.Save` at that moment, and `PlayedMatch.Of` takes the match as lost. `Battle.Saved` keeps it from being counted again at the end.
 
 **The speed of the sea** has its place in `PlayedMatch.Sea`, "Normal" until there is a choice. `PlayedMatch.Of` then has to fill it. Wins with another sea are already kept apart.

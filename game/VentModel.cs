@@ -45,17 +45,17 @@ public partial class VentModel : Node3D
         return tool.Commit();
     }
 
-    /// <param name="owner">0, 1 or -1 for nobody.</param>
-    /// <param name="capture">-1 when it is all blue, 1 when it is all red.</param>
-    public void Show(int owner, float capture, bool contested, float level, double clock)
+    /// <param name="owner">The side that holds it, or -1 for nobody.</param>
+    /// <param name="taker">The side that has taken as much of it as capture says, from 0 to 1.</param>
+    public void Show(int owner, int taker, float capture, bool contested, float level, double clock)
     {
-        _ring.SetShaderParameter("colour", UnitModels.SideLight[capture < 0 ? 0 : 1]);
-        _ring.SetShaderParameter("taken", Math.Abs(capture));
+        _ring.SetShaderParameter("colour", taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned);
+        _ring.SetShaderParameter("taken", capture);
         _ring.SetShaderParameter("level", level - Position.Y);
         _ring.SetShaderParameter("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
-        Color light = owner < 0 ? Unowned : UnitModels.SideLight[owner];
+        Color light = owner < 0 ? Unowned : Sides.Light(owner);
         _beam.SetShaderParameter("colour", light);
-        _beam.SetShaderParameter("strength", owner < 0 ? 0.3f : contested || Math.Abs(capture) < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
+        _beam.SetShaderParameter("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
         _light.LightColor = light;
     }
 }

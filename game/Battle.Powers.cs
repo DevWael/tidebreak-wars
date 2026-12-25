@@ -36,7 +36,7 @@ public partial class Battle
     public void AimStrike(int type = -1)
     {
         if (OwnSteered != null) { _letGo = !_letGo; _sounds.Play("select"); return; }
-        if (_demo || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); return; }
+        if (_demo || Watching || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); return; }
         if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Hacked ? "A hacker has stopped the building" : own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
         StopPlacing();
@@ -75,7 +75,7 @@ public partial class Battle
     private int[] Guess(Power power, int mouse)
     {
         var cells = new List<int>(AimClicks);
-        if (power.Aim is Aim.Line or Aim.Way && cells.Count == 0) { cells.Add(mouse); mouse = Match.World.Map.Home(1 - Player, Mover.Land); }
+        if (power.Aim is Aim.Line or Aim.Way && cells.Count == 0) { cells.Add(mouse); mouse = EnemyHome; }
         while (cells.Count < power.Clicks) cells.Add(mouse);
         return [.. cells];
     }
@@ -125,12 +125,13 @@ public partial class Battle
     /// <summary>A minute before the enemy can strike everybody is told once.</summary>
     private void TellCountdowns()
     {
-        PowerState? enemy = Now.Powers.FirstOrDefault(p => p.Team != Player);
+        PowerState? enemy = Now.Powers.FirstOrDefault(p => p.Team != Side && (p.Left > 0 || !Sides.Many));
+        if (Sides.Many) enemy = Now.Powers.Where(p => p.Team != Side && p.Left > 0).MinBy(p => p.Left);
         if (enemy == null || enemy.Left > 60 * Tide.TicksPerSecond) { _minuteTold = -1; return; }
         if (_minuteTold >= 0 || enemy.Left == 0) return;
         _minuteTold = Now.Tick;
         _sounds.Voices.Announce("strike_soon");
-        Announce("The enemy can strike in one minute", Look.Danger);
+        Announce($"{Sides.Enemy(enemy.Team)} can strike in one minute", Look.Danger);
     }
 
     private string NameOf(int type) => Match.World.Types[type].Name;
@@ -138,31 +139,33 @@ public partial class Battle
     /// <summary>News about weapons of mass destruction. They are told to everybody.</summary>
     private void ReactToPower(Event happened, Vector3 place)
     {
-        bool ours = happened.Kind == EventKind.Struck || Match.World.SideOf(happened.Unit) == Player;
+        bool ours = happened.Kind == EventKind.Struck || Match.World.SideOf(happened.Unit) == Side;
+        int side = happened.Kind == EventKind.Struck ? Side : Match.World.SideOf(happened.Unit);
+        string who = Sides.Enemy(side), whose = Sides.Many ? Sides.Whose(side) : "The enemy's";
         place.Y = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
         switch (happened.Kind)
         {
             case EventKind.PowerBuilt:
-                Alerts.Add(ours ? AlertKind.PowerBuilt : AlertKind.EnemyPower, place, type: happened.Other);
-                if (!ours) { _sounds.Play("alert"); Announce($"The enemy has built a {NameOf(happened.Other)}. The countdown runs", Look.Danger); }
+                Alerts.Add(ours ? AlertKind.PowerBuilt : AlertKind.EnemyPower, place, type: happened.Other, side: side);
+                if (!ours) { _sounds.Play("alert"); Announce($"{who} has built a {NameOf(happened.Other)}. The countdown runs", Look.Danger); }
                 _sounds.Voices.Announce(ours ? "power_built" : "enemy_power");
                 break;
             case EventKind.PowerReady:
                 Vector3 home = Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == happened.Unit && Now.Type[i] == happened.Other, -1) is >= 0 and var at ? Now.Place[at] : HomePlace;
-                Alerts.Add(ours ? AlertKind.PowerReady : AlertKind.EnemyPower, home, type: happened.Other).Text = ours ? $"{NameOf(happened.Other)} ready. Choose a target" : $"The enemy can strike with his {NameOf(happened.Other)}";
-                Announce(ours ? $"{NameOf(happened.Other)} ready. Press {Keys.Name(Act.Power)} and choose a target" : "The enemy can strike at any moment", ours ? Look.Gold : Look.Danger);
+                Alerts.Add(ours ? AlertKind.PowerReady : AlertKind.EnemyPower, home, type: happened.Other, side: side).Text = ours ? $"{NameOf(happened.Other)} ready. Choose a target" : $"{who} can strike with {(Sides.Many ? "its" : "his")} {NameOf(happened.Other)}";
+                Announce(ours ? $"{NameOf(happened.Other)} ready. Press {Keys.Name(Act.Power)} and choose a target" : $"{who} can strike at any moment", ours ? Look.Gold : Look.Danger);
                 _sounds.Play(ours ? "taken" : "alert");
                 _sounds.Voices.Announce(ours ? "power_ready" : "enemy_ready");
                 break;
             case EventKind.Launched:
-                Alerts.Add(AlertKind.Strike, place, type: happened.Other).Text = ours ? "Your strike will hit here" : "The enemy strikes here";
+                Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? "Your strike will hit here" : $"{who} strikes here";
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
                 _sounds.Play("alarm");
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
                 if (PowerSource(happened.Other, happened.Unit) is { } source && LaunchSound(Power.Of(Match.World.Types[happened.Other])!) is { } sound) _sounds.PlayAt(sound, source);
                 break;
             case EventKind.CalledOff:
-                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your strike was stopped" : "The enemy's strike was stopped";
+                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other, side: side).Text = ours ? "Your strike was stopped" : $"{whose} strike was stopped";
                 Announce(ours ? "Your strike was stopped before it could hit" : "The strike is stopped", ours ? Look.Danger : Look.Good);
                 _sounds.StopAlarm();
                 break;

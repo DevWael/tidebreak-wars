@@ -200,10 +200,10 @@ public partial class BuildingModels : Node3D
     /// <summary>Shows where a building would stand.</summary>
     /// <param name="place">The middle of its floor: see HeightOf.</param>
     /// <param name="colour">Dry, Floods, Deep or Refused.</param>
-    public void Ghost(UnitType type, Vector3 place, int team, bool legs, Color colour)
+    public void Ghost(UnitType type, Vector3 place, bool turned, bool legs, Color colour)
     {
         _ghost.Mesh = _meshes[_models[type.Model]][1];
-        var turn = new Basis(Vector3.Up, HeadingOf(team));
+        var turn = new Basis(Vector3.Up, HeadingOf(turned));
         _ghost.Transform = new Transform3D(turn, place + turn * Models[_models[type.Model]].Shift);
         _ghostPaint.SetShaderParameter("tint", colour with { A = 0.75f });
         _ghost.Visible = true;
@@ -218,5 +218,5 @@ public partial class BuildingModels : Node3D
     public void HideGhost() => _ghost.Visible = _ghostBeside.Visible = _ghostDeck.Visible = false;
 
     /// <summary>Buildings of a side look towards the enemy.</summary>
-    public static float HeadingOf(int team) => team == 0 ? 0 : Mathf.Pi;
+    public static float HeadingOf(bool turned) => turned ? Mathf.Pi : 0;
 }
