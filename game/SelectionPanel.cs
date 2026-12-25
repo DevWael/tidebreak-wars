@@ -372,7 +372,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Aiming >= 0) (title, keys) = ("Choose a target", [("Left-click", "launch"), (esc, "cancel")]);
         else if (Battle.Placing >= 0) (title, keys) = ($"Place the {Battle.Match.World.Types[Battle.Placing].Name}", [("Left-click", "build here"), (esc, "cancel")]);
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? "Sell" : "Repair", [("Left-click", "a building"), (esc, "cancel")]);
-        else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), (esc, "cancel")]);
+        else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), ("Esc", "cancel")]);
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = ("Patrol", [("Left-click", "a point"), ("Shift", "more points"), ("Click the start", "a circle"), ("Esc", "cancel")]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = ("Escort", [("Left-click", "a friend"), ("Esc", "cancel")]);
         else if (Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;

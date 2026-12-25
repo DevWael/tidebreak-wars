@@ -13,7 +13,8 @@ public sealed partial class RouteForecast
         int[] points = [first, .. cells.Where(c => c >= 0)];
         bool circle = cells.Contains(-1) && points.Length > 2;
         int count = points.Length;
-        int[] arrives = new int[count];
+        int[] arrives = new int[count], stands = new int[count]; // when it comes to each point, and the cell where it is then
+        stands[0] = start;
         bool[] left = new bool[count];
         var ways = new RouteLeg?[count + 1]; // the way to each point from the one before, and at the end the way back to the first
         int at = start, from = running == null ? 0 : -1, now = tick;
@@ -22,7 +23,7 @@ public sealed partial class RouteForecast
         {
             if (left[next] || next == from) continue;
             int edge = from < 0 ? -1 : circle && next < from ? count : Math.Max(from, next);
-            if (edge >= 0 && ways[edge] is { } known) { now += known.Arrive; from = next; continue; } // the same way back
+            if (edge >= 0 && ways[edge] is { } known) { (at, from, now) = (stands[next], next, now + known.Arrive); continue; } // the same way back
             RouteLeg leg = Step(team, type, at, now, OrderKind.Patrol, points[next]) with { From = at };
             if (knows != null) leg = Veil(leg, knows, blind);
             else if (blind) leg = leg with { Blind = true };
@@ -44,7 +45,7 @@ public sealed partial class RouteForecast
                 // Here Arrive is how long it takes. The true time comes below.
                 ways[edge] = leg with { Points = way, From = turned ? end : at, Arrive = leg.Arrive - now, Wait = 0, WaitAt = -1 };
             }
-            (at, from, now) = (end, next, leg.Arrive);
+            (at, from, now) = (stands[next] = end, next, leg.Arrive);
         }
         // Without a circle it goes the same way back.
         int lasts = circle || running != null ? now - tick : 2 * (now - tick);

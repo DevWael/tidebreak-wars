@@ -29,7 +29,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             Step[] steps = [.. Battle.Book.Of(group.First())];
             GroupRoute[] routes = [.. Battle.Routes.Groups.Where(r => r.Steps.Length > 0 && group.Contains(r.Units[0]))];
             bool danger = routes.Any(r => r.Legs.Any(l => l.Risk != Risk.None));
-            float strength = details ? 1 : Math.Max(fresh, danger || GoesOn(steps) ? 0.75f : steps.Length > 1 ? 0.5f : 0);
+            float strength = details ? 1 : Math.Max(fresh, GoesOn(steps) ? 0.92f : danger ? 0.75f : steps.Length > 1 ? 0.5f : 0);
             if (strength < 0.02f) continue;
             foreach (GroupRoute route in routes) DrawRoute(route, steps, strength);
             if (routes.Length == 0) DrawStraight(group, steps, strength); // the answer is not back yet

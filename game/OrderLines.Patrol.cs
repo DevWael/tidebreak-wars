@@ -108,13 +108,13 @@ public sealed partial class OrderLines
     {
         if (points.Length < 2) return;
         const float apart = 4.5f, gap = 58;
-        DrawPolyline(points, new Color(0, 0.03f, 0.05f, 0.5f * strength), 14, true);
+        DrawPolyline(points, new Color(0, 0.03f, 0.05f, 0.6f * strength), 15, true);
         foreach (bool back in (ReadOnlySpan<bool>)[false, true])
         {
             Vector2[] way = back ? [.. points.Reverse()] : points;
             var lane = new Vector2[way.Length];
             for (int n = 0; n < way.Length; n++) lane[n] = way[n] - (way[Math.Min(n + 1, way.Length - 1)] - way[Math.Max(n - 1, 0)]).Normalized().Orthogonal() * apart;
-            DrawPolyline(lane, new Color(colour, 0.8f * strength), 1.8f, true);
+            DrawPolyline(lane, new Color(colour, 0.9f * strength), 2.2f, true);
             float next = (float)(Clock * 40 % gap);
             for (int n = 1; n < lane.Length; n++)
             {
@@ -141,7 +141,7 @@ public sealed partial class OrderLines
         UnitType type = Battle.Match.World.Types[now.Type[friend]];
         Vector3 place = Battle.PlaceOf(friend);
         // A ring on the ground around him.
-        float reach = (type.IsBuilding ? Math.Max(type.Wide, type.Deep) : type.Reach / 1000f) + 2.5f;
+        float reach = (type.IsBuilding ? Math.Max(type.Wide, type.Deep) : type.Reach / 1000f) + 1.5f;
         Vector2?[] around = [.. Enumerable.Range(0, 33).Select(k => OnScreen(place + new Vector3(Mathf.Cos(k * Mathf.Tau / 32), 0, Mathf.Sin(k * Mathf.Tau / 32)) * reach))];
         if (around.Any(p => p == null) || OnScreen(place) is not { } middle) return;
         Vector2[] ring = [.. around.Select(p => p!.Value)];

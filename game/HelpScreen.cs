@@ -180,7 +180,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         ("", Act.ScrollLeft, "Move the view"), ("", Act.Structures, "Build structures"), ("", Act.Vehicles, "Build vehicles"),
     ];
 
-    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Right-click a friend", "Escort him"), ("Both buttons", "Drag a line: formation")];
+    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Right-click", "On a friend: escort him"), ("Both buttons", "Drag a line: formation")];
     private static readonly (string Keys, string Text)[] GroupKeys = [("Ctrl + 1 to 0", "Make a group"), ("1 to 0", "Select it. Twice: go there")];
 
     /// <summary>What has several keys for one thing takes one line.</summary>
@@ -220,7 +220,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         Heading(column[0], "Groups");
         foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [(keys, keys)], text, false);
         Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
-        int[] place = [1, 1, 0, 2, 2, 3];
+        int[] place = [3, 1, 0, 2, 2, 3];
         for (int part2 = 0; part2 < Keys.Parts.Length; part2++)
         {
             (string name, Act from) = Keys.Parts[part2];
