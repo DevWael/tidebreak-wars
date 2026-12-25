@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -6,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Play, Again, Help, Options, Credits, Quit;
+    public event Action? Play, Again, Help, Record, Options, Credits, Quit;
     private const int Wide = 490;
 
     public override void _Ready()
@@ -39,6 +40,9 @@ public sealed partial class HomeScreen : Control
         Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {MatchChoice.Level}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
+        Records.Book.Retry();
+        Sum all = Records.Book.Tally.All;
+        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost", () => Record?.Invoke());
         Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
         Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
         Entry(left, "QUIT", "", () => Quit?.Invoke());

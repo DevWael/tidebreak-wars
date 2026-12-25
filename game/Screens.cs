@@ -181,13 +181,21 @@ public partial class Screens(Main main, string folder) : Node
         {
             if (Wants(name)) await End(name, own, other);
         }
+        if (!Wants("victory-best")) return;
+        // Two wins came before it, one of them slower on the same shore.
+        SampleRecord.Use(
+            SampleRecord.Match(new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc), 1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 521),
+            SampleRecord.Match(new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc), 2, "egypt", "france", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 548));
+        await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
     }
 
-    private async Task End(string name, BotLevel own, BotLevel other)
+    /// <param name="counts">It counts as played by a person, so it comes into the record.</param>
+    private async Task End(string name, BotLevel own, BotLevel other, bool counts = false)
     {
         Open(MatchSetup.Duel(4, own, other));
         await Settle();
         _battle.SkipTo(int.MaxValue);
+        if (counts) _battle.Match.Setup.Players[Battle.Player] = _battle.Match.Setup.Players[Battle.Player] with { Computer = null };
         for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
         await Mouse(1900, 1060);
         await Save(name, 8);

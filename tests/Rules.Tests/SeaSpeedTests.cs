@@ -195,6 +195,7 @@ public class SeaSpeedTests
             var match = new Match(MatchSetup.Duel(11, BotLevel.Medium, BotLevel.Medium) with { Sea = speed });
             while (match.Winner < 0 && match.World.Tick < 25 * 60 * Tide.TicksPerSecond) match.Step();
             Assert.True(match.Winner >= 0 && match.World.LostInBattle.Sum() > 5, $"{speed}: {match.Winner}, {match.World.LostInBattle.Sum()} lost");
+            Assert.Equal(speed.ToString(), TidebreakWars.Record.PlayedMatch.Of(match, 0, [], DateTime.UnixEpoch, "test", 0).Sea); // the record compares times only at the same sea
             if (speed >= SeaSpeed.LowWater) Assert.Equal((0, 0L), (match.World.LostToWater.Sum(), match.World.CaughtByWater));
         });
     }

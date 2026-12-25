@@ -207,7 +207,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];
-            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [keys] : one != Act.ScrollLeft ? [Keys.Name(one)] : Keys.Name(one) == "Left" ? ["Arrow keys"] : [Keys.Name(one), "..."], text, true);
+            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Name(one) == "Left" ? [("Arrow keys", "Arrows")] : [Both(one), ("...", "...")], text, true);
             if (act != null) line.Name = $"KeyOf{act}";
         }
 
@@ -216,9 +216,9 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         VBoxContainer[] column = [.. Enumerable.Range(0, 4).Select(_ => Menu.Column(columns, Menu.Tight ? 0 : 2, true))];
         foreach (VBoxContainer one in column) one.CustomMinimumSize = new Vector2(330, 0);
         Heading(column[0], "Mouse");
-        foreach ((string keys, string text) in MouseKeys) AddLine(column[0], [keys], text, false);
+        foreach ((string keys, string text) in MouseKeys) AddLine(column[0], [(keys, keys)], text, false);
         Heading(column[0], "Groups");
-        foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [keys], text, false);
+        foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [(keys, keys)], text, false);
         Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
         int[] place = [1, 1, 0, 2, 2, 3];
         for (int part2 = 0; part2 < Keys.Parts.Length; part2++)
@@ -231,9 +231,11 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             {
                 (string Name, Act[] Acts) many = Together.FirstOrDefault(t => t.Acts.Contains((Act)act));
                 if (many.Acts != null && many.Acts[0] != (Act)act || known.Contains((Act)act)) continue;
-                AddLine(into, [.. (many.Acts ?? [(Act)act]).Select(Keys.Name)], many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), false).Name = $"KeyOf{(Act)act}";
+                AddLine(into, [.. (many.Acts ?? [(Act)act]).Select(Both)], many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), false).Name = $"KeyOf{(Act)act}";
             }
         }
+
+        static (string, string) Both(Act act) => (Keys.Name(act), Keys.Short(act));
 
         static void Heading(VBoxContainer into, string name)
         {
@@ -242,14 +244,27 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         }
     }
 
+    private const float CapsWide = 190; // more than this would leave no room for the words
+
     // The caps stand at the right of their room, close to the words that belong to them.
-    private static HBoxContainer AddLine(VBoxContainer into, string[] keys, string text, bool first)
+    private static HBoxContainer AddLine(VBoxContainer into, (string Long, string Short)[] keys, string text, bool first)
     {
         HBoxContainer line = Menu.Row(into, 12);
         line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 30 : 35);
         HBoxContainer caps = Menu.Row(line, 4);
         (caps.CustomMinimumSize, caps.Alignment) = (new Vector2(first ? 116 : 134, 0), BoxContainer.AlignmentMode.End);
-        foreach (string key in keys) Menu.Cap(caps, key.Replace("Keypad ", "Pad ") switch { "," => "Comma", "." => "Full stop", string other => other }, Menu.Tight ? 16 : 18, first);
+        // In full when all of them fit, otherwise the short names, and those as small as they must be.
+        int size = Menu.Tight ? 16 : 18;
+        string[] says = [.. keys.Select(k => k.Long.Replace("Keypad ", "Pad ") switch { "," => "Comma", "." => "Full stop", string other => other })];
+        if (says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) > CapsWide) says = [.. keys.Select(k => k.Short)];
+        bool fits = says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) <= CapsWide;
+        if (!fits && says.Length > 2) says = [says[0], "..."]; // Settings has all of them
+        float most = CapsWide / says.Length - 22; // the edges of a cap and the gap to the next
+        foreach (string say in says)
+        {
+            (string text2, int letters) = fits ? (say, size) : Look.Fit(most, size, say);
+            Menu.Cap(caps, text2, letters, first);
+        }
         Label words = Menu.Words(line, text, first ? 20 : 18, first ? Menu.Ink : new Color("e2edf3"), first ? Look.Strong : null);
         (words.SizeFlagsHorizontal, words.ClipText, words.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
         return line;

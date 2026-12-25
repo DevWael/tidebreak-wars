@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -84,6 +85,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
         foreach (Power power in national) await CheckNational(power);
@@ -363,6 +365,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => tree.CurrentScene is Main, 10);
         await Frames(2);
         Check("the speed test starts and Esc returns to the menu", measures && tree.CurrentScene is Main { HasScreen: true } menu && FindButton(menu, "PLAY") != null, $"{units} units, {tree.CurrentScene?.Name}");
+        Check("the record of the player is never opened by the test", !Records.IsOwn);
     }
 
     /// <summary>Shift puts every kind of order behind the others, the way of the whole queue is shown, and Shift still adds to the selection.</summary>
@@ -555,6 +558,7 @@ public partial class SelfTest(Main main) : Node
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
         await Frames(3);
         Shoot("risk");
+        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.HoldFire and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
         if (risk == null) return;
         int warned = risk.Count;
         await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);
@@ -565,6 +569,49 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.B);
         await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > 0, 100);
         Check("B sends them home", battle.LastOrder?.Kind == OrderKind.Retreat && battle.Selected.Any(i => battle.Now.Moving[i]));
+    }
+
+    /// <summary>The names of a Mac, then the longest keys there are, at the normal and the largest size: none of them is wider than its button.</summary>
+    /// <param name="wanted">The buttons that have to be there.</param>
+    private async Task CheckKeyNames(string where, Battle battle, IEnumerable<string> wanted)
+    {
+        string[] all = [.. wanted];
+        bool mac = Keys.IsMac;
+        Keys.IsMac = true;
+        foreach (bool longest in (bool[])[false, true])
+        {
+            if (longest) LongestKeys();
+            foreach (int size in (int[])[2, 4])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                await Frames(3);
+                Look.KeyNames.Clear();
+                await Frames(4);
+                Shoot($"mac-{where}{(longest ? "-longest" : "")}{(size == 4 ? "-large" : "")}");
+                (Rect2 On, Rect2 Text, string Says)[] stances = [.. Look.KeyNames.Where(k => k.Key is "SelectionPanel Aggressive" or "SelectionPanel Guard" or "SelectionPanel HoldGround" or "SelectionPanel HoldFire").Select(k => k.Value)];
+                string[] wrong = [.. all.Where(n => !Look.KeyNames.ContainsKey(n)).Select(n => n + " is missing"), .. Look.KeyNames.Where(k => !k.Value.On.Encloses(k.Value.Text)).Select(k => $"{k.Key} \"{k.Value.Says}\" {k.Value.Text} leaves {k.Value.On}")];
+                Check($"{(longest ? "the longest keys" : "the names of a Mac")} stay on their buttons, {where}, size {size}", wrong.Length == 0, string.Join("; ", wrong));
+                Check($"and each stance shows another key, {where}, size {size}", stances.Length == 4 && stances.Select(s => s.Says).Distinct().Count() == 4, string.Join(" ", stances.Select(s => s.Says)));
+                if (!longest) Check("and the stances have their whole names", Look.KeyNames["SelectionPanel Aggressive"].Says == "Opt+A" && Look.KeyNames["SelectionPanel HoldFire"].Says == "Opt+F", Look.KeyNames["SelectionPanel Aggressive"].Says);
+            }
+        }
+        Keys.Reset();
+        Keys.IsMac = mac;
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
+    }
+
+    /// <summary>Gives every action a key that is as long as a player can make it.</summary>
+    private static void LongestKeys()
+    {
+        Key[] codes = [Key.Pagedown, Key.Pageup, Key.Backspace, Key.KpMultiply, Key.KpSubtract, Key.KpPeriod, Key.KpDivide, Key.Kp0, Key.Kp1, Key.Insert, Key.Delete];
+        int n = 0;
+        // The stances come first and get the longest of them.
+        foreach (Act act in Enum.GetValues<Act>().OrderBy(a => a is >= Act.Aggressive and <= Act.HoldFire ? 0 : 1))
+        {
+            int held = n / codes.Length;
+            Keys.Set(act, 0, new Combo(codes[n++ % codes.Length], Ctrl: held is 0 or 1 or 2 or 4, Alt: held is 0 or 2 or 3 or 5, Shift: held is 0 or 1 or 3 or 6));
+        }
     }
 
     /// <summary>Plays like somebody who knows nothing: clicks only what the hints point at, until the first tank drives out.</summary>
@@ -767,6 +814,10 @@ public partial class SelfTest(Main main) : Node
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
         await Frames(3);
+
+        battle.SelectAll(null);
+        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        battle.Selected.Clear();
 
         // Power: order it, wait, find a place.
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
@@ -1059,6 +1110,7 @@ public partial class SelfTest(Main main) : Node
         for (int n = 0; n < 3; n++) await Choose("GameSpeedMore");
         await Choose("NewStanceLess");
         await Choose("AtOnceMore");
+        await Choose("RecordLess");
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
@@ -1068,7 +1120,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1110,7 +1162,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -1125,6 +1177,200 @@ public partial class SelfTest(Main main) : Node
         bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);
         async Task OpenPage() { await Press("Settings"); await Press("Gameplay"); }
         Task Choose(string name) => Click(Find<Button>(main).Single(b => b.Name == name).GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
+
+    /// <summary>The page Your record, what counts for it, how it is deleted, and "new best" on the result.</summary>
+    private async Task CheckRecord()
+    {
+        SampleRecord.Use();
+        await Press("Easy");
+        await PressRule("Vents only");
+        await Press("Back");
+        Check("the first screen says that there is no match yet", Says("No matches yet"));
+        await Press("YOUR RECORD");
+        await Frames(2);
+        Check("without a match the page says what will be there, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
+        await Tap(Key.Delete);
+        Check("the key Del does nothing then", FindButton(main, "Keep it") == null);
+        await Press("Play");
+        Check("Play leads to the set-up", Find<SetupScreen>(main).Any());
+
+        // A match of a person, who does nothing and loses.
+        await Press("START");
+        Battle battle = await Begun();
+        battle.SkipTo(int.MaxValue);
+        await Until(() => main.HasScreen, 60);
+        await Frames(2);
+        PlayedMatch? saved = Again().Matches.SingleOrDefault();
+        Check("a finished match is counted once and is in the file", Records.Book.Matches.Count == 1 && saved is { Lost: true, Level: "Easy", Kind: nameof(MatchMode.Vents) } && saved.Seed == battle.Seed && saved.Map == battle.Match.Setup.Map && (int)saved.Seconds == battle.Now.Tick / Tide.TicksPerSecond);
+        Check("a match without news says nothing about a best", FindButton(main, "Play again") != null && News() == null);
+        await Press("Send feedback");
+        await Press("Back");
+        await Press("Send feedback");
+        await Tap(Key.Escape);
+        await Frames(2);
+        Check("coming back from the feedback does not count it again", FindButton(main, "Play again") != null && Records.Book.Matches.Count == 1 && Again().Matches.Count == 1);
+        await Press("Play again");
+        await Begun();
+        await Tap(Key.Escape);
+        await Press("Leave the match");
+        await Frames(3);
+        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1 && Says("0 won, 1 lost"));
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-one");
+        Check("the page shows the one match", Find<Label>(main).Any(l => l.Text.StartsWith("1 match since ")) && Says("0%") && Fits() && Inside());
+        await Tap(Key.Escape);
+        Check("Esc goes back to the first screen", Find<HomeScreen>(main).Any());
+
+        // Many matches, some of them with long names that this version does not know, at every size of the text.
+        SampleRecord.Use(SampleRecord.Varied(1000, true));
+        await Press("YOUR RECORD");
+        foreach ((int size, string name) in new[] { (4, "large"), (0, "small"), (2, "normal") })
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(4);
+            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Maps", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
+            {
+                await Press(group);
+                await Frames(3);
+                Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says("1,000") && Says(first) && Says(strange) && Fits() && Inside());
+            }
+            Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
+            Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
+            await Tap(Key.Delete);
+            await Frames(2);
+            Shoot($"record-delete-{name}");
+            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => l.Text.StartsWith("1,000 matches, ")) && Fits() && Inside());
+            await Tap(Key.Escape);
+            await Frames(2);
+            Check("Esc closes only the question", FindButton(main, "Keep it") == null && Find<RecordScreen>(main).Any() && Again().Matches.Count == 1000);
+        }
+
+        // The question: keep, a click beside it, a file that cannot be deleted, and delete.
+        await Press("Delete the record");
+        await Press("Keep it");
+        await Frames(2);
+        bool kept = FindButton(main, "Keep it") == null;
+        await Press("Delete the record");
+        await Click(new Vector2(30, 500), MouseButton.Left);
+        await Frames(2);
+        Check("Keep it and a click beside the question delete nothing", kept && FindButton(main, "Keep it") == null && Records.Book.Matches.Count == 1000 && Again().Matches.Count == 1000);
+        string file = ProjectSettings.GlobalizePath(SampleRecord.Path), aside = file + ".aside";
+        File.Move(file, aside);
+        Directory.CreateDirectory(file); // a folder in its place cannot be deleted like a file
+        await Press("Delete the record");
+        await Press("Delete");
+        await Frames(3);
+        Shoot("record-trouble");
+        Check("when it cannot be deleted the page says so and keeps the matches", Says("The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again.") && Records.Book.Matches.Count == 1000 && FindButton(main, "Delete the record") != null && Fits() && Inside());
+        Directory.Delete(file);
+        File.Move(aside, file);
+        await Tap(Key.Delete);
+        await Press("Delete");
+        await Frames(3);
+        Check("Delete deletes everything and the page is empty", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Records.Book.Matches.Count == 0 && !File.Exists(file));
+
+        // A broken line, and the longest words about it, with the largest text.
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(4);
+        Shoot("record-empty-large");
+        SampleRecord.Use(SampleRecord.Varied(3));
+        File.AppendAllText(file, "{\"ended\":\n");
+        await Press("Back");
+        await Press("YOUR RECORD");
+        await Frames(4);
+        Shoot("record-damaged-large");
+        Check("the page says that the file was damaged", Records.Book.Trouble != "" && Says(Records.Book.Trouble) && Records.Book.Matches.Count == 3 && Fits() && Inside());
+
+        // A win that is faster than before and the third in a row. The computer plays it, and then it counts as the player's.
+        await WinTheThird();
+        Shoot("result-best-large");
+        string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
+        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
+        await Press("Send feedback");
+        await Press("Back");
+        await Frames(2);
+        Check("the news stay after the feedback", News() != null && Records.Book.Matches.Count == 3);
+        await Press("Main menu");
+        await Frames(2);
+        Shoot("home-record-large");
+        Check("the first screen counts it and still fits", Says("3 won, 0 lost") && Fits() && Inside());
+
+        // The same win with the other two choices of the settings.
+        Settings.SetRecording(Recording.Quiet);
+        await WinTheThird();
+        Check("without praise the match is saved and the result says nothing about it", News() == null && Records.Book.Matches.Count == 3 && Again().Matches.Count == 3);
+        Settings.SetRecording(Recording.Off);
+        await WinTheThird();
+        Check("switched off, a match is not saved and nothing that is there goes away", News() == null && Records.Book.Matches.Count == 2 && Again().Matches.Count == 2);
+        await Press("Main menu");
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-off-large");
+        Check("the page says that new matches are not saved", Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        SampleRecord.Use();
+        await Press("Back");
+        await Press("YOUR RECORD");
+        await Frames(3);
+        Shoot("record-off-empty-large");
+        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        await Press("Back");
+        await Press("SETTINGS");
+        await Press("Gameplay");
+        await Frames(3);
+        Rect2 more = Find<Button>(main).Single(b => b.Name == "RecordMore").GetGlobalRect();
+        await Click(more.GetCenter() + Vector2.Left * 500, MouseButton.Left); // over the name: then the panel explains it
+        await Click(more.GetCenter(), MouseButton.Left);
+        await Frames(3);
+        Shoot("settings-record-large");
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: every finished match")) && Fits() && Inside());
+        await Press("Back");
+        Video.Set(Setting.InterfaceSize, 2);
+
+        async Task WinTheThird()
+        {
+            SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
+            battle = main.StartMatch(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy).With("egypt", "germany"));
+            HideWorld(battle);
+            battle.SkipTo(int.MaxValue);
+            battle.Match.Setup.Players[Battle.Player] = battle.Match.Setup.Players[Battle.Player] with { Computer = null };
+            await Until(() => main.HasScreen, 60);
+            await Frames(3);
+        }
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
+        RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
+        async Task<Battle> Begun()
+        {
+            await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen, 900);
+            Battle begun = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+            HideWorld(begun);
+            await Frames(4);
+            return begun;
+        }
+    }
+
+    /// <summary>No words reach over the edge of the screen, a panel or a list. Only the height of a list may go on below.</summary>
+    private bool Inside()
+    {
+        foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != ""))
+        {
+            Rect2 words = label.GetGlobalRect();
+            bool listed = false;
+            for (Node? node = label.GetParent(); node is Control room; node = node.GetParent())
+            {
+                if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
+                listed |= room is ScrollContainer;
+                Rect2 edge = room.GetGlobalRect().Grow(1);
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && words.Size.X >= 20 && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
+                return false;
+            }
+            if (!listed && !GetViewport().GetVisibleRect().Grow(1).Encloses(words)) { GD.Print($"     '{label.Text}' {words} is not on the screen"); return false; }
+        }
+        return true;
     }
 
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
@@ -1142,6 +1388,41 @@ public partial class SelfTest(Main main) : Node
         await Press(rule);
         await Frames(3);
         await Press("Done");
+        await Frames(3);
+    }
+
+    /// <summary>The pages with all keys, with the names of a Mac and with the longest keys: nothing leaves its button, its column or the picture.</summary>
+    private async Task CheckKeysInMenus()
+    {
+        bool mac = Keys.IsMac;
+        Keys.IsMac = true;
+        foreach (bool longest in (bool[])[false, true])
+        {
+            if (longest) LongestKeys();
+            foreach (int size in (int[])[2, 4])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                string name = $"{(longest ? "-longest" : "")}{(size == 4 ? "-large" : "")}";
+                main.Preview("keys");
+                await Frames(4);
+                Shoot("mac-help" + name);
+                Rect2 screen = GetViewport().GetVisibleRect();
+                HBoxContainer[] lines = [.. Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf"))];
+                string[] wrong = [.. lines.Where(l => !screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60).Select(l => $"{l.Name} {l.GetGlobalRect()}")];
+                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", lines.Length > 30 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                main.Preview("orders");
+                Find<SettingsScreen>(main).Single().OpenKeys(Act.Aggressive);
+                await Frames(4);
+                Shoot("mac-settings" + name);
+                Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
+                wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
+                Check($"and so has Settings, size {size}", keys.Length == 4 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+            }
+        }
+        Keys.Reset();
+        Keys.IsMac = mac;
+        Video.Set(Setting.InterfaceSize, 2);
+        main.Preview("pause");
         await Frames(3);
     }
 
@@ -1182,6 +1463,7 @@ public partial class SelfTest(Main main) : Node
         await Click(FindButton(main, "Reset controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings the standard keys back", Keys.AllStandard);
         await Tap(Key.Escape);
+        await CheckKeysInMenus();
 
         async Task Press(string name, Key key, bool ctrl = false)
         {
