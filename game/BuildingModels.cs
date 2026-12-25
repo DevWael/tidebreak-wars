@@ -16,6 +16,7 @@ public partial class BuildingModels : Node3D
     private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0)
     {
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
+        public string? Beside; // another model that always stands around this one
     }
 
     // The joints of the models, in m. They come from the files of the asset pack.
@@ -25,10 +26,11 @@ public partial class BuildingModels : Node3D
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
         new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12), new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
-        new("ironward-techworks", 18), new("ironward-mast", 18), new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
+        new("ironward-techworks", 18), new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
         new("missile-silo", 16, 3),
         new("high-dam", 24, 1), new("orbital-uplink", 18), new("thunder-gun", 30) { Recoil = 1.4f }, new("bomber-base", 28),
         new("submarine-pen", 30), new("concord-halo", 26), new("monsoon-tower", 22), new("dragon-battery", 18), new("ash-mast", 18), new("drone-hive", 18, 1),
+        new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
 
@@ -41,7 +43,7 @@ public partial class BuildingModels : Node3D
     private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length];
     private readonly MultiMesh _legs, _decks, _floats;
     private int _nextLeg, _nextDeck, _nextFloat;
-    private readonly MeshInstance3D _ghost, _ghostDeck;
+    private readonly MeshInstance3D _ghost, _ghostBeside, _ghostDeck;
     private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
     private readonly Transform3D[] _pose = new Transform3D[1000];
     private readonly float[] _turret = new float[1000], _door = new float[1000], _shotWay = new float[1000];
@@ -61,7 +63,7 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
-            paint.SetShaderParameter("house", model.File.StartsWith("ironward") ? 1 : 0);
+            paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" ? 1 : 0);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);
@@ -73,6 +75,7 @@ public partial class BuildingModels : Node3D
         _decks = Add(new BoxMesh { Size = Vector3.One }, steel, capacity, GeometryInstance3D.ShadowCastingSetting.On);
         _floats = Add(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 12, Rings = 0 }, steel, capacity * 3, GeometryInstance3D.ShadowCastingSetting.On);
         AddChild(_ghost = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(_ghostBeside = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
@@ -138,6 +141,11 @@ public partial class BuildingModels : Node3D
         Color colour = Paint.Of(team, player);
         Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
         Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        if (model.Beside is { } beside && _models[beside] is var b)
+        {
+            Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
+            Put(_shadows[b], _nextShadow[b]++, where, colour, pose);
+        }
         if (left > 0 || !(legs || floats) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f), colour, default);
@@ -200,12 +208,15 @@ public partial class BuildingModels : Node3D
         _ghost.Transform = new Transform3D(turn, place + turn * Models[_models[type.Model]].Shift);
         _ghostPaint.SetShaderParameter("tint", colour with { A = 0.75f });
         _ghost.Visible = true;
+        string? beside = Models[_models[type.Model]].Beside;
+        _ghostBeside.Visible = beside != null;
+        if (beside != null) (_ghostBeside.Mesh, _ghostBeside.Transform) = (_meshes[_models[beside]][1], _ghost.Transform);
         _ghostDeck.Visible = legs && !type.OnWater;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         _ghostDeck.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f);
     }
 
-    public void HideGhost() => _ghost.Visible = _ghostDeck.Visible = false;
+    public void HideGhost() => _ghost.Visible = _ghostBeside.Visible = _ghostDeck.Visible = false;
 
     /// <summary>Buildings of a side look towards the enemy.</summary>
     public static float HeadingOf(int team) => team == 0 ? 0 : Mathf.Pi;

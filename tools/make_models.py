@@ -39,6 +39,9 @@ class Model:
     def __init__(self, size=1024, seed=1):
         self.faces, self.size, self.seed = [], size, seed
         self.part, self.fine, self.at, self.way = 0, 0, np.zeros(3), np.eye(3)
+        # A round body needs a mesh of its own for each level of detail: levels says for which this one is (nothing: for all),
+        # and finer how many points of the texture it gets, 1 as many as the others.
+        self.levels, self.finer = None, 1.0
 
     def place(self, x=0, y=0, z=0, angle=0, tilt=0):
         """What follows stands here, leans forward by tilt, and is then turned by angle."""
@@ -50,7 +53,7 @@ class Model:
         points = np.asarray(points, float) @ self.way.T + self.at
         flat = unit(np.cross(points[1] - points[0], points[2] - points[0]))
         normals = np.repeat(flat[None], len(points), 0) if normals is None else np.asarray(normals, float) @ self.way.T
-        self.faces.append(dict(points=points, normals=normals, flat=flat, material=material, part=self.part, fine=self.fine))
+        self.faces.append(dict(points=points, normals=normals, flat=flat, material=material, part=self.part, fine=self.fine, levels=self.levels, finer=self.finer, soft=False))
 
     def box(self, centre, size, material, top=None, bottom=False, taper=(1, 1), skip=""):
         """taper: how much smaller the top is. skip: sides to leave out, such as "xX" for left and right."""
@@ -93,6 +96,33 @@ class Model:
         if cap:
             r, y = profile[-1]
             self.face([base + np.array([np.sin(a) * r, y, np.cos(a) * r]) for a in angles[:-1]], cap)
+
+    def skin(self, grid, material, closed=True, inside=False):
+        """A smooth surface over rings of points, [ring][point]. inside: it is seen from within. Its shade is smooth too."""
+        grid = np.asarray(grid, float)
+        middle = grid.mean(1, keepdims=True)
+        if closed:
+            grid = np.concatenate([grid, grid[:, :1]], 1)
+        along = np.gradient(grid, axis=0)
+        around = np.concatenate([grid[:, 1:2] - grid[:, -2:-1], grid[:, 2:] - grid[:, :-2], grid[:, 1:2] - grid[:, -2:-1]], 1) if closed else np.gradient(grid, axis=1)
+        normals = np.cross(around, along)
+        length = np.linalg.norm(normals, axis=2, keepdims=True)
+        # A point where the rings close: the normal looks along the body.
+        tips = middle - middle.mean(0)
+        normals = np.where(length > 1e-9, normals / np.maximum(length, 1e-9), tips / np.maximum(1e-9, np.linalg.norm(tips, axis=2, keepdims=True)))
+        way = np.sign(((grid - middle) * normals * (length > 1e-9)).sum())
+        normals = np.where(length > 1e-9, normals * way, normals) * (-1 if inside else 1)
+        for a in range(len(grid) - 1):
+            for b in range(grid.shape[1] - 1):
+                corners = [(a, b), (a + 1, b), (a + 1, b + 1), (a, b + 1)]
+                corners = [c for n, c in enumerate(corners) if np.linalg.norm(grid[c] - grid[corners[n - 1]]) > 1e-6]
+                if len(corners) < 3:
+                    continue
+                points, norm = np.array([grid[c] for c in corners]), np.array([normals[c] for c in corners])
+                if np.cross(points[1] - points[0], points[2] - points[0]) @ norm.sum(0) < 0:
+                    points, norm = points[::-1], norm[::-1]
+                self.face(points, material, norm)
+                self.faces[-1]["soft"] = True
 
     def tube(self, a, b, radius, material, sides=8, smooth=True):
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -384,6 +414,34 @@ def shade(points, normals, triangles, ground, reach=9.0, rays=48):
     return seen
 
 
+def smooth_shade(faces, triangles, ground):
+    """The shade at every corner of the smooth surfaces, so that it runs on from one face to the next."""
+    known = {}
+    for f in faces:
+        f["sky"] = []
+        for p, n in zip(f["points"], f["normals"]):
+            key = tuple(np.round(np.concatenate([p, n * 2]), 2))
+            if key not in known:
+                known[key] = shade(p[None], n[None], triangles, ground, rays=200)[0]
+            f["sky"].append(known[key])
+
+
+def between(corners, values, at):
+    """Values at the corners of a face, spread over it as the graphics card does it: triangle by triangle."""
+    out = None
+    for n in range(1, len(corners) - 1):
+        a, b, c = corners[0], corners[n], corners[n + 1]
+        area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        d = at - a
+        u = (d[..., 0] * (c[1] - a[1]) - d[..., 1] * (c[0] - a[0])) / area
+        v = ((b[0] - a[0]) * d[..., 1] - (b[1] - a[1]) * d[..., 0]) / area
+        u, v = u.clip(0, 1), v.clip(0, 1)
+        value = values[0] + (values[n] - values[0]) * u + (values[n + 1] - values[0]) * v
+        out = value if out is None else np.where(first, out, value)
+        first = (c[0] - a[0]) * d[..., 1] - (c[1] - a[1]) * d[..., 0] <= 0 if area > 0 else (c[0] - a[0]) * d[..., 1] - (c[1] - a[1]) * d[..., 0] >= 0
+    return out.clip(min(values), max(values))
+
+
 def build(model, out, ground=True, larger=1.0):
     """larger: a small thing is painted as if it were so many times its size, so that panels, rivets and dirt fit it."""
     side = model.size
@@ -397,21 +455,22 @@ def build(model, out, ground=True, larger=1.0):
         f["v"] = np.cross(f["flat"], f["u"])
         f["flatplace"] = np.stack([p @ f["u"], p @ f["v"]], 1)
         f["low"], f["span"] = f["flatplace"].min(0), np.ptp(f["flatplace"], 0)
-    area = sum(float(np.prod(f["span"] + 0.1)) for f in model.faces)
+    area = sum(float(np.prod(f["span"] + 0.1)) * f["finer"] ** 2 for f in model.faces)
     density = side / np.sqrt(area) * 0.98
     while True:
-        sizes = [tuple(int(np.ceil(max(3, s * density))) + 4 for s in f["span"]) for f in model.faces]
+        sizes = [tuple(int(np.ceil(max(3, s * density * f["finer"]))) + 4 for s in f["span"]) for f in model.faces]
         spots = pack(sizes, side)
         if spots:
             break
         density *= 0.97
-    triangles = np.concatenate([[(f["points"][0], f["points"][n], f["points"][n + 1]) for n in range(1, len(f["points"]) - 1)] for f in model.faces if f["fine"] < 2])
+    triangles = np.concatenate([[(f["points"][0], f["points"][n], f["points"][n + 1]) for n in range(1, len(f["points"]) - 1)] for f in model.faces if f["fine"] < 2 and (f["levels"] is None or 0 in f["levels"])])
+    smooth_shade([f for f in model.faces if f["soft"]], triangles, ground)
     colour, detail = np.zeros((side, side, 4)), np.zeros((side, side, 4))
     detail[..., :3] = (0.5, 0.5, 0.8)
     for f, (w, h), (x, y) in zip(model.faces, sizes, spots):
-        f["origin"], f["scale"] = np.array([x + 2, y + 2], float), density
+        f["origin"], f["scale"] = np.array([x + 2, y + 2], float), density * f["finer"]
         rows, columns = np.mgrid[0:h, 0:w]
-        a, b = (columns - 1.5) / density, (h - 4 - rows + 1.5) / density    # b goes up, rows go down
+        a, b = (columns - 1.5) / f["scale"], (h - 4 - rows + 1.5) / f["scale"]    # b goes up, rows go down
         flat = np.stack([a, b], -1) + f["low"]
         s = Spot()
         s.P = f["u"] * flat[..., :1] + f["v"] * flat[..., 1:] + f["flat"] * (f["points"][0] @ f["flat"])
@@ -424,18 +483,21 @@ def build(model, out, ground=True, larger=1.0):
             s.edge = np.minimum(s.edge, np.maximum(0, (flat - c) @ np.array([-along[1], along[0]])))
         if f["material"] in ("missile",) or not np.allclose(f["normals"], f["flat"]):
             s.edge = np.minimum(b, s.high - b).clip(0)              # round things have no edges along their length
-        rgb, rough, metal, glow, bump = getattr(Paint, f["material"])(s)
+        rgb, rough, metal, glow, bump = (f["material"] if callable(f["material"]) else getattr(Paint, f["material"]))(s)
         # Shade is soft, so a few points for each face are enough.
         many = [max(2, min(12, int(np.ceil(e / 0.7)) + 1)) for e in f["span"]]
         ga, gb = np.meshgrid(np.linspace(0.04, 0.96, many[0]) * f["span"][0], np.linspace(0.04, 0.96, many[1]) * f["span"][1])
         points = f["u"] * (ga + f["low"][0]).reshape(-1, 1) + f["v"] * (gb + f["low"][1]).reshape(-1, 1) + f["flat"] * (f["points"][0] @ f["flat"])
-        sky = shade(points, np.repeat(f["flat"][None], len(points), 0), triangles, ground).reshape(ga.shape)
-        sky = np.asarray(Image.fromarray(sky[::-1].astype("f4")).resize((w, h), Image.BICUBIC)).clip(0, 1)
+        if f["soft"]:
+            sky = between(corners, f["sky"], flat)
+        else:
+            sky = shade(points, np.repeat(f["flat"][None], len(points), 0), triangles, ground).reshape(ga.shape)
+            sky = np.asarray(Image.fromarray(sky[::-1].astype("f4")).resize((w, h), Image.BICUBIC)).clip(0, 1)
         light = np.where(np.asarray(glow) > 0.1, 1.0, 0.30 + 0.75 * sky)
         patch = np.zeros((h, w, 4))
         patch[..., :3], patch[..., 3] = np.asarray(rgb) * light[..., None], glow
         colour[y:y + h, x:x + w] = patch
-        bump = np.broadcast_to(np.asarray(bump, float), (h, w)) * density
+        bump = np.broadcast_to(np.asarray(bump, float), (h, w)) * f["scale"]
         dy, dx = np.gradient(bump)
         normal = np.stack([-dx, dy, np.ones_like(dx)], -1)
         normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
@@ -446,7 +508,7 @@ def build(model, out, ground=True, larger=1.0):
     for level in range(4):
         place, normal, uv, extra, index, start = [], [], [], [], [], 0
         for f in model.faces:
-            if f["fine"] > 0 and level > 2 - f["fine"]:
+            if f["fine"] > 0 and level > 2 - f["fine"] or f["levels"] is not None and level not in f["levels"]:
                 continue
             k = len(f["points"])
             spot = (f["flatplace"] - f["low"]) * f["scale"]

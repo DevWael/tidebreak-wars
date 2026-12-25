@@ -174,9 +174,12 @@ public partial class SelfTest
         Shoot("submarine");
 
         // The hunter submarine: it hears one that a frigate would not hear from there, and a click sinks it.
-        world.Remove(hunter, EventKind.Destroyed);
-        if (world.Alive[boat]) world.Remove(boat, EventKind.Destroyed);
-        await Until(() => !battle.Now.Alive[boat] && !battle.Now.Alive[hunter], 60);
+        // The two of before go to the other end of the map, where they disturb nobody.
+        battle.Paused = true;
+        await Frames(3);
+        int away = world.Map.Home(1, Mover.Ship);
+        foreach (int i in new[] { boat, hunter }) (world.X[i], world.Y[i]) = (Map.CentreX(away), Map.CentreY(away));
+        battle.Paused = false;
         int moray = await Put("moray", 0, harbour), quarry = await Put("pike", 1, harbour + 22);
         await Until(() => battle.Now.Depths[moray] == Depth.Under && battle.Now.Alive[quarry], 200);
         Check("a hunter submarine hides and hears another one", battle.Now.Depths[moray] == Depth.Under && battle.Now.Alive[quarry], $"{battle.Now.Depths[moray]} {battle.Now.Alive[quarry]}");
