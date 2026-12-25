@@ -328,9 +328,9 @@ public sealed partial class Builder
                 continue;
             }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
-            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
+            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + Me.Queue.Count(j => j.Type == type) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad)) continue;
-            // A fighter hits nothing on the ground, so it only comes when there is something to shoot down.
+            // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < Math.Min(2, _aloft / WorthAFighter)) { best = Better(best, type, 600); continue; }
             int score = Worth(unit);
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
@@ -341,7 +341,7 @@ public sealed partial class Builder
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship).Sum(i => _world.TypeOf(i).Cost) * 10 > army * 3) continue;
+            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * 3) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.

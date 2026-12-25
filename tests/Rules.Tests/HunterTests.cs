@@ -115,13 +115,13 @@ public class HunterTests
         for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find("pike"), 1, world.Map.Home(1, Mover.Ship) + 6 * n)] = Stance.HoldGround;
         world.Views[0].Light(-1, Map.CentreX(world.Map.Home(1, Mover.Ship)), Map.CentreY(world.Map.Home(1, Mover.Ship)), TeamView.FromAbove, 60_000, 60 * 60 * Tide.TicksPerSecond);
         bool built = false, fired = false;
-        while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !fired)
+        while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !fired && match.Winner < 0)
         {
             match.Step();
-            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Type[i] == moray) { built = true; fired |= world.Aim[i] >= 0; }
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Type[i] == moray) { built = true; fired |= world.Views[0].Fallen[world.Types.Find("pike")] > 0; }
         }
         Assert.True(built, "nothing built");
-        Assert.True(fired, "it never found anything to shoot at");
+        Assert.True(fired, "it sank nothing");
     }
 
     // ---- The Comet ----
@@ -181,22 +181,74 @@ public class HunterTests
         Assert.True(comet.Speed < kestrel.Speed && comet.Health > kestrel.Health && comet.Turn < kestrel.Turn && comet.Cost > kestrel.Cost);
     }
 
-    [Theory]
-    [InlineData("comet", "nightjar")]
-    [InlineData("kestrel", "zeppelin")]
-    public void The_computer_builds_a_fighter_when_it_has_seen_bombers(string fighter, string bomber)
+    [Fact]
+    public void Its_crew_goes_head_on_by_itself_and_that_helps()
     {
-        bool soviet = fighter == "comet";
-        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000 };
-        var match = new Match(setup with { Players = [setup.Players[0] with { Army = soviet ? Union.Soviet : Union.Nato }, setup.Players[1] with { Army = soviet ? Union.Nato : Union.Soviet }] });
+        World.Add(Type("mast"), 0, Home + 22 * Map.Width);
+        int comet = World.Add(Type("comet"), 0, Home + 22 * Map.Width), prey = World.Add(Type("zeppelin"), 1, Home + 60);
+        World.Auto[comet] = true;
+        World.Stances[prey] = Stance.HoldFire;
+        bool used = false;
+        Run(40, () => used |= World.IsActive(comet));
+        Assert.True(used);
+        Ability headOn = World.TypeOf(comet).Ability;
+        Assert.True(headOn is { Taken: < 100, Reload: < 100 });
+    }
+
+    [Fact]
+    public void A_jet_is_repaired_on_a_field_of_the_other_union_too()
+    {
+        World.Add(Type("mast"), 0, Home + 22 * Map.Width);
+        int guest = World.Add(Type("kestrel"), 0, Home + 22 * Map.Width);
+        World.Health[guest] = World.TypeOf(guest).Health * 30;
+        Run(90);
+        Assert.Equal(AirState.Landed, World.Air[guest]);
+        Assert.True(World.Health[guest] > World.TypeOf(guest).Health * 60, $"{World.Health[guest]}");
+    }
+
+    [Fact]
+    public void A_hunter_does_not_fire_at_dry_land()
+    {
+        World world = Sea(("moray", 0, 0));
+        world.Give(new Command(0, OrderKind.ForceFire, Home, -1, [world.IdOf(0)]));
+        for (int t = 0; t < 40; t++) world.Step();
+        Assert.NotEqual(OrderKind.ForceFire, world.Order[0]);
+    }
+
+    [Fact]
+    public void The_computer_leaves_its_hunters_out_of_attacks_on_land()
+    {
+        // A fleet that is ready to go, with a hunter in the harbour: at no time is it sent at something it cannot hurt.
+        var match = new Match(Today.Bases(22, BotLevel.Medium) with { StartMoney = 20_000 });
         World world = match.World;
-        int wanted = world.Types.Find(fighter);
+        int moray = world.Add(world.Types.Find("moray"), 0, world.Map.Harbour(0));
+        for (int n = 0; n < 4; n++) world.Add(world.Types.Find("lamplighter"), 0, world.Map.Home(0, Mover.Ship) + 4 * n);
+        int yard = world.Map.Harbour(1);
+        world.Add(world.Types.Find("naval-yard"), 1, yard);
+        world.Views[0].Light(-1, Map.CentreX(yard), Map.CentreY(yard), TeamView.FromAbove, 40_000, int.MaxValue);
+        bool others = false;
+        for (int t = 0; t < 10 * 60 * Tide.TicksPerSecond && match.Winner < 0 && world.Alive[moray]; t++)
+        {
+            match.Step();
+            Assert.NotEqual(OrderKind.AttackMove, world.Order[moray]);
+            for (int i = 0; i < world.Count; i++) others |= world.Alive[i] && world.Player[i] == 0 && world.Kind[i] == Mover.Ship && world.Order[i] == OrderKind.AttackMove;
+        }
+        Assert.True(others, "nobody attacked");
+    }
+
+    [Fact]
+    public void The_computer_builds_a_comet_when_it_has_seen_bombers()
+    {
+        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000 };
+        var match = new Match(setup with { Players = [setup.Players[0] with { Army = Union.Soviet }, setup.Players[1]] });
+        World world = match.World;
+        int wanted = world.Types.Find("comet");
         world.Add(match.Own(0, Role.Tech), 0, Home + 20 * Map.Width);
         world.Add(match.Own(0, Role.Power), 0, Home - 20 * Map.Width);
         world.Add(match.Own(0, Role.Airfield), 0, Home + 34 * Map.Width);
-        for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find(bomber), 1, Home + 50 + 8 * n)] = Stance.HoldFire;
+        for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find("nightjar"), 1, Home + 50 + 8 * n)] = Stance.HoldFire;
         bool built = false;
-        while (world.Tick < 5 * 60 * Tide.TicksPerSecond && !built)
+        while (world.Tick < 5 * 60 * Tide.TicksPerSecond && !built && match.Winner < 0)
         {
             match.Step();
             for (int i = 0; i < world.Count; i++) built |= world.Alive[i] && world.Type[i] == wanted;

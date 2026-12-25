@@ -40,7 +40,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
 
 - **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves the flats like tanks do; with an order it swims.
-- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
+- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). A jet is repaired on every field where it has a place. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
 
 ### The two unions
@@ -89,7 +89,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
 - Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
 - The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
-- The computer makes up to two that only sink ships when it knows of enough ships and yards (`Afloat`), and leaves them out of attacks on land: they lie in wait like the others.
+- The computer makes up to two that only sink ships when it knows of enough ships and yards that they can sail to (`Afloat`), and leaves them out of attacks on land: they lie in wait like the others.
 - `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
 
 ## Hackers
@@ -105,7 +105,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 ## Abilities
 
-One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`.
+One on every unit, on F, a row of `abilities.csv`. `hold` stays on until it is let go and the unit cannot move; `burst` works for some seconds. While it works (`world.IsActive(i)`), the columns `speed`, `range`, `damage`, `reload` and `taken` count in percent. `effect` is for what numbers cannot say: see `World.Abilities.cs`. `auto` is whether units use it by themselves from the start; how they decide is in `ConsiderLock` and `ConsiderBurst`, for jets in `Pilot` (only abilities that load faster: nobody uses Afterburner by himself).
 
 ## Engineers
 
