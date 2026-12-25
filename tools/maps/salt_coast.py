@@ -102,7 +102,7 @@ STARTS = [
 # ---- Fortresses ----
 FORTS = [
     dict(name="Fortress of the Salt", style="desert", great=True, floor=8.2, corners=[(900, 898), (938, 858), (1012, 854), (1060, 898), (1056, 982), (988, 1026), (918, 1006)], gates=[(3, 0.5), (4, 0.5), (2, 0.8)], breaches=[(6, 0.5)], keep=None, inside=None, skirt=9),
-    dict(name="Customs Rock", style="desert", kind="battery", to=(748, 320), great=False, floor=5.6, middle=(716, 430), size=33, gates=[(716, 472)], breaches=[(758, 430)], keep=None, inside=None, skirt=7),
+    dict(name="Customs Rock", style="desert", kind="battery", to=(748, 320), great=False, floor=5.6, middle=(715, 430), size=35, gates=[(716, 472)], breaches=[(758, 430)], keep=False, inside=None, skirt=7),
     dict(name="Cistern Tower", style="desert", kind="tower", great=False, floor=7.2, middle=(1536, 640), size=33, gates=[(1536, 682)], breaches=[(1524, 606)], keep=None, inside=None, skirt=7),
     dict(name="Canyon Watch", style="desert", great=False, floor=7.8, corners=[(1204, 1488), (1246, 1478), (1262, 1506), (1262, 1572), (1218, 1578)], gates=[(2, 0.5)], breaches=[(4, 0.5)], keep=None, inside=None, skirt=7),
     dict(name="Fort of the Wells", style="desert", kind="ruin", great=False, floor=7.0, corners=[(354, 1168), (390, 1146), (432, 1164), (438, 1206), (404, 1232), (358, 1224)], gates=[(2, 0.5)], breaches=[(5, 0.5)], keep=None, inside=None, skirt=7)]
@@ -437,7 +437,7 @@ def build():
     height, ponds = drained(w, height)
     # Where two rules of the ground meet, a thin step can be left on open sand. The wind would fill it: every step that is no cliff, no wall and no bank of the sea is smoothed away.
     n = 8 // tools.GRID | 1
-    steps = (nd.maximum_filter(height, 3) - nd.minimum_filter(height, 3) > 0.32 * tools.GRID) & (nd.minimum_filter(height, n) > 1.2) & (dune < 6) & (crescent < 0.05) & (bases["ramp"] < 0.05)
+    steps = (nd.maximum_filter(height, 3) - nd.minimum_filter(height, 3) > 0.22 * tools.GRID) & (nd.minimum_filter(height, n) > 1.2) & (dune < 8) & (crescent < 0.4) & (bases["ramp"] < 0.05)
     rock = nd.maximum_filter(np.maximum.reduce([above, 3 * r["fort_level"], 3 * r["fort_way"], 3.0 * (built > 0), ledges]), 12 // tools.GRID | 1) > 0.3
     height = mix(height, blur(height, 7), np.clip(2.2 * blur(nd.maximum_filter((steps & ~rock).astype(np.float32), n), 4), 0, 1) * step(0.35, 0.0, blur(rock.astype(np.float32), 3)))
     height, _ = drained(w, height)
@@ -610,7 +610,7 @@ def paint(w, r):
     court = r["fort_court"] * (1 - np.clip(r["fort_way"], 0, 1) * 0.4)
     pic = lerp(pic, country("4e2f22", "4e2f22", "4e2f22", "4e2f22", "4e2f22", "5c4630"), 0.75 * step(0, 1, blur(r["fort_level"], 3) * 2) * (1 - court) * (r["fort_way"] < 0.3))            # a dark foot of shadow and rubble makes them stand out
     pic = lerp(pic, lerp(c3("cdbd9e") * ones, c3("ece2cc"), 0.5 + ragged), 0.92 * court)
-    pic = lerp(pic, c3("a08258"), 0.7 * r["fort_way"] * (1 - 0.6 * court))
+    pic = lerp(pic, c3("a08258"), 0.7 * step(0.25, 0.75, blur(r["fort_way"], 2.5) + 0.45 * noise(x, z, 9, SEED + 126, 3)) * (1 - 0.6 * court))
     pic = lerp(pic, lerp(c3("6f7038") * ones, c3("8e8a4a"), 0.5 + ragged), 0.8 * r["fort_grass"])
     heap = step(0.25, 0.65, r["fort_rubble"] + 0.25 * fine)
     pic = lerp(pic, lerp(c3("8a5638") * ones, c3("c08a62"), 0.5 + 0.9 * fine + 0.3 * small), 0.92 * heap)             # stones in the colour of the walls
