@@ -22,7 +22,7 @@ public sealed partial class SetupScreen : Control
     private readonly List<Label> _rules = [];
     private Control? _window;
 
-    // What the computer does better at each level. In a match with bases it has the money, prices and army limit of the player.
+    // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
     [
         "Long rests, small attacks",

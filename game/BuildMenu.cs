@@ -94,7 +94,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             Sweep(picture, job.Share);
             string text = StateOf(job);
-            Color colour = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad ? Gold : Ink;
+            Color colour = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad ? Gold : Ink;
             const int size = 18;
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
             // While all goes well the time stands in the list above, and once is enough.
@@ -167,7 +167,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a job is doing, in one or two words, or the time it still takes.</summary>
-    public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => "NO MONEY", JobState.ArmyFull => "ARMY FULL", JobState.NoPad => "NO FREE PAD", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Ready => "READY", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+    public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => "NO MONEY", JobState.MapFull => "MAP IS FULL", JobState.NoPad => "NO FREE PAD", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Ready => "READY", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
 
     private static string Fit(string text, int size, float room)
     {
@@ -196,7 +196,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             (JobView job, int count) = lines[n];
             UnitType type = Battle.Match.World.Types[job.Type];
             var tile = new Rect2(box.Position.X + 3 + n * (wide + 4), box.Position.Y + 3, wide, box.Size.Y - 6);
-            bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad or JobState.NeedsBuilding;
+            bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
             Photo(this, type, tile, ready ? Colors.White : new Color(0.80f, 0.84f, 0.88f), 0.42f, 1.3f);
             if (ready) DrawRect(tile, new Color(Good, 0.15f + 0.12f * Mathf.Sin((float)Clock * 6)));
             var strip = new Rect2(tile.Position.X, tile.End.Y - 17, wide, 17);
@@ -215,7 +215,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private void PaintLarge(JobView job, int count, Rect2 box)
     {
         UnitType type = Battle.Match.World.Types[job.Type];
-        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.ArmyFull or JobState.NoPad or JobState.NeedsBuilding;
+        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
         Part(this, box, ready ? Dark.Lerp(Good, 0.25f + 0.10f * Mathf.Sin((float)Clock * 6)) : new Color("12252f"), ready ? Good : Hovers(box) ? Ink : new Color(Line, 0.5f), 1.2f);
         bool narrow = box.Size.X < 130; // three beside each other have no room for a name; the picture says it, and the mouse
         var photo = new Rect2(box.Position + new Vector2(2, 2), narrow ? 56 : 48, box.Size.Y - 4);
