@@ -123,10 +123,11 @@ public sealed class Places(Map map, ulong seed)
     /// <param name="from">Cells that will do. All that are asked about lie on level seabed with room around them, see Seabed.</param>
     /// <param name="gap">Metres to everything that was placed before, and between the two.</param>
     /// <param name="off">How much further from dry ground one may lie than the other, in ticks for a tank.</param>
-    public (int Mine, int Theirs) Pair(IReadOnlyList<int> from, int gap, int off = Off)
+    /// <param name="least">When there is no room for the gap it shrinks, but not below this.</param>
+    public (int Mine, int Theirs) Pair(IReadOnlyList<int> from, int gap, int off = Off, int least = 10)
     {
         var fit = new HashSet<int>(from); // only asked, never gone through
-        for (long apart = gap * 1000L; apart > 10_000 && from.Count > 0; apart = apart * 9 / 10)
+        for (long apart = gap * 1000L; apart > least * 1000L && from.Count > 0; apart = apart * 9 / 10)
             for (int tries = 0; tries < 200; tries++)
             {
                 int cell = from[_dice.Next(from.Count)];
@@ -182,7 +183,8 @@ public sealed class Places(Map map, ulong seed)
     private static readonly string[] Winds = ["East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East"];
 
     /// <summary>
-    /// Three or four vents: a pair and one exactly between the bases, or two pairs and nothing in the middle. In the order
+    /// Three or four vents: a pair and one exactly between the bases, or two pairs and nothing in the middle. Nobody can hold
+    /// two of them from one place. In the order
     /// that Map.Vents needs: vent n of one side is vent Length - 1 - n of the other.
     /// </summary>
     public Vent[] Vents()
@@ -196,6 +198,7 @@ public sealed class Places(Map map, ulong seed)
         (int first, int turned) = Find(seabed);
         // Two vents need two names, so the second pair lies in another direction. On a narrow strait both may lie the same way.
         (int second, int last) = centre ? (-1, -1) : Find([.. seabed.Where(c => Wind(c) != Wind(first) && Wind(c) != Wind(turned))], seabed);
+        if (second < 0) centre = middle >= 0; // no room for a second pair, as in the narrow mouth of the Nile
         var vents = new List<Vent> { At(first), At(turned) };
         if (second >= 0) vents.InsertRange(1, [At(second), At(last)]);
         else if (centre) vents.Insert(1, new Vent("Middle Vent", middle, x, y));
@@ -206,7 +209,7 @@ public sealed class Places(Map map, ulong seed)
         {
             foreach (int off in (ReadOnlySpan<int>)[Off / 2, Off])
                 foreach (List<int> cells in choices)
-                    if (Pair(cells, gap, off) is (>= 0, _) and var pair) return pair;
+                    if (Pair(cells, gap, off, 2 * room + 4) is (>= 0, _) and var pair) return pair;
             return (-1, -1);
         }
     }

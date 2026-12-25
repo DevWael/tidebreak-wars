@@ -104,13 +104,14 @@ public class FairTests
     [Theory, MemberData(nameof(Maps))]
     public void Both_sides_are_back_at_their_vents_equally_early_after_the_Flood(string title)
     {
-        // On the White Sea the foot of one ramp was 40 cm too low, so at every tide the second side came back eight seconds later.
+        // A low place on the way of one side brings it back later at every tide: 15 cm are four seconds.
         const int matches = 12;
-        var places = new Places(new Map(title), 1);
+        var map = new Map(title);
+        var places = new Places(map, 1);
         long ahead = 0, vents = 0;
         for (ulong seed = 1; seed <= matches; seed++)
         {
-            Vent[] drawn = new Places(new Map(title), seed).Vents();
+            Vent[] drawn = new Places(map, seed).Vents();
             for (int n = 0; n < drawn.Length / 2; n++, vents++)
                 ahead += places.TimeTo(0, Places.Way.TankAtFalling, drawn[n].Cell) - places.TimeTo(1, Places.Way.TankAtFalling, drawn[drawn.Length - 1 - n].Cell);
         }
@@ -128,11 +129,12 @@ public class FairTests
         // On the White Sea those of the first side lay 14 m nearer to its shore. Tanks on the shore reached them at Flood and
         // were back first when the sea fell, and the first side won 125 of 200 races.
         const int matches = 12;
-        var places = new Places(new Map(title), 1);
+        var map = new Map(title);
+        var places = new Places(map, 1);
         int nearer = 0, vents = 0;
         for (ulong seed = 1; seed <= matches; seed++)
         {
-            Vent[] drawn = new Places(new Map(title), seed).Vents();
+            Vent[] drawn = new Places(map, seed).Vents();
             for (int n = 0; n < drawn.Length / 2; n++, vents++) nearer += places.ToDry(drawn[n].Cell) - places.ToDry(drawn[drawn.Length - 1 - n].Cell);
         }
         Assert.InRange(nearer / vents, -seconds * Tide.TicksPerSecond, seconds * Tide.TicksPerSecond);
