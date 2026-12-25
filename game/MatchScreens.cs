@@ -53,7 +53,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         HBoxContainer vents = Fact("vent", "Vents", $"{now.Owner.Count(o => o == Battle.Player)} yours, {now.Owner.Count(o => o == 1)} the enemy's, {now.Owner.Count(o => o is not (Battle.Player or 1))} free");
         foreach (int owner in now.Owner.OrderBy(o => o == Battle.Player ? 0 : o == 1 ? 2 : 1))
             vents.AddChild(new ColorRect { Color = owner is Battle.Player or 1 ? Look.TeamColour[owner == Battle.Player ? 0 : 1] : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
-        if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply} of at most {mine.SupplyLimit}");
+        if (battle.Base is { } mine) Fact("tank", "Army", $"{mine.Supply:N0}");
         else Fact("flag", "Points", $"You {now.Score[0]:N0}, the enemy {now.Score[1]:N0}. {battle.Match.PointsToWin:N0} win");
         Fact("person", "Enemy", $"The computer, {battle.Level}");
         Fact("attack", "Your goal", battle.Base != null ? "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");

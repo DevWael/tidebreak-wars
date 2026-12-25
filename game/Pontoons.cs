@@ -9,8 +9,8 @@ public sealed partial class Pontoons : MultiMeshInstance3D
     /// <summary>How high their road lies above the water, in m.</summary>
     public const float High = 0.55f;
     private const float Piece = 4.4f;
-    private readonly float[] _open = new float[1000];
-    private readonly int[] _whose = new int[1000];
+    private readonly float[] _open = new float[Snapshot.Capacity];
+    private readonly int[] _whose = new int[Snapshot.Capacity];
     private int _next;
 
     public Pontoons()
@@ -37,15 +37,13 @@ public sealed partial class Pontoons : MultiMeshInstance3D
             {
                 float far = Mathf.Sqrt(x * x + z * z) * Piece;
                 // The rig itself is the middle.
-                if (far > reach || Math.Abs(x) < 1 && Math.Abs(z) < 2 || _next >= Multimesh.InstanceCount) continue;
+                if (far > reach || Math.Abs(x) < 1 && Math.Abs(z) < 2) continue;
                 float open = Mathf.Clamp(_open[unit] * 2 - far / reach, 0, 1);
                 if (open <= 0) continue;
                 Vector3 at = place + turn * new Vector3(x * Piece, 0, z * Piece) * (0.4f + 0.6f * open);
                 if (ground(at) > level - 0.2f) continue;
                 at.Y = level + High - 0.35f + 0.06f * Mathf.Sin(level * 40 + x * 1.7f + z * 2.3f + Time.GetTicksMsec() * 0.0012f) - 1.2f * (1 - open);
-                Multimesh.SetInstanceTransform(_next, new Transform3D(turn, at));
-                Multimesh.SetInstanceColor(_next, paint);
-                Multimesh.SetInstanceCustomData(_next++, default);
+                Crowds.Put(Multimesh, _next++, new Transform3D(turn, at), paint, default);
             }
     }
 

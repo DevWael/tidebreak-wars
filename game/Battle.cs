@@ -85,7 +85,7 @@ public partial class Battle : Node3D
         {
             Multimesh = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = Snapshot.Capacity + 700, VisibleInstanceCount = 0,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = 1200, VisibleInstanceCount = 0,
                 Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
             },
             CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

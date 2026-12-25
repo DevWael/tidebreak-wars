@@ -111,7 +111,7 @@ The first lines come from bot matches with bases, those for Tier 3 and superweap
 
 - Five armour classes (infantry, light, heavy, hull, air) and five damage types. Counters are strong but never absolute.
 - Units gain three veterancy ranks. Rank 3 units self-repair.
-- Population cap of 120 supply keeps armies readable and frame rates stable.
+- An army has no limit. The supply of a unit only says how much it counts for. (There was a cap of 120 until December 2026; the owner did not want it.)
 
 ## The Tide Clock
 

@@ -948,6 +948,39 @@ public partial class SelfTest(Main main) : Node
         Check("a frame plays several ticks at the highest speed", battle.Now.Tick - tick > 45, $"{battle.Now.Tick - tick} ticks in 30 frames");
         for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
         Check("the key for slower goes all the way back", battle.Speed == 0.5, $"{battle.Speed}");
+        await CheckCrowd(battle);
+    }
+
+    /// <summary>An army has no limit: far more units than any list in the game has room for at first, at the highest speed.</summary>
+    private async Task CheckCrowd(Battle battle)
+    {
+        const int many = 1300;
+        World world = battle.Match.World;
+        UnitType skiff = world.Types[world.Types.Find("skiff-lancer")];
+        battle.SkipTo(battle.Now.Tick); // waits for the rules
+        int before = world.Count, home = world.Map.Home(0, Mover.Land);
+        for (int n = 0; n < many; n++) world.Add(skiff.Index, Battle.Player, home);
+        await Until(() => battle.Now.Count >= before + many, 200);
+        battle.LookFrom(Flat(battle.GroundOf(home)), 400, 0);
+        battle.SelectAll(Mover.Hover);
+        await Frames(4);
+        Snapshot now = battle.Now;
+        int[] all = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Type[i] == skiff.Index)];
+        MultiMesh[] drawn = [.. Find<MultiMeshInstance3D>(battle).Select(m => m.Multimesh)];
+        MultiMesh largest = drawn.Where(m => m.Mesh is ArrayMesh).MaxBy(m => m.VisibleInstanceCount)!;
+        // The whole list grew, and what was in it before is still there: each hull stands where a unit is.
+        Vector3[] hulls = [.. drawn.Where(m => m.Mesh is ArrayMesh).SelectMany(m => Enumerable.Range(0, Math.Max(0, m.VisibleInstanceCount)).Select(m.GetInstanceTransform)).Select(t => t.Origin)];
+        int missing = all.Count(i => new Rect2(Vector2.Zero, main.Hud!.GetViewportRect().Size).HasPoint(battle.Camera.UnprojectPosition(battle.PlaceOf(i))) && !hulls.Any(h => h.DistanceTo(battle.PlaceOf(i)) < 1.5f));
+        int right = Enumerable.Range(0, largest.VisibleInstanceCount).Select(largest.GetInstanceTransform).Count(t => all.Any(i => now.Place[i].DistanceTo(t.Origin) < 8));
+        Check("far more units than 500 are there, chosen and drawn", all.Length >= many && battle.Selected.Count >= many && largest.VisibleInstanceCount > 600 && right == largest.VisibleInstanceCount && missing == 0
+            && drawn.Any(m => m.Mesh is PlaneMesh && m.VisibleInstanceCount >= many), $"{all.Length} units, {battle.Selected.Count} chosen, {largest.VisibleInstanceCount} drawn, {right} in the right place, {missing} missing, rings {drawn.Where(m => m.Mesh is PlaneMesh).Max(m => m.VisibleInstanceCount)}");
+        Check("the panel says how large the army is, and nothing is full", battle.Base!.Supply >= many && battle.Base.Jobs.All(j => j.State != JobState.MapFull), $"{battle.Base.Supply}");
+        await Click(main.Hud!.GetViewportRect().Size / 2, MouseButton.Right); // all of them get an order
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Period);
+        int tick = battle.Now.Tick;
+        await Until(() => battle.Now.Tick > tick + 60, 900);
+        Shoot("crowd");
+        Check("the match goes on at the highest speed with all of them", battle.Now.Tick > tick + 60 && battle.Speed == 16 && all.Count(i => battle.Now.Alive[i]) > many - 60, $"{battle.Now.Tick - tick} ticks, {all.Count(i => battle.Now.Alive[i])} left");
     }
 
     /// <summary>The page Gameplay of the settings, and a match that begins as it says.</summary>

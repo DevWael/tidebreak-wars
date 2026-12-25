@@ -24,7 +24,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
         Area(box);
-        bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower, full = own.Supply >= own.SupplyLimit;
+        bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower;
         bool beat = Clock % 0.8 < 0.4;
         // Nothing on the open page can be paid for, or a job waits for money.
         int[] offers = own.Offers(Battle.OpenTab);
@@ -37,9 +37,8 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : new Color("8fd6ff");
         Part(150, 146, "ability", power, $"{own.PowerUsed} / {own.PowerMade}", 25, power, low ? $"{-spare} short: slow" : $"{spare} to spare", low ? Bad : Quiet, own.PowerUsed / (float)Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed)),
             new Tip(low ? "Too little power" : "Power", low ? "Everything is built at half speed and turrets do not fire. Build another power plant." : "What the buildings use, and what they make together."));
-        Color army = full ? Gold : new Color("c9dae2");
-        Part(296, 134, "tank", army, $"{own.Supply} / {own.SupplyLimit}", 25, full ? Gold : Ink, full ? "Army is full" : "Army", full ? Gold : Quiet, own.Supply / (float)Math.Max(1, own.SupplyLimit),
-            new Tip("Army", "What the units count for, and the most that a player may have. Larger units count for more."));
+        Part(296, 134, "tank", new Color("c9dae2"), $"{own.Supply:N0}", 25, Ink, "Army", Quiet, -1,
+            new Tip("Army", "What the units count for together. Larger units count for more. There is no limit: make as many as you can pay for."));
 
         void Part(float left, float wide, string icon, Color light, string value, int size, Color colour, string about, Color quiet, float share, Tip tip)
         {

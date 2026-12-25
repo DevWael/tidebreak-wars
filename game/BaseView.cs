@@ -24,7 +24,6 @@ public sealed class BaseView(Match match)
     public int PowerUsed { get; private set; }
     public bool LowPower => PowerUsed > PowerMade;
     public int Supply { get; private set; }
-    public int SupplyLimit { get; private set; }
     public IReadOnlyList<JobView> Jobs => _jobs;
     private readonly List<JobView> _jobs = [];
     // For each type: why it cannot be ordered, what is missing, who would make it (a slot) and how long it would take.
@@ -53,7 +52,7 @@ public sealed class BaseView(Match match)
     public void Read()
     {
         PlayerState player = match.Players[Battle.Player];
-        (Money, Income, PowerMade, PowerUsed, Supply, SupplyLimit) = (player.Money, player.Income, player.PowerMade, player.PowerUsed, player.Supply, player.SupplyLimit);
+        (Money, Income, PowerMade, PowerUsed, Supply) = (player.Money, player.Income, player.PowerMade, player.PowerUsed, player.Supply);
         World world = match.World;
         _jobs.Clear();
         for (int n = 0; n < player.Queue.Count; n++)
