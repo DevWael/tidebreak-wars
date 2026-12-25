@@ -1147,7 +1147,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Delete");
         await Frames(3);
         Shoot("record-trouble");
-        Check("when it cannot be deleted the page says so and keeps the matches", Says("The record could not be deleted.") && Records.Book.Matches.Count == 1000 && FindButton(main, "Delete the record") != null && Fits() && Inside());
+        Check("when it cannot be deleted the page says so and keeps the matches", Says("The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again.") && Records.Book.Matches.Count == 1000 && FindButton(main, "Delete the record") != null && Fits() && Inside());
         Directory.Delete(file);
         File.Move(aside, file);
         await Tap(Key.Delete);
@@ -1177,7 +1177,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
         Shoot("result-best-large");
         string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
-        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time}, before 15:00") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
+        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
         await Press("Send feedback");
         await Press("Back");
         await Frames(2);

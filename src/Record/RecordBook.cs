@@ -170,7 +170,7 @@ public sealed class RecordBook
     {
         try { File.Delete(_path); }
         catch (DirectoryNotFoundException) { }
-        catch (Exception problem) when (Expected(problem)) { Trouble = "The record could not be deleted."; return false; }
+        catch (Exception problem) when (Expected(problem)) { Trouble = "The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again."; return false; }
         _matches.Clear();
         _known.Clear();
         _waiting.Clear();

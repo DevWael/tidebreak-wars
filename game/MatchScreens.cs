@@ -242,7 +242,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
     {
         BestKind.FirstWin => "Your first victory",
         BestKind.FirstOnLevel => $"Your first win on {battle.Level}",
-        BestKind.Faster => $"Fastest win on {battle.Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)}, before {Records.Time(best.Before!.Seconds)}",
+        BestKind.Faster => $"Fastest win on {battle.Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})",
         _ => $"{best.Count:N0} wins in a row, more than ever before",
     };
 

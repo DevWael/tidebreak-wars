@@ -42,6 +42,8 @@ public sealed record PlayedMatch
     public string Weapons { get; init; } = "";
     public bool UnlimitedMoney { get; init; }
     public bool MapKnown { get; init; }
+    /// <summary>How fast the sea came and went, or that it stood still. Until there is a choice, it is always the normal tide.</summary>
+    public string Sea { get; init; } = "Normal";
     public int PointsToWin { get; init; }
     public int LeadChanges { get; init; }
     public int Orders { get; init; }
@@ -64,7 +66,7 @@ public sealed record PlayedMatch
     [JsonIgnore] public string Sides => string.Join("v", Players.GroupBy(p => p.Team).OrderBy(g => g.Key == Own.Team ? 0 : 1).ThenBy(g => g.Count()).Select(g => g.Count()));
 
     /// <summary>Two wins can be compared by their time only when all of this was the same.</summary>
-    [JsonIgnore] public (string, string, string, string, bool) Course => (Kind, Map, Level, Sides, UnlimitedMoney);
+    [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Level, Sides, UnlimitedMoney, Sea);
 
     /// <summary>Reads the facts from a match that is over.</summary>
     /// <param name="mostVents">For each team, how many vents it held at once at its best.</param>
@@ -100,7 +102,7 @@ public sealed record PlayedMatch
 
     internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
-        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null
+        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null
         && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0
         && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents >= 0 && t.Points >= 0);
 }

@@ -59,7 +59,7 @@ public sealed partial class RecordScreen : Control
         if (trouble) Menu.Sign(line, "warning", 26, Menu.Gold);
         if (trouble || !empty)
         {
-            Label words = Menu.Words(line, trouble ? book.Trouble : "Only finished matches count. One that you leave is not lost.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
+            Label words = Menu.Words(line, trouble ? book.Trouble : "Only finished matches count. A match that you leave early is not recorded.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center);
         }
         if (empty) return;
@@ -89,7 +89,7 @@ public sealed partial class RecordScreen : Control
         Will("flag", "Your matches", "Won and lost, by country, level, map and kind of match");
         Will("best", "Your best", "The fastest win, the longest match, the most wins in a row");
         Will("drowns", "The sea", "How many units it took from you, and how many from your enemies");
-        Will("door", "What does not count", "A match that you leave before its end. It is not lost either");
+        Will("door", "What does not count", "A match that you leave before its end");
         Menu.Line(panel);
         Menu.Key(panel, "Play", () => Play?.Invoke(), 330, 64, Menu.Kind.Main, 34).SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 
@@ -141,7 +141,7 @@ public sealed partial class RecordScreen : Control
         Label name = Cut(Menu.Heading(flag, NameOf(0, tally.Favourite ?? ""), 26));
         name.VerticalAlignment = VerticalAlignment.Center;
         Line(tile, most == null ? "" : $"{Count(most.Matches, "match", "matches")}, {most.Won:N0} won");
-        Line(tile, most == null ? "" : $"{Nation.Find(tally.Favourite)?.Specialty}");
+        Line(tile, most == null ? "" : $"Last played {Date(most.Last!.Ended)}");
 
         VBoxContainer Tile(string icon, string name, string number)
         {
@@ -180,6 +180,8 @@ public sealed partial class RecordScreen : Control
             foreach (Node old in _table.GetChildren()) { _table.RemoveChild(old); old.QueueFree(); }
             IReadOnlyDictionary<string, Sum> sums = _group switch { 0 => tally.Countries, 1 => tally.Levels, 2 => tally.Maps, _ => tally.Kinds };
             string[] keys = [.. KeysOf(_group), .. sums.Keys.Except(KeysOf(_group)).OrderByDescending(k => sums[k].Matches).ThenBy(k => k, StringComparer.Ordinal).Take(40)];
+            // Ten countries are many: those that were played come first.
+            if (_group == 0) keys = [.. keys.OrderByDescending(k => sums.TryGetValue(k, out Sum? sum) ? sum.Matches : 0)];
             var edge = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
             edge.AddThemeConstantOverride("margin_left", 12);
             edge.AddThemeConstantOverride("margin_right", 12);
@@ -187,7 +189,7 @@ public sealed partial class RecordScreen : Control
             HBoxContainer head = Menu.Row(edge, Gap);
             Label first = Menu.Tag(head, _group switch { 0 => "Country", 1 => "Level", 2 => "Map", _ => "Kind" }, size: 18);
             first.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            foreach ((string name, int wide) in (ReadOnlySpan<(string, int)>)[("Played", Small), ("Won", Small), ("Lost", Small), ("Share of wins", Before + Bar + 2 * Gap + Part), ("Best time", Long), ("Longest", Long)])
+            foreach ((string name, int wide) in (ReadOnlySpan<(string, int)>)[("Played", Small), ("Won", Small), ("Lost", Small), ("Share of wins", Before + Bar + 2 * Gap + Part), ("Fastest win", Long), ("Longest", Long)])
                 Right(Menu.Tag(head, name, size: 18), wide);
             var pictures = new List<(Control Row, Sign Picture, Label? About)>();
             (ScrollContainer scroll, VBoxContainer list) = Scroll(_table, 5);
@@ -202,10 +204,12 @@ public sealed partial class RecordScreen : Control
             {
                 // Few rows are higher and have larger pictures. What is left then shows how the wins and losses came.
                 const float usual = 96;
-                float room = _table.Size.Y - edge.GetCombinedMinimumSize().Y - 8, rows = keys.Length * (usual + 5), rest = room - rows;
+                float room = _table.Size.Y - edge.GetCombinedMinimumSize().Y - 4, rows = keys.Length * (usual + 5), rest = room - rows;
                 course.Visible = rest >= 190 && Records.Book.Matches.Count > 1;
                 (scroll.SizeFlagsStretchRatio, course.SizeFlagsStretchRatio) = (Mathf.Max(1, rows), Mathf.Max(1, rest));
-                float high = course.Visible ? usual : Mathf.Clamp(Mathf.Floor((room + 5) / keys.Length) - 5, _tight ? 38 : 44, 140);
+                // Only whole rows are seen, also when there are more than fit.
+                float shown = Mathf.Min(keys.Length, Mathf.Max(1, Mathf.Floor((room + 5) / (_tight ? 43 : 49))));
+                float high = course.Visible ? usual : Mathf.Min(140, Mathf.Floor((room + 5) / shown) - 5);
                 foreach ((Control row, Sign picture, Label? about) in pictures)
                 {
                     row.CustomMinimumSize = new Vector2(0, high);
@@ -220,10 +224,10 @@ public sealed partial class RecordScreen : Control
     // The widths of the columns. The name takes the rest.
     private int Gap => _tight ? 8 : 12;
     private int Small => _tight ? 60 : 68;
-    private int Bar => _tight ? 90 : 160;
+    private int Bar => _tight ? 72 : 146;
     private int Part => 52;
     private int Before => _tight ? 6 : 14; // so that the bar does not touch the number
-    private int Long => _tight ? 88 : 104;
+    private int Long => _tight ? 98 : 112;
 
     private (Control Row, Sign Picture, Label? About) AddRow(VBoxContainer into, string key, Sum? sum)
     {
@@ -240,7 +244,7 @@ public sealed partial class RecordScreen : Control
             Menu.Words(row, "not played yet", 18, new Color(Menu.Quiet, 0.75f));
             return (field, picture, null);
         }
-        Label about = Cut(Menu.Words(words, $"Last {sum.Last!.Ended.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture)}", 18, Soft));
+        Label about = Cut(Menu.Words(words, $"Last played {Date(sum.Last!.Ended)}", 18, Soft));
         Right(Menu.Words(row, $"{sum.Matches:N0}", 20), Small);
         Right(Menu.Words(row, $"{sum.Won:N0}", 20, sum.Won > 0 ? Won : Menu.Quiet), Small);
         Right(Menu.Words(row, $"{sum.Lost:N0}", 20, sum.Lost > 0 ? Lost : Menu.Quiet), Small);
@@ -322,9 +326,9 @@ public sealed partial class RecordScreen : Control
         Menu.Words(body, $"{Count(all.Matches, "match", "matches")}, {Count(all.Won, "win", "wins")} and every best time will be gone.\nThey cannot be brought back.", 21);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, "Delete", Delete, 220, 58, Menu.Kind.Danger, 24);
+        Menu.Key(row, "Delete", Delete, 280, 58, Menu.Kind.Danger, 24);
         Menu.Gap(row);
-        Menu.Key(row, "Keep it", Keep, 300, 58, Menu.Kind.Main, 26, "check");
+        Menu.Key(row, "Keep it", Keep, 280, 58, Menu.Kind.Main, 24, "check");
     }
 
     private void Keep()
@@ -354,8 +358,9 @@ public sealed partial class RecordScreen : Control
 
     private static string Count(int count, string one, string many) => $"{count:N0} {(count == 1 ? one : many)}";
     private static string Day(DateTime when) => when.ToLocalTime().ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+    private static string Date(DateTime when) => when.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture);
     /// <summary>The day and the hour, or for another year the day and the year.</summary>
-    private static string Moment(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? local.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture) : local.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+    private static string Moment(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? local.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture) : Date(when);
 
     /// <summary>Words that end in dots when there is no room for all of them.</summary>
     private static Label Cut(Label label)
@@ -415,12 +420,12 @@ public sealed partial class RecordScreen : Control
             const float head = 40, foot = 26;
             if (Size.Y < head + foot + 40) return;
             Look.Plain(this, new Vector2(12, 28), "HOW IT WENT", 20, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(12 + Look.Wide("HOW IT WENT", 20, Look.Title) + 14, 28), "Wins minus losses, from the first match to the last", 18, Soft);
+            Look.Plain(this, new Vector2(12 + Look.Wide("HOW IT WENT", 20, Look.Title) + 14, 28), "Wins minus losses, all matches from the first to the last", 18, Soft);
             var box = new Rect2(0, head, Size.X, Size.Y - head - foot);
             DrawRect(box, new Color(0, 0, 0, 0.30f));
             float most = Math.Max(1, _lead.Max()), least = Math.Min(0, _lead.Min()), part = (box.Size.Y - 28) / (most - least);
             float Height(float lead) => box.Position.Y + 14 + (most - lead) * part;
-            Vector2[] line = [.. _lead.Select((lead, n) => new Vector2(10 + (box.Size.X - 74) * n / (_lead.Length - 1), Height(lead)))];
+            Vector2[] line = [.. _lead.Select((lead, n) => new Vector2(22 + (box.Size.X - 86) * n / (_lead.Length - 1), Height(lead)))];
             // Green above the middle and red below it, each step for itself.
             for (int n = 1; n < line.Length; n++)
             {
@@ -428,6 +433,7 @@ public sealed partial class RecordScreen : Control
                 DrawRect(new Rect2(line[n - 1].X, Mathf.Min(top, zero), line[n].X - line[n - 1].X, Mathf.Abs(zero - top)), new Color(middle >= 0 ? "3fa56c" : "c4604f", 0.20f));
             }
             DrawRect(new Rect2(0, Mathf.Floor(Height(0)), box.Size.X, 1), new Color(1, 1, 1, 0.35f));
+            Look.Plain(this, new Vector2(6, Mathf.Clamp(Height(0) - 5, box.Position.Y + 18, box.End.Y - 5)), "0", 17, Soft);
             DrawPolyline(line, new Color(Menu.Dark, 0.8f), 6, true);
             DrawPolyline(line, Menu.Sea, 3, true);
             DrawCircle(line[^1], 6, Menu.Dark, true, -1, true);
@@ -462,7 +468,7 @@ public sealed partial class RecordScreen : Control
                 float high = size.X * Size.Y / Size.X;
                 DrawTextureRectRegion(_picture, box, new Rect2(0, (size.Y - high) / 2, size.X, high));
             }
-            else if (group == 1)
+            else if (group == 1 && PlayedMatch.Rank(key) >= 0)
             {
                 // One bar for Easy, four for Admiral.
                 int rank = PlayedMatch.Rank(key), most = Enum.GetValues<BotLevel>().Length;
@@ -473,7 +479,7 @@ public sealed partial class RecordScreen : Control
                     DrawRect(new Rect2(start + n * wide * 1.5f, foot - high, wide, high), n <= rank ? Menu.Gold : new Color(1, 1, 1, 0.13f));
                 }
             }
-            else Look.Icon(this, group switch { 0 => "flag", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
+            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
         }
     }
