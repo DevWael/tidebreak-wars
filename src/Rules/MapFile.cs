@@ -34,7 +34,13 @@ public sealed record VentPlan(string[] Names, int[][][] Places, int[]? Cell = nu
 
 /// <summary>A fortress: a name, its middle in mm, and how far it goes from there, in cells. The rules only keep the list so far.</summary>
 /// <param name="Great">The one of the map that is worth a war.</param>
-public sealed record FortPlace(string Name, int[] Place, int Reach, bool Great = false);
+/// <param name="Gates">The middle of each gate.</param>
+/// <param name="Weak">Where it can be entered when the tide allows it.</param>
+public sealed record FortPlace(string Name, int[] Place, int Reach, bool Great = false, int[][]? Gates = null, WeakSide[]? Weak = null);
+
+/// <summary>A place where a fortress is open in one phase of the tide.</summary>
+/// <param name="Phase">Ebb, Rising, Flood or Falling.</param>
+public sealed record WeakSide(int[] Place, string Phase);
 
 /// <summary>What a map says about itself in data/maps/NAME.json. docs/maps.md describes the file.</summary>
 /// <param name="Starts">2 to 8, in order around the map: the next one in the list is the neighbour.</param>
@@ -68,6 +74,7 @@ public static class MapFile
             plan.Vents.Any(g => g.Places.Length == 0 || g.Places.Any(p => p.Length != g.Names.Length)) ? "has a group of vents with a choice that does not have one place for each name" :
             plan.Salvage.Any(g => g.Length == 0 || g.Any(p => p.Length != g[0].Length)) ? "has a group of salvage with choices of different length" :
             plan.Starts.Length > 2 && (plan.Mirror || plan.Facing) ? "has more than two start places, so it can be neither a mirror nor facing" :
+            plan.Forts?.Any(f => f.Weak?.Any(w => !Enum.GetNames<TidePhase>().Contains(w.Phase)) == true) == true ? "has a fort with a weak side in a phase that the tide does not have" :
             plan.Vents.Sum(g => g.Names.Length) > MostVents ? $"has more than {MostVents} vents" : null;
         return wrong == null ? plan : throw new FormatException($"The map {plan.Id} {wrong}");
     }
