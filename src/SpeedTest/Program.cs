@@ -273,6 +273,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
     Console.WriteLine($"  lost in battle     {Each(m => m.World.LostInBattle.Sum()):F0} units, to water {Each(m => m.World.LostToWater.Sum()):F1}");
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
+    Console.WriteLine($"  standing orders    {Each(m => m.Log.Count(l => l.Command is { Kind: OrderKind.Patrol, Queue: false })):F0} patrols and {Each(m => m.Log.Count(l => l.Command.Kind == OrderKind.Escort)):F0} escorts in a match");
     Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms; most cells searched in one tick {played.Max(p => p.Cells)}");
     Console.WriteLine($"  most at one time   {played.Max(p => p.Things)} units and buildings, {played.Average(p => p.Things):F0} on average; largest army {played.Max(p => p.Army)}, on average {played.Average(p => p.Army):F0}");
     foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())

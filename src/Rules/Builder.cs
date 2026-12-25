@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Watchman, Escort }
 
     private readonly Match _match;
     private readonly World _world;
@@ -123,11 +123,13 @@ public sealed partial class Builder
         SendHackers();
         Mend();
         SendRunners();
+        Watch();
         Defend();
         CatchHackers();
         if (_habits.Thrifty) Raid();
         Prowl();
         Attack();
+        SendEscorts();
     }
 
     private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>
@@ -461,7 +463,7 @@ public sealed partial class Builder
         {
             if (_world.TypeOf(scout).Role != Role.Scout) continue;
             int here = _world.CellOf(scout), best = -1;
-            if (_world.Order[scout] != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < 25 * Second && Flak(here, _way[scout]) == 0) continue;
+            if (_world.OrderOf(scout) != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < (_level == BotLevel.Easy ? 25 : 45) * Second && Flak(here, _way[scout]) == 0) continue;
             long most = long.MinValue;
             for (int n = 0; n < _looked.Length; n++)
             {
@@ -475,7 +477,7 @@ public sealed partial class Builder
             }
             if (best < 0) best = Base;
             (_way[scout], _sentAt[scout]) = (best, tick);
-            Give(OrderKind.Move, best, [scout]);
+            if (_level == BotLevel.Easy) Give(OrderKind.Move, best, [scout]); else SendRound(scout, best);
         }
     }
 
@@ -694,8 +696,8 @@ public sealed partial class Builder
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
             // A crew that has learned something is worth more than a new one, so it goes home earlier.
-            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
-        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
+            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) || _world.OrderOf(i) == OrderKind.Retreat) _role[i] = Post.Army;
+        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.OrderOf(i) == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))
