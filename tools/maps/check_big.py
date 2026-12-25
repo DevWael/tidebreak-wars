@@ -9,7 +9,8 @@ Closed times, steps, speeds, footing, sites and sight are those of src/Rules (Ma
 same whole numbers: mm, ticks and 1/16 ticks. Starts are numbered from 1, as a player reads them.
 
 The plan may say a little more than the contract: "wet": true at the top (more sea or land than usual, on purpose) and "island": true
-in a start (no tank gets there or away, but hovercraft and ships do at every tide).
+in a start (no tank gets there or away, but hovercraft and ships do at every tide). A weak side may have "wide" in metres, 20 without it,
+and a fort "breaches": [[x, z], ...] for more gaps in its wall than the one that is its weak side.
 """
 import csv
 import gzip
@@ -192,7 +193,7 @@ def _regions(steps, ground):
 
 @nb.njit(cache=True, nogil=True)
 def _widest(steps, open_, half, starts, goal):
-    """The way whose narrowest place is as wide as can be. Returns from where each cell was reached, and that narrowest width for the goal."""
+    """The way whose narrowest place is as wide as can be. Returns from where each cell was reached, and how wide its way is at the narrowest place."""
     high, wide = steps.shape
     best = np.full(high * wide, -1, np.int32)
     before = np.full(high * wide, -1, np.int32)
@@ -222,7 +223,7 @@ def _widest(steps, open_, half, starts, goal):
                     piles[new].append(nb.int32(to))
         if best[goal] == level:
             break
-    return before, best[goal]
+    return before, best
 
 
 @nb.njit(cache=True, nogil=True)
@@ -676,17 +677,18 @@ class Check:
         starts = np.flatnonzero((off > 146) & (off < 152) & open_ & reached).astype(np.int32)
         goal, found = (r - r0) * steps.shape[1] + c - c0, []
         while len(found) < 2 and len(starts):
-            before, width = _widest(steps, open_, wide, starts, goal)
+            before, best = _widest(steps, open_, wide, starts, goal)
+            width = int(best[goal])
             if width <= 0:
                 break
             way = [goal]
             while before[way[-1]] >= 0:
                 way.append(before[way[-1]])
             way = np.array([w for w in way if off.flat[w] >= 40] or [goal])
-            tight = way[wide.flat[way] <= width]
-            spot = tight[np.argmin(np.abs(off.flat[tight] - 74))]
+            # Seen from outside the way is wide until it reaches the narrow place: that is where its width drops. Open land has none, so there it is 74 m away as in the game.
+            spot = way[best[way] == width][-1] if width < 60 else way[np.argmin(np.abs(off.flat[way] - 74))]
             x, z = float(land.x[part].flat[spot]), float(land.z[part].flat[spot])
-            found.append((int(width), (x, z)))
+            found.append((width, (x, z)))
             open_ &= (np.hypot(land.x[part] - x, land.z[part] - z) > width / 2 + 10) | (off <= 40)
         return found
 
@@ -848,7 +850,7 @@ class Check:
             for key in ("sea", "harbour"):
                 cell = land.cell(s[key])
                 if self.waters.flat[cell] == self.sea_sizes.argmax() and (off.flat[cell] > 10 or belongs.flat[cell] != sea):
-                    bad.append(f"the {'fleet' if key == 'sea' else 'harbour'} of start {n + 1} at {place(s[key])} only gets out to sea through water narrower than {STRAIT} m")
+                    bad.append(f"the {'fleet' if key == 'sea' else 'harbour'} of start {n + 1} at {place(s[key])} only gets out to sea through water narrower than {STRAIT} m" + self.narrowest(water, cell, parts == sea))
         straits, blind = [], []
         pieces, _ = label(water & (off >= STRAIT / 4))
         for number, box in enumerate(nd.find_objects(pieces), 1):
@@ -870,6 +872,20 @@ class Check:
         pools = [n for n in np.unique(self.waters[flood]) if self.sea_sizes[n] >= 100 and n != self.sea_sizes.argmax()]
         say.note("dead ends", f"{len(pools)} pools hold ships back when the sea falls" + (", at " + " ".join(place([v * 2 for v in nd.center_of_mass(self.waters == n)[::-1]]) for n in pools[:4]) if pools else ""))
 
+    def narrowest(self, water, cell, sea):
+        """Where the best way out to sea is narrowest."""
+        land = self.land
+        wide = np.where(water, np.clip(4 * nd.distance_transform_edt(np.pad(water, 1, constant_values=True))[1:-1, 1:-1] - 2, 2, 60), 0).astype(np.int32)
+        out = np.flatnonzero(sea & water & (wide >= STRAIT)).astype(np.int32)
+        if not len(out):
+            return ""
+        before, best = _widest(land.steps[SHIP], water, wide, out, cell)
+        way = [cell]
+        while before[way[-1]] >= 0:
+            way.append(before[way[-1]])
+        spot = [w for w in way if best[w] == best[cell]][-1]
+        return f" ({best[cell]} m at {place((spot % land.wide * 2 + 1, spot // land.wide * 2 + 1))})"
+
     # ---- Forts ----
 
     def walls(self):
@@ -878,7 +894,7 @@ class Check:
         if not self.forts:
             return
         plug, gap = 13, lambda weak: weak.get("wide", 20) / 2 + 6         # m around a gate with its towers, and around a weak side
-        every = [(tuple(g), plug) for f in self.forts for g in [*f["gates"], *(f.get("breaches") or [])]] + [(tuple(f["weak"]["place"]), gap(f["weak"])) for f in self.forts if f.get("weak")]
+        every = [(tuple(g), plug) for f in self.forts for g in [*f["gates"], *(b for b in f.get("breaches") or [] if not f.get("weak") or math.dist(b[:2], f["weak"]["place"]) > 16)]] + [(tuple(f["weak"]["place"]), gap(f["weak"])) for f in self.forts if f.get("weak")]
         doors, nearest, owner = np.zeros(land.ground.shape, bool), np.full(land.ground.shape, np.inf, np.float32), np.full(land.ground.shape, -1, np.int16)
         for n, (where, reach) in enumerate(every):              # where two lie close together each place belongs to the nearer one
             far = np.hypot(land.x - where[0], land.z - where[1])
@@ -895,6 +911,7 @@ class Check:
                 bad["walls"].append(f"{name} is open: with gates and weak side closed a {'tank' if holes[0] == TANK else 'hovercraft'} still gets in, at about {self.hole(f, cell, doors, holes[0])}")
                 continue
             near = land.disc(f["middle"], f["reach"] + 70)
+            away = near & ~land.disc(f["middle"], f["reach"] + 38)          # past the raised ground around the wall: at Flood that is often an island, and nobody comes from there
             court = land.fill(TANK, [cell], doors | ~land.ever[TANK] | ~near)
             told["walls"].append(name)
             room = int((court & land.park & ~land.ramp).sum()) * 4
@@ -905,7 +922,7 @@ class Check:
             def passes(mover, phase, where, reach):
                 """Whether one gets from the land outside to the court through this one door, when the sea stands like that."""
                 shut = doors & (owner != every.index((tuple(where), reach))) | land.closed(mover, phase) | ~near
-                begin = np.flatnonzero(outside[mover] & near & ~shut & ~land.disc(where, reach + 12))
+                begin = np.flatnonzero(outside[mover] & away & ~shut)
                 return len(begin) > 12 and bool(land.fill(mover, begin, shut).flat[cell])
             blind = [place(g) for g in f["gates"] if not passes(TANK, 0, g, plug)]
             if blind or not f["gates"] and not weak:
@@ -920,7 +937,7 @@ class Check:
                 good = tank[0] and not tank[2] if weak["opens"] == "Ebb" else ship[2] and not ship[0] and not tank[0] and over
                 told["weak side"].append(f"{name} opens at {weak['opens']}: {shown}")
                 if not good:
-                    bad["weak side"].append(f"{name} should open at {weak['opens']} only: {shown}{'' if over else ', and neither hovercraft nor soldiers get in there'}")
+                    bad["weak side"].append(f"{name} should open at {weak['opens']} only: {shown}{'' if over else ', and neither hovercraft nor soldiers get in there'}" + (self.dry_way(f, weak, cell, doors & (owner != every.index((tuple(weak["place"]), gap(weak)))) | ~near, np.flatnonzero(outside[TANK] & away)) if tank[2] else ""))
             walk = all(np.isfinite(self.times[FOOT, p][n].flat[cell]) for p in (0, 2) for n in range(self.count))
             glide = all(np.isfinite(self.times[HOVER, 2][n].flat[cell]) for n in range(self.count))
             if not walk or not glide:
@@ -935,6 +952,18 @@ class Check:
         say.each("weak side", bad["weak side"], "; ".join(told["weak side"]) or "no fort has one")
         say.each("fort room", bad["room"], "level ground inside: " + ", ".join(told["room"]))
         say.each("fort access", bad["soldiers"], "soldiers and hovercraft of every start get in, and soldiers get onto the wall: " + ", ".join(told["soldiers"]))
+
+    def dry_way(self, fort, weak, cell, shut, begin):
+        """How tanks still get to a weak side at Flood: the lowest place on their way there is the one to dig deeper."""
+        land = self.land
+        shut = shut | land.closed(TANK, 2)
+        ones = np.ones(land.ground.shape, np.int32)
+        _, before = _drive(land.steps[TANK], shut, ones, ones, begin[~shut.flat[begin]].astype(np.int32), cell, True)
+        way = [cell]
+        while before[way[-1]] >= 0:
+            way.append(before[way[-1]])
+        spot = int(way[land.floor.flat[way].argmin()])
+        return f"; at Flood tanks come to it over {place((spot % land.wide * 2 + 1, spot // land.wide * 2 + 1))}, {land.floor.flat[spot] / 1000:.1f} m high there (below 1.8 m the Flood stops them)"
 
     def hole(self, fort, cell, doors, mover):
         """Where a way comes through the wall of a fort that should be closed: its narrowest place near the wall."""
@@ -961,7 +990,7 @@ class Check:
             footing = land.footing(EXTRACTOR, cell)
             site = land.site(EXTRACTOR, cell, water=footing == "Deep", legs=footing == "Floods")
             around = land.under(EXTRACTOR, cell, 3)
-            free = around is not None and not (land.barred[SHIP] if footing == "Deep" else land.barred[TANK] | land.barred[HOVER])[around].any()
+            free = around is not None and not (land.barred[SHIP] if footing == "Deep" else land.barred[TANK])[around].any()
             fits = {"home": ("Dry",), "sea": ("Deep",), "field": ("Dry", "Floods"), "flats": ("Floods",)}[ground]
             if site != "Fine":
                 bad.append(f"no extractor can stand on {name} at {place(where)}: {site}")
@@ -1056,7 +1085,7 @@ class Check:
             bad += [f"start {n + 1} is first on {s[n]:.0f}% of the dry land {what}, the mean is {mean:.0f}%" for n in group if not low * mean <= s[n] <= high * mean]
         say.each("territory", bad, f"dry land that each start reaches first: by tank at Ebb {' '.join(f'{v:.0f}' for v in shares[0])}%, by hovercraft at Flood {' '.join(f'{v:.0f}' for v in shares[1])}%")
         # Vents and salvage are shared out by how much sooner each start is there: who comes a second later still has nearly half of it.
-        times = np.array([[self.reach(g, n, p) for n in range(count)] for _, g, _, p in self.vents])
+        times = np.array([[self.reach(g, n, p) for n in range(count)] for _, g, _, p in self.vents]).reshape(-1, count)
         extra = np.array([[self.reach("flats", n, p) for n in range(count)] for _, p in self.salvage]).reshape(-1, count)
         first = lambda t: " ".join(map(str, np.bincount(t[np.isfinite(t.min(1))].argmin(1), minlength=count)))
         say.note("first at", f"places for vents {first(times)}, for salvage {first(extra)}")
@@ -1068,7 +1097,7 @@ class Check:
         exposure = ((self.usual / self.press) ** 2).sum(1)
         part = lambda v, up: (np.maximum(np.array(v, float), 1e-6) / np.mean(v)) ** up if np.mean(v) > 0 else np.ones(count)
         self.score = 100 * part(wealth, 0.4) * part(room, 0.2) * part(exposure, -0.25) * (part(1 / self.to_fort, 0.15) if self.to_fort is not None else 1)
-        table = lambda v: " ".join(f"{x / np.mean(v) * 100:.0f}" for x in v)
+        table = lambda v: " ".join(f"{x / np.mean(v) * 100:.0f}" for x in v) if np.mean(v) > 0 else "none"
         say.note("score parts", f"100 is the mean. Wealth in reach {table(wealth)}; land {table(room)}; exposure {table(exposure) if exposure.any() else 'none'} (more is worse)" + (f"; way to the fortress {table(self.to_fort)}" if self.to_fort is not None and np.isfinite(self.to_fort).all() else ""))
         say.spread("score", "score of the place (wealth, land, exposure, way to the fortress)", self.score, SCORE, unit="", more_is_better=True)
 
@@ -1371,7 +1400,7 @@ BROKEN = [
     ("one kind of ground everywhere", "ground", spoil(lambda h, k, p, g: _set(k, ~g.wall, g.kinds.index("sand")))),
     ("the same land four times", "looks", lambda count=4: (lambda h, k, p, g: (np.maximum(np.maximum(h, h[::-1]), np.maximum(h[:, ::-1], h[::-1, ::-1])) * 0 + np.where(g["r"] > g["ring"] + 150, 4.5, np.where(g["home"] > 84, np.round(h), h)), k, p))(*made_up(count, mirror=True))),
     ("no ships out of a harbour full of sand", "ship targets", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.u > g.ring + 60) & (g.home < 135) & (h < 0), 0.5))),
-    ("a dam between two harbours", "sailing", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.a > 0) & (g.off < 12) & (g.r > g.ring + 70) & (g.r < g.ring + 160), 4.5))),
+    ("dams on both sides of a harbour", "sailing", spoil(lambda h, k, p, g: _set(h, (g.piece == 1) & (g.off < 12) & (g.r > 50) & (h < 2.2), 2.2))),
     ("a base that is hard to reach has no neighbours", "nearby", spoil(lambda h, k, p, g: _fence(h, k, g))),
     ("nobody's vents only beside starts 4 and 1", "contested vents", spoil(lambda h, k, p, g: p["vents"].__delitem__(slice(-4, -1)))),
     ("a small fort at the door of start 1", "small forts", spoil(lambda h, k, p, g: p["forts"].append({"name": "Door Fort", "great": False, "middle": g.spot(0, g.ring - 95, 20), "reach": 20, "gates": []}))),
