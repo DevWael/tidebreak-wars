@@ -26,10 +26,46 @@ internal static class SampleRecord
         Players = [new(0, country), new(1, enemy, level)], Teams = [new(LostInBattle: 30, LostToSea: lostToSea), new(LostInBattle: 40, LostToSea: theirsToSea)],
     };
 
+    /// <summary>The same matches and then two hard wins, so that some medals of each kind are won and others are near.</summary>
+    public static PlayedMatch[] SomeMedals()
+    {
+        DateTime day = new(2026, 11, 14, 19, 0, 0, DateTimeKind.Utc);
+        PlayedMatch vents = Match(day, 1000, "germany", "china", MatchChoice.Maps[1].Title, nameof(BotLevel.Admiral), nameof(MatchMode.Vents), true, 612, 2, 4), bases = Match(day.AddHours(26), 1001, "germany", "russia", MatchChoice.Maps[0].Title, nameof(BotLevel.Hard), nameof(MatchMode.Bases), true, 850, 1, 5);
+        return [.. Varied(37), vents with { Teams = [vents.Teams[0] with { Points = 1000 }, vents.Teams[1] with { Points = 640 }], Deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 1, EbbKills = 12, FloodKills = 9, HeldFlood = 3, TopRank = 2, Behind = 130 } },
+            bases with { Deeds = new PlayedDeeds { EbbVents = 2, EbbKills = 11, FloodKills = 13, HeldFlood = 4, FloodRaid = 3, AtSea = 3, Wrecks = 6, TopRank = 2, BuildingsLost = 4 } }];
+    }
+
+    /// <summary>The same matches and then twenty great wins, so that every medal is won.</summary>
+    public static PlayedMatch[] AllMedals()
+    {
+        var matches = new List<PlayedMatch>(Varied(37));
+        DateTime day = matches[^1].Ended;
+        // Ten countries on all maps, first for vents and then with bases, against the best computer.
+        for (int n = 0; n < 20; n++)
+        {
+            Nation own = Nation.All[n % Nation.All.Length], enemy = Nation.All.First(o => o.Union != own.Union);
+            bool bases = n >= 10;
+            PlayedMatch match = Match(day = day.AddHours(5 + n % 4 * 9), (ulong)n + 1000, own.Id, enemy.Id, MatchChoice.Maps[n % MatchChoice.Maps.Length].Title, nameof(BotLevel.Admiral), bases ? nameof(MatchMode.Bases) : nameof(MatchMode.Vents), true, bases ? n == 12 ? 700 : 1500 + n * 20 : 520, 0, 3);
+            matches.Add(match with
+            {
+                Teams = [match.Teams[0] with { Points = bases ? 0 : 1000 }, match.Teams[1] with { Points = bases ? 0 : 430 }],
+                Deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 5, FloodRaid = 5, AtSea = 6, Wrecks = 14, TopRank = World.Ranks, Captured = 1, Behind = bases ? 0 : 120, BuildingsLost = n == 13 ? 6 : 0 },
+            });
+        }
+        return [.. matches];
+    }
+
+    /// <summary>What a witness could have seen in such a match. A generator of its own, so that the matches stay the same.</summary>
+    private static PlayedDeeds Deeds(Random chance, bool bases, bool won) => new()
+    {
+        EbbVents = 1 + chance.Next(4), FloodVents = chance.Next(3), EbbKills = 6 + chance.Next(12), FloodKills = 2 + chance.Next(11), HeldFlood = chance.Next(6), FloodRaid = bases ? chance.Next(4) : 0,
+        AtSea = bases ? chance.Next(7) : 0, Wrecks = bases ? chance.Next(13) : 0, TopRank = 1 + chance.Next(3), Captured = bases && chance.Next(5) == 0 ? 1 : 0, BuildingsLost = bases ? (won ? 1 : 6) + chance.Next(7) : 0, Behind = bases ? 0 : chance.Next(won ? 90 : 700),
+    };
+
     /// <summary>Varied matches of somebody who gets better and has a favourite country.</summary>
     public static PlayedMatch[] Varied(int count, bool strange = false)
     {
-        var chance = new Random(7);
+        Random chance = new(7), deeds = new(4);
         var matches = new PlayedMatch[count];
         // Some countries and the hardest level stay without a match, so that the page shows how that looks.
         string[] own = ["egypt", "egypt", "egypt", "germany", "germany", "ukraine", "usa", "north-korea", "france", "china", "iran"];
@@ -47,6 +83,8 @@ internal static class SampleRecord
             if (strange && n % 9 == 0) (country, map, kind, levelName) = ("the-united-islands-of-the-southern-sea", "The long shore between the two old lighthouses", "King of the harbour with eight teams", "Grand Admiral of the Fleet");
             if (strange && n % 11 == 0) seconds += 360_000;
             matches[n] = Match(day, (ulong)n + 1, country, others[chance.Next(others.Length)].Id, map, levelName, kind, won, seconds, chance.Next(4) == 0 ? chance.Next(9) : chance.Next(3), chance.Next(7));
+            // The first ones are from before the medals.
+            if (n >= count / 4) matches[n] = matches[n] with { Deeds = Deeds(deeds, bases, won) };
             day = day.AddMinutes(chance.Next(3) == 0 ? 2100 + chance.Next(2400) : 45 + chance.Next(90));
         }
         return matches;
