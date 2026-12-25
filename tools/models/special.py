@@ -151,7 +151,7 @@ def furnace():
     m.face([[-1.17, 0.46, 3.30], [1.17, 0.46, 3.30], [1.77, 1.02, 3.72], [-1.77, 1.02, 3.72]], "enamel")
     slope = np.arctan2(0.46, 1.42)
     with m.only(0, 1):
-        for row, z in enumerate((3.02, 2.56)):
+        for z in (3.02, 2.56):
             for n in range(5):
                 with m.same("front block"):
                     m.place((n - 2) * 0.47, 1.48 - (z - 2.30) * 0.324, z, 0, slope)

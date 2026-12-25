@@ -21,7 +21,7 @@ def brick(s):
 
 def iron(s, base=(0.135, 0.130, 0.128)):
     """Dark plates with a row of rivets along each edge."""
-    colour, rough, metal, glow, bump = Finish.gun(s, base)
+    colour, _, _, glow, bump = Finish.gun(s, base)
     side = np.minimum(np.abs(s.b), np.abs(s.high - s.b))
     rivet = (np.hypot((s.a + 0.14) % 0.28 - 0.14, side - 0.11) < 0.045) * (s.high > 0.35)
     rust = smooth(0.58, 0.82, noise(s.P, 0.7, 86)) * 0.45

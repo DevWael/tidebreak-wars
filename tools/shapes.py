@@ -592,13 +592,17 @@ def sky(points, normals, triangles, ground, reach, rays=64):
     """How much of the sky each point sees. In C when there is a compiler, because it is a hundred times faster."""
     global _sky
     if _sky is None:
-        library = Path(tempfile.mkdtemp()) / "sky.so"
-        try:
-            subprocess.run(["cc", "-O3", "-fopenmp", "-shared", "-fPIC", str(Path(__file__).parent / "sky.c"), "-o", str(library), "-lm"], check=True, capture_output=True)
-            _sky = ctypes.CDLL(str(library)).sky
-            _sky.argtypes = [np.ctypeslib.ndpointer("f4"), ctypes.c_int, np.ctypeslib.ndpointer("f4"), np.ctypeslib.ndpointer("f4"), ctypes.c_int, np.ctypeslib.ndpointer("f4"), ctypes.c_int, ctypes.c_float, ctypes.c_int, np.ctypeslib.ndpointer("f4", flags="W")]
-        except (OSError, subprocess.CalledProcessError):
-            _sky = False
+        _sky = False
+        with tempfile.TemporaryDirectory() as folder:
+            for threads in (["-fopenmp"], []):    # not every compiler can use all processors
+                library = Path(folder) / "sky.so"
+                try:
+                    subprocess.run(["cc", "-O3", *threads, "-shared", "-fPIC", str(Path(__file__).parent / "sky.c"), "-o", str(library), "-lm"], check=True, capture_output=True)
+                    _sky = ctypes.CDLL(str(library)).sky
+                    _sky.argtypes = [np.ctypeslib.ndpointer("f4"), ctypes.c_int, np.ctypeslib.ndpointer("f4"), np.ctypeslib.ndpointer("f4"), ctypes.c_int, np.ctypeslib.ndpointer("f4"), ctypes.c_int, ctypes.c_float, ctypes.c_int, np.ctypeslib.ndpointer("f4", flags="W")]
+                    break
+                except (OSError, subprocess.CalledProcessError):
+                    continue
     if not _sky:
         return old.shade(points, normals, triangles, ground, reach)
     u, v = (np.arange(rays) + 0.5) / rays, (np.arange(rays) * 0.6180339887) % 1

@@ -194,7 +194,7 @@ def ghost():
         for flip in (1, -1):
             p = lambda x, y, z: [away + flip * x, y, z]
             nose, shoulder, wing, end, notch, spine, belly = p(0, 0.02, -1.35), p(0.34, 0.06, -3.10), p(1.72, 0.03, -5.15), p(1.72, 0.03, -5.62), p(0.42, 0.05, -5.35), p(0, 0.36, -3.30), p(0, -0.26, -3.60)
-            tail, mark, cut = p(0, 0.26, -5.95), p(1.05, 0.09, -4.55), p(1.05, 0.09, -5.45)
+            tail, cut = p(0, 0.26, -5.95), p(1.05, 0.09, -5.45)
             turned = lambda *points: list(points)[::flip]
             m.face(turned(nose, shoulder, spine), "pale")
             m.face(turned(spine, shoulder, notch, tail), "pale")

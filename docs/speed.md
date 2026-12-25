@@ -70,7 +70,7 @@ What was done about it after version 0.13.1:
 | The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
 | Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 | Triangles of one unit or building from near | 37,000 | up to 36,129, Halberd | Leave out what nobody sees |
-| The same from far, when hundreds are on the screen | 1,800 | up to 1,763, a soldier with launcher | `with m.only(0, 2)` in its script in `tools/models` |
+| The same from far, when hundreds are on the screen | 1,800 | up to 1,757, the Codebreaker | `with m.only(0, 2)` in its script in `tools/models` |
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 

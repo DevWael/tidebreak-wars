@@ -19,7 +19,7 @@ public partial class BuildingModels : Node3D
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
     }
 
-    // The joints of the models, in m. They come from the files of the asset pack.
+    // The joints of the models, in m. They come from the scripts in tools/models or the files of the asset pack.
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
@@ -96,14 +96,15 @@ public partial class BuildingModels : Node3D
     public static float HeightOf(float ground, float level, bool legs, bool floats) => floats ? level + 0.2f : legs ? Math.Max(ground, Tide.FloodLevel / 1000f + 0.6f) : ground;
 
     /// <summary>Starts a new picture.</summary>
-    public void Begin(Camera3D camera, float delta)
+    /// <param name="seen">Below 1 the models are as coarse as if they were so much smaller on the screen.</param>
+    public void Begin(Camera3D camera, float delta, float seen = 1)
     {
         Array.Clear(_next);
         Array.Clear(_nextShadow);
         _nextLeg = _nextDeck = _nextFloat = 0;
         _edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
         _eye = camera.GlobalPosition;
-        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
+        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
         _delta = delta;
         _clock += delta;
     }

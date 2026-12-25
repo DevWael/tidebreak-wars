@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the models that the asset pack does not have: the missile silo, the missile and the buildings of the national weapons.
+"""Makes the models that do not come from the asset pack: the special units, the drones and jammers, some soldiers, the missile silo and the national weapons.
 
     pip install numpy pillow
     python3 tools/make_models.py [--quick] [name ...]
@@ -318,12 +318,6 @@ class Paint:
         return colour * (1 - 0.35 * step)[..., None], 0.35, 0.0, 0, 0.06 * np.sqrt(np.clip(1 - row ** 2, 0, 1)) - 0.02 * step
 
     @staticmethod
-    def water(s):
-        ripple = noise(s.P * [1, 1, 1.8], 1.1, 91)
-        foam = smooth(0.66, 0.80, noise(s.P, 0.5, 92)) * 0.35
-        return np.array([0.035, 0.16, 0.18]) * (0.7 + 0.7 * ripple)[..., None] + foam[..., None], 0.18, 0.0, 0, 0.05 * ripple
-
-    @staticmethod
     def missile(s):
         colour, worn = Paint.wear(s, np.broadcast_to(np.array([0.88, 0.89, 0.90]), s.P.shape).copy(), 0.6)
         seam = lines(s.P[..., 1], 2.3, 0.05)
@@ -361,7 +355,8 @@ def shade(points, normals, triangles, ground, reach=9.0, rays=48):
     for start in range(0, len(points), 24):
         p, n = points[start:start + 24], normals[start:start + 24]
         # What is further away than a ray reaches, or behind the face, throws no shade on it.
-        near = triangles[((low < p.max(0) + reach) & (high > p.min(0) - reach)).all(1) & (((triangles - p[0]) @ n[0]).max(1) > 1e-3)]
+        near = triangles[((low < p.max(0) + reach) & (high > p.min(0) - reach)).all(1)]
+        near = near[((near @ n.T).max(1) - (p * n).sum(1) > 1e-3).any(1)]
         if len(near) == 0:
             near = triangles[:1]
         a, ab, ac = near[:, 0], near[:, 1] - near[:, 0], near[:, 2] - near[:, 0]

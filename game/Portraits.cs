@@ -205,8 +205,8 @@ public partial class Portraits(string folder) : Node3D
                 ground.SetShaderParameter("far", field ? size * 2 : far);
                 for (int frame = 0; frame < 2; frame++)
                 {
-                    units.Begin(camera, 0.05f);
-                    buildings.Begin(camera, 0.05f);
+                    units.Begin(camera, 0.05f, field ? 0.45f : 1); // as coarse as in a match
+                    buildings.Begin(camera, 0.05f, field ? 0.45f : 1);
                     if (type.IsBuilding) buildings.Draw(0, type, side, side, Vector3.Zero, turn, 0, false, false, works: true, burnt: burnt);
                     else units.Draw(0, type, side, side, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, burnt, type.Figures);
                     units.End();

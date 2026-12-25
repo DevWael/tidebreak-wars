@@ -6,6 +6,7 @@
 folder=$1 models=$2
 [ $# -gt 2 ] && shift 2 || shift $#
 mkdir -p "$folder"
+folder=$(cd "$folder" && pwd)
 exec 9> "${TMPDIR:-/tmp}/tidebreak-pictures.lock"
 flock 9
 game="$(dirname "$0")/../game"

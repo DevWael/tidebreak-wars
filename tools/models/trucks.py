@@ -291,7 +291,7 @@ def drone_truck():
     right = [[wide, 0, deep], [wide, 0, 0], [wide, tall, 0], [wide, tall, deep - back]]
     for _ in m.both("box side"):
         m.face(right, "enamel")
-        for z, top in ((0.10, 1), (1.20, 1), (2.35, 1), (3.38, 1)):
+        for z in (0.10, 1.20, 2.35, 3.38):
             with m.only(0, 2):
                 m.box([wide + 0.025, tall / 2, z], [0.07, tall, 0.12], "pale", bottom=True)
         m.box([wide + 0.02, tall / 2, 1.775], [0.04, tall * 0.62, 0.90], "team", bottom=True, bevel=0.015)
