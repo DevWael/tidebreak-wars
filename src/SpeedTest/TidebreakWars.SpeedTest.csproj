@@ -7,5 +7,5 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../Commanders/TidebreakWars.Commanders.csproj" /></ItemGroup>
 </Project>

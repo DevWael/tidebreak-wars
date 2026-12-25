@@ -132,6 +132,7 @@ The first match with a base shows hints from the first power plant to the first 
 | --- | --- |
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
+| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
@@ -146,6 +147,7 @@ dotnet run -c Release --project src/SpeedTest -- ladder 40              # does e
 dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
 dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
+dotnet run -c Release --project src/SpeedTest -- talk 20 story          # what the enemy commanders say, and when
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 8 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction

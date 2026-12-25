@@ -255,14 +255,14 @@ public static class Look
     }
 
     /// <param name="size">In units of the screen, of which there are 1080 from top to bottom.</param>
-    public static void Icon(Control on, string name, Vector2 middle, float size, Color colour)
+    public static void Icon(CanvasItem on, string name, Vector2 middle, float size, Color colour)
     {
         float scale = on.GetViewportTransform().Scale.X;
         on.DrawTextureRect(Icons.Get(name, (int)(size * scale)), new Rect2(middle - Vector2.One * size / 2, Vector2.One * size), false, colour);
     }
 
     /// <summary>A sign cut out of brass: with its shadow, and lighter where the light falls on it.</summary>
-    public static void Relief(Control on, string name, Vector2 middle, float size, Color colour)
+    public static void Relief(CanvasItem on, string name, Vector2 middle, float size, Color colour)
     {
         Icon(on, name, middle + new Vector2(0.8f, 1.6f), size, new Color(0, 0, 0, 0.55f * colour.A));
         Icon(on, name, middle - new Vector2(0, 0.7f), size, new Color(colour.Lightened(0.45f), colour.A));

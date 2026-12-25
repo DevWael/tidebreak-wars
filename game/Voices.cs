@@ -34,6 +34,8 @@ public partial class Voices : Node
     /// <summary>How many lines were spoken, for the self-test.</summary>
     public int CrewLines { get; private set; }
     public int NewsLines { get; private set; }
+    /// <summary>The announcer speaks, or is about to.</summary>
+    public bool IsAnnouncing => _control.Playing || _waiting.Count > 0;
 
     public override void _Ready()
     {

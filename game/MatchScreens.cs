@@ -140,6 +140,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news) : Control
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word));
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, battle.EnemyNation, Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
 

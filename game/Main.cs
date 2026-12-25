@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Record;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -336,7 +337,7 @@ public partial class Main : Node
     // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
     private void Sample(string bus)
     {
-        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", _ => null };
+        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null };
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);
         _sample.Bus = bus == "Master" ? "Effects" : bus;

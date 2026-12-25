@@ -72,6 +72,7 @@ public partial class Battle : Node3D
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
         Routes = new Routes(this);
         Alerts = new Alerts(this);
+        _talk = new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
     public override void _Ready()
@@ -79,6 +80,7 @@ public partial class Battle : Node3D
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
         AddChild(_sounds = new Sounds());
+        AddChild(Commanders);
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);
         AddChild(_units);
@@ -134,6 +136,7 @@ public partial class Battle : Node3D
         if (played > 0) AdvanceMatch(played);
         MoveCamera((float)delta);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
+        FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();
         FindTarget();
@@ -210,6 +213,7 @@ public partial class Battle : Node3D
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
+        HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
         Greet();
         foreach (Command order in _orders)
