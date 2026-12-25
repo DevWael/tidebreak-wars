@@ -13,7 +13,8 @@ public sealed partial class World
     private const int Loiter = 25 * Tide.TicksPerSecond; // with nothing to do it goes home after this time
 
     /// <summary>The place of a pad on an airfield, from its middle, in mm. Turned round for the second side.</summary>
-    public static (int X, int Y) PadAt(int pad) => (pad % 3 * 13_000 - 13_000, 5_000 - pad / 3 * 12_000);
+    /// <param name="pads">How many there are: two lie to the left and right of a building, three in a row in front.</param>
+    public static (int X, int Y) PadAt(int pad, int pads = 3) => pads == 2 ? (pad * 26_000 - 13_000, 0) : (pad % 3 * 13_000 - 13_000, 5_000 - pad / 3 * 12_000);
 
     /// <summary>Where a unit that flies goes home to.</summary>
     private int HomeOf(int i)
@@ -57,12 +58,15 @@ public sealed partial class World
 
     private (int X, int Y) PadOf(int i, int field)
     {
-        (int x, int y) = PadAt(_pad[i]);
+        (int x, int y) = PadAt(_pad[i], TypeOf(field).Pads);
         return (Team[i] == 0 ? X[field] + x : X[field] - x, Y[field] + y * Map.South(Team[i]));
     }
 
     /// <summary>The place on the ground that belongs to an aircraft, or nothing when it has no field.</summary>
     public (int X, int Y)? PadPlace(int i) => SlotOf(_field[i]) is >= 0 and var field ? PadOf(i, field) : null;
+
+    /// <summary>The slot of the field that an aircraft belongs to, or -1.</summary>
+    public int FieldOf(int i) => SlotOf(_field[i]);
 
     private void Become(int i, AirState state) => (Air[i], AirSince[i]) = (state, Tick);
 
@@ -81,6 +85,8 @@ public sealed partial class World
         if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i);
         if ((Tick + _beat[i]) % 10 == 0) _work[i] = 1 + Prey(i);
         bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse;
+        // A crew whose ability helps in a fight uses it by itself when one more hit is not enough.
+        if (Auto[i] && Air[i] == AirState.Flying && type.Ability is { Use: AbilityUse.Burst, Reload: < 100 } && Aim[i] >= 0 && Health[Aim[i]] > Blow(i, Aim[i])) UseAbility(i);
         switch (Air[i])
         {
             case AirState.Landed:
