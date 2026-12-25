@@ -21,6 +21,7 @@ public sealed class RecordBook
     private readonly HashSet<(DateTime, ulong)> _known = [];
     private readonly List<string> _waiting = []; // lines that could not be written yet
     private Tally? _tally;
+    private bool _unread = true; // the file could not be opened yet, so nobody knows what is in it
     private int _newer; // the version of a file from a later game, until a copy of it is there
 
     /// <summary>In the order in which they were played.</summary>
@@ -32,11 +33,21 @@ public sealed class RecordBook
     public RecordBook(string path)
     {
         _path = path;
-        try { Read(); }
-        catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
+        Open();
     }
 
-    private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException;
+    private void Open()
+    {
+        PlayedMatch[] since = [.. _matches]; // what was played while the file could not be opened
+        _matches.Clear();
+        _known.Clear();
+        (_tally, Trouble) = (null, "");
+        try { Read(); _unread = false; }
+        catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
+        foreach (PlayedMatch match in since) if (_known.Add((match.Ended, match.Seed))) _matches.Add(match);
+    }
+
+    private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or System.Security.SecurityException;
 
     private void Read()
     {
@@ -49,7 +60,14 @@ public sealed class RecordBook
             Trouble = $"The file of your record was damaged. It is kept as {Path.GetFileName(aside)}, and a new one begins.";
             return;
         }
-        string[] lines = File.ReadAllText(_path, Encoding.UTF8).Split('\n');
+        string[] lines;
+        bool foreign; // an editor has saved it in another encoding: new lines would not fit in
+        using (var reader = new StreamReader(_path, Encoding.UTF8))
+        {
+            lines = reader.ReadToEnd().Split('\n');
+            foreign = reader.CurrentEncoding.CodePage != Encoding.UTF8.CodePage;
+        }
+        _unread = false;
         var good = new List<string>();
         int broken = 0, version = 0;
         for (int n = 0; n < lines.Length; n++)
@@ -70,11 +88,11 @@ public sealed class RecordBook
             Trouble = "Your record comes from a newer version of the game. Matches that this version cannot read are not shown, but they are kept.";
             return;
         }
-        if (broken == 0) return;
+        if (broken == 0 && !foreign) return;
         string copy = FreeName("damaged");
         File.Copy(_path, copy);
         Replace(good);
-        Trouble = $"{(broken == 1 ? "One line" : $"{broken:N0} lines")} of your record could not be read. The old file is kept as {Path.GetFileName(copy)}.";
+        Trouble = $"{(broken == 0 ? "The file of your record had another encoding." : $"{(broken == 1 ? "One line" : $"{broken:N0} lines")} of your record could not be read.")} The old file is kept as {Path.GetFileName(copy)}.";
     }
 
     private static int? VersionOf(string line)
@@ -102,20 +120,23 @@ public sealed class RecordBook
         File.Move(fresh, _path, true);
     }
 
-    /// <summary>Adds a finished match and saves it. It says what is new about it.</summary>
+    /// <summary>Adds a finished match and saves it. It says what is new about it, if the matches before it are known.</summary>
     public Best[] Add(PlayedMatch match)
     {
+        if (!match.MakesSense) return [];
+        if (_unread) Open();
         if (!_known.Add((match.Ended, match.Seed))) return [];
-        Best[] news = Best.Of(_matches, match);
+        Best[] news = _unread ? [] : Best.Of(_matches, match);
         _matches.Add(match);
         _tally = null;
         _waiting.Add(match.Line());
         try
         {
+            if (_unread) throw new IOException("Nothing is added to a file that cannot be read.");
             if (_newer > 0)
             {
                 string copy = NameOf($"version-{_newer}");
-                if (!File.Exists(copy)) File.Copy(_path, copy);
+                if (File.Exists(_path) && !File.Exists(copy)) File.Copy(_path, copy);
                 _newer = 0;
             }
             Append();
@@ -139,7 +160,7 @@ public sealed class RecordBook
         stream.Seek(0, SeekOrigin.End);
         stream.Write(Encoding.UTF8.GetBytes(start + string.Concat(_waiting.Select(line => line + "\n"))));
         stream.Flush(true);
-        if (_waiting.Count > 1 || Trouble.StartsWith("Your last match", StringComparison.Ordinal)) Trouble = "";
+        if (Trouble.StartsWith("Your last match", StringComparison.Ordinal)) Trouble = "";
         _waiting.Clear();
     }
 
@@ -153,7 +174,7 @@ public sealed class RecordBook
         _matches.Clear();
         _known.Clear();
         _waiting.Clear();
-        (_tally, _newer, Trouble) = (null, 0, "");
+        (_tally, _newer, _unread, Trouble) = (null, 0, false, "");
         return true;
     }
 

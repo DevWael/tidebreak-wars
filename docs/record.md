@@ -21,7 +21,7 @@ Every match that you play to its end is saved on your computer. The page YOUR RE
 | The computer stops in the middle of that | The next match starts on a new line, and the broken one is treated as below |
 | Some lines make no sense | It copies the file to `record-damaged-DATE.jsonl`, keeps every good line, and tells you on the page |
 | The file is from a newer version of the game | It shows the matches it understands and removes nothing. Before it adds a line it copies the file to `record-version-N.jsonl` |
-| The file cannot be opened | It leaves it alone and says so |
+| The file cannot be opened | It leaves it alone, says so, and tries again after the next match. Until then it calls nothing "new best" |
 | A match cannot be saved | It says so, and tries again after the next match |
 | You delete the record | The file goes after a question. Copies of damaged files stay |
 

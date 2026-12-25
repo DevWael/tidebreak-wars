@@ -52,11 +52,11 @@ public sealed record PlayedMatch
     [JsonIgnore] public PlayedTeam OwnTeam => Teams[Own.Team];
     [JsonIgnore] public IEnumerable<PlayedPlace> Enemies => Players.Where(p => p.Team != Own.Team);
     /// <summary>What the enemies lost to the sea and in battle, all teams together.</summary>
-    [JsonIgnore] public int TheirsToSea => Teams.Where((_, team) => team != Own.Team).Sum(t => t.LostToSea);
-    [JsonIgnore] public int TheirsInBattle => Teams.Where((_, team) => team != Own.Team).Sum(t => t.LostInBattle);
+    [JsonIgnore] public long TheirsToSea => Teams.Where((_, team) => team != Own.Team).Sum(t => (long)t.LostToSea);
+    [JsonIgnore] public long TheirsInBattle => Teams.Where((_, team) => team != Own.Team).Sum(t => (long)t.LostInBattle);
 
     /// <summary>The level of the best computer among the enemies, or nothing.</summary>
-    [JsonIgnore] public string Level => Enemies.Select(e => e.Computer ?? "").MaxBy(Rank) ?? "";
+    [JsonIgnore] public string Level => Enemies.Select(e => e.Computer).OfType<string>().MaxBy(Rank) ?? "";
     /// <summary>The place of a level in the order from easy to hard. A level that is not known comes first.</summary>
     public static int Rank(string level) => Array.IndexOf(Enum.GetNames<BotLevel>(), level);
 
@@ -98,9 +98,9 @@ public sealed record PlayedMatch
         return match != null && match.MakesSense ? match : null;
     }
 
-    private bool MakesSense =>
+    internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
         (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null
-        && Kind != "" && Ended.Year is > 2000 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length
-        && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0);
+        && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0
+        && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents >= 0 && t.Points >= 0);
 }
