@@ -85,6 +85,10 @@ public sealed class UnitType
     public readonly int Stealth;
     /// <summary>A submarine: in deep water nobody finds it from further than this, in mm. 0: it cannot dive.</summary>
     public readonly int Dives;
+    /// <summary>For a submarine under water: from how far sonar hears it, in percent of what the sonar reaches.</summary>
+    public readonly int Loud = 100;
+    /// <summary>A submarine without a gun: it can only hurt what floats.</summary>
+    public bool OnlySinks => Dives > 0 && Guns.All(g => g.Flight == Flight.Torpedo);
     /// <summary>It hears submarines under water from this far, in mm.</summary>
     public readonly int Sonar;
     /// <summary>It breaks into enemy buildings from this far and stops them for a while, in mm. 0: it cannot.</summary>
@@ -157,6 +161,7 @@ public sealed class UnitType
                 case "mends": Mends = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "dives": Dives = amount * 1000; break;
+                case "quiet": Loud = amount; break;
                 case "sonar": Sonar = amount * 1000; break;
                 case "hacks": Hacks = amount * 1000; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
@@ -171,6 +176,7 @@ public sealed class UnitType
         (Income, BuildRange, StandsOn) = (row.Number("income"), row.Number("build_range_m") * 1000, row.Choice<Ground>("stands_on"));
         (Tab, BuildTicks, Supply) = (row.Choice<Tab>("tab"), row.Parts("build_ms", 1000 / Tide.TicksPerSecond), row.Number("supply"));
         if (Dives > 0 && Mover != Mover.Ship) throw row.Wrong("traits", "only what sails can dive");
+        if (Loud is < 1 or > 100 || Loud < 100 && Dives == 0) throw row.Wrong("traits", "quiet is for submarines, from 1 to 100 percent");
         if ((Mover == Mover.Air) != (Height > 0)) throw row.Wrong("traits", "aircraft fly at some height, and nothing else does");
         if (IsBuilding != (Speed == 0) || IsBuilding != (Wide * Deep > 0) || IsBuilding != (StandsOn != Ground.None)) throw row.Wrong("mover", "a building is fixed, has no speed and covers some ground, and nothing else does");
     }

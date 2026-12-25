@@ -173,6 +173,35 @@ public partial class SelfTest
         Check("a frigate beside it finds it, and the player is told", battle.Now.Exposed[boat] || !battle.Now.Alive[boat], $"{battle.Now.Depths[boat]} {battle.Now.Alive[hunter]}");
         Shoot("submarine");
 
+        // The hunter submarine: it hears one that a frigate would not hear from there, and a click sinks it.
+        world.Remove(hunter, EventKind.Destroyed);
+        if (world.Alive[boat]) world.Remove(boat, EventKind.Destroyed);
+        await Until(() => !battle.Now.Alive[boat] && !battle.Now.Alive[hunter], 60);
+        int moray = await Put("moray", 0, harbour), quarry = await Put("pike", 1, harbour + 22);
+        await Until(() => battle.Now.Depths[moray] == Depth.Under && battle.Now.Alive[quarry], 200);
+        Check("a hunter submarine hides and hears another one", battle.Now.Depths[moray] == Depth.Under && battle.Now.Alive[quarry], $"{battle.Now.Depths[moray]} {battle.Now.Alive[quarry]}");
+        await Click(At(moray), MouseButton.Left);
+        Check("a click selects it, and it has a crew of its own", battle.Selected.Contains(moray) && Voices.CrewOf(world.TypeOf(moray)) == "sub", $"{string.Join(" ", battle.Selected)} {Voices.CrewOf(world.TypeOf(moray))}");
+        await Click(At(quarry), MouseButton.Right);
+        await Until(() => !battle.Now.Alive[quarry] || battle.Now.Health[quarry] < 0.99f, 400);
+        Check("a right-click sends its torpedoes", !battle.Now.Alive[quarry] || battle.Now.Health[quarry] < 0.99f, $"{battle.Now.Order[moray]} {battle.Now.Health[quarry]}");
+        Shoot("hunter");
+
+        // The Soviet fighter comes home to its place beside the mast, and rises when a click asks for it.
+        int mast = await Put("mast", 0, home - 26 * Map.Width + 40), comet = await Put("comet", 0, home - 26 * Map.Width + 40);
+        battle.LookFrom(new Vector2(Map.CentreX(world.CellOf(mast)) / 1000f, Map.CentreY(world.CellOf(mast)) / 1000f), 100, 0);
+        await Tap(Key.Escape);
+        for (int n = 0; n < 60 && !battle.Now.Landed[comet]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
+        float beside = new Vector2(battle.Now.Place[comet].X - battle.Now.Place[mast].X, battle.Now.Place[comet].Z - battle.Now.Place[mast].Z).Length();
+        Check("a Comet lands beside the Airship Mast", battle.Now.Landed[comet] && beside is > 12 and < 14, $"{battle.Now.Landed[comet]} {beside:F1} m");
+        Shoot("comet");
+        battle.SelectOnly(comet);
+        await Frames(2);
+        await Click(battle.Camera.UnprojectPosition(battle.Now.Place[mast] + new Vector3(0, 0, 30)), MouseButton.Right);
+        await Until(() => !battle.Now.Landed[comet], 100);
+        Check("a right-click sends it up", !battle.Now.Landed[comet], $"{battle.Now.Order[comet]}");
+        Check("a Soviet pilot answers", Voices.CrewOf(world.TypeOf(comet)) == "redpilot");
+
         // The other union: everything it makes is there, and it looks and speaks like itself.
         int bastion = await Put("bastion", 0, home + 40 * Map.Width + 60), bulwark = await Put("bulwark", 0, home + 12), swarm = await Put("hornets", 0, home + 16);
         Check("a Soviet base and army can be drawn", battle.Buildings.Has(world.TypeOf(bastion)) && UnitModels.Has("bulwark") && UnitModels.Has("hornets") && battle.Now.Figures[swarm] == 4);

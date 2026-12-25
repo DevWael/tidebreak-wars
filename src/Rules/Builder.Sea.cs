@@ -20,6 +20,9 @@ public sealed partial class Builder
         return known;
     }
 
+    /// <summary>What the enemy is known to have on the water, in brine-fire. A yard counts half: ships may come from it.</summary>
+    private int Afloat() => 1000 + Enemies().Where(e => _world.TypeOf(e.Unit).Armour == Armour.Hull).Sum(e => _world.TypeOf(e.Unit) is { IsBuilding: true } yard ? yard.Cost / 2 : _world.TypeOf(e.Unit).Cost);
+
     /// <summary>Whoever hears submarines goes to where one was seen last, and a drone comes along to sweep the place.</summary>
     private void HuntSubmarines()
     {
