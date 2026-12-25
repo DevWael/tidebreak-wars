@@ -10,7 +10,7 @@ public sealed partial class Match
 
     private const int VentSight = 24_000;       // mm around a vent that the side that holds it sees
 
-    private readonly int[] _debt = new int[500]; // for each building: what its repair has not charged yet, in parts of a brine-fire
+    private readonly int[] _debt; // for each building: what its repair has not charged yet, in parts of a brine-fire
     private readonly List<(int Maker, bool Defence)> _busy = [];
     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
     public int[] Extractors { get; private set; } = [];
@@ -20,14 +20,15 @@ public sealed partial class Match
         int players = Setup.Players.Length;
         for (int n = 0; n < players; n++)
         {
-            byte player = (byte)((_first + n) % players), side = Setup.Players[player].Side;
-            int home = World.Map.Home(side, Mover.Land), ally = Setup.Players.Take(player).Count(p => p.Side == side);
-            // Allies stand beside each other on the same plateau.
+            byte player = (byte)((_first + n) % players);
+            int start = World.StartOf(player), home = World.Map.Home(start, Mover.Land), ally = Enumerable.Range(0, player).Count(p => World.StartOf(p) == start);
+            bool turned = World.Map.IsTurned(start);
+            // On a map with two start places allies stand beside each other on the same plateau.
             int step = ally == 0 ? 0 : ally == 1 ? 18 * Map.Width : -18 * Map.Width;
-            int At(int cell) => side == 0 ? home + step + cell : home - step - cell;
-            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], side);
+            int At(int cell) => !turned ? home + step + cell : home - step - cell;
+            int Shift(Role role) => World.Map.ShiftFor(World.Types[Own(player, role)], start);
             World.Add(Own(player, Role.Command), player, At(0) + Shift(Role.Command));
-            World.Add(Own(player, Role.Turret), player, (side == 0 ? step : -step) + World.Map.Front(side) + Shift(Role.Turret)); // between the two ramps
+            World.Add(Own(player, Role.Turret), player, (!turned ? step : -step) + World.Map.Front(start) + Shift(Role.Turret)); // between the two ramps
             World.Add(Own(player, Role.Tank), player, At(14));
             for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
         }
@@ -51,7 +52,7 @@ public sealed partial class Match
         for (int p = 0; p < Players.Length; p++)
         {
             PlayerState player = Players[p];
-            player.SupplyLimit = Math.Min(120, 360 / Players.Length);
+            player.SupplyLimit = Math.Min(120, (World.Map.Plan.Starts.Length > 2 ? 600 : 360) / Players.Length); // a large map has room for more
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
@@ -209,7 +210,7 @@ public sealed partial class Match
         int unit = World.AddInside(type, maker);
         if (unit < 0) return false;
         int goal = World.Rally[maker];
-        if (goal < 0) goal = World.CellOf(maker) + (World.Team[maker] == 0 ? 1 : -1) * (World.TypeOf(maker).Deep / 2 + 6) * Map.Width;
+        if (goal < 0) goal = World.CellOf(maker) + (World.IsTurned(maker) ? -1 : 1) * (World.TypeOf(maker).Deep / 2 + 6) * Map.Width;
         World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));
         return true;
     }
@@ -281,13 +282,45 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A player is out when nothing is left that makes buildings or units, and a side when all its players are.</summary>
+    /// <summary>Whether a side has lost while others go on. With two sides the match ends instead.</summary>
+    public bool IsOut(int side)
+    {
+        for (int p = 0; p < Players.Length; p++) if (Setup.Players[p].Side == side && !Players[p].Out) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// A player is out when nothing is left that makes buildings or units, and a side when all its players are. The last side
+    /// wins. When more than two were left, what the lost one still has goes with it, so that no turret or ship without a
+    /// master stands in the way of the others.
+    /// </summary>
     private void FindWinner()
     {
-        bool blue = false, red = false;
-        for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && World.TypeOf(i).IsCore) { if (World.Team[i] == 0) blue = true; else red = true; }
-        if (blue && red) return;
-        Winner = blue ? 0 : red ? 1 : World.Random(2);
+        Span<bool> stands = stackalloc bool[World.Sides];
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.TypeOf(i).IsCore) stands[World.Team[i]] = true;
+        int left = 0, winner = -1;
+        for (int side = 0; side < stands.Length; side++) if (stands[side]) { left++; winner = side; }
+        if (left == 1) { Winner = winner; return; }
+        if (left == 0)
+        {
+            // Everybody who was still there has lost his last building in the same moment.
+            int[] last = World.Sides == 2 ? [0, 1] : [.. Enumerable.Range(0, World.Sides).Where(side => !IsOut(side))];
+            Winner = last[World.Random(last.Length)];
+            return;
+        }
+        for (int side = 0; side < stands.Length; side++) if (!stands[side] && !IsOut(side)) Leave(side);
+    }
+
+    private void Leave(int side)
+    {
+        for (int p = 0; p < Players.Length; p++)
+        {
+            if (Setup.Players[p].Side != side) continue;
+            while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
+            (Players[p].Out, Players[p].Money) = (true, 0);
+        }
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side) World.Remove(i, EventKind.Destroyed);
+        for (int v = 0; v < Owner.Length; v++) if (Owner[v] == side) (Owner[v], Taker[v], Capture[v]) = (-1, -1, 0);
+        Tell(EventKind.SideOut, side, -1);
     }
 }
