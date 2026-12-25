@@ -23,6 +23,8 @@ public sealed partial class Map
     public const string WaddenSea = "Wadden Sea";
     /// <summary>Two plain maps for tests, the same when turned half around. Practice has three vents, PracticeBases has a harbour for each side.</summary>
     public const string Practice = "Practice", PracticeBases = "Practice with bases";
+    /// <summary>A plain map of the largest size with eight start places, for tests.</summary>
+    public const string PracticeEight = "Practice for eight";
     private const int Never = -1, Always = -2, Nowhere = -20_000;
     private static readonly int[] Pace = [325, 650, 400]; // mm per tick: the speed that the retreat times below count with, for each mover
 
