@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The latest news at the left. A click shows the place and selects the units it is about, a right-click takes it away. An arrow at the edge of the screen points to what just happened out of sight.</summary>
 public sealed partial class AlertList(Hud hud) : HudPart(hud)
 {
-    private const int Most = 4, High = 38, WideCard = 430;
+    private const int Most = 4, High = 29, WideCard = 336;
     private const double Stays = 14;
 
     /// <summary>The cards as they are drawn now, for the self-test.</summary>
@@ -25,9 +25,9 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)((alert.Good ? Stays / 2 : Stays) - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
             // The gravest news is the largest, and it stands first.
             bool heavy = Heavy(alert), first = heavy && _cards.Count == 0;
-            float high = first ? High + 10 : High;
+            float high = first ? High + 6 : High;
             var box = new Rect2(16 - slide * 60, y, WideCard, high);
-            y += high + 6;
+            y += high + 4;
             _cards.Add((alert, box));
             bool hot = Hovers(box);
             // Bad news has a coloured card, good news a quiet one.
@@ -36,19 +36,19 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             Part(this, box, new Color(back, (hot ? 0.98f : alert.Good ? 0.72f : 0.94f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : alert.Good ? Line : alert.Colour, (hot ? 0.8f : alert.Good ? 0.25f : heavy ? 1 : 0.35f) * strength), heavy ? 2 : 1);
             // New bad news flashes for a moment.
             if (!alert.Good && age < 1.6f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
-            DrawRect(new Rect2(box.Position, 4, high), new Color(alert.Colour, strength));
+            DrawRect(new Rect2(box.Position, 3, high), new Color(alert.Colour, strength));
             if (heavy) Corners(this, box, strength);
-            Icon(this, alert.Icon, box.Position + new Vector2(24, high / 2f), first ? 27 : 21, new Color(alert.Colour, strength));
+            Icon(this, alert.Icon, box.Position + new Vector2(19, high / 2f), first ? 20 : 16, new Color(alert.Colour, strength));
             string ago = old < 2 ? "now" : $"{(int)old} s";
             bool jumps = alert == Battle.Alerts.Next(Battle.Seconds);
             string key = Keys.Short(Act.LastEvent);
-            float side = jumps ? CapWide(key, 14, 90) : Wide(ago, 16), room = WideCard - 64 - side;
-            int size = first ? 21 : 18;
-            while (size > 14 && Wide(alert.Text, size, Strong) > room) size--;
-            Plain(this, box.Position + new Vector2(46, high / 2 + size * 0.34f), alert.Text, size, new Color(heavy ? Colors.White : new Color("d6e4ea"), strength), font: heavy ? Strong : Letters);
+            float side = jumps ? CapWide(key, 13, 80) : Wide(ago, 14), room = WideCard - 50 - side;
+            int size = first ? 17 : 15;
+            while (size > Least && Wide(alert.Text, size, Strong) > room) size--;
+            Plain(this, box.Position + new Vector2(35, high / 2 + size * 0.34f), alert.Text, size, new Color(heavy ? Colors.White : new Color("d6e4ea"), strength), font: heavy ? Strong : Letters);
             // The key that goes there, or how old it is.
-            if (jumps) Cap(this, new Vector2(box.End.X - side - 9, box.GetCenter().Y - 11.5f), key, 14, 90);
-            else Plain(this, new Vector2(box.End.X - 12, box.GetCenter().Y + 5), ago, 16, new Color(Quiet, strength), HorizontalAlignment.Right);
+            if (jumps) Cap(this, new Vector2(box.End.X - side - 9, box.GetCenter().Y - 11.5f), key, 13, 80);
+            else Plain(this, new Vector2(box.End.X - 12, box.GetCenter().Y + 5), ago, 14, new Color(Quiet, strength), HorizontalAlignment.Right);
             Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Alerts.Drop(alert); else Battle.LookInto(alert); });
         }
         PointTheWay(clock);
