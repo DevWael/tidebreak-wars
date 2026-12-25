@@ -22,8 +22,8 @@ public class SubmarineTests
     }
 
     /// <summary>Cells of the deep channel around the harbour of the first side that stay deep at Ebb, in the order of their distance.</summary>
-    private int Deep(int metres, int from) => Enumerable.Range(0, Map.Cells).Where(c => _world.Map.Has(c) && _world.Map.Ground[c] < -World.DiveDepth - 300 && _world.Map.Region(Mover.Ship, c) == _world.Map.Region(Mover.Ship, Harbour))
-        .MinBy(c => Math.Abs(Numbers.Sqrt(World.DistanceTo(c, from)) - metres * 1000));
+    private int Deep(int metres, int from) => Enumerable.Range(0, Grid.Cells).Where(c => _world.Map.Has(c) && _world.Map.Ground[c] < -World.DiveDepth - 300 && _world.Map.Region(Mover.Ship, c) == _world.Map.Region(Mover.Ship, Harbour))
+        .MinBy(c => Math.Abs(Numbers.Sqrt(Grid.Between(c, from)) - metres * 1000));
 
     private bool Found(int unit) => _world.Views[1 - _world.Team[unit]].CanSee(unit);
 
@@ -50,7 +50,7 @@ public class SubmarineTests
     public void Too_little_water_lifts_it_up()
     {
         // On the flats it is hidden at Flood. It is told to stay, so it comes up when the sea falls.
-        int flat = Enumerable.Range(0, Map.Cells).First(c => _world.Map.Ground[c] is > -400 and < 0 && _world.Map.CanPark(Mover.Ship, c) && _world.Map.EverOpen(Mover.Ship, c));
+        int flat = Enumerable.Range(0, Grid.Cells).First(c => _world.Map.Ground[c] is > -400 and < 0 && _world.Map.CanPark(Mover.Ship, c) && _world.Map.EverOpen(Mover.Ship, c));
         while (Tide.Phase(_world.Tick) != TidePhase.Flood) _world.Step();
         int boat = Add("pike", 1, flat, Stance.HoldGround);
         flat = _world.CellOf(boat);
@@ -70,7 +70,7 @@ public class SubmarineTests
     {
         int home = Deep(0, Harbour);
         while (Tide.Phase(_world.Tick) != TidePhase.Flood) _world.Step();
-        int edge = Enumerable.Range(0, Map.Cells).Where(c => _world.Map.Ground[c] is > -1000 and < 0 && _world.Map.CanPark(Mover.Ship, c) && _world.Map.Region(Mover.Ship, c) == _world.Map.Region(Mover.Ship, home)).MinBy(c => World.DistanceTo(c, home));
+        int edge = Enumerable.Range(0, Grid.Cells).Where(c => _world.Map.Ground[c] is > -1000 and < 0 && _world.Map.CanPark(Mover.Ship, c) && _world.Map.Region(Mover.Ship, c) == _world.Map.Region(Mover.Ship, home)).MinBy(c => Grid.Between(c, home));
         int boat = Add("pike", 0, edge, Stance.Guard);
         int up = 0;
         while (Tide.Phase(_world.Tick) != TidePhase.Ebb) { _world.Step(); if (Tide.Phase(_world.Tick) == TidePhase.Falling && !_world.IsUnder(boat)) up++; }
@@ -84,7 +84,7 @@ public class SubmarineTests
     {
         var world = new World(7, 60, WorldSettings.WithBases);
         while (Tide.Phase(world.Tick) != TidePhase.Flood) world.Step();
-        int far = Enumerable.Range(0, Map.Cells).Where(c => world.Map.Has(c) && world.Map.CanPark(Mover.Ship, c) && world.Map.Region(Mover.Ship, c) == world.Map.Region(Mover.Ship, Harbour)).MinBy(c => Math.Abs(Numbers.Sqrt(World.DistanceTo(c, Harbour)) - 150_000));
+        int far = Enumerable.Range(0, Grid.Cells).Where(c => world.Map.Has(c) && world.Map.CanPark(Mover.Ship, c) && world.Map.Region(Mover.Ship, c) == world.Map.Region(Mover.Ship, Harbour)).MinBy(c => Math.Abs(Numbers.Sqrt(Grid.Between(c, Harbour)) - 150_000));
         for (int n = 0; n < 2; n++) { world.Add(world.Types.Find("pike"), 0, Harbour + n * 6); world.Add(world.Types.Find("lamplighter"), 1, far + n * 6); }
         if (drone) world.Add(world.Types.Find("gull"), 1, far);
         world.OpenEyes(mapKnown: true, light: false);
@@ -157,7 +157,7 @@ public class SubmarineTests
     public void When_it_is_found_and_hit_it_fires_back_with_what_it_has()
     {
         int boat = Add("pike", 0, Harbour, Stance.Guard);
-        int[] hovers = [Add("skiff-lancer", 1, Harbour + 5, Stance.Aggressive), Add("skiff-lancer", 1, Harbour + 5 + 4 * Map.Width, Stance.Aggressive)];
+        int[] hovers = [Add("skiff-lancer", 1, Harbour + 5, Stance.Aggressive), Add("skiff-lancer", 1, Harbour + 5 + 4 * Grid.Width, Stance.Aggressive)];
         _world.OpenEyes(mapKnown: true, light: false);
         for (int s = 0; s < 40 && _world.Alive[boat]; s++) { if (s % 4 == 0) _world.Give(new Command(1, OrderKind.AttackMove, _world.CellOf(boat), -1, hovers)); Run(1); }
         Assert.Contains(hovers, i => !_world.Alive[i] || _world.Health[i] < _world.TypeOf(i).Health * 100);
@@ -189,12 +189,12 @@ public class SubmarineTests
         var world = new World(2, 40, WorldSettings.WithBases, map: map);
         while (Tide.Phase(world.Tick) != TidePhase.Flood) world.Step();
         // On flats that are deep only at Flood, 20 to 40 m from water that always is.
-        int[] deep = [.. Enumerable.Range(0, Map.Cells).Where(c => map.Has(c) && world.IsAlwaysDeep(c) && map.CanPark(Mover.Ship, c))];
+        int[] deep = [.. Enumerable.Range(0, Grid.Cells).Where(c => map.Has(c) && world.IsAlwaysDeep(c) && map.CanPark(Mover.Ship, c))];
         int home = map.Region(Mover.Ship, map.Home(0, Mover.Ship)), count = 0;
-        for (int c = 0; c < Map.Cells && count < 12; c += 331)
+        for (int c = 0; c < Grid.Cells && count < 12; c += 331)
         {
             if (!map.Has(c) || map.Ground[c] is > 300 or < -1500 || !map.CanPark(Mover.Ship, c) || map.Region(Mover.Ship, c) != home) continue;
-            long near = deep.Min(d => World.DistanceTo(c, d));
+            long near = deep.Min(d => Grid.Between(c, d));
             if (near is < 20_000L * 20_000 or > 40_000L * 40_000) continue;
             world.Add(world.Types.Find("pike"), 0, c);
             count++;
@@ -241,8 +241,8 @@ public class SubmarineTests
         World world = match.World;
         int pike = world.Types.Find("pike");
         world.Add(world.Types.Find("dry-dock"), 0, world.Map.Harbour(0));
-        world.Add(world.Types.Find("tech-works"), 0, world.Map.Home(0, Mover.Land) + 20 * Map.Width);
-        world.Add(world.Types.Find("heat-plant"), 0, world.Map.Home(0, Mover.Land) - 20 * Map.Width);
+        world.Add(world.Types.Find("tech-works"), 0, world.Map.Home(0, Mover.Land) + 20 * Grid.Width);
+        world.Add(world.Types.Find("heat-plant"), 0, world.Map.Home(0, Mover.Land) - 20 * Grid.Width);
         bool built = false;
         while (world.Tick < 10 * 60 * Tide.TicksPerSecond && !built)
         {

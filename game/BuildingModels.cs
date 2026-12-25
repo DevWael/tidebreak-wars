@@ -51,8 +51,11 @@ public partial class BuildingModels : Node3D
     private float _points, _delta;
     private double _clock;
 
-    public BuildingModels(int capacity = 200)
+    private readonly Landscape? _land;
+
+    public BuildingModels(int capacity = 200, Landscape? land = null)
     {
+        _land = land;
         for (int m = 0; m < Models.Length; m++)
         {
             Model model = Models[m];
@@ -79,7 +82,7 @@ public partial class BuildingModels : Node3D
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return group;
     }
 

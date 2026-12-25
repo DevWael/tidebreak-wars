@@ -31,37 +31,37 @@ public sealed class Roads
     public bool Follow(ref Group group, int vent, long step)
     {
         int[] far = To(group.Kind, vent);
-        int cell = Map.CellAt(group.X, group.Y);
+        int cell = _map.CellAt(group.X, group.Y);
         if (far[cell] < 0) return false;
-        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + group.Team] ??= new byte[Map.Cells];
+        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + group.Team] ??= new byte[_map.Cells];
         while (far[cell] > 0)
         {
             if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Team, cell);
-            int next = cell + (turns[cell] - 1) / 3 * Map.Width - Map.Width + (turns[cell] - 1) % 3 - 1, part = far[cell] - far[next];
+            int next = cell + (turns[cell] - 1) / 3 * _map.Width - _map.Width + (turns[cell] - 1) % 3 - 1, part = far[cell] - far[next];
             if (part > step)
             {
                 // Somewhere between the two. The next beat goes on from there.
-                group.X = Map.CentreX(cell) + (int)((Map.CentreX(next) - Map.CentreX(cell)) * step / part);
-                group.Y = Map.CentreY(cell) + (int)((Map.CentreY(next) - Map.CentreY(cell)) * step / part);
+                group.X = _map.CentreX(cell) + (int)((_map.CentreX(next) - _map.CentreX(cell)) * step / part);
+                group.Y = _map.CentreY(cell) + (int)((_map.CentreY(next) - _map.CentreY(cell)) * step / part);
                 return true;
             }
             if (next == cell) { turns[cell] = 0; break; } // the bridge on the way has fallen, and somebody may repair it
             step -= part;
             cell = next;
         }
-        (group.X, group.Y) = (Map.CentreX(cell), Map.CentreY(cell));
+        (group.X, group.Y) = (_map.CentreX(cell), _map.CentreY(cell));
         return true;
     }
 
     /// <summary>Where the shortest way goes on from a cell: 1 to 9 for the neighbours from the north-west on, 5 for nowhere. Each side looks around in its own order, so that both go mirrored ways.</summary>
     private byte Turn(int[] far, Mover kind, int team, int cell)
     {
-        int best = 5, least = int.MaxValue, x = cell % Map.Width, y = cell / Map.Width, right = team == 0 ? 1 : -1, down = _map.South(team);
+        int best = 5, least = int.MaxValue, x = cell % _map.Width, y = cell / _map.Width, right = team == 0 ? 1 : -1, down = _map.South(team);
         for (int dy = -down; dy != 2 * down; dy += down)
             for (int dx = -right; dx != 2 * right; dx += right)
             {
-                int nx = x + dx, ny = y + dy, next = ny * Map.Width + nx;
-                if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height || far[next] < 0 || far[next] >= far[cell]) continue;
+                int nx = x + dx, ny = y + dy, next = ny * _map.Width + nx;
+                if ((dx | dy) == 0 || (uint)nx >= _map.Width || (uint)ny >= _map.Height || far[next] < 0 || far[next] >= far[cell]) continue;
                 int all = far[next] + (dx != 0 && dy != 0 ? 2828 : 2000);
                 if (all < least && _map.CanStep(kind, cell, next)) (best, least) = (dy * 3 + dx + 5, all);
             }
@@ -71,7 +71,7 @@ public sealed class Roads
     private static int[] Measure(Map map, Mover kind, params int[] goals)
     {
         Tread tread = kind switch { Mover.Ship => Tread.Keel, Mover.Hover => Tread.Hover, _ => Tread.Tracks };
-        var length = new int[Map.Cells];
+        var length = new int[map.Cells];
         Array.Fill(length, -1);
         var queue = new PriorityQueue<int, (int, int)>();
         foreach (int goal in goals) queue.Enqueue(goal, (0, goal));
@@ -79,13 +79,13 @@ public sealed class Roads
         {
             if (length[cell] >= 0) continue;
             length[cell] = far.So;
-            int x = cell % Map.Width, y = cell / Map.Width;
+            int x = cell % map.Width, y = cell / map.Width;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     int nx = x + dx, ny = y + dy;
-                    if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
-                    int next = ny * Map.Width + nx;
+                    if ((dx | dy) == 0 || (uint)nx >= map.Width || (uint)ny >= map.Height) continue;
+                    int next = ny * map.Width + nx;
                     if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / Math.Min(90, PathFinder.SpeedOn(map, tread, 100, next, 0)), next));
                 }
         }
@@ -157,7 +157,7 @@ public sealed class Forecast(Match match, Roads roads)
     {
         ref Group me = ref _now[g];
         if (me.Kind == Mover.Fixed) return;
-        int cell = Map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
+        int cell = _map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
         if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
         {
@@ -185,7 +185,7 @@ public sealed class Forecast(Match match, Roads roads)
                 break;
             case Goal.Home:
                 int home = _map.Home(me.Team, me.Kind);
-                Towards(ref me, Map.CentreX(home), Map.CentreY(home), speed);
+                Towards(ref me, _map.CentreX(home), _map.CentreY(home), speed);
                 break;
             case Goal.Hunt:
                 if (_now[duty.Index].Health > 0) Towards(ref me, _now[duty.Index].X, _now[duty.Index].Y, speed);

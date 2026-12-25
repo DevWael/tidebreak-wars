@@ -54,7 +54,7 @@ public sealed partial class BomberStrike(Terrain terrain, Effects effects) : Bla
         float climb = 0.16f * Mathf.SmoothStep(0, 2, age) * Mathf.SmoothStep(9, 6, age), heading = Mathf.Atan2(way.X, way.Z);
         if (lost) return Fall(at, heading, way);
         _last = here;
-        _plane!.Visible = age > 0 && here.X is > -300 and < Landscape.MapWide + 300 && here.Z is > -300 and < Landscape.MapHigh + 300;
+        _plane!.Visible = age > 0 && here.X > -300 && here.X < Terrain.Land.MapWide + 300 && here.Z > -300 && here.Z < Terrain.Land.MapHigh + 300;
         _plane.Basis = new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, -climb) * Basis.FromScale(Vector3.One * Size);
         _plane.Position = here;
         float hurt = 1 - strike.Health / (float)Math.Max(1, power.Health);

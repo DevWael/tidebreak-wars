@@ -9,7 +9,7 @@ public partial class MissileModels : Node3D
     private readonly MultiMesh _bodies;
     private int _next;
 
-    public MissileModels()
+    public MissileModels(Landscape land)
     {
         var shape = new SurfaceTool();
         shape.Begin(Mesh.PrimitiveType.Triangles);
@@ -30,7 +30,7 @@ public partial class MissileModels : Node3D
         }
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.5f, Metallic = 0.2f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         _bodies = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shape.Commit(), InstanceCount = 400, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = _bodies, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = _bodies, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) });
     }
 
     /// <summary>Whether shots of this kind have a body here.</summary>

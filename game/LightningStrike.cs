@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class LightningStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const float High = 74, Joints = 9;
-    private readonly PuffCloud _cloud = new(150, 5);
+    private readonly PuffCloud _cloud = new(150, 5, terrain.Land);
     private readonly OmniLight3D _light = new() { OmniRange = 150, OmniAttenuation = 0.8f, LightColor = new Color("b9d4ff"), Visible = false };
     private readonly List<Shaft> _links = [];
     private readonly ShaderMaterial _drops = new() { Shader = GD.Load<Shader>("res://rain.gdshader"), RenderPriority = 3 };

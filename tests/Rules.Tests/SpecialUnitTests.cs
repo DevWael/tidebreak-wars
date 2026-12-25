@@ -39,8 +39,8 @@ public class SpecialUnitTests
         var match = new Match(Today.Bases(1).With("germany", "egypt"));
         World world = match.World;
         // At Ebb, far from everybody else, 40 m from each other.
-        int cell = Enumerable.Range(0, Map.Cells - 30).Where(c => c % Map.Width < Map.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
-            .First(c => Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
+        int cell = Enumerable.Range(0, Grid.Cells - 30).Where(c => c % Grid.Width < Grid.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
+            .First(c => Enumerable.Range(0, world.Count).All(i => Grid.Between(c, world.CellOf(i)) > 90_000L * 90_000));
         int tank = world.Add(Type("panther"), 0, cell), full = world.Health[tank], team = world.Add(Type("missile-team"), 1, cell + 20);
         match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(tank)]));
         Assert.True(world.IsShielded(tank));
@@ -49,7 +49,7 @@ public class SpecialUnitTests
         Run(match, 20);
         Assert.Equal(full, world.Health[tank]);
         // It cannot stop the next one so soon.
-        world.Add(Type("missile-team"), 1, cell + 20 + 2 * Map.Width);
+        world.Add(Type("missile-team"), 1, cell + 20 + 2 * Grid.Width);
         for (int t = 0; t < 100 && world.Health[tank] == full; t++) match.Step();
         Assert.True(world.Health[tank] < full);
         Assert.True(world.Alive[team]);
@@ -63,7 +63,7 @@ public class SpecialUnitTests
         int theirs = Today.Home(1, Mover.Land);
         // In sight of the base, and not near to anybody.
         int[] others = [.. Enumerable.Range(0, world.Count).Where(i => world.Team[i] == 1)];
-        int cell = Enumerable.Range(0, Map.Cells).Where(c => others.All(i => World.DistanceTo(c, world.CellOf(i)) > 60_000L * 60_000)).MinBy(c => World.DistanceTo(c, theirs));
+        int cell = Enumerable.Range(0, Grid.Cells).Where(c => others.All(i => Grid.Between(c, world.CellOf(i)) > 60_000L * 60_000)).MinBy(c => Grid.Between(c, theirs));
         int ghost = world.Add(Type("ghost"), 0, cell), plain = world.Add(Type("nightjar"), 0, cell);
         match.Step();
         Assert.True(world.Views[1].CanSee(plain));
@@ -79,7 +79,7 @@ public class SpecialUnitTests
     public void The_raider_repairs_itself_when_it_is_left_in_peace()
     {
         var match = new Match(Today.Bases(1).With("ukraine", "usa"));
-        int raider = match.World.Add(Type("steppe-raider"), 0, Home + 40 * Map.Width + 30);
+        int raider = match.World.Add(Type("steppe-raider"), 0, Home + 40 * Grid.Width + 30);
         match.World.Health[raider] /= 2;
         int before = match.World.Health[raider];
         Run(match, 200);
@@ -87,8 +87,8 @@ public class SpecialUnitTests
     }
 
     /// <summary>A place on the flats, dry at Ebb and under water at Flood, far from everybody.</summary>
-    private static int Flat(World world) => Enumerable.Range(0, Map.Cells).First(c => !world.Map.IsClosed(Mover.Tank, c, 0) && !world.Map.NeverCloses(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c + 5)
-        && Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
+    private static int Flat(World world) => Enumerable.Range(0, Grid.Cells).First(c => !world.Map.IsClosed(Mover.Tank, c, 0) && !world.Map.NeverCloses(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c) && world.Map.CanPark(Mover.Tank, c + 5)
+        && Enumerable.Range(0, world.Count).All(i => Grid.Between(c, world.CellOf(i)) > 90_000L * 90_000));
 
     [Fact]
     public void Tanks_beside_a_floating_rig_stay_there_by_themselves()
@@ -102,7 +102,7 @@ public class SpecialUnitTests
             match.Step();
             if (world.IsMoving(tank) || world.IsMoving(rig)) log.Add($"{world.Tick}: tank {world.IsMoving(tank)} {world.Order[tank]} rig {world.IsMoving(rig)} {world.Order[rig]} far {Math.Sqrt(world.DistanceBetween(tank, rig)) / 1000:F1} carried {world.IsCarried(tank)}");
         }
-        Assert.True(World.DistanceTo(world.CellOf(tank), at) < 8000L * 8000, string.Join(" | ", log.Take(12)));
+        Assert.True(Grid.Between(world.CellOf(tank), at) < 8000L * 8000, string.Join(" | ", log.Take(12)));
         Assert.False(world.IsCaught(tank));
     }
 
@@ -127,9 +127,9 @@ public class SpecialUnitTests
     {
         var match = new Match(Today.Bases(1).With("pakistan", "egypt"));
         World world = match.World;
-        int cell = Enumerable.Range(0, Map.Cells - 30).Where(c => c % Map.Width < Map.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
-            .First(c => Enumerable.Range(0, world.Count).All(i => World.DistanceTo(c, world.CellOf(i)) > 90_000L * 90_000));
-        int tank = world.Add(Type("halberd"), 0, cell), guard = world.Add(Type("markhor"), 0, cell + 4 * Map.Width), full = world.Health[tank];
+        int cell = Enumerable.Range(0, Grid.Cells - 30).Where(c => c % Grid.Width < Grid.Width - 30 && new[] { 0, 10, 20 }.All(n => !world.Map.IsClosed(Mover.Tank, c + n, 0)))
+            .First(c => Enumerable.Range(0, world.Count).All(i => Grid.Between(c, world.CellOf(i)) > 90_000L * 90_000));
+        int tank = world.Add(Type("halberd"), 0, cell), guard = world.Add(Type("markhor"), 0, cell + 4 * Grid.Width), full = world.Health[tank];
         world.Add(Type("missile-team"), 1, cell + 20);
         match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(tank)]));
         for (int t = 0; t < 60 && world.IsShielded(guard); t++) match.Step();
@@ -150,8 +150,8 @@ public class SpecialUnitTests
             var match = new Match(Today.Bases(seed).With("egypt", "pakistan"));
             int theirs = Today.Home(1, Mover.Land);
             foreach (int side in new[] { -1, 1 }) match.World.Add(Type("markhor"), 1, theirs + side * 16);
-            for (int n = 0; n < 2; n++) match.World.Add(Type("fusion-plant"), 0, Home - 20 + (n * 14 - 7) * Map.Width);
-            match.World.Add(Type("missile-silo"), 0, Enumerable.Range(0, Map.Cells).Where(c => match.World.CanPlace(Type("missile-silo"), c)).MinBy(c => World.DistanceTo(c, Home)));
+            for (int n = 0; n < 2; n++) match.World.Add(Type("fusion-plant"), 0, Home - 20 + (n * 14 - 7) * Grid.Width);
+            match.World.Add(Type("missile-silo"), 0, Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(Type("missile-silo"), c)).MinBy(c => Grid.Between(c, Home)));
             Run(match, 5);
             match.Players[0].Charge = Power.FirstCharge;
             match.Give(new Command(0, OrderKind.Strike, theirs, -1, [], Type: Type("missile-silo")));
