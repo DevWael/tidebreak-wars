@@ -117,6 +117,7 @@ public partial class SelfTest(Main main) : Node
             for (int n = 0; n < 5; n++) await Tap(Key.S);
             await Tap(Key.Key5, ctrl: true);
         }
+        if (Wants("patrol")) await CheckPatrol(battle);
         if (Wants("news")) { await CheckGroupsAndNews(battle); await CheckView(battle); await CheckTheSeaWarns(battle); }
         if (Wants("menus")) { await CheckMenus(battle); battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()); }
         if (Wants("settings")) { await Tap(Key.Escape); await CheckControls(battle); await CheckGraphicsSettings();

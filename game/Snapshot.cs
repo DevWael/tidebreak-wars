@@ -15,6 +15,13 @@ public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 
 /// <param name="Ours">He works for the side of the player.</param>
 public readonly record struct HackView(int Building, int Hacker, bool Done, float Part, int Ticks, bool Ours);
 
+/// <summary>The patrol of an own unit.</summary>
+/// <param name="Count">How many points it has. 0: it does not patrol.</param>
+/// <param name="Start">The cell of the first point.</param>
+/// <param name="Next">The number of the point it goes to now.</param>
+/// <param name="Back">Without a circle: it is on the way back.</param>
+public readonly record struct PatrolView(int Count, bool Circle, int Start, int Next, bool Back);
+
 /// <param name="Types">Of the buildings, one for each weapon.</param>
 /// <param name="Left">Ticks until he can strike.</param>
 /// <param name="Held">Too little power, the sea or a hacker has stopped the countdown.</param>
@@ -51,6 +58,10 @@ public sealed class Snapshot
     // The orders of the player's own units: the present one with its place and the slot of its target, and what comes after it.
     public readonly OrderKind[] Order = new OrderKind[Capacity];
     public readonly int[] Goal = new int[Capacity], Target = new int[Capacity];
+    // What it was told, when that is something that goes on: a patrol is one attack-move after another. With it the points of the patrol, and the slot of the friend that it escorts.
+    public readonly OrderKind[] Told = new OrderKind[Capacity];
+    public readonly PatrolView[] Patrols = new PatrolView[Capacity];
+    public readonly int[] Ward = new int[Capacity];
     public readonly bool[] WaitsForTide = new bool[Capacity]; // the order goes on when the sea allows
     public readonly (OrderKind Kind, int Cell, int Target)[][] Plan = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<(OrderKind, int, int)>())];
     public readonly Stance[] Stances = new Stance[Capacity];
@@ -168,6 +179,9 @@ public sealed class Snapshot
             Order[i] = mine ? world.Order[i] : OrderKind.None;
             Goal[i] = mine ? world.GoalOf(i) : -1;
             Target[i] = mine ? world.TargetOf(i) : -1;
+            Told[i] = mine ? world.OrderOf(i) : OrderKind.None;
+            Patrols[i] = Told[i] == OrderKind.Patrol ? ReadPatrol(world, i, before) : default;
+            Ward[i] = Told[i] == OrderKind.Escort ? world.WardOf(i) : -1;
             WaitsForTide[i] = mine && world.WaitsForTide(i);
             Plan[i] = mine ? world.PlanOf(i) : [];
             Stances[i] = world.Stances[i];
@@ -239,6 +253,13 @@ public sealed class Snapshot
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
+    }
+
+    private PatrolView ReadPatrol(World world, int i, Snapshot? before)
+    {
+        (int[] points, bool circle, int next) = world.PatrolOf(i);
+        PatrolView old = before != null && before.Alive[i] && before.Id[i] == Id[i] ? before.Patrols[i] : default;
+        return new PatrolView(points.Length, circle, points[0], next, old.Count > 0 && old.Next != next ? next < old.Next : old.Back);
     }
 
     private static Vector3 OnGroundAt(Map map, int x, int y, float water) => new(x / 1000f, Math.Max(GroundAt(map, x, y), water), y / 1000f);

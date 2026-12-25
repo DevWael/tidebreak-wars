@@ -180,7 +180,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         ("", Act.ScrollLeft, "Move the view"), ("", Act.Structures, "Build structures"), ("", Act.Vehicles, "Build vehicles"),
     ];
 
-    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Both buttons", "Drag a line: formation")];
+    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Right-click a friend", "Escort him"), ("Both buttons", "Drag a line: formation")];
     private static readonly (string Keys, string Text)[] GroupKeys = [("Ctrl + 1 to 0", "Make a group"), ("1 to 0", "Select it. Twice: go there")];
 
     /// <summary>What has several keys for one thing takes one line.</summary>
