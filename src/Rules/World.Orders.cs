@@ -225,9 +225,9 @@ public sealed partial class World
     private int Slot(int[] units, int n, int target)
     {
         int columns = Math.Max(1, Numbers.Sqrt(units.Length * 3 / 2)), rows = (units.Length + columns - 1) / columns;
-        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1; // the two teams line up as mirror images
+        int gap = TypeOf(units[n]).Reach * 2 / Map.CellSize, side = Team[units[n]] == 0 ? 1 : -1, down = Map.South(Team[units[n]]); // the two teams line up as mirror images
         int x = Math.Clamp(target % Map.Width + side * (n % columns * 2 - columns + 1) * gap / 2, 0, Map.Width - 1);
-        int y = Math.Clamp(target / Map.Width + side * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
+        int y = Math.Clamp(target / Map.Width + down * (n / columns * 2 - rows + 1) * gap / 2, 0, Map.Height - 1);
         return y * Map.Width + x;
     }
 

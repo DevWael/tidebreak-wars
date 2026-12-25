@@ -58,6 +58,19 @@ public class PlacesTests
                 for (int b = 0; b < a; b++) Assert.True(World.DistanceTo(vents[a].Cell, vents[b].Cell) > 55_000L * 55_000, $"{vents[a]} and {vents[b]}");
     }
 
+    [Theory, MemberData(nameof(MapTests.Maps), MemberType = typeof(MapTests))]
+    public void Nobody_holds_two_vents_from_one_place(string title)
+    {
+        var map = new Map(title);
+        for (ulong seed = 0; seed < 40; seed++)
+        {
+            Vent[] vents = new Places(map, seed).Vents();
+            Assert.InRange(vents.Length, 3, 4);
+            for (int a = 0; a < vents.Length; a++)
+                for (int b = 0; b < a; b++) Assert.True(World.DistanceTo(vents[a].Cell, vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {vents[a]} and {vents[b]}");
+        }
+    }
+
     [Fact]
     public void At_the_start_no_side_sees_a_vent()
     {

@@ -1,26 +1,76 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>
-/// How far every place is from each vent along the ground or by sea. The commander measures its trips with it. Slow ground
-/// counts as a longer way.
+/// How far every place is from each vent along the ground or by sea, and which way that goes. The commander measures its
+/// trips with it. Slow ground and fords count as a longer way.
 /// </summary>
 public sealed class Roads
 {
-    private readonly int[][] _land, _sea;   // metres, for each vent
+    private readonly Map _map;
+    private readonly int[][] _hover, _tank, _sea; // mm, for each vent
+    private readonly byte[]?[] _turn;             // for each side, kind and vent: the way on from each cell that somebody has asked about, 0 if nobody has
 
     public Roads(Map map)
     {
+        _map = map;
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
-        _land = [.. map.Vents.Select((_, v) => Measure(map, Mover.Hover, map.VentCell(0, v), map.VentCell(1, v)))];
-        _sea = [.. map.Vents.Select((_, v) => Measure(map, Mover.Ship, map.VentCell(0, v), map.VentCell(1, v)))];
+        int[][] For(Mover kind) => [.. map.Vents.Select((_, v) => Measure(map, kind, map.VentCell(0, v), map.VentCell(1, v)))];
+        // Hovercraft cross a river, and tanks go round by the ford or the bridge.
+        (_hover, _tank, _sea) = (For(Mover.Hover), For(Mover.Land), For(Mover.Ship));
+        _turn = new byte[map.Vents.Length * 6][];
     }
 
+    private int[] To(Mover kind, int vent) => (kind switch { Mover.Ship => _sea, Mover.Land => _tank, _ => _hover })[vent];
+
     /// <summary>Metres from a place to a vent, or -1 when there is no way.</summary>
-    public int ToVent(Mover kind, int vent, int cell) => (kind == Mover.Ship ? _sea : _land)[vent][cell];
+    public int ToVent(Mover kind, int vent, int cell) => To(kind, vent)[cell] is >= 0 and var far ? far / 1000 : -1;
+
+    /// <summary>Moves a group along its way to a vent, round everything that lies in between.</summary>
+    /// <param name="step">How far, in mm of good ground.</param>
+    /// <returns>False when no way begins where the group is.</returns>
+    public bool Follow(ref Group group, int vent, long step)
+    {
+        int[] far = To(group.Kind, vent);
+        int cell = Map.CellAt(group.X, group.Y);
+        if (far[cell] < 0) return false;
+        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + group.Team] ??= new byte[Map.Cells];
+        while (far[cell] > 0)
+        {
+            if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Team, cell);
+            int next = cell + (turns[cell] - 1) / 3 * Map.Width - Map.Width + (turns[cell] - 1) % 3 - 1, part = far[cell] - far[next];
+            if (part > step)
+            {
+                // Somewhere between the two. The next beat goes on from there.
+                group.X = Map.CentreX(cell) + (int)((Map.CentreX(next) - Map.CentreX(cell)) * step / part);
+                group.Y = Map.CentreY(cell) + (int)((Map.CentreY(next) - Map.CentreY(cell)) * step / part);
+                return true;
+            }
+            if (next == cell) { turns[cell] = 0; break; } // the bridge on the way has fallen, and somebody may repair it
+            step -= part;
+            cell = next;
+        }
+        (group.X, group.Y) = (Map.CentreX(cell), Map.CentreY(cell));
+        return true;
+    }
+
+    /// <summary>Where the shortest way goes on from a cell: 1 to 9 for the neighbours from the north-west on, 5 for nowhere. Each side looks around in its own order, so that both go mirrored ways.</summary>
+    private byte Turn(int[] far, Mover kind, int team, int cell)
+    {
+        int best = 5, least = int.MaxValue, x = cell % Map.Width, y = cell / Map.Width, right = team == 0 ? 1 : -1, down = _map.South(team);
+        for (int dy = -down; dy != 2 * down; dy += down)
+            for (int dx = -right; dx != 2 * right; dx += right)
+            {
+                int nx = x + dx, ny = y + dy, next = ny * Map.Width + nx;
+                if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height || far[next] < 0 || far[next] >= far[cell]) continue;
+                int all = far[next] + (dx != 0 && dy != 0 ? 2828 : 2000);
+                if (all < least && _map.CanStep(kind, cell, next)) (best, least) = (dy * 3 + dx + 5, all);
+            }
+        return (byte)best;
+    }
 
     private static int[] Measure(Map map, Mover kind, params int[] goals)
     {
-        Tread tread = kind == Mover.Ship ? Tread.Keel : Tread.Tracks;
+        Tread tread = kind switch { Mover.Ship => Tread.Keel, Mover.Hover => Tread.Hover, _ => Tread.Tracks };
         var length = new int[Map.Cells];
         Array.Fill(length, -1);
         var queue = new PriorityQueue<int, (int, int)>();
@@ -28,7 +78,7 @@ public sealed class Roads
         while (queue.TryDequeue(out int cell, out (int So, int) far))
         {
             if (length[cell] >= 0) continue;
-            length[cell] = far.So / 1000;
+            length[cell] = far.So;
             int x = cell % Map.Width, y = cell / Map.Width;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
@@ -36,7 +86,7 @@ public sealed class Roads
                     int nx = x + dx, ny = y + dy;
                     if ((dx | dy) == 0 || (uint)nx >= Map.Width || (uint)ny >= Map.Height) continue;
                     int next = ny * Map.Width + nx;
-                    if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / Math.Min(90, map.SpeedAt(tread, next)), next));
+                    if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / Math.Min(90, PathFinder.SpeedOn(map, tread, 100, next, 0)), next));
                 }
         }
         return length;
@@ -111,7 +161,9 @@ public sealed class Forecast(Match match, Roads roads)
         if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
         if (tide && me.Kind != Mover.Hover)
         {
-            if (_map.IsClosed(me.Kind, cell, tick))
+            // Home and to an enemy a group moves in a straight line, and the real one goes round what lies in between. So only
+            // water that comes and goes counts. Otherwise tanks drowned in every river, and the side with the river stayed at home.
+            if (_map.IsClosed(me.Kind, cell, tick) && _map.EverOpen(me.Kind, cell))
             {
                 if (me.Kind == Mover.Ship) return; // beached
                 me.Health -= full * 3 * Beat / (100 * Tide.TicksPerSecond);
@@ -126,16 +178,17 @@ public sealed class Forecast(Match match, Roads roads)
         {
             case Goal.Vent:
                 int length = roads.ToVent(me.Kind, duty.Index, cell);
-                if (length < 4) return; // there already, or no way
-                if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + length * 1000 / speed)) return;
-                Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed, length * 1000L);
+                if (length is >= 0 and < 4) return; // there already
+                if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + Math.Max(0, length) * 1000 / speed)) return;
+                // Its middle can lie where nobody stands, on a cliff or in a river. From there it goes straight on until it finds the way.
+                if (!roads.Follow(ref me, duty.Index, speed * (long)Beat)) Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed);
                 break;
             case Goal.Home:
                 int home = _map.Home(me.Team, me.Kind);
-                Towards(ref me, Map.CentreX(home), Map.CentreY(home), speed, 0);
+                Towards(ref me, Map.CentreX(home), Map.CentreY(home), speed);
                 break;
             case Goal.Hunt:
-                if (_now[duty.Index].Health > 0) Towards(ref me, _now[duty.Index].X, _now[duty.Index].Y, speed, 0);
+                if (_now[duty.Index].Health > 0) Towards(ref me, _now[duty.Index].X, _now[duty.Index].Y, speed);
                 break;
         }
     }
@@ -144,13 +197,12 @@ public sealed class Forecast(Match match, Roads roads)
     public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
         type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(team, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(team, vent), arrive + InHand[team]);
 
-    private static void Towards(ref Group me, int x, int y, int speed, long length)
+    private static void Towards(ref Group me, int x, int y, int speed)
     {
         long dx = x - me.X, dy = y - me.Y;
         int straight = Numbers.Sqrt(dx * dx + dy * dy);
         if (straight < 3000) return;
-        // The real way is longer than the straight line, so the group makes less headway along it.
-        long step = Math.Min(straight, speed * (long)Beat * straight / Math.Max(length, straight * 11L / 10));
+        long step = Math.Min(straight, speed * (long)Beat * 10 / 11); // the real way is a little longer than the straight line
         me.X += (int)(dx * step / straight);
         me.Y += (int)(dy * step / straight);
     }

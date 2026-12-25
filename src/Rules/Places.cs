@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 /// Chooses where things lie on a map, by the seed of the match, so that nobody knows it before somebody has looked.
 /// Everything comes in pairs, one for each side. On a map that is exactly the same when turned they are mirror images. On
 /// natural land the partner of a place is the one near the mirror image that takes the other side just as long to reach,
-/// for tanks at Ebb and for ships at Flood. Use it for vents, salvage fields and whatever else a match wants to hide.
+/// for tanks at Ebb and when the sea comes and goes, and for ships at Flood. Use it for vents, salvage fields and whatever else a match wants to hide.
 /// </summary>
 public sealed class Places(Map map, ulong seed)
 {
@@ -22,17 +22,35 @@ public sealed class Places(Map map, ulong seed)
     public int Next(int limit) => _dice.Next(limit);
 
     private const int Unfair = 5;               // percent by which the ways of the two sides may differ
-    private readonly int[][] _time = new int[4][];  // in 1/16 ticks: for each side the way of a tank at Ebb and of a ship at Flood
+    private const int Late = 7 * Tide.TicksPerSecond * 16;  // and the time by which one may be back later after the Flood
+    private const int Off = 5 * Tide.TicksPerSecond;        // and how much further from dry ground a place may lie, in ticks for a tank
+    private readonly int[,][] _time = new int[2, 4][];  // in 1/16 ticks: for each side its ways, see Way
+
+    /// <summary>
+    /// What has to be equal. A tank at Ebb and a ship at Flood are not enough: when the sea has risen by a third, the short
+    /// way of one side can be under water while the other still drives. And when the sea falls, one low place on its way
+    /// lets a side come back to its own vent later than the other, at every tide.
+    /// </summary>
+    internal enum Way { TankAtEbb, ShipAtFlood, TankAtRising, TankAtFalling }
 
     /// <summary>What a side needs to get to a place: a tank at Ebb, or a ship at Flood.</summary>
-    public int TimeTo(int side, bool ship, int cell) => (_time[side * 2 + (ship ? 1 : 0)] ??= Measure(side, ship))[cell];
+    public int TimeTo(int side, bool ship, int cell) => TimeTo(side, ship ? Way.ShipAtFlood : Way.TankAtEbb, cell);
 
-    private int[] Measure(int side, bool ship)
+    internal int TimeTo(int side, Way way, int cell) => (_time[side, (int)way] ??= Measure(side, way))[cell];
+
+    private const int Tank = 325, Boat = 400; // mm per tick, today's Halberd and Lamplighter
+
+    private int[] Measure(int side, Way way)
     {
-        const int tank = 325, boat = 400; // mm per tick, today's Halberd and Lamplighter
+        bool ship = way == Way.ShipAtFlood, waits = way == Way.TankAtFalling;
         Tread tread = ship ? Tread.Keel : Tread.Tracks;
         Mover mover = ship ? Mover.Ship : Mover.Land;
-        int tick = ship ? Tide.FloodAt : 0, start = map.Home(side, mover);
+        int start = map.Home(side, mover), tick = way switch
+        {
+            Way.ShipAtFlood or Way.TankAtFalling => Tide.FloodAt, // who waits for the way to open is there before it does
+            Way.TankAtRising => (Tide.RisingAt * 2 + Tide.FloodAt) / 3,
+            _ => 0,
+        };
         var time = new int[Map.Cells];
         Array.Fill(time, int.MaxValue);
         var queue = new PriorityQueue<int, (int, int)>();
@@ -44,32 +62,47 @@ public sealed class Places(Map map, ulong seed)
             for (int bit = 0; bit < 8; bit++)
             {
                 if ((steps >> bit & 1) == 0) continue;
-                int way = bit < 4 ? bit : bit + 1, next = cell + (way / 3 - 1) * Map.Width + way % 3 - 1;
-                if (map.IsClosed(mover, next, tick)) continue;
-                int arrive = far.So + (way % 2 == 0 ? 2828 : 2000) * 16 / PathFinder.SpeedOn(map, tread, ship ? boat : tank, next, tick);
+                int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * Map.Width + turn % 3 - 1, from = far.So, now = waits ? tick + from / 16 : tick;
+                if (map.IsClosed(mover, next, now))
+                {
+                    if (!waits) continue;
+                    int wait = map.UntilOpen(mover, next, now);
+                    (from, now) = (from + wait * 16, now + wait);
+                }
+                int arrive = from + (turn % 2 == 0 ? 2828 : 2000) * 16 / PathFinder.SpeedOn(map, tread, ship ? Boat : Tank, next, now);
                 if (arrive < time[next]) queue.Enqueue(next, (time[next] = arrive, next));
             }
         }
         return time;
     }
 
-    /// <summary>How unequal two places are for the two sides, in percent: each side's way to its own, and to the other's.</summary>
+    /// <summary>What a tank needs from a place to the nearest dry ground, whoever holds it.</summary>
+    internal int ToDry(int cell) => Math.Min(map.RetreatTime(0, Mover.Land, Tank, cell), map.RetreatTime(1, Mover.Land, Tank, cell));
+
+    /// <summary>
+    /// How unequal two places are for the two sides, in percent: each side's way to its own, and to the other's. After the
+    /// Flood both have waited long, so there only seconds count: Late is as bad as Unfair. And who has its vent nearer to dry
+    /// ground holds it better through the Flood: tanks on the shore reach it, stay longer and come back first.
+    /// </summary>
     public int Difference(int mine, int theirs)
     {
-        int worst = 0;
-        foreach (bool ship in (ReadOnlySpan<bool>)[false, true])
+        int worst = (int)Math.Min(int.MaxValue, Math.Abs((long)ToDry(mine) - ToDry(theirs)) * Unfair / Off);
+        for (Way way = 0; way <= Way.TankAtFalling; way++)
             foreach ((int a, int b) in (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)])
             {
-                long one = TimeTo(0, ship, a), other = TimeTo(1, ship, b);
+                long one = TimeTo(0, way, a), other = TimeTo(1, way, b);
+                if (way >= Way.TankAtRising && one == int.MaxValue && other == int.MaxValue) continue; // the sea stops both
                 if (one == int.MaxValue || other == int.MaxValue) return int.MaxValue;
-                worst = Math.Max(worst, (int)(Math.Abs(one - other) * 100 / Math.Max(1, Math.Min(one, other))));
+                long whole = way == Way.TankAtFalling ? Late * 100 / Unfair : Math.Max(1, Math.Min(one, other));
+                worst = Math.Max(worst, (int)(Math.Abs(one - other) * 100 / whole));
             }
         return worst;
     }
 
     /// <summary>The place that is for side 1 what a cell is for side 0, or -1 when there is none that is fair.</summary>
     /// <param name="fits">Which cells will do.</param>
-    public int Partner(int cell, Func<int, bool> fits)
+    /// <param name="off">How much further from dry ground it may lie, in ticks for a tank.</param>
+    public int Partner(int cell, Func<int, bool> fits, int off = Off)
     {
         int there = map.Mirror(cell);
         if (map.Plan.Mirror) return there;
@@ -78,7 +111,7 @@ public sealed class Places(Map map, ulong seed)
             for (int cx = Math.Max(0, x - reach); cx <= Math.Min(map.Wide - 1, x + reach); cx += 2)
             {
                 int other = cy * Map.Width + cx;
-                if (fits(other) && Difference(cell, other) is var so && so < least) (least, best) = (so, other);
+                if (fits(other) && Math.Abs(ToDry(cell) - ToDry(other)) <= off && Difference(cell, other) is var so && so < least) (least, best) = (so, other);
             }
         return best;
     }
@@ -89,15 +122,17 @@ public sealed class Places(Map map, ulong seed)
     /// <summary>A cell and its partner for the other side, or -1 when the map has no room left. The first is the one nearer to side 0.</summary>
     /// <param name="from">Cells that will do. All that are asked about lie on level seabed with room around them, see Seabed.</param>
     /// <param name="gap">Metres to everything that was placed before, and between the two.</param>
-    public (int Mine, int Theirs) Pair(IReadOnlyList<int> from, int gap)
+    /// <param name="off">How much further from dry ground one may lie than the other, in ticks for a tank.</param>
+    /// <param name="least">When there is no room for the gap it shrinks, but not below this.</param>
+    public (int Mine, int Theirs) Pair(IReadOnlyList<int> from, int gap, int off = Off, int least = 10)
     {
         var fit = new HashSet<int>(from); // only asked, never gone through
-        for (long apart = gap * 1000L; apart > 10_000 && from.Count > 0; apart = apart * 9 / 10)
+        for (long apart = gap * 1000L; apart > least * 1000L && from.Count > 0; apart = apart * 9 / 10)
             for (int tries = 0; tries < 200; tries++)
             {
                 int cell = from[_dice.Next(from.Count)];
                 if (_taken.Exists(t => World.DistanceTo(cell, t) < apart * apart)) continue;
-                int home = map.Home(0, Mover.Land), other = Partner(cell, fit.Contains);
+                int home = map.Home(0, Mover.Land), other = Partner(cell, fit.Contains, off);
                 if (other < 0 || World.DistanceTo(cell, other) < apart * apart || _taken.Exists(t => World.DistanceTo(other, t) < apart * apart)) continue;
                 _taken.Add(cell);
                 _taken.Add(other);
@@ -148,7 +183,8 @@ public sealed class Places(Map map, ulong seed)
     private static readonly string[] Winds = ["East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East"];
 
     /// <summary>
-    /// Three or four vents: a pair and one exactly between the bases, or two pairs and nothing in the middle. In the order
+    /// Three or four vents: a pair and one exactly between the bases, or two pairs and nothing in the middle. Nobody can hold
+    /// two of them from one place. In the order
     /// that Map.Vents needs: vent n of one side is vent Length - 1 - n of the other.
     /// </summary>
     public Vent[] Vents()
@@ -159,14 +195,23 @@ public sealed class Places(Map map, ulong seed)
         if (!map.Plan.Mirror) (middle, x, y) = Middle(seabed) is >= 0 and var fair ? (fair, Map.CentreX(fair), Map.CentreY(fair)) : (-1, 0, 0);
         bool centre = Next(2) == 0 && middle >= 0;
         if (centre) { Take(middle); Take(map.Mirror(middle)); }
-        (int first, int turned) = Pair(seabed, gap);
-        // Two vents need two names, so the second pair lies in another direction.
-        (int second, int last) = centre ? (-1, -1) : Pair([.. seabed.Where(c => Wind(c) != Wind(first) && Wind(c) != Wind(turned))], gap);
-        if (second < 0 && !centre) (second, last) = Pair(seabed, gap); // on a narrow strait both pairs may lie the same way
+        (int first, int turned) = Find(seabed);
+        // Two vents need two names, so the second pair lies in another direction. On a narrow strait both may lie the same way.
+        (int second, int last) = centre ? (-1, -1) : Find([.. seabed.Where(c => Wind(c) != Wind(first) && Wind(c) != Wind(turned))], seabed);
+        if (second < 0) centre = middle >= 0; // no room for a second pair, as in the narrow mouth of the Nile
         var vents = new List<Vent> { At(first), At(turned) };
         if (second >= 0) vents.InsertRange(1, [At(second), At(last)]);
         else if (centre) vents.Insert(1, new Vent("Middle Vent", middle, x, y));
         return Named(vents);
+
+        // As fair as the map allows: only where there is no such pair, one may lie further from dry ground than the other.
+        (int, int) Find(params List<int>[] choices)
+        {
+            foreach (int off in (ReadOnlySpan<int>)[Off / 2, Off])
+                foreach (List<int> cells in choices)
+                    if (Pair(cells, gap, off, 2 * room + 4) is (>= 0, _) and var pair) return pair;
+            return (-1, -1);
+        }
     }
 
     /// <summary>The place nearest to the middle of natural land that both sides reach equally fast, or -1.</summary>

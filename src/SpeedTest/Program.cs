@@ -6,7 +6,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
-//   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level]   computer against computer
+//   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out
@@ -231,7 +231,8 @@ int Scripts(int count, bool known)
 int Bots(int count, BotLevel blue, BotLevel red)
 {
     var results = new Match[count];
-    Parallel.For(0, count, parallel, n => results[n] = Play((ulong)n + 1, blue, red));
+    int from = int.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0");
+    Parallel.For(0, count, parallel, n => results[n] = Play((ulong)(n + from) + 1, blue, red));
     double[] leads = [.. results.Select(m => (double)m.Score(0) - m.Score(1))];
     double mean = leads.Average(), error = Math.Sqrt(leads.Sum(l => (l - mean) * (l - mean)) / count / count);
     double Minutes(Match m) => m.World.Tick / 60.0 / Tide.TicksPerSecond;
