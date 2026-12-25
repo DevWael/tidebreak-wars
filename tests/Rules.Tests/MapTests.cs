@@ -37,7 +37,9 @@ public class MapTests
             var map = new Map(title, seed, MatchMode.Vents);
             int[] own = [.. Enumerable.Range(0, map.Plan.Starts.Length).Select(start => map.Vents.Count(v => v.Start == start))];
             Assert.True(own.Min() >= 1 && own.Min() == own.Max(), string.Join(" ", own));
-            Assert.Equal(map.Vents.Length, map.Vents.Select(v => v.Cell).Distinct().Count());
+            // And nobody holds two of them from one place.
+            for (int a = 0; a < map.Vents.Length; a++)
+                for (int b = 0; b < a; b++) Assert.True(map.Between(map.Vents[a].Cell, map.Vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {map.Vents[a]} and {map.Vents[b]}");
         }
     }
 
