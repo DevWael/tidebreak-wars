@@ -50,6 +50,17 @@ FOLDER/NAME.rules.npz holds `height` (float32, m) and `kind` (uint8, row of grou
 returns a dictionary: height (new field), built (uint8 field: 0 nothing, 1 wall that soldiers climb, 2 nobody, 3 house for soldiers), things (rows for the view: name, x, z, size, turn, sink),
   court (bool field), gates and breaches (places in m), plan (the row for "forts" without "weak").
 Fields are on the grid of `w` (one point for each land.GRID metres, with land.BEYOND around the map).
+New, all optional; a fort without them keeps its outline (examples of each in TESTS of forts.py, pictures in the folder forts/tests/):
+- `kind`: another outline. Keep your corners, gates and breaches: the kind takes their middle and size, and puts gates and breaches on its own walls as near as it can to where you wanted them.
+  Read the places from what comes back ("gates", "breaches", "plan"). It says so (ValueError) when not all of them fit: give `size` (metres from the middle to a corner, about 30 to 45) or ask for fewer.
+  - "tower": a round gun tower in the back wall of a small yard. With `to` the tower looks there, else its gate looks to where your first gate was.
+  - "star": a low star of earth with a dry ditch; tanks drive up on its wall from inside. `points`: 4, 5 or 6. About 95 to 115 m across.
+  - "battery": a half moon with guns towards `to` (x, z), for example the water. Its gate is in the back.
+  - "barrier": a wall across a pass with a level yard behind it. `line`: [(x, z), ...] from cliff to cliff, `to`: a point on the side it looks at, `deep`: depth of the yard (27). A gate or gap may be a place (x, z) here.
+  - "ruin": your own corners, but half of the walls have come down, with more gaps than you asked for (all in "breaches") and trees in the court.
+- `middle` (x, z) and `size` instead of corners, for every kind but "ruin" ("gates" are then places (x, z)). `free`: [(x, z, radius), ...] stays empty.
+- More fields come back, 0 to 1, for the painter: `rubble` (the fan of stones of a fallen wall: paint it pale grey or brick), `grass` (gardens in the court). `way` now also has the worn paths of the court.
+- `things` has the stones, great fallen pieces, wells, stores, trees, guns and quarters of houses. forts.BLOCKS has size, height and colour of all pieces for the pictures from above, so delete your own entries for them.
 
 ## For the map designers
 Use tools/maps/big.py (read all of it; a small demo is in scratchpad/big/demo/demo.py) and land.py. Run `python3 tools/maps/NAME.py FOLDER` for a sketch, with look=X,Z,REACH
@@ -76,3 +87,9 @@ Woods, houses and walls close ground for some movers, so leave ways. Vents need 
 - "places" are choices, and the seed takes choice number n for ALL starts at once: so choice n of each start must be fair against choice n of the others. Give all starts equally many.
 - The size of the map: even numbers of cells, at most 1024 x 1024. Add `"wet": true` to the plan for a map with more sea (or land) than usual on purpose.
 - Number the starts clockwise around the map: neighbours in the list are neighbours on the land (allies start beside each other).
+
+## New on December 25, evening
+- There is no army limit any more: leave room for large armies (wide ways beside the passes, courts and approaches to the forts that hold 30 tanks).
+- A match can have its own tide, also a sea that stands still for the whole match at low or at high water. So every map must be playable at Ebb alone and at Flood alone: ships and hovercraft join all starts at both,
+  every base has room and ways out for its own land units, and something worth fighting for is in reach.
+- Work economically: the usage is shared by many. Look at whole pictures and few chosen close views, no long checks that tell nothing new. Finish in few, large steps.
