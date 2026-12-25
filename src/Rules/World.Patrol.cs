@@ -11,6 +11,8 @@ public sealed partial class World
     private const int Regroup = 15 * Tide.TicksPerSecond;   // how long whoever is first at a point waits for the others
     private const int LongWait = 15 * Tide.TicksPerSecond;  // a point is left out when the sea would hold the unit up for longer
     private const int PatrolRest = 15 * Tide.TicksPerSecond; // when it can get nowhere it looks again after this time
+    private const int Early = 10 * Tide.TicksPerSecond;     // a patrol leaves the flats this much earlier than who only stands there
+    private const int TurnsBefore = 15_000;                 // mm: so far ahead of the reach of an enemy an unarmed patrol turns round
     private const int AtPoint = 12_000;                     // mm: it stands at a point
 
     // None of these is made with Each: they only count in the fingerprint of units that patrol or escort, so all other matches
@@ -140,7 +142,7 @@ public sealed partial class World
         if (!TypeOf(i).Jet)
         {
             if (Aim[i] >= 0 || _step[i] >= 0 || _queued[i]) return true; // first it finishes what it does here
-            if (_reached[i] > 0 && Tick - _reached[i] < Regroup && ((Tick + _beat[i]) % 5 != 0 || WaitsForOthers(i))) return true;
+            if (_reached[i] > 0 && Tick - _reached[i] < Regroup && !IsLate(i, CellOf(i), Tick) && ((Tick + _beat[i]) % 5 != 0 || WaitsForOthers(i))) return true;
         }
         int period = PeriodOf(i);
         for (; _missed[i] < 2 * period; _leg[i]++, _missed[i]++)
@@ -155,9 +157,10 @@ public sealed partial class World
             _pace[i] = PaceOfBand(i);
             return true;
         }
-        // Nowhere to go now. The lookout for the tide takes it to safe ground if it does not stand on any.
+        // Nowhere to go now.
         _missed[i] = 0;
         _restUntil[i] = Tick + PatrolRest;
+        LeaveTheFlats(i);
         return true;
     }
 
@@ -190,11 +193,42 @@ public sealed partial class World
     {
         if (!HasStanding(i) || _goal[i] < 0 || Order[i] is not (OrderKind.AttackMove or OrderKind.Escort)) return false;
         bool patient = IsOnPatrol(i) && _missed[i] >= PeriodOf(i);
-        if (found && !IsTrap(Team[i], Type[i], _goal[i], Tick + finder.Duration) && (patient || WaitOn(i) <= LongWait)) return false;
-        if (IsOnPatrol(i)) { LeaveOut(i); return true; }
-        Halt(i);
-        _restUntil[i] = Tick + Math.Min(6, ++_missed[i]) * 5 * Tide.TicksPerSecond;
+        if (found && !IsLate(i, _goal[i], Tick + finder.Duration) && !IsLateOnTheWay(i) && (patient || WaitOn(i) <= LongWait)) return false;
+        if (IsOnPatrol(i)) LeaveOut(i);
+        else { Halt(i); _restUntil[i] = Tick + Math.Min(6, ++_missed[i]) * 5 * Tide.TicksPerSecond; }
+        LeaveTheFlats(i);
         return true;
+    }
+
+    /// <summary>Who cannot go on does not wait where the sea comes: low ground on the way home may close long before the place where it stands. Soldiers swim.</summary>
+    private void LeaveTheFlats(int i)
+    {
+        if (Kind[i] is not (Mover.Foot or Mover.Air) && !Map.NeverCloses(Map.Shore(Kind[i]), CellOf(i))) GoToSafety(i, OrderKind.Retreat);
+    }
+
+    /// <summary>
+    /// Whether the sea has closed a place at a tick, or will soon close it. Like IsTrap, but it leaves earlier: who comes to the flats
+    /// again and again is caught by every small delay on the way.
+    /// </summary>
+    private bool IsLate(int i, int cell, int tick)
+    {
+        Mover kind = Map.Shore(Kind[i]);
+        if (Kind[i] == Mover.Air || Map.NeverCloses(kind, cell)) return false;
+        return Map.IsClosed(kind, cell, tick) || IsTrap(Team[i], Type[i], cell, tick)
+            || Map.UntilClosed(kind, cell, tick) < Map.RetreatTime(Team[i], kind, TypeOf(i).Speed, cell) * (long)Settings.RetreatPercent / 100 + Settings.RetreatExtra + Early;
+    }
+
+    /// <summary>Whether a unit would be on ground that the sea takes soon after. The search for ways allows that; for somebody who is delayed again and again it is too near. Soldiers swim.</summary>
+    private bool IsLateOnTheWay(int i)
+    {
+        if (Kind[i] == Mover.Foot) return false;
+        int at = Tick, speed = TravelSpeed(i);
+        for (int n = 0; n < _path[i].Count; n++)
+        {
+            at = Math.Max(at + 2400 / speed, _path[i][n].NotBefore);
+            if (n % 4 == 0 && IsLate(i, _path[i][n].Cell, at)) return true;
+        }
+        return false;
     }
 
     /// <summary>How long the sea holds a unit up on its way.</summary>
@@ -220,11 +254,26 @@ public sealed partial class World
         if (Order[i] == OrderKind.AttackMove && IsOnPatrol(i) && (_left[i] == 0 || _step[i] < 0 && IsMoving(i))) _left[i] = CellOf(i) + 1;
     }
 
-    /// <summary>Who cannot fight turns round before the enemy, if there is another point to go to.</summary>
+    /// <summary>
+    /// Who cannot fight turns round before the enemy, if there is another point to go to. It looks further than the crews in
+    /// a fight do: an anti-air battery reaches as far as they look.
+    /// </summary>
     private bool TurnsRound(int i)
     {
-        if (!IsOnPatrol(i) || !KeepsBack(i) && TypeOf(i).Damage > 0 || _missed[i] >= PeriodOf(i) || !WouldSuffer(i)) return false;
-        LeaveOut(i);
-        return true;
+        if (!IsOnPatrol(i) || Order[i] != OrderKind.AttackMove || _march[i] < 0 || !KeepsBack(i) && TypeOf(i).Damage > 0 || _missed[i] >= PeriodOf(i)) return false;
+        long dx = Map.CentreX(_march[i]) - X[i], dy = Map.CentreY(_march[i]) - Y[i], far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), ahead = Math.Min(far, TurnsBefore);
+        (dx, dy) = (dx * ahead / far, dy * ahead / far);
+        for (int enemy = 0; enemy < Count; enemy++)
+        {
+            if (Team[enemy] == Team[i] || !Shows(i, enemy)) continue;
+            long reach = TypeOf(enemy).Jams > 0 && TypeOf(i).IsDrone ? JamsWithin(enemy) : ReachOf(enemy, i);
+            if (reach == 0) continue;
+            long ex = X[enemy] - X[i], ey = Y[enemy] - Y[i], there = (ex - dx) * (ex - dx) + (ey - dy) * (ey - dy);
+            // Only if it would come nearer.
+            if (there > (reach + 6000) * (reach + 6000) || there >= ex * ex + ey * ey) continue;
+            LeaveOut(i);
+            return true;
+        }
+        return false;
     }
 }

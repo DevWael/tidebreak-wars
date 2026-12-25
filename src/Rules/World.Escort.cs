@@ -90,7 +90,8 @@ public sealed partial class World
             return;
         }
         // He stands still, and it stands well: it does not dance around him when he turns.
-        if (!moves && !IsMoving(i) && square < near * near && !IsTrap(Team[i], Type[i], CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); return; }
+        if (!moves && (!IsMoving(i) || _step[i] >= 0) && square < near * near && !IsTrap(Team[i], Type[i], CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); return; }
+        if ((Kind[i] != Mover.Foot || Order[i] == OrderKind.None) && IsLate(i, CellOf(i), Tick)) { GoToSafety(i, OrderKind.Retreat); return; } // first the sea, then he
         if (Tick < _restUntil[i] || _queued[i] || _searching[Team[i]].Unit == IdOf(i)) return;
         int goal = FindBeside(i, place, 60);
         if (goal < 0)
@@ -153,7 +154,7 @@ public sealed partial class World
                     int place = turned ? Map.Opposite(y * Map.Width + x) : y * Map.Width + x;
                     if (!Map.CanPark(Kind[i], place) || Map.Region(Kind[i], place) != region) continue;
                     int travel = Numbers.Sqrt(Distance(i, place)) / speed;
-                    if (CanStand(i, place, travel) && (!deep || IsDeep(place, Tick + travel) && IsDeep(place, Tick + travel + StaysDeepFor))) return place;
+                    if (CanStand(i, place, travel) && !IsLate(i, place, Tick + travel) && (!deep || IsDeep(place, Tick + travel) && IsDeep(place, Tick + travel + StaysDeepFor))) return place;
                 }
         return -1;
     }

@@ -70,7 +70,7 @@ public sealed partial class World
         }
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
         if (bursts) ConsiderBurst(i);
-        if (!free) return;
+        if (!free || TurnsRound(i)) return;
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
@@ -217,7 +217,7 @@ public sealed partial class World
             if (_step[i] >= 0) StopStep(i);
             // Nothing in range and nothing better near it: an attack-move goes on.
             // Who protects others goes no further than he is safe.
-            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0 && !TurnsRound(i)) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
+            if (Order[i] == OrderKind.AttackMove && Aim[i] < 0) { if (KeepsBack(i) && WouldSuffer(i)) Wait(i); else CarryOn(i); }
             return;
         }
         if (place == _step[i]) return;
