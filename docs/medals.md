@@ -25,7 +25,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Bronze | Turn of the Tide ~ | Take a vent at Ebb and one at Flood, and win that match. |
 | Bronze | Beachcomber | Collect 10 wrecks in one match with bases, won or lost. |
 | Bronze | New Owner | Take an enemy building with engineers, in a match won or lost. |
-| Silver | Dry Boots ~ | Win on Medium or better after a whole Flood, with no unit lost to the sea. |
+| Silver | Dry Boots ~ | Win on Medium or better after a whole Flood, with no unit lost to it. |
 | Silver | The Sea as Ally ~ | Win on Medium or better. The sea takes a unit from the enemy, and none from you. |
 | Silver | Sand and Sea ~ | Destroy 15 units at Ebb and 15 at Flood, and win on Medium or better. |
 | Silver | Above the Waves ~ | Win on Medium or better with 5 buildings at work in the sea during one Flood. |
@@ -39,7 +39,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 | Gold | Ten Flags | Win with ten different countries, on Medium or better. |
 | Pearl | Admiral of the Shore | Win a match with bases against an Admiral. |
 | Pearl | Swift as the Tide ~ | Win with bases on Hard or better in less than 12 minutes. |
-| Pearl | Nothing for the Sea ~ | Beat an Admiral with bases after a whole Flood, with no unit lost to the sea. |
+| Pearl | Nothing for the Sea ~ | Beat an Admiral with bases after a whole Flood, with no unit lost to it. |
 | Pearl | Not One Stone | Beat an Admiral with bases, without a building lost. |
 | Pearl | Two to One | Win for vents against an Admiral, with at least twice his points. |
 | Pearl | The Long Swell | Win five matches in a row on Hard or better. Easier ones do not count. |
@@ -48,14 +48,13 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 
 `dotnet run -c Release --project src/SpeedTest -- medals 14 Admiral` plays whole matches, with a computer in the place of the player, and says which medals each match would have brought.
 
-In 437 such matches on two maps, with a computer on Hard or Admiral as the player:
+With a computer on Hard or Admiral as the player, 466 matches on the normal sea and 126 on Slow, on Wadden Sea and White Sea, brought this:
 
-- 18 of the 19 medals for a single match were won by a computer at least once. The rarest were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5).
+- 18 of the 19 medals for a single match were won by a computer at least once, on each of the two seas. The rarest on the normal sea were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5). On Slow it was Swift as the Tide (1 of 23 wins with bases on Hard, in 11.9 minutes; on the normal sea the fastest took 8.8 minutes).
 - **New Owner** never came up, because the computer takes no buildings with engineers. `WitnessTests` plays it.
-- **Swift as the Tide** was won in 12 matches. The fastest win on Hard took 8.8 minutes.
 - **The Long Swell** came up by itself. **Both Tides, Two Flags, Five Shores and Ten Flags** need several matches and ask for nothing else than wins.
 
-These numbers also changed the medals. A first version of The Sea as Ally asked for four enemy units, and no computer ever loses that many to the sea. Another medal asked for a win after the enemy had fired a weapon of mass destruction. In 113 wins with bases that did not happen once, so From the Ruins took its place.
+These numbers also changed the medals. A first version of The Sea as Ally asked for four enemy units, and no computer ever loses that many to the sea. Another medal asked for a win after the enemy had fired a weapon of mass destruction. In 113 wins with bases that did not happen once, so From the Ruins took its place. Nothing for the Sea first asked for two whole Floods. On Slow these take 29 minutes, and nobody should have to wait with a win.
 
 ## For builders
 
