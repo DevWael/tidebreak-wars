@@ -89,7 +89,7 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 - Its gun only works above the water. Where it can hide it does not use the gun by itself, only on an attack-move or an order; then it comes up for 5 s after each shot.
 - Crews think of it by themselves: `Judge` counts little harm at a place where nobody would find them, an idle one goes to deep water before the sea falls (`StayDeep`), and drones and frigates search when their side has met somebody who hides and cannot have gone far (`Suspects`). Nobody searches without such a reason, or the search would tell the player something.
 - The computer (`Builder.Sea.cs`) lets its own lie in wait beside ships and harbours at every tide, and sends frigates and a drone to where it saw an enemy one last.
-- The computer makes up to two that only sink ships when it knows of enough ships and yards that they can sail to (`Afloat`), and leaves them out of attacks on land: they lie in wait like the others.
+- The computer makes up to two that only sink ships when it knows of enough ships and yards that they can sail to (`Afloat`: with the sea off at low water often none), and leaves them out of attacks on land: they lie in wait like the others.
 - `duels 4000 eyes` plays duels in which each side only shoots at what it sees.
 
 ## Hackers
@@ -190,6 +190,46 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
 
+## The speed of the sea
+
+`MatchSetup.Sea` is `Normal`, `Slow`, `VerySlow`, `LowWater` or `HighWater`. The rules take Normal when nobody says anything, so tests and measurements are about the eight-minute tide. The game chooses Slow (`MatchChoice.UsualSea`).
+
+- **The map carries the tide of its match:** `world.Map.Clock`, a `SeaClock` (SeaClock.cs). Ask it for `Phase`, `Level`, `TicksUntil`, `TicksToNextPhase` and `SinceLeft`, and never the static class `Tide`: that one holds the numbers of the normal tide only. Matches with different tides run side by side in one process.
+- The map keeps its closed times in ticks of the normal tide, and the clock turns them into real ticks and back, to the tick.
+- **A sea that stands still never opens what it closes.** The map marks each cell as always or never closed when it is made, so `EverOpen`, `NeverCloses`, `Region`, routes and the way to safety are right by themselves. Times to wait are `SeaClock.Never`, which is `int.MaxValue`: ask `Clock.Still` before you add something to one. `Map.IsTidal` still says where the flats are.
+- **Wait for the sea** is done at once when the sea stands still. The game does not even give the order, and says why.
+- **Salvage:** the sea brings 1,000 to each field every eight minutes at every speed, also when it stands still. A field holds as many times 1,500 as the tide is slower, because it lies under water longer. Wrecks stay for one whole tide. At high water nothing is ever dry, so everything floats and hovercraft fish it out.
+- **Buildings** on the flats need no sea legs at low water, and always need them at high water. A factory for vehicles does not stand there then.
+- **A race for vents** has its vents at the same places as with the normal tide: those are fair at Ebb and at Flood. `Map` measures them on a map with the normal tide. When the sea stands still, tanks come instead of ships at low water, and ships instead of tanks at high water, for both sides.
+- **The computer** attacks in the rhythm of the normal tide when the sea stands still. When it sent its army whenever it was large enough, it lost its units one by one, and Medium won only 3 of 9 matches against Easy at low water. What can never get to the enemy (`Builder.CrossesOver`) only guards the base, and it buys little of it.
+- **Crossing Rig:** at high water no tank gets onto its floats, because the ground around them never opens. It still repairs.
+- **High Dam:** at low water the wave sweeps the flats and does not reach the plateaus. The computer does not wait for a Flood that never comes.
+- The match tool takes `sea=LowWater` and so on in most modes. `check sea=HighWater` lists who gets to the enemy and to the vents on each map.
+
+**Measured on December 25, 2026.** `bases 100 Medium Medium change soviet=1` on Wadden Sea:
+
+| Sea | First side : second side | Not over after 45 minutes | The Soviet Union wins | Length |
+| --- | --- | --- | --- | --- |
+| Slow | 45 : 50 | 5 | 51 | 25 min |
+| Very slow | 46 : 49 | 5 | 48 | 28 min |
+| Low water | 51 : 48 | 1 | 61 | 22 min |
+| High water | 49 : 49 | 2 | 44 | 26 min |
+
+The same with 40 matches on each of the other maps, first side : second side:
+
+| Map | Slow | Low water | High water |
+| --- | --- | --- | --- |
+| Bay of the Mount | 24 : 14 | 24 : 13 | 24 : 15 |
+| Strait of Malacca | 25 : 14 | 24 : 15 | 24 : 16 |
+| Nile Delta | 16 : 21 | 23 : 17 | 19 : 21 |
+| White Sea | 17 : 23 | 22 : 17 | 22 : 17 |
+
+**What is not even.**
+
+- At low water the Soviet Union wins 61 of 100: probably because a match without a Flood is one of tanks.
+- Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
+- **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
+
 ## What a new map must know about places, sight and the clouds
 
 **A map is a file.**
@@ -205,7 +245,7 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 
 - **Closed to some.** A speed of 0 in the table closes that ground to whoever moves like this (`map.IsBarred(mover, cell)`): woods to hovercraft, mangrove to tanks and ships. Closed times are only about the sea. So each lane has its own ways and regions: land, hover, ship and foot.
 - **Woods.** `tall_m` above 0 stops the view like a wall of that height. The edge of a wood is seen, and one sees 16 m into it (`TeamView.WoodSight`). A unit in a wood only shows to somebody that near, or when it fires.
-- **Mud.** `wet` is the speed for `dries_s` seconds after the sea has left the ground, in percent of the speed there when dry (`Tide.SinceLeft`). It is a function of height and tick alone, so routes and forecasts know it beforehand. Before the first Flood of a match everything is dry.
+- **Mud.** `wet` is the speed for `dries_s` seconds after the sea has left the ground, in percent of the speed there when dry (`map.Clock.SinceLeft`). It is a function of height and tick alone, so routes and forecasts know it beforehand. Before the first Flood of a match everything is dry.
 - **Cover.** `cover` is how much less soldiers suffer there, in percent. It is in `World.Taken`. Weapons of mass destruction do not ask.
 - **Quicksand.** `map.IsQuicksand(cell)`. Who stands still on it for three seconds sinks and loses 8% a second (`World.Sink`, `World.SinkingOf` from 0 to 1000 for the picture). Nobody parks there, nobody builds there, and units on it fire without stopping. Under deep water it holds nobody.
 - **Houses.** The kind `house` lets only soldiers in. So does `wall`, the town wall (`GroundKind.IsRoof`). They stand on the flat roof: their eyes are up there, they have cover, and they hide as in a wood. `block` is for buildings that nobody enters. Whole cells of 2 m belong to a house, so the tool puts its corners on even numbers.

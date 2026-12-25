@@ -145,6 +145,7 @@ Nobody should ever sit and wait for the water. If playtesters say “I was just 
 
 - Neutral **Tide Stations** on some maps let the holder delay or hasten the next phase by 20 seconds, once per cycle.
 - Each faction has one late-game tool that bends the tide locally (see Commander powers).
+- The player chooses the speed before the match: 8, 16 or 32 minutes, or a sea that stands still at low or high water. See [rules.md](rules.md#the-speed-of-the-sea).
 - Map makers set cycle length, phase split and band heights per map. Ranked maps use the standard eight-minute cycle.
 
 ## Factions

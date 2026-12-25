@@ -20,6 +20,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         "On the flats a building stops at Flood, unless it stands on sea legs: long stilts.",
         "Wrecks hold brine-fire, also a ship that sank. Whoever stands beside one gets it.",
     ];
+    private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
 
     public override void _Ready()
@@ -37,7 +38,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         VBoxContainer place = Menu.Panel(top, 2, sides: 30, above: 16);
         Menu.Tag(place, setup.Mode == MatchMode.Bases ? "Match with bases" : "Match for the vents", Menu.Gold);
         Menu.Heading(place, setup.Map, 54);
-        Menu.Words(place, $"The match starts at Ebb. {(setup.MapKnown ? "The land is known." : "Clouds lie over the land.")}", 18, new Color("c9dae2"));
+        Menu.Words(place, $"{(setup.Sea switch { SeaSpeed.LowWater => "The sea stands still at low water.", SeaSpeed.HighWater => "The sea stands still at high water.", _ => "The match starts at Ebb." })} {(setup.MapKnown ? "The land is known." : "Clouds lie over the land.")}", 18, new Color("c9dae2"));
         Menu.Gap(all);
 
         if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
@@ -52,6 +53,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         HBoxContainer tip = Menu.Row(low, 14);
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
+        while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, "Tip", 22, Menu.Gold);
         Menu.Words(tip, string.Format(Tips[_tip], Keys.Name(Act.TidePreview), Keys.Name(Act.Retreat)), 19);
         Menu.Gap(tip);

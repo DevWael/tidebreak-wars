@@ -102,10 +102,13 @@ public class HunterTests
         Assert.Contains("traits", Assert.Throws<FormatException>(() => new Catalogue(Catalogue.BuiltIn("units.csv").TrimEnd() + "\n" + row, Catalogue.BuiltIn("damage.csv"))).Message);
     }
 
-    [Fact]
-    public void The_computer_builds_one_when_the_enemy_has_ships_and_sinks_them_with_it()
+    [Theory]
+    [InlineData(SeaSpeed.Normal, true)]
+    [InlineData(SeaSpeed.HighWater, true)]
+    [InlineData(SeaSpeed.LowWater, false)]     // no way leads from one harbour to the other
+    public void The_computer_builds_one_when_it_can_reach_the_ships_of_the_enemy_and_sinks_them_with_it(SeaSpeed sea, bool reaches)
     {
-        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000 };
+        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000, Sea = sea };
         var match = new Match(setup with { Players = [setup.Players[0], setup.Players[1] with { Army = Union.Soviet }] });
         World world = match.World;
         int moray = world.Types.Find("moray"), harbour = world.Map.Harbour(0);
@@ -114,14 +117,13 @@ public class HunterTests
         world.Add(world.Types.Find("fusion-plant"), 0, Home - 20 * world.Map.Width);
         for (int n = 0; n < 2; n++) world.Stances[world.Add(world.Types.Find("pike"), 1, world.Map.Home(1, Mover.Ship) + 6 * n)] = Stance.HoldGround;
         world.Views[0].Light(-1, world.Map.CentreX(world.Map.Home(1, Mover.Ship)), world.Map.CentreY(world.Map.Home(1, Mover.Ship)), TeamView.FromAbove, 60_000, 60 * 60 * Tide.TicksPerSecond);
-        bool built = false, fired = false;
-        while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !fired && match.Winner < 0)
+        bool built = false, sank = false;
+        while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !sank && match.Winner < 0)
         {
             match.Step();
-            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Type[i] == moray) { built = true; fired |= world.Views[0].Fallen[world.Types.Find("pike")] > 0; }
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Type[i] == moray) { built = true; sank |= world.Views[0].Fallen[world.Types.Find("pike")] > 0; }
         }
-        Assert.True(built, "nothing built");
-        Assert.True(fired, "it sank nothing");
+        Assert.Equal((reaches, reaches), (built, sank));
     }
 
     // ---- The Comet ----

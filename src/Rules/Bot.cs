@@ -256,7 +256,7 @@ public sealed partial class Bot
     /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
     private int VentCell(int vent) => _world.Map.VentCell(_team, vent);
 
-    private static int Slice(int tick) => tick % Tide.Cycle * Slices / Tide.Cycle;
+    private int Slice(int tick) => _world.Map.Clock.At(tick) * Slices / Tide.Cycle;
 
     // ---- What it learns ----
 
