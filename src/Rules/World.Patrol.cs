@@ -137,7 +137,7 @@ public sealed partial class World
     private bool TakeNextLeg(int i)
     {
         // With more to do it goes round once.
-        if (_plan[i].Count > 0 && _leg[i] > 1 && (_leg[i] - 1) % PeriodOf(i) == 0) { EndStanding(i); return false; }
+        if (HasGoneRound(i)) { EndStanding(i); return false; }
         if (Tick < _restUntil[i]) return true;
         if (!TypeOf(i).Jet)
         {
@@ -147,6 +147,8 @@ public sealed partial class World
         int period = PeriodOf(i);
         for (; _missed[i] < 2 * period; _leg[i]++, _missed[i]++)
         {
+            // The last point of the round can be one that it does not have to go to. Not when that is so for all of them: then it waits.
+            if (_missed[i] < period && HasGoneRound(i)) { EndStanding(i); return false; }
             int cell = _rounds[i][PointAt(i, _leg[i])];
             if (Near(i, cell, AtPoint)) continue; // it stands there already
             Release(i);
@@ -163,6 +165,9 @@ public sealed partial class World
         LeaveTheFlats(i);
         return true;
     }
+
+    /// <summary>Whether a unit with more to do has been at all points once, there and back.</summary>
+    private bool HasGoneRound(int i) => _plan[i].Count > 0 && _leg[i] > 1 && (_leg[i] - 1) % PeriodOf(i) == 0;
 
     /// <summary>Whether somebody of its group is still on the way to the point where it stands. Nobody waits for a jet, and no jet waits.</summary>
     private bool WaitsForOthers(int i)

@@ -41,4 +41,23 @@ public class StandingOrderChaosTests
         Run(world, 20);
         Assert.Equal(all[0], world.WardOf(all[2]));
     }
+
+    /// <summary>The last point of the round lies beside the first one, so it is left out. The orders behind the patrol must still have their turn.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void With_a_point_beside_the_start_it_still_goes_round_only_once(bool closed)
+    {
+        World world = New();
+        int unit = world.Add(Type("skiff-lancer"), 0, Home), start = world.CellOf(unit), last = start + 10 - 15 * Grid.Width;
+        int[] points = closed ? [start + 24, start + 20 - 20 * Grid.Width, start + 4] : [start + 4, start + 30];
+        foreach (int cell in points) Patrol(world, cell, cell != points[0], unit);
+        if (closed) world.Give(new Command(0, OrderKind.Patrol, start, -1, [world.IdOf(unit)], CellEnd: start, Queue: true));
+        world.Give(new Command(0, OrderKind.Move, last, -1, [world.IdOf(unit)], Queue: true));
+        Run(world, 5);
+        Assert.True(world.IsOnPatrol(unit));
+        Run(world, 1000);
+        Assert.Equal(OrderKind.None, world.OrderOf(unit));
+        Assert.True(Grid.Between(world.CellOf(unit), last) < 6000L * 6000);
+    }
 }
