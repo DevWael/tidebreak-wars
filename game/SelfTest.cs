@@ -914,6 +914,9 @@ public partial class SelfTest(Main main) : Node
         Shoot("fast");
         Check("the key for faster goes up to 16 times", battle.Speed == 16, $"{battle.Speed}");
 
+        // At 16 times a fast computer has the plant ready before one can look at it.
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Comma);
+        Check("and the one for slower back again", battle.Speed == Battle.Speeds[0], $"{battle.Speed}");
         int plant = battle.Match.Own(Battle.Player, Role.Power), extractor = battle.Match.Own(Battle.Player, Role.Extractor); // each union has its own
         await Click(main.Hud!.Part<BuildMenu>().Pictures[plant].GetCenter(), MouseButton.Left);
         await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Left);
@@ -924,6 +927,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(6);
         Shoot("two-at-once");
         Check("two buildings are made at the same time as soon as the player wants it", waits && own.Jobs.Count == 2 && own.Jobs.All(j => j.State == JobState.Working), string.Join(" ", own.Jobs.Select(j => j.State)));
+        for (int n = 0; n < Battle.Speeds.Length; n++) await Tap(Key.Period);
         Settings.SetAtOnce(1);
         await Click(main.Hud!.Part<BuildMenu>().Pictures[extractor].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 600);
