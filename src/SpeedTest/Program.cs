@@ -19,7 +19,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
-// Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (bots, bases, sides, scripts, countries, check).
+//   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
+// Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check).
 string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
 SeaSpeed sea = Enum.Parse<SeaSpeed>(args.FirstOrDefault(a => a.StartsWith("sea="))?[4..] ?? "Normal", true);
 args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea="))];
@@ -36,6 +37,7 @@ if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
 if (mode == "powers") return Powers(Number(1, 12));
 if (mode == "countries") return Countries(Number(1, 40), Level(2));
+if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 

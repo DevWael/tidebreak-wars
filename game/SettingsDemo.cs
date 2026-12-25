@@ -229,7 +229,7 @@ public sealed partial class Demo : Control
                 Look.Plain(this, plate.Position + new Vector2(64, 39), "NEW BEST", 28, Menu.Gold, font: Look.Title);
                 Look.Plain(this, plate.Position + new Vector2(plate.Size.X - 20, 37), "12:34", 24, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
             }
-            Says(Settings.Recording switch { Recording.On => "On: saved, and praised when it is a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: this match is not saved" });
+            Says(Settings.Recording switch { Recording.On => "On: saved, and praised for medals and a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: not saved, and no medals" });
         }
 
         /// <summary>The enemy commander on a card, with a voice or without.</summary>

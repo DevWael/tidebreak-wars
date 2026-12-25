@@ -33,6 +33,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
+| [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
@@ -102,6 +103,10 @@ The first match with a base shows hints from the first power plant to the first 
 **Your record** is on the first screen: matches, wins and losses by country, level, map and kind of match, the fastest win, the longest match, what the sea took, and your last matches. The result says when something was a new best. A match that you leave does not count. It is saved [on your computer](docs/record.md), and you can delete it there.
 
 ![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
+
+**Medals:** 24 of them, from bronze to pearl, and many are about the tide. New ones show on the result, and the page of your record says how far you are with each. [All medals and how to win them](docs/medals.md).
+
+![The medals: four ranks of six, some won and some with a bar for what is still missing](design/shots/medals-page.jpg)
 
 **Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
 
