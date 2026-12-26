@@ -85,7 +85,7 @@ public sealed partial class Match
         Array.Clear(_marked);
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air or Mover.Ship || World.IsSwimming(i)) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air or Mover.Ship || !World.Holds(i)) continue;
             bool soldiers = World.Kind[i] == Mover.Foot;
             if (!soldiers && World.TypeOf(i).Damage == 0) continue;
             for (int n = 0; n < Landmarks.Length; n++)

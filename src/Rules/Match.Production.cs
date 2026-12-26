@@ -44,7 +44,7 @@ public sealed partial class Match
         {
             if (!World.Alive[i]) continue;
             PlayerState player = Players[World.Player[i]];
-            player.Supply += World.TypeOf(i).Supply;
+            if (!World.IsCopy(i)) player.Supply += World.TypeOf(i).Supply;
             if (World.IsStopped(i)) continue;
             int power = World.TypeOf(i).Power;
             if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
@@ -282,6 +282,7 @@ public sealed partial class Match
             while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
             Players[ally].Money += Players[p].Money;
             Players[p].Money = 0;
+            World.EndCharms(p, ally);
             for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == p) World.Player[i] = (byte)ally;
             Tell(EventKind.PlayerOut, p, ally);
         }
@@ -329,6 +330,7 @@ public sealed partial class Match
             if (Setup.Players[p].Side != side) continue;
             while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
             (Players[p].Out, Players[p].Money) = (true, 0);
+            World.EndCharms(p);
         }
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side) World.Remove(i, EventKind.Destroyed);
         for (int v = 0; v < Owner.Length; v++) if (Owner[v] == side) (Owner[v], Taker[v], Capture[v]) = (-1, -1, 0);

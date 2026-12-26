@@ -49,6 +49,8 @@ public sealed class Weapon
 
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
+    /// <summary>It comes from the front and not from above, so a shield stops it.</summary>
+    public bool IsDirect => Flight is Flight.Instant or Flight.Beam or Flight.Bolt or Flight.Shell or Flight.Missile;
     /// <summary>It flies slowly enough to be shot down on its way.</summary>
     public bool CanBeStopped => Flight is Flight.Rocket or Flight.Missile or Flight.Drone;
     /// <summary>A dome swallows it. Light, lightning, bullets and what swims pass.</summary>

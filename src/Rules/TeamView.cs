@@ -116,6 +116,14 @@ public sealed class TeamView
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
     }
 
+    /// <summary>An own unit obeys an enemy from now on. It has no eyes for this side any more, and everybody saw it go.</summary>
+    internal void Lose(int unit)
+    {
+        Vision.Close(unit);
+        (_met[unit], _gone[unit], _fell[unit], _seenAt[unit]) = (true, false, false, _world.Tick);
+        (_lastX[unit], _lastY[unit], _lastHealth[unit]) = (_world.X[unit], _world.Y[unit], _world.Health[unit]);
+    }
+
     /// <summary>A new unit has the slot of an old one.</summary>
     /// <summary>This side is out of the match. It will not look any more, so nothing waits for it to find out what has fallen.</summary>
     internal void Leave() { for (int i = 0; i < _met.Length; i++) _gone[i] = true; }
@@ -165,7 +173,10 @@ public sealed class TeamView
     /// </summary>
     public int FoundWithin(int unit) =>
         _world.IsUnder(unit) ? _world.IsSilent(unit) ? _world.TypeOf(unit).Dives / 2 : _world.TypeOf(unit).Dives :
+        _world.IsBelow(unit) ? _world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin :
         _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
+        _world.IsLying(unit) ? _world.TypeOf(unit).Still :
+        _world.Storms.Count > 0 && _world.Kind[unit] != Mover.Fixed && _world.IsVeiled(unit) ? World.StormSight :
         _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
@@ -220,7 +231,7 @@ public sealed class TeamView
             {
                 _fell[i] = Witnessed(i);
                 _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
-                if (_fell[i]) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
+                if (_fell[i] && !world.IsCopy(i)) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
             }
         }
     }

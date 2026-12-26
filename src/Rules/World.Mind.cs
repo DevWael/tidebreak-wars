@@ -39,7 +39,7 @@ public sealed partial class World
         CountLanding();
         Array.Clear(_pending, 0, Count);
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
+            if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12 && !IsCopy(i) && Types.GunFor(Type[i], Type[Aim[i]]) != null) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
     }
 
 
@@ -61,6 +61,7 @@ public sealed partial class World
         bool free = order is OrderKind.None or OrderKind.AttackMove && Stances[i] != Stance.HoldFire;
         bool bursts = TypeOf(i).Ability.Use == AbilityUse.Burst && Auto[i];
         if (!free && !bursts) return;               // it does exactly what it was told
+        if (TypeOf(i).Guns.Length == 0 && LureOf(i) is >= 0 and var lure && CharmerOf(lure) != i) return; // a hypnotist who has found somebody looks away for nobody
         LookAround(i);
         bool contact = _seenCount > 0;
         if (contact)
@@ -71,6 +72,7 @@ public sealed partial class World
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
         if (bursts) ConsiderBurst(i);
         if (!free || TurnsRound(i)) return;
+        if (TypeOf(i).Rides && order == OrderKind.AttackMove) { CarryOn(i); return; } // it shoots while it rides past
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
@@ -110,7 +112,7 @@ public sealed partial class World
                     if (!Shows(i, other)) continue;
                     bool jams = TypeOf(other).Jams > 0 && TypeOf(i).IsDrone;
                     int range = jams ? JamsWithin(other) : ReachOf(other, i);
-                    if (Kind[i] == Mover.Foot && TypeOf(other).Crushes && _moved[other] && square < 22_000L * 22_000 && ComesAt(other, i)) _crusher = other;
+                    if (Kind[i] == Mover.Foot && !TypeOf(i).Stout && TypeOf(other).Crushes && _moved[other] && square < 22_000L * 22_000 && ComesAt(other, i)) _crusher = other;
                     int victim = Aim[other];
                     bool helps = victim == i || other == _attacker[i] && Tick - _lastHit[i] < 100 || victim >= 0 && DistanceBetween(i, victim) < 30_000L * 30_000;
                     bool matters = square < notice * notice || square < (range + 8000L) * (range + 8000L) || helps && Stances[i] != Stance.HoldGround;
@@ -366,6 +368,9 @@ public sealed partial class World
         if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
+        // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
+        if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }
+        if (ability.Effect == Effect.Storm) { if (WouldHide(i, ability.Radius)) UseAbility(i); return; }
         if (ability.Speed > 100)
         {
             if (!IsMoving(i) || StopsToFight(i)) return;
@@ -378,6 +383,15 @@ public sealed partial class World
         }
         // More fire: worth it when the target lasts longer than two more volleys, or when there are more of them.
         else if (Aim[i] >= 0 && (_inReach[i] > 1 || Health[Aim[i]] > 2 * Blow(i, Aim[i]))) UseAbility(i);
+    }
+
+    /// <summary>Whether a storm would hide an army: enough friends are near, and more of them than enemies, for those are not blind inside of it.</summary>
+    private bool WouldHide(int i, int radius)
+    {
+        long friends = 0, foes = 0;
+        for (int other = 0; other < Count; other++)
+            if (Alive[other] && Kind[other] is not (Mover.Fixed or Mover.Air) && DistanceBetween(i, other) < Square(radius) && (Team[other] == Team[i] || Shows(i, other))) if (Team[other] == Team[i]) friends += Strength(other); else foes += Strength(other);
+        return friends >= 1500 && friends > 2 * foes && !IsVeiled(i);
     }
 
     /// <summary>Whether a tank drives towards a unit.</summary>
