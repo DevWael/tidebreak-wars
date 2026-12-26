@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 LEVEL_ROOM = 15000          # m2 that never flood within 130 m: the command and 12 buildings with their streets (docs/rules.md)
 BUILDINGS = 12              # that many must really find a place beside the command, big ones too
-YARD_WALL = 90              # m from the walls of the command to the yard: the command builds no further
+YARD_WALL = 88              # m from the walls of the command to the yard: the command builds no further
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
 GUARD = 70                  # m: what the first turret reaches, and it stands at the front (weapons.csv, twin-lance). Every way of tanks into the base passes within its reach, or a start loses to whoever comes the other way: seen on Storm Coast, 3 to 17
 WAYS = 2                    # into every base, or one turret and one mine close it for good
@@ -553,7 +553,7 @@ class Check:
             if fit < BUILDINGS:
                 bad["town"].append(f"{who} has room for {fit} buildings beside the command")
             harbour = land.cell(s["harbour"])
-            wall = max(abs(harbour % land.wide - home % land.wide) - COMMAND[0] // 2 - YARD[0] // 2, abs(harbour // land.wide - home // land.wide) - COMMAND[1] // 2 - YARD[1] // 2) * 2
+            wall = round(math.hypot(max(0, abs(harbour % land.wide - home % land.wide) * 2 - COMMAND[0] - YARD[0]), max(0, abs(harbour // land.wide - home // land.wide) * 2 - COMMAND[1] - YARD[1])))     # slantwise, as Match.InReach
             site = land.site(YARD, harbour, spots, water=True)
             told["harbour"].append(str(wall))
             why = [f"the site of the yard is {site}"] * (site != "Fine") + [f"it lies {wall} m from the command"] * (wall > YARD_WALL)

@@ -44,8 +44,16 @@ internal static class MapCheck
             Say(many ? seconds is >= 60 and <= 110 : seconds is >= 45 and <= 75, $"{who}: a tank needs {seconds} s to {(many ? $"its nearest neighbour, {near + 1}," : "the enemy's base")} at Ebb");
             int level = cells.Count(c => map.Between(c, home) < 130_000L * 130_000 && map.NeverCloses(Mover.Land, c) && map.Ground[c] > Tide.FloodLevel && map.CanPark(Mover.Land, c) && !map.IsRamp(c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, home)) * 4;
             Say(level >= 15_000 && map.SiteFor(command, home, false, 0) == Site.Fine, $"{who}: {level} m² of level ground that never floods within 130 m, the command stands on {map.FootingOf(command, home)}");
-            long wall = Math.Max(Math.Abs(harbour % map.Width - home % map.Width) - command.Wide / 2 - yard.Wide / 2, Math.Abs(harbour / map.Width - home / map.Width) - command.Deep / 2 - yard.Deep / 2) * 2L;
-            Say(map.SiteFor(yard, harbour, false, 0) == Site.Fine && wall <= 90 && map.Region(Mover.Ship, harbour) == map.Region(Mover.Ship, map.Home(side, Mover.Ship)), $"{who}: a yard in the harbour is {map.SiteFor(yard, harbour, false, 0)}, {wall} m from the command");
+            // The computers look for a place around the harbour in steps of two cells. The distance counts from wall to wall and slantwise, see Match.InReach.
+            int yards = 0;
+            for (int dy = -12; dy <= 12; dy += 2)
+                for (int dx = -12; dx <= 12; dx += 2)
+                {
+                    int at = harbour + dy * map.Width + dx;
+                    long across = Math.Max(0, Math.Abs(at % map.Width - home % map.Width) * 2 - command.Wide - yard.Wide), along = Math.Max(0, Math.Abs(at / map.Width - home / map.Width) * 2 - command.Deep - yard.Deep);
+                    if (map.SiteFor(yard, at, false, 0) == Site.Fine && across * across + along * along <= 88 * 88) yards++;
+                }
+            Say(yards >= 8 && map.Region(Mover.Ship, harbour) == map.Region(Mover.Ship, map.Home(side, Mover.Ship)), $"{who}: the yard has {yards} places in and around the harbour, near enough to the command");
             Say(map.CanPark(Mover.Land, map.Front(side)) && map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0) == Site.Fine, $"{who}: a turret at the front is {map.SiteFor(types[types.Find("sentinel-turret")], map.Front(side), false, 0)}");
             foreach ((string name, int tick) in _phases)
             {
