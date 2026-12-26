@@ -66,9 +66,7 @@ public sealed partial class Builder
     private int Dying(int player)
     {
         if (Knob(13, 1) == 0 || _world.Tick < 8 * Minute || _world.Tick - LookedAt(HomeOf(player)) > 3 * Minute) return 0;
-        int cores = 0;
-        foreach ((int enemy, int _) in Enemies()) if (_world.Player[enemy] == player && _world.TypeOf(enemy).IsCore) cores++;
-        return cores > 2 ? 0 : player == _rival ? 450 : 150;
+        return KnownCores(player) > 2 ? 0 : player == _rival ? 450 : 150;
     }
 
     /// <summary>Whether tanks get to its rival at every tide.</summary>
@@ -159,6 +157,17 @@ public sealed partial class Builder
         return best;
     }
 
+    private int _struckAt = -1, _struckWith, _coresThen; // the last attack from an assembly: at whom, how strong, and what he had then
+
+    private int KnownCores(int player) => Enemies().Count(e => _world.Player[e.Unit] == player && _world.TypeOf(e.Unit).IsCore);
+
+    /// <summary>
+    /// The strength it waits for at the assembly. An attack with even forces loses everything and one with a clear lead
+    /// hardly anything, and it cannot see what stands in his base. So it learns from the last one: when that destroyed
+    /// nothing that makes something, the next is larger by two fifths, and otherwise fewer will do.
+    /// </summary>
+    private int Lesson() => _struckAt != _rival ? 30 : KnownCores(_rival) < _coresThen ? Math.Max(20, _struckWith * 8 / 10) : Math.Min(Knob(8, 90), _struckWith * 14 / 10);
+
     /// <summary>Those who gather wait at the assembly until enough are there, or until they have waited for long.</summary>
     /// <returns>The idle ones who have to be sent on.</returns>
     private int[] Gather(int[] part)
@@ -172,8 +181,9 @@ public sealed partial class Builder
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
-        if (strength >= Math.Clamp(FearedThere(), 15, Knob(8, 30)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 120) * Second)
+        if (Knob(14, 1) == 1 ? strength >= Lesson() || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 300) * Second : strength >= Math.Clamp(FearedThere(), 15, Knob(8, 30)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 120) * Second)
         {
+            (_struckAt, _struckWith, _coresThen) = (_rival, strength, KnownCores(_rival));
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;
         }
@@ -193,40 +203,6 @@ public sealed partial class Builder
         foreach (int i in group) _gathers[i] = true;
         Give(OrderKind.AttackMove, _assembly, group, cautious: true);
         return true;
-    }
-
-    /// <summary>Whether a unit is an attack drone that is kept for a swarm.</summary>
-    private bool Swarms(int unit) => _presses && Knob(15, 1) == 1 && _world.Tick > SwarmsFrom && _world.TypeOf(unit) is { IsDrone: true, Damage: > 0 };
-
-    private const int SwarmsFrom = 14 * Minute;
-    private const int InTime = 20 * Second;         // a swarm is large enough to destroy its target in this time
-
-    /// <summary>
-    /// Neither tanks nor turrets hit a drone, but with an army they die of whatever they meet first. So they wait until enough
-    /// are together to destroy one of the buildings that make things, and then all fly at that one, and on to the next. Each
-    /// battery that they know of on the way asks for some more of them.
-    /// </summary>
-    private void Swarm()
-    {
-        foreach (int i in _mine) if (_role[i] == Post.Swarm && _world.Order[i] == OrderKind.None && _world.Tick - _sentAt[i] > 2 * Second) _role[i] = Post.Army;
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && Swarms(i) && _world.Health[i] > _world.TypeOf(i).Health * 60)];
-        if (ready.Length < 3) return;
-        const long near = 150_000L * 150_000;
-        int middle = ready.MaxBy(i => ready.Count(o => _world.DistanceBetween(i, o) < near));
-        ready = [.. ready.Where(i => _world.DistanceBetween(i, middle) < near)];
-        UnitType drone = _world.TypeOf(middle);
-        int from = _world.CellOf(middle), best = -1, fewest = int.MaxValue;
-        foreach ((int enemy, int at) in Enemies())
-        {
-            if (_world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsCore: true } type || _world.Types.GunFor(drone.Index, type.Index) is not { } gun) continue;
-            long blow = _world.Types.Blow(drone.Index, type.Index) * (long)gun.HitChance / 100 * (drone.OneWay ? drone.Figures : Math.Max(1, InTime / gun.Reload));
-            if (blow <= 0) continue;
-            int needed = (int)((type.Health * 100 + blow - 1) / blow) + Flak(from, at) / Knob(16, 450);
-            if (needed < fewest) (fewest, best) = (needed, enemy);
-        }
-        if (best < 0 || fewest > ready.Length) return;
-        foreach (int i in ready) (_role[i], _sentAt[i]) = (Post.Swarm, _world.Tick);
-        _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(best), [.. ready.Select(_world.IdOf)]));
     }
 
     /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>
