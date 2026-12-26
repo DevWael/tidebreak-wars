@@ -243,6 +243,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Color colour = route.Legs[n].Risk == Risk.None ? Of(route.Legs[n].Kind) : Danger;
                 DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
             }
+        if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         // Where a strike will hit, for everybody, and where fallout lies.
         foreach (StrikeState strike in now.Strikes)
         {

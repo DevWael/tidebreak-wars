@@ -79,6 +79,8 @@ public sealed class Narrator(NarratorMemory? memory = null)
         new("unit_lost", 2, Matter.Small, 90, Group: "lost"), new("ship_lost", 1, Matter.Small, 90, "unit_lost", "lost"), new("air_lost", 1, Matter.Small, 90, "unit_lost", "lost"),
         new("building_lost", 1, Matter.Grave, 30), new("command_lost", 1, Matter.Grave, 0, "building_lost"), new("capturing", 1, Matter.Grave, 20), new("captured", 1, Matter.News, 5),
         new("hacked", 1, Matter.Grave, 30), new("hack_over", 1, Matter.News, 20), new("promoted", 1, Matter.Small, 90),
+        // Survival.
+        new("wave_coming", 1, Matter.News, 60), new("great_wave", 1, Matter.Grave, 60, "wave_coming"), new("goal_reached", 1, Matter.First, 0, "victory"),
         // The base.
         new("arrived", 1, Matter.Small, 60, Group: "arrived"), new("vehicles", 1, Matter.Small, 60, Group: "arrived", File: "arrived", First: 1), new("arrived_ship", 1, Matter.Small, 60, "arrived", "arrived"), new("arrived_air", 1, Matter.Small, 60, "arrived", "arrived"),
         new("special_ready", 1, Matter.News, 120, "arrived"), new("ready", 2, Matter.News, 30), new("built", 2, Matter.Small, 60),

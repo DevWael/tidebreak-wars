@@ -453,7 +453,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
         2 => [.. MatchChoice.Maps.Select(m => m.Title)],
-        _ => [nameof(MatchMode.Bases), nameof(MatchMode.Vents)],
+        _ => [nameof(MatchMode.Bases), nameof(MatchMode.Vents), PlayedMatch.Survival],
     };
 
     /// <summary>The name of a country, level, map or kind of match. What this version does not know is named as it is saved.</summary>
@@ -674,7 +674,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
                     DrawRect(new Rect2(start + n * wide * 1.5f, foot - high, wide, high), n <= rank ? Menu.Gold : new Color(1, 1, 1, 0.13f));
                 }
             }
-            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
+            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : key == PlayedMatch.Survival ? "shield" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
         }
     }

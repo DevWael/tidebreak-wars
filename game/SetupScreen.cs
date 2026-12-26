@@ -120,7 +120,9 @@ public sealed partial class SetupScreen : Control
         HBoxContainer head = Menu.Row(panel, 12);
         _computers = Menu.Heading(head, "", 28, Look.TeamColour[1]);
         Menu.Gap(head);
-        _more = Menu.Key(head, "More players", OpenPlayers, 0, 38, size: 19, icon: "plus");
+        _survival = Menu.Key(head, "Survival", () => { MatchChoice.SetSurvival(!MatchChoice.Survival); Callable.From(Build).CallDeferred(); }, 0, 38, size: 19, icon: "shield", option: true);
+        _survival.Name = "Survival";
+        _more = Menu.Key(head, "More players", () => { if (MatchChoice.Survival) OpenFriend(); else OpenPlayers(); }, 0, 38, size: 19, icon: "plus");
         _more.Name = "Players";
         _opponent = new OpponentKey { CustomMinimumSize = new Vector2(0, _tight ? 62 : 72), Name = "Opponent" };
         _opponent.Pressed += () => { Main.Click(); if (MatchChoice.Many) OpenPlayers(); else ChooseOpponent(); };
@@ -131,7 +133,7 @@ public sealed partial class SetupScreen : Control
         panel.AddChild(levels);
         // Of several computers each may have its own level. Then none of these is down.
         var group = new ButtonGroup { AllowUnpress = true };
-        _levels = [.. Enum.GetValues<BotLevel>().Select(level => Menu.Option(levels, level.ToString(), (MatchChoice.Bases ? WithBases : ForVents)[(int)level], false, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62))];
+        _levels = [.. Enum.GetValues<BotLevel>().Select(level => Menu.Option(levels, level.ToString(), MatchChoice.Survival ? WavesAt(level) : (MatchChoice.Bases ? WithBases : ForVents)[(int)level], false, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62))];
     }
 
     public void ChooseOpponent()
@@ -195,10 +197,11 @@ public sealed partial class SetupScreen : Control
     public void OpenRules()
     {
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
-        bool bases = MatchChoice.Bases;
+        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many || MatchChoice.Survival ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
         Rule(body, "Kind of match", "",
-            [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases, () => MatchChoice.SetBases(true)),
+            [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
+             ("Survival", "Build a base and hold it against 20 waves, and then as many as you can. About an hour", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
              ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 6 to 8 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
@@ -227,7 +230,7 @@ public sealed partial class SetupScreen : Control
                 {
                     choose();
                     // The kind of match decides whether there are weapons to choose from.
-                    if (MatchChoice.Bases != bases) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
+                    if (MatchChoice.Bases != bases || MatchChoice.Survival != survival) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
                 }, options.Length > 3 ? 106 : options.Length > 2 ? 88 : 68);
                 (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
             }
@@ -324,6 +327,7 @@ public sealed partial class SetupScreen : Control
     {
         foreach ((string id, FlagKey key) in _own) key.Mark(id == MatchChoice.Country);
         foreach (ShoreKey key in _shores) key.Mark();
+        if (MatchChoice.Survival) MarkBestWaves();
         Nation own = Nation.Find(MatchChoice.Country)!;
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
@@ -334,9 +338,11 @@ public sealed partial class SetupScreen : Control
         for (int n = 0; n < _levels.Length; n++) _levels[n].SetPressedNoSignal(plays.Length == 1 && (int)plays[0]! == n);
         _computers.Text = many && computers > 1 ? "THE COMPUTERS" : "THE COMPUTER";
         _more.Text = many ? "PLAYERS" : "MORE PLAYERS";
+        _survival.SetPressedNoSignal(MatchChoice.Survival);
         if (many) _opponent.Show($"{computers + 1} players", MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
         else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
         _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
+        if (MatchChoice.Survival) RefreshSurvival(own);
         _mapName.Text = MatchChoice.Map.ToUpper();
         _mapAbout.Text = MatchChoice.Plan.About;
         _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
@@ -347,6 +353,7 @@ public sealed partial class SetupScreen : Control
         ((Label)_starts[1]).Text = $"{places} starts, dealt by chance";
         _marks.QueueRedraw();
         _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
+        if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";

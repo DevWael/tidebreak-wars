@@ -91,6 +91,7 @@ public partial class Battle : Node3D
         Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
         _memory = saved?.Memory;
         _narrator = new Narrator(_memory?.Narrator);
+        _goalTold = Match.Survival is { Won: true };
         _talk = _memory?.Talk ?? new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
@@ -279,6 +280,7 @@ public partial class Battle : Node3D
         HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
+        NoteTheGoal();
         if (Watching) _orders.Clear();
         Greet();
         return true;

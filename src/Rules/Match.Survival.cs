@@ -27,7 +27,7 @@ public readonly record struct SurvivalLevel(int Money, int First, int Break)
     public static SurvivalLevel Of(BotLevel level) => level switch
     {
         BotLevel.Easy => new(700, 270, 80),
-        BotLevel.Medium => new(1000, 240, 70),
+        BotLevel.Medium => new(1150, 240, 70),
         BotLevel.Hard => new(1500, 210, 60),
         _ => new(2300, 180, 50),
     };
@@ -445,6 +445,7 @@ public sealed partial class Match
         int i = World.Add(type, (byte)Raider, from);
         if (i < 0) return;
         waves.Left++;
+        Players[Raider].Earn(TypeAt(i).Cost, World.Tick); // what the waves have cost him: the result compares it
         // Late waves are old hands.
         World.Rank[i] = Math.Clamp((waves.Wave - 12) / 5, 0, World.Ranks);
         World.Auto[i] = true;

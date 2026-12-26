@@ -46,7 +46,7 @@ public static partial class MatchChoice
     public static void SetCountry(string id) { Country = id; Save(); }
     /// <summary>Of the computer in a match of two.</summary>
     public static void SetEnemy(string id) { (_level, _enemy, _several) = (Level, id, false); Save(); }
-    public static void SetBases(bool bases) { Bases = bases; Save(); }
+    public static void SetBases(bool bases) { (Bases, Survival) = (bases, false); Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     /// <summary>For every computer that plays on this map.</summary>
     public static void SetLevel(BotLevel level)
@@ -73,6 +73,7 @@ public static partial class MatchChoice
     /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
     public static MatchSetup Setup(ulong seed)
     {
+        if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
         return Near(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea });
     }
@@ -104,6 +105,9 @@ public static partial class MatchChoice
         _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
+        Survival = file.GetValue("match", "survival", false).AsBool();
+        Bases |= Survival;
+        Friend = Enum.TryParse(file.GetValue("match", "friend", "").AsString(), out BotLevel friend) && Enum.IsDefined(friend) ? friend : null;
         ReadSeats(file.GetValue("match", "players", "").AsString());
         _several = file.GetValue("match", "many", false).AsBool();
 
@@ -113,7 +117,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString()), ("many", _several), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString()), ("many", _several), ("survival", Survival), ("friend", Friend?.ToString() ?? "none"), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

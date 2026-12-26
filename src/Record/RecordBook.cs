@@ -60,6 +60,12 @@ public sealed class RecordBook
     // A match that was loaded and played to its end again has another time, but the same number. The first end is the one that counts.
     private bool IsNew(PlayedMatch match)
     {
+        // Only survival has two ends: the victory after the last wave that counts, and the real one of who went on.
+        if (match.Id != null && !_known.Contains((match.Ended, match.Seed)) && _matches.FindIndex(m => m.GoesOn && m.Id == match.Id) is >= 0 and var before && match.Waves >= _matches[before].Waves)
+        {
+            _matches.RemoveAt(before);
+            _ids.Remove(match.Id);
+        }
         if (match.Id != null && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return false;
         if (match.Id != null) _ids.Add(match.Id);
         return true;
@@ -151,8 +157,11 @@ public sealed class RecordBook
     {
         if (!match.MakesSense) { Trouble = "Your last match was not saved: its facts make no sense."; return []; }
         if (_unread) Open();
+        PlayedMatch? first = match.Id == null ? null : _matches.Find(m => m.GoesOn && m.Id == match.Id); // told already, up to there
+        _told = first == null ? [] : [.. WonBy(first)];
         if (!IsNew(match)) return [];
         Best[] news = _unread ? [] : Best.Of(_matches, match);
+        if (first != null) news = first.Waves == match.Waves ? [] : [.. news.Where(n => n.Kind == BestKind.Waves)];
         _matches.Add(match);
         (_tally, _medals) = (null, null);
         _waiting.Add(match.Line());
@@ -161,7 +170,8 @@ public sealed class RecordBook
     }
 
     /// <summary>The medals that this match has brought. None while the matches before it are not known.</summary>
-    public Medal[] WonBy(PlayedMatch match) => _unread ? [] : [.. Medals.Where(m => ReferenceEquals(m.Won, match)).Select(m => m.Medal)];
+    public Medal[] WonBy(PlayedMatch match) => _unread ? [] : [.. Medals.Where(m => ReferenceEquals(m.Won, match)).Select(m => m.Medal).Except(_told)];
+    private Medal[] _told = [];
 
     /// <summary>Tries again what did not work before: to open the file, and to save what is not in it yet.</summary>
     public void Retry()

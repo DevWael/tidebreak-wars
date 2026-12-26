@@ -56,8 +56,14 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
 
     /// <summary>Survival: a player, alone or with a computer as a friend, against waves of a level.</summary>
     /// <param name="player">The level of the computer in the place of the player, for tests and measurements. Null: a person.</param>
-    public static MatchSetup Survive(ulong seed, string map, BotLevel waves, BotLevel? player = null, BotLevel? friend = null) =>
-        new(seed, friend is { } ally ? [new(0, player), new(0, ally), new(1, waves)] : [new(0, player), new(1, waves)], Map: map, Mode: MatchMode.Bases, Survival: true);
+    public static MatchSetup Survive(ulong seed, string map, BotLevel waves, BotLevel? player = null, BotLevel? friend = null)
+    {
+        // The player gets any start place, and his friend one beside him.
+        int places = MapFile.Plan(map).Starts.Length;
+        int? start = places == 2 ? null : (int)((seed * 0x9E3779B97F4A7C15UL >> 33) % (ulong)places);
+        PlayerSetup own = new(0, player, Start: start), all = new(1, waves);
+        return new(seed, friend is { } ally ? [own, new(0, ally), all] : [own, all], Map: map, Mode: MatchMode.Bases, Survival: true);
+    }
 
     /// <summary>One against one, each with a base.</summary>
     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };

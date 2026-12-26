@@ -122,6 +122,8 @@ public sealed class Snapshot
     /// <summary>Strikes on their way or at work. Everybody sees where they will hit.</summary>
     public readonly List<StrikeState> Strikes = [];
     public int Count, Tick, Winner, LeadChanges;
+    /// <summary>The waves of a match of survival, or null.</summary>
+    public WaveView? Wave { get; private set; }
 
     public Snapshot(Match match)
     {
@@ -230,6 +232,7 @@ public sealed class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        Wave = WaveView.Of(match);
         Hacks.Clear();
         for (int i = 0; i < Count; i++)
         {

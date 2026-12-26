@@ -149,6 +149,13 @@ public partial class Main : Node
     {
         ulong seed = demo ? 3 : NewSeed();
         if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
+        // Development only: --survival, with --friend=Medium, --map=NAME and --sea=Slow.
+        if (OS.GetCmdlineUserArgs().Contains("--survival"))
+        {
+            BotLevel? friend = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--friend="))?[9..] is { } ally ? Enum.Parse<BotLevel>(ally, true) : null;
+            MatchSetup survive = MatchSetup.Survive(seed, WantedMap ?? MatchChoice.FirstMap, level, demo ? BotLevel.Admiral : null, friend);
+            return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow }, open);
+        }
         BotLevel? blue = demo ? BotLevel.Medium : null;
         return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
     }
@@ -219,6 +226,7 @@ public partial class Main : Node
         _battle.FellOut += ShowOut;
         Battle battle = _battle;
         battle.SideFell += () => { battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
+        battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
         if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
@@ -398,6 +406,7 @@ public partial class Main : Node
         var pause = new PauseScreen(_battle);
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
+        pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
         pause.Restart += () => LoadMatch(_battle.Match.Setup);
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
@@ -472,21 +481,22 @@ public partial class Main : Node
             $"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}. Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.\n" +
             (battle.Match.Bots.Count > 0 && !Sides.Many ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
-            $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
+            $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : battle.Match.Survival is { } waves ? $"survival, {waves.Survived} waves" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
-        (Best[] news, Medal[] medals) = battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
             var result = new ResultScreen(battle, news, medals);
-            bool teams = battle.Match.Players.Length > 2;
+            bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Harder += () =>
             {
                 if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
                 if (MatchChoice.Many) MatchChoice.Raise();
+                if (battle.Match.Survival != null) MatchChoice.SetLevel(battle.Level + 1);
                 LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
             };
             result.Home += ShowHome;
