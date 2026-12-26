@@ -55,7 +55,7 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Storm Coils are charged by Sappers until the Volt Trooper is there | He comes with 29b. One more row in `bonds.csv` lets him do it as well |
 | The burning mirror of the Pharos has no weakness for dust | Clouds do not stop beams in the rules yet. Many small targets do beat it |
 | The Winter Tower is not weak against fire | Nothing thaws in the rules, so the text does not say it |
-| Vanishing Gun: 220 damage and 1,500 in place of 330 and 1,250 | France won 83% with it: its bonus for reach helps a gun of 88 m twice |
+| Vanishing Gun: 220 damage and 1,500 in place of 330 and 1,250, and the reach of France 7% further in place of 8% | France won 83% with it, and later 62%: its bonus helps a gun of 88 m most |
 | Pulse Array: 60 damage every 7 s for 900, before 24 every 8 s for 1,150 | The United States won 34%: it did nothing alone |
 | Windmill Coil: 115 damage, 1,200 health, 900 | Ukraine won 38 to 41% |
 | Fire Gate 550 in place of 450 | It stood in nearly every base |
