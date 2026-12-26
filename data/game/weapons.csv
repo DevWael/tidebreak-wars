@@ -41,7 +41,7 @@ pulse-wave,Pulse,energy,60,1,0,7000,70,0,96,0,bolt,220000,9000,0,0,130,150,110,6
 vanishing-shells,190 mm shells,ap,220,1,0,5500,88,14,88,0,shell,460000,0,0,50,100,150,120,0,0,,
 watch-guns,Four 57 mm guns,ap,56,4,150,2200,70,0,88,0,bolt,420000,0,0,100,120,150,110,0,0,,
 windmill-lightning,Lightning,energy,115,1,0,2600,66,0,96,0,lightning,0,0,0,120,130,100,100,0,0,,jumps=2 over=18 keeps=70
-cold-stream,Stream of cold,energy,13,1,0,500,48,0,100,0,flame,0,4000,0,120,130,150,80,0,0,cold,
+cold-stream,Stream of cold,energy,22,1,0,500,48,0,100,0,flame,0,4000,0,120,130,150,80,0,0,cold,
 firework-rockets,Firework rockets,he,26,16,100,9000,82,8,80,0,rocket,60000,3500,9000,120,110,60,60,120,100,,
 burning-mirror,Burning mirror,energy,24,1,0,500,80,0,96,0,beam,0,0,0,60,110,150,130,0,0,,heats=8 hottest=300
 tunnel-cannon,105 mm gun,ap,150,1,0,2300,64,0,85,0,shell,440000,0,0,70,100,150,120,0,0,,

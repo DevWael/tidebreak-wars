@@ -307,7 +307,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Flak Tower** | 950 | 17 s | 1,700 heavy | — | 110 m | Command Bastion | Drill Hall |
 | **Storm Coil** | 1,050 | 18 s | 1,500 heavy | — | 75 m | Command Bastion | Tech Works |
 | **Siege Mortar** | 1,600 | 24 s | 1,300 heavy | — | 60 m | Command Bastion | Tech Works |
-| **Fire Gate** | 550 | 10 s | 1,500 heavy | — | 50 m | Command Bastion | Drill Hall |
+| **Fire Gate** | 600 | 10 s | 1,500 heavy | — | 50 m | Command Bastion | Drill Hall |
 
 - **Pillbox.** A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
   - 88 mm gun: 150 ap every 2.2 s, 62 m. Damage a second: 17 to infantry, 68 to light vehicles, 68 to tanks, 68 to ships.
@@ -420,14 +420,14 @@ What a country has besides that of its union, or instead of it. Where a building
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Furnace** | 1,200 | 20 s | 1,250 heavy | 6 m/s | 75 m | War Hangar | Radar Uplink |
-| **Winter Tower** | 950 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
+| **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
 
 - **Furnace.** Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
   - Beware: Whoever reaches further. It has to come close and stand to fire.
   - Ebb: Breaks a line on the flats. Flood: Keep it on high ground, near a ramp.
 - **Winter Tower.** A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
-  - Stream of cold: 13 energy every 0.5 s, 48 m, 4 m blast. Damage a second: 20 to infantry, 26 to light vehicles, 32 to tanks, 26 to ships.
+  - Stream of cold: 22 energy every 0.5 s, 48 m, 4 m blast. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
   - Beware: Whoever shoots from further than 48 m, and aircraft.
   - Ebb: Whoever freezes on the flats waits there for the sea. Flood: Reaches hovercraft and ships that come close.
 

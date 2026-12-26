@@ -414,8 +414,9 @@ public sealed partial class World
         {
             hash.Add(IdOf(i));
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
-            if (_store[i] != 0) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
-            if (_heatOn[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
+            if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
+            if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
+            if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));
             if (_bondDamage[i] != 0 || _bondRange[i] != 0 || _fed[i]) hash.Add((long)_bondDamage[i] << 32 | (uint)(_bondRange[i] << 1) | (_fed[i] ? 1u : 0));
             if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a storm of ash was, so that other matches keep their number
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
