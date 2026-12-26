@@ -14,6 +14,7 @@ public sealed partial class Match
     private const int TakeEvery = 4;            // ticks between two looks at who stands where
     private const int GunBack = 90 * Tide.TicksPerSecond;   // until a gun that was shot down stands again
     private const int GunQuiet = 60_000;        // mm: not while enemies are this near
+    private const int GunComes = 30 * Tide.TicksPerSecond;  // a new owner gets the missing ones one by one, so that the others have time to answer
     private const int GunStarts = 50;           // percent of its health
     private const int FortSight = 100_000, FortressSight = 140_000;
     private const int HealAll = 100, HealNear = 500;        // soldiers with a hospital, in 1/10000 of their health in a second
@@ -127,10 +128,10 @@ public sealed partial class Match
     /// <summary>A place has a new master, or none. The guns that still stand change sides with it.</summary>
     private void GivePlace(Landmark place, int player)
     {
-        bool first = place.Owner < 0;
         (place.Owner, place.Taker, place.Taken, place.Contested) = (player, -1, 0, false);
         // What it hears belongs to who holds it: it begins to listen for him.
         place.NextLook = World.Tick + ListenEvery / 4;
+        int missing = 0;
         for (int g = 0; g < place.Posts.Length; g++)
         {
             int gun = World.SlotOf(place.Guns[g]), health = gun >= 0 ? World.Health[gun] : 0;
@@ -138,12 +139,12 @@ public sealed partial class Match
             place.Guns[g] = -1;
             if (player < 0) continue;
             if (gun >= 0) PutGun(place, g, health);
-            else place.GunFrom[g] = first ? World.Tick : World.Tick + GunBack / 2;
+            else place.GunFrom[g] = World.Tick + GunComes * ++missing;
         }
     }
 
-    /// <summary>For tests and pictures: a player has a place from now on.</summary>
-    internal void HandTo(Landmark place, int player) => GivePlace(place, player);
+    /// <summary>For tests and pictures: a player has a place from now on, with its guns.</summary>
+    internal void HandTo(Landmark place, int player) { GivePlace(place, player); Array.Fill(place.GunFrom, World.Tick); }
 
     /// <summary>The one who held it is out. An ally goes on with it, or it is free again.</summary>
     private void FindHeir(Landmark place)

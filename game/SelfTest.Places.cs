@@ -86,10 +86,10 @@ public partial class SelfTest
         for (int n = 0; n < 6; n++) world.Add(world.Types.Find("engineers"), Battle.Player, castle + 2 + n % 3 + n / 3 * Map.Width);
         battle.LookFrom(new Vector2(battle.SpotOf(fort).X, battle.SpotOf(fort).Z), 190, 0);
         await Until(() => battle.Now.Places[fort].Holder == 0, 600);
-        battle.SkipTo(battle.Now.Tick + 100);
+        battle.SkipTo(battle.Now.Tick + 2 * 30 * Tide.TicksPerSecond + 40); // the guns come one by one, every 30 s
         await Frames(4);
         int[] guns = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && world.Types[battle.Now.Type[i]].Id == "fort-gun")];
-        Check("engineers take the fortress in a few seconds, and its guns are manned", battle.Now.Places[fort].Holder == 0 && guns.Length >= 2, $"{guns.Length} guns");
+        Check("engineers take the fortress in a few seconds, and its guns come one by one", battle.Now.Places[fort].Holder == 0 && guns.Length >= 2, $"{guns.Length} guns");
         Shoot("places-fortress");
         await Click(On(battle.Now.Place[guns[0]] + Vector3.Up), MouseButton.Left);
         await Frames(3);

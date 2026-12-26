@@ -129,7 +129,7 @@ public sealed partial class Builder
     private int WorthOf(Landmark place) => place.Kind switch
     {
         LandmarkKind.OilRig => 100,
-        LandmarkKind.Fortress => 90,
+        LandmarkKind.Fortress => 160,
         LandmarkKind.Fort => 80,
         LandmarkKind.Hospital => 40 + Math.Min(40, 4 * _mine.Count(i => _world.Kind[i] == Mover.Foot)),
         LandmarkKind.RadioMast => 55,
@@ -149,8 +149,9 @@ public sealed partial class Builder
             Landmark place = _match.Landmarks[n];
             int holder = _match.HolderOf(place);
             if (holder == _side || holder >= 0 && !habits.Takes || tick < _placeWait[n] || PartyOf(n).Length > 0 || !View.Knows(place.Cell) && Metres(Base, place.Cell) > 600 && _level < BotLevel.Hard) continue;
-            // Weaker players only think of what is on their own side of the map.
-            if (_level < BotLevel.Hard ? !IsNear(place.Cell) : Far(Base, place.Cell) * 6 / 10 > Far(EnemyHome(place.Cell), place.Cell)) continue;
+            // Easy only thinks of its own side of the map. The others also go for what is a quarter or 40% further for them than for an
+            // enemy (these are squares): with a sharp line one of two neighbours would leave the fortress between them to the other.
+            if (Far(Base, place.Cell) * (_level switch { BotLevel.Easy => 90, BotLevel.Medium => 64, _ => 50 }) / 100 > Far(EnemyHome(place.Cell), place.Cell)) continue;
             if (IsForAlly(place.Cell, -1) || AllyIsThere(place)) continue;
             int danger = DangerAt(place.Cell);
             if (danger > 0 && Need(danger) > spare) continue;
@@ -158,6 +159,8 @@ public sealed partial class Builder
             // A rig on the flats can only be taken while it is dry. They swim there if they have to.
             if (!IsDryFrom(place.Cell, tick + walk)) continue;
             long worth = WorthOf(place) * 1000L / (250 + way) * (holder < 0 ? 10 : _rival >= 0 && holder == _world.SideOf(_rival) ? 9 : 6) / (10 + danger);
+            // First what an enemy can have just as soon; what lies behind the own base does not run away.
+            if (holder < 0 && _level > BotLevel.Easy && Far(EnemyHome(place.Cell), place.Cell) * 64 / 100 < Far(Base, place.Cell)) worth = worth * 3 / 2;
             if (worth > most) (most, best) = (worth, n);
         }
         if (best < 0) return;
