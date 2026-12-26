@@ -457,7 +457,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     };
 
     /// <summary>The name of a country, level, map or kind of match. What this version does not know is named as it is saved.</summary>
-    private static string NameOf(int group, string key) => (group, key) switch
+    internal static string NameOf(int group, string key) => (group, key) switch
     {
         (0, "") => "No country",
         (0, _) => Nation.Find(key)?.Name ?? CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key.Replace('-', ' ')),
@@ -555,18 +555,18 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     /// <summary>Without the year when it is this one.</summary>
     private static string Short(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? local.ToString("d MMM", CultureInfo.InvariantCulture) : Date(when);
     /// <summary>The day and the hour, or for another year the day and the year.</summary>
-    private static string Moment(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? local.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture) : Date(when);
+    internal static string Moment(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? local.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture) : Date(when);
 
     /// <summary>Words that end in dots when there is no room for all of them.</summary>
-    private static Label Cut(Label label)
+    internal static Label Cut(Label label)
     {
         (label.SizeFlagsHorizontal, label.ClipText, label.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
         return label;
     }
 
-    private static void Right(Label label, int wide) => (label.HorizontalAlignment, label.CustomMinimumSize) = (HorizontalAlignment.Right, new Vector2(wide, 0));
+    internal static void Right(Label label, int wide) => (label.HorizontalAlignment, label.CustomMinimumSize) = (HorizontalAlignment.Right, new Vector2(wide, 0));
 
-    private static (ScrollContainer Scroll, VBoxContainer List) Scroll(VBoxContainer into, int gap)
+    internal static (ScrollContainer Scroll, VBoxContainer List) Scroll(VBoxContainer into, int gap)
     {
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
         into.AddChild(scroll);

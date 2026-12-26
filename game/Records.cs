@@ -24,7 +24,7 @@ public static class Records
     public static (Best[] News, Medal[] Medals) Save(Battle battle)
     {
         if (Settings.Recording == Recording.Off || battle.Match.Winner < 0 && !battle.Match.IsOut(battle.Side) || battle.Match.Setup.Players[Battle.Player].Computer != null) return ([], []);
-        PlayedMatch match = PlayedMatch.Of(battle.Match, Battle.Player, [.. Enumerable.Range(0, battle.Match.World.Sides).Select(battle.Course.MostVents)], DateTime.UtcNow, Main.Version, battle.OrdersGiven, battle.Witness.Deeds);
+        PlayedMatch match = PlayedMatch.Of(battle.Match, Battle.Player, [.. Enumerable.Range(0, battle.Match.World.Sides).Select(battle.Course.MostVents)], DateTime.UtcNow, Main.Version, battle.OrdersGiven, battle.Witness.Deeds, battle.Id, battle.WentBack);
         Best[] news = Book.Add(match);
         if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
         return Settings.Recording == Recording.Quiet ? ([], []) : (news, Book.WonBy(match));

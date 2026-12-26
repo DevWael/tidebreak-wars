@@ -185,7 +185,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 
     /// <summary>What has several keys for one thing takes one line.</summary>
     private static readonly (string Name, Act[] Acts)[] Together =
-        [("Move the view", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster])];
+        [("Move the view", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster]), ("Quick save, quick load", [Act.QuickSave, Act.QuickLoad])];
 
     /// <summary>Shorter names, so that every one takes one line.</summary>
     private static readonly Dictionary<Act, string> Short = new()

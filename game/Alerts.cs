@@ -89,6 +89,13 @@ public sealed class Alerts(Battle battle)
 
     private readonly HashSet<Mover> _seen = [];
 
+    /// <summary>For a save. Without it the news would be gone, and a danger that the player has seen would be told again.</summary>
+    public AlertsMemory Kept
+    {
+        get => new() { All = _all, Step = _step, Stepped = _stepped, Shown = Shown, Clock = Clock, Seen = _seen };
+        init { _all.AddRange(value.All); (_step, _stepped, Shown, Clock) = (value.Step, value.Stepped, value.Shown, value.Clock); _seen.UnionWith(value.Seen); }
+    }
+
     // The oldest news goes first, but never a danger that is still there.
     private void MakeRoom() { if (_all.Count > Remembered) _all.RemoveAt(Math.Max(0, _all.FindIndex(a => a.Kind != AlertKind.TideRisk))); }
 

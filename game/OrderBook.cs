@@ -20,6 +20,9 @@ public sealed class Step(Command order, int between)
     public int TargetId { get; set; } = -1;
     /// <summary>It is done on the spot: use the ability, or wait for the sea.</summary>
     public bool OnTheSpot => Order.Kind is OrderKind.Ability or OrderKind.AwaitTide;
+
+    /// <summary>Steps of a save came in with their own numbers. New ones get others.</summary>
+    public static void GoOnAfter(int id) => _made = Math.Max(_made, id);
 }
 
 /// <summary>
@@ -34,6 +37,13 @@ public sealed class OrderBook(Map map)
     private readonly List<Step>[] _steps = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new List<Step>())];
 
     public IReadOnlyList<Step> Of(int unit) => _steps[unit];
+
+    /// <summary>For a save: the units that have something to do. Units with the same order hold the same step.</summary>
+    public (int Unit, List<Step> Steps)[] Kept
+    {
+        get => [.. Enumerable.Range(0, _steps.Length).Where(unit => _steps[unit].Count > 0).Select(unit => (unit, _steps[unit]))];
+        init { foreach ((int unit, List<Step> steps) in value) { _steps[unit].AddRange(steps); foreach (Step step in steps) Step.GoOnAfter(step.Id); } }
+    }
 
     /// <summary>The player gave an order.</summary>
     public Step? Note(Command order)

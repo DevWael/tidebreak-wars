@@ -18,7 +18,8 @@ public partial class Battle
     private float ChosenTurn => _follows ? Mathf.DegToRad(Settings.Turn) : 0;
     private float ChosenTilt => _follows ? Settings.Tilt : NormalTilt;
     private float _yaw;
-    private readonly Vector3?[] _bookmarks = new Vector3?[4];
+    internal const int MostBookmarks = 4;
+    private readonly Vector3?[] _bookmarks = new Vector3?[MostBookmarks];
 
     private Vector3? _zoomTo; // the place on the ground that stays under the mouse while the view zooms
 
