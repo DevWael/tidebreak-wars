@@ -15,7 +15,7 @@ public sealed partial class Hud : Control
     public Rect2 MapRoom => _minimap.Room;
     public Rect2 MapFrame => _minimap.Frame;
     /// <summary>Where the panel at the upper left ends.</summary>
-    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Math.Max(Battle.Base != null ? Part<ResourcePanel>().Bottom : 0, Part<ScorePanel>().Bottom));
+    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Part<ScorePanel>().Bottom);
 
     /// <summary>What the mouse rests on, and for how long.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipShown { get; private set; }

@@ -268,7 +268,7 @@ A new player should understand the tide before learning anything else.
 The HUD keeps the map clear and puts the tide where the eye already goes. Screen mockups accompany this document.
 
 - **Top centre:** the Tide Clock, a horizontal bar showing the current phase, time to the next, and the next two phases ahead.
-- **Top left:** brine-fire, power used and available, supply.
+- **Right, between the minimap and the build menu:** brine-fire, power used and available, the army. The top left is for hints and news.
 - **Right, below the minimap:** production in six pages (structures, defences, infantry, vehicles, aircraft, ships) with a picture for each thing, a strip with everything that is being made, the keys of Red Alert 3, and the tools to sell and repair. A small wave or anchor on a picture says that the unit will find the tide against it when it is ready.
 - **Top right:** match time, speed and stand-still buttons, and the minimap with the water as it is now and rings for fresh news. The build tabs go below it.
 - **Left:** the latest four events, bad news first. A click goes there and selects the units.

@@ -37,7 +37,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
-        var box = new Rect2(16, Math.Max(Hud.Part<ResourcePanel>().Bottom, Hud.Part<ScorePanel>().Bottom) + 6, WideCard, high);
+        var box = new Rect2(16, Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);
@@ -71,7 +71,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             : poor ? $"The work waits for brine-fire, and your units wait for it too. {more}" : job.Type >= 0 && job.State == JobState.Waiting ? "The sea or a hacker has stopped the building that makes it. The work goes on when that is over." : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
             : $"Without it you can build no other buildings. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
         float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
-        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
+        var box = new Rect2(16, 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);

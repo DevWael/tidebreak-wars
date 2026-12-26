@@ -29,6 +29,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>The buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<Act, Rect2> Buttons => _shown;
     private readonly Dictionary<Act, Rect2> _shown = [];
+    /// <summary>For the self-test: the room left beside the health of a building and at the end of the line of waiting work. Below 0 something sticks out.</summary>
+    public float TitleRoom { get; private set; }
+    public float WorkRoom { get; private set; }
 
     protected override void Paint(Snapshot now)
     {
@@ -283,8 +286,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         int first = same[0];
         float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(type.Name.ToUpper() + (same.Length > 1 ? $"  x{same.Length}" : ""), 27, Title) + 16;
-        Bar(this, new Rect2(after, y + 6, 90, 11), health, OfHealth(health));
-        Plain(this, new Vector2(after + 100, y + 18), $"{Math.Ceiling(health * type.Health)} / {type.Health}", 18, Ink, font: Strong);
+        // A long name leaves less room: then the bar is shorter, and at last only the number stands there.
+        string points = $"{Math.Ceiling(health * type.Health)} / {type.Health}";
+        float bar = Math.Min(90, box.End.X - after - 10 - Wide(points, 18, Strong));
+        if (bar < 24) (points, bar) = ($"{Math.Ceiling(health * type.Health)}", Math.Clamp(box.End.X - after - 10 - Wide($"{type.Health}", 18, Strong), 0, 90));
+        if (bar >= 12) Bar(this, new Rect2(after, y + 6, bar, 11), health, OfHealth(health));
+        float number = bar >= 12 ? after + bar + 10 : after;
+        Plain(this, new Vector2(number, y + 18), points, 18, Ink, font: Strong);
+        TitleRoom = box.End.X - number - Wide(points, 18, Strong);
         (string state, Color colour) = own.Hacked[first] > 0 ? ($"Hacked for {own.Hacked[first] / Tide.TicksPerSecond + 1} s more. One hit on the hacker ends it, a jammer keeps him out.", Bad) : own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : own.NoPower[first] ? ("No power: it does not fire.", Bad)
             : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs: takes a third more damage.", Soft)
             : (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m." : type.Job, Soft);
@@ -314,14 +323,17 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         DrawRect(large, ready ? Good : new Color(Line, 0.7f), false, 1.5f);
         float x = large.End.X + 14, room = box.End.X - 12 - x;
         Plain(this, new Vector2(x, box.Position.Y + 22), stuck ? "WAITING" : ready ? "READY" : "NOW", 16, stuck ? Gold : ready ? Good : Sea, font: Title);
-        Plain(this, new Vector2(x, box.Position.Y + 46), made.Name.ToUpper(), 24, Ink, font: Title);
-        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 46), BuildMenu.StateOf(job), stuck ? 18 : 25, stuck ? Gold : ready ? Good : Ink, HorizontalAlignment.Right, Title);
+        if (!ready) Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 23), BuildMenu.StateOf(job), stuck ? 18 : 22, stuck ? Gold : Ink, HorizontalAlignment.Right, Title);
+        float name = Math.Min(24, 24 * room / Wide(made.Name.ToUpper(), 24, Title));
+        Plain(this, new Vector2(x, box.Position.Y + 46), made.Name.ToUpper(), (int)name, Ink, font: Title);
         Bar(this, new Rect2(x, box.Position.Y + 55, room, 9), job.Share, stuck ? Gold : Sea);
         Plain(this, new Vector2(x, box.Position.Y + 80), ready ? "Click it to find a place" : "Right-click cancels", 15, Quiet);
         Button(large, press => Click(press, job), new Tip(made.Name, About(own, job)));
         const float wide = 56;
         float left = box.Position.X + 8, low = box.End.Y - 45;
-        for (int n = 1; n < Math.Min(jobs.Length, 7); n++)
+        // As many as fit beside each other. When more wait, the last place says how many.
+        int places = (int)((box.Size.X - 16 + 5) / (wide + 5)), waiting = jobs.Length - 1, shown = waiting > places ? places - 1 : waiting;
+        for (int n = 1; n <= shown; n++)
         {
             JobView next = jobs[n];
             UnitType waits = Battle.Match.World.Types[next.Type];
@@ -333,9 +345,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             left += wide + 5;
         }
         // Empty places show how the line goes on.
-        if (jobs.Length < 7) { var free = new Rect2(left, low, wide, 38); DrawRect(free, new Color(1, 1, 1, 0.03f)); DrawRect(free, new Color(Line, 0.35f), false, 1); Icon(this, "plus", free.GetCenter(), 15, new Color(Quiet, 0.6f)); left += wide + 5; }
+        if (waiting < places) { var free = new Rect2(left, low, wide, 38); DrawRect(free, new Color(1, 1, 1, 0.03f)); DrawRect(free, new Color(Line, 0.35f), false, 1); Icon(this, "plus", free.GetCenter(), 15, new Color(Quiet, 0.6f)); left += wide + 5; }
         if (jobs.Length == 1) Plain(this, new Vector2(left + 5, low + 25), "Next in line", 16, new Color(Quiet, 0.8f));
-        if (jobs.Length > 7) Plain(this, new Vector2(left + 2, low + 25), $"+{jobs.Length - 7}", 18, Quiet, font: Strong);
+        if (waiting > shown) { Plain(this, new Vector2(left + 6, low + 25), $"+{waiting - shown}", 18, Quiet, font: Strong); left += 6 + Wide($"+{waiting - shown}", 18, Strong) + 5; }
+        WorkRoom = box.End.X - 8 - (left - 5);
 
         void Click(InputEventMouseButton press, JobView job) { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type); else if (job.State == JobState.Ready) Battle.StartPlacing(job.Type); }
     }

@@ -11,8 +11,8 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 
     private const int Row = 26, Head = 34;
 
-    private float Top => Battle.Base == null ? 12 : Hud.Part<ResourcePanel>().Bottom + 6;
-    /// <summary>Where it ends, or the panel above it when there is nothing to show.</summary>
+    private const float Top = 12;
+    /// <summary>Where it ends, or 0 when there is nothing to show.</summary>
     public float Bottom => Sides.Many ? Top + Head + Sides.Count * Row + 8 : Battle.Base != null ? 0 : 12 + High;
     /// <summary>What it says of each team, for the self-test: its name as it is written, and how wide that is with the room it has.</summary>
     public IReadOnlyList<(int Side, string Name, float Wide, float Room, bool Out)> Rows => _rows;
