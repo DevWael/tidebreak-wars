@@ -48,7 +48,7 @@ public partial class Battle
     }
 
     public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
-    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).Order().ToArray();
+    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i] && !Now.Lent[i]).Order().ToArray();
 
     private Vector3 Middle(IEnumerable<int> units)
     {

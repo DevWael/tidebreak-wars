@@ -254,7 +254,7 @@ public partial class Battle : Node3D
         _sinceTick -= TickLength;
         Base?.Read();
         Book.Follow(Now);
-        Selected.RemoveWhere(i => !Now.Alive[i]);
+        Selected.RemoveWhere(i => !Now.Alive[i] || Now.Lent[i]);
         ForgetTheLost();
         FixSubgroup();
         Fog?.Read(Now);
