@@ -93,6 +93,8 @@ Only neighbours are one to two minutes apart. Most of them are not equal: of 30 
 | Great Delta | 1-2 28:20, 4-5 27:20, 5-6 28:19, 6-7 27:19 | 20 to 25 min | 2-3 13:11, 4-5 10:14 | 8 min | 5,6 against 7,8 13:13, 6 open | 37 min |
 | Northern Fjords | 6-7 28:20, 1-8 30:18 | 20, 21 min | 1-2 11:13, 5-6 10:14 | 5 to 6 min | 2,3 against 4,5 13:17; 7,8 against 1,2 12:20 | 33, 31 min |
 
+**With places to capture** (Medium, normal sea, December 26, 2026) most of these pairs stay near even: Storm Coast 1-3 7:9; Salt Coast 3-4 4:7, 6-7 14:10, 7-8 6:6; Great Delta 4-5 6:6, 5-6 6:4, 6-7 3:9; Northern Fjords 6-7 14:10, 1-8 5:7. Two do not: Storm Coast 1-2 ended 5:25, because start 2 comes to Tempest Fort first, and Great Delta 1-2 ended 18:6. So one against one with places does not get these two (`MatchChoice.UnevenWithPlaces`). With four teams on Storm Coast the starts won 5, 3, 2 and 2 of 20.
+
 They were chosen from the same matches, so a new count can be a little less even. A tank needs 83 to 136 s from one to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length.
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
