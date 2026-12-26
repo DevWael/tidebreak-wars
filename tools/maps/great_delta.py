@@ -822,7 +822,7 @@ def riches(w, r, h, kind, plan_):
     for ground, name, low_, high_, many in (("home", "Home Vent", 6, 11, 1), ("field", "Field Vent", 14, 30, 2), ("flats", "Mud Vent", 16, 40, 2), ("sea", "River Vent", 9, 26, 2)):
         for n, places in enumerate(choose(ground, name, low_, high_, many, 34 if ground == "flats" else 42)):
             vents.append({"name": f"{name} {n + 1}", "ground": ground, "start": n, "places": places})
-    fits["salvage"] = nd.minimum_filter((~m.barred[c.TANK]).astype(np.uint8), 5) .astype(bool) & (low > -0.1) & (high < 2.8) & m.park & np.isfinite(tank.min(0)) & (rim) & (base < -20) & away & level
+    fits["salvage"] = nd.minimum_filter((~m.barred[c.TANK]).astype(np.uint8), 5) .astype(bool) & (low > -0.1) & (high < 1.8) & m.park & np.isfinite(tank.min(0)) & (rim) & (base < -20) & away & level
     for name in ("first salvage", "second salvage"):
         for n, places in enumerate(choose("salvage", name, 22, 48, 2, 30, site=False)):
             salvage.append({"start": n, "places": places})

@@ -482,7 +482,7 @@ def fair_flats(plan, height, kind):
     way = lambda mover, phase, key: np.stack([np.asarray(land_.drive(mover, phase, s[key])).reshape(shape) for s in starts])
     ebb, rising, ship = way(TANK, 0, "land"), way(TANK, 1, "land"), way(SHIP, 2, "sea")
     even = nd.binary_erosion(land_.level & ~land_.barred[TANK] & (land_.tall == 0) & ~land_.ramp & ~land_.quick & ~land_.deck & ~land_.ice, np.ones((9, 9)))
-    even &= (height > 0.45) & (height < 1.6) & ~nd.binary_dilation(land_.ramp, np.ones((13, 13)))
+    even &= (height > 0.45) & (height < 1.6) & (nd.maximum_filter(height, 9) < 1.85) & ~nd.binary_dilation(land_.ramp, np.ones((13, 13)))
     cz, cx = np.mgrid[0:shape[0], 0:shape[1]] * 2 + 1.0
     own = [v for v in plan["vents"] if v["ground"] == "flats" and v["start"] is not None]
     others = [p for v in plan["vents"] if not any(v is o for o in own) for p in v["places"]] + [p for q in plan["salvage"] for p in q["places"]]

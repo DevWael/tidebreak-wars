@@ -1045,6 +1045,8 @@ class Check:
                 bad.append(f"{name} at {place(where)} has no 6 m of free ground around it")
             elif footing not in fits:
                 bad.append(f"{name} at {place(where)} is a vent of kind {ground}, but the ground there is {footing}")
+            elif footing == "Floods" and len({bool(v) for v in (land.ground[land.under(EXTRACTOR, cell)] <= FLOOD - DRAFT).ravel()}) > 1:
+                bad.append(f"{name} at {place(where)} lies half above and half below {(FLOOD - DRAFT) / 1000:.1f} m, so it is uneven when the sea stands at high water")
             elif footing == "Deep" and not seabed.flat[cell]:
                 bad.append(f"no ship reaches {name} at {place(where)}")
         say.each("vent sites", bad, f"an extractor stands on all {len(self.vents)} places for vents, with free ground around")
@@ -1057,6 +1059,8 @@ class Check:
             cell = land.cell(where)
             if land.closed(TANK, 0).flat[cell] or land.ground.flat[cell] < WET_SALVAGE * 1000 and not land.ice.flat[cell] or not land.park.flat[cell] or not math.isfinite(min(self.at(t, 0, n, where) for t in (TANK, HOVER) for n in range(self.count))):
                 wet.append(f"salvage at {place(where)} cannot be collected at Ebb (height {land.ground.flat[cell] / 1000:.1f} m)")
+            elif FLOOD - DRAFT < land.ground.flat[cell] < FLOOD:
+                wet.append(f"salvage at {place(where)} lies at {land.ground.flat[cell] / 1000:.1f} m, where no ship comes at Flood (at most {(FLOOD - DRAFT) / 1000:.1f} m)")
             elif land.ground.flat[cell] >= FLOOD:
                 wet.append(f"salvage at {place(where)} lies at {land.ground.flat[cell] / 1000:.1f} m, where the sea never comes to bring it")
             wet += [f"salvage at {place(where)} lies on top of {v[0]}" for v in self.vents if math.dist(v[3], where) < SALVAGE_OFF]

@@ -685,7 +685,7 @@ def plan(w, r, h, kind):
     border = np.minimum.reduce([field.x, field.z, w.wide - field.x, w.high - field.z]) > 24
     lake = cells(r["lake"], w)
     dry, floods = level & whole(never, 7) & border & (forts_off > 12), level & whole(~never, 7) & border & (forts_off > 12) & (h > 0.15)
-    fits = {"home": dry & (home.min(0) < 125), "field": dry & (h < 7) & (home.min(0) > 105), "flats": floods & (home.min(0) > 95), "sea": whole(deep, 15) & border & (yard > 62), "salvage": level & border & (forts_off > 12) & (h > 0.15) & (h < 2.6) & (yard > 60) & (home.min(0) > 100)}
+    fits = {"home": dry & (home.min(0) < 125), "field": dry & (nd.minimum_filter(h, 7) > 3.05) & (h < 7) & (home.min(0) > 105), "flats": floods & (home.min(0) > 95), "sea": whole(deep, 15) & border & (yard > 62), "salvage": level & border & (forts_off > 12) & (h > 0.15) & (h < 1.8) & (yard > 60) & (home.min(0) > 100)}
     taken = [tuple(s["front"]) for s in STARTS]
     dice = np.random.default_rng(SEED + 7)
     x, z = field.x.ravel(), field.z.ravel()
