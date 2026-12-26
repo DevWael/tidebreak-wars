@@ -265,6 +265,7 @@ public partial class Battle
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
+            case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Side;
                 int had = _held[happened.Unit];

@@ -54,20 +54,40 @@ public partial class Battle
         return -1;
     }
 
-    /// <summary>A team has lost its last building. Everybody hears it.</summary>
+    /// <summary>A whole team has fallen while others fight on.</summary>
     private void TellOut(int side)
     {
         if (side == Side) return; // the player gets a screen of his own
-        int left = Now.Out.Count(o => !o);
-        string text = $"{Sides.FullName(side)} is out. {left} teams are left";
-        int start = Array.FindIndex(Match.Setup.Players, p => p.Side == side);
-        Alerts.Add(AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(start), Mover.Land)), side: side).Text = text;
-        AnnouncedSide?.Invoke(text, Look.Gold, side);
-        _sounds.Play("taken");
+        int[] players = Sides.PlayersOf(side);
+        Tell(new(Sides.FullName(side), players is [var only] ? Sides.NationOf(only) : null, side, false, Watching ? "" : EnemiesLeft()), players[0]);
     }
 
-    /// <summary>News in the middle of the screen with the sign of a team.</summary>
-    public event Action<string, Color, int>? AnnouncedSide;
+    /// <summary>A player has fallen, and his team fights on.</summary>
+    /// <param name="heir">The ally who has his units and his money now.</param>
+    private void TellOut(int player, int heir)
+    {
+        if (player == Player) return; // a screen of his own here too
+        int side = Match.World.SideOf(player);
+        bool ally = side == Side;
+        bool alone = ally && !Sides.PlayersOf(Side).Any(p => p != Player && !Now.Fallen[p]);
+        string more = Watching ? "" : !ally ? EnemiesLeft() : heir == Player ? $"Its units and its money are yours now{(alone ? ". You fight on alone" : "")}" : $"{Sides.PlayerName(heir)} has its units and its money now";
+        Tell(new(Sides.PlayerName(player), Sides.NationOf(player), side, ally, more), player);
+    }
+
+    private string EnemiesLeft() => Enumerable.Range(0, Match.Setup.Players.Length).Count(p => Match.World.SideOf(p) != Side && !Now.Fallen[p]) is var left && left == 1 ? "One enemy is left" : $"{left} enemies are left";
+
+    private void Tell(Defeat defeat, int player)
+    {
+        Alerts.Add(defeat.Ally ? AlertKind.AllyOut : AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(player), Mover.Land)), side: defeat.Side).Text = $"{(defeat.Ally ? "Your ally " : "")}{defeat.Name} is defeated";
+        Defeated?.Invoke(defeat);
+        _sounds.Play(defeat.Ally ? "lost" : "taken");
+        _sounds.Excite(0.3f);
+    }
+
+    /// <summary>Somebody else is out of the match, and it goes on.</summary>
+    /// <param name="More">What it means for the player, or nothing.</param>
+    public sealed record Defeat(string Name, Nation? Nation, int Side, bool Ally, string More);
+    public event Action<Defeat>? Defeated;
 
     /// <summary>Looks whether the player has just lost his last building. An ally can still fight on then.</summary>
     private void NoteTheFallen()
