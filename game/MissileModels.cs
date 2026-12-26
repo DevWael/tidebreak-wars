@@ -34,7 +34,7 @@ public partial class MissileModels : Node3D
     }
 
     /// <summary>Whether shots of this kind have a body here.</summary>
-    public static bool Shows(Flight flight) => flight is Flight.Missile or Flight.Rocket or Flight.Bomb or Flight.Torpedo or Flight.Drone;
+    public static bool Shows(Flight flight) => flight is Flight.Missile or Flight.Rocket or Flight.Bomb or Flight.Torpedo or Flight.Drone or Flight.Lob;
 
     /// <summary>The place of a shot on its way, from 0 to 1. Missiles climb a little and dive, rockets fly a high arc.</summary>
     public static Vector3 On(Weapon gun, Vector3 from, Vector3 to, float part)
@@ -42,7 +42,7 @@ public partial class MissileModels : Node3D
         float far = new Vector2(to.X - from.X, to.Z - from.Z).Length();
         Vector3 at = from.Lerp(to, part);
         float start = 2.6f * (1 - part) + 1.4f * part;
-        float arc = gun.Flight switch { Flight.Rocket => far * 0.34f, Flight.Missile => 2 + far * 0.13f, _ => 0 };
+        float arc = gun.Flight switch { Flight.Rocket => far * 0.34f, Flight.Missile => 2 + far * 0.13f, Flight.Lob => far * 0.75f, _ => 0 };
         return at + Vector3.Up * (start + arc * 4 * part * (1 - part));
     }
 

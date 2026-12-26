@@ -1,5 +1,8 @@
 namespace TidebreakWars.Rules;
 
+/// <summary>What the player sees of a condition.</summary>
+public enum ConditionLook { Frost, Ice, Sparks, Cable, Dust }
+
 /// <summary>
 /// Something bad that a unit can be in for a while: cold, frozen, switched off, held. One row of data/game/effects.csv. A
 /// weapon puts its target into one (weapons.csv, effect), and a building everybody near it (units.csv, aura=ID:METRES).
@@ -20,6 +23,7 @@ public sealed class Condition
     public readonly bool Stops;
     /// <summary>What it takes from aircraft in a second, in percent of their health: they fall.</summary>
     public readonly int Fells;
+    public readonly ConditionLook Look;
     private readonly bool[] _on;
     private readonly bool _buildings;
 
@@ -29,6 +33,7 @@ public sealed class Condition
         (Id, Name, Text) = (row.Text("id"), row.Text("name"), row.Text("text"));
         (Lasts, Rest, Steps) = (row.Parts("lasts_ms", 1000 / Tide.TicksPerSecond), row.Parts("rest_ms", 1000 / Tide.TicksPerSecond), row.Number("steps"));
         (Speed, Taken, Stops, Fells) = (row.Number("speed"), row.Number("taken"), row.Number("stops") > 0, row.Number("fells"));
+        Look = row.Choice<ConditionLook>("look");
         string[] on = row.Text("on").Split(' ');
         _on = [.. Enum.GetNames<Armour>().Select(a => on.Contains(a.ToLowerInvariant()))];
         _buildings = on.Contains("structure");
