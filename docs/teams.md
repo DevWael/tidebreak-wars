@@ -48,6 +48,19 @@ Paint against the ground, first for eyes that see all colours, then the worst of
 
 The two smallest ones, 7 and 8, are the blue and the red that were there before. A colour is never the only sign, so a new place on the screen that shows a team needs `Sides.Draw` beside `Sides.Colour`.
 
+## The choice before the match
+
+PLAY has one computer against you, as always. "More players" opens a window with a place for each player: `game/SetupScreen.Players.cs`, and what is chosen and saved is in `game/MatchChoice.Seats.cs`.
+
+- Each place for a computer is closed or has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first) and a team. You are always in team 1. A computer in team 1 is your friend.
+- One press sets the usual matches: one against one, all against all, 2 against 2, 4 against 4, you against all, four teams of 2. Only those that fit the map are there.
+- A map has as many places as it has starts. A map with two starts has two sides, and two bases fit on each, so it has four places and two teams. With three bases on a side the third one starves: in a test on all five maps, 14 minutes of 3 against 3 on Medium left at least one player on each map without a vent. When a side gets too many, the last ones change to the other side.
+- There is always somebody to fight against: the last enemy can neither be closed nor become a friend.
+- Everything is remembered in `match.cfg`, also places that a smaller map does not use. A match of one against one is exactly the match it was before.
+- With more than two starts the map shows them all in white. Who gets which one is decided when the match starts, with allies beside each other.
+- The levels in the set-up itself change all computers at once. QUICK MATCH on the first screen plays the same choice again.
+- As long as no real map has eight starts, the plain practice map can be chosen for that (`MatchChoice.Open`). It goes away by itself when one is there. A map with more than two starts says on its picture for how many teams it is.
+
 ## When a team falls
 
 - With bases, a team that has lost its last building that makes something is out. Everybody gets a message with its sign and name, and its row is struck through.
@@ -59,4 +72,4 @@ The two smallest ones, 7 and 8, are the blue and the red that were there before.
 - Friend or enemy is a question of the side: `Battle.Side`, `Battle.IsEnemy(unit)`, `Sides.Own`. Whose orders a unit takes, and whose money it was, is a question of the player: `Battle.Player`.
 - `Paint.Of(team, player)` puts country and "enemy of the viewer" into the alpha of the colour. The shaders need nothing else.
 - `godot --path game -- --skirmish --teams=1v7 --level=Hard --map=practice-eight` starts such a match. `--vents` plays for the vents, `--countries=ID,ID,...` names the countries. The same options work for `tools/look.sh`, with views and with `match`.
-- The part `teams` of the self-test plays a match of four teams to its end.
+- The part `teams` of the self-test plays a match of four teams to its end. The part `players` makes the choice before such a match by mouse and starts it.

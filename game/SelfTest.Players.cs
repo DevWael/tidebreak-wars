@@ -1,0 +1,117 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=players: the choice before a match of several players, all by mouse, up to the match itself.
+public partial class SelfTest
+{
+    private async Task CheckPlayers()
+    {
+        async Task Hit(string name)
+        {
+            await Click(Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+        }
+        bool Down(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).ButtonPressed;
+        string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
+        MatchSetup duel = MatchChoice.Setup(7);
+        Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
+        Check("without other maps for eight the plain one can be chosen", MatchChoice.Open.Any(m => m.Starts.Length == 8) && MatchChoice.Open.All(m => !m.Practice || m.Starts.Length == 8));
+
+        // A map with two sides: up to two bases on each.
+        await Hit("Players");
+        Check("a map with two sides has four places", Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 4 && Fits() && Inside());
+        Shoot("players-two-sides");
+        await Hit("Level1Closed");
+        Check("the last enemy cannot be sent away", !MatchChoice.Many && Teams(MatchChoice.Setup(7)) == Teams(duel) && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Somebody has to play against you"));
+        await Hit("Level2Hard");
+        await Hit("Team21");
+        Check("a computer can be a friend", Teams(MatchChoice.Setup(7)) == "0P 1E 0H", Teams(MatchChoice.Setup(7)));
+        await Hit("Level3Medium");
+        Check("two bases on each side", Teams(MatchChoice.Setup(7)) == "0P 1E 0H 1M", Teams(MatchChoice.Setup(7)));
+        await Hit("Team11");
+        Check("a third one does not fit beside you, so one friend changes sides", Teams(MatchChoice.Setup(7)) == "0P 0E 1H 1M", Teams(MatchChoice.Setup(7)));
+        await Press("You against two");
+        Check("a press on a usual match sets all places", Teams(MatchChoice.Setup(7)) == "0P 1E 1H" && MatchChoice.Line == "You against all 2", Teams(MatchChoice.Setup(7)));
+        await Press("One against one");
+        Check("back to one computer it is the same match as before", !MatchChoice.Many && MatchChoice.Setup(7) is var again && again with { Players = duel.Players } == duel && again.Players.SequenceEqual(duel.Players));
+        await Press("Done");
+
+        // The map for eight.
+        MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
+        main.ShowStart();
+        await Frames(4);
+        Shoot("players-duel-on-eight");
+        await Hit("Players");
+        await Press("All against all");
+        await Frames(2);
+        MatchSetup all = MatchChoice.Setup(7);
+        Check("eight teams, each with another country", all.Players.Select(p => p.Side).Distinct().Count() == 8 && all.Players.Select(p => p.Country).Distinct().Count() == 8, Teams(all));
+        Shoot("players-everybody");
+        await Press("4 against 4");
+        await Frames(2);
+        Check("4 against 4 gives you three friends", Teams(MatchChoice.Setup(7)).Count(c => c == '0') == 4 && MatchChoice.Line == "4 against 4");
+        await Hit("Level7Closed");
+        await Hit("Level4Admiral");
+        await Hit("Team55");
+        await Hit("Country2");
+        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any, true).IsVisibleInTree());
+        await Click(Find<SetupScreen>(main).Single().KeyOf("china", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(3);
+        await Hit("Country3");
+        await Tap(Key.Escape);
+        await Frames(3);
+        Check("Esc goes back from the countries to the players", FindButton(main, "4 against 4") != null && Down("Level4Admiral"));
+        MatchSetup own = MatchChoice.Setup(7);
+        Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
+        Shoot("players-mixed");
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(5);
+            if (!Find<Button>(main).Any(b => b.Name == "Level4Admiral")) await Hit("Players");
+            Shoot($"players-size-{size}");
+            Check($"the places fit, size {size}", Fits() && Inside() && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 8);
+            await Press("Done");
+            await Frames(3);
+            Shoot($"players-setup-{size}");
+            Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.EndsWith("4 against 2 against 1")));
+        }
+
+        var kept = new ConfigFile();
+        kept.Load("user://match.cfg");
+        Check("the places are remembered", kept.GetValue("match", "many").AsBool() && kept.GetValue("match", "players").AsString() == "Easy:germany:0,Easy:china:0,Easy:any:0,Admiral:any:1,Easy:any:4,Easy:any:1,Closed:any:1", kept.GetValue("match", "players").AsString());
+        MatchChoice.SetMap(Map.WaddenSea);
+        Check("a smaller map takes the first places", Teams(MatchChoice.Setup(7)) == "0P 0E 1E 1E", Teams(MatchChoice.Setup(7)));
+        MatchChoice.SetMap(Map.PracticeEight);
+        Check("and the large one has all of them again", Teams(MatchChoice.Setup(7)) == Teams(own));
+        await Press("Hard");
+        Check("a level in the set-up is for all computers", MatchChoice.Setup(7).Players.All(p => p.Computer is null or BotLevel.Hard));
+        main.ShowHome();
+        await Frames(3);
+        Check("the first screen says how many play", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.EndsWith("7 players")) && Fits());
+        await Press("PLAY");
+        await Frames(3);
+
+        // And now the match.
+        await Hit("Players");
+        await Press("Four teams of 2");
+        await Frames(2);
+        await Press("Done");
+        await Frames(2);
+        await Press("START");
+        await Frames(2);
+        Shoot("players-loading");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 3000);
+        Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        await Frames(4);
+        World world = battle.Match.World;
+        Check("the match starts as it was chosen", !main.HasScreen && battle.Match.Players.Length == 8 && world.Sides == 4 && Sides.Count == 4 && Sides.HasAllies && battle.Match.Setup.Map == Map.PracticeEight && battle.Match.HasBases, Teams(battle.Match.Setup));
+        int friend = Enumerable.Range(1, 7).First(p => world.SideOf(p) == battle.Side), apart = Math.Abs(world.StartOf(friend) - world.StartOf(Battle.Player));
+        Check("the friend starts beside you, and you see him", apart is 1 or 7 && Enumerable.Range(0, battle.Now.Count).Any(i => battle.Now.Alive[i] && world.Player[i] == friend));
+        Shoot("players-match");
+        MatchChoice.SetMap(Map.WaddenSea);
+        MatchChoice.SetEnemy(MatchChoice.Any);
+    }
+}

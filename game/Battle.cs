@@ -117,7 +117,7 @@ public partial class Battle : Node3D
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
-    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + 0.18f * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
+    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 

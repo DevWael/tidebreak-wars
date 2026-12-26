@@ -286,7 +286,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "players", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
@@ -297,6 +297,7 @@ public partial class Main : Node
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "start": ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
+            case "players": ShowStart(); ((SetupScreen)_screen!).OpenPlayers(); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
