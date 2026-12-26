@@ -424,7 +424,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Its price, artillery in numbers, lightning, and too little power.
   - Ebb: Holds a ramp alone against a few tanks. Flood: Its guns reach ships near the shore.
 - **Shield Bearer.** Walks in front with a tall shield. Friends within 13 m behind take only a third of what comes from the front.
-  - Riot gun: 44 he every 1.3 s, 32 m. Damage a second: 34 to infantry, 25 to light vehicles, 17 to tanks, 25 to ships.
+  - Riot gun: 54 he every 1.3 s, 32 m. Damage a second: 42 to infantry, 31 to light vehicles, 21 to tanks, 31 to ships.
   - Beware: Shots from the side and from behind, bombs, rockets and mortars from above, and flames.
   - Ebb: Leads soldiers over the open flats. Flood: Holds the shore for those who shoot over the shield.
 
@@ -536,9 +536,9 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Sea Tigers** | 650 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
+| **Sea Tigers** | 680 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
-| **Mole** | 600 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
+| **Mole** | 500 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 
 - **Sea Tigers.** North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
   - Boarding guns and charges: 81 he every 1.2 s, 46 m. Damage a second: 68 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
@@ -550,7 +550,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Engineers, and shells from far away.
   - Ebb: Soldiers get to the edge of the flats at once. Flood: Soldiers get from one side to the other under the sea.
 - **Mole.** Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
-  - Digging charge: 95 he every 2 s, 24 m, 3 m blast. Damage a second: 48 to infantry, 36 to light vehicles, 24 to tanks, 36 to ships.
+  - Digging charge: 100 he every 2 s, 24 m, 3 m blast. Damage a second: 50 to infantry, 38 to light vehicles, 25 to tanks, 38 to ships.
   - Beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
   - Ebb: Digs under the dry flats to the other side. Flood: The sea stops him: he does not dig under water.
 
