@@ -7,3 +7,4 @@ Made for this game with OpenAI sound generation.
 Gulls, radio and room: Sonniss GDC Game Audio Bundles (sonniss.com).
 
 Unit and announcer voices are computer-made with Kokoro-82M by hexgrad (Apache License 2.0).
+Enemy commanders: made for this game with OpenAI sound generation.

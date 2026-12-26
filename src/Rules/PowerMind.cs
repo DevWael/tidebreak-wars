@@ -39,7 +39,10 @@ public sealed class PowerMind
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _dice = new Random64(seed * 53 + (ulong)match.TurnOf(player) + 1);
         _next = 30 + _dice.Next(20);
+        _admiral = level == BotLevel.Admiral && Builder.Plainly?.Invoke(match, player) != true;
     }
+
+    private readonly bool _admiral;
 
     private PlayerState Me => _match.Players[_player];
     private TeamView View => _world.Views[_side];
@@ -60,12 +63,12 @@ public sealed class PowerMind
         if (_world.Tick < _habits.From || Me.Queue.Any(j => Power.Of(_world.Types[j.Type]) != null) || _match.PowersOf(_player).Any()) return;
         int extractors = 0;
         for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Player[i] == _player && _world.TypeOf(i).OnVent) extractors++;
-        if (extractors < _habits.Extractors) return;
+        if (extractors < _habits.Extractors && !(_admiral && Me.Money > 30_000)) return;
         int[] choices = [.. Power.All.Select(p => _world.Types.Find(p.Id)).Where(t => _match.WhyNot(_player, t) == Lack.None)];
         if (choices.Length == 0) return;
         int type = choices[_dice.Next(choices.Length)], price = _match.PriceOf(_player, type);
         // It takes the income of a minute or two, so there must be an army that holds out that long.
-        if (Me.Income < 1500 || Me.Supply < Army || Me.Money < price / 6 && Me.Supply < 2 * Army) return;
+        if (Me.Income < 1500 && !(_admiral && Me.Money > 30_000) || Me.Supply < Army || Me.Money < price / 6 && Me.Supply < 2 * Army) return;
         if (Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0)
         {
             int plant = Plant();
