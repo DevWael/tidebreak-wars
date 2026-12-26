@@ -63,6 +63,7 @@ Whole matches of Medium computers, heard as the first player: `tools/narrator.py
 | --- | --- | --- | --- | --- | --- |
 | 20 with bases | 26 | 2.65 | 2.18, 3 | 3.08, 7 | never |
 | 12 for the vents | 9 | 2.61 | 2.37, 4 | 2.91, 4 | never |
+| 4 with four teams, on the largest map | 58 | 2.38 | 1.35, 3 | 3.27, 9 | never |
 | 8 with bases, "Few" | 25 | 0.90 | 0.17, 1 | 1.88, 6 | never |
 
 - The game asks for about 80 lines in a minute of a match with bases. Nearly all are dropped.
