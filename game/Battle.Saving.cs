@@ -128,7 +128,7 @@ public partial class Battle
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
             Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
-            Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, FirstUnits = FirstUnits,
+            Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, Told = _told, FirstUnits = FirstUnits,
         };
 
         WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
@@ -155,6 +155,7 @@ public partial class Battle
         memory.Held.CopyTo(_held, 0);
         (_heard, _narrated) = (memory.Heard, memory.Narrated);
         (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
+        _told.UnionWith(memory.Told);
         // The view stays as it was, also when the settings have changed since.
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
@@ -196,7 +197,7 @@ public partial class Battle
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
-        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
+        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
         [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
         [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
         [(typeof(Battle), "Aiming")] = Hand, [(typeof(Battle), "AimPlace")] = Hand, [(typeof(Battle), "AimPlaces")] = Hand, [(typeof(Battle), "AimClicks")] = Hand, [(typeof(Battle), "Pending")] = Hand, [(typeof(Battle), "_pendingStays")] = Hand,

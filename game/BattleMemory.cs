@@ -41,6 +41,7 @@ public sealed class BattleMemory
     // What was said already.
     public bool Warned, TideSaid;
     public int MinuteTold;
+    public HashSet<int> Told = [];
     public HashSet<int>? FirstUnits;
 
     /// <summary>Whether a battle can use all of this. What it takes as a place in a list has to be in that list, or the match would stop later.</summary>
@@ -52,7 +53,7 @@ public sealed class BattleMemory
             && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab)
             && Book != null && Book.All(b => Within(b.Unit, Snapshot.Capacity) && b.Steps != null && b.Steps.All(Known)) && Waits(Orders) && Waits(Planned)
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
-            && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated)
+            && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && this.Told != null && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated)
             && Talk?.Memory is { Said: not null, At: not null } talk && talk.Said.Count == talk.At.Count && talk.Lines?.Length == match.Setup.Players.Length && talk.First?.Length == talk.Lines.Length && talk.Last?.Length == talk.Lines.Length && FieldSeen?.Length == (match.HasBases ? match.World.Map.Salvage.Length : 0) && FieldSeen.All(float.IsFinite)
             && Alerts is { All: not null, Seen: not null } && Alerts.All.All(News) && (Alerts.Shown is null || News(Alerts.Shown)) && double.IsFinite(Alerts.Stepped) && double.IsFinite(Alerts.Clock);
 
