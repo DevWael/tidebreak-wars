@@ -22,7 +22,7 @@ public partial class SelfTest(Main main) : Node
         OS.AddLogger(_errors);
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
-        Graphics.Set(Quality.Low, 0.1f);
+        Graphics.Set(Quality.Low, OS.GetCmdlineUserArgs().Contains("--world") ? 1 : 0.1f);
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -107,6 +107,7 @@ public partial class SelfTest(Main main) : Node
         foreach (Power power in national) await CheckNational(power);
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }

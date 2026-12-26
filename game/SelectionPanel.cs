@@ -102,7 +102,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private static readonly string[] RankNames = ["New", "Seasoned", "Veteran", "Elite"];
 
-    private string Doing(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? "Holds the link: do not move" : "Breaking in" : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? "Keeps away from the enemy" : "No way in now, waits" : now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : Standing(now, i) ?? now.Order[i] switch
+    private string Doing(Snapshot now, int i) => DoingOfWarrior(now, i) ?? DoingOfAll(now, i);
+
+    private string DoingOfAll(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? "Holds the link: do not move" : "Breaking in" : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? "Keeps away from the enemy" : "No way in now, waits" : now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : Standing(now, i) ?? now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
         OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : now.Depths[i] switch { Depth.Under => "Lies in wait", Depth.Shallow => "Too shallow to hide", _ => "Ready" },
@@ -166,7 +168,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         if (type.Hacks > 0) { facts.Add(("Hacks up to", $"{type.Hacks / 1000} m")); facts.Add(("One hit", "Cuts the link")); }
         facts.Add(("Speed", $"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"));
-        if (type.Damage == 0 && type.Hacks == 0) facts.Add(("Sight", $"{Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m"));
+        facts.AddRange(FactsOfWarrior(now, type, unit));
+        if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add(("Sight", $"{Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m"));
         if (type.Ammo > 0) facts.Add(("Shots", $"{now.Ammo[unit]} of {type.Ammo}"));
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => ("Under water", now.Exposed[unit] ? "The enemy has found it" : $"Found within {type.Dives / 1000} m"), Depth.Up => ("On the surface", "Dives when it stops firing"), _ => ("Too shallow", $"Hides in {World.DiveDepth / 1000f:0.#} m of water") });
         else if (type.Sonar > 0) facts.Add(("Hears submarines", $"Within {type.Sonar / 1000} m"));
@@ -195,7 +198,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(strip, _ => { }, new Tip(rank == 0 ? "A new crew" : $"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm", next));
     }
 
-    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => "Drowns on the flats", Mover.Ship => "Runs aground", Mover.Hover => "Swims on", Mover.Foot => "Swims, cannot fight", _ => "" };
+    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => "Drowns on the flats", Mover.Ship => "Runs aground", Mover.Hover => "Swims on", Mover.Foot when type.Skates => "Walks over the water", Mover.Foot => "Swims, cannot fight", _ => "" };
 
     private static string Best(UnitType type)
     {
@@ -210,6 +213,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Damage > 0) lines.Add(("Best against", Best(type), Good));
         if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
+        lines.AddRange(TalentsOf(type).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));
         if (type.Dives > 0) lines.Add(("Under water", $"found within {type.Dives / 1000} m", Good));
         if (type.Loud < 100) lines.Add(("Quiet", $"sonar hears it from {100 - type.Loud}% less far", Good));

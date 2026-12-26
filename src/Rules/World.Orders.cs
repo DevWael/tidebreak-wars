@@ -10,6 +10,7 @@ public sealed partial class World
         // A building only turns its weapon.
         if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
         if (units.Length == 0) return;
+        if (command.Kind != OrderKind.Ability) units = WithCopies(units);
         if (command.Kind == OrderKind.SetStance) 
         {
             foreach (int i in units)
@@ -96,12 +97,13 @@ public sealed partial class World
         _idle[i] = 0;
         _pace[i] = 0;
         _cautious[i] = cautious;
+        if (_landsAt[i] != 0) CutShort(i);
         if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
     }
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target) && !IsPrey(i, target)) return;
+        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target) && !IsPrey(i, target) && !(TypeOf(i).Guns.Length == 0 && CanBeCharmed(i, target))) return;
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -140,11 +142,13 @@ public sealed partial class World
         }
         else if (ability.Use == AbilityUse.Burst)
         {
-            if (IsSwimming(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
+            if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
             if (ability.Effect == Effect.Dive) _upUntil[i] = Math.Min(_upUntil[i], Tick + DiveTicks); // the gun is silent from now on
             // For example Surge Boost: 60% faster for 4 seconds.
             _boostUntil[i] = Tick + ability.Lasts;
             AbilityReady[i] = Tick + ability.Rest;
+            if (ability.Effect == Effect.Decoys) MakeCopies(i, ability);
+            if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
             Note(EventKind.Used, i, -1);
         }
     }
@@ -282,7 +286,7 @@ public sealed partial class World
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
-    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
 
     /// <param name="ever">Also places that the sea has closed now.</param>
     /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>
@@ -609,5 +613,6 @@ public sealed partial class World
         }
         if (!found) Halt(i);
         else if (path.Count == 0) Arrive(i);
+        else Shorten(i);
     }
 }

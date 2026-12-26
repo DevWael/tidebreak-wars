@@ -117,7 +117,9 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private (string Text, Color Colour)? TakingAdvice(Snapshot now)
     {
         int unit = Battle.HoverUnit;
-        if (unit < 0 || now.Team[unit] == Sides.Own || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
+        if (unit < 0 || now.Team[unit] == Sides.Own || Battle.Selected.Count == 0) return null;
+        if (Battle.SubgroupType.Charms > 0 && now.Alive[unit] && CharmAdvice(now, unit) is { } charm) return charm;
+        if (now.Kind[unit] != Mover.Fixed) return null;
         if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
         {
             static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
@@ -130,6 +132,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (type.IsOfPlace) return ("belongs to the fort: take that, and the gun is yours", Gold);
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
+    }
+
+    /// <summary>Somebody who takes others over, and an enemy under the mouse: whether that works, and what he has to do for it.</summary>
+    private (string Text, Color Colour)? CharmAdvice(Snapshot now, int unit)
+    {
+        UnitType who = Battle.SubgroupType, prey = Battle.Match.World.Types[now.Type[unit]];
+        if (!World.IsCharmable(who, prey)) return who.Damage > 0 ? null : (prey.IsBuilding ? "only a crew can be led, no building" : prey.Loyal ? "nobody can lead this one" : "nobody is in there who could look at him", Bad);
+        if (now.Charms.Any(c => c.Unit == unit && c.Done)) return ("led by an enemy: hit the one who leads it", Bad);
+        if (now.CharmRest[unit] > 0) return ($"free since a moment: again in {(now.CharmRest[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s", Gold);
+        return ($"take it over: 3 s in sight within {who.Charms / 1000} m. It is yours as long as {(who.Calls ? "the falconer" : "he")} lives and stays near", Good);
     }
 
     /// <summary>The selected units that move in one way: "9 Halberds", or "12 vehicles" when they are mixed.</summary>

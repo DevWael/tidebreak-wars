@@ -40,11 +40,17 @@ public sealed class Weapon
     public readonly bool Jumps;
     /// <summary>Each shot at the same target does so many percent more than the one before, up to Hottest.</summary>
     public readonly int Heats, Hottest;
+    /// <summary>Cover does not help against it: it gets into woods, houses and trenches.</summary>
+    public readonly bool Flushes;
+    /// <summary>A blade: its reach counts from the hull or the walls of the target.</summary>
+    public readonly bool Edge;
     /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
     public readonly bool ComesBack;
 
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
+    /// <summary>It comes from the front and not from above, so a shield stops it.</summary>
+    public bool IsDirect => Flight is Flight.Instant or Flight.Beam or Flight.Bolt or Flight.Shell or Flight.Missile;
     /// <summary>It flies slowly enough to be shot down on its way.</summary>
     public bool CanBeStopped => Flight is Flight.Rocket or Flight.Missile or Flight.Drone;
     /// <summary>A dome swallows it. Light, lightning, bullets and what swims pass.</summary>
@@ -81,6 +87,8 @@ public sealed class Weapon
                 case "heats": Heats = amount; break;
                 case "hottest": Hottest = amount; break;
                 case "returns": ComesBack = true; break;
+                case "flushes": Flushes = true; break;
+                case "edge": Edge = true; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
@@ -99,9 +107,9 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// <remarks>
 /// Smoke: nobody sees through a cloud. Blind: weapons in a circle do not fire. Mend: repairs everybody near. Sweep: shows
 /// everything in a circle, hidden units too. Barrage: shots walk along a line. Pulse: machines near it stand still.
-/// Hide: it cannot be seen while it stands.
+/// Hide: it cannot be seen while it stands. Decoys: copies of the units around that hurt nobody. Storm: sand that hides friends and slows enemies.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

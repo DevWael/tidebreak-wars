@@ -101,14 +101,12 @@ public sealed partial class Builder
     {
         _guns = _buildings.Count(i => _world.TypeOf(i).Tab == Tab.Defences && _world.TypeOf(i).Damage > 0);
         long sum = 0, weights = 0;
-        int crowd = 0;
-        foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) crowd += _expects[enemy.Index] / enemy.Cost;
         foreach (UnitType enemy in _world.Types.All)
         {
             long weight = _expects[enemy.Index];
             if (weight == 0 || enemy.IsBuilding || air != (enemy.Mover == Mover.Air && enemy.Height > 15)) continue;
             weights += weight;
-            long gain = Destroys(unit, enemy, crowd), loss = Rate(enemy, unit);
+            long gain = Destroys(unit, enemy, _crowd), loss = Rate(enemy, unit);
             if (unit.Stealth > 0) loss = loss * 7 / 10;
             if (unit.Buried > 0) loss = loss * (100 + unit.Buried) / 200;
             if (unit.Mends > 0) loss = loss * 85 / 100;
@@ -128,17 +126,10 @@ public sealed partial class Builder
         {
             gain = Rate(unit, enemy) * unit.Cost / cost;
             int beside = Math.Clamp(crowd / 4, 0, 6);       // who is likely to stand beside the target
-            if (gun.Arcs > 0)
-            {
-                int share = 100, all = 100;
-                for (int n = 0; n < Math.Min(gun.Arcs, beside); n++) all += share = gun.Jumps || n == 0 ? share * gun.Keeps / 100 : share;
-                gain = gain * all / 100;
-            }
             if (gun.Blast > 0) gain = gain * (100 + Math.Min(beside, 4) * gun.Blast / 300) / 100;
-            if (gun.Heats > 0) gain = gain * (100 + Math.Min(gun.Hottest, gun.Heats * Math.Max(1, enemy.Health * 100 / Math.Max(1, _world.Types.Blow(unit.Index, enemy.Index))) / 2)) / 100;
             // A slow shell at a place comes too late for whoever is quick.
             if (gun.Scatter > 0 && gun.FlightTicks(gun.Range) > Second) gain = gain * Walk / Math.Max(Walk, enemy.Speed * 2);
-            if (gun.Puts != null && gun.Puts.Works(enemy)) gain += Worn(Spoils(gun.Puts, gun.Reload) * (gun.Blast > 5000 ? 1 + Math.Min(beside, 3) : 1));
+            gain = WithEffects(unit, enemy, gun, gain, cost, _guns);
         }
         if (unit.Aura != null && unit.Aura.Works(enemy)) gain += Worn(Spoils(unit.Aura, 0) / 2);
         int reach = enemy.Guns.Length == 0 ? 0 : _world.Types.GunFor(enemy.Index, unit.Index)?.Range ?? 0;
