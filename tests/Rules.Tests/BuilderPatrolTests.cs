@@ -20,7 +20,7 @@ public class BuilderPatrolTests
     [InlineData(BotLevel.Hard, SeaSpeed.Slow)]
     [InlineData(BotLevel.Medium, SeaSpeed.LowWater)]
     [InlineData(BotLevel.Medium, SeaSpeed.HighWater)]
-    public void From_medium_on_it_patrols_with_scouts_and_armed_units(BotLevel level, SeaSpeed sea)
+    public void From_medium_on_armed_units_go_round_between_its_extractors(BotLevel level, SeaSpeed sea)
     {
         var watchmen = new HashSet<string>();
         Play(level, 12, sea, m =>
@@ -28,8 +28,8 @@ public class BuilderPatrolTests
             if (m.World.Tick % 100 != 0) return;
             for (int i = 0; i < m.World.Count; i++) if (m.World.Alive[i] && m.World.IsOnPatrol(i)) watchmen.Add(m.World.TypeOf(i).Role.ToString());
         });
-        Assert.Contains("Scout", watchmen);
-        Assert.True(watchmen.Count > 1, string.Join(" ", watchmen)); // and somebody armed between the extractors
+        Assert.NotEmpty(watchmen);
+        Assert.DoesNotContain("Scout", watchmen); // they choose each place anew
     }
 
     /// <summary>Not in every match has it something to escort, but in most.</summary>

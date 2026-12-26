@@ -497,7 +497,7 @@ public sealed partial class Builder
         {
             if (_world.TypeOf(scout).Role != Role.Scout) continue;
             int here = _world.CellOf(scout), best = -1;
-            if (_world.OrderOf(scout) != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < (_level == BotLevel.Easy ? 25 : 45) * Second && Flak(here, _way[scout]) == 0) continue;
+            if (_world.Order[scout] != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < 25 * Second && Flak(here, _way[scout]) == 0) continue;
             long most = long.MinValue;
             List<int> others = [.. _mine.Where(o => o != scout && _world.TypeOf(o).Role == Role.Scout && _way[o] >= 0).Select(o => _way[o])];
             for (int n = 0; n < _looked.Length; n++)
@@ -511,7 +511,7 @@ public sealed partial class Builder
             }
             if (best < 0) best = Base;
             (_way[scout], _sentAt[scout]) = (best, tick);
-            if (_level == BotLevel.Easy) Give(OrderKind.Move, best, [scout]); else SendRound(scout, best);
+            Give(OrderKind.Move, best, [scout]);
         }
     }
 

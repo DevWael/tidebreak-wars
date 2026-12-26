@@ -1,7 +1,8 @@
 namespace TidebreakWars.Rules;
 
-// The computer uses the same two orders as a player: a patrol between its extractors, scouts who go round, and escorts for
-// those who cannot look after themselves. Easy does not do it. Whoever goes round, or along with a runner, still belongs to the
+// The computer uses the same two orders as a player: a patrol between its extractors, and escorts for those who cannot look
+// after themselves. Easy does not do it. Its scouts do not go round but choose each place anew: with rounds its Morays sank
+// ships in 12 of 60 matches at high water instead of 34. Whoever is on patrol, or goes along with a runner, still belongs to the
 // army: an attack, a raid or a defence takes him at any time. When they were kept apart, NATO missed its few Skiff Lancers more
 // than the Soviet Union its Mules, and won only 77 of 200 matches.
 public sealed partial class Builder
@@ -119,26 +120,4 @@ public sealed partial class Builder
     }
 
     private static bool NeedsCompany(UnitType type) => type.Role is Role.Artillery or Role.Missile && type.Armour != Armour.Heavy;
-
-    /// <summary>A scout does not fly to one place and back: it goes round over up to three that nobody has seen for long. It turns round before anti-air by itself.</summary>
-    private void SendRound(int scout, int first)
-    {
-        var round = new List<int> { first };
-        while (round.Count < 3)
-        {
-            int best = -1;
-            long most = 0;
-            for (int n = 0; n < _looked.Length; n++)
-            {
-                int cell = LookAt(n);
-                if (cell < 0 || _world.Tick - _looked[n] < 30 * Second || round.Any(r => Far(r, cell) < 70_000L * 70_000) || Far(round[^1], cell) > 170_000L * 170_000 || Flak(round[^1], cell) > 0) continue;
-                long worth = Math.Min(_world.Tick - _looked[n], 180 * Second) / Second * 4 - Numbers.Sqrt(Far(round[^1], cell)) / 500 + 1000;
-                if (worth > most) (most, best) = (worth, cell);
-            }
-            if (best < 0) break;
-            round.Add(best);
-        }
-        Queue(OrderKind.Patrol, [scout], [.. round]);
-        if (round.Count > 1) _match.Give(new Command(_player, OrderKind.Patrol, first, -1, [_world.IdOf(scout)], CellEnd: first, Queue: true));
-    }
 }
