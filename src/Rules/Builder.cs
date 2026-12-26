@@ -143,13 +143,11 @@ public sealed partial class Builder
         SendHackers();
         Mend();
         SendRunners();
-        Watch();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
         if (_habits.Thrifty) Raid();
         Prowl();
         if (_many) Campaign(); else Attack();
-        SendEscorts();
     }
 
     private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>
@@ -767,8 +765,8 @@ public sealed partial class Builder
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
             // A crew that has learned something is worth more than a new one, so it goes home earlier.
-            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) || _world.OrderOf(i) == OrderKind.Retreat) _role[i] = Post.Army;
-        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.OrderOf(i) == OrderKind.None && _world.Aim[i] < 0)];
+            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
+        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))

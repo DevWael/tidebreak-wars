@@ -226,7 +226,7 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
 | is in the group that gets the order | he goes on with what he does, the others go with him |
 
 - Their lists are not made with `Each`: they count in the fingerprint only for units that have such an order, so all other matches keep their number.
-- **The computer** (`Builder.Patrol.cs`, from Medium on): two quick units go round between its extractors, and artillery on an attack and whoever fetches salvage far away get somebody who goes along. Its scouts choose each place anew instead of going round, because with rounds its Morays sank fewer ships. `bases` of the match tool prints how often.
+- **The computer does not give these orders.** They are the player's. It was built and measured in duels of Medium against Medium, one with the orders and one without: with a patrol between its extractors it won 207 of 400 matches, with escorts for artillery and runners 187 of 400, with both 193 of 400. And with scouts that flew rounds its Morays sank ships in 12 of 60 matches at high water instead of 34. So a match against the computer is the same as before.
 
 ## Sight
 
