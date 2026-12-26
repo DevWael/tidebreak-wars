@@ -240,6 +240,8 @@ public sealed partial class SetupScreen : Control
     private MapMarks _marks = null!;
     private readonly ImageTexture _mapPicture = new();
     private readonly List<ShoreKey> _shores = [];
+    /// <summary>For the self-test: every map can be read in the row of maps.</summary>
+    public bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
     private Label _mapName = null!, _mapAbout = null!, _tide = null!;
     private float _sea = -1;
     private double _tideClock;
@@ -444,17 +446,32 @@ public sealed partial class SetupScreen : Control
 
         public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
 
+        private string Called => plan.Practice ? "Plain" : plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ");
+        /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
+        private bool Narrow => Size.X < 100;
+        private string[] Lines => Narrow ? Called.Split(' ', 2) : [Called];
+        /// <summary>For the self-test: the name stays inside the key.</summary>
+        public bool Fits => Lines.All(l => Look.Wide(l, Look.Least, Look.Strong) <= Size.X - 4);
+
         protected override void Paint()
         {
-            var room = new Rect2(6, 6, Size.X - 12, Size.Y - 37);
+            var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
             Vector2 size = _picture.GetSize();
             Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
             DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
-            Title(plan.Practice ? "Plain" : plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
+            if (!Narrow) Title(Called);
+            else
+            {
+                string[] lines = Lines;
+                int letters = 15;
+                while (letters > Look.Least && lines.Any(l => Look.Wide(l, letters, Look.Strong) > Size.X - 6)) letters--;
+                for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - (lines.Length == 1 ? 14 : 22 - n * 15)), lines[n], letters, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
+            }
             if (plan.Starts.Length == 2) return;
             // The others are for more than two teams.
-            DrawRect(new Rect2(room.Position, new Vector2(Look.Wide($"{plan.Starts.Length} teams", 16, Look.Strong) + 12, 22)), new Color(Menu.Dark, 0.82f));
-            Look.Plain(this, room.Position + new Vector2(6, 17), $"{plan.Starts.Length} teams", 16, Menu.Gold, font: Look.Strong);
+            (string teams, int high) = Look.Fit(room.Size.X - 8, 16, $"{plan.Starts.Length} teams");
+            DrawRect(new Rect2(room.Position, new Vector2(Look.Wide(teams, high, Look.Strong) + 8, 22)), new Color(Menu.Dark, 0.82f));
+            Look.Plain(this, room.Position + new Vector2(4, 17), teams, high, Menu.Gold, font: Look.Strong);
         }
     }
 
