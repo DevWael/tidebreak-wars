@@ -9,7 +9,7 @@ public partial class SelfTest
 {
     private async Task CheckNarrator()
     {
-        string[] later = ["enemy_out", "ally_out", "place_taken", "place_lost"]; // nobody has recorded them yet: tools/sounds/Narrator-Voice-Prompt-2.md and -3.md
+        string[] later = ["enemy_out", "ally_out", "place_taken", "place_lost", "wave_coming", "great_wave", "goal_reached"]; // nobody has recorded them yet: tools/sounds/Narrator-Voice-Prompt-2.md, -3.md and -4.md
         foreach (Country country in Country.All)
         {
             (string Name, string[] Files)[] lines = [.. Narrator.All.Select(a => (a.Name, Voices.FilesFor(country.Id, a)))];
