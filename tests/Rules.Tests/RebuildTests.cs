@@ -328,11 +328,13 @@ public class RebuildTests
     [InlineData(BotLevel.Admiral)]
     public void The_computer_builds_a_new_one_and_goes_on(BotLevel level)
     {
-        _match = new Match(Today.Bases(3, level));
-        while (World.Tick < 20 * 60 * Second && Mine(Own(Role.Barracks)).Length == 0) _match.Step();
+        // Its opponent does nothing, so a single boat can beat it early. With this seed that takes long enough. A match that is over stands still: nothing may wait for its clock then.
+        _match = new Match(Today.Bases(4, level));
+        while (_match.Winner < 0 && World.Tick < 20 * 60 * Second && Mine(Own(Role.Barracks)).Length == 0) _match.Step();
         LoseCommand();
         int from = World.Tick, plants = Mine(Own(Role.Power)).Length;
-        while (World.Tick < from + 8 * 60 * Second && Mine(Own(Role.Command)).Length == 0) _match.Step();
+        while (_match.Winner < 0 && World.Tick < from + 8 * 60 * Second && Mine(Own(Role.Command)).Length == 0) _match.Step();
+        Assert.Equal(-1, _match.Winner);
         Assert.Single(Mine(Own(Role.Command)));
         int buildings = Buildings();
         Run(4 * 60 * Second);
