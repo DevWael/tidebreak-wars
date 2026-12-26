@@ -49,6 +49,13 @@ public partial class Battle
         _sounds.Voices.Announce(Match.World.Types[type].IsBuilding ? "build_start" : "unit_order");
     }
 
+    /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
+    private void BuildNumber(int number, bool shift)
+    {
+        int place = (number + 9) % 10 + (shift ? 10 : 0);
+        if (Base!.Offers(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
+    }
+
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
     public void CancelJob(int type)
     {

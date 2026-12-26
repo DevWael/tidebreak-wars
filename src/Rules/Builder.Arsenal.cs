@@ -7,6 +7,7 @@ public sealed partial class Builder
 {
     private readonly int[] _arsenal;                // all defences that it may ever build, weapons of mass destruction left out
     private readonly HashSet<int> _noPlace = [];    // those for which it found no ground
+    private int _guns;                              // defences that shoot, counted when it compares
     private int _defended;                          // how many it has chosen: each choice has a little luck of its own
     private const int LongShot = 120_000;           // mm: what reaches this far stands behind the others
     private const int PerPower = 14;                // brine-fire that one unit of power costs
@@ -52,7 +53,7 @@ public sealed partial class Builder
             // Of everything something, but some are made to stand together.
             int fond = 0;
             foreach (Bond bond in _world.Types.Bonds) if (bond.Taker == type && bond.Giver == type && have <= bond.Most) fond = bond.Damage * have;
-            score = score * (100 + fond) / (100 + 45 * have);
+            score = score * (100 + fond) / (100 + 90 * have);
             score = score * (100 + (int)((type * 7919L + _defended * 104_729L + _taste) % (luck + 1))) / 100;
             if (score > most) (most, best) = (score, type);
         }
@@ -70,6 +71,7 @@ public sealed partial class Builder
     /// <summary>How well a defence does for its money against what is expected, from 0 to about 1000.</summary>
     internal long GoodFor(UnitType unit, bool air = false)
     {
+        _guns = _buildings.Count(i => _world.TypeOf(i).Tab == Tab.Defences && _world.TypeOf(i).Damage > 0);
         long sum = 0, weights = 0;
         int crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) crowd += _expects[enemy.Index] / enemy.Cost;
@@ -92,7 +94,8 @@ public sealed partial class Builder
     {
         long cost = Math.Max(100, unit.Cost - unit.Power * PerPower), gain = 0;
         // The same measure as Rate: 1/1000 of the price of the enemy, for each brine-fire of its own price.
-        long Worn(int percent) => enemy.Cost * (long)percent * 10 / cost;
+        // What only helps others is worth more, the more guns there are that it helps.
+        long Worn(int percent) => enemy.Cost * (long)percent * (10 + 3 * Math.Min(_guns, 4)) / cost;
         if (_world.Types.GunFor(unit.Index, enemy.Index) is { } gun)
         {
             gain = Rate(unit, enemy) * unit.Cost / cost;
@@ -113,7 +116,7 @@ public sealed partial class Builder
         int reach = enemy.Guns.Length == 0 ? 0 : _world.Types.GunFor(enemy.Index, unit.Index)?.Range ?? 0;
         if (unit.Returns > 0 && reach > 0 && reach <= unit.ReturnsWithin) gain += Rate(enemy, unit) * enemy.Cost / cost * unit.Returns / 100;
         // A dome is worth what it keeps from the base, and most against those who shoot from where nobody reaches them.
-        if (unit.Dome > 0 && _world.Types.GunFor(enemy.Index, unit.Index) is { CanBeSwallowed: true } theirs) gain += Worn(Math.Min(60, unit.Refill / 2) * (theirs.Range > 65_000 ? 3 : 1));
+        if (unit.Dome > 0 && _world.Types.GunFor(enemy.Index, unit.Index) is { CanBeSwallowed: true } theirs) gain += Worn(Math.Min(100, unit.Store / 30 + unit.Refill) * (theirs.Range > 65_000 ? 2 : 1));
         if (unit.Guards > 0 && enemy.Guns.Any(g => g.CanBeStopped)) gain += Worn(40);
         return gain;
     }
