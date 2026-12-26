@@ -195,6 +195,9 @@ public sealed class Alerts(Battle battle)
         _ => alert.Text,
     };
 
+    /// <summary>A place to capture has the sign that it has on the ground.</summary>
+    public string IconOf(Alert alert) => alert.Spot >= 0 ? PlaceLabels.IconOf(battle.Places[alert.Spot].Kind) : alert.Icon;
+
     /// <summary>"the Oil Rig", and a fort by its own name.</summary>
     private string Spot(int spot) => battle.Places[spot] is var place && (place.IsFort && !place.Name.StartsWith("Fortress") && !place.Name.StartsWith("City") && !place.Name.StartsWith("Fort ")) ? place.Name : $"the {place.Name}";
 

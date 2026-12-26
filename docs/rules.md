@@ -187,6 +187,36 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute. With `without=airfield,skyguard` nobody can make those, which shows what a unit does to the matches, and `from=1000` plays other ones.
 
+## Places to capture
+
+`MatchSetup.Landmarks` gives a match with bases on a map with more than two start places neutral places, `match.Landmarks`. Without it, on the small maps and in the race for vents there are none, and such a match has the fingerprint it always had. In the code they are called landmarks, because `Places` already chooses where vents lie.
+
+| Place | How many | What it gives to whoever holds it |
+| --- | --- | --- |
+| Oil rig | One between each two neighbours, two for two players | 300 brine-fire a minute. Most stand on tidal flats, so soldiers reach them only at Ebb |
+| Lighthouse | 1 | Sees 170 m far, over hills and walls |
+| Field hospital | 1 | Heals all soldiers of the side by 1% a second in peace, within 45 m by 5% |
+| Radio mast | 1 | Every 60 s it shows the largest group of enemies that the side does not see, for 10 s |
+| Fort | Where the map has one | One or two guns, sight of 100 m, repairs whoever stands in it by 2.5% a second |
+| Fortress | Where the map has one | Up to four guns, sight of 140 m, repairs by 4% a second |
+
+- **Soldiers take a place by standing within 16 m of it for 12 seconds, engineers three times as fast.** We chose standing and not going in: it is what players know from the vents, it needs no new order, and nobody loses a crew. An enemy in the ring stops it, a tank too, but only people on foot take it. What was begun falls back when nobody is there.
+- **A place belongs to a player** and helps his whole side. When he falls, an ally gets it, or it is free again.
+- **It cannot be destroyed or sold.** Otherwise the one who is behind would burn it down, and the reason to go out would be gone. The guns of a fort can be shot down, which is how one gets in; they come back after 90 s when no enemy is within 60 m. At a change of owner the guns that stand change sides.
+- **Everybody hears who holds which place.** How a fight for it goes only shows to who sees it.
+- **Where they lie** is decided by `LandmarkPlan.cs` with the seed: level ground, at least 165 m from every base and 48 m from every vent, and about equally far on foot for the start places that are played. When one pair of neighbours has no room for a rig, nobody gets one. The forts of the map lie where it has them, and they are not equally near.
+- **The computer** (`Builder.Landmarks.cs`) sends squads of its own. Easy begins after 5 minutes, takes only free places and defends none. Medium begins after 3 minutes and takes them from others too. Hard begins after 2 minutes with two parties and an escort, Admiral after a minute and a half with three.
+
+| File | What is in it |
+| --- | --- |
+| `Landmark.cs` | One place: kind, cell, owner, how far somebody is with taking it |
+| `LandmarkPlan.cs` | Where they lie |
+| `Match.Landmarks.cs` | Taking, guns, healing, the radio mast |
+| `data/game/units.csv` | Their buildings and the gun, army `none` (`UnitType.IsOfPlace`). The buildings are only drawn, the gun is a unit |
+| `game/Battle.Places.cs`, `PlaceMark.cs`, `PlaceLabels.cs` | Ring, building, flag, plate and card |
+
+`places 5` of the match tool lists how far every start has it to them, `places 1 story` plays one match for each map with the news about them, and the word `places` turns them on in `teams`.
+
 ## What a map for bases needs
 
 A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.

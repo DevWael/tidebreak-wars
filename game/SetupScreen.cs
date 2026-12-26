@@ -235,7 +235,7 @@ public sealed partial class SetupScreen : Control
                     choose();
                     // The kind of match decides whether there are weapons to choose from.
                     if (MatchChoice.Bases != bases) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
-                }, options.Length > 3 ? 106 : options.Length > 2 ? 88 : 68);
+                }, options.Length > 3 ? 106 : options.Length > 2 || into != body ? 88 : 68);
                 (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
             }
         }
