@@ -19,8 +19,15 @@ KINDS = [row.split(",")[0] for row in (ROOT / "data/game/ground.csv").read_text(
 MATERIALS = ["sand", "grass", "rock", "wet", "mud", "ripples", "soil", "meadow", "snow", "ice", "forest", "paving", "desert", "gravel", "salt", "jungle"]
 
 
+def zip_(data):
+    """Packs with a head that does not depend on the version of Python: byte 9 names the system, and all files here have a 3."""
+    packed = bytearray(gzip.compress(data, 9, mtime=0))
+    packed[9] = 3
+    return bytes(packed)
+
+
 def squeeze(array):
-    return gzip.compress(array.tobytes(), 9, mtime=0)
+    return zip_(array.tobytes())
 
 
 def steps(array):
@@ -73,7 +80,7 @@ def write_view(name, height, colour, share, things, look=None, ice=None):
     picture = io.BytesIO()
     Image.fromarray((np.clip(colour, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")).save(picture, "WEBP", quality=95, method=6)
     chunks = [squeeze(steps(np.rint(height * 100).astype("<i2"))), picture.getvalue(), squeeze(steps(parts[..., :4].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))),
-              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), gzip.compress(list_things(things), 9, mtime=0), json.dumps(look or {}).encode(),
+              squeeze(steps(parts[..., 4:].reshape(high, -1, 4).transpose(0, 2, 1).reshape(high * 4, wide))), zip_(list_things(things)), json.dumps(look or {}).encode(),
               squeeze(steps(np.rint(np.clip(ice, 0, 1) * 63).astype("u1") * 4)) if ice is not None else b""]
     path = ROOT / "game/maps" / f"{name}.view"
     path.parent.mkdir(exist_ok=True)

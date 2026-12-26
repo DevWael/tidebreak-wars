@@ -70,6 +70,26 @@ public class BigMapTests(ITestOutputHelper output)
         Assert.True(late.Count > 40 && late.Average() < 5 && late.Max() < 30, $"{late.Average():F1}% later on average, {late.Max():F1}% at worst");
     }
 
+    /// <summary>It counted as out of date for ever, was asked for again at once, and the match stood still.</summary>
+    [Fact]
+    public void A_search_that_has_no_hope_is_never_out_of_date()
+    {
+        var map = new Map(Map.PracticeEight);
+        UnitType tank = Catalogue.Standard[Catalogue.Standard.Find("halberd")], plant = Catalogue.Standard[Catalogue.Standard.Find("fusion-plant")];
+        int home = map.Home(0, Mover.Land), sea = map.Home(0, Mover.Ship);
+        Assert.NotEqual(map.Region(Mover.Land, home), map.Region(Mover.Land, sea));
+        var finder = new PathFinder(map);
+        List<PathFinder.Stop> way = [];
+        finder.Begin(0, tank.Tread, tank.Speed, home, map.Home(1, Mover.Land), 0);
+        Assert.False(finder.IsStale);
+        map.Block(plant, map.Front(0), true);
+        Assert.True(finder.IsStale); // the ground has changed under this one, so it begins again
+        finder.Begin(0, tank.Tread, tank.Speed, home, sea, 0);
+        Assert.False(finder.IsStale);
+        Assert.False(finder.Go(100, way));
+        Assert.Empty(way);
+    }
+
     [Theory]
     [InlineData(SeaSpeed.LowWater)]
     [InlineData(SeaSpeed.HighWater)]

@@ -55,7 +55,15 @@ Each is inspired by a real coast, one from every country in the game. They are f
 | **Pearl Estuary** | South China | River mouth, terraced hills, islands, big harbour city | A street fight on the quays while fleets duel outside |
 | **Bayou** | The Mississippi delta in the United States | Swamp, river, levees, refinery, barrier islands | A gap in the levee opens a new way for the whole match |
 
-**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta and the Bay of the Mount are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg)
+### Big maps with fortresses
+
+Land for four to eight start places, no two alike and none of them a mirror. Each has one great fortress and small forts of different kinds. Every fortress has a broken wall besides its gates. Where the sea lies below it, only the tide opens that way: at Tempest Fort and Old Narrows Tower at Ebb. At the others it is open at all times. They are free inventions after coasts of the real world.
+
+| Map | Size and start places | Environments | Fortresses |
+| --- | --- | --- | --- |
+| **Storm Coast** | 1500 x 1300 m, 4 | Cliffs and stacks, heath, small fields with hedges, a long ria with oak woods, a tidal bay, polders behind a dyke with a sluice | **Tempest Fort** on a tidal island: the causeway to its gate is under water at Flood, and its broken wall looks at a rock platform that only falls dry at Ebb. Gun Rock at the end of a bar of shingle that no tide covers, Old Narrows Tower, Moor Redoubt |
+
+**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta, the Bay of the Mount and Storm Coast are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg) ![Storm Coast at Ebb and at Flood, Tempest Fort and three other places](../design/shots/big-maps-storm-coast.jpg)
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
 
@@ -72,6 +80,17 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 - **Sizes:** each map is made for one number of players: 1 against 1 on about 600 to 700 m, 2 against 2 on about 800 m, 3 against 3 on about 950 m. Large maps wait until the speed is measured on the Mac.
 - **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place) and survival against waves.
 - **Different every time:** vents, salvage and useful buildings move between fair places from match to match, and start places can swap, so a map does not become a routine.
+
+## How to make a big map
+
+`tools/maps/big.py` adds to the toolbox of the small maps what land of two kilometres needs. Its first lines say how a map module looks and how to run it: a sketch in about a minute, `full` for the real files, which stay in the folder until `install`, and `look=X,Z,REACH` for close pictures.
+
+- **Land:** draw coast and mountains by hand, let `erode` cut the valleys, let `streams` and `carve_streams` lay the rivers. `homes` makes room for the bases along any shape, with ramps, harbour and channel.
+- **Fortresses:** `raise_fort` in `tools/maps/forts.py` puts walls, towers, gates, breaches and houses on any line of corners, in four styles (north, delta, desert, storm) and as gun tower, earth star, battery, barrier or ruin. `python3 tools/maps/forts.py FOLDER quick` tests it. `tools/models/forts.py` builds the pieces.
+- **A dyke or dam that can be broken** is a bridge in the dyke: when it falls, ships get in.
+- **Fairness:** `python3 tools/maps/check_big.py FOLDER/NAME --pictures` measures every start place in all four phases of the tide, and also when the sea stands still at low or at high water. All limits and their reasons are at the top of the file. The `front` of a start matters most: the first turret and the troops wait there, so every way of tanks into the base has to pass within 70 m of it. Where one way did not, that start lost 3 to 17. A way into the base that is out of sight is only wanted there, not demanded: the small maps have none either.
+- **Matches show what no ruler does:** `dotnet run -c Release --project src/SpeedTest -- pairs 20 map="Storm Coast"` plays every start against every other, and `teams 1v1v1v1 40 Medium threads=4 map="Storm Coast"` all of them at once. On Storm Coast this found a front that saw only one of two ways into the base, a first field of salvage at 62 s where the others had one at 42 s, and a vent beside the road of the enemy.
+- **A fault that stays** is written down here with its reason. **Storm Coast** (December 26, 2026, Medium): ships need 140 s to the second nearest start from the west and 202 and 206 s from the other two, because the sea lies on one side only. With four teams at once the starts won 9, 7, 12 and 13 of 48 matches (7 were open after 60 minutes), and 40 duels with starts by chance ended 22 to 18. When each start plays each other 24 times, the most uneven pairs are Oakwater (1) against the head (3), 6 to 18, and the farm (2) against the head, 16 to 7. The race for vents with four teams is uneven, like the races in [rules.md](rules.md): the starts won 12, 3, 18 and 7 of 40.
 
 ## The map file
 
@@ -90,7 +109,7 @@ For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` re
 | `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
 | `vents` | Groups of vents, see below. At most 48 vents on a map |
 | `salvage` | Groups of fields, like vents without names |
-| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
+| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles and those of broken walls that no tide closes, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
 | `lands` | The environments for the map card: a name and one line each |
 | `bridges` | See `Map.Bridges.cs` |
 | `mirror` | Both halves are exactly the same when turned. Only for test maps with two starts |
