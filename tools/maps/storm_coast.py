@@ -37,19 +37,19 @@ REEF = [(684, 1060), (742, 1076), (762, 1112), (826, 1108), (878, 1146), (852, 1
 START = [
     dict(name="West Cape", land=(334, 408), harbour=(306, 302), sea=(146, 138), front=(386, 436), high=8.2, edge=8, channel=[(290, 236, 48), (288, 196, 64), (258, 158, 52), (212, 134, 76), (140, 110, 90)],
          water=[(258, 330), (282, 304), (266, 278), (282, 250), (302, 262), (330, 246), (344, 274), (334, 298), (354, 326), (336, 346), (302, 336), (280, 352)],
-         shape=[(232, 440), (240, 388), (280, 352), (346, 344), (406, 328), (450, 342), (450, 388), (412, 430), (356, 456), (326, 498), (276, 506), (240, 480)],
+         shape=[(217, 444), (226, 384), (272, 343), (348, 334), (417, 315), (467, 331), (467, 384), (424, 433), (359, 462), (325, 511), (267, 520), (226, 490)],
          ramps=[[(420, 362), (472, 352), (528, 364)], [(392, 438), (424, 468), (464, 466)], [(384, 344), (386, 296), (396, 246)]]),
     dict(name="Oakwater", land=(842, 212), harbour=(730, 174), sea=(650, 14), front=(814, 252), high=7.2, edge=12, channel=[(736, 108, 72), (722, 70, 84), (688, 34, 70), (650, -6, 90), (600, -90, 90)],
          water=[(692, 212), (688, 172), (704, 130), (742, 118), (774, 144), (772, 190), (748, 218), (716, 228)],
-         shape=[(780, 254), (772, 196), (800, 142), (850, 122), (886, 92), (940, 104), (946, 164), (918, 214), (928, 264), (884, 300), (826, 304)],
+         shape=[(769, 261), (761, 196), (792, 136), (848, 113), (888, 79), (949, 93), (956, 160), (925, 216), (935, 272), (886, 313), (821, 317)],
          ramps=[[(836, 290), (806, 330), (760, 356)], [(906, 260), (944, 296), (958, 346)], [(790, 246), (746, 250), (704, 254)]]),
     dict(name="Lee Farms", land=(1026, 676), harbour=(1054, 790), sea=(912, 1086), front=(978, 676), high=7.0, edge=15, channel=[(1080, 860, 58), (1098, 916, 74), (1074, 980, 60), (1036, 1040, 86), (1004, 1110, 90), (980, 1240, 100)],
          water=[(1026, 770), (1014, 784), (1014, 838), (1040, 854), (1088, 848), (1112, 812), (1100, 780), (1060, 764)],
-         shape=[(952, 704), (944, 654), (972, 616), (978, 566), (1032, 548), (1086, 572), (1094, 640), (1126, 690), (1108, 720), (1060, 734), (1000, 740), (964, 734)],
+         shape=[(948, 707), (940, 653), (970, 613), (975, 561), (1033, 542), (1089, 568), (1097, 639), (1131, 692), (1113, 723), (1062, 738), (999, 745), (961, 738)],
          ramps=[[(996, 580), (986, 536), (980, 484)], [(976, 730), (944, 768), (908, 800)], [(960, 650), (926, 634), (892, 622)]]),
     dict(name="South Head", land=(552, 906), harbour=(438, 966), sea=(300, 1170), front=(583, 867), high=8.6, edge=8, channel=[(372, 978, 46), (336, 966, 64), (298, 988, 52), (250, 998, 78), (170, 1020, 90)],
          water=[(394, 1002), (408, 968), (392, 944), (420, 920), (452, 934), (482, 920), (492, 956), (476, 980), (490, 1006), (450, 1018), (424, 1002)],
-         shape=[(460, 880), (490, 846), (546, 842), (596, 818), (650, 832), (676, 880), (656, 930), (614, 952), (586, 988), (526, 994), (482, 976), (456, 936)],
+         shape=[(451, 878), (483, 840), (545, 836), (599, 810), (658, 825), (686, 878), (665, 933), (619, 956), (589, 995), (523, 1002), (475, 982), (446, 938)],
          ramps=[[(638, 842), (670, 814), (720, 806)], [(654, 916), (692, 936), (734, 962)], [(560, 852), (570, 812), (556, 770)]])]
 # Hills that rain has not worn down yet: x, z, reach, height.
 HILLS = [(176, 300, 90, 15), (176, 440, 80, 17), (236, 530, 70, 14), (486, 130, 100, 12), (586, 130, 70, 11), (626, 90, 60, 10), (396, 210, 70, 9), (436, 860, 60, 14), (420, 1070, 100, 17), (536, 1090, 90, 14), (396, 890, 60, 14), (466, 420, 60, 5.5),
@@ -101,7 +101,7 @@ WEAK = {"Tempest Fort": "The storms broke the wall. At Ebb tanks cross the rocks
         "Old Narrows Tower": "The wall fell down to the beach in the north, which is dry only at Ebb."}      # Gun Rock and Moor Redoubt have a breach too, and no tide closes it: one lies above the bar of shingle, the other at the end of a sunken lane
 QUARRY = [(1384, 868), (1398, 846), (1424, 840), (1442, 850), (1460, 838), (1488, 858), (1482, 888), (1498, 912), (1476, 944), (1444, 934), (1426, 950), (1398, 934), (1386, 906)]
 SPOIL = [(1404, 812, 32, 13, 24, 4.5), (1424, 978, 36, 15, -28, 5.0)]          # tips of waste: x, z, half length, half width, turn, height
-KNOLLS = [(372, 362, 16), (906, 224, 17), (976, 640, 16), (588, 948, 16)]
+ROOM = 112       # m around each command where no wood stands, so that the base can grow
 COPSES = [(396, 436, 10), (828, 282, 9), (1012, 600, 9), (618, 860, 9)]
 VILLAGES = [(884, 402, 40), (1404, 212, 36)]
 FARMS = [(470, 144, 16), (520, 1024, 14), (1130, 316, 18), (1096, 636, 14), (1300, 1000, 17), (1040, 110, 18), (704, 890, 12), (1340, 928, 15), (1330, 1150, 13), (1500, 480, 18), (1250, 200, 16), (1560, 330, 22), (1600, 640, 26), (1600, 980, 26), (1540, 1240, 24), (1240, -120, 24), (1520, 20, 24)]
@@ -249,8 +249,6 @@ def build():
         stack = np.maximum(stack, q)
         height = np.where(q > -10, np.maximum(height, mix(height, high * (1 + 0.12 * small) + 0.6 * ledge, step(-1.5, min(5, radius * 0.5), q))), height)
     height, b = homes(w, height.astype(np.float32), START, SEED + 40)
-    for (hx, hz, radius), start in zip(KNOLLS, START):          # a knoll with trees beside one way into each base: who comes that way is not seen from the command
-        height = np.maximum(height, mix(height, start["high"] + 3.9 + 0.2 * small, step(-9, 5, radius - np.hypot(x - hx, z - hz) + 2.5 * small))).astype(np.float32)
     # ---- The inlet that people have closed: a dyke, polders and a basin that keeps its water ----
     d, at, side = near_line(*bend(w, SEED + 50, (70, 1.5)), curve(DYKE, 2))
     part = (x > 680) & (x < 975) & (z > 800) & (z < 1000)
@@ -388,9 +386,10 @@ def clothe(w, r):
     tongue = 2.6 * noise(x, z, 34, SEED + 86, 4, stretch=3.2, turn=52) + 2.2 * noise(x, z, 95, SEED + 87, 3)         # it runs down the slopes in tongues and breaks up into patches
     heath = np.maximum(windy * step(6.8, 10.4, h + 0.9 * tongue), step(10.4, 16.0, h + 1.3 * tongue)) * dry * step(9, -5, r["base"] + 16 * middle) * step(2, -3, r["pit"])
     oak = np.maximum(step(0.45, 0.8, r["muddy"]) * step(64, 40, shore + 34 * middle), step(0.10, 0.34, noise(x, z, 88, SEED + 80, 3) + 0.5 * step(0.12, 0.3, lean) - 0.16) * step(620, 720, x) * step(15, 12, h))
-    copse = np.maximum.reduce([step(-3, 3, radius - np.hypot(x - px, z - pz) + 3 * r["small"]) for px, pz, radius in COPSES + KNOLLS])
+    copse = np.maximum.reduce([step(-3, 3, radius - np.hypot(x - px, z - pz) + 3 * r["small"]) for px, pz, radius in COPSES])
     wood = oak * free * step(-6, -14, r["base"]) * step(1.0, 2.6, shore * 0.3) * (r["ramp"] < 0.02) * step(-0.24, -0.08, 0.7 * noise(x, z, 27, SEED + 81, 3) + 0.45 * noise(x, z, 75, SEED + 89, 2)) * step(12, 20, r["fort"]) * (r["pit"] < -4) * (r["rubble"] < 0.1) * (h > 3.05)
     r["heath"], r["wood"] = heath.astype(np.float32), np.maximum(wood * (1 - 0.8 * heath), copse * step(5, 8, r["road"]) * (shore > 4)).astype(np.float32)
+    r["wood"] *= np.minimum.reduce([np.hypot(x - q["land"][0], z - q["land"][1]) + 8 * middle for q in START]) > ROOM
     field = dry * step(-2, -8, r["pit"]) * (1 - heath) * step(12, 20, shore) * step(0.34, 0.2, lean) * (1 - step(0.3, 0.6, r["wood"]))
     fx, fz = bend(w, SEED + 82, (260, 60), (80, 12), (24, 2.5))
     line, plot = farmland(0.94 * fx + 0.34 * fz, 0.94 * fz - 0.34 * fx, 96, SEED + 83)
