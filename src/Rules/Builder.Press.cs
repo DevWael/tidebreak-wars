@@ -21,10 +21,11 @@ public sealed partial class Builder
     /// </summary>
     private int Dares(int feared, bool sea)
     {
+        // A rich one with a full army loses nothing by an attack that fails, because what falls is there again in a minute. So he never sits and waits.
         if (sea) return Math.Min(_army, feared);
         int own = Strength(_mine.Where(i => _role[i] is Post.Army or Post.Attacker && _world.Kind[i] != Mover.Ship && !_world.TypeOf(i).Jet));
         for (int n = 0; n < Math.Min(4, _waited); n++) feared = feared * 3 / 4;
-        return Math.Max(_habits.Attack * 2 / 3, Math.Min(Spreads ? Math.Max(Largest, own * (_level == BotLevel.Admiral ? 8 : 7) / 10) : Largest, Math.Max(feared, own * 6 / 10)));
+        return Math.Max(_habits.Attack * 2 / 3, Math.Min(Spreads ? Math.Max(Largest, own * (_crowded ? 40 : 65) / 100) : Largest, Math.Max(feared, own * 6 / 10)));
     }
 
     /// <summary>Whether a group is clearly stronger than all it expects at its rival. Then it goes for what decides the match.</summary>
@@ -162,7 +163,7 @@ public sealed partial class Builder
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
-        if (strength >= Math.Clamp(FearedThere(), 15, Spreads ? Math.Max(Enough, Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
+        if (strength >= Math.Clamp(FearedThere(), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;
