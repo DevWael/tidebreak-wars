@@ -7,6 +7,7 @@ public sealed partial class Builder
 {
     private const int Minute = 60 * Second;
     private const int Nearby = 150_000;             // mm: who is this near to a base belongs to the fight there
+    internal const int MostHurt = 300;              // what an attack on its own base counts for at most
     private const int Loyal = 4 * Minute;           // how long a choice counts for more than a new one
     private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
 
@@ -66,7 +67,7 @@ public sealed partial class Builder
         points -= Math.Min(130, _power[player] * 60 / own);
         if (_power[player] * 3 < own && _world.Tick > 8 * Minute) points += 40;
         // Whoever attacks it, or its friends, comes first.
-        points += Math.Min(300, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
+        points += Math.Min(MostHurt, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
         // Not everybody at the same one: he would have no chance, and the others grow in peace.
         points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
         if (_presses) points += Finishing(player, own) + Dying(player);

@@ -65,8 +65,10 @@ public sealed partial class Builder
     private int Dying(int player)
     {
         if (_world.Tick < 8 * Minute || _world.Tick - LookedAt(HomeOf(player)) > 3 * Minute) return 0;
-        return KnownCores(player) > 2 ? 0 : player == _rival ? 450 : 150;
+        return Dying(KnownCores(player), player == _rival);
     }
+
+    internal static int Dying(int cores, bool isRival) => cores > 2 ? 0 : isRival ? 450 : 150;
 
     /// <summary>Whether tanks get to its rival at every tide.</summary>
     private bool OpensByRoad() => HasRoad(Base, HomeOf(_rival));

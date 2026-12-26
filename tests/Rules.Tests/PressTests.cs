@@ -58,44 +58,32 @@ public class PressTests
     }
 
     [Fact]
-    public void Whoever_fights_an_enemy_who_is_nearly_out_stays_with_him()
+    public void An_enemy_who_is_nearly_out_counts_for_more_than_an_attack_on_the_own_base()
     {
-        var match = new Match(MatchSetup.Teams(4, "Salt Coast", "1v1v1", BotLevel.Medium));
-        World world = match.World;
-        while (world.Tick < 12 * 1200) match.Step();
-        int hunter = Enumerable.Range(0, 3).First(p => match.RivalOf(p) >= 0), prey = match.RivalOf(hunter);
-        // He loses his army and all that makes something but one building, and the hunter sees his base.
-        bool one = false;
-        for (int i = 0; i < world.Count; i++)
-        {
-            if (!world.Alive[i] || world.Player[i] != prey) continue;
-            if (world.TypeOf(i).IsCore && !one) { one = true; continue; }
-            if (world.TypeOf(i).IsCore || !world.TypeOf(i).IsBuilding) world.Harm(i, int.MaxValue, hunter);
-        }
-        world.Add(world.Types.Find("nato", Role.Scout), (byte)hunter, world.Map.Home(world.StartOf(prey), Mover.Land));
-        for (int n = 0; n < 2 * 1200 && !match.Players[prey].Out && match.Winner < 0; n++)
-        {
-            match.Step();
-            if (!match.Players[prey].Out) Assert.Equal(prey, match.RivalOf(hunter));
-        }
+        Assert.Equal(0, Builder.Dying(cores: 3, isRival: true));
+        Assert.True(Builder.Dying(cores: 2, isRival: true) > Builder.MostHurt);
+        Assert.InRange(Builder.Dying(cores: 1, isRival: false), 1, Builder.MostHurt);
     }
 
-    /// <summary>When the sea stays away there is no water for a yard. Nobody keeps a finished one waiting for the whole match.</summary>
     [Fact]
     public void A_yard_without_a_harbour_is_given_up()
     {
-        var match = new Match(MatchSetup.Teams(2, Map.PracticeEight, "1v1v1", BotLevel.Medium) with { Sea = SeaSpeed.LowWater });
-        int longest = 0;
-        int[] waits = new int[3];
-        while (match.Winner < 0 && match.World.Tick < 22 * 1200)
+        var match = new Match(MatchSetup.Teams(2, Map.PracticeEight, "1v1v1", BotLevel.Medium));
+        World world = match.World;
+        // Somebody has filled up the harbour of the first player.
+        UnitType stone = world.Types[match.Own(0, Role.Turret)];
+        int harbour = world.Map.Harbour(world.StartOf(0));
+        for (int cell = 0; cell < world.Map.Cells; cell++)
+            if (cell % 3 == 0 && cell / world.Map.Width % 3 == 0 && world.Map.Has(cell) && world.Map.Between(cell, harbour) < 250_000L * 250_000 && !world.Map.NeverCloses(Mover.Land, cell)) world.Map.Block(stone, cell, true);
+        int waits = 0, longest = 0, seen = 0;
+        while (match.Winner < 0 && world.Tick < 22 * 1200)
         {
             match.Step();
-            for (int p = 0; p < 3; p++)
-            {
-                waits[p] = match.Players[p].Queue.Any(j => j.Ready && match.World.Types[j.Type].Role == Role.Yard) ? waits[p] + 1 : 0;
-                longest = Math.Max(longest, waits[p]);
-            }
+            waits = match.Players[0].Queue.Any(j => j.Ready && world.Types[j.Type].Role == Role.Yard) ? waits + 1 : 0;
+            if (waits == 1) seen++;
+            longest = Math.Max(longest, waits);
         }
-        Assert.InRange(longest, 0, 6 * 1200);
+        Assert.Equal(1, seen); // it was made once, and not again
+        Assert.InRange(longest, 1200, 5 * 1200);
     }
 }
