@@ -105,11 +105,12 @@ public sealed partial class Map
             _region[Lane(m)] = new int[Cells];
             _steps[Lane(m)] = new byte[Cells];
             FindRegions(m);
-            for (int cell = 0; cell < Cells; cell++) FindSteps(m, cell);
+            FindSteps(m);
         }
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
         FindRetreatTimes();
+        if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
         bool race = seed != null && mode == MatchMode.Vents;
         // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
         Vent[]? usual = race && sea != SeaSpeed.Normal && Plan.Starts.Length == 2 ? new Map(name, seed, mode).Vents : null;
@@ -122,6 +123,9 @@ public sealed partial class Map
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
         Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
     }
+
+    /// <summary>The map in blocks, for ways over a long distance. Only for maps larger than the first ones: there every way is looked for cell by cell.</summary>
+    internal readonly Blocks? Blocks;
 
     private readonly bool[] _ice, _quick;
     /// <summary>Quicksand: who stands still on it sinks.</summary>
@@ -353,6 +357,7 @@ public sealed partial class Map
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
             for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
                 foreach (Mover mover in _movers) FindSteps(mover, y * Width + x);
+        Blocks?.Renew(left, top, left + building.Wide + 1, top + building.Deep + 1);
     }
 
     /// <summary>
@@ -360,6 +365,27 @@ public sealed partial class Map
     /// bit 7 the one below on the right. Nobody cuts across the corner of a cliff.
     /// </summary>
     public int StepsFrom(Mover mover, int cell) => _steps[Lane(mover)][cell];
+
+    /// <summary>All cells at once. Most of them lie in the open, where one can go everywhere.</summary>
+    private void FindSteps(Mover mover)
+    {
+        var plain = new bool[Cells];
+        byte[] steps = _steps[Lane(mover)];
+        for (int cell = 0; cell < Cells; cell++) plain[cell] = EverOpen(mover, cell) && !_barred[Lane(mover)][cell] && !_blocked[cell];
+        for (int cell = 0; cell < Cells; cell++)
+        {
+            if (cell < Width || cell >= Cells - Width || cell % Width is var x && (x == 0 || x == Width - 1)) { FindSteps(mover, cell); continue; }
+            bool open = true;
+            int least = int.MaxValue, most = int.MinValue;
+            for (int row = cell - Width - 1; row < cell + 2 * Width - 1; row += Width)
+            {
+                open &= plain[row] & plain[row + 1] & plain[row + 2];
+                least = Math.Min(least, Math.Min(Floor[row], Math.Min(Floor[row + 1], Floor[row + 2])));
+                most = Math.Max(most, Math.Max(Floor[row], Math.Max(Floor[row + 1], Floor[row + 2])));
+            }
+            if (open && (mover == Mover.Ship || most - least <= MaxStep)) steps[cell] = 0xFF; else FindSteps(mover, cell);
+        }
+    }
 
     private void FindSteps(Mover mover, int cell)
     {
@@ -462,23 +488,36 @@ public sealed partial class Map
     private void Spread(Mover mover, int[] time, int[]? unless = null)
     {
         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
-        var queue = new PriorityQueue<int, (int, int)>();
-        for (int cell = 0; cell < Cells; cell++)
-            if (time[cell] == 0) queue.Enqueue(cell, (0, cell));
-        while (queue.TryDequeue(out int cell, out var cost))
+        // One list for each time. No step takes longer than there are lists, so they can be used in turn.
+        int slowest = Pace[Sea(mover)];
+        foreach (int percent in _speed[(int)tread]) slowest = Math.Min(slowest, Pace[Sea(mover)] * percent / 100);
+        var lists = new List<int>[2828 / Math.Max(1, slowest) + 2];
+        for (int n = 0; n < lists.Length; n++) lists[n] = [];
+        if (unless != null) lists[0].AddRange(_touched);
+        else
+            for (int cell = 0; cell < Cells; cell++)
+                if (time[cell] == 0 && !(cell > Width && cell < Cells - Width - 1 && (time[cell - 1] | time[cell + 1] | time[cell - Width] | time[cell + Width] | time[cell - Width - 1] | time[cell - Width + 1] | time[cell + Width - 1] | time[cell + Width + 1]) == 0)) lists[0].Add(cell);
+        for (int now = 0, empty = 0; empty < lists.Length; now++)
         {
-            if (cost.Item1 != time[cell]) continue;
-            int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int nx = x + dx, ny = y + dy;
-                    if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
-                    int next = ny * Width + nx, arrive = time[cell] + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
-                    if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
-                    time[next] = arrive;
-                    queue.Enqueue(next, (arrive, next));
-                }
+            List<int> list = lists[now % lists.Length];
+            empty = list.Count == 0 ? empty + 1 : 0;
+            foreach (int cell in list)
+            {
+                if (time[cell] != now) continue;
+                int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, ny = y + dy;
+                        if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
+                        int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
+                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
+                        if (unless != null && time[next] == int.MaxValue) _touched.Add(next);
+                        time[next] = arrive;
+                        lists[arrive % lists.Length].Add(next);
+                    }
+            }
+            list.Clear();
         }
     }
 }

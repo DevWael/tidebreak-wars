@@ -65,17 +65,18 @@ public sealed partial class Map
         if (mover == Mover.Foot) return; // infantry in trouble is asked about like tanks: see Shore
         const int near = 14;
         int[] open = _open[Lane(mover)] ??= new int[Cells], own = new int[Cells];
-        for (int cell = 0; cell < Cells; cell++) open[cell] = IsSafeGround(mover, cell) && !AtAnyStart(cell, near) ? 0 : int.MaxValue;
+        for (int cell = 0; cell < Cells; cell++) open[cell] = IsSafeGround(mover, cell) ? 0 : int.MaxValue;
+        for (int start = 0; start < _sideAt.Length; start++) foreach (int cell in Around(start)) open[cell] = int.MaxValue;
         Spread(mover, open);
+        Array.Fill(own, int.MaxValue);
         for (int start = 0; start < _sideAt.Length; start++)
         {
-            Array.Fill(own, int.MaxValue);
-            for (int cell = 0; cell < Cells; cell++) if (IsAtStart(start, cell, near) && IsSafeGround(mover, cell)) own[cell] = 0;
+            _touched.Clear();
+            foreach (int cell in Around(start)) if (IsSafeGround(mover, cell)) { own[cell] = 0; _touched.Add(cell); }
             Spread(mover, own, open);
             int left = Width, top = Height, right = -1, bottom = -1;
-            for (int cell = 0; cell < Cells; cell++)
+            foreach (int cell in _touched)
             {
-                if (own[cell] == int.MaxValue) continue;
                 (left, right) = (Math.Min(left, cell % Width), Math.Max(right, cell % Width));
                 (top, bottom) = (Math.Min(top, cell / Width), Math.Max(bottom, cell / Width));
             }
@@ -84,16 +85,26 @@ public sealed partial class Map
             var box = new Box(left, top, right - left + 1, bottom - top + 1, new int[(right - left + 1) * (bottom - top + 1)]);
             for (int y = 0; y < box.High; y++) Array.Copy(own, (top + y) * Width + left, box.Times, y * box.Wide, box.Wide);
             _own[start * Lanes + Lane(mover)] = box;
+            foreach (int cell in _touched) own[cell] = int.MaxValue;
+        }
+
+        // All cells that belong to a start place.
+        IEnumerable<int> Around(int start)
+        {
+            StartPlace place = Plan.Starts[start];
+            for (int part = 0; part < 2; part++)
+            {
+                int middle = _home[start * 2 + part], reach = (part == 0 ? place.LandReach : place.SeaReach) + near + 1;
+                for (int y = Math.Max(0, middle / Width - reach); y <= Math.Min(Height - 1, middle / Width + reach); y++)
+                    for (int x = Math.Max(0, middle % Width - reach); x <= Math.Min(Width - 1, middle % Width + reach); x++)
+                        if (Apart(y * Width + x, middle) < reach) yield return y * Width + x;
+            }
         }
     }
 
-    private bool IsSafeGround(Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell);
+    private readonly List<int> _touched = []; // cells that got a time while a base was measured
 
-    private bool AtAnyStart(int cell, int extra)
-    {
-        for (int start = 0; start < _sideAt.Length; start++) if (IsAtStart(start, cell, extra)) return true;
-        return false;
-    }
+    private bool IsSafeGround(Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell);
 
     private int RetreatAmongMany(int team, Mover mover, int cell)
     {

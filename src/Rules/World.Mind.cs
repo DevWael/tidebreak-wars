@@ -298,6 +298,7 @@ public sealed partial class World
     private void StopStep(int i)
     {
         _step[i] = _goal[i] = -1;
+        StopWaiting(i);
         _path[i].Clear();
         _next[i] = 0;
     }

@@ -197,6 +197,7 @@ public sealed partial class World
     {
         Alive[i] = false;
         Aim[i] = -1;
+        StopWaiting(i);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
