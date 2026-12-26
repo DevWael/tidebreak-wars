@@ -144,7 +144,7 @@ public sealed partial class Match
         for (int p = 0; p < Raider; p++)
         {
             if (Players[p].Out) continue;
-            if (!Setup.UnlimitedMoney) Players[p].Earn(reward, World.Tick);
+            if (!Setup.UnlimitedMoney) Players[p].Earn(reward, World.Tick, Source.Waves);
             else for (int i = 0; i < World.Count; i++) if (Owns(p, i)) World.Mend(i, reward * 100);
         }
         waves.Until = World.Tick;
@@ -174,7 +174,7 @@ public sealed partial class Match
         bool beaten = waves.Left == 0 && waves.Coming.Count == 0;
         if (!beaten && tick < waves.Until) return;
         waves.Survived = waves.Wave;
-        if (beaten && !Setup.UnlimitedMoney) for (int p = 0; p < Raider; p++) if (!Players[p].Out) Players[p].Earn(RewardForWave(waves.Wave), tick);
+        if (beaten && !Setup.UnlimitedMoney) for (int p = 0; p < Raider; p++) if (!Players[p].Out) Players[p].Earn(RewardForWave(waves.Wave), tick, Source.Waves);
         Tell(EventKind.WaveOver, waves.Wave, beaten ? 1 : 0);
         waves.Wave++;
         waves.Fights = false;
@@ -480,7 +480,7 @@ public sealed partial class Match
         int i = World.Add(type, (byte)Raider, from);
         if (i < 0) return;
         waves.Left++;
-        Players[Raider].Earn(TypeAt(i).Cost, World.Tick); // what the waves have cost him: the result compares it
+        Players[Raider].Earn(TypeAt(i).Cost, World.Tick, Source.Waves); // what the waves have cost him: the result compares it
         // Late waves are old hands.
         World.Rank[i] = Math.Clamp(Math.Max((waves.Wave - 12) / 5, WorthOfWave(waves.Wave) / 150_000), 0, World.Ranks);
         World.Auto[i] = true;

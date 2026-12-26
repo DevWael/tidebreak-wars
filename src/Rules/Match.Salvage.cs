@@ -39,7 +39,7 @@ public sealed partial class Match
             if (Fields[f] == 0 || !IsDry(cell, tick) || Finder(Map.CentreX(cell), Map.CentreY(cell), SalvageRadius) is not (>= 0 and var player)) continue;
             int part = Math.Min(CollectPart, Fields[f]);
             Fields[f] -= part;
-            Players[player].Owed += part * Players[player].Bonus.Income * (60 * Tide.TicksPerSecond);
+            Players[player].Owe(part * Players[player].Bonus.Income * (60 * Tide.TicksPerSecond), Source.Salvage);
         }
         for (int n = Wrecks.Count - 1; n >= 0; n--)
         {
@@ -47,7 +47,7 @@ public sealed partial class Match
             if (tick - wreck.From > World.Map.Clock.Cycle) { Wrecks.RemoveAt(n); continue; } // sand and sea have covered it
             if (tick < wreck.From || !IsDry(Map.CellAt(wreck.X, wreck.Y), tick) || Finder(wreck.X, wreck.Y, WreckRadius) is not (>= 0 and var player)) continue;
             int amount = wreck.Amount * Players[player].Bonus.Income / 100;
-            Players[player].Earn(amount, tick);
+            Players[player].Earn(amount, tick, Source.Salvage);
             Tell(EventKind.Salvaged, player, amount, wreck.X, wreck.Y);
             Wrecks.RemoveAt(n);
         }
@@ -80,7 +80,7 @@ public sealed partial class Match
         foreach ((int type, int x, int y) in World.Lost)
         {
             if (Wrecks.Count == MostWrecks) Wrecks.RemoveAt(0);
-            Wrecks.Add(new Wreck(x, y, World.Types[type].Cost * WreckPercent / 100, World.Tick + WreckCools));
+            Wrecks.Add(new Wreck(x, y, World.Types[type].Cost * WreckPercent / 100 + GoldIn(type, x, y), World.Tick + WreckCools));
         }
         World.Lost.Clear();
     }

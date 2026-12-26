@@ -88,16 +88,17 @@ public sealed partial class Match
             if (vent >= 0) Extractors[vent] = i;
             // What a hacked extractor pumps goes to whoever has hacked it.
             int owner = World.HackerOf(i) is >= 0 and var hacker ? World.Player[hacker] : World.Player[i];
-            if (!World.Offline[i]) Players[owner].Owed += World.TypeOf(i).Income * Players[owner].Bonus.Income / 100 * (vent >= 0 ? Players[owner].Bonus.Vents : 100);
+            bool oil = World.TypeOf(i).Role == Role.OilRefinery;
+            if (!World.Offline[i] && !World.IsFolding(i)) Players[owner].Owe(World.TypeOf(i).Income * Players[owner].Bonus.Income / 100 * (vent >= 0 ? Players[owner].Bonus.Vents : oil ? OilShareOf(i) : 100), vent >= 0 ? Source.Vents : oil ? Source.Oil : Source.Base);
         }
         // The staff of a lost command structure gets away and goes on earning the little it did, so nobody is stuck for good.
-        for (int p = 0; p < Players.Length; p++) if (LacksCommand(p)) Players[p].Owed += World.Types[Own(p, Role.Command)].Income * Players[p].Bonus.Income / 100 * 100;
+        for (int p = 0; p < Players.Length; p++) if (LacksCommand(p)) Players[p].Owe(World.Types[Own(p, Role.Command)].Income * Players[p].Bonus.Income / 100 * 100, Source.Base);
         PumpLandmarks();
         const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
         {
             if (player.Owed < minute) continue;
-            player.Earn(player.Owed / minute, World.Tick);
+            player.Earn(player.Owed / minute, World.Tick, null);
             player.Owed %= minute;
         }
     }
