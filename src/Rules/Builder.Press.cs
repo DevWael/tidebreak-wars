@@ -44,12 +44,12 @@ public sealed partial class Builder
     /// Whether those who are ready are enough to go. An army that is out there helps those who follow it, but only when they
     /// are a group themselves: one by one they would only be shot one by one.
     /// </summary>
-    private bool IsArmy(int[] ready, int size, int needed, bool sea)
-    {
-        int fresh = Strength(ready);
-        if (sea) return fresh >= Math.Min(6, needed);
-        return fresh >= needed || fresh >= Follows && size >= needed;
-    }
+    /// <param name="fresh">Strength of those who are ready.</param>
+    /// <param name="size">Together with those who are out there.</param>
+    internal static bool IsArmy(int fresh, int size, int needed, bool sea) => sea ? fresh >= Math.Min(Follows, needed) : fresh >= needed || fresh >= Follows && size >= needed;
+
+    /// <summary>Whether this computer plays by the rules of this page.</summary>
+    internal bool Presses => _presses;
 
     /// <summary>How much more speaks for an enemy who is nearly out. Then it does not matter that others go for him too.</summary>
     private int Finishing(int player, int own)

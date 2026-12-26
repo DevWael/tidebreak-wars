@@ -13,6 +13,9 @@ public sealed partial class Match
         return -1;
     }
 
+    /// <summary>The computer that plays for a player, or null: for tests.</summary>
+    internal Builder? BuilderOf(int player) => _builders.Find(b => b.Player == player);
+
     /// <summary>Places all over the map that the sea never reaches, with room for an army.</summary>
     internal int[] Camps => _camps ??= FindCamps();
 
