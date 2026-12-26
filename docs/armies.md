@@ -530,7 +530,7 @@ What a country has besides that of its union, or instead of it. Where a building
 - **Sand Conjurer.** A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
   - F, Sandstorm: Raises a storm that hides everybody near for 18 seconds.
   - Beware: Whoever is inside the storm already. He has no weapon.
-  - Ebb: On dry ground the storm is 28 m wide. Flood: Over water there is little sand: the storm is only half as wide.
+  - Ebb: On dry ground the storm reaches 28 m to all sides. Flood: Over water there is little sand: the storm is only half as wide.
 
 ### North Korea
 

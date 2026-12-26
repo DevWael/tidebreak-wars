@@ -14,13 +14,13 @@ public partial class UnitBars
     {
         UnitType type = Battle.Match.World.Types[now.Type[charm.Unit]];
         bool caller = charm.By >= 0 && Battle.Match.World.Types[now.Type[charm.By]].Calls, lost = now.Lent[charm.Unit];
-        string who = charm.By < 0 ? "somebody" : Battle.Match.World.Types[now.Type[charm.By]].Name;
+        string them = caller ? "her" : "him", who = charm.By < 0 ? "somebody" : Battle.Match.World.Types[now.Type[charm.By]].Name;
         SaidOfCharm = (charm.Ours, charm.Done) switch
         {
             (true, true) => "Obeys you",
             (true, false) => caller ? "Is called" : "Looks into his eyes",
-            (false, true) => lost ? $"Taken by a {who}: hit him to free it" : $"Obeys a {who}",
-            (false, false) => $"A {who} takes it over: hit him or drive away",
+            (false, true) => lost ? $"Taken by a {who}: hit {them} to free it" : $"Obeys a {who}",
+            (false, false) => $"A {who} takes it over: hit {them} or drive away",
         };
         Banner(Battle.PlaceOf(charm.Unit) + Vector3.Up * (UnitModels.HeightOf(type) + 5), "link", SaidOfCharm, charm.Ours ? Good : Danger, charm.Done, charm.Part);
         // Over the one who does it, so that he is found among many soldiers.
