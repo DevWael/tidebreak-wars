@@ -19,6 +19,8 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public int Vent { get; set; } = -1;
     /// <summary>The team that did it, or -1. Its sign stands on the card when there are more than two.</summary>
     public int Side { get; set; } = -1;
+    /// <summary>It happened in several places, so the text names none.</summary>
+    public bool Spread { get; set; }
     public string Text { get; set; } = "";
     public int Count => Types.Values.Sum();
     public bool Good => Kind >= AlertKind.VentTaken;
@@ -55,13 +57,14 @@ public sealed class Alerts(Battle battle)
 
     public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1, int side = -1)
     {
-        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && (a.Side == side || !Sides.Many) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && (a.Side == side || !Sides.Many) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.Lost or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
         if (alert == null)
         {
             _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent, Side = side });
             MakeRoom();
         }
         alert.Side = side;
+        alert.Spread |= Flat(alert.Place - place).Length() > MergeReach;
         alert.Place = place;
         alert.Last = Clock;
         if (type >= 0 && (unit < 0 || alert.Units.Add(unit))) alert.Types[type] = alert.Types.GetValueOrDefault(type) + 1;
@@ -153,7 +156,7 @@ public sealed class Alerts(Battle battle)
         AlertKind.Hacked => $"{Names(alert)} hacked. One hit on the hacker ends it",
         AlertKind.Captured => $"Your engineers took {Names(alert)}",
         AlertKind.Attacked => $"{Names(alert)} under attack{Where(alert.Place)}",
-        AlertKind.Lost => $"{Names(alert)} lost{Where(alert.Place)}",
+        AlertKind.Lost => $"{Names(alert)} lost{(alert.Spread ? "" : Where(alert.Place))}",
         AlertKind.Drowned => $"The sea took {Names(alert)}{Where(alert.Place)}",
         AlertKind.VentThreat => $"{Sides.Enemy(alert.Side)} is at your {Vent(alert.Vent)}",
         AlertKind.VentLost => $"{Sides.Enemy(alert.Side)} took the {Vent(alert.Vent)}",

@@ -526,6 +526,13 @@ public partial class SelfTest(Main main) : Node
         // Three events, the last one about two tanks.
         AlertList news = main.Hud!.Part<AlertList>();
         foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);
+        // A great fight: losses in five places and three skirmishes are two quiet cards.
+        for (int n = 0; n < 5; n++) battle.Alerts.Add(AlertKind.Lost, new Vector3(100 + 90 * n, 0, 100), type: n % 2);
+        for (int n = 0; n < 3; n++) battle.Alerts.Add(AlertKind.Attacked, new Vector3(100 + 90 * n, 0, 300), type: 0);
+        await Frames(3);
+        Check("a great fight has one card for all losses and one for the newest attack", news.Cards.Count == 2 && news.Cards.Any(c => c.Alert.Text == "5 units lost"), string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
+        Shoot("news-fight");
+        foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);
         int[] hurt = battle.GroupMembers(5)![..2];
         battle.Alerts.Add(AlertKind.VentLost, battle.VentPlace(0), vent: 0);
         battle.Alerts.Add(AlertKind.Lost, new Vector3(300, 0, 100), type: 0);
@@ -1430,7 +1437,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("result-best-large");
         string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
         Check("the result shows the new medal", Medals() != null && Find<MedalPicture>(Medals()!).Any() && Says("TWO FLAGS") && Records.Book.Medals.Single(m => m.Medal.Id == "two-flags").Won == Records.Book.Matches[^1]);
-        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
+        Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, your longest streak yet") && Records.Book.Matches.Count == 3 && Fits() && Inside());
         await Press("Send feedback");
         await Press("Back");
         await Frames(2);
