@@ -12,11 +12,12 @@ public partial class BuildingModels : Node3D
     private const int Levels = 4;
     private const float Landing = 1.6f;     // seconds in which a new building comes down
 
-    /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along, 3 two halves slide apart.</param>
+    /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along, 3 two halves slide apart, 4 rises out of the ground and turns.</param>
     private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0)
     {
         public bool Light; // made with tools/shapes.py: its coarsest level keeps the outline, so it is enough from the normal height and for the shadow
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
+        public bool Mill; // what spins (part 3) turns like the sails of a windmill, and not like a dish
         public string? Beside; // another model that always stands around this one
     }
 
@@ -31,8 +32,16 @@ public partial class BuildingModels : Node3D
         new("missile-silo", 16, 3) { Light = true },
         new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
         new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
+        // The big arsenal: tools/models/arsenal_nato.py and arsenal_soviet.py.
+        new("lens-tower", 12, 0, new(0, 7.6f, 0), default, new(0, 1.3f, 1.8f)) { Light = true }, new("shield-dome", 10, 0, default, new(0, 5, 0)) { Light = true }, new("harpoon-pier", 13, 0, new(0, 3.2f, 0), default, new(0, 1.1f, 3.6f), 0.5f) { Light = true },
+        new("pulse-array", 10, 0, new(0, 3.4f, 0), default, new(0, 1.6f, 2.2f)) { Light = true }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.2f, 5.2f), 0.6f) { Light = true }, new("iron-watch", 10, 0, new(0, 3.2f, 0), default, new(1.5f, 0.9f, 3.8f), 0.4f) { Light = true },
+        new("crystal-spire", 10) { Light = true }, new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 8.6f, 2.2f), new(0, 4.6f, 0)) { Light = true, Mill = true },
+        new("storm-coil", 13, 0, default, default, new(0, 11, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 1.4f, 0), default, new(0, 5.2f, 2.8f), 0.8f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.4f, 0), default, new(0, 0.5f, 1.9f)) { Light = true },
+        new("winter-tower", 12, 0, new(0, 7.2f, 0), default, new(0, 0.9f, 2.6f)) { Light = true }, new("firework-battery", 10, 0, new(0, 1.8f, 0), default, new(1.2f, 2.6f, 1.4f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 15.2f, 0), default, new(0, 1.1f, 1.1f)) { Light = true },
+        new("tunnel-gun", 14, 0, new(0, 4.4f, 0), default, new(0, 0.7f, 4.4f), 0.5f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 10.6f, 0)) { Light = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
+    private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/buildings/{m.File}.glb");
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
@@ -69,9 +78,10 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
-            paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" ? 1 : 0);
+            paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
+            paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
             paint.SetShaderParameter("recoil", model.Recoil);
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
             _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
@@ -129,9 +139,9 @@ public partial class BuildingModels : Node3D
         Model model = Models[m];
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
-        if (model.Moves == 0 && !asleep)
+        if (model.Moves is 0 or 4 && !asleep)
             _turret[slot] = Mathf.Wrap(Mathf.RotateToward(_turret[slot], aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, (aim == null ? 0.6f : 3) * _delta), -Mathf.Pi, Mathf.Pi);
-        _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
+        if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.6f, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
         float left = Math.Clamp(1 - age / Landing, 0, 1);
@@ -143,7 +153,9 @@ public partial class BuildingModels : Node3D
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
-        float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
+        if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
+        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : 0) + Math.Clamp(burnt, 0, 0.99f));
         Color colour = Paint.Of(team, player);
         Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
