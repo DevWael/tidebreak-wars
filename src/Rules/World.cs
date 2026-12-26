@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -10,6 +10,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Cell">A place on the map. For SetStance it is the stance, for SetAuto 1 or 0: whether units use their ability by themselves, for AwaitTide the phase of the sea, for SetAtOnce how many jobs each building works on at the same time.</param>
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
+/// <remarks>Patrol adds the point Cell to the patrol, and with a CellEnd no point: then the way becomes a circle. Escort goes with Target. See World.Patrol.cs and World.Escort.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
@@ -206,6 +207,8 @@ public sealed partial class World
         _queued = new bool[capacity];
         _plan = new List<(OrderKind, int, int, int)>[capacity];
         _path = new List<PathFinder.Stop>[capacity];
+        _rounds = new List<int>[capacity];
+        (_circle, _leg, _missed, _band, _reached, _left, _restUntil, _ward) = (new bool[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         if (!settings.Combat) (_reservedBy[1], _finder.ReservedUntil[1]) = (_reservedBy[0], _finder.ReservedUntil[0]); // the crowd is one army
         foreach (int[] places in _reservedBy) Array.Fill(places, -1);
 
@@ -332,6 +335,8 @@ public sealed partial class World
         else Count++;
         _path[i] = [];
         _plan[i] = [];
+        _rounds[i] = [];
+        EndStanding(i);
         return true;
     }
 
@@ -366,6 +371,7 @@ public sealed partial class World
             bool jet = TypeOf(i).Jet;
             if (moves && !jet && (Tick + _beat[i]) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
+            if (_ward[i] != 0 && (Tick + _beat[i]) % EscortEvery == 0) Attend(i);
             if (!Settings.Combat) continue;
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
             if (jet) { Pilot(i); if (!Alive[i]) continue; }
@@ -399,6 +405,7 @@ public sealed partial class World
             hash.Add(_path[i].Count);
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
             foreach ((OrderKind kind, int cell, int target, int pace) in _plan[i]) { hash.Add((int)kind); hash.Add(cell); hash.Add(target); hash.Add(pace); }
+            AddStanding(ref hash, i);
         }
         for (int p = 0; p < Math.Max(6, _sides.Length); p++) hash.Add(_joined[p]); // once there were at most six players, and old matches keep their number
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[LostInBattle, LostToWater]) foreach (int number in numbers) hash.Add(number);

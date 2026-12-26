@@ -8,7 +8,7 @@ public enum Act
     // Select
     Army, SameType, NextType, PreviousType,
     // Orders
-    AttackMove, ReverseMove, ForceMove, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, Planning,
+    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, Planning,
     // Stances
     Aggressive, Guard, HoldGround, HoldFire,
     // Match
@@ -85,6 +85,8 @@ public static class Keys
         [Act.AttackMove] = new("Attack-move", Key.A, default, "Then click a place. They fight whatever they meet"),
         [Act.ReverseMove] = new("Reverse", Key.D, default, "Then click a place. The front stays towards the enemy"),
         [Act.ForceMove] = new("Move, never attack", Key.G, default, "Then click a place. They go there even when an enemy is under the mouse"),
+        [Act.Patrol] = new("Patrol", Key.M, default, "Then click a place, with Shift more of them. They go there and back and fight on the way. A click on the start makes it a circle"),
+        [Act.Escort] = new("Escort", Key.Slash, default, "Then click a friend, also a building. They stay with him and protect him. A right-click on a unit does it too"),
         [Act.Stop] = new("Stop", Key.S, default),
         [Act.Scatter] = new("Scatter", Key.X, new(Key.X, Ctrl: true)),
         [Act.Ability] = new("Use the ability", Key.F, default, "While finding a place for a building: with or without sea legs"),

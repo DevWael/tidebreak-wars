@@ -291,6 +291,7 @@ public partial class Battle : Node3D
             _notes.Remove(order, out Step? step);
             // A planned attack can be so old that another unit has the place of its target in the lists.
             if (order.Target >= 0 && step is { TargetId: >= 0 } && step.TargetId != Now.Id[order.Target]) { Book.Drop(step); continue; }
+            if (order.Kind == OrderKind.Escort && !Now.Alive[order.Target]) { if (step != null) Book.Drop(step); continue; }
             Match.Give(Now.WithIds(order));
             step?.SentAt = Now.Tick;
         }

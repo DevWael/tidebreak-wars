@@ -20,6 +20,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
     {
         StepsShown = 0;
         RedShown = false;
+        StandingShown = default;
         bool details = Battle.ShowsPlans;
         float fresh = Mathf.Clamp((Fresh - (float)Battle.SinceOrder) / 0.6f, 0, 1);
         var signs = new List<(Step Step, int Number, RouteLeg? Leg)>();
@@ -28,27 +29,26 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             Step[] steps = [.. Battle.Book.Of(group.First())];
             GroupRoute[] routes = [.. Battle.Routes.Groups.Where(r => r.Steps.Length > 0 && group.Contains(r.Units[0]))];
             bool danger = routes.Any(r => r.Legs.Any(l => l.Risk != Risk.None));
-            float strength = details ? 1 : Math.Max(fresh, danger ? 0.75f : steps.Length > 1 ? 0.5f : 0);
+            float strength = details ? 1 : Math.Max(fresh, GoesOn(steps) ? 0.92f : danger ? 0.75f : steps.Length > 1 ? 0.5f : 0);
             if (strength < 0.02f) continue;
             foreach (GroupRoute route in routes) DrawRoute(route, steps, strength);
             if (routes.Length == 0) DrawStraight(group, steps, strength); // the answer is not back yet
+            DrawStanding(now, [.. group], steps, routes, strength, details);
             for (int n = 0; n < steps.Length; n++)
             {
+                if (steps[n].Order.Kind is OrderKind.Patrol or OrderKind.Escort) continue; // see OrderLines.Patrol.cs
                 // The slowest type decides when the step is done.
                 RouteLeg? leg = routes.Where(r => r.Steps.Contains(steps[n])).Select(r => r.Legs[Array.IndexOf(r.Steps, steps[n])]).MaxBy(l => l.Arrive);
-                if (signs.All(s => s.Step != steps[n])) signs.Add((steps[n], n + 1, leg));
+                if (signs.All(s => s.Step != steps[n])) signs.Add((steps[n], NumberOf(steps, n), leg));
             }
-            foreach ((Step step, int number, RouteLeg? leg) in signs) DrawSign(now, step, number, leg, steps.Take(number - 1).LastOrDefault(s => !s.OnTheSpot)?.Cell ?? -1, steps.Length > 1, details, strength);
+            foreach ((Step step, int number, RouteLeg? leg) in signs) DrawSign(now, step, number, leg, Battle.PlaceBefore([.. group], steps, Array.IndexOf(steps, step)), steps.Length > 1, details, strength);
             StepsShown += signs.Count;
             signs.Clear();
         }
+        DrawTrail(now);
     }
 
-    private Vector2? OnScreen(Vector3 place)
-    {
-        place.Y = Math.Max(place.Y, Battle.WaterLevel) + 0.5f;
-        return Battle.Camera.IsPositionBehind(place) ? null : Battle.Camera.UnprojectPosition(place);
-    }
+    private Vector2? OnScreen(Vector3 place) => Battle.SignAt(place);
 
     private void DrawRoute(GroupRoute route, Step[] steps, float strength)
     {
@@ -56,7 +56,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         for (int n = 0; n < route.Legs.Count; n++)
         {
             RouteLeg leg = route.Legs[n];
-            if (!steps.Contains(route.Steps[n]) || leg.Points.Count == 0) continue;
+            if (!steps.Contains(route.Steps[n]) || leg.Points.Count == 0 || leg.Kind is OrderKind.Patrol or OrderKind.Escort) continue;
             Color colour = Of(leg.Kind);
             // The first part of the first leg is behind the unit already.
             int from = 0;
@@ -124,8 +124,10 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         Vector2? from = OnScreen(middle);
         foreach (Step step in steps)
         {
+            if (step.Order.Kind == OrderKind.Patrol) { from = OnScreen(Battle.GroundOf(Battle.PlaceBefore([.. group], steps, Array.IndexOf(steps, step) + 1))); continue; }
             if (step.Cell < 0 || step.OnTheSpot) continue;
             Vector2? to = OnScreen(Battle.GroundOf(step.Cell));
+            if (step.Order.Kind == OrderKind.Escort) { from = to; continue; }
             if (from is { } a && to is { } b) Way([a, b], Of(step.Order.Kind), strength * 0.6f, false);
             from = to;
         }
