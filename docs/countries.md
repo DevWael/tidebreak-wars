@@ -19,6 +19,7 @@ Later the same day the owner replaced three countries: Pakistan came for Saudi A
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
 | Voices | Done: the special unit of each country has a crew of its own, with 12 lines |
+| Commanders | Done as written lines, with a place for voices and portraits: see [commanders.md](commanders.md) |
 
 The code: `data/game/countries.csv` holds the numbers, `src/Rules/Country.cs` works them out for each type of unit, `game/Nations.cs` has the words, `game/SetupScreen.cs` the match set-up. `dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain` measures all ten.
 

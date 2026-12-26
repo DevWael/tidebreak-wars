@@ -97,6 +97,7 @@ public partial class SelfTest(Main main) : Node
         foreach (Power power in national) await CheckNational(power);
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await PressRule("Vents only");
@@ -1248,6 +1249,7 @@ public partial class SelfTest(Main main) : Node
         await Choose("NewStanceLess");
         await Choose("AtOnceMore");
         await Choose("RecordLess");
+        await Choose("CommandersMore");
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
@@ -1257,7 +1259,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1299,7 +1301,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -1853,6 +1855,8 @@ public partial class SelfTest(Main main) : Node
     {
         private readonly List<string> _seen = [];
         public string[] Seen { get { lock (_seen) return [.. _seen]; } }
+        /// <summary>Forgets what came after the first ones: a test has caused it on purpose.</summary>
+        public void Forget(int first) { lock (_seen) _seen.RemoveRange(first, _seen.Count - first); }
 
         public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
         {
