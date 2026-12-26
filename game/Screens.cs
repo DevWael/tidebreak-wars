@@ -29,6 +29,7 @@ public partial class Screens(Main main, string folder) : Node
         await FirstBase();
         await Rebuild();
         await LargeBase();
+        await Commander();
         await Army();
         await Fleet();
         await Strike();
@@ -140,6 +141,29 @@ public partial class Screens(Main main, string folder) : Node
         await Mouse(key.GetCenter().X, key.GetCenter().Y);
         for (int n = 0; n < 10; n++) await Frames(2);
         await Save("unit");
+    }
+
+    /// <summary>The commander of the enemy speaks while a base is at work and units are selected.</summary>
+    private async Task Commander()
+    {
+        if (!Wants("commander")) return;
+        Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
+        _battle.SkipTo(8400);
+        _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+        await Pass(3);
+        _battle.SelectAll(null);
+        await Tap(Key.Key1);
+        await Mouse(960, 470);
+        _battle.Speak(new TidebreakWars.Commanders.Said(1, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_tide_bad0")));
+        await Pass(1);
+        await Save("commander");
+        // Two enemies of one country and one of another: the sign says which of them speaks.
+        GetViewport().Disable3D = true;
+        _battle = main.StartMatch(new MatchSetup(3, [new(0, Country: "egypt"), new(1, BotLevel.Easy, Country: "germany"), new(2, BotLevel.Easy, Country: "usa"), new(3, BotLevel.Easy, Country: "germany")], Map: TidebreakWars.Rules.Map.PracticeEight, Mode: MatchMode.Vents), open: false);
+        await Settle();
+        _battle.Speak(new TidebreakWars.Commanders.Said(3, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_free1")));
+        await Pass(1);
+        await Save("commander-teams");
     }
 
     /// <summary>The whole army in a fight for a vent, with groups and news.</summary>

@@ -127,7 +127,7 @@ public partial class Battle
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
-            Course = Course, Witness = Witness, Held = _held, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
             Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, FirstUnits = FirstUnits,
         };
 
@@ -153,6 +153,7 @@ public partial class Battle
         (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
         memory.Held.CopyTo(_held, 0);
+        (_heard, _narrated) = (memory.Heard, memory.Narrated);
         (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
         // The view stays as it was, also when the settings have changed since.
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
@@ -188,6 +189,7 @@ public partial class Battle
     {
         [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
+        [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "AnnouncedSide")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
         [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match always stands still at first", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",

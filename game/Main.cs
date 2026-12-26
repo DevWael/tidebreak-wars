@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Record;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
@@ -315,7 +316,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -345,6 +346,12 @@ public partial class Main : Node
             case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
             case "medal-art": Show(new MedalSheet()); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
+            case "loading-teams" or "loading-eight":
+                string[] countries = ["egypt", "germany", "usa", "france", "pakistan", "ukraine", "russia", "iran"];
+                var many = new LoadingScreen(new MatchSetup(1, [.. countries.Take(name == "loading-teams" ? 4 : 8).Select((c, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Bases));
+                Show(many);
+                many.Show("Planting trees and houses", 0.62f);
+                break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
             default: ShowHome(); break;
@@ -411,7 +418,7 @@ public partial class Main : Node
     // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
     private void Sample(string bus)
     {
-        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", _ => null };
+        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null };
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);
         _sample.Bus = bus == "Master" ? "Effects" : bus;

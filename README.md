@@ -143,6 +143,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `src/Saves` | Saves a match with everything in it, and the files and the folder of the saves. No Godot |
 | `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
+| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
@@ -157,6 +158,7 @@ dotnet run -c Release --project src/SpeedTest -- ladder 40              # does e
 dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
 dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
+dotnet run -c Release --project src/SpeedTest -- talk 20 story          # what the enemy commanders say, and when
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
 dotnet run -c Release --project src/SpeedTest -- crowd 300 8 2          # units, minutes, replays
 godot --path game -- --selftest                                         # plays with mouse and keys, checks the reaction
@@ -179,6 +181,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Effects, engines, sea, buttons | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes`. The launch of seven great weapons is made from these finished files and from calculation (`starts.py`) | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
+| Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
 
 **Before the game is shared or sold:** the recordings were taken from copies on archive.org, and Sonniss does not license copies uploaded by others. Download the bundles from sonniss.com/gameaudiogdc and rebuild the effects from those. Check too whether the shop asks you to mention computer-made voices.
 

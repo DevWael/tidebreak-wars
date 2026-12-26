@@ -201,6 +201,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word));
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, Sides.NationsOf(now.Winner).FirstOrDefault(), Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
 
@@ -605,7 +606,7 @@ public sealed partial class CreditsScreen : Control
         Middle(Menu.Heading(left, "Godot Engine", 30));
         Middle(Menu.Words(left, "godotengine.org", 18, new Color("d3e2ea")));
 
-        VBoxContainer right = Menu.Panel(both, 4, 0, true, 44, 30);
+        VBoxContainer right = Menu.Panel(both, 4, 0, true, 44, Menu.Tight ? 14 : 30);
         string[] music = texts[0].Trim().Split('\n');
         Part("note", "Music", "Kevin MacLeod");
         foreach (string line in music)
@@ -614,7 +615,7 @@ public sealed partial class CreditsScreen : Control
             var tracks = new GridContainer { Columns = 3, MouseFilter = MouseFilterEnum.Ignore };
             tracks.AddThemeConstantOverride("h_separation", 20);
             tracks.AddThemeConstantOverride("v_separation", Menu.Tight ? 2 : 8);
-            Inset(12).AddChild(tracks);
+            Inset(Menu.Tight ? 6 : 12).AddChild(tracks);
             foreach (string track in line.Split("\", \"").Select(t => t.Trim('"'))) Menu.Words(tracks, track, 22, Menu.Ink, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         (string Icon, string Part, string Name)[] parts = [("attack", "Sound effects", "Sonniss"), ("person", "Voices", "Kokoro-82M")];
