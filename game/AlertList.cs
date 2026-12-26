@@ -21,7 +21,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
         float y = Hud.LeftBottom + 12;
         // What is usual in a fight has one quiet card for each kind: the newest.
         var usual = new HashSet<AlertKind>();
-        foreach (Alert alert in Battle.Alerts.Newest.Where(a => a == Battle.Alerts.Shown || clock - a.Last < StayOf(a) && !IsOver(a) && (!Usual(a) || usual.Add(a.Kind))).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : a.Good ? 3 : Heavy(a) ? 1 : 2).Take(Most))
+        foreach (Alert alert in Battle.Alerts.Newest.Where(a => a == Battle.Alerts.Shown || clock - a.Last < StayOf(a) && !IsOver(a) && (!Usual(a) || usual.Add(a.Kind))).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : a.Good ? 4 : Heavy(a) ? 1 : a.Kind == AlertKind.Attacked ? 3 : 2).Take(Most))
         {
             float age = (float)(clock - alert.Born), old = (float)(clock - alert.Last);
             float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)(StayOf(alert) - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
