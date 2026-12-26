@@ -37,7 +37,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         else if (Battle.Turning) shape = Cursors.Shape.Turn;
         else if (Battle.Tool != Tool.None) shape = Battle.Tool == Tool.Sell ? Cursors.Shape.Sell : Cursors.Shape.Repair;
         else if (Battle.Placing >= 0) shape = Battle.PlaceState == Site.Fine ? Cursors.Shape.Place : Cursors.Shape.Blocked;
-        else if (cell < 0) shape = Battle.HoverUnit >= 0 && now.Team[Battle.HoverUnit] == Battle.Player ? Cursors.Shape.Unit : Cursors.Shape.Arrow;
+        else if (cell < 0) shape = Battle.HoverUnit >= 0 && now.Team[Battle.HoverUnit] == Sides.Own ? Cursors.Shape.Unit : Cursors.Shape.Arrow;
         else
         {
             shape = kind switch
@@ -116,7 +116,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private (string Text, Color Colour)? TakingAdvice(Snapshot now)
     {
         int unit = Battle.HoverUnit;
-        if (unit < 0 || now.Team[unit] == Battle.Player || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
+        if (unit < 0 || now.Team[unit] == Sides.Own || now.Kind[unit] != Mover.Fixed || Battle.Selected.Count == 0) return null;
         if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
         {
             static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;

@@ -49,7 +49,7 @@ public sealed partial class MissileStrike(Terrain terrain, Effects effects) : Bl
         if (own < 9 && strike.Source is { } home)
         {
             // Out of the sea they come up one beside the other, in front of the pen.
-            if (sea) home = home with { Y = moment.Level } + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Team)) * new Vector3((n - 1) * 8, 0, 17);
+            if (sea) home = home with { Y = moment.Level } + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Turned)) * new Vector3((n - 1) * 8, 0, 17);
             float up = Math.Max(0, own - Ignites), rise = up * up * 4.5f * (1 + up * 0.35f), speed = up * 9 * (1 + up * 0.5f);
             if (own > Ignites - 0.6f && rise < 60)
             {

@@ -18,8 +18,8 @@ public sealed partial class Map
     private const int RampRoom = 4;             // cells in front of a ramp that stay free
     private const int Corner = 16;              // a corner of this many cells is not worth keeping open
     private readonly int[] _reached;
-    private readonly Queue<int> _flood = new();
-    private readonly List<int> _around = [], _arcs = [], _large = [];
+    private readonly List<Queue<int>> _floods = [];   // what each arc still has to look at
+    private readonly List<int> _around = [], _arcs = [], _of = [], _size = []; // _of: the arc that has taken over another one, or itself
     private int _search;
 
     /// <summary>Whether a cell is part of a way up to high ground.</summary>
@@ -102,28 +102,51 @@ public sealed partial class Map
         }
         // Without a gap the ring is one arc. Without an open cell the building stands in a hole.
         if (_arcs.Count == 0) return mover == (building.OnWater ? Mover.Ship : Mover.Hover) && _around.All(c => c < 0);
-        _large.Clear();
-        while (_arcs.Count > 0)
+        // Every arc floods the ground from its own place, all at the same time, until they meet. So it ends as soon as the
+        // smaller part is full or both are joined, and nobody goes through a whole sea to find out about a pond.
+        int arcs = _arcs.Count, first = _search + 1;
+        _search += arcs;
+        while (_floods.Count < arcs) _floods.Add(new Queue<int>());
+        _of.Clear();
+        _size.Clear();
+        for (int n = 0; n < arcs; n++) { _of.Add(n); _size.Add(0); _floods[n].Clear(); }
+        for (int n = 0; n < arcs; n++) Visit(n, _arcs[n]);
+        for (int one = 0; one < arcs; one++)
         {
-            int start = _arcs[0], region = Region(mover, start), wanted = _arcs.Count(a => Region(mover, a) == region), found = 0, size = 0;
-            bool second = _large.Contains(region); // a large part of the same ground cannot be reached from here
-            _search++;
-            _flood.Clear();
-            Visit(start);
-            // It ends when all arcs of this ground are found. A second part only has to show that it is no small corner.
-            while ((second ? size <= Corner : found < wanted) && _flood.TryDequeue(out int at))
+            int region = Region(mover, _arcs[one]);
+            if (Enumerable.Range(0, one).Any(n => Region(mover, _arcs[n]) == region)) continue; // looked at already
+            // Of this ground: the parts that still grow, and whether one is full that is no small corner.
+            bool full = false;
+            while (true)
             {
-                size++;
-                if (_arcs.Contains(at)) found++;
-                int x = at % Width, y = at / Width;
-                if (x > 0 && Joined(at, at - 1)) Visit(at - 1);
-                if (x < Width - 1 && Joined(at, at + 1)) Visit(at + 1);
-                if (y > 0 && Joined(at, at - Width)) Visit(at - Width);
-                if (y < Height - 1 && Joined(at, at + Width)) Visit(at + Width);
+                int growing = 0;
+                bool large = false;
+                for (int n = one; n < arcs; n++)
+                {
+                    if (_of[n] != n || _floods[n].Count == 0 || Region(mover, _arcs[n]) != region) continue;
+                    growing++;
+                    large |= _size[n] > Corner;
+                }
+                if (growing == 0 || growing == 1 && !full) break;
+                if (full && large) return true;
+                for (int n = one; n < arcs; n++)
+                {
+                    if (_of[n] != n || Region(mover, _arcs[n]) != region) continue;
+                    for (int steps = 0; steps < 8 && _of[n] == n && _floods[n].TryDequeue(out int at); steps++)
+                    {
+                        _size[n]++;
+                        int x = at % Width, y = at / Width;
+                        if (x > 0 && Joined(at, at - 1)) Visit(n, at - 1);
+                        if (x < Width - 1 && Joined(at, at + 1)) Visit(n, at + 1);
+                        if (y > 0 && Joined(at, at - Width)) Visit(n, at - Width);
+                        if (y < Height - 1 && Joined(at, at + Width)) Visit(n, at + Width);
+                        if (Part(n) != n) break;
+                        if (_floods[n].Count > 0 || _size[n] <= Corner) continue;
+                        if (full) return true;
+                        full = true;
+                    }
+                }
             }
-            if (size > Corner && second) return true;
-            if (size > Corner) _large.Add(region);
-            _arcs.RemoveAll(a => _reached[a] == _search);
         }
         return false;
 
@@ -135,6 +158,18 @@ public sealed partial class Map
             return dx < 1 || dy < 1 || dx > wide - 2 || dy > deep - 2;
         }
         bool Joined(int a, int b) => Free(b) && CanStep(mover, a, b) && CanStep(mover, b, a);
-        void Visit(int c) { if (_reached[c] == _search) return; _reached[c] = _search; _flood.Enqueue(c); }
+int Part(int n) { while (_of[n] != n) n = _of[n]; return n; }
+        void Visit(int from, int c)
+        {
+            int part = Part(from);
+            if (_reached[c] < first) { _reached[c] = first + part; _floods[part].Enqueue(c); return; }
+            int other = Part(_reached[c] - first);
+            if (other == part) return;
+            // They have met. The one with more to do takes over the other.
+            if (_floods[other].Count > _floods[part].Count) (part, other) = (other, part);
+            _of[other] = part;
+            _size[part] += _size[other];
+            while (_floods[other].TryDequeue(out int rest)) _floods[part].Enqueue(rest);
+        }
     }
 }

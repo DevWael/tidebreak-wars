@@ -48,14 +48,14 @@ public partial class MissileModels : Node3D
 
     public void Begin() => _next = 0;
 
-    public void Draw(Weapon gun, Vector3 place, Vector3 way, int team)
+    public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own)
     {
         if (way.LengthSquared() < 0.0001f) return;
         float size = Math.Clamp(gun.Damage / 70f, 1.1f, 3.2f);
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
-        _bodies.SetInstanceColor(_next++, (team == 0 ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear());
+        _bodies.SetInstanceColor(_next++, (own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear());
     }
 
     public void End() => _bodies.VisibleInstanceCount = _next;

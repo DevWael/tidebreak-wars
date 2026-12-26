@@ -126,13 +126,14 @@ public sealed class Vision(Sightlines land)
     private sealed class Eye
     {
         public bool Open;
-        public int Cell = -1, Limit, Reach, Version, Top, Rows;
+        public int Cell = -1, Limit, Reach, Version, Top, Rows, Left, Span; // the view begins at row Top and word Left, and is so many words wide
         public ulong[] View = [];
     }
 
     private readonly List<Eye> _eyes = [];
     private readonly ulong[] _seen = new ulong[land.High * land.Words], _found = new ulong[land.High * land.Words];
     private readonly int[] _left = new int[land.Cells];
+    private bool _changed = true;           // an eye has moved, opened or closed since the last Combine
     private readonly bool[] _clear = new bool[Sightlines.Around.Length];
 
     /// <summary>One bit for each cell in sight now. A row is Sightlines.Words long.</summary>
@@ -162,11 +163,17 @@ public sealed class Vision(Sightlines land)
         if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
         // Another height only matters when it lets the eye see over something, or no longer.
         bool same = e.Cell == cell && e.Reach == reach && e.Version == land.Version && land.IsOpen(e.Limit) && land.IsOpen(limit);
+        _changed |= !same || !e.Open;
         (e.Open, e.Cell, e.Limit, e.Reach, e.Version) = (true, cell, limit, reach, land.Version);
         if (!same) LookAgain(e);
     }
 
-    public void Close(int eye) { if (eye < _eyes.Count) _eyes[eye].Open = false; }
+    public void Close(int eye)
+    {
+        if (eye >= _eyes.Count || !_eyes[eye].Open) return;
+        _eyes[eye].Open = false;
+        _changed = true;
+    }
 
     private void LookAgain(Eye eye)
     {
@@ -174,7 +181,9 @@ public sealed class Vision(Sightlines land)
         int cx = eye.Cell % Wide, cy = eye.Cell / Wide, cells = Math.Min(eye.Reach / Sightlines.CellSize, Sightlines.Border);
         eye.Top = Math.Max(0, cy - cells);
         eye.Rows = Math.Min(land.UsedHigh - 1, cy + cells) - eye.Top + 1;
-        if (eye.View.Length < eye.Rows * Words) eye.View = new ulong[(2 * cells + 1) * Words];
+        eye.Left = Math.Max(0, cx - cells) / 64;
+        int words = eye.Span = Math.Min(land.UsedWide - 1, cx + cells) / 64 - eye.Left + 1;
+        if (eye.View.Length < eye.Rows * words) eye.View = new ulong[(2 * cells + 1) * Math.Min(Words, 2 * cells / 64 + 2)];
         Array.Clear(eye.View);
         if (land.IsOpen(eye.Limit)) { FillCircle(eye, cx, cy, cells); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
@@ -183,7 +192,8 @@ public sealed class Vision(Sightlines land)
         ulong[] view = eye.View;
         _clear[0] = true; // a unit in the middle of smoke still sees where it stands
         if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit); return; }
-        view[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
+        int first = -eye.Top * words - eye.Left;
+        view[first + cy * words + cx / 64] |= 1UL << cx % 64;
         for (int n = 1; n < count; n++)
         {
             ref readonly var next = ref around[n];
@@ -191,7 +201,7 @@ public sealed class Vision(Sightlines land)
             _clear[n] = clear;
             if (!clear) continue;
             int x = cx + next.X;
-            view[(cy + next.Y - eye.Top) * Words + x / 64] |= 1UL << x % 64;
+            view[first + (cy + next.Y) * words + x / 64] |= 1UL << x % 64;
         }
     }
 
@@ -200,8 +210,8 @@ public sealed class Vision(Sightlines land)
     {
         var around = Sightlines.Around;
         int[] way = land.Way;
-        int near = Sightlines.Within(TeamView.WoodSight);
-        eye.View[(cy - eye.Top) * Words + cx / 64] |= 1UL << cx % 64;
+        int near = Sightlines.Within(TeamView.WoodSight), words = eye.Span, first = -eye.Top * words - eye.Left;
+        eye.View[first + cy * words + cx / 64] |= 1UL << cx % 64;
         for (int n = 1; n < count; n++)
         {
             ref readonly var next = ref around[n];
@@ -210,7 +220,7 @@ public sealed class Vision(Sightlines land)
             _clear[n] = seen && (land.Ground[at] <= limit || n < near);
             if (!seen) continue;
             int x = cx + next.X;
-            eye.View[(cy + next.Y - eye.Top) * Words + x / 64] |= 1UL << x % 64;
+            eye.View[first + (cy + next.Y) * words + x / 64] |= 1UL << x % 64;
         }
     }
 
@@ -223,7 +233,7 @@ public sealed class Vision(Sightlines land)
             for (int word = left / 64; word <= right / 64; word++)
             {
                 int first = Math.Max(left - word * 64, 0), last = Math.Min(right - word * 64, 63);
-                eye.View[row * Words + word] = ulong.MaxValue << first & ulong.MaxValue >> 63 - last;
+                eye.View[row * eye.Span + word - eye.Left] = ulong.MaxValue << first & ulong.MaxValue >> 63 - last;
             }
         }
     }
@@ -231,14 +241,18 @@ public sealed class Vision(Sightlines land)
     /// <summary>Puts all open eyes together. Call it once after the eyes have moved.</summary>
     public void Combine(int tick)
     {
+        if (!_changed) return;
+        _changed = false;
         Span<ulong> now = stackalloc ulong[High * Words];
         now.Clear();
         foreach (Eye eye in _eyes)
         {
             if (!eye.Open) continue;
-            ReadOnlySpan<ulong> view = eye.View.AsSpan(0, eye.Rows * Words);
-            Span<ulong> rows = now.Slice(eye.Top * Words, view.Length);
-            for (int n = 0; n < view.Length; n++) rows[n] |= view[n];
+            for (int row = 0; row < eye.Rows; row++)
+            {
+                int from = row * eye.Span, to = (eye.Top + row) * Words + eye.Left;
+                for (int n = 0; n < eye.Span; n++) now[to + n] |= eye.View[from + n];
+            }
         }
         for (int n = 0; n < now.Length; n++)
         {

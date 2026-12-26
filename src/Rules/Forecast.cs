@@ -33,10 +33,10 @@ public sealed class Roads
         int[] far = To(group.Kind, vent);
         int cell = _map.CellAt(group.X, group.Y);
         if (far[cell] < 0) return false;
-        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + group.Team] ??= new byte[_map.Cells];
+        byte[] turns = _turn[(vent * 3 + (group.Kind == Mover.Ship ? 2 : group.Kind == Mover.Land ? 1 : 0)) * 2 + (_map.IsTurned(group.Start) ? 1 : 0)] ??= new byte[_map.Cells];
         while (far[cell] > 0)
         {
-            if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Team, cell);
+            if (turns[cell] == 0) turns[cell] = Turn(far, group.Kind, group.Start, cell);
             int next = cell + (turns[cell] - 1) / 3 * _map.Width - _map.Width + (turns[cell] - 1) % 3 - 1, part = far[cell] - far[next];
             if (part > step)
             {
@@ -54,9 +54,9 @@ public sealed class Roads
     }
 
     /// <summary>Where the shortest way goes on from a cell: 1 to 9 for the neighbours from the north-west on, 5 for nowhere. Each side looks around in its own order, so that both go mirrored ways.</summary>
-    private byte Turn(int[] far, Mover kind, int team, int cell)
+    private byte Turn(int[] far, Mover kind, int start, int cell)
     {
-        int best = 5, least = int.MaxValue, x = cell % _map.Width, y = cell / _map.Width, right = team == 0 ? 1 : -1, down = _map.South(team);
+        int best = 5, least = int.MaxValue, x = cell % _map.Width, y = cell / _map.Width, right = _map.IsTurned(start) ? -1 : 1, down = _map.South(start);
         for (int dy = -down; dy != 2 * down; dy += down)
             for (int dx = -right; dx != 2 * right; dx += right)
             {
@@ -103,14 +103,14 @@ public readonly record struct Duty(Goal Goal, int Index = 0, int Delay = 0);
 /// <summary>Units of one side and one type that are close together.</summary>
 public struct Group
 {
-    public int Team, X, Y, Count, Health; // mm, units, whole hit points
+    public int Team, Start, X, Y, Count, Health; // Start: where its home is; mm, units, whole hit points
     public UnitType Type;
     public readonly Mover Kind => Type.Mover;
 }
 
 /// <summary>
 /// Plays a rough version of the match forward in the commander's head: groups drive, meet, shoot, take vents, run
-/// from the sea and repair. It is a guess, not the real match, and it is cheap enough to try many plans.
+/// from the sea and repair. It knows two parties: the commander's own side and everybody else. It is a guess, not the real match, and it is cheap enough to try many plans.
 /// </summary>
 public sealed class Forecast(Match match, Roads roads)
 {
@@ -118,17 +118,17 @@ public sealed class Forecast(Match match, Roads roads)
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
-    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
+    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
-    public readonly int[] Punch = [100, 100];
+    public readonly int[] Punch = [.. Enumerable.Repeat(100, match.World.Sides)];
     /// <summary>Ticks that each side keeps in hand when it leaves the flats, because a crowd needs time to get up a ramp.</summary>
-    public readonly int[] InHand = new int[2];
-    public readonly int[] Points = new int[2];  // earned during the forecast, in ticks
-    public readonly int[] Worth = new int[2];   // what is left of each army at the end, in brine-fire
+    public readonly int[] InHand = new int[match.World.Sides];
+    public readonly int[] Points = new int[match.World.Sides];  // earned during the forecast, in ticks
+    public readonly int[] Worth = new int[match.World.Sides];   // what is left of each army at the end, in brine-fire
     /// <summary>Who holds each vent now and how far it is taken, as far as the commander knows.</summary>
-    public readonly int[] KnownOwner = new int[match.Owner.Length], KnownCapture = new int[match.Owner.Length];
+    public readonly int[] KnownOwner = new int[match.Owner.Length], KnownTaker = new int[match.Owner.Length], KnownCapture = new int[match.Owner.Length];
     public int OwnerAtEnd(int vent) => _owner[vent];
 
     public static int WorthOf(in Group g) => (int)((long)g.Type.Cost * g.Health / g.Type.Health);
@@ -141,15 +141,15 @@ public sealed class Forecast(Match match, Roads roads)
         while (split < groups.Count && groups[split].Team == groups[0].Team) split++;
         int count = groups.Count, start = match.World.Tick;
         for (int g = 0; g < count; g++) { _now[g] = groups[g]; _left[g] = duties[g].Delay; _busy[g] = false; }
-        for (int v = 0; v < _owner.Length; v++) { _capture[v] = KnownCapture[v]; _owner[v] = KnownOwner[v]; }
-        Points[0] = Points[1] = 0;
+        for (int v = 0; v < _owner.Length; v++) { _capture[v] = KnownCapture[v]; _taker[v] = KnownTaker[v]; _owner[v] = KnownOwner[v]; }
+        Array.Clear(Points);
         for (int t = 0; t < length; t += Beat)
         {
             for (int g = 0; g < count; g++) if (_now[g].Health > 0) Drive(g, duties[g], start + t, tide);
             Shoot(count, split);
             Hold(count);
         }
-        Worth[0] = Worth[1] = 0;
+        Array.Clear(Worth);
         for (int g = 0; g < count; g++) if (_now[g].Health > 0) Worth[_now[g].Team] += WorthOf(_now[g]);
     }
 
@@ -179,12 +179,12 @@ public sealed class Forecast(Match match, Roads roads)
             case Goal.Vent:
                 int length = roads.ToVent(me.Kind, duty.Index, cell);
                 if (length is >= 0 and < 4) return; // there already
-                if (tide && !MayArrive(me.Team, me.Type, duty.Index, tick + Math.Max(0, length) * 1000 / speed)) return;
+                if (tide && !MayArrive(me.Team, me.Start, me.Type, duty.Index, tick + Math.Max(0, length) * 1000 / speed)) return;
                 // Its middle can lie where nobody stands, on a cliff or in a river. From there it goes straight on until it finds the way.
                 if (!roads.Follow(ref me, duty.Index, speed * (long)Beat)) Towards(ref me, _map.Vents[duty.Index].X, _map.Vents[duty.Index].Y, speed);
                 break;
             case Goal.Home:
-                int home = _map.Home(me.Team, me.Kind);
+                int home = _map.Home(me.Start, me.Kind);
                 Towards(ref me, _map.CentreX(home), _map.CentreY(home), speed);
                 break;
             case Goal.Hunt:
@@ -194,8 +194,8 @@ public sealed class Forecast(Match match, Roads roads)
     }
 
     /// <summary>Whether a vent is open for a unit when it gets there, with time left to leave again.</summary>
-    public bool MayArrive(int team, UnitType type, int vent, int arrive) =>
-        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(team, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(team, vent), arrive + InHand[team]);
+    public bool MayArrive(int team, int start, UnitType type, int vent, int arrive) =>
+        type.Mover == Mover.Hover || !_map.IsClosed(type.Mover, _map.VentCell(start, vent), arrive) && !match.World.IsTrap(team, type.Index, _map.VentCell(start, vent), arrive + InHand[team]);
 
     private static void Towards(ref Group me, int x, int y, int speed)
     {
@@ -249,19 +249,23 @@ public sealed class Forecast(Match match, Roads roads)
     {
         for (int v = 0; v < _owner.Length; v++)
         {
-            bool blue = false, red = false;
+            int side = -1;
+            bool several = false;
             int x = _map.Vents[v].X, y = _map.Vents[v].Y;
             for (int g = 0; g < count; g++)
             {
                 if (_now[g].Health <= 0 || _now[g].Kind == Mover.Fixed) continue;
                 long dx = _now[g].X - x, dy = _now[g].Y - y;
                 if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
-                if (_now[g].Team == 0) blue = true; else red = true;
+                several |= side >= 0 && side != _now[g].Team;
+                side = _now[g].Team;
             }
-            if (blue != red)
+            if (side >= 0 && !several)
             {
-                _capture[v] = Math.Clamp(_capture[v] + (blue ? -Beat : Beat), -Match.CaptureTime, Match.CaptureTime);
-                if (Math.Abs(_capture[v]) == Match.CaptureTime) _owner[v] = blue ? 0 : 1;
+                _capture[v] += _taker[v] == side ? Beat : -Beat;
+                if (_capture[v] < 0) (_taker[v], _capture[v]) = (side, -_capture[v]);
+                _capture[v] = Math.Min(_capture[v], Match.CaptureTime);
+                if (_capture[v] == Match.CaptureTime) _owner[v] = _taker[v];
             }
             if (_owner[v] >= 0) Points[_owner[v]] += Beat;
         }
