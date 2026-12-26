@@ -22,11 +22,11 @@ A line knows nothing that the player does not know. `Talk` looks at an enemy onl
 | Event | When |
 | --- | --- |
 | greeting | 9 seconds after the start, after the announcer. Of several enemies only one greets |
-| contact | The first shots between him and the player, where the player sees both sides |
+| contact | The first shots between him and the player, where the player sees both sides. A fight of an ally does not count |
 | winning, losing | For the vents: an eighth of all points ahead, and not fewer vents. With bases: in four minutes one side lost at least 3,000 brine-fire of what the player saw fall, twice as much as the other, and ground as well. It has to stay so for 10 seconds. Some losses count without that: a bridge, an extractor, three vehicles, ships or aircraft at almost the same time |
 | tide_good, tide_bad | The sea is as the words say, and the player has seen the ships, tanks or aircraft that they speak of. In a sea that stands still only lines that fit it |
 | weapon | His own national weapon is on its way, and there is still time to run. A nuclear missile gets no words, and the minute after it is silent |
-| respect | The player took a vent or a large building from him, or won a fight three to one |
+| respect | The player took a vent or a large building from him, or won a fight three to one. What the sea or a third side destroyed is not praised |
 | free | Small talk, while nobody shoots |
 | defeat, victory | On the result |
 
