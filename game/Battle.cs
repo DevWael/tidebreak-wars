@@ -52,13 +52,20 @@ public partial class Battle : Node3D
     public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
     public Nation? EnemyNation => Nation.Find(Match.Setup.Players.First(p => p.Side != Side).Country);
     /// <summary>The enemy in words: "France (Medium)".</summary>
-    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : nation.Name)} ({Level})" : Match.Players.Length > 2 ? $"{Teams} ({Level})" : $"{Level}";
+    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : nation.Name)} ({Levels})" : Match.Players.Length > 2 ? $"{Teams} ({Levels})" : Levels;
+
+    /// <summary>How well the enemies play: "Hard", or "Easy to Admiral" when they differ. Level is that of the best one, as in the record.</summary>
+    public string Levels { get; }
+    /// <summary>At least one enemy could play better.</summary>
+    public bool CanBeHarder { get; }
 
     /// <param name="setup">Player 0 is the person at the screen. With a computer level there the computer plays both sides: for development pictures.</param>
     /// <param name="open">Nothing is hidden. Also for development pictures.</param>
     public Battle(MatchSetup setup, bool open = false)
     {
-        Level = setup.Players.First(p => p.Side != setup.Players[Player].Side).Computer ?? BotLevel.Easy;
+        BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
+        Level = levels.Max() ?? BotLevel.Easy;
+        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? $"{levels.Min()} to {Level}" : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         Match = new Match(setup);
@@ -117,7 +124,7 @@ public partial class Battle : Node3D
     public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
-    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + 0.18f * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
+    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 

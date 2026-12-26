@@ -37,7 +37,7 @@ public sealed partial class HomeScreen : Control
 
         Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), Menu.Kind.Main, 34, 82);
         Nation own = Nation.Find(MatchChoice.Country)!;
-        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {MatchChoice.Level}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
+        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? $"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players" : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
         Records.Book.Retry();
