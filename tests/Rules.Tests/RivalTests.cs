@@ -98,7 +98,8 @@ public class RivalTests
     {
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
-            var match = new Match(MatchSetup.Bases(2, level, BotLevel.Easy) with { Map = Map.PracticeBases, UnlimitedMoney = true });
+            // Against an equal one: an easy enemy falls before the Admiral has got used to his money.
+            var match = new Match(MatchSetup.Bases(2, level, level) with { Map = Map.PracticeBases, UnlimitedMoney = true });
             int most = 1;
             while (match.Winner < 0 && match.World.Tick < 12 * 1200) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
             Assert.True(level == BotLevel.Admiral ? most > 3 : most == 1, $"{level}: {most}");

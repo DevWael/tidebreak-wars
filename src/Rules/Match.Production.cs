@@ -282,6 +282,7 @@ public sealed partial class Match
             Players[ally].Money += Players[p].Money;
             Players[p].Money = 0;
             for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == p) World.Player[i] = (byte)ally;
+            Tell(EventKind.PlayerOut, p, ally);
         }
     }
 

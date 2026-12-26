@@ -63,7 +63,8 @@ PLAY has one computer against you, as always. "More players" opens a window with
 
 ## When a team falls
 
-- With bases, a team that has lost its last building that makes something is out. Everybody gets a message with its sign and name, and its row is struck through.
+- With bases, a team that has lost its last building that makes something is out. Its row is struck through.
+- **Every defeat is told**, also of one player whose team fights on: a card below the clocks with his flag, green for an enemy with how many are left, red for an ally with who has his units and money now. Several at once wait for each other. A card in the news stays behind it and shows the place. `Battle.Defeated`, drawn in `game/Messages.cs`.
 - When you are out and others fight on, you choose: Watch shows the whole map without fog, takes no orders and still lets you change the speed; Leave goes to the first screen. The match counts as lost: see [record.md](record.md).
 - The result has all teams, the winner first and then in the order in which they fell, and a line for each in the chart. The line ends where the team fell.
 

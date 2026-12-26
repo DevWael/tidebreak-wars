@@ -18,11 +18,24 @@ namespace TidebreakWars.Rules;
 /// <param name="Legs">What sea legs cost.</param>
 /// <param name="Units">What everything that moves costs.</param>
 /// <param name="Aircraft">What everything that flies costs.</param>
+/// <param name="Damage">What everything that shoots does with a shot. No country has it: it belongs to the level of a computer.</param>
+/// <param name="Taken">What a hit takes from units, and half as far below 100 for buildings. This too belongs to the level.</param>
 /// <param name="Buildings">What the buildings on the page Structures cost. Defences and weapons of mass destruction cost everybody the same.</param>
 public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, int Repair = 100, int Factories = 100, int Vents = 100, int BoatPrice = 100, int Reach = 100,
-    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100, int Units = 100, int Buildings = 100, int Aircraft = 100)
+    int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100, int Units = 100, int Buildings = 100, int Aircraft = 100, int Damage = 100, int Taken = 100)
 {
     public static readonly Bonus None = new();
+
+    /// <summary>
+    /// The same with what a computer gets for its level. Easy and Medium get nothing: they fight with what a person has. Hard
+    /// and Admiral have tougher crews, build faster and earn more, and the menu says so.
+    /// </summary>
+    public Bonus With(BotLevel? level) => level switch
+    {
+        BotLevel.Hard => this with { Taken = Taken * 80 / 100, Speed = Speed * 115 / 100, Income = Income * 115 / 100 },
+        BotLevel.Admiral => this with { Taken = Taken * 50 / 100, Damage = Damage * 120 / 100, Speed = Speed * 150 / 100, Income = Income * 150 / 100 },
+        _ => this,
+    };
 
     /// <summary>Reads "factories=110 sight=115".</summary>
     internal static Bonus Read(Row row, string column)
@@ -75,7 +88,7 @@ public sealed class Country
 internal sealed class Edge
 {
     private const int LongGun = 70_000;     // mm
-    public readonly int[] Speed, Range, Damage, Sight, Price, Mends, Pace; // Pace: the speed in percent of the table. Damage in percent, Mends as in Bonus.FieldRepair
+    public readonly int[] Speed, Range, Damage, Sight, Price, Mends, Pace, Taken; // Pace: the speed in percent of the table. Damage in percent, Mends as in Bonus.FieldRepair
     public readonly bool Wades;
 
     public Edge(Catalogue types, Bonus bonus)
@@ -85,7 +98,8 @@ internal sealed class Edge
         Speed = Each(t => t.Speed * Pace[t.Index] / 100);
         _reach = bonus.Reach;
         Range = Each(t => Reach(t.Range));
-        Damage = Each(t => t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100);
+        Damage = Each(t => (t.Mover == Mover.Land && t.Armour == Armour.Heavy ? bonus.HeavyDamage : 100) * bonus.Damage / 100);
+        Taken = Each(t => t.IsBuilding ? (100 + bonus.Taken) / 2 : bonus.Taken);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
         Price = Each(t => t.Cost * bonus.Price / 100 * (t.IsBuilding ? t.Tab == Tab.Structures ? bonus.Buildings : 100 : bonus.Units * (t.Mover == Mover.Air ? bonus.Aircraft : 100) / 100) / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
         Mends = Each(t => t.Mends + (IsVehicle(t) ? bonus.FieldRepair : 0));

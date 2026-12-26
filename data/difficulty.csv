@@ -1,7 +1,10 @@
 Setting,Easy,Medium,Hard,Admiral
 Campaign name,Recruit,Officer,Commander,Admiral
-AI income,75%,100%,100% (no bonus),125%
-AI build speed,80%,100%,100%,100%
+AI income,100%,100%,115%,150%
+AI build speed,100%,100%,115%,150%
+Damage its units take,100%,100%,80%,50%
+Damage its buildings take,100%,100%,90%,75%
+Damage it does,100%,100%,100%,120%
 AI orders per minute,30,70,140,200
 Reaction to a threat,6 s,2 s,1 s,1 s
 Looks ahead,40 s,60 s,90 s,100 s

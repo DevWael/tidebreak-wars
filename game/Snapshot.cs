@@ -76,6 +76,8 @@ public sealed class Snapshot
     /// <summary>The sides that have lost while others go on, and whether the player himself has.</summary>
     public readonly bool[] Out;
     public bool PlayerOut;
+    /// <summary>The same for each player: one can fall while his team fights on.</summary>
+    public readonly bool[] Fallen = new bool[World.MostPlayers];
     private readonly int _own; // the side of the player
     public bool[] Found = [];              // vents the player has seen
     public readonly ulong[] InSight, Known; // see Vision
@@ -212,7 +214,8 @@ public sealed class Snapshot
             VentsTaken[team] = match.VentsTaken[team];
             Out[team] = match.IsOut(team);
         }
-        PlayerOut = match.Players[Battle.Player].Out;
+        for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
+        PlayerOut = Fallen[Battle.Player];
         Hacks.Clear();
         for (int i = 0; i < Count; i++)
         {

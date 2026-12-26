@@ -58,7 +58,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Something is gone or will be: more than a skirmish.</summary>
-    private static bool Heavy(Alert alert) => alert.Kind is AlertKind.BuildingLost or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing;
+    private static bool Heavy(Alert alert) => alert.Kind is AlertKind.BuildingLost or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing or AlertKind.AllyOut;
 
     /// <summary>What happens all the time in a fight.</summary>
     private static bool Usual(Alert alert) => alert.Kind is AlertKind.Lost or AlertKind.Attacked or AlertKind.Drowned;
