@@ -355,7 +355,7 @@ public sealed partial class Match
         int now = World.Add(type, player, cell, legs, quietly: true);
         if (now < 0) return;
         (World.Health[now], World.Born[now]) = (health, born);
-        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Capture[vent]) = (World.Team[now], World.Team[now] == 0 ? -CaptureTime : CaptureTime);
+        if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Taker[vent], Capture[vent]) = (World.Team[now], World.Team[now], CaptureTime);
     }
 
     /// <summary>What a building has cost, with its legs.</summary>

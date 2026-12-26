@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What the player chose on the start screen. It is kept in match.cfg in the game's user data folder for the next time.</summary>
-public static class MatchChoice
+public static partial class MatchChoice
 {
     /// <summary>In place of the enemy's country: chance picks one of the other union.</summary>
     public const string Any = "any";
@@ -13,12 +13,14 @@ public static class MatchChoice
     private static bool _loaded;
 
     public static string Country { get; private set; } = "egypt";
-    public static string Enemy { get; private set; } = Any;
+    public static string Enemy => Lone?.Country ?? _enemy;
+    private static string _enemy = Any;
     /// <summary>With a base for each side, or for the vents with free units.</summary>
     public static bool Bases { get; private set; } = true;
     /// <summary>The ground shows from the start, the enemy still does not.</summary>
     public static bool MapKnown { get; private set; }
-    public static BotLevel Level { get; private set; } = BotLevel.Easy;
+    public static BotLevel Level => Lone?.Level ?? _level;
+    private static BotLevel _level = BotLevel.Easy;
     public static MassWeapons Weapons { get; private set; } = MassWeapons.All;
     /// <summary>Nobody runs out of money, the computer included. Only a match with bases has money.</summary>
     public static bool UnlimitedMoney { get; private set; }
@@ -42,24 +44,35 @@ public static class MatchChoice
 
     public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
     public static void SetCountry(string id) { Country = id; Save(); }
-    public static void SetEnemy(string id) { Enemy = id; Save(); }
+    /// <summary>Of the computer in a match of two.</summary>
+    public static void SetEnemy(string id) { (_level, _enemy, _several) = (Level, id, false); Save(); }
     public static void SetBases(bool bases) { Bases = bases; Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
-    public static void SetLevel(BotLevel level) { Level = level; Save(); }
+    /// <summary>For every computer that plays on this map.</summary>
+    public static void SetLevel(BotLevel level)
+    {
+        _level = level;
+        for (int n = 0; n < Room - 1; n++) if (_seats[n].Level != null) _seats[n] = _seats[n] with { Level = level };
+        Save();
+    }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
     public static void SetUnlimitedMoney(bool unlimited) { UnlimitedMoney = unlimited; Save(); }
 
     /// <summary>The maps to choose from. Every one works for both kinds of match.</summary>
     public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
+    /// <summary>The same, and the plain map for eight players as long as no other has so many places.</summary>
+    public static readonly MapPlan[] Open = Maps.Any(m => m.Starts.Length == MapFile.MostStarts) ? Maps : [.. Maps, .. MapFile.All.Where(m => m.Title == Rules.Map.PracticeEight)];
     /// <summary>The title of the map.</summary>
     public static string Map { get; private set; } = Rules.Map.WaddenSea;
     public static void SetMap(string title) { Map = title; Save(); }
+    /// <summary>For development: any map, and only until the game ends.</summary>
+    public static void UseMap(string title) => Map = title;
 
     /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
     public static MatchSetup Setup(ulong seed)
     {
-        MatchSetup match = Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level);
-        return match.With(Country, Enemy == Any ? Someone(seed) : Enemy) with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea };
+        MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
+        return match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea };
     }
 
     private static string Someone(ulong seed)
@@ -77,15 +90,17 @@ public static class MatchChoice
         if (file.Load(Path) != Error.Ok) return;
         if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
         string enemy = file.GetValue("match", "enemy", Any).AsString();
-        Enemy = Rules.Country.Find(enemy)?.Id ?? Any;
+        _enemy = Rules.Country.Find(enemy)?.Id ?? Any;
         Bases = file.GetValue("match", "bases", true).AsBool();
         MapKnown = file.GetValue("match", "map_known", false).AsBool();
         UnlimitedMoney = file.GetValue("match", "unlimited_money", false).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
-        if (Maps.Any(m => m.Title == map)) Map = map;
-        Level = Read("level", Level);
+        if (Open.Any(m => m.Title == map)) Map = map;
+        _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
+        ReadSeats(file.GetValue("match", "players", "").AsString());
+        _several = file.GetValue("match", "many", false).AsBool();
 
         T Read<T>(string key, T first) where T : struct, Enum => Enum.TryParse(file.GetValue("match", key, "").AsString(), out T saved) && Enum.IsDefined(saved) ? saved : first;
     }
@@ -93,7 +108,7 @@ public static class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", Enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", Level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString()), ("many", _several), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

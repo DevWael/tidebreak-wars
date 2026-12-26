@@ -38,6 +38,8 @@ public enum Cue : byte
     Crossing,
     /// <summary>The player repaired as much as one and a half whole units after a fight.</summary>
     Repaired,
+    /// <summary>His side has lost its last building while others fight on. Everybody hears that.</summary>
+    Out,
     /// <summary>He is ahead, or behind, as far as the player can know.</summary>
     Ahead, Behind,
 }

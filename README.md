@@ -32,8 +32,10 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
+| [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
+| [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
 
@@ -53,7 +55,7 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
+**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. MORE PLAYERS there makes it a match of up to eight: friends and enemies, each with a country, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
 ![The match set-up: ten countries, five shores, the computer and the rules of the match](design/shots/start.jpg)
 
@@ -172,13 +174,13 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 | What | Made from | Licence |
 |---|---|---|
-| Effects, engines, sea, buttons | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
+| Effects, engines, sea, buttons | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes`. The launch of seven great weapons is made from these finished files and from calculation (`starts.py`) | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
 
 **Before the game is shared or sold:** the recordings were taken from copies on archive.org, and Sonniss does not license copies uploaded by others. Download the bundles from sonniss.com/gameaudiogdc and rebuild the effects from those. Check too whether the shop asks you to mention computer-made voices.
 
-`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`. To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
+`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
 `bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 

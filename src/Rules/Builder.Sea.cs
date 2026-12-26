@@ -21,7 +21,7 @@ public sealed partial class Builder
     }
 
     /// <summary>What the enemy is known to have on water that its own ships can reach, in brine-fire. A yard counts half: ships may come from it.</summary>
-    private int Afloat() => 1000 + Enemies().Where(e => _world.TypeOf(e.Unit).Armour == Armour.Hull && _world.Map.Region(Mover.Ship, NearestWater(e.Cell)) == _world.Map.Region(Mover.Ship, _world.Map.Harbour(_side))).Sum(e => _world.TypeOf(e.Unit) is { IsBuilding: true } yard ? yard.Cost / 2 : _world.TypeOf(e.Unit).Cost);
+    private int Afloat() => 1000 + Enemies().Where(e => _world.TypeOf(e.Unit).Armour == Armour.Hull && _world.Map.Region(Mover.Ship, NearestWater(e.Cell)) == _world.Map.Region(Mover.Ship, _world.Map.Harbour(_start))).Sum(e => _world.TypeOf(e.Unit) is { IsBuilding: true } yard ? yard.Cost / 2 : _world.TypeOf(e.Unit).Cost);
 
     /// <summary>Whoever hears submarines goes to where one was seen last, and a drone comes along to sweep the place.</summary>
     private void HuntSubmarines()
@@ -62,7 +62,7 @@ public sealed partial class Builder
         int[] boats = [.. _mine.Where(i => _world.TypeOf(i).Dives > 0 && _world.Health[i] > _world.TypeOf(i).Health * (_role[i] switch { Post.Prowler => 55, Post.Army => 90, _ => 101 }))]; // whoever is at the dock stays until it is whole
         foreach (int i in _mine) if (_role[i] == Post.Prowler && !boats.Contains(i)) _role[i] = Post.Army; // it goes home for repairs
         if (boats.Length == 0) return;
-        int first = boats[0], here = _world.CellOf(first), best = -1, home = _world.Map.Harbour(_side);
+        int first = boats[0], here = _world.CellOf(first), best = -1, home = _world.Map.Harbour(_start);
         long most = 0, ours = boats.Sum(i => (long)_world.TypeOf(i).Cost * _world.Health[i] / (_world.TypeOf(i).Health * 100));
         foreach ((int enemy, int at) in Enemies())
         {

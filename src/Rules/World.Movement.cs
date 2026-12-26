@@ -36,7 +36,7 @@ public sealed partial class World
             bool caught = Settings.Combat && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
             if (!caught && (!IsTrap(Team[i], Type[i], cell, Tick) || IsCarried(i)))
             {
-                int aside = inTheWay ? FreePlace(i, Team[i], kind, cell, Map.Region(kind, cell)) : -1;
+                int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;
                 if (aside >= 0) Step(i, aside); else StayDeep(i);
                 return;
             }
@@ -268,7 +268,7 @@ public sealed partial class World
                             long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
                             long gap = ox * ox + oy * oy;
                             if (gap >= (long)radii * radii) continue;
-                            if (gap == 0) { ox = i < other == (Team[Math.Min(i, other)] == 0) ? -1 : 1; oy = 0; gap = 1; } // two that were made at the same spot; the second side has it turned round
+                            if (gap == 0) { ox = i < other == !IsTurned(Math.Min(i, other)) ? -1 : 1; oy = 0; gap = 1; } // two that were made at the same spot; the second side has it turned round
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
                             Overlap += overlap;
                             // Parked units step aside for moving ones.

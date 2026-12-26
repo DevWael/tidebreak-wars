@@ -23,7 +23,7 @@ public sealed partial class World
         int best = -1;
         for (int b = 0; b < Count; b++)
             if (Alive[b] && Team[b] == Team[i] && Kind[b] == Mover.Fixed && (best < 0 || DistanceBetween(i, b) < DistanceBetween(i, best))) best = b;
-        return best >= 0 ? CellOf(best) : Map.Home(Team[i], Mover.Land);
+        return best >= 0 ? CellOf(best) : Map.Home(StartOf(Player[i]), Mover.Land);
     }
 
     /// <summary>Free places on the airfields of a player. Aircraft in the air keep theirs.</summary>
@@ -59,7 +59,7 @@ public sealed partial class World
     private (int X, int Y) PadOf(int i, int field)
     {
         (int x, int y) = PadAt(_pad[i], TypeOf(field).Pads);
-        return (Team[i] == 0 ? X[field] + x : X[field] - x, Y[field] + y * Map.South(Team[i]));
+        return (!IsTurned(i) ? X[field] + x : X[field] - x, Y[field] + y * Map.South(StartOf(Player[i])));
     }
 
     /// <summary>The place on the ground that belongs to an aircraft, or nothing when it has no field.</summary>
@@ -224,11 +224,11 @@ public sealed partial class World
         if (Ammo[i] == 0) { Halt(i); NextWaypoint(i); } // one sortie for one order
     }
 
-    /// <summary>Aircraft that stand on a field burn with it.</summary>
-    private void BurnPads(int field)
+    /// <summary>Aircraft that stand on a field burn with it, by the hand of the same player.</summary>
+    private void BurnPads(int field, int by)
     {
         int id = IdOf(field);
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { LostInBattle[Team[i]]++; Destroy(i, EventKind.Destroyed); }
+            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { LostInBattle[Team[i]]++; Destroy(i, EventKind.Destroyed, by); }
     }
 }

@@ -42,7 +42,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         Menu.Words(place, $"{(setup.Sea switch { SeaSpeed.LowWater => "The sea stands still at low water.", SeaSpeed.HighWater => "The sea stands still at high water.", _ => "The match starts at Ebb." })} {(setup.MapKnown ? "The land is known." : "Clouds lie over the land.")}", 18, new Color("c9dae2"));
         Menu.Gap(all);
 
-        if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
+        if (setup.Players.Length > 2) AddTeams(all);
+        else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
         {
             HBoxContainer row = Menu.Row(all, 26);
             AddSide(row, own, false, "You", Look.TeamColour[0]);
@@ -60,6 +61,39 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         Menu.Gap(tip);
         _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);
+    }
+
+    /// <summary>More than two players: a card for each team, with the flags of those who play in it.</summary>
+    private void AddTeams(VBoxContainer into)
+    {
+        Sides.Choose(setup); // the signs and colours are those of the match that comes
+        int across = Sides.Count <= 4 ? Sides.Count : (Sides.Count + 1) / 2;
+        var grid = new GridContainer { Columns = across, MouseFilter = MouseFilterEnum.Ignore };
+        grid.AddThemeConstantOverride("h_separation", 16);
+        grid.AddThemeConstantOverride("v_separation", 14);
+        into.AddChild(grid);
+        foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))
+        {
+            VBoxContainer card = Menu.Panel(grid, 8, fills: true, sides: 18, above: 14);
+            HBoxContainer head = Menu.Row(card, 10);
+            head.AddChild(new SignMark(side, 10));
+            int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
+            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? "Your team" : "You" : $"Team {Sides.SignOf(side)}", Sides.Colour(side).Lightened(0.15f), 21);
+            var list = new GridContainer { Columns = players.Length > 4 ? 2 : 1, MouseFilter = MouseFilterEnum.Ignore };
+            list.AddThemeConstantOverride("h_separation", 22);
+            card.AddChild(list);
+            foreach (int p in players)
+            {
+                HBoxContainer line = Menu.Row(list, 10);
+                if (Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
+                VBoxContainer words = Menu.Column(line, -4, true);
+                Menu.Words(words, Sides.NationOf(p)?.Name ?? $"Player {p + 1}", 21, Menu.Ink, Look.Strong);
+                // Every enemy has his commander. With few of them there is room to say how he plays.
+                Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
+                Menu.Words(words, setup.Players[p].Computer is { } level ? $"{leads?.Name ?? "The computer"}, {level}" : "You", 17, new Color("c3d5de"));
+                if (leads != null && setup.Players.Length <= 4) Menu.Words(words, leads.Plays, 17, new Color("c3d5de"), wrap: 230);
+            }
+        }
     }
 
     /// <summary>A country with its flag, its own unit and what counts in this match.</summary>

@@ -27,11 +27,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _pictures.Clear();
         _keys.Clear();
         if (Battle.Base is not { } own) return;
-        Rect2 map = Hud.MapFrame;
+        Rect2 above = Hud.Part<ResourcePanel>().Frame;
         int[] offers = own.Offers(Battle.OpenTab);
         // Only as high as the page needs. What every page has stands above the pictures, so that no button ever moves.
         int rows = Math.Clamp((offers.Length + Columns - 1) / Columns, 1, Rows);
-        var box = new Rect2(map.Position.X, map.End.Y + 6, map.Size.X, Head + rows * (High + Gap) + 8);
+        var box = new Rect2(above.Position.X, above.End.Y + 6, above.Size.X, Head + rows * (High + Gap) + 8);
         Box(this, box);
         Area(box);
         PaintPages(own, new Vector2(box.Position.X + 12, box.Position.Y + 12), box.Size.X - 24);

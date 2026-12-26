@@ -570,34 +570,34 @@
   "move": 5.7
  },
  "v_ship_ability0": {
-  "words": "Flare away. Mind your eyes.",
-  "speed": 0.95,
-  "row": null,
-  "heard": "Flair away. Mind your eyes.",
+  "words": "One ping. Pardon the noise.",
+  "speed": 1.06,
+  "row": 45,
+  "heard": "One ping, pardon the noise.",
   "right": true,
-  "sure": -0.38,
-  "hz": 143,
-  "move": 7.1
+  "sure": -0.43,
+  "hz": 135,
+  "move": 5.6
  },
  "v_ship_ability1": {
-  "words": "Lighting the lamp.",
-  "speed": 0.95,
-  "row": null,
-  "heard": "lighting the lamp.",
+  "words": "Knocking on the seabed.",
+  "speed": 1.06,
+  "row": 110,
+  "heard": "Knocking on the seabed.",
   "right": true,
-  "sure": -0.52,
-  "hz": 145,
-  "move": 7.0
+  "sure": -0.39,
+  "hz": 149,
+  "move": 6.8
  },
  "v_ship_ability2": {
-  "words": "Signal sent. Rather bright.",
-  "speed": 0.95,
+  "words": "Anybody home down there?",
+  "speed": 1.06,
   "row": 200,
-  "heard": "Signal sent rather bright",
+  "heard": "anybody home down there.",
   "right": true,
-  "sure": -0.27,
-  "hz": 133,
-  "move": 7.7
+  "sure": -0.42,
+  "hz": 139,
+  "move": 7.4
  },
  "v_ship_retreat0": {
   "words": "Full astern, with dignity.",

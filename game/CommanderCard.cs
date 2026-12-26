@@ -27,7 +27,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
         // Never over the news. It has the whole left side only when very much happens at once.
         if (Math.Max(Hud.LeftBottom, Hud.Part<AlertList>().Cards.Select(c => c.Box.End.Y).DefaultIfEmpty().Max()) > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
-        Show(this, box, speech, TeamColour[Math.Min(1, (int)Battle.Match.Setup.Players[speech.Player].Side)], strength, Battle.Commanders.Speaks != "" ? (float)Battle.Seconds : null);
+        Show(this, box, speech, Sides.ColourOf(speech.Player), strength, Battle.Commanders.Speaks != "" ? (float)Battle.Seconds : null, Sides.Many ? Sides.SideOf(speech.Player) : -1);
         Button(box, _ => Battle.DropSpeech());
         Box = box;
     }
@@ -48,7 +48,8 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 
     /// <summary>Draws a card, here, on the result and in the settings.</summary>
     /// <param name="voice">While he is heard: a clock for the bars beside his name.</param>
-    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null)
+    /// <param name="side">With several enemies: whose sign stands before the name. A country can play for two of them.</param>
+    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null, int side = -1)
     {
         Look.Box(on, box, strength);
         // Red at the edge, as all news from the enemy.
@@ -56,7 +57,8 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
         CommanderFace.Draw(on, speech.Nation, face, strength);
         float x = face.End.X + 14, y = box.Position.Y + Pad + 19;
-        Plain(on, new Vector2(x, y), speech.Commander.Name, 22, new Color(colour.Lightened(0.25f), strength), font: Title);
+        if (side >= 0) Sides.Draw(on, new Vector2(x + 8, y - 8), 8, side, strength);
+        Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), speech.Commander.Name, 22, new Color(colour.Lightened(0.25f), strength), font: Title);
         float end = box.End.X - Pad - 6;
         // The flag stands beside the name when a portrait has its place.
         if (CommanderFace.Portrait(speech.Nation) != null)
@@ -88,5 +90,5 @@ public sealed partial class LastWordCard(Battle.Speech speech) : Control
 
     public override void _Process(double delta) { if (_age < 1) { _age += delta; QueueRedraw(); } }
 
-    public override void _Draw() { if (_age > 0) CommanderCard.Show(this, new Rect2(Vector2.Zero, Size), speech, TeamColour[1], Math.Min(1, (float)_age / 0.3f)); }
+    public override void _Draw() { if (_age > 0) CommanderCard.Show(this, new Rect2(Vector2.Zero, Size), speech, Sides.ColourOf(speech.Player), Math.Min(1, (float)_age / 0.3f), side: Sides.Many ? Sides.SideOf(speech.Player) : -1); }
 }

@@ -168,6 +168,39 @@ public class CommanderTests
         Assert.All(heard.Zip(heard.Skip(1), (a, b) => b.Tick - a.Tick), pause => Assert.True(pause >= Talk.Pause * Second));
     }
 
+    /// <summary>You against seven on the large map: together they speak no more than one would, and each for his own country.</summary>
+    [Fact]
+    public void Seven_enemies_speak_as_often_as_one()
+    {
+        string[] countries = ["egypt", "usa", "france", "germany", "pakistan", "russia", "russia", "iran"];
+        var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [.. countries.Select((c, n) => new PlayerSetup((byte)n, BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Vents));
+        var talk = new Talk(match, 0);
+        var heard = Listen(match, talk, 8 * Minute);
+        Assert.InRange(heard.Count, 2, Talk.MostLines + 1);
+        Assert.Single(heard, h => h.Said.Line.On == Occasion.Greeting);
+        Assert.All(heard, h => Assert.Equal(countries[h.Said.Player], h.Said.Line.Country));
+        Assert.All(heard.Zip(heard.Skip(1), (a, b) => b.Tick - a.Tick), pause => Assert.True(pause >= Talk.Pause * Second));
+    }
+
+    /// <summary>An enemy who falls while others fight on says his last word then, and not again at the end.</summary>
+    [Fact]
+    public void Who_is_out_says_goodbye_once()
+    {
+        var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [new(0, Country: "egypt"), new(1, Country: "usa"), new(2, Country: "france")], Map: Map.PracticeEight, Mode: MatchMode.Bases));
+        World world = match.World;
+        var talk = new Talk(match, 0);
+        void Fall(int player) { for (int i = 0; i < world.Count; i++) if (world.Player[i] == player && world.Alive[i]) world.Health[i] = 1; }
+        void Attack(int player) { int home = world.Map.Home(world.StartOf(player), Mover.Land); for (int n = 0; n < 6; n++) world.Add(Types.Find("bulwark"), 0, home + 14 + n * 4 * world.Map.Width - 10 * world.Map.Width); Fall(player); }
+        var heard = Listen(match, talk, 3 * Minute, each: tick => { if (tick == 60 * Second) Attack(1); });
+        Assert.True(match.IsOut(1));
+        Assert.Single(heard, h => h.Said.Line.File == "e_usa_defeat0");
+        Attack(2);
+        heard = Listen(match, talk, 6 * Minute);
+        Assert.Equal(0, match.Winner);
+        Assert.DoesNotContain(heard, h => h.Said.Player == 1);
+        Assert.Equal("e_france_defeat0", talk.LastWord(match)!.Value.Line.File);
+    }
+
     [Fact]
     public void Without_a_country_nobody_speaks()
     {

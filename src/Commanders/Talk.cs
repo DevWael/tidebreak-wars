@@ -68,6 +68,7 @@ public sealed class Talk
     private readonly bool[] _hurt;
     private readonly int[] _aheadSince;
     private double _healed;
+    private int _boats;     // of the player, at the last look around
     private int _blast = int.MinValue / 2;
 
     /// <param name="viewer">The player at the screen. Every player with a country on another side is an enemy who may speak.</param>
@@ -91,7 +92,8 @@ public sealed class Talk
     {
         World world = match.World;
         Memory.Since += moment.Seconds;
-        if (_enemies.Length == 0 || match.Winner >= 0) return null;
+        // Who is out only watches: nobody has anything to say to him before the end.
+        if (_enemies.Length == 0 || match.Winner >= 0 || match.Players[_viewer].Out) return null;
         TeamView view = world.Views[match.Setup.Players[_viewer].Side];
         foreach (Event happened in noticed) Note(match, view, happened);
         match.Owner.CopyTo(_owner, 0);
@@ -106,11 +108,13 @@ public sealed class Talk
     {
         if (match.Winner < 0 || _enemies.Length == 0) return null;
         bool won = match.Winner == match.Setup.Players[_viewer].Side;
-        (int Player, byte Side, Line[] Lines)[] able = [.. _enemies.Where(e => won || e.Side == match.Winner)];
+        (int Player, byte Side, Line[] Lines)[] able = [.. _enemies.Where(e => (won || e.Side == match.Winner) && !Memory.Said.Contains(Last(e.Lines).File))];
         if (able.Length == 0) return null;
         // The one the player knows best.
         var (player, _, lines) = able.MaxBy(e => Memory.Lines[e.Player]);
-        return Take(player, lines.First(l => l.On == (won ? Occasion.Defeat : Occasion.Victory)), match.World.Tick);
+        return Take(player, Last(lines), match.World.Tick);
+
+        Line Last(Line[] lines) => lines.First(l => l.On == (won ? Occasion.Defeat : Occasion.Victory));
     }
 
     // ---- What the player sees ----
@@ -135,7 +139,7 @@ public sealed class Talk
                 if (IsTank(other)) Mark(enemy, Cue.HisTanks, tick);
                 if (IsTank(other) && IsTank(own)) Mark(enemy, Cue.TankBattle, tick);
                 if (shoots && own.Mover is Mover.Land or Mover.Fixed && Swims(other)) Mark(enemy, Cue.ShoreGuns, tick);
-                if (Swims(own) && Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == _viewer && Swims(world.TypeOf(i))) >= 3) Mark(enemy, Cue.ManyBoats, tick);
+                if (Swims(own) && _boats >= 3) Mark(enemy, Cue.ManyBoats, tick);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 UnitType fallen = world.TypeOf(e.Unit);
@@ -168,6 +172,7 @@ public sealed class Talk
             case EventKind.Captured:
                 foreach (var foe in _enemies) if (e.Other == _viewer ? foe.Player == world.Player[e.Unit] : foe.Player == e.Other) Mark(foe.Player, e.Other == _viewer ? Cue.Deed : Cue.TookOurs, tick);
                 break;
+            case EventKind.SideOut: foreach (var foe in _enemies) if (foe.Side == e.Unit) Mark(foe.Player, Cue.Out, tick); break;
             case EventKind.BridgeDown: foreach (var foe in _enemies) if (Fresh(foe.Player, Cue.Fight, 30, tick)) Mark(foe.Player, Cue.LostBridge, tick); break;
         }
     }
@@ -181,6 +186,7 @@ public sealed class Talk
         World world = match.World;
         int tick = world.Tick, crossing = 0, sea = world.Map.Clock.Level(tick);
         byte ours = view.Team;
+        _boats = 0;
         Span<int> onSand = stackalloc int[match.Setup.Players.Length];
         for (int i = 0; i < world.Count; i++)
         {
@@ -189,6 +195,7 @@ public sealed class Talk
             {
                 if (world.Player[i] != _viewer || !world.Alive[i] || world.Kind[i] == Mover.Fixed) { _id[i] = -1; continue; }
                 (int cell, type) = (world.CellOf(i), world.TypeOf(i));
+                if (Swims(type)) _boats++;
                 if (type.Mover is Mover.Land or Mover.Hover or Mover.Foot && world.Map.IsDeck(cell) || type.Mover == Mover.Hover && world.Map.Ground[cell] < sea - 1000 && world.IsMoving(i)) crossing++;
                 if (_id[i] == world.IdOf(i) && world.Health[i] > _health[i]) _healed += (world.Health[i] - _health[i]) / (type.Health * 100.0);
                 (_id[i], _health[i]) = (world.IdOf(i), world.Health[i]);
@@ -206,7 +213,7 @@ public sealed class Talk
         }
         if (tick % (3 * Minute) == 0) _healed = 0;
         while (_fallen.TryPeek(out var old) && old.Tick < tick - Window) _fallen.Dequeue();
-        int home = world.Map.Home(ours, Mover.Land), centre = world.Map.CellAt(world.Map.Wide * 500, world.Map.High * 500);
+        int home = world.Map.Home(world.StartOf(_viewer), Mover.Land), centre = world.Map.CellAt(world.Map.Wide * 500, world.Map.High * 500);
         foreach ((int player, byte side, _) in _enemies)
         {
             if (onSand[player] >= 2) Mark(player, Cue.TanksOnSand, tick);
@@ -268,7 +275,7 @@ public sealed class Talk
         if (!moment.Calm || Memory.Said.Count >= MostLines || IsWarned(match, tick, moment.Speed)) return null;
         // Those who have said least come first; among equals the seed decides.
         foreach ((int player, _, Line[] lines) in _enemies.OrderBy(e => Memory.Lines[e.Player]).ThenBy(e => Dice(e.Player, 1, 1000)))
-            foreach (Occasion on in (ReadOnlySpan<Occasion>)[Occasion.Greeting, Occasion.Contact, Occasion.Respect, Occasion.Losing, Occasion.Winning, Occasion.TideGood, Occasion.TideBad, Occasion.Free])
+            foreach (Occasion on in (ReadOnlySpan<Occasion>)[Occasion.Greeting, Occasion.Defeat, Occasion.Contact, Occasion.Respect, Occasion.Losing, Occasion.Winning, Occasion.TideGood, Occasion.TideBad, Occasion.Free])
                 foreach (Line line in lines)
                     if (line.On == on && !Memory.Said.Contains(line.File) && IsTime(match, player, line, tick) && Fits(match, player, line, tick)) return Take(player, line, tick);
         return null;
@@ -303,7 +310,7 @@ public sealed class Talk
         // Ten seconds before the turn the siren sounds. A line has to be over by then, also when the match runs faster.
         if (!sea.Still && (sea.TicksToNextPhase(tick) < (12 + 7 * Math.Max(1, speed)) * Second || sea.Phase(tick) != sea.Phase(Math.Max(0, tick - 8 * Second)))) return true;
         // The last word is near: nobody gets in its way.
-        if (match.Setup.Mode == MatchMode.Vents && Math.Max(match.Score(0), match.Score(1)) > match.PointsToWin * 9 / 10) return true;
+        if (match.Setup.Mode == MatchMode.Vents && Enumerable.Range(0, match.World.Sides).Max(match.Score) > match.PointsToWin * 9 / 10) return true;
         if (match.Strikes.Count > 0 || tick - _blast < Minute) return true;
         for (int p = 0; p < match.Setup.Players.Length; p++) if (match.Countdown(p) is > 0 and var left && !match.IsHeld(p) && (left < 25 * Second || Math.Abs(left - Minute) < 15 * Second)) return true;
         return false;
@@ -311,6 +318,10 @@ public sealed class Talk
 
     private bool IsTime(Match match, int player, Line line, int tick)
     {
+        // Who is out while others fight on has his last word at once, when he fought the player. Then he is silent.
+        bool gone = Memory.Last[player][(int)Cue.Out] >= 0;
+        if (line.On == Occasion.Defeat) return Fresh(player, Cue.Out, 30, tick) && Fresh(player, Cue.Fight, 120, tick);
+        if (gone) return false;
         // A match for the vents is over in ten minutes. One with bases takes twenty or more, so there the pauses grow with each line.
         bool brief = match.Setup.Mode == MatchMode.Vents;
         bool rested = LastTick < 0 || tick - LastTick >= (brief ? 60 : 70 + 25 * Memory.Said.Count) * Second;

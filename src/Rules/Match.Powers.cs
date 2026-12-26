@@ -180,7 +180,7 @@ public sealed partial class Match
         {
             count++;
             // Its place is no secret. A light that comes from above also shows it behind a hill.
-            if (World.Tick % Tide.TicksPerSecond == 0) World.Views[1 - World.Team[i]].Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
+            if (World.Tick % Tide.TicksPerSecond == 0) foreach (TeamView view in World.Views) if (view.Team != World.Team[i]) view.Light(World.X.Length + 1000 + i, World.X[i], World.Y[i], TeamView.FromAbove, RevealRange, World.Tick + Tide.TicksPerSecond + 1);
         }
         if (count == 0) { player.Charge = 0; return; }
         if (player.Charge >= ChargeNeeded(p) || IsHeld(p)) return;
@@ -269,7 +269,7 @@ public sealed partial class Match
     private void Blast(Strike strike, int x, int y, int percent = 100)
     {
         for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(i, harm * (long)percent);
+            if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(strike, i, harm * (long)percent);
         for (int n = 0; n < World.Bridges.Length; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(x, y), true) * BridgeHarm * (long)percent / 100);
         strike.Done++;
         strike.Landed.Add(new Hit(World.Tick, x, y));
@@ -277,13 +277,13 @@ public sealed partial class Match
     }
 
     /// <summary>Takes health, in 1/100 of a hit point. Sea legs are weak, and no strike takes the last fifth of a command building that still has it.</summary>
-    private void Hurt(int i, long harm)
+    private void Hurt(Strike strike, int i, long harm)
     {
         UnitType type = World.TypeOf(i);
         if (World.Legs[i]) harm = harm * 4 / 3;
         int kept = type.Health * CommandKeeps;
         if (type.Makes.Contains(type.Index) && World.Health[i] >= kept) harm = Math.Min(harm, World.Health[i] - kept);
-        World.Harm(i, harm);
+        World.Harm(i, harm, strike.Player);
     }
 
     /// <summary>Where something that flies to its target is now, such as the bomber: in a straight line from its building.</summary>
@@ -391,7 +391,7 @@ public sealed partial class Match
             int harm = strike.Power.HarmAt(World.DistanceTo(i, strike.X, strike.Y), World.Kind[i] == Mover.Fixed);
             if (harm == 0) continue;
             if (storm) { World.Blind(i, DoseEvery + 1); if (World.TypeOf(i).Armour is Armour.Infantry or Armour.Light or Armour.Air) harm *= 2; }
-            Hurt(i, harm * 100L * DoseEvery / Tide.TicksPerSecond);
+            Hurt(strike, i, harm * 100L * DoseEvery / Tide.TicksPerSecond);
         }
         for (int n = 0; n < World.Bridges.Length && !storm; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(strike.X, strike.Y), true) * (long)BridgeHarm * DoseEvery / Tide.TicksPerSecond);
     }
@@ -411,7 +411,7 @@ public sealed partial class Match
             strike.Caught.Add(World.IdOf(i));
             // What floats rides over it, and legs let most of it through.
             int percent = World.Kind[i] switch { Mover.Ship => 35, Mover.Hover => 60, Mover.Fixed when World.Legs[i] => 40, Mover.Fixed when World.TypeOf(i).OnWater => 50, _ => 100 };
-            Hurt(i, (long)(World.Kind[i] == Mover.Fixed ? power.Structures : power.Units) * percent);
+            Hurt(strike, i, (long)(World.Kind[i] == Mover.Fixed ? power.Structures : power.Units) * percent);
         }
         // A bridge breaks when the wave stands higher than its road. Bridges have no ids, so they are remembered below 0.
         for (int n = 0; n < World.Bridges.Length; n++)
@@ -510,7 +510,7 @@ public sealed partial class Match
         {
             if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || !IsPoisoned(strike, World.X[i], World.Y[i])) continue;
             UnitType type = World.TypeOf(i);
-            World.Harm(i, (long)type.Health * (type.Armour == Armour.Infantry ? DoseInfantry : DoseOthers) * DoseEvery / Tide.TicksPerSecond / 100);
+            World.Harm(i, (long)type.Health * (type.Armour == Armour.Infantry ? DoseInfantry : DoseOthers) * DoseEvery / Tide.TicksPerSecond / 100, strike.Player);
         }
     }
 

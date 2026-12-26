@@ -10,9 +10,6 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class UnitModels : Node3D
 {
-    public static readonly Color[] TeamColour = [new("1c56b4"), new("b02a1a")];
-    /// <summary>The team colours as light: for beams and rings, which must also show on dark water.</summary>
-    public static readonly Color[] SideLight = [new("2480ff"), new("ff3a1e")];
 
     /// <summary>A model and its joints, in m. They come from the scripts in tools/models or the files of the asset pack.
     /// Ring, Axle and Joints are places in the file. Where Scale makes a unit larger than its file, Smoke and Jets are places on what is drawn, and so is Muzzle, except for soldiers.</summary>

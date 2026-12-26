@@ -86,6 +86,9 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
@@ -781,12 +784,17 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Count > 0, 60);
         Check($"{world.Types[type].Name}: aimed and launched with the mouse", shown && battle.Now.Strikes.Count == 1 && battle.Aiming < 0, $"{shown} {battle.Now.Strikes.Count} {battle.Aiming}");
         if (battle.Now.Strikes.Count == 0) return;
+        await Frames(2);
+        bool heard = battle.Sounds.Mixer.Playing.Any(p => p.Name == battle.Sounds.LaunchOf(power)), alarm = false;
         int start = battle.Now.Strikes[0].Start, before = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
         foreach (float part in new[] { -0.2f, 0.05f, 0.3f, 0.6f, 0.95f })
         {
             battle.SkipTo(start + power.Warning + (int)(part * (part < 0 ? power.Warning : power.Lasts)) + 2);
             await Frames(3);
+            if (part < 0) alarm = battle.Sounds.AlarmPlaying;
         }
+        await Until(() => !battle.Sounds.AlarmPlaying, 60);
+        Check($"{world.Types[type].Name}: its launch is heard, and the alarm goes on until it hits", heard && alarm && !battle.Sounds.AlarmPlaying, $"{heard} {alarm} {battle.Sounds.AlarmPlaying}");
         int after = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
         battle.SkipTo(start + power.Warning + power.Lasts + 60 * Tide.TicksPerSecond);
         await Until(() => battle.Now.Strikes.Count == 0, 60);
@@ -815,6 +823,14 @@ public partial class SelfTest(Main main) : Node
         int Type(string id) => battle.Match.World.Types.Find(id);
         int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
         Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(4);
+            Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
+            Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && purse.Encloses(power) && power.Size.X > 80
+                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && menu.PageBox(Tab.Structures).Position.Y + 184 + 3 * 102 + 8 <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
+        }
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
         await Frames(3);
@@ -882,12 +898,15 @@ public partial class SelfTest(Main main) : Node
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
+        Check("a building that is placed is not announced as new vehicles", Mine(plant).Length > 0 && !battle.Sounds.Voices.Asked.Any(a => a is "arrived" or "vehicles"), string.Join(" ", battle.Sounds.Voices.Asked));
         int skiffs = Mine(skiff).Length;
         battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
         Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
+        UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
+        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived" && Voices.ArrivalOf(Of("kestrel")) == "arrived");
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.
@@ -1017,6 +1036,27 @@ public partial class SelfTest(Main main) : Node
         await Click(At(place), MouseButton.Left);
         await Until(() => Mine(plant).Length == 2, 60);
         Check($"{country}: the kept building and a new one can be placed again", Mine(plant).Length == 2, $"{Mine(plant).Length} {battle.PlaceState}");
+
+        // The panel of a chosen building: two of every kind, and a full line of work. Nothing may leave its box.
+        SelectionPanel panel = main.Hud!.Part<SelectionPanel>();
+        int[] kinds = [.. Enum.GetValues<Role>().Select(r => match.Own(Battle.Player, r)).Where(t => t >= 0 && world.Types[t].IsBuilding).Distinct()];
+        foreach (int kind in kinds) while (Mine(kind).Length < 2) { battle.SkipTo(battle.Now.Tick); world.Add(kind, 0, home + 3); battle.SkipTo(battle.Now.Tick + 1); await Frames(3); }
+        match.Players[0].Queue.Clear();
+        int maker = world.IdOf(Mine(command)[0]);
+        match.Players[0].Queue.Add(new Job(command, maker, match.PriceOf(0, command), 0, JobState.Ready));
+        for (int i = 0; i < 15; i++) match.Players[0].Queue.Add(new Job(plant, maker));
+        await Until(() => own.Jobs.Count == 16, 60);
+        List<string> outside = [];
+        foreach (int kind in kinds)
+            foreach (int count in new[] { 1, 2 })
+            {
+                battle.Selected.Clear();
+                foreach (int i in Mine(kind).Take(count)) battle.Selected.Add(i);
+                await Frames(3);
+                if (panel.TitleRoom < 0 || kind == command && panel.WorkRoom < 0) outside.Add($"{world.Types[kind].Name} x{count}: {panel.TitleRoom:0} {panel.WorkRoom:0}");
+                if (kind == command) Shoot($"rebuild-{country}-line-{count}");
+            }
+        Check($"{country}: the panel of every building holds its health and a full line of work", kinds.Length > 6 && own.Jobs.Count == 16 && outside.Count == 0, $"{kinds.Length} kinds, {own.Jobs.Count} jobs, {string.Join(", ", outside)}");
 
         // The nearest free dry place to the start that is on the screen and under no panel. The rules must stand still while they are asked.
         int Near(int type)

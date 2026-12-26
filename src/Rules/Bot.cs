@@ -47,13 +47,16 @@ public sealed partial class Bot
     public readonly BotLevel Level;
     public Temper Temper { get; private set; }
     /// <summary>How hard the enemy hits compared with what the commander expected, in percent.</summary>
-    public int Respect => _forecast.Punch[1 - _team];
+    public int Respect => _forecast.Punch[Other];
     /// <summary>How many fights that opinion comes from.</summary>
     public int Lessons { get; private set; }
     private int _lostInFights, _fearedInFights;
     private readonly Match _match;
     private readonly World _world;
     private readonly byte _player, _team;       // who it is, and its side
+    private readonly int _start;                // where it starts
+    private readonly bool _turned;              // and whether that is turned half around
+    private int Other => _team == 0 ? 1 : 0;    // stands for all enemies together where there is one number for them
     private readonly Vent[] _vents;
     private readonly Skill _skill;
     private readonly Forecast _forecast;
@@ -77,6 +80,8 @@ public sealed partial class Bot
         _world = match.World;
         _player = player;
         _team = match.Setup.Players[player].Side;
+        _start = _world.StartOf(player);
+        _turned = _world.Map.IsTurned(_start);
         _vents = _world.Map.Vents;
         _habit = new int[Slices, _vents.Length + 1];
         Level = level;
@@ -128,13 +133,13 @@ public sealed partial class Bot
         _groups.Clear();
         _members.Clear();
         _plan.Clear();
-        Gather(_team);
+        Gather(own: true);
         _mine = _groups.Count;
         for (int g = 0; g < _mine; g++) _plan.Add(OldDuty(_members[g]));
         int tanks = 0;
         for (int g = 0; g < _mine; g++) if (_groups[g].Kind == Mover.Land && !_world.Map.InBase(_team, CellOf(g))) tanks += _groups[g].Count;
         _forecast.InHand[_team] = tanks * 15;
-        Gather((byte)(1 - _team));
+        Gather(own: false);
         _known = _groups.Count;
         GuessTheRest();
         _enemyHabit.Clear();
@@ -149,20 +154,21 @@ public sealed partial class Bot
         for (int i = 0; i < _world.Count; i++) { _oldX[i] = _x[i]; _oldY[i] = _y[i]; _oldTick[i] = _sees[i] ? _world.Tick : -1; }
     }
 
-    private void Gather(byte team)
+    /// <param name="own">Its own units, or those of all enemies.</param>
+    private void Gather(bool own)
     {
         int first = _groups.Count;
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_knows[i] || _world.Team[i] != team || _scouts[i] || team == _team && _world.Player[i] != _player) continue;
-            if (_world.Kind[i] == Mover.Fixed && (team == _team || _world.TypeOf(i).Damage == 0)) continue; // it does not lead buildings, and only counts the enemy's that shoot
+            if (!_knows[i] || _world.Team[i] == _team != own || _scouts[i] || own && _world.Player[i] != _player) continue;
+            if (_world.Kind[i] == Mover.Fixed && (own || _world.TypeOf(i).Damage == 0)) continue; // it does not lead buildings, and only counts the enemy's that shoot
             int home = -1;
             long nearest = 28_000L * 28_000;
             bool full = _groups.Count - first == Forecast.Most;
             for (int g = first; g < _groups.Count; g++)
             {
                 int leader = _members[g][0];
-                if (_world.Type[leader] != _world.Type[i] || team == _team && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || team == _team && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
+                if (_world.Type[leader] != _world.Type[i] || _world.Team[leader] != _world.Team[i] || own && IsHurt(leader) != IsHurt(i) || !full && (_members[g].Count >= 6 || own && _duty[leader] != _duty[i])) continue; // units with different orders stay apart
                 long dx = _x[i] - _x[leader], dy = _y[i] - _y[leader], far = dx * dx + dy * dy;
                 if (full ? home >= 0 && far >= nearest : far >= nearest) continue;
                 nearest = far;
@@ -178,7 +184,7 @@ public sealed partial class Bot
             long x = 0, y = 0, health = 0;
             foreach (int i in _members[g]) { x += _x[i]; y += _y[i]; health += _health[i]; }
             int count = _members[g].Count;
-            _groups[g] = new Group { Team = team, Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
+            _groups[g] = new Group { Team = _world.Team[_members[g][0]], Start = _world.StartOf(_world.Player[_members[g][0]]), Type = _world.TypeOf(_members[g][0]), Count = count, X = (int)(x / count), Y = (int)(y / count), Health = (int)(health / 100) };
         }
     }
 
@@ -229,7 +235,7 @@ public sealed partial class Bot
                 for (int v = 0; v <= _vents.Length; v++)
                 {
                     if (!KnowsVent(v)) continue;
-                    int cell = v < _vents.Length ? _vents[v].Cell : _world.Map.Home(group.Team, group.Kind);
+                    int cell = v < _vents.Length ? _vents[v].Cell : _world.Map.Home(group.Start, group.Kind);
                     long dx = Map.CentreX(cell) - group.X, dy = Map.CentreY(cell) - group.Y;
                     long along = (dx * wayX + dy * wayY) / Math.Max(1, (long)Numbers.Sqrt(dx * dx + dy * dy) * way / 1000);
                     if (along > most) { most = along; best = v; }
@@ -251,10 +257,10 @@ public sealed partial class Bot
     }
 
     /// <summary>Counts the vents from its own side of the map, so both sides think alike.</summary>
-    private int Vent(int n) => _team == 0 ? n : _vents.Length - 1 - n;
+    private int Vent(int n) => !_turned ? n : _vents.Length - 1 - n;
 
     /// <summary>A vent can lie on the corner of four cells, and each side aims for the one on its own side.</summary>
-    private int VentCell(int vent) => _world.Map.VentCell(_team, vent);
+    private int VentCell(int vent) => _world.Map.VentCell(_start, vent);
 
     private int Slice(int tick) => _world.Map.Clock.At(tick) * Slices / Tide.Cycle;
 
@@ -284,20 +290,29 @@ public sealed partial class Bot
                 // It judges by all its fights, the last ones most, because one fight says little.
                 _lostInFights = _lostInFights * 9 / 10 + Math.Max(0, lost);
                 _fearedInFights = _fearedInFights * 9 / 10 + feared * 100 / Respect;
-                _forecast.Punch[1 - _team] = Math.Clamp((_lostInFights + 4000) * 100 / (_fearedInFights + 4000), 60, 180);
+                int respect = Math.Clamp((_lostInFights + 4000) * 100 / (_fearedInFights + 4000), 60, 180);
+                for (int side = 0; side < _world.Sides; side++) if (side != _team) _forecast.Punch[side] = respect;
                 Lessons++;
             }
             _expected.Tick = -1;
         }
 
         // A way of playing that falls behind is given up for another one.
-        int lead = _match.Score(_team) - _match.Score(1 - _team);
+        int lead = _match.Score(_team) - BestOf(_match.Points) / Tide.TicksPerSecond;
         if (_world.Tick - _moodSince > 100 * Tide.TicksPerSecond)
         {
             if (lead < _moodLead - 40) Temper = (Temper)(((int)Temper + 1 + _dice.Next(2)) % 3);
             _moodSince = _world.Tick;
             _moodLead = lead;
         }
+    }
+
+    /// <summary>The most that any enemy has of something.</summary>
+    private int BestOf(int[] sides)
+    {
+        int most = 0;
+        for (int side = 0; side < sides.Length; side++) if (side != _team) most = Math.Max(most, sides[side]);
+        return most;
     }
 
     private int Total(int from, int to)
@@ -399,14 +414,16 @@ public sealed partial class Bot
         _all.AddRange(mine);
         _all.AddRange(theirs);
         _forecast.Play(_groups, _all, _skill.Horizon, _skill.Tide);
-        int me = _team, other = 1 - _team;
+        // Everybody else counts together where it is about armies, and the one who is ahead where it is about points.
+        int me = _team, others = 0;
+        for (int side = 0; side < _world.Sides; side++) if (side != me) others += _forecast.Worth[side];
         (int own, int kill, int after) = Temper switch { Temper.Turtle => (130, 90, 25), Temper.Rusher => (85, 100, 30), _ => (100, 100, 40) };
-        int points = (_forecast.Points[me] - _forecast.Points[other]) / Tide.TicksPerSecond;
+        int points = (_forecast.Points[me] - BestOf(_forecast.Points)) / Tide.TicksPerSecond;
         int kept = 0;
-        for (int v = 0; v < _vents.Length; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) == other ? -after : 0;
+        for (int v = 0; v < _vents.Length; v++) kept += _forecast.OwnerAtEnd(v) == me ? after : _forecast.OwnerAtEnd(v) >= 0 ? -after : 0;
         // Near the end of the match only points count.
-        int left = Math.Min(250, _match.PointsToWin - Math.Max(_match.Score(0), _match.Score(1)));
-        return points + (kept + (_forecast.Worth[me] * own - _forecast.Worth[other] * kill) / 10_000) * left / 250;
+        int left = Math.Min(250, _match.PointsToWin - _match.Points.Max() / Tide.TicksPerSecond);
+        return points + (kept + (_forecast.Worth[me] * own - others * kill) / 10_000) * left / 250;
     }
 
     /// <summary>Tanks leave the flats before the sea returns, and earlier when there are many of them.</summary>
@@ -470,7 +487,7 @@ public sealed partial class Bot
                 foreach (bool ships in (ReadOnlySpan<bool>)[false, true])
                 {
                     int[] part = [.. units.Where(i => _world.Kind[i] == Mover.Ship == ships && !NearestWillDo(i))];
-                    if (part.Length > 0) Send(OrderKind.Move, _world.Map.Home(_team, _world.Kind[part[0]]), part);
+                    if (part.Length > 0) Send(OrderKind.Move, _world.Map.Home(_start, _world.Kind[part[0]]), part);
                 }
             }
             else Send(OrderKind.AttackMove, duty.Goal == Goal.Vent ? VentCell(duty.Index) : Map.CellAt(_groups[duty.Index].X, _groups[duty.Index].Y), [.. units]);
@@ -515,7 +532,7 @@ public sealed partial class Bot
         Duty duty = _plan[g];
         if (duty.Goal != Goal.Vent || !_skill.Tide) return true;
         int length = _roads.ToVent(_groups[g].Kind, duty.Index, CellOf(g));
-        return _forecast.MayArrive(_team, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
+        return _forecast.MayArrive(_team, _start, _groups[g].Type, duty.Index, _world.Tick + Math.Max(0, length) * 1100 / _groups[g].Type.Speed);
     }
 
     /// <summary>Groups get new numbers every time it looks, so a hunt is remembered by the id of a unit it is after.</summary>
