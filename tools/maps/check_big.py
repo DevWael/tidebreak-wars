@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 LEVEL_ROOM = 15000          # m2 that never flood within 130 m: the command and 12 buildings with their streets (docs/rules.md)
 BUILDINGS = 12              # that many must really find a place beside the command, big ones too
-YARD_WALL = 90              # m from the walls of the command to the yard: the command builds no further
+YARD_WALL, YARDS = 88, 8    # m slantwise from the walls of the command to the yard: it builds 90 m far. And how many places in and around the harbour have to be near enough
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
 GUARD = 70                  # m: what the first turret reaches, and it stands at the front (weapons.csv, twin-lance). Every way of tanks into the base passes within its reach, or a start loses to whoever comes the other way: seen on Storm Coast, 3 to 17
 WAYS = 2                    # into every base, or one turret and one mine close it for good
@@ -553,10 +553,15 @@ class Check:
             if fit < BUILDINGS:
                 bad["town"].append(f"{who} has room for {fit} buildings beside the command")
             harbour = land.cell(s["harbour"])
-            wall = max(abs(harbour % land.wide - home % land.wide) - COMMAND[0] // 2 - YARD[0] // 2, abs(harbour // land.wide - home // land.wide) - COMMAND[1] // 2 - YARD[1] // 2) * 2
-            site = land.site(YARD, harbour, spots, water=True)
-            told["harbour"].append(str(wall))
-            why = [f"the site of the yard is {site}"] * (site != "Fine") + [f"it lies {wall} m from the command"] * (wall > YARD_WALL)
+            yards = 0
+            for dy in range(-12, 13, 2):                                    # as the computers look for a place, see Builder.PlaceReady
+                for dx in range(-12, 13, 2):
+                    at = harbour + dy * land.wide + dx
+                    if 0 <= at < land.wide * land.high and yards < 40:
+                        wall = math.hypot(max(0, abs(at % land.wide - home % land.wide) * 2 - COMMAND[0] - YARD[0]), max(0, abs(at // land.wide - home // land.wide) * 2 - COMMAND[1] - YARD[1]))
+                        yards += wall <= YARD_WALL and land.site(YARD, at, spots, water=True) == "Fine"
+            told["harbour"].append(str(yards))
+            why = [f"the yard has only {yards} places that are near enough to the command, {YARDS} are wanted"] * (yards < YARDS)
             why += [f"the {name} at {place(s[key])} is not joined to the open sea at every tide" for name, key in (("harbour", "harbour"), ("fleet", "sea")) if not sea.flat[land.cell(s[key])]]
             if why:
                 bad["harbour"].append(f"{who}: " + ", ".join(why))
@@ -568,7 +573,7 @@ class Check:
                 bad["front"].append(f"{who}: the site of a turret at the front {place(s['front'])} is {site}, {far:.0f} m from the command")
         self.say.each("base", bad["base"], f"level ground that never floods within 130 m: {' '.join(told['base'])} m2 (at least {LEVEL_ROOM}), the command stands")
         self.say.each("town", bad["town"], f"{BUILDINGS} more buildings with their streets fit beside every command")
-        self.say.each("harbour", bad["harbour"], f"the yard stands in deep water {' '.join(told['harbour'])} m from the command (at most {YARD_WALL}), joined to the open sea at every tide")
+        self.say.each("harbour", bad["harbour"], f"places for the yard, near enough to the command: {' '.join(told['harbour'])} (at least {YARDS}, counted up to 40), joined to the open sea at every tide")
         self.say.each("front", bad["front"], f"a turret stands at the front, {' '.join(told['front'])} m from the command")
 
     def guard(self):
@@ -861,6 +866,13 @@ class Check:
         if fought:
             t = np.sort([[self.reach(g, n, p) for _, g, _, p in fought] for n in range(count)], axis=1)
             say.spread("contested vents", f"way to the nearest of {len(fought)} places for vents that belong to nobody", t[:, 0], CONTESTED, slack=OWN_SLACK)
+            part = np.zeros(count)                                          # a vent counts in parts for those who are there nearly as soon as the first
+            for v in fought:
+                times = np.array([self.reach(v[1], n, v[3]) for n in range(count)])
+                if np.isfinite(times.min()):
+                    how = np.exp((times.min() - times) / 12)
+                    part += how / how.sum() / sum(o[0] == v[0] for o in fought)
+            say.note("contested vents", f"what each start can hope for of those that belong to nobody: {' '.join(f'{v:.1f}' for v in part)}. On Great Delta a start with 0.9 came in last")
             say.note("contested vents", f"within {1.2 * self.usual:.0f} s: {' '.join(str(int((row < 1.2 * self.usual).sum())) for row in t)}")
         else:
             say.note("contested vents", "none in the plan")
@@ -1047,6 +1059,8 @@ class Check:
                 bad.append(f"{name} at {place(where)} is a vent of kind {ground}, but the ground there is {footing}")
             elif footing == "Floods" and len({bool(v) for v in (land.ground[land.under(EXTRACTOR, cell)] <= FLOOD - DRAFT).ravel()}) > 1:
                 bad.append(f"{name} at {place(where)} lies half above and half below {(FLOOD - DRAFT) / 1000:.1f} m, so it is uneven when the sea stands at high water")
+            elif (start is None or ground == "flats") and footing == "Floods" and land.ground[land.under(EXTRACTOR, cell)].max() <= FLOOD - DRAFT and not (seabed.flat[cell] and np.isfinite(min(t.flat[cell] for t in self.times[TANK, 0]))):
+                bad.append(f"{name} at {place(where)} lies low, so a race for vents uses it, but ships at Flood or tanks at Ebb do not get there")
             elif footing == "Deep" and not seabed.flat[cell]:
                 bad.append(f"no ship reaches {name} at {place(where)}")
         say.each("vent sites", bad, f"an extractor stands on all {len(self.vents)} places for vents, with free ground around")

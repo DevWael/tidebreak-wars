@@ -425,10 +425,10 @@ def mark(picture, plan, corner=(-BEYOND, -BEYOND), scale=1.0):
 
 # ---- The plan as the game reads it ----
 
-def guard_fronts(plan, height, kind):
+def guard_fronts(plan, height, kind, least=46):
     """
     Moves the front of each start to where a turret sees every way of tanks into the base as well as it can: see GUARD in check_big.py.
-    Call it at the end of plan(), when vents and salvage have their places. A start that is guarded well enough keeps its front.
+    Call it at the end of plan(), when vents and salvage have their places. least: metres from the command. A start that is guarded well enough keeps its front.
     """
     from check_big import GUARD, TANK, TURRET, Land
     land_, starts = Land(height, kind, plan), plan["starts"]
@@ -450,7 +450,7 @@ def guard_fronts(plan, height, kind):
         for dx in range(-92, 93, 3):
             for dz in range(-92, 93, 3):
                 far, x, z = math.hypot(dx, dz), s["land"][0] + dx, s["land"][1] + dz
-                if not 46 <= far <= 92 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
+                if not least <= far <= 92 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
                     continue
                 if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40 or land_.site(TURRET, land_.cell((x, z))) != "Fine":
                     continue
@@ -462,10 +462,21 @@ def guard_fronts(plan, height, kind):
         print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")
 
 
-def fair_flats(plan, height, kind):
+def benches(w, height, places, top=1.1, seed=77):
+    """Flat banks at the edge of deep water that only the Flood covers, as rivers and screes leave them: x, z, radius. Ships come beside them, tanks drive down to them."""
+    x, z = w.x + 7 * noise(w.x, w.z, 34, seed, 3), w.z + 7 * noise(w.x, w.z, 34, seed + 1, 3)
+    for px, pz, radius in places:
+        far = np.hypot(x - px, z - pz)
+        height = mix(height, top + 0.12 * noise(w.x, w.z, 12, seed + 2, 3), step(radius + 13, radius, far)).astype(np.float32)
+    return height
+
+
+def fair_flats(plan, height, kind, apart=0.035, wish={}):
     """
     Finds places for the own vents on the flats that tanks of every start reach equally soon, also when the sea rises, and ships at Flood at times as equal as the land allows.
     In a race for vents these are the only own ones. Call it in plan(), after everything else has its place.
+    wish: for the number of a start the place that its vent has to be near, when the others would lie on the road of a neighbour.
+    apart: how far from the common time the tanks of one start may be, as a part of it.
     """
     from check_big import SHIP, TANK, Land
     land_, starts, count = Land(height, kind, plan), plan["starts"], len(plan["starts"])
@@ -484,14 +495,15 @@ def fair_flats(plan, height, kind):
         free &= (np.hypot(cx - s["front"][0], cz - s["front"][1]) > 34) & (np.hypot(cx - s["harbour"][0], cz - s["harbour"][1]) > 50)
     spots = []
     for n in range(count):
-        first = ebb[n] <= 0.88 * np.min(np.delete(ebb, n, 0), 0)
+        near_ = np.hypot(cx - wish[n][0], cz - wish[n][1]) < 45 if n in wish else True
+        first = near_ & (ebb[n] <= 0.88 * np.min(np.delete(ebb, n, 0), 0))
         spots.append(np.nonzero(free & first & (ebb[n] > 24) & (ebb[n] < 64) & (rising[n] < 1.04 * ebb[n] + 0.5) & (ship[n] < 400)))
         if not len(spots[-1][0]):
             print(f"flats: no place for start {n + 1} that tanks and ships reach")
             return
     best = []
-    for t in np.arange(26, 62, 1.0):
-        near = [np.abs(ebb[n][z, x] / t - 1) < 0.035 for n, (z, x) in enumerate(spots)]
+    for t in np.arange(25, 62, 0.5):
+        near = [np.abs(ebb[n][z, x] / t - 1) < apart for n, (z, x) in enumerate(spots)]
         if not all(q.any() for q in near):
             continue
         for u in 14 * 1.07 ** np.arange(0, 38):                         # tanks need equally long, and ships as nearly as the land allows
