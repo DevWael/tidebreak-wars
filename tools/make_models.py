@@ -531,6 +531,8 @@ def main():
     quick = "--quick" in sys.argv    # a rough texture, for a first look at the shape
     wanted = [a for a in sys.argv[1:] if a != "--quick"]
     for file in sorted((Path(__file__).parent / "models").glob("*.py")):
+        if file.stem == "forts":
+            continue    # the walls of the forts are scenery, and that file is a program of its own
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
