@@ -34,6 +34,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
+| [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
@@ -184,6 +185,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
+| The ten narrators | Made by the owner's audio agent from the texts in `tools/sounds/Narrator-Voice-Prompt.md` | Made for this game |
 | Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
 
 **Before the game is shared or sold:** the gulls, the launches and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.

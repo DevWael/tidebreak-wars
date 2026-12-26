@@ -18,6 +18,7 @@ public partial class Battle
     public CommanderVoice Commanders { get; } = new();
 
     private readonly Talk _talk;
+    private readonly Narrator _narrator;
     private double _heard, _narrated = -10;     // when Talk was asked last, and when the narrator was heard last
     private bool _lastWordWaits;
     private const double AfterNarrator = 0.7;   // seconds
@@ -58,11 +59,15 @@ public partial class Battle
         if (narrator) _narrated = _time;
         if (Spoken != null && (_time > Spoken.Until || Settings.CommanderTalk == CommanderTalk.Off)) DropSpeech();
         if (Settings.CommanderTalk != CommanderTalk.Voice && Commanders.Speaks != "") Commanders.Stop();
+        // Something grave has to be told: he breaks off, and his words stay on the card.
+        if (_sounds.Voices.Narrator.NeedsSilence) Commanders.Stop();
         Commanders.Follow(Paused, narrator, delta);
+        _sounds.Voices.CommanderSpeaks = Commanders.Speaks != "";
         // After a nuclear blast it stays quiet.
         if (!_lastWordWaits || _time - _narrated < 1.2 || Strikes.Hush > 0.1f) return;
         _lastWordWaits = false;
         if (Settings.CommanderTalk == CommanderTalk.Voice) Commanders.Say(LastWord!.Line.File);
+        _sounds.Voices.CommanderSpeaks = Commanders.Speaks != "";
     }
 
     /// <summary>The player has read it.</summary>

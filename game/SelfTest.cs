@@ -101,6 +101,7 @@ public partial class SelfTest(Main main) : Node
         foreach (Power power in national) await CheckNational(power);
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
@@ -917,7 +918,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("base");
         Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
         UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
-        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived" && Voices.ArrivalOf(Of("kestrel")) == "arrived");
+        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived_ship" && Voices.ArrivalOf(Of("kestrel")) == "arrived_air");
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.

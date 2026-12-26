@@ -130,6 +130,7 @@ public partial class Battle
     {
         Planning = !Planning;
         Say(Planning ? "Planning mode: give orders, then the same key again to start them all" : "Go!");
+        _sounds.Voices.Announce(Planning ? "planning" : "planning_go");
         if (Planning) return;
         _orders.AddRange(_planned);
         _orderTime = _time;

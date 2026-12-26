@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Godot;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
@@ -89,6 +90,7 @@ public partial class Battle : Node3D
         Routes = new Routes(this);
         Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
         _memory = saved?.Memory;
+        _narrator = new Narrator(_memory?.Narrator);
         _talk = _memory?.Talk ?? new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
@@ -96,7 +98,9 @@ public partial class Battle : Node3D
     {
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
-        AddChild(_sounds = new Sounds());
+        _sounds = new Sounds();
+        _sounds.Voices.Use(_narrator, Nation?.Id ?? "");
+        AddChild(_sounds);
         AddChild(Commanders);
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);
@@ -149,7 +153,7 @@ public partial class Battle : Node3D
         if (!Paused) _time += delta;
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
-        if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
+        if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
@@ -179,6 +183,30 @@ public partial class Battle : Node3D
         Now.Read(Match);
         Fog.Read(Now);
         Fog.Settle();
+    }
+
+    /// <summary>Development only: one tick with everything that is told, but without a picture and without sound. See NarratorCheck.</summary>
+    internal void Rehearse()
+    {
+        if (_done) return;
+        if (!_started) { _started = true; Welcome(); }
+        (_sounds.Voices.Rehearses, Commanders.Rehearses, _sinceTick) = (true, true, TickLength);
+        _time += TickLength;
+        _clock += TickLength;
+        int orders = Match.Log.Count;
+        Match.Step();
+        // The clicks of a player who builds what this computer builds.
+        for (; orders < Match.Log.Count; orders++)
+            if (Match.Log[orders].Command is { Player: Player } click)
+                switch (click.Kind)
+                {
+                    case OrderKind.Build when click.Type >= 0: _sounds.Voices.Announce(Match.World.Types[click.Type].IsBuilding ? "build_start" : "unit_order"); break;
+                    case OrderKind.Sell: _sounds.Voices.Announce("sold"); break;
+                    case OrderKind.Cancel: _sounds.Voices.Announce("job_cancelled"); break;
+                }
+        ShowTick();
+        FollowCommanders((float)TickLength);
+        _sounds.Voices.Follow(TickLength);
     }
 
     // The rules run beside the drawing, so a slow tick never holds up a frame. Only when a frame has to show more than one
@@ -237,14 +265,17 @@ public partial class Battle : Node3D
                 if (team != Side) Alerts.Add(AlertKind.Score, StartView, side: team).Text = $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more points";
             }
         for (int v = 0; v < Now.Owner.Length; v++)
-            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v));
+            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) { Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v)); _sounds.Voices.Announce("vent_threat"); }
+        TellStates();
+        TellEndOfStrikes();
         Alerts.Update(_clock);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         UnitType[] arrived = [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => Match.World.Types[Now.Type[e.Unit]])];
         if (arrived.Length > 0) _sounds.Play("arrive");
-        if (Voices.ArrivalOf(arrived) is { } words) _sounds.Voices.Announce(words);
+        if (Voices.ArrivalOf(arrived, Nation?.Id ?? "") is { } words) _sounds.Voices.Announce(words);
+        if (arrived.Any(t => t.IsBuilding)) _sounds.Voices.Announce("built");
         HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
@@ -294,6 +325,7 @@ public partial class Battle : Node3D
         if (_done) return;
         Frozen = !Frozen;
         if (!Frozen) Say("Go!");
+        _sounds.Voices.Announce(Frozen ? "paused" : "go");
     }
 
     public void ChangeSpeed(int step)
@@ -301,6 +333,13 @@ public partial class Battle : Node3D
         int before = SpeedStep;
         SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);
         if (SpeedStep != before) Say($"Game speed {Speed:0.##}x");
+    }
+
+    /// <summary>The first words, and what kind of match it is.</summary>
+    private void Welcome()
+    {
+        _sounds.Voices.Announce("welcome");
+        _sounds.Voices.Announce(Tides.Still ? "still_sea" : Now.Found.All(f => f) ? "start_vents" : "start_search");
     }
 
     private void Announce(string text, Color colour) => Announced?.Invoke(text, colour);
