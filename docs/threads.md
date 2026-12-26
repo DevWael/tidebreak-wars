@@ -30,7 +30,7 @@ Threads that change the same files do not run at the same time.
 | 2 | 10 match set-up for teams · 1 save and load · 13 things to capture · 22 weather · 20 patrol and escort · 4 medals |
 | 3 | 2 replays · 8 survival · 12 soldiers in buildings · 16 walls and gates · 14 upgrades · 23 night |
 | 4 | 9 king of the harbour · 15 commander powers · 17 mines · 18 transports · 21 five more maps · 11 daily challenge |
-| Next | 29 the big arsenal, in four parts: [arsenal.md](arsenal.md), the owner's wish of December 26, before what is left of waves 2 to 4 |
+| Next | 31 gold, oil and base vehicles · 30 units that think better · 32 your place and your colour · 29 the big arsenal, in four parts: [arsenal.md](arsenal.md), the owner's wish of December 26, before what is left of waves 2 to 4 |
 | 5 | 7 story missions · 6 controller · 5 languages |
 
 ## The points
@@ -101,3 +101,15 @@ Threads that change the same files do not run at the same time.
 **5. Languages.** All texts come from tables. English, German, French, Spanish and Arabic, with writing from right to left and a font that has the letters. Speech stays English with written lines. A test finds texts that are missing or do not fit. Nobody who speaks these languages has read them: say so in the menu.
 
 **29. The big arsenal.** 63 new types: defences, warriors, vehicles and aircraft, for each union and for each country its own. The plan is in [arsenal.md](arsenal.md). Four parts, one pull request each. Rule 5 is lifted for it: armies change, so the expected fingerprint changes once for each part.
+
+**30. Units that think better.** The owner's wish of December 26: "work on the units AI and make enhancements". It is about how each unit behaves between two orders, for the player as for the computer. First look, then build: play and watch fights of 10 to 200 units on the big maps with `tools/stage.sh`, `crowd` and `war`, write down what looks stupid with a picture and a number, and compare with "Unit AI and control" in [object-reference.md](object-reference.md), where much is designed that is not built. Then mend what a player sees most:
+- **On the move:** no jams at ramps, bridges and gates, no units that turn on the spot, push each other or stay behind. A group arrives together, with tanks in front and guns, engineers and jammers behind. Idle ones give way.
+- **In battle:** guns stay at their reach and step back from what comes close, weak units step behind strong ones, shots spread over several targets instead of all at one that is dying, each weapon goes for what it is good against, a group helps a neighbour who is shot at, and nobody stands still under fire that he cannot answer.
+- **Danger:** out of fire, out of the red area of a strike, off the flats in time, not one by one into turrets.
+- **Care:** hurt units drive to repair when the player allows it, with a switch that is easy to find. Engineers repair by themselves what is near. Abilities by themselves at the right moment.
+- **Never against the player:** his order always wins, at once, and nobody runs after an enemy across half the map.
+Measured with fights of the same armies, old against new, both ways round: the new behaviour has to win clearly, and the time of a tick may not grow.
+
+**31. Gold, oil and base vehicles.** The owner's wish of December 26: build only around bases, a vehicle from the factory that becomes a base anywhere, gold fields with trucks that grow again slowly, and oil refineries. The plan is in [economy.md](economy.md).
+
+**32. Your place and your colour.** Before the match everybody chooses a start place on a picture of the map, for each computer too, or leaves it to chance. Places near each other are marked. Everybody has a colour of his own that nobody else can take, on units, buildings, lists and the small map. The signs stay, and a switch in the settings shows "me blue, allies green, enemies red". A later part: Storm Coast grows and gets eight start places, so that every map in the choice is for two to eight.
