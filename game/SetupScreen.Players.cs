@@ -17,7 +17,7 @@ public sealed partial class SetupScreen
         _leave = null;
         bool shared = MatchChoice.Teams == 2;
         Seat[] seats = MatchChoice.Seats;
-        (_window, VBoxContainer body) = Menu.Window(this, "Who plays?", shared ? $"{MatchChoice.Map} has two sides, with room for two bases on each. Allies see and win together" : $"{MatchChoice.Map} has room for {MatchChoice.Room} players. Allies see and win together", 1330, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, "Who plays?", shared ? $"{MatchChoice.Map} has two sides, with room for two players on each. Allies see and win together" : $"{MatchChoice.Map} has room for {MatchChoice.Room} players. Allies see and win together", 1330, Close);
 
         // ---- The usual matches ----
         HBoxContainer usual = Menu.Row(body, 8);
@@ -34,7 +34,7 @@ public sealed partial class SetupScreen
 
         void Usual(string name, params int[] teams)
         {
-            Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return true; }), 0, 44, size: 19, option: true);
+            Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return ""; }), 0, 44, size: 19, option: true);
             key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             Seat[] open = [.. seats.TakeWhile(s => s.Level != null)];
             key.SetPressedNoSignal(open.Length == seats.Count(s => s.Level != null) && open.Select(s => s.Team).SequenceEqual(teams));
@@ -70,11 +70,11 @@ public sealed partial class SetupScreen
         Menu.Words(foot, $"{MatchChoice.Line}.", 20, Menu.Gold, Look.Strong);
         Menu.Words(foot, note != "" ? note : shared ? "" : "Team 1 is yours. Allies start beside each other", 19, note != "" ? new Color("ff9a86") : new Color("d3e2ea"));
 
-        void Change(Func<bool> change)
+        void Change(Func<string> change)
         {
-            bool done = change();
+            string said = change();
             // The button that was pressed goes away with the window, so not before its signal is over.
-            Callable.From(() => OpenPlayers(done ? "" : "Somebody has to play against you")).CallDeferred();
+            Callable.From(() => OpenPlayers(said)).CallDeferred();
         }
 
         HBoxContainer Place(int of, string name, int team, bool plays)

@@ -32,6 +32,17 @@ public partial class SelfTest
         Check("two bases on each side", Teams(MatchChoice.Setup(7)) == "0P 1E 0H 1M", Teams(MatchChoice.Setup(7)));
         await Hit("Team11");
         Check("a third one does not fit beside you, so one friend changes sides", Teams(MatchChoice.Setup(7)) == "0P 0E 1H 1M", Teams(MatchChoice.Setup(7)));
+        await Hit("Team31");
+        Check("who is sent to a full side gets there, and the window says who had to go", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0M" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 1 plays against you now")), Teams(MatchChoice.Setup(7)));
+        await Press("You against two");
+        await Hit("Level1Closed");
+        MatchSetup lone = MatchChoice.Setup(7);
+        Check("one enemy in another place is a match of two like any other", !MatchChoice.Many && MatchChoice.Level == BotLevel.Hard && lone.Players.Length == 2 && lone.Players[1].Computer == BotLevel.Hard);
+        await Hit("Level1Easy");
+        await Press("2 against 2");
+        await Press("You against two");
+        await Hit("Level3Easy");
+        Check("a new one takes the room that is left, and the window says so", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0E" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 3 plays for you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
         Check("a press on a usual match sets all places", Teams(MatchChoice.Setup(7)) == "0P 1E 1H" && MatchChoice.Line == "You against all 2", Teams(MatchChoice.Setup(7)));
         await Press("One against one");
@@ -86,6 +97,9 @@ public partial class SelfTest
         Check("a smaller map takes the first places", Teams(MatchChoice.Setup(7)) == "0P 0E 1E 1E", Teams(MatchChoice.Setup(7)));
         MatchChoice.SetMap(Map.PracticeEight);
         Check("and the large one has all of them again", Teams(MatchChoice.Setup(7)) == Teams(own));
+        BotLevel?[] before = [.. own.Players.Select(p => p.Computer)];
+        MatchChoice.Raise();
+        Check("after a win each enemy is one level better, and friends stay as they are", MatchChoice.Setup(7).Players.Select((p, n) => p.Side == 0 || before[n] == BotLevel.Admiral ? p.Computer == before[n] : p.Computer == before[n] + 1).All(right => right));
         await Press("Hard");
         Check("a level in the set-up is for all computers", MatchChoice.Setup(7).Players.All(p => p.Computer is null or BotLevel.Hard));
         main.ShowHome();

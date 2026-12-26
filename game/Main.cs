@@ -75,7 +75,8 @@ public partial class Main : Node
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
             MatchChoice.Load();
-            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+            if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
+            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
         else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
@@ -439,8 +440,9 @@ public partial class Main : Node
             result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Harder += () =>
             {
-                MatchChoice.SetLevel(battle.Level + 1);
-                if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p with { Computer = p.Computer == null ? null : battle.Level + 1 })] }); else LoadMatch();
+                if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
+                if (MatchChoice.Many) MatchChoice.Raise();
+                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
             };
             result.Home += ShowHome;
             result.Change += ShowStart;

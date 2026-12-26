@@ -15,7 +15,11 @@ public static partial class MatchChoice
     public const int Shared = 2;
 
     /// <summary>The match has more than the player and one computer against him.</summary>
-    public static bool Many { get; private set; }
+    public static bool Many => _several && Lone == null;
+    private static bool _several; // what is in _seats counts, and not only _enemy and _level
+
+    /// <summary>The one computer that is left when all others are closed or have no place on this map. Then it is a match of two like any other.</summary>
+    private static Seat? Lone => _several && Seats.Where(s => s.Level != null).ToArray() is [var one] ? one : null;
 
     // What was chosen last, also for places that the map of the moment does not have.
     private static readonly Seat[] _seats = [.. Enumerable.Range(1, World.MostPlayers - 1).Select(n => new Seat(null, Any, n))];
@@ -32,19 +36,26 @@ public static partial class MatchChoice
     {
         get
         {
-            Seat[] seats = Many ? _seats[..(Room - 1)] : [new(Level, Enemy, 1), .. _seats[1..(Room - 1)].Select(s => s with { Level = null })];
+            Seat[] seats = _several ? _seats[..(Room - 1)] : [new(_level, _enemy, 1), .. _seats[1..(Room - 1)].Select(s => s with { Level = null })];
             for (int n = 0; n < seats.Length; n++) if (seats[n].Team >= Teams) seats[n] = seats[n] with { Team = Teams == 2 ? 1 : n + 1 };
-            if (Teams == 2)
-                // A shore has room for two bases. Who does not fit any more goes to the other one.
-                for (int n = 0, own = 1, other = 0; n < seats.Length; n++)
-                {
-                    if (seats[n].Level == null) continue;
-                    int team = seats[n].Team == 0 ? own < Shared ? 0 : 1 : other < Shared ? 1 : 0;
-                    if (team == 0) own++; else other++;
-                    seats[n] = seats[n] with { Team = team };
-                }
-            if (!HasEnemy(seats)) seats[^1] = seats[^1] with { Level = seats[^1].Level ?? Level, Team = 1 };
+            Fit(seats, -1);
+            if (!HasEnemy(seats)) seats[^1] = seats[^1] with { Level = seats[^1].Level ?? _level, Team = 1 };
             return seats;
+        }
+    }
+
+    /// <summary>On a map with two sides: who does not fit beside the others any more goes to the other side.</summary>
+    /// <param name="first">The place that keeps its team whatever the others have, or -1.</param>
+    private static void Fit(Seat[] seats, int first)
+    {
+        if (Teams > 2) return;
+        int own = 1, other = 0;
+        foreach (int n in Enumerable.Range(0, seats.Length).OrderBy(n => n == first ? 0 : 1))
+        {
+            if (seats[n].Level == null) continue;
+            int team = seats[n].Team == 0 ? own < Shared ? 0 : 1 : other < Shared ? 1 : 0;
+            if (team == 0) own++; else other++;
+            seats[n] = seats[n] with { Team = team };
         }
     }
 
@@ -64,14 +75,27 @@ public static partial class MatchChoice
 
     private static bool HasEnemy(Seat[] seats) => seats.Any(s => s.Level != null && s.Team != 0);
 
-    /// <summary>Changes one place. False when nobody would be left to fight against: then nothing changes.</summary>
-    public static bool SetSeat(int seat, Seat to)
+    /// <summary>Changes one place.</summary>
+    /// <returns>What the player should know: that nobody would be left to fight against, and so nothing has changed, or that a computer had to change sides. Or nothing.</returns>
+    public static string SetSeat(int seat, Seat to)
     {
         Seat[] seats = Seats;
+        bool opens = seats[seat].Level == null;
         seats[seat] = to;
-        if (!HasEnemy(seats)) return false;
+        if (!HasEnemy(seats)) return "Somebody has to play against you";
+        Seat[] wanted = [.. seats];
+        Fit(seats, opens ? -1 : seat); // a new one takes the room that is left, and who is sent to a team gets there
         Take(seats);
-        return true;
+        int moved = Array.FindIndex([.. seats.Select((s, n) => s.Team != wanted[n].Team)], changed => changed);
+        return moved < 0 ? "" : $"Computer {moved + 1} plays {(seats[moved].Team == 0 ? "for" : "against")} you now: there is room for two on each side";
+    }
+
+    /// <summary>For the next match after a win: every enemy one level better. Friends stay as they are.</summary>
+    public static void Raise()
+    {
+        Seat[] seats = Seats;
+        for (int n = 0; n < seats.Length; n++) if (seats[n].Level is < BotLevel.Admiral and var level && seats[n].Team != 0) seats[n] = seats[n] with { Level = level + 1 };
+        Take(seats);
     }
 
     /// <summary>The usual matches with one press. The computers keep their countries.</summary>
@@ -79,15 +103,16 @@ public static partial class MatchChoice
     public static void Arrange(params int[] teams)
     {
         Seat[] seats = Seats;
-        for (int n = 0; n < seats.Length; n++) seats[n] = n < teams.Length ? seats[n] with { Level = seats[n].Level ?? Level, Team = teams[n] } : seats[n] with { Level = null };
+        for (int n = 0; n < seats.Length; n++) seats[n] = n < teams.Length ? seats[n] with { Level = seats[n].Level ?? _level, Team = teams[n] } : seats[n] with { Level = null };
+        for (int n = seats.Length; n < _seats.Length; n++) _seats[n] = _seats[n] with { Level = null }; // also those that this map does not have
         Take(seats);
     }
 
     private static void Take(Seat[] seats)
     {
         seats.CopyTo(_seats, 0);
-        Many = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
-        (Level, Enemy) = Many ? (Level, Enemy) : (seats[0].Level!.Value, seats[0].Country);
+        _several = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
+        if (!_several) (_level, _enemy) = (seats[0].Level!.Value, seats[0].Country);
         Save();
     }
 

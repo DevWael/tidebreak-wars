@@ -54,7 +54,7 @@ public sealed partial class SetupScreen : Control
     private void Build()
     {
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        _window = null;
+        (_window, _leave) = (null, null);
         _tight = Menu.Tight;
         _own.Clear();
         _shores.Clear();
@@ -194,11 +194,12 @@ public sealed partial class SetupScreen : Control
 
     public void OpenRules()
     {
-        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        _leave = null;
+        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases;
         Rule(body, "Kind of match", "",
-            [("With bases", "Build a base and destroy the enemy's. 20 to 25 minutes", bases, () => MatchChoice.SetBases(true)),
-             ("Vents only", "You get free units. Hold vents: 1,000 points win. 8 to 10 minutes", !bases, () => MatchChoice.SetBases(false))]);
+            [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases, () => MatchChoice.SetBases(true)),
+             ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 8 to 10 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
@@ -340,6 +341,7 @@ public sealed partial class SetupScreen : Control
         _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
+        (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? ("Your side", "The enemy") : ("You", "The computer");
         foreach (Control part in _starts) part.Visible = places > 2;
         ((Label)_starts[1]).Text = $"{places} starts, dealt by chance";
         _marks.QueueRedraw();
