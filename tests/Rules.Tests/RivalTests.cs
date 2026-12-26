@@ -20,13 +20,21 @@ public class RivalTests
     [Theory, InlineData("1v1v1v1"), InlineData("2v2v2")]
     public void Everybody_fights_an_enemy_who_still_plays(string teams)
     {
-        int asked = 0;
+        int asked = 0, fell = -1;
         Play(teams, 5, 9, look: match =>
         {
+            // In the middle one of them loses everything. Whoever fought him has to look for somebody else.
+            if (fell < 0 && match.World.Tick >= 6 * 1200)
+            {
+                fell = match.World.Tick;
+                for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.SideOf(match.World.Player[i]) == 1 && match.World.TypeOf(i).IsBuilding) match.World.Harm(i, int.MaxValue, 0);
+                return;
+            }
             for (int p = 0; p < match.Players.Length; p++)
             {
                 if (match.Players[p].Out || match.RivalOf(p) is not (>= 0 and var rival)) continue;
                 asked++;
+                if (fell >= 0 && match.World.Tick >= fell + 400) Assert.False(match.Players[rival].Out);
                 Assert.NotEqual(match.World.SideOf(p), match.World.SideOf(rival));
             }
         });
@@ -48,18 +56,41 @@ public class RivalTests
     public void Allies_go_for_the_same_enemy()
     {
         int together = 0, all = 0;
-        Play("2v2v2", 4, 9, look: match =>
+        Play("2v2", 4, 12, look: match =>
         {
             if (match.World.Tick < 2400) return;
-            for (int side = 0; side < 3; side++)
+            for (int side = 0; side < 2; side++)
             {
-                int[] pair = [.. Enumerable.Range(0, 6).Where(p => match.World.SideOf(p) == side && match.RivalOf(p) >= 0)];
+                int[] pair = [.. Enumerable.Range(0, 4).Where(p => match.World.SideOf(p) == side && match.RivalOf(p) >= 0)];
                 if (pair.Length < 2) continue;
                 all++;
-                if (match.World.SideOf(match.RivalOf(pair[0])) == match.World.SideOf(match.RivalOf(pair[1]))) together++;
+                if (match.RivalOf(pair[0]) == match.RivalOf(pair[1])) together++;
             }
         });
-        Assert.True(together * 2 > all, $"{together} of {all}");
+        Assert.True(together * 10 > all * 7, $"{together} of {all}");
+    }
+
+    [Fact]
+    public void Over_a_sea_that_never_falls_others_than_ships_attack_too()
+    {
+        var match = new Match(MatchSetup.Teams(2, Map.PracticeEight, "1v1v1v1", BotLevel.Medium) with { Sea = SeaSpeed.HighWater });
+        World world = match.World;
+        bool came = false;
+        while (!came && match.Winner < 0 && world.Tick < 20 * 1200)
+        {
+            match.Step();
+            if (world.Tick % 100 != 0) continue;
+            for (int i = 0; i < world.Count && !came; i++)
+                came = world.Alive[i] && world.Kind[i] is Mover.Hover or Mover.Foot && world.TypeOf(i).Damage > 0 && Enumerable.Range(0, 4).Any(p => world.SideOf(p) != world.Team[i] && world.Map.Between(world.CellOf(i), world.Map.Home(world.StartOf(p), Mover.Land)) < 90_000L * 90_000);
+        }
+        Assert.True(came);
+    }
+
+    [Fact]
+    public void Two_on_the_largest_map_come_to_an_end()
+    {
+        Match match = Play("1v1", 3, 60);
+        Assert.True(match.Winner >= 0);
     }
 
     [Fact]

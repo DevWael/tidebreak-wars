@@ -1,8 +1,8 @@
 namespace TidebreakWars.Rules;
 
-// An Admiral does not let money lie. What he owns decides how much he builds at the same time, how large his base and his
+// An Admiral does not let money lie, and with several enemies Medium and Hard do not either. What he owns decides how much he builds at the same time, how large his base and his
 // army become and on how many fronts he attacks. He has nothing for it that a person does not have: the same orders, the
-// same prices, the same time. The easier levels know nothing of this.
+// same prices, the same time. In a match of two the easier levels know nothing of this.
 public sealed partial class Builder
 {
     // In a test of one computer against another, whether this one still plays as it did before.
@@ -42,9 +42,18 @@ public sealed partial class Builder
             if (type < 0 || score <= 0) return;
             Give(OrderKind.Build, -1, [factory], type);
             _have[type] += _world.Types[type].Cost;
+            _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) { _nextHacker = _world.Tick + 100 * Second; return; }
-            if (_world.Types[type].Damage == 0) return; // of those a few are enough, and they count only when they are there
         }
+    }
+
+    private readonly int[] _ordered; // of each type since the queue was looked at: an order is carried out only later
+
+    /// <summary>What is being made counts like what is there.</summary>
+    private void CountQueue()
+    {
+        Array.Clear(_ordered);
+        foreach (Job job in Me.Queue) if (!_world.Types[job.Type].IsBuilding) _have[job.Type] += _world.Types[job.Type].Cost;
     }
 
     private int Queued(int type) => Me.Queue.Count(j => j.Type == type);
@@ -91,8 +100,11 @@ public sealed partial class Builder
         if (_grows && land && Strength(ready) >= 2 * Strong && SecondFront(target) is >= 0 and var second)
         {
             int[] quick = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => i).Take(ready.Length / 3)];
-            Give(OrderKind.AttackMove, second, quick, cautious: true);
-            ready = [.. ready.Except(quick)];
+            if (!_many || CanCross(Base, second, quick))
+            {
+                Give(OrderKind.AttackMove, second, quick, cautious: true);
+                ready = [.. ready.Except(quick)];
+            }
         }
         Give(OrderKind.AttackMove, target, ready, cautious: true);
     }

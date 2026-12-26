@@ -74,8 +74,10 @@ public sealed partial class Builder
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
-        _grows = level == BotLevel.Admiral && Plainly?.Invoke(match, player) != true;
-        if (level == BotLevel.Admiral && !_grows) _habits = _habits with { Guards = 5 };
+        bool old = Plainly?.Invoke(match, player) == true;
+        // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money they stay as easy as they are.
+        _grows = !old && (level == BotLevel.Admiral || _many && level >= BotLevel.Medium && !match.UnlimitedMoney);
+        if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
         int Own(Role role) => match.Own(player, role);
         (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
@@ -84,7 +86,7 @@ public sealed partial class Builder
         _looked = new int[LookWide * LookHigh];
         Array.Fill(_looked, -10_000);
         (_role, _generation, _way, _sentAt, _busyAt) = (new Post[slots], new int[slots], new int[slots], new int[slots], new int[slots]);
-        (_expects, _have) = (new int[types.Count], new int[types.Count]);
+        (_expects, _have, _ordered) = (new int[types.Count], new int[types.Count], new int[types.Count]);
         _dice = new Random64(seed * 37 + (ulong)match.TurnOf(player) + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _taste = _dice.Next(1000);
@@ -251,7 +253,8 @@ public sealed partial class Builder
         foreach (int type in _plan)
         {
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
-            if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
+            if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty) continue;
+            if (_many && Ruined && type != _plant && type != _hangar && _world.Types[type].Role != Role.Barracks) continue; // only what can win a vent back
             if (_match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
@@ -305,6 +308,7 @@ public sealed partial class Builder
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (saving || Strength(_mine) >= MostStrength) return;
         Consider();
+        if (_grows) CountQueue();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
         var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).ToArray();
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
@@ -315,6 +319,7 @@ public sealed partial class Builder
             if (_busyAt[factory] > _world.Tick || Me.Queue.Any(j => j.Maker == id)) continue;
             if (Me.Money < 1500 && score < most * (_growing && Guarding ? 10 : 7) / 10) continue;
             Give(OrderKind.Build, -1, [factory], type);
+            _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
@@ -356,7 +361,7 @@ public sealed partial class Builder
         {
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0) continue;
-            int count = _mine.Count(i => _world.Type[i] == type);
+            int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
             {
@@ -365,8 +370,8 @@ public sealed partial class Builder
                 continue;
             }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
-            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + Me.Queue.Count(j => j.Type == type) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
-            if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad)) continue;
+            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
+            if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < Math.Min(2, _aloft / WorthAFighter)) { best = Better(best, type, 600); continue; }
             int score = Worth(unit);
@@ -624,7 +629,7 @@ public sealed partial class Builder
         {
             int cell = _world.Map.Vents[v].Cell;
             if (_match.Owner[v] == _side || !View.Knows(cell) || !IsNear(cell) || Guarded(cell)) continue;
-            if (_many && IsForAlly(cell, _world.Map.Vents[v].Start)) continue;
+            if (_many && (IsForAlly(cell, _world.Map.Vents[v].Start) || _world.Type[runner] != _skiff && _world.Map.Region(_world.Kind[runner], cell) != _world.Map.Region(_world.Kind[runner], here))) continue;
             Consider(cell, Far(Base, cell) / 2);
         }
         if (best >= 0) return best;

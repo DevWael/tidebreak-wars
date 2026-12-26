@@ -103,7 +103,7 @@ public sealed partial class PathFinder
     /// <summary>The way it has found is long enough for others to follow.</summary>
     internal bool Leads { get; private set; }
     /// <summary>The ground has changed since the search began, so what it knows of the blocks is not true any more.</summary>
-    internal bool IsStale => map.Blocks is { } blocks && blocks.Version != _version;
+    internal bool IsStale => !_hopeless && map.Blocks is { } blocks && blocks.Version != _version;
     private int _version;
 
     private void BeginFar(int known)
