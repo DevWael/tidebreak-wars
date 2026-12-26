@@ -82,24 +82,24 @@ public sealed partial class World
             if (field < 0 && Air[i] == AirState.Landed) Become(i, AirState.Flying);
         }
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]) || Blow(i, _target[i]) == 0)) { _target[i] = -1; Halt(i); NextWaypoint(i); }
-        if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i);
+        if (Order[i] == OrderKind.None && HasMore(i)) NextWaypoint(i);
         if ((Tick + _beat[i]) % 10 == 0) _work[i] = 1 + Prey(i);
-        bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse;
+        bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse || IsAloft(i);
         // A crew whose ability helps in a fight uses it by itself when one more hit is not enough.
         if (Auto[i] && Air[i] == AirState.Flying && type.Ability is { Use: AbilityUse.Burst, Reload: < 100 } && Aim[i] >= 0 && Health[Aim[i]] > Blow(i, Aim[i])) UseAbility(i);
         switch (Air[i])
         {
             case AirState.Landed:
                 if (Ammo[i] < type.Ammo && Tick - AirSince[i] >= RearmOf(i) && !IsStopped(field)) Ammo[i] = type.Ammo;
-                if (Ammo[i] == type.Ammo && (busy || _work[i] > 0)) { Become(i, AirState.Flying); _guard[i] = -1; }
+                if (Ammo[i] == type.Ammo && !NeedsRest(i) && (busy || _work[i] > 0)) { Become(i, AirState.Flying); _guard[i] = -1; }
                 break;
             case AirState.Returning:
                 if (field < 0) Become(i, AirState.Flying);
                 // A new order turns it round when there is still something to drop.
-                else if (busy && Ammo[i] > 0 && Tick - AirSince[i] > 5 && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove)) Become(i, AirState.Flying);
+                else if (busy && Ammo[i] > 0 && Tick - AirSince[i] > 5 && !NeedsRest(i) && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove)) Become(i, AirState.Flying);
                 break;
             default:
-                if (field >= 0 && (type.Ammo > 0 && Ammo[i] == 0 || Order[i] == OrderKind.Retreat || !busy && _work[i] == 0 && Aim[i] < 0 && Tick - AirSince[i] > Loiter || Health[i] < type.Health * 25 && Order[i] == OrderKind.None))
+                if (field >= 0 && (type.Ammo > 0 && Ammo[i] == 0 || Order[i] == OrderKind.Retreat || NeedsRest(i) || !busy && _work[i] == 0 && Aim[i] < 0 && Tick - AirSince[i] > Loiter || Health[i] < type.Health * 25 && Order[i] == OrderKind.None))
                 {
                     if (Order[i] == OrderKind.Retreat) Halt(i);
                     Become(i, AirState.Returning);
@@ -123,14 +123,15 @@ public sealed partial class World
     {
         if (Stances[i] is Stance.HoldFire || Order[i] is not (OrderKind.None or OrderKind.AttackMove) || Ammo[i] == 0) return -1;
         bool hunts = TypeOf(i).Prefers[(int)Armour.Air] > 0;
-        if (Order[i] == OrderKind.None && !hunts) return -1;
+        int friend = WardOf(i);
+        if (Order[i] == OrderKind.None && !hunts && friend < 0) return -1;
         int best = -1;
         long most = 0;
         for (int enemy = 0; enemy < Count; enemy++)
         {
             if (Team[enemy] == Team[i] || !Shows(i, enemy) || Blow(i, enemy) == 0) continue;
             long square = DistanceBetween(i, enemy), reach = Order[i] == OrderKind.None && Kind[enemy] == Mover.Air ? Seek * 3 / 2 : Seek;
-            if (square > reach * reach) continue;
+            if (square > reach * reach || friend >= 0 && DistanceBetween(friend, enemy) > (long)JetGuards * JetGuards) continue;
             long worth = Prize(i, enemy) * TypeOf(i).Prefers[(int)TypeOf(enemy).Armour] / (30 + Numbers.Sqrt(square) / 1000);
             if (_work[i] == enemy + 1) worth = worth * 5 / 4;
             if (worth > most) (most, best) = (worth, enemy);

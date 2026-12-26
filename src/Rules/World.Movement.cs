@@ -27,7 +27,7 @@ public sealed partial class World
             }
             if (!fighting && Order[i] == OrderKind.Retreat && !_queued[i]) { GoToSafety(i, OrderKind.Retreat); return; } // it was aground
             // Leave in time for the distance to safe ground. Hold Ground means what it says, and so does a lock that the player ordered.
-            if (Stances[i] == Stance.HoldGround || Locked[i] && !_ownLock[i]) return;
+            if (Stances[i] == Stance.HoldGround && !HasStanding(i) || Locked[i] && !_ownLock[i]) return;
             // Nobody stays on a ramp for good: a unit with nothing to do steps aside to the nearest level place.
             bool inTheWay = !fighting && !Locked[i] && Order[i] == OrderKind.None && _guard[i] < 0 && !Map.CanPark(kind, cell);
             // A soldier who is on his way somewhere swims. Only the others get out of the water.
@@ -52,6 +52,7 @@ public sealed partial class World
         if (still && !WaitingForTide(i))
         {
             _idle[i]++;
+            if (GivesUpLeg(i)) return;
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
             if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&
@@ -71,7 +72,7 @@ public sealed partial class World
     {
         // Look up to 200 cells ahead with the time the unit will really need.
         List<PathFinder.Stop> path = _path[i];
-        int speed = SpeedOf(i), last = Math.Min(path.Count, _next[i] + 200);
+        int speed = TravelSpeed(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
         for (int n = _next[i]; n < last; n++)
@@ -104,6 +105,7 @@ public sealed partial class World
             Order[i] = _laterOrder[i];
             return;
         }
+        ReachPoint(i);
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
         _next[i] = 0;
@@ -249,6 +251,7 @@ public sealed partial class World
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
+                    if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;

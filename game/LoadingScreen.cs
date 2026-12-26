@@ -19,6 +19,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         "Put an extractor on every vent you hold. Each one pays for a tank every minute or two.",
         "Hold Shift to give several orders. The way turns red where the sea gets there first.",
         "On the flats a building stops at Flood, unless it stands on sea legs: long stilts.",
+        "{2} and a click make a patrol, there and back. Hold Shift for more points, and click the start to make it a circle.",
+        "Right-click a friend, and the selected units escort him: they go at his speed and guard him.",
         "Wrecks hold brine-fire, also a ship that sank. Whoever stands beside one gets it.",
     ];
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
@@ -57,7 +59,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, "Tip", 22, Menu.Gold);
-        Menu.Words(tip, string.Format(Tips[_tip], Keys.Name(Act.TidePreview), Keys.Name(Act.Retreat)), 19);
+        Menu.Words(tip, string.Format(Tips[_tip], Keys.Name(Act.TidePreview), Keys.Name(Act.Retreat), Keys.Name(Act.Patrol)), 19);
         Menu.Gap(tip);
         _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);
