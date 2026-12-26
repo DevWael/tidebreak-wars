@@ -303,7 +303,7 @@ public sealed partial class World
     internal void Remove(int i, EventKind how = EventKind.Sold, int other = -1) => Destroy(i, how, other);
 
     /// <summary>The same without a word to anybody, for the guns of a fort that change sides.</summary>
-    internal void TakeAway(int i) => Destroy(i, EventKind.Used, quietly: true);
+    internal void TakeAway(int i) => Vanish(i, EventKind.Used, -1);
 
     /// <summary>How many more units and buildings the match has room for. Some of the places may have to wait a little: see TakeSlot.</summary>
     public int FreeSlots => X.Length - Count + _free.Count;
