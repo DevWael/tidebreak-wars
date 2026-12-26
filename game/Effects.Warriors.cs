@@ -87,7 +87,7 @@ public partial class Effects
     /// <param name="ours">Whoever hides in it has to see his own units, so it is thinner for him.</param>
     public void Sandstorm(Vector3 place, float reach, float thick, bool ours, float delta)
     {
-        float wanted = delta * reach * (ours ? 1.5f : 2.6f) * thick;
+        float wanted = delta * reach * (ours ? 2.4f : 3.2f) * thick;
         for (; wanted > 0; wanted--)
         {
             if (wanted < 1 && _random.NextSingle() > wanted) break;
@@ -95,7 +95,7 @@ public partial class Effects
             // More at the edge, so that one sees how far it goes.
             if (_random.NextSingle() < 0.45f) far = reach * Any(0.88f, 1);
             Vector3 out1 = new(Mathf.Sin(round), 0, Mathf.Cos(round)), along = new(out1.Z, 0, -out1.X);
-            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), Any(2.4f, 4), 1.2f, Any(1.3f, 2.2f), Sand with { A = ours ? 0.26f : 0.5f });
+            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), Any(2.4f, 4), 1.2f, Any(1.3f, 2.2f), Sand with { A = ours ? 0.34f : 0.55f });
         }
     }
 

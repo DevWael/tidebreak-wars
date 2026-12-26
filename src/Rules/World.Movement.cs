@@ -34,7 +34,7 @@ public sealed partial class World
             // A soldier who is on his way somewhere swims. Only the others get out of the water.
             if (kind == Mover.Foot && (_queued[i] || Order[i] is not (OrderKind.None or OrderKind.AwaitTide or OrderKind.Retreat))) return;
             // The water is here already: it is late, but not too late to crawl out.
-            bool caught = Settings.Combat && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
+            bool caught = Settings.Combat && !TypeOf(i).Skates && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
             if (!caught && (!IsTrap(Team[i], Type[i], cell, Tick) || IsCarried(i)))
             {
                 int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;

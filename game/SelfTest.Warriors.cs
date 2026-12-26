@@ -14,7 +14,8 @@ public partial class SelfTest
         await Press("START");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
-        if (!OS.GetCmdlineUserArgs().Contains("--world")) HideWorld(battle); // with --world the pictures are for people
+        bool shown = OS.GetCmdlineUserArgs().Contains("--world"); // with --world the pictures are for people
+        if (!shown) HideWorld(battle);
         await Frames(4);
         World world = battle.Match.World;
         Map map = world.Map;
@@ -57,8 +58,17 @@ public partial class SelfTest
             for (int n = 0; n < seconds * Tide.TicksPerSecond / 4 && !done(); n++) { battle.SkipTo(world.Tick + 4); await Frames(1); }
             return done();
         }
-        void Look(int unit, float zoom, float yaw = 0) => battle.LookFrom(Flat(battle.PlaceOf(unit)), zoom, yaw);
+        void Look(int unit, float zoom, float yaw = 0) => battle.LookFrom(Flat(battle.PlaceOf(unit)), shown ? zoom * 0.7f : zoom, yaw);
         Snapshot now() => battle.Now;
+        // Sharp pictures take long where there is no graphics card, so only those that are kept are drawn.
+        if (shown) RenderingServer.RenderLoopEnabled = false;
+        async Task Picture(string name)
+        {
+            RenderingServer.RenderLoopEnabled = true;
+            if (shown) await Frames(6);
+            Shoot(name);
+            RenderingServer.RenderLoopEnabled = !shown;
+        }
 
         // All sixteen beside each other.
         string[] all = [.. world.Types.All.Where(t => t.Role == Role.Warrior).Select(t => t.Id)];
@@ -68,7 +78,7 @@ public partial class SelfTest
         battle.LookFrom(new Vector2(map.CentreX(front) / 1000f, map.CentreY(front) / 1000f), 34, 0);
         await Frames(20);
         Check("all sixteen warriors stand on the field", all.Length == 16 && row.All(i => now().Alive[i] && UnitModels.Has(world.Types[now().Type[i]].Model)), string.Join(' ', row.Where(i => !UnitModels.Has(world.Types[world.Type[i]].Model)).Select(i => world.TypeOf(i).Id)));
-        Shoot("warriors");
+        await Picture("warriors");
 
         // Taken over: both see who does it and what helps.
         front = Field();
@@ -79,30 +89,30 @@ public partial class SelfTest
         bool warned = await Goes(() => now().Charms.Any(c => c.Unit == tank && !c.Done && !c.Ours && c.By == mesmer), 6);
         await Frames(6);
         Check("who is about to be taken over is told what to do", warned && bars.SaidOfCharm.Contains("hit him or drive away"), bars.SaidOfCharm);
-        Shoot("charming");
+        await Picture("charming");
         bool taken = await Goes(() => now().Lent[tank], 8);
         await Frames(8);
         Check("a tank that was taken over says who has it, and is no longer chosen", taken && now().Alive[mesmer] && bars.SaidOfCharm.Contains("to free it") && !battle.Selected.Contains(tank), bars.SaidOfCharm);
-        Shoot("charmed");
+        await Picture("charmed");
         for (int n = 0; n < 3; n++) await Put("riflemen", 0, front + 14 + n * 3 * Map.Width, Stance.Aggressive);
         bool free = await Goes(() => !now().Lent[tank] && now().Alive[tank] && now().Player[tank] == 0, 20);
         Check("it comes back to its player and to its group", free && battle.GroupMembers(1) is { Length: 1 } back && back[0] == tank);
 
         // Copies: only their own player knows.
         front = Field();
-        int artist = await Put("illusionist", 0, front), model = await Put("halberd", 0, front + 5 + 3 * Map.Width), other = await Put("illusionist", 1, front + 60);
-        await Put("bulwark", 1, front + 64);
+        int artist = await Put("illusionist", 0, front), model = await Put("halberd", 0, front + 5 + 3 * Map.Width), other = await Put("illusionist", 1, front + 30);
+        await Put("bulwark", 1, front + 34);
         int before = now().Army[0];
         Go(artist, -1, OrderKind.Ability);
         Go(other, -1, OrderKind.Ability);
         bool copied = await Goes(() => Enumerable.Range(0, now().Count).Count(i => now().Alive[i] && now().CopyLeft[i] > 0) == 3, 4);
         int copy = Enumerable.Range(0, now().Count).FirstOrDefault(i => now().Alive[i] && now().CopyLeft[i] > 0, -1);
+        Check("nothing that the screen reads says which enemy is a copy", Enumerable.Range(0, now().Count).All(i => now().Team[i] == battle.Side || now().CopyLeft[i] == 0) && Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.IsCopy(i) && world.Team[i] != battle.Side));
         Look(model, 60);
         if (copy >= 0) Choose(copy);
         await Frames(12);
-        Shoot("copies");
+        await Picture("copies");
         Check("copies stand beside the tank, and the army is not counted higher", copied && now().Army[0] == before, $"{before} {now().Army[0]}");
-        Check("nothing that the screen reads says which enemy is a copy", Enumerable.Range(0, now().Count).All(i => now().Team[i] == battle.Side || now().CopyLeft[i] == 0) && Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.IsCopy(i) && world.Team[i] != battle.Side));
 
         // The storm.
         front = Field();
@@ -113,7 +123,7 @@ public partial class SelfTest
         bool storm = await Goes(() => now().Storms.Count == 1, 4);
         await Frames(70);
         Check("a sandstorm stands on the field", storm && now().Storms[0].Ours && now().Alive[hidden]);
-        Shoot("storm");
+        await Picture("storm");
 
         // The drums and the shield.
         front = Field();
@@ -124,7 +134,7 @@ public partial class SelfTest
         Look(drummer, 60);
         await Frames(30);
         Check("who is near the drums hears them", heard);
-        Shoot("drums");
+        await Picture("drums");
 
         // A jump over a cliff, and a tunnel.
         (int from, int to) = Cliff();
@@ -132,11 +142,11 @@ public partial class SelfTest
         Choose(trooper);
         Go(trooper, to);
         bool jumps = await Goes(() => now().Crosses[trooper] == Crossing.Leap && now().Crossed[trooper] > 0.4f, 12);
-        Look(trooper, 60);
-        await Frames(4);
         float high = now().Place[trooper].Y - Snapshot.GroundAt(map, (int)(now().Place[trooper].X * 1000), (int)(now().Place[trooper].Z * 1000));
         Check("a trooper flies over the cliff", jumps && high > 2, $"{high}");
-        Shoot("jump");
+        Look(trooper, 60);
+        await Frames(3);
+        await Picture("jump");
         front = Field();
         int mole = await Put("mole", 0, front);
         Choose(mole);
@@ -145,7 +155,7 @@ public partial class SelfTest
         Look(mole, 60);
         await Frames(16);
         Check("a mole goes under the ground, and the earth shakes where he comes up", dug);
-        Shoot("tunnel");
+        await Picture("tunnel");
 
         // Marked, and walking on the sea.
         front = Field();
@@ -154,7 +164,7 @@ public partial class SelfTest
         Look(prey, 60);
         await Frames(6);
         Check("a marked tank carries a sign", marked && now().Alive[guard]);
-        Shoot("marked");
+        await Picture("marked");
         battle.SkipTo(world.Tick + map.Clock.TicksUntil(TidePhase.Flood, world.Tick) + 100);
         await Frames(4);
         int sea = Enumerable.Range(0, map.Cells).Where(c => map.IsClosed(Mover.Land, c, world.Tick) && map.CanPark(Mover.Foot, c) && map.IsClosed(Mover.Land, c + 14, world.Tick) && map.CanPark(Mover.Foot, c + 14)).MinBy(c => map.Between(c, front));
@@ -166,7 +176,7 @@ public partial class SelfTest
         Look(walker, 50);
         await Frames(10);
         Check("a frost walker goes over the sea and does not swim", walks && !now().Swims[walker] && now().Place[walker].Y > battle.WaterLevel - 0.2f, $"{now().Place[walker].Y} {battle.WaterLevel}");
-        Shoot("ice");
+        await Picture("ice");
 
         // Two dry places with a cliff between them that is far to walk round.
         (int, int) Cliff()
