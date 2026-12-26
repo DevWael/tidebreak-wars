@@ -387,7 +387,7 @@ public sealed partial class Builder
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
-            if (_presses) score = score * Arrives(unit) / 100;
+            if (_presses) score = score * (unit.IsDrone ? Knob(14, 100) : Arrives(unit)) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.

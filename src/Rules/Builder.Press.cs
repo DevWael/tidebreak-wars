@@ -157,16 +157,7 @@ public sealed partial class Builder
         return best;
     }
 
-    private int _struckAt = -1, _struckWith, _coresThen; // the last attack from an assembly: at whom, how strong, and what he had then
-
     private int KnownCores(int player) => Enemies().Count(e => _world.Player[e.Unit] == player && _world.TypeOf(e.Unit).IsCore);
-
-    /// <summary>
-    /// The strength it waits for at the assembly. An attack with even forces loses everything and one with a clear lead
-    /// hardly anything, and it cannot see what stands in his base. So it learns from the last one: when that destroyed
-    /// nothing that makes something, the next is larger by two fifths, and otherwise fewer will do.
-    /// </summary>
-    private int Lesson() => _struckAt != _rival ? 30 : KnownCores(_rival) < _coresThen ? Math.Max(20, _struckWith * 8 / 10) : Math.Min(Knob(8, 90), _struckWith * 14 / 10);
 
     /// <summary>Those who gather wait at the assembly until enough are there, or until they have waited for long.</summary>
     /// <returns>The idle ones who have to be sent on.</returns>
@@ -181,9 +172,8 @@ public sealed partial class Builder
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
-        if (Knob(14, 1) == 1 ? strength >= Lesson() || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 300) * Second : strength >= Math.Clamp(FearedThere(), 15, Knob(8, 30)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 120) * Second)
+        if (strength >= Math.Clamp(FearedThere(), 15, Knob(8, 50)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 180) * Second)
         {
-            (_struckAt, _struckWith, _coresThen) = (_rival, strength, KnownCores(_rival));
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;
         }
