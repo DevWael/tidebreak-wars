@@ -87,6 +87,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }

@@ -18,9 +18,13 @@ public sealed partial class SetupScreen : Control
     private readonly Dictionary<string, FlagKey> _own = [], _other = [];
     private CountryCard _card = null!;
     private OpponentKey _opponent = null!;
+    private Label _computers = null!;
+    private Button _more = null!;
+    private Button[] _levels = [];
     private Label _against = null!;
     private readonly List<Label> _rules = [];
     private Control? _window;
+    private Action? _leave; // what Esc does in the window, when it is not just to close it
 
     // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
@@ -50,7 +54,7 @@ public sealed partial class SetupScreen : Control
     private void Build()
     {
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        _window = null;
+        (_window, _leave) = (null, null);
         _tight = Menu.Tight;
         _own.Clear();
         _shores.Clear();
@@ -113,38 +117,52 @@ public sealed partial class SetupScreen : Control
     private void AddOpponent(VBoxContainer into)
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 10, 0, true, 24, PanelEdge);
-        Menu.Heading(panel, "The computer", 28, Look.TeamColour[1]);
+        HBoxContainer head = Menu.Row(panel, 12);
+        _computers = Menu.Heading(head, "", 28, Look.TeamColour[1]);
+        Menu.Gap(head);
+        _more = Menu.Key(head, "More players", OpenPlayers, 0, 38, size: 19, icon: "plus");
+        _more.Name = "Players";
         _opponent = new OpponentKey { CustomMinimumSize = new Vector2(0, _tight ? 62 : 72), Name = "Opponent" };
-        _opponent.Pressed += () => { Main.Click(); ChooseOpponent(); };
+        _opponent.Pressed += () => { Main.Click(); if (MatchChoice.Many) OpenPlayers(); else ChooseOpponent(); };
         panel.AddChild(_opponent);
         var levels = new GridContainer { Columns = 2 };
         levels.AddThemeConstantOverride("h_separation", 8);
         levels.AddThemeConstantOverride("v_separation", 8);
         panel.AddChild(levels);
-        var group = new ButtonGroup();
-        foreach (BotLevel level in Enum.GetValues<BotLevel>())
-            Menu.Option(levels, level.ToString(), (MatchChoice.Bases ? WithBases : ForVents)[(int)level], level == MatchChoice.Level, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62);
+        // Of several computers each may have its own level. Then none of these is down.
+        var group = new ButtonGroup { AllowUnpress = true };
+        _levels = [.. Enum.GetValues<BotLevel>().Select(level => Menu.Option(levels, level.ToString(), (MatchChoice.Bases ? WithBases : ForVents)[(int)level], false, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62))];
     }
 
     public void ChooseOpponent()
     {
-        _other.Clear();
-        (_window, VBoxContainer body) = Menu.Window(this, "Who plays against you?", "One of these ten, also a friend of your own union. Or let chance decide.", _tight ? 1120 : 1240, Close);
-        AddFlags(body, _other, Choose, 104, false);
-        Union union = Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato;
-        var any = _other[MatchChoice.Any] = new FlagKey(null, $"A random country of {Nation.NameOf(union)}") { CustomMinimumSize = new Vector2(0, 76) };
-        any.Pressed += () => { Main.Click(); Choose(MatchChoice.Any); };
-        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-        body.AddChild(any);
-        foreach ((string id, FlagKey key) in _other) key.Mark(id == MatchChoice.Enemy);
+        string union = Nation.NameOf(Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato);
+        PickCountry("Who plays against you?", "One of these ten, also a friend of your own union. Or let chance decide.", $"A random country of {union}", MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
+    }
 
-        void Choose(string id) { MatchChoice.SetEnemy(id); Close(); }
+    /// <summary>The window with all ten countries.</summary>
+    /// <param name="chance">What chance would pick, or nothing when that is no choice.</param>
+    private void PickCountry(string title, string line, string chance, string now, Action<string> choose)
+    {
+        _other.Clear();
+        (_window, VBoxContainer body) = Menu.Window(this, title, line, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
+        AddFlags(body, _other, Take, 104, false);
+        if (chance != "")
+        {
+            var any = _other[MatchChoice.Any] = new FlagKey(null, chance) { CustomMinimumSize = new Vector2(0, 76) };
+            any.Pressed += () => { Main.Click(); Take(MatchChoice.Any); };
+            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+            body.AddChild(any);
+        }
+        foreach ((string id, FlagKey key) in _other) key.Mark(id == now);
+
+        void Take(string id) { _window?.QueueFree(); choose(id); }
     }
 
     private void Close()
     {
         _window?.QueueFree();
-        _window = null;
+        (_window, _leave) = (null, null);
         Refresh();
     }
 
@@ -153,7 +171,7 @@ public sealed partial class SetupScreen : Control
     {
         if (_window == null || input is not InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape }) return;
         GetViewport().SetInputAsHandled();
-        Close();
+        if (_leave is { } leave) { _window.QueueFree(); leave(); } else Close();
     }
 
     // ---- The rules of the match ----
@@ -176,11 +194,12 @@ public sealed partial class SetupScreen : Control
 
     public void OpenRules()
     {
-        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        _leave = null;
+        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases;
         Rule(body, "Kind of match", "",
-            [("With bases", "Build a base and destroy the enemy's. 20 to 25 minutes", bases, () => MatchChoice.SetBases(true)),
-             ("Vents only", "You get free units. Hold vents: 1,000 points win. 8 to 10 minutes", !bases, () => MatchChoice.SetBases(false))]);
+            [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases, () => MatchChoice.SetBases(true)),
+             ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 8 to 10 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
@@ -248,11 +267,11 @@ public sealed partial class SetupScreen : Control
         _mapName = Menu.Heading(words, "", 26);
         _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
         _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
-        Legend("home", Look.TeamColour[0], "You");
-        Legend("attack", Look.TeamColour[1], "The computer");
-        _vents = Legend("", Menu.Gold, "");
+        _duel = [.. Legend("home", Look.TeamColour[0], "You"), .. Legend("attack", Look.TeamColour[1], "The computer")];
+        _starts = Legend("home", MapMarks.Start, "");
+        _vents = (Label)Legend("", Menu.Gold, "")[1];
         HBoxContainer shores = Menu.Row(panel, 8);
-        foreach (MapPlan plan in MatchChoice.Maps)
+        foreach (MapPlan plan in MatchChoice.Open)
         {
             var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, _tight ? 84 : 106), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); _sea = -1; Refresh(); };
@@ -260,17 +279,20 @@ public sealed partial class SetupScreen : Control
             _shores.Add(key);
         }
 
-        Label Legend(string icon, Color colour, string name)
+        Control[] Legend(string icon, Color colour, string name)
         {
             if (words.GetNodeOrNull<HBoxContainer>("Legend") is not { } line) { line = Menu.Row(words, 8); line.Name = "Legend"; }
-            line.AddChild(new Mark(icon, colour) { CustomMinimumSize = new Vector2(22, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            var mark = new Mark(icon, colour) { CustomMinimumSize = new Vector2(22, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            var after = new Control { CustomMinimumSize = new Vector2(4, 0), Visible = icon != "" };
+            line.AddChild(mark);
             Label label = Menu.Words(line, name, 18, new Color("d3e2ea"));
-            if (icon != "") line.AddChild(new Control { CustomMinimumSize = new Vector2(4, 0) });
-            return label;
+            line.AddChild(after);
+            return [mark, label, after];
         }
     }
 
     private Label _vents = null!;
+    private Control[] _duel = [], _starts = [];
 
     /// <summary>A mark of the map, beside what it means.</summary>
     private sealed partial class Mark(string icon, Color colour) : Control
@@ -288,7 +310,7 @@ public sealed partial class SetupScreen : Control
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
         _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => $"{Tide.Phase(moment)}" }).ToUpper();
-        MapPlan? plan = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map);
+        MapPlan? plan = MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map);
         if (plan == null) return;
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
@@ -305,13 +327,25 @@ public sealed partial class SetupScreen : Control
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
         string union = own.Union == Union.Nato ? "the Soviet Union" : "NATO";
-        _opponent.Show(enemy, enemy?.Specialty ?? $"A random country of {union}");
-        _against.Text = $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
+        bool many = MatchChoice.Many;
+        int computers = many ? MatchChoice.Seats.Count(s => s.Level != null) : 1;
+        BotLevel?[] plays = many ? [.. MatchChoice.Seats.Select(s => s.Level).Where(l => l != null).Distinct()] : [MatchChoice.Level];
+        for (int n = 0; n < _levels.Length; n++) _levels[n].SetPressedNoSignal(plays.Length == 1 && (int)plays[0]! == n);
+        _computers.Text = many && computers > 1 ? "THE COMPUTERS" : "THE COMPUTER";
+        _more.Text = many ? "PLAYERS" : "MORE PLAYERS";
+        if (many) _opponent.Show($"{computers + 1} players", MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
+        else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
+        _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
         _mapName.Text = MatchChoice.Map.ToUpper();
-        _mapAbout.Text = MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
-        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
+        _mapAbout.Text = MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
+        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
+        int places = MatchChoice.Teams;
+        foreach (Control part in _duel) part.Visible = places == 2;
+        (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? ("Your side", "The enemy") : ("You", "The computer");
+        foreach (Control part in _starts) part.Visible = places > 2;
+        ((Label)_starts[1]).Text = $"{places} starts, dealt by chance";
         _marks.QueueRedraw();
-        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 8 to 10 minutes");
+        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 8 to 10 minutes");
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
@@ -374,21 +408,29 @@ public sealed partial class SetupScreen : Control
         }
     }
 
-    /// <summary>Who the computer plays for. A click opens the choice.</summary>
+    /// <summary>Who the computer plays for, or how many there are. A click opens the choice.</summary>
     private sealed partial class OpponentKey : Tile
     {
-        private Nation? _nation;
-        private string _about = "";
-        public void Show(Nation? nation, string about) { (_nation, _about) = (nation, about); QueueRedraw(); }
+        private Nation?[] _nations = [null];
+        private string _name = "", _about = "";
+        /// <param name="nations">Nothing stands for chance.</param>
+        public void Show(string name, string about, Nation?[] nations) { (_name, _about, _nations) = (name, about, nations); QueueRedraw(); }
 
         protected override void Paint()
         {
-            float middle = Size.Y / 2, high = Size.Y - 16;
-            var frame = new Rect2(10, 8, high * 1.6f, high);
-            if (_nation != null) DrawFlag(this, _nation.Flag, frame);
-            else Look.Icon(this, "chance", frame.GetCenter(), high * 0.95f, new Color("e2edf3"));
-            float x = frame.End.X + 18;
-            Look.Plain(this, new Vector2(x, middle - 3), (_nation?.Name ?? "Surprise").ToUpper(), 26, Menu.Ink, font: Look.Title);
+            // One flag is large. Several stand in two rows, small.
+            bool one = _nations.Length == 1;
+            float middle = Size.Y / 2, high = one ? Size.Y - 16 : (Size.Y - 20) / 2, x = 10;
+            for (int n = 0; n < _nations.Length; n++)
+            {
+                int across = _nations.Length > 3 ? (_nations.Length + 1) / 2 : _nations.Length;
+                var frame = new Rect2(10 + n % across * (high * 1.6f + 4), _nations.Length > 3 ? 8 + n / across * (high + 4) : middle - high / 2, high * 1.6f, high);
+                if (_nations[n] is { } nation) DrawFlag(this, nation.Flag, frame);
+                else Look.Icon(this, "chance", frame.GetCenter(), high * 0.95f, new Color("e2edf3"));
+                x = Math.Max(x, frame.End.X);
+            }
+            x += 18;
+            Look.Plain(this, new Vector2(x, middle - 3), _name.ToUpper(), 26, Menu.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(x, middle + 21), _about, 18, new Color("d3e2ea"));
             Look.Plain(this, new Vector2(Size.X - 44, middle + 7), "CHANGE", 21, IsHovered() ? Colors.White : Menu.Sea, HorizontalAlignment.Right, Look.Title);
             Look.Icon(this, "right", new Vector2(Size.X - 24, middle), 24, IsHovered() ? Colors.White : Menu.Sea);
@@ -408,7 +450,11 @@ public sealed partial class SetupScreen : Control
             Vector2 size = _picture.GetSize();
             Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
             DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
-            Title(plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
+            Title(plan.Practice ? "Plain" : plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The "));
+            if (plan.Starts.Length == 2) return;
+            // The others are for more than two teams.
+            DrawRect(new Rect2(room.Position, new Vector2(Look.Wide($"{plan.Starts.Length} teams", 16, Look.Strong) + 12, 22)), new Color(Menu.Dark, 0.82f));
+            Look.Plain(this, room.Position + new Vector2(6, 17), $"{plan.Starts.Length} teams", 16, Menu.Gold, font: Look.Strong);
         }
     }
 
@@ -419,16 +465,22 @@ public sealed partial class SetupScreen : Control
 
         public override void _Draw()
         {
-            if (MatchChoice.Maps.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
-            // The picture has a point for each cell, and keeps its proportions in the middle of its place.
+            if (MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
+            // The picture keeps its proportions in the middle of its place.
             Vector2 cells = picture.GetSize();
             if (cells.X <= 0) return;
             float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y);
-            Vector2 On(int[] place) => (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / Map.CellSize * scale;
+            float point = Map.CellSize * (plan.Practice ? PlainLand.CardStep : 1); // mm for each point of the picture
+            Vector2 On(int[] place) => (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / point * scale;
             // In a match for the vents their places are new each time.
             if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 1);
-            for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);
+            // With more than two start places the seed deals them out when the match starts.
+            if (plan.Starts.Length > 2) foreach (StartPlace start in plan.Starts) Dot(this, On(start.Land), "home", Start, 0.8f);
+            else for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);
         }
+
+        /// <summary>The colour of a start place that anybody may get.</summary>
+        public static readonly Color Start = new("dfe9ef");
 
         /// <summary>A place on the map: small for a vent, large and with a sign for a base.</summary>
         public static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
