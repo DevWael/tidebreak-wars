@@ -31,6 +31,14 @@ internal static class Room
             Console.WriteLine($"  start {s + 1}: turret {Share(near, small)}%, factory {Share(near, large)}%, {Pack(map, factory, near, large, command, home)} factories; 200 m: turret {Share(wide, small)}%, factory {Share(wide, large)}%, {Pack(map, factory, wide, large, command, home)} factories; {mine} second places"
                 + $", the nearest {(seconds.Count == 0 ? "none" : $"{seconds.Min(c => places.TimeTo(s, false, c)) / 16 / Tide.TicksPerSecond} s")}");
         }
+        // What keeps a factory away, in reach of each command. One place can have several reasons.
+        for (int s = 0; s < starts; s++)
+        {
+            int[] near = Within(map, homes[s], reach);
+            string Of(string what, Func<int, bool> like) => $"{what} {100 * near.Count(like) / near.Length}%";
+            Console.WriteLine($"  start {s + 1}, no room for a factory: {string.Join(", ", Of("steep or half in the sea", c => map.FootingOf(factory, c, rough: true) is Footing.Uneven or Footing.Deep), Of("floods", c => map.FootingOf(factory, c, rough: true) == Footing.Floods),
+                Of("something stands there", c => map.Under(factory, c, 1).Any(map.IsBlocked)), Of("a wood", c => map.Under(factory, c).Any(map.Hides)), Of("a vent", c => NearVent(map, factory, c)))}");
+        }
         Console.WriteLine($"  {seconds.Count} second places: {string.Join(" ", seconds.Select(c => $"({map.CentreX(c) / 1000},{map.CentreY(c) / 1000})"))}");
     }
 
@@ -45,10 +53,12 @@ internal static class Room
     {
         var fits = new bool[map.Cells];
         foreach (int cell in Enumerable.Range(0, map.Cells).Where(map.Has))
-            fits[cell] = map.FootingOf(type, cell, rough: true) == Footing.Dry && !map.Under(type, cell, 1).Any(map.IsBlocked) && !map.Under(type, cell).Any(map.Hides)
-                && !map.Vents.Any(v => Math.Abs(v.X - map.CentreX(cell)) < Match.VentRadius + type.Wide * 1000 && Math.Abs(v.Y - map.CentreY(cell)) < Match.VentRadius + type.Deep * 1000);
+            fits[cell] = map.FootingOf(type, cell, rough: true) == Footing.Dry && !map.Under(type, cell, 1).Any(map.IsBlocked) && !map.Under(type, cell).Any(map.Hides) && !NearVent(map, type, cell);
         return fits;
     }
+
+    private static bool NearVent(Map map, UnitType type, int cell) =>
+        map.Vents.Any(v => Math.Abs(v.X - map.CentreX(cell)) < Match.VentRadius + type.Wide * Map.CellSize / 2 && Math.Abs(v.Y - map.CentreY(cell)) < Match.VentRadius + type.Deep * Map.CellSize / 2);
 
     /// <summary>How many of a building fit, one after the other from the top, with a street around each and around the command.</summary>
     private static int Pack(Map map, UnitType type, int[] cells, bool[] fits, UnitType? command, int home)
