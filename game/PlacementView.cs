@@ -135,10 +135,11 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         string no = Battle.PlaceState switch
         {
             Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from a base building", Site.Uneven => "Too steep, or half in the water", Site.Taken => "Something stands here: a building, a wood or an enemy",
-            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NearPlace => "Too near to a place that can be captured", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
+            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.OnGold => "Gold lies here", Site.NearPlace => "Too near to a place that can be captured", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
             Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NoWay => "The vehicle cannot get there", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
+        else if (type.Role == Role.OilRefinery && Battle.Match.NextOilShare(Battle.Player, Battle.PlaceCell) is < 100 and var share) Say($"Earns {share}% here: this base has oil already", Gold);
         else if (OwnUnitsUnder(type)) Say("Your units make room", Ink);
         // What the ground is only matters when legs or the tide could still make it a good place.
         if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;

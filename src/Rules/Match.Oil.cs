@@ -7,7 +7,8 @@ public readonly record struct Blaze(int X, int Y, int Reach, int Until, int By);
 // more than a fifth refinery. When one falls it burns, and hurts what stands beside it.
 public sealed partial class Match
 {
-    private const int BlazeTicks = 9 * Tide.TicksPerSecond, BlazeEvery = 10;
+    public const int BlazeTicks = 9 * Tide.TicksPerSecond;
+    private const int BlazeEvery = 10;
     private const int BlazeReach = 13_000;          // mm from its walls
     private const int BlastBuildings = 350, BlastUnits = 180, BurnsBuildings = 60, BurnsUnits = 45; // hit points: at once, and in a second
     private static readonly int[] _oilShares = [100, 75, 55, 40, 30]; // percent, for the first one of a base, the second and so on; the last for all others
@@ -54,12 +55,15 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>How far from its middle the fire of a fallen refinery reaches, in mm.</summary>
+    public static int BlazeReachOf(UnitType type) => BlazeReach + type.Wide * Map.CellSize / 2;
+
     private void RunOil()
     {
         if (!HasGold) return;
         foreach ((int type, int x, int y, int by) in World.Burst)
         {
-            int reach = BlazeReach + World.Types[type].Wide * Map.CellSize / 2;
+            int reach = BlazeReachOf(World.Types[type]);
             Blazes.Add(new Blaze(x, y, reach, World.Tick + BlazeTicks, by));
             Scorch(x, y, reach, BlastBuildings * 100, BlastUnits * 100, by);
             if (World.KeepEvents) World.Events.Add(new Event(EventKind.OilBurst, type, by, x, y));

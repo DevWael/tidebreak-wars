@@ -130,6 +130,7 @@ public partial class Battle : Node3D
             _fieldSeen = new float[Match.World.Map.Salvage.Length];
             Array.Fill(_fieldSeen, 1);
         }
+        SetUpGold();
         SetUpStrikes();
         ReadFirst();
         Fog?.Read(Now);

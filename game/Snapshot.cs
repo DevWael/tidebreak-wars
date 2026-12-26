@@ -131,6 +131,13 @@ public sealed class Snapshot
     /// <summary>A gun that lies under the ground now.</summary>
     public readonly bool[] Down = new bool[Capacity];
     public bool Suffers(int i, ConditionLook look) => (Ails[i] & 1 << (int)look) != 0;
+    /// <summary>What lies in each gold field, from 0 to 1, as the side of the player saw it last.</summary>
+    public float[] Gold = [];
+    /// <summary>Of a gold truck: how full it is, from 0 to 1. What it is doing the player knows only of his own.</summary>
+    public readonly float[] Load = new float[Capacity];
+    public readonly TruckJob[] Hauls = new TruckJob[Capacity];
+    /// <summary>What percent of its income an oil refinery earns.</summary>
+    public readonly int[] OilShare = new int[Capacity];
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -222,6 +229,7 @@ public sealed class Snapshot
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
             if (Kind[i] != Mover.Fixed) continue;
+            OilShare[i] = match.OilShareOf(i);
             (Store[i], Dome[i], Down[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i), world.IsDown(i));
             (int harder, int farther, _) = world.BondOf(i);
             Gain[i] = harder + farther;
@@ -242,6 +250,10 @@ public sealed class Snapshot
         if (match.Landmarks.Length > 0) Places = PlaceView.Of(match, view, all);
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
+        if (Gold.Length != match.Gold.Length) Gold = new float[match.Gold.Length];
+        for (int f = 0; f < Gold.Length; f++) Gold[f] = (all ? match.Gold[f].Left : match.Gold[f].Seen[_own]) / (float)match.Gold[f].Full;
+        foreach (Truck truck in match.Trucks)
+            if (world.SlotOf(truck.Unit) is >= 0 and var hauler) (Load[hauler], Hauls[hauler]) = (truck.Load / (float)Math.Max(1, world.TypeOf(hauler).Holds), Player[hauler] == Battle.Player ? truck.Job : TruckJob.ToGold);
         if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);
         for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
