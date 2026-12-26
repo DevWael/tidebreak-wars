@@ -181,13 +181,14 @@ public sealed partial class Match
     public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent * Players[player].Bonus.Legs / 10_000;
 
     /// <summary>Whether legs do anything at a place: not on high ground, and not for what floats anyway.</summary>
-    public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell) is Footing.Floods or Footing.Deep;
+    public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell, rough: true) is Footing.Floods or Footing.Deep;
 
     /// <summary>What a building would stand on: green, amber or blue in the preview.</summary>
-    public Footing GroundUnder(int type, int cell) => World.Map.FootingOf(World.Types[type], cell);
+    public Footing GroundUnder(int type, int cell) => World.Map.FootingOf(World.Types[type], cell, rough: true);
 
     /// <summary>Whether a player may put a building with its middle at a cell, and if not, why.</summary>
-    public Site CheckPlace(int player, int type, int cell, bool legs)
+    /// <param name="tidy">Asks for level ground, wide streets and free ramps as well. The computers build like that by themselves; the rules do not want it.</param>
+    public Site CheckPlace(int player, int type, int cell, bool legs, bool tidy = false)
     {
         UnitType building = World.Types[type];
         byte side = Setup.Players[player].Side;
@@ -196,7 +197,7 @@ public sealed partial class Match
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
-        Site site = World.Map.SiteFor(building, cell, legs, World.Tick);
+        Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell, IsRebuild(player, building))) return Site.Taken;
         return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
