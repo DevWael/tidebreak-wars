@@ -216,7 +216,7 @@ public sealed partial class Builder
         int tick = _world.Tick;
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
-            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) && !(_presses && (IsWinning(i, away) || IsTooFar(i)))) _role[i] = Post.Army;
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
@@ -252,7 +252,7 @@ public sealed partial class Builder
         if (_presses ? !IsArmy(ready, size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
-        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= Knob(7, 3) ? Assembly(target, ready) : -1;
+        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= Knob(7, 4) ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
         if (camp >= 0) target = camp;
         else if (stops) target = Camp(Base, target, ready);

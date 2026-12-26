@@ -24,7 +24,7 @@ public sealed partial class Builder
         if (sea) return Math.Min(_army, feared);
         int own = Strength(_mine.Where(i => _role[i] is Post.Army or Post.Attacker && _world.Kind[i] != Mover.Ship && !_world.TypeOf(i).Jet));
         for (int n = 0; n < Math.Min(4, _waited); n++) feared = feared * 3 / 4;
-        return Math.Max(_habits.Attack * 2 / 3, Math.Min(LargestFirst, Math.Max(feared, own * 6 / 10)));
+        return Math.Max(_habits.Attack * 2 / 3, Math.Min(LargestFirst, Math.Max(feared, own * (Knob(11, 0) == 1 && own * 2 >= feared * 3 ? 3 : 6) / 10)));
     }
 
     /// <summary>Whether a group is clearly stronger than all it expects at its rival. Then it goes for what decides the match.</summary>
@@ -170,6 +170,9 @@ public sealed partial class Builder
         if (late.Length > 0 && CanCross(_world.CellOf(late[0]), _assembly, late)) Give(OrderKind.AttackMove, _assembly, late, cautious: true);
         return [.. part.Where(i => !_gathers[i])];
     }
+
+    /// <summary>Whether the way home is so long that a damaged unit does more where it is. Only a wreck turns round then.</summary>
+    private bool IsTooFar(int unit) => Knob(10, 1) == 1 && _world.Health[unit] >= _world.TypeOf(unit).Health * 12 && Far(_world.CellOf(unit), Base) > 500_000L * 500_000;
 
     /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>
     private bool StaysBehind(UnitType unit) => Arrives(unit) < 50 && Count(_hangar) > 0 && Strength(_mine) > 15;
