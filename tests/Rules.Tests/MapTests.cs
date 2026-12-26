@@ -59,7 +59,8 @@ public class MapTests
                         {
                             int one = places.TimeTo(0, way, map.Vents[first].Cell), two = places.TimeTo(other, way, map.Vents[first + other].Cell);
                             Assert.True(Math.Max(one, two) < int.MaxValue && Math.Abs(one - two) <= Math.Min(one, two) * 15L / 100, $"{way}: {map.Vents[first]} {one / 320} s, {map.Vents[first + other]} {two / 320} s");
-                            Assert.True(places.TimeTo(other, Places.Way.ShipAtFlood, map.Vents[first + other].Cell) < int.MaxValue, $"no ship gets to {map.Vents[first + other]}"); // how soon depends on the coast
+                            foreach (int start in new[] { 0, other }) // how soon a ship is there depends on the coast
+                                Assert.True(places.TimeTo(start, Places.Way.ShipAtFlood, map.Vents[first + start].Cell) < int.MaxValue, $"no ship gets to {map.Vents[first + start]}");
                         }
         }
         Assert.NotEmpty(asked);

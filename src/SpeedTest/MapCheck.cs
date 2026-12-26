@@ -93,7 +93,8 @@ internal static class MapCheck
     private static int Race(MapPlan plan, Map map, Places places)
     {
         int starts = plan.Starts.Length, fewest = int.MaxValue;
-        double worst = 0, ships = 1;
+        double worst = 0, ships = 1, later = 0;
+        bool all = true;
         string which = "";
         var asked = new HashSet<int>();
         for (ulong seed = 1; seed <= 20; seed++)
@@ -103,18 +104,23 @@ internal static class MapCheck
             // The vents of a group come one after the other, one for each start place.
             for (int first = 0; first < vents.Length; first++)
             {
-                if (vents[first].Start != 0 || !asked.Add(vents[first].Cell)) continue;
-                foreach (Places.Way way in new[] { Places.Way.TankAtEbb, Places.Way.TankAtRising, Places.Way.ShipAtFlood })
+                if (vents[first].Start != 0) continue;
+                bool known = true;
+                for (int s = 0; s < starts; s++) known &= !asked.Add(s * map.Cells + vents[first + s].Cell);
+                if (known) continue;
+                foreach (Places.Way way in new[] { Places.Way.TankAtEbb, Places.Way.TankAtRising, Places.Way.TankAtFalling, Places.Way.ShipAtFlood })
                 {
                     double[] times = [.. Enumerable.Range(0, starts).Select(s => places.TimeTo(s, way, vents[first + s].Cell) is var time && time == int.MaxValue ? double.PositiveInfinity : Math.Max(1, time))];
+                    if (times.Max() == double.PositiveInfinity) { (all, which) = (false, $", no way to {vents[first + Array.IndexOf(times, times.Max())].Name}"); continue; }
                     double apart = times.Max() / times.Min();
-                    if (way == Places.Way.ShipAtFlood && apart < double.PositiveInfinity) ships = Math.Max(ships, apart);
-                    else if (100 * (apart - 1) > worst) (worst, which) = (100 * (apart - 1), $", {vents[first + Array.IndexOf(times, times.Max())].Name}");
+                    if (way == Places.Way.TankAtFalling) later = Math.Max(later, (times.Max() - times.Min()) / 16 / Tide.TicksPerSecond); // all wait for the sea, so only seconds count
+                    else if (way == Places.Way.ShipAtFlood) ships = Math.Max(ships, apart);
+                    else if (all && 100 * (apart - 1) > worst) (worst, which) = (100 * (apart - 1), $", {vents[first + Array.IndexOf(times, times.Max())].Name}");
                 }
             }
         }
-        bool good = fewest >= starts && worst <= 15;
-        Console.WriteLine($"  {(good ? "ok   " : "WRONG")} race for vents: at least {fewest} of them, own ways of tanks differ by {worst:F0}% at most{which}; the slowest ships need {ships:F1} times as long as the fastest");
+        bool good = all && fewest >= starts && worst <= 15;
+        Console.WriteLine($"  {(good ? "ok   " : "WRONG")} race for vents: at least {fewest} of them, own ways of tanks differ by {worst:F0}% at most{which}; after the Flood the last tanks are back {later:F0} s after the first; the slowest ships need {ships:F1} times as long as the fastest");
         return good ? 0 : 1;
     }
 

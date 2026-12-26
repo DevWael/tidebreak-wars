@@ -24,8 +24,8 @@ internal static class Teams
             {
                 played[world.StartOf(p)]++;
                 if (match.Winner == world.SideOf(p)) won[world.StartOf(p)]++;
-                // Who is still there comes before who fell, and the larger army first.
-                (int, int) Strength(int side) => (fell[side], Enumerable.Range(0, match.Players.Length).Where(q => world.SideOf(q) == side).Sum(match.ArmySize));
+                // Who is still there comes before who fell, then who has more points in a race, then the larger army.
+                (int, int, int) Strength(int side) => (fell[side], match.HasBases ? 0 : match.Points[side], Enumerable.Range(0, match.Players.Length).Where(q => world.SideOf(q) == side).Sum(match.ArmySize));
                 place[world.StartOf(p)] += 1 + Enumerable.Range(0, world.Sides).Count(side => side != world.SideOf(p) && Strength(side).CompareTo(Strength(world.SideOf(p))) > 0);
             }
         }

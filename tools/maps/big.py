@@ -462,21 +462,12 @@ def guard_fronts(plan, height, kind):
         print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")
 
 
-def benches(w, height, places, top=1.1, seed=77):
-    """Flat banks at the edge of deep water that only the Flood covers, as rivers and screes leave them: x, z, radius. Ships come beside them, tanks drive down to them."""
-    x, z = w.x + 7 * noise(w.x, w.z, 34, seed, 3), w.z + 7 * noise(w.x, w.z, 34, seed + 1, 3)
-    for px, pz, radius in places:
-        far = np.hypot(x - px, z - pz)
-        height = mix(height, top + 0.12 * noise(w.x, w.z, 12, seed + 2, 3), step(radius + 13, radius, far)).astype(np.float32)
-    return height
-
-
 def fair_flats(plan, height, kind):
     """
     Finds places for the own vents on the flats that tanks of every start reach equally soon, also when the sea rises, and ships at Flood at times as equal as the land allows.
     In a race for vents these are the only own ones. Call it in plan(), after everything else has its place.
     """
-    from check_big import EXTRACTOR, SHIP, TANK, Land
+    from check_big import SHIP, TANK, Land
     land_, starts, count = Land(height, kind, plan), plan["starts"], len(plan["starts"])
     shape = height.shape
     way = lambda mover, phase, key: np.stack([np.asarray(land_.drive(mover, phase, s[key])).reshape(shape) for s in starts])
