@@ -41,6 +41,8 @@ What the first wave is worth, in brine-fire, and the times:
 
 Wave n is worth n x (8 + n) / 9 times the first one: wave 10 is 20 times as large, wave 20 is 62 times. On Hard and Admiral the waves also have the better crews that computers of these levels have everywhere. With unlimited money they are 1.7 times as large at the start, and at wave 20 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
 
+**More than there is room for.** Only 240 units of the waves fight at once, so from some size on more money changed nothing. A wave worth more than 220,000 therefore brings the dear units first, and for each 150,000 its crews are one rank higher. With earned money only the last waves on Admiral reach that.
+
 ## What was measured
 
 @@TABLE@@

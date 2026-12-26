@@ -83,6 +83,7 @@ public sealed partial class Match
 {
     private const int LookEvery = 2 * Tide.TicksPerSecond;
     private const int Away = 170_000;               // mm: so far from every building of the player a wave starts, or further
+    private const int TooMany = 220_000;            // a wave worth more than this is more than has room at once
     private const int LookAgain = 10 * Tide.TicksPerSecond;
     private const int Travel = 62;                  // seconds that a unit needs from its start to the base
     private const int Idle = 30 * Tide.TicksPerSecond; // who gets nowhere for so long tries another way, and after twice as long he is gone
@@ -250,6 +251,8 @@ public sealed partial class Match
         foreach ((Role role, int from, int share) in list)
             if (waves.Wave >= from && Comes(role, kind) is >= 0 and var type && !IsForbidden(type) && (World.Types[type].Mover == Mover.Air) == (kind == WaveKind.Air)) kinds.Add((World.Types[type], share));
         if (kinds.Count == 0) return false;
+        // More than has room at once: then it brings the dear ones and not a crowd of riflemen that never gets there.
+        if (WorthOfWave(waves.Wave) > TooMany) for (int k = 0; k < kinds.Count; k++) kinds[k] = (kinds[k].Type, kinds[k].Share * kinds[k].Type.Cost / 100);
         Entries entries = FindEntries(waves, kind, target, kinds.Select(k => k.Type));
         kinds.RemoveAll(k => !entries.Places.ContainsKey(k.Type.Index));
         if (kinds.Count == 0) return false;
@@ -261,7 +264,7 @@ public sealed partial class Match
         foreach ((UnitType type, int share) in kinds.OrderByDescending(k => k.Type.Cost).ThenBy(k => k.Type.Index))
         {
             bool carries = squad != null && type.Mover == Mover.Hover;
-            int each = type.Cost + (carries ? squad!.Cost : 0), count = Math.Min(left, money * share / all + each / 2) / each;
+            int each = type.Cost + (carries ? squad!.Cost : 0), count = (int)Math.Min(left, (long)money * share / all + each / 2) / each;
             if (type == kinds.MinBy(k => k.Type.Cost).Type) count = Math.Max(units.Count == 0 ? 1 : 0, Math.Min((left + each / 2) / each, count * 3));
             if (count <= 0) continue;
             left -= count * each;
@@ -479,7 +482,7 @@ public sealed partial class Match
         waves.Left++;
         Players[Raider].Earn(TypeAt(i).Cost, World.Tick); // what the waves have cost him: the result compares it
         // Late waves are old hands.
-        World.Rank[i] = Math.Clamp((waves.Wave - 12) / 5, 0, World.Ranks);
+        World.Rank[i] = Math.Clamp(Math.Max((waves.Wave - 12) / 5, WorthOfWave(waves.Wave) / 150_000), 0, World.Ranks);
         World.Auto[i] = true;
         (waves.Id[i], waves.Against[i], waves.Squad[i], waves.AtX[i], waves.AtY[i], waves.Since[i], waves.Goals[i]) = (World.IdOf(i), against, squad, World.X[i], World.Y[i], World.Tick, -1);
         Send(waves, i, other: false);
