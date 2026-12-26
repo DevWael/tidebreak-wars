@@ -107,26 +107,6 @@ public class SeaSpeedTests
     }
 
     [Fact]
-    public void In_a_race_for_vents_what_comes_can_reach_the_vents()
-    {
-        foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice))
-        {
-            int[] usual = [.. new Match(MatchSetup.Duel(4) with { Map = plan.Title }).World.Map.Vents.Select(v => v.Cell)];
-            foreach (SeaSpeed speed in All.Skip(1))
-            {
-                var match = new Match(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Medium) with { Map = plan.Title, Sea = speed });
-                Map map = match.World.Map;
-                Assert.Equal(usual, map.Vents.Select(v => v.Cell)); // the same places, which are fair at Ebb and at Flood
-                for (int i = 0; i < match.World.Count; i++)
-                    foreach (Vent vent in map.Vents)
-                        Assert.Equal(map.Region(match.World.Kind[i], match.World.CellOf(i)), map.Region(match.World.Kind[i], vent.Cell));
-                Assert.Equal(speed switch { SeaSpeed.LowWater => 15, SeaSpeed.HighWater => 0, _ => 10 }, match.Supplied(0, Catalogue.Standard.Find("halberd")));
-                Assert.Equal(speed switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => 15, _ => 5 }, match.Supplied(1, Catalogue.Standard.Find("lamplighter")));
-            }
-        }
-    }
-
-    [Fact]
     public void At_low_water_a_tank_stays_on_the_flats_for_ever()
     {
         World world = Quiet(new Map(sea: SeaSpeed.LowWater));
@@ -209,5 +189,26 @@ public class SeaSpeedTests
             while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             Assert.Equal(0, match.Winner);
         });
+    }
+}
+
+/// <summary>A class of its own, so that it runs beside the others.</summary>
+public class SeaSpeedRaceTests
+{
+    [Theory, MemberData(nameof(MapTests.Maps), MemberType = typeof(MapTests))]
+    public void In_a_race_for_vents_what_comes_can_reach_the_vents(string title)
+    {
+        int[] usual = [.. new Match(MatchSetup.Duel(4) with { Map = title }).World.Map.Vents.Select(v => v.Cell)];
+        foreach (SeaSpeed speed in Enum.GetValues<SeaSpeed>().Skip(1))
+        {
+            var match = new Match(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Medium) with { Map = title, Sea = speed });
+            Map map = match.World.Map;
+            Assert.Equal(usual, map.Vents.Select(v => v.Cell)); // the same places, which are fair at Ebb and at Flood
+            for (int i = 0; i < match.World.Count; i++)
+                foreach (Vent vent in map.Vents)
+                    Assert.Equal(map.Region(match.World.Kind[i], match.World.CellOf(i)), map.Region(match.World.Kind[i], vent.Cell));
+            Assert.Equal(speed switch { SeaSpeed.LowWater => 15, SeaSpeed.HighWater => 0, _ => 10 }, match.Supplied(0, Catalogue.Standard.Find("halberd")));
+            Assert.Equal(speed switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => 15, _ => 5 }, match.Supplied(1, Catalogue.Standard.Find("lamplighter")));
+        }
     }
 }

@@ -536,6 +536,30 @@ Any personality can run at any difficulty. Admiral is available in the campaign 
 
 **With several enemies** it wants up to 3, 7, 9 or 11 extractors, by level. It picks one player and stays with him for some minutes. Near and weak ones attract it, and whoever attacks it or an ally comes first. It looks for somebody else when two others already press him or when its last army came to nothing. Allies prefer the same enemy, and a person shows whom he fights by where he sends his units. All it knows of the others is what its side has seen and what everybody hears: who holds how many vents and who is out. With money that it earned, Medium and Hard too build more when some lies idle, as an Admiral does in every match. On a map that is too large to cross in one Ebb its army waits for the next on dry ground on the way.
 
+**With more than two players it finishes what it begins** (Medium, Hard and Admiral; Easy and matches of one against one play as before). On main 84% of its attacks were one to three units, and two thirds of the money it sent came home without a fight. Now:
+
+- It attacks together: with at least 60% of its own land army and more than it fears to meet, but it never waits for more than 30 (a tank is about 2). For each tide in which it did not dare it asks for a quarter less. New units follow in groups of at least 6, not one by one.
+- It goes by dry roads at any tide when the map has them, and leaves units at home that are too slow for the way.
+- Whoever is nearly beaten attracts it most. With a clear lead it shoots at the buildings that make something, because a player is out when he has none left, and its damaged tanks stay.
+- With four players or fewer left, the army gathers 200 to 350 m before its target first, and what is left of a beaten army goes back there.
+- When the loser has built again somewhere else it sends more scouts, and hovercraft take a yard in the water.
+- It wants two more extractors for each player who is out. Raids are up to six units.
+- A yard that finds no place at the water is given up, and the money comes back.
+
+It still pays for everything and knows only what its side has seen. Measured on December 26, 2026, Medium, 50 minutes at most, the same seeds before and after:
+
+| Match | Over, before | Over, now | Within 40 min, before | Within 40 min, now | Players out at minute (middle match), before | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Eight teams, Salt Coast | 5 of 48 | 38 of 48 | 0 | 23 | 17, 20, 24, 26, 33, 38 | 11, 14, 18, 22, 26, 31 |
+| Eight teams, Great Delta | 2 of 32 | 19 of 32 | 0 | 8 | 16, 19, 25, 30, 35, 42 | 12, 15, 18, 23, 29, 35 |
+| Four teams, Salt Coast | 9 of 24 | 22 of 24 | 3 | 19 | 23, 32 | 18, 24 |
+| Four teams, Storm Coast | 18 of 24 | 22 of 24 | 12 | 19 | 18, 27 | 17, 22 |
+| Three teams, Salt Coast | 28 of 48 | 42 of 48 | 15 | 35 | 19 | 17 |
+| Four against four, Salt Coast | 9 of 16 | 15 of 16 | 8 | 14 | | |
+| Eight teams of Admirals, Salt Coast | 13 of 16 | 16 of 16 | 9 | 11 | 8, 10, 16, 16, 20, 27 | 7, 9, 12, 14, 17, 22 |
+
+The last duel takes longest: two equal economies need 6 to 10 minutes for it. The levels keep their order: one Hard against three on Medium won 19 of the 22 matches that ended, one Medium against three on Easy 24 of 24.
+
 **In the race for vents** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 
 ## Factions and countries
