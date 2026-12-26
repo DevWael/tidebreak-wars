@@ -144,6 +144,7 @@ public sealed class Talk
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 UnitType fallen = world.TypeOf(e.Unit);
+                if (fallen.IsOfPlace) break; // the gun of a fort comes back
                 int owner = world.Player[e.Unit];
                 bool byUs = e.Kind == EventKind.Destroyed && e.Other >= 0 && world.SideOf(e.Other) == ours; // the sea or a third side can do it too
                 _fallen.Enqueue((tick, owner, fallen.Cost, fallen.Mover is not (Mover.Foot or Mover.Fixed), byUs));

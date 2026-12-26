@@ -162,7 +162,7 @@ public partial class Battle
 
     /// <summary>The cell of a place on the ground.</summary>
     public int CellOf(Vector3 place) => CellAt(place);
-    private int CellAt(Vector3 place) => Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
+    private int CellAt(Vector3 place) => BesidePlace(Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)));
 
     /// <summary>An order given on the minimap.</summary>
     public void OrderToPlace(Vector3 place, bool queue)
