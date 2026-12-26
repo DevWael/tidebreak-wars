@@ -114,6 +114,16 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
 
+Since the big arsenal each country also has **a defence of its own**, which comes on top of those of its union. [arsenal.md](arsenal.md) says what each is for, and [armies.md](armies.md) has the numbers.
+
+| Country | Defence | Country | Defence |
+| --- | --- | --- | --- |
+| United States | Pulse Array: switches machines off | Russia | Winter Tower: slows, freezes |
+| France | Vanishing Gun: hides under the ground | China | Firework Battery: rockets for sky and ground |
+| Germany | Iron Watch: four guns, stops missiles | Egypt | Pharos: a burning mirror that sees very far |
+| Pakistan | Crystal Spire: slows, pays hits back | North Korea | Tunnel Gun: two of them are joined |
+| Ukraine | Windmill Coil: lightning, makes its own power | Iran | Falcon Loft: drones that come home |
+
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.
 
 **Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Markhor 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
