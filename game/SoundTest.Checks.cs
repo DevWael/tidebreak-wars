@@ -45,7 +45,7 @@ public partial class SoundTest
             {
                 int faster = type.Ability == Ability.None ? 100 : Math.Min(100, type.Ability.Reload), tick = 1000 / Tide.TicksPerSecond;
                 string name = sounds.ShotOf(gun);
-                int gap = SoundTable.Find(name)?.Gap ?? SoundTable.Find("far")!.Gap;
+                int gap = sounds.GapOf(name);
                 if (gap >= gun.Reload * tick * faster / 100) silent.Add($"{type.Id} {gun.Id} fires every {gun.Reload * tick * faster / 100} ms, {name} waits {gap}");
                 if (gun.Volley > 1 && gap >= 2 * gun.Spacing * tick) silent.Add($"a volley of {gun.Id}: {name} waits {gap}");
             }
