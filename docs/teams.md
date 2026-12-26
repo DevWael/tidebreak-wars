@@ -57,9 +57,9 @@ PLAY has one computer against you, as always. "More players" opens a window with
 - A map has as many places as it has starts. A map with two starts has two sides, and two bases fit on each, so it has four places and two teams. With three bases on a side the third one starves: in a test on all five maps, 14 minutes of 3 against 3 on Medium left at least one player on each map without a vent. When a side gets too many, a computer changes to the other side, and the window says which one.
 - There is always somebody to fight against: the last enemy can neither be closed nor become a friend.
 - Everything is remembered in `match.cfg`, also places that a smaller map does not use. One press on a usual match forgets those. A match of one against one is exactly the match it was before.
-- With more than two starts the map shows them all in white. Who gets which one is decided when the match starts, with allies beside each other.
+- With more than two starts the map shows them all in white. Who gets which one is decided when the match starts, with allies beside each other. One against one and two against two start near each other: [maps.md](maps.md#which-start-places-a-small-match-gets).
 - The levels in the set-up itself change all computers at once. After a win "Play on" makes every enemy one level better and leaves your friends as they are. QUICK MATCH on the first screen plays the same choice again.
-- As long as no real map has eight starts, the plain practice map can be chosen for that (`MatchChoice.Open`). It goes away by itself when one is there. A map with more than two starts says on its picture for how many teams it is.
+- Only big maps can be chosen (`MatchChoice.Open`): those with more than two starts. A new player starts on Storm Coast, and so does one whose saved choice names a small map. What is said here about a map with two sides holds for small maps, which `--map=`, saved matches and tests still know. A map with more than two starts says on its picture for how many teams it is.
 
 ## When a team falls
 
