@@ -116,6 +116,9 @@ public sealed class TeamView
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
+    /// <summary>This side is out of the match. It will not look any more, so nothing waits for it to find out what has fallen.</summary>
+    internal void Leave() { for (int i = 0; i < _met.Length; i++) _gone[i] = true; }
+
     internal void Forget(int slot)
     {
         _generation[slot] = _world.Generation[slot];

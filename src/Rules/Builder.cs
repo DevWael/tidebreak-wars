@@ -654,7 +654,7 @@ public sealed partial class Builder
     {
         int best = -1;
         for (int p = 0; p < _match.Players.Length; p++)
-            if (_match.Setup.Players[p].Side != _side && !_match.Players[p].Out && _world.Map.Home(_world.StartOf(p), Mover.Land) is var home && (best < 0 || Far(from, home) < Far(from, best))) best = home;
+            if (_match.Setup.Players[p].Side != _side && !_match.IsOut(_match.Setup.Players[p].Side) && _world.Map.Home(_world.StartOf(p), Mover.Land) is var home && (best < 0 || Far(from, home) < Far(from, best))) best = home;
         return best >= 0 ? best : _world.Map.Home(_world.Map.Plan.Starts.Length == 2 ? 1 - _start : _start, Mover.Land);
     }
 

@@ -410,6 +410,7 @@ public sealed partial class World
         {
             hash.Add(_finders[side].Memory);
             hash.Add(_secondNow[side].Unit);
+            if (_secondNow[side].Unit >= 0) hash.Add((long)_secondNow[side].Goal << 32 | (uint)_secondNow[side].Arrive);
             hash.Add(_secondNow[side].Unit < 0 ? 0 : _patient[side]!.Opened);
             foreach ((int unit, int goal, int arrive) in _second[side]) { hash.Add((long)unit << 32 | (uint)goal); hash.Add(arrive); }
         }

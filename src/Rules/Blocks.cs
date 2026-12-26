@@ -63,9 +63,13 @@ internal sealed class Blocks
     public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
     public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
 
+    /// <summary>Goes up when the ground changes. Whoever searches meanwhile has to begin again.</summary>
+    public int Version { get; private set; }
+
     /// <summary>The steps of these cells have changed.</summary>
     public void Renew(int left, int top, int right, int bottom)
     {
+        Version++;
         (left, top, right, bottom) = (Math.Max(0, left) >> Shift, Math.Max(0, top) >> Shift, Math.Min(_map.Width - 1, right) >> Shift, Math.Min(_map.Height - 1, bottom) >> Shift);
         for (int lane = 0; lane < 4; lane++)
         {

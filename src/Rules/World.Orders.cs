@@ -399,6 +399,7 @@ public sealed partial class World
                     int unit = SlotOf(_searching[side].Unit);
                     // Lost, or it wants to go somewhere else now.
                     if (unit < 0 || _goal[unit] != _searching[side].Goal) { _searching[side].Unit = -1; continue; }
+                    if (finder.IsStale) { _searching[side].Unit = -1; Request(unit); continue; } // the ground has changed meanwhile
                     bool? found = finder.Go(left, _path[unit]);
                     CellsSearched += finder.Opened - before;
                     left -= finder.Opened - before + 1;
@@ -406,7 +407,7 @@ public sealed partial class World
                     _searching[side].Unit = -1;
                     if (finder.Unsure)
                     {
-                        _second[side].Enqueue((IdOf(unit), _goal[unit], found.Value ? Tick + finder.Duration : int.MaxValue));
+                        AskAgain(side, (IdOf(unit), _goal[unit], found.Value ? Tick + finder.Duration : int.MaxValue));
                         if (!found.Value) { _queued[unit] = true; _waits[unit] = _goal[unit] + 3; continue; }
                     }
                     TakeWay(unit, found.Value, finder);
@@ -447,7 +448,7 @@ public sealed partial class World
             int before = finder.Opened;
             if (now.Unit < 0)
             {
-                if (!_second[side].TryDequeue(out now)) { now.Unit = -1; return; }
+                if (!NextToLook(side, out now)) { now.Unit = -1; return; }
                 if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
                 int next = SlotOf(now.Unit);
                 finder.BeginAgain(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
@@ -456,6 +457,7 @@ public sealed partial class World
             }
             if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
             int unit = SlotOf(now.Unit);
+            if (finder.IsStale) { AskAgain(side, now); now.Unit = -1; continue; }
             bool? found = finder.Go(left, _betterWay);
             CellsSearched += finder.Opened - before;
             left -= finder.Opened - before + 1;
@@ -464,15 +466,25 @@ public sealed partial class World
             now.Unit = -1;
             if (found == false && !waited) continue; // it has the best already
             int goal = _goal[unit], here = CellOf(unit);
-            if (found == true) _finders[side].Learn(finder, Tick);
-            // The others of its group want the same.
-            for (int i = 0; i < Count; i++)
+            bool leads = found == true && finder.Leads, safe = Map.IsSafe(side, Kind[unit], here);
+            if (leads) _finders[side].Learn(finder, Tick);
+            // The others of its group want the same. Where there is no way, only for those who stand on the same kind of ground: who is safe can wait for the tide.
+            for (int i = 0; i < Count && (leads || found == false); i++)
             {
                 if (i == unit || !Alive[i] || Team[i] != side || Type[i] != Type[unit] || _goal[i] < 0 || !IsBeside(_goal[i], goal) || !IsBeside(CellOf(i), here)) continue;
-                if (_waits[i] > 0) { StopWaiting(i); if (found == true) Request(i); else { _path[i].Clear(); TakeWay(i, false, finder); } }
-                else if (found == true && IsMoving(i)) Request(i);
+                if (_waits[i] > 0 && leads) { StopWaiting(i); Request(i); }
+                else if (_waits[i] > 0) { if (Map.IsSafe(side, Kind[i], CellOf(i)) == safe) { StopWaiting(i); _path[i].Clear(); TakeWay(i, false, finder); } }
+                else if (leads && IsMoving(i)) Request(i);
             }
             if (waited) StopWaiting(unit);
+            else
+            {
+                // It has driven on since the search began, so it must not go back to where the new way begins.
+                if (leads) { Request(unit); continue; }
+                int near = NearestStop(unit);
+                if (near < 0) continue;
+                _betterWay.RemoveRange(0, near);
+            }
             _path[unit].Clear();
             _path[unit].AddRange(_betterWay);
             TakeWay(unit, found.Value, finder);
@@ -481,6 +493,44 @@ public sealed partial class World
         void GiveUp(int id) { if (SlotOf(id) is >= 0 and var i && _waits[i] != _goal[i] + 3) StopWaiting(i); }
         bool Holds((int Unit, int Goal, int Arrive) of) => SlotOf(of.Unit) is >= 0 and var i && _goal[i] == of.Goal && (of.Arrive == int.MaxValue ? _waits[i] > 0 : IsMoving(i));
         bool IsBeside(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) <= GroupReach && Math.Abs(a / Map.Width - b / Map.Width) <= GroupReach;
+    }
+
+    /// <summary>The stop of the better way that a unit stands at, or -1 when it is not on that way.</summary>
+    private int NearestStop(int unit)
+    {
+        int here = CellOf(unit), best = -1, nearest = 3;
+        for (int n = 0; n < _betterWay.Count; n++)
+        {
+            int cell = _betterWay[n].Cell, far = Math.Max(Math.Abs(cell % Map.Width - here % Map.Width), Math.Abs(cell / Map.Width - here / Map.Width));
+            if (far < nearest) (nearest, best) = (far, n);
+        }
+        return best;
+    }
+
+    /// <summary>Puts a unit in the queue for a second look, once: who asks again keeps its place.</summary>
+    private void AskAgain(int side, (int Unit, int Goal, int Arrive) ask)
+    {
+        if (_secondNow[side] is var now && now.Unit == ask.Unit && now.Goal == ask.Goal && now.Arrive == int.MaxValue == (ask.Arrive == int.MaxValue) && _patient[side] is { IsStale: false }) return;
+        bool there = false;
+        for (int n = _second[side].Count; n > 0; n--)
+        {
+            var next = _second[side].Dequeue();
+            if (next.Unit == ask.Unit) { if (there) continue; (next, there) = (ask, true); }
+            _second[side].Enqueue(next);
+        }
+        if (!there) _second[side].Enqueue(ask);
+    }
+
+    /// <summary>The next one for a second look: first those who have no way at all and stand.</summary>
+    private bool NextToLook(int side, out (int Unit, int Goal, int Arrive) next)
+    {
+        next = (-1, 0, 0);
+        for (int n = _second[side].Count; n > 0; n--)
+        {
+            var one = _second[side].Dequeue();
+            if (next.Unit < 0 && one.Arrive == int.MaxValue) next = one; else _second[side].Enqueue(one);
+        }
+        return next.Unit >= 0 || _second[side].TryDequeue(out next);
     }
 
     private const int GroupReach = 40;              // cells

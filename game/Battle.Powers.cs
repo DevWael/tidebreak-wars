@@ -18,6 +18,7 @@ public partial class Battle
     private TargetArea _aim = null!;
     private readonly ColorRect _flash = new() { Color = new Color(1, 0.97f, 0.90f, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
     private int _minuteTold = -1;
+    private readonly HashSet<int> _told = []; // with several enemies: the players whose last minute was told
 
     private void SetUpStrikes()
     {
@@ -125,13 +126,26 @@ public partial class Battle
     /// <summary>A minute before the enemy can strike everybody is told once.</summary>
     private void TellCountdowns()
     {
-        PowerState? enemy = Now.Powers.FirstOrDefault(p => p.Team != Side && (p.Left > 0 || !Sides.Many));
-        if (Sides.Many) enemy = Now.Powers.Where(p => p.Team != Side && p.Left > 0).MinBy(p => p.Left);
-        if (enemy == null || enemy.Left > 60 * Tide.TicksPerSecond) { _minuteTold = -1; return; }
-        if (_minuteTold >= 0 || enemy.Left == 0) return;
+        PowerState? enemy;
+        if (Sides.Many)
+        {
+            // Several enemies count at the same time, so each player is told of by himself.
+            _told.RemoveWhere(player => !Now.Powers.Any(p => p.Player == player && IsNear(p)));
+            enemy = Now.Powers.Where(p => p.Team != Side && IsNear(p) && !_told.Contains(p.Player)).MinBy(p => p.Left);
+            if (enemy == null) return;
+            _told.Add(enemy.Player);
+        }
+        else
+        {
+            enemy = Now.Powers.FirstOrDefault(p => p.Team != Side);
+            if (enemy == null || !IsNear(enemy) && enemy.Left > 0) { _minuteTold = -1; return; }
+            if (_minuteTold >= 0 || enemy.Left == 0) return;
+        }
         _minuteTold = Now.Tick;
         _sounds.Voices.Announce("strike_soon");
         Announce($"{Sides.Enemy(enemy.Team)} can strike in one minute", Look.Danger);
+
+        static bool IsNear(PowerState p) => p.Left > 0 && p.Left <= 60 * Tide.TicksPerSecond;
     }
 
     private string NameOf(int type) => Match.World.Types[type].Name;

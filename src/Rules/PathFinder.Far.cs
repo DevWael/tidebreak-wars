@@ -80,7 +80,7 @@ public sealed partial class PathFinder
     private List<(int Cell, int Time, bool Waited)> _trail = [], _bestTrail = [];
 
     /// <summary>A number for what the last search has left behind for the next one.</summary>
-    internal long Memory => _leadWay.Count == 0 ? 0 : ((long)_lead.Start << 40 ^ (long)_lead.Goal << 20 ^ _leadUntil) * 31 + _lead.Duration;
+    internal long Memory => _leadWay.Count == 0 ? 0 : ((((long)_lead.Start << 40 ^ (long)_lead.Goal << 20 ^ _leadUntil) * 31 + _lead.Duration) * 31 + _lead.Tick) * 31 + ((int)_lead.Tread << 20 | _lead.Speed);
 
     /// <summary>For measuring: what the search over the blocks expected, in ticks, and how often it had to look at all cells.</summary>
     internal int Expected { get; private set; }
@@ -100,8 +100,15 @@ public sealed partial class PathFinder
     private const int SecondLook = 200_000;          // cells it looks at to find a better way than the one it has
     private const int LeadHolds = 5 * Tide.TicksPerSecond, LeadFrom = 80, LeadBeside = 40; // cells
 
+    /// <summary>The way it has found is long enough for others to follow.</summary>
+    internal bool Leads { get; private set; }
+    /// <summary>The ground has changed since the search began, so what it knows of the blocks is not true any more.</summary>
+    internal bool IsStale => map.Blocks is { } blocks && blocks.Version != _version;
+    private int _version;
+
     private void BeginFar(int known)
     {
+        (Leads, _version) = (false, map.Blocks!.Version);
         _notes.Clear();
         _best = _late = _limit = int.MaxValue;
         Unsure = _cut = false;
@@ -561,6 +568,7 @@ public sealed partial class PathFinder
             {
                 _lead = (team, tread, speed, _wades, start, goal, tick, Duration);
                 _leadUntil = tick + LeadHolds;
+                Leads = true;
                 _leadWay.Clear();
                 _leadWay.AddRange(_trail);
             }

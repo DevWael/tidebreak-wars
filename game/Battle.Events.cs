@@ -182,8 +182,8 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot, 60);
                 _sounds.Excite(0.12f);
-                if (!IsEnemy(happened.Unit) && !Now.Out[Side]) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
-                if (!IsEnemy(happened.Unit) && !Now.Out[Side]) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
             case EventKind.Capturing:
                 _sounds.PlayAt("capture", Now.Place[happened.Unit], 400);
