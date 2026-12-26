@@ -142,6 +142,9 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>For tests and pictures: a player has a place from now on.</summary>
+    internal void HandTo(Landmark place, int player) => GivePlace(place, player);
+
     /// <summary>The one who held it is out. An ally goes on with it, or it is free again.</summary>
     private void FindHeir(Landmark place)
     {
