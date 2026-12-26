@@ -20,7 +20,7 @@ public sealed class SaveShelf(string folder, string game, string build)
     public const int Autos = 5;
     private const int MostEnded = 500;
     private const long Largest = 1 << 29;
-    private const string Quick = "quick" + Ending, KeyFile = "key", EndedFile = "ended.txt";
+    private const string Quick = "quick" + Ending, KeyFile = "key", EndedFile = "ended.txt", ReachedFile = "reached.txt";
 
     private readonly Lock _lock = new();
     private byte[]? _key;
@@ -81,8 +81,9 @@ public sealed class SaveShelf(string folder, string game, string build)
 
     /// <summary>Saves a match. It takes a moment, so call it beside the drawing.</summary>
     /// <param name="head">The version, the build and the time are filled in here.</param>
+    /// <param name="spare">A file that stays as it is: the save that is being loaded just now.</param>
     /// <returns>A sentence about what went wrong, or null.</returns>
-    public string? Save(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen)
+    public string? Save(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, string? spare = null)
     {
         try
         {
@@ -96,7 +97,11 @@ public sealed class SaveShelf(string folder, string game, string build)
             }
             // Packing takes the longest. Meanwhile others can use the shelf: the list of saves is read by the menu.
             byte[] file = SaveFile.Pack(head, picture, match, screen, key);
-            lock (_lock) Put(head.Kind switch { SaveKind.Quick => Quick, SaveKind.Auto => NextAuto(), _ => FileOf(head.Name) }, file);
+            lock (_lock)
+            {
+                Put(head.Kind switch { SaveKind.Quick => Quick, SaveKind.Auto => NextAuto(head.Match, spare), _ => FileOf(head.Name) }, file);
+                Reach(head.Match, head.Tick, head.WentBack);
+            }
             return null;
         }
         catch (Exception problem) when (Expected(problem))
@@ -125,12 +130,23 @@ public sealed class SaveShelf(string folder, string game, string build)
         return free;
     }
 
-    // First one that is free or broken, then the oldest.
-    private string NextAuto() => Enumerable.Range(1, Autos).Select(n => $"auto-{n}{Ending}").MinBy(name =>
+    // First a file that is free or broken. Then the oldest of those that nobody misses: another save by itself of the same match
+    // is newer, or the match is over. So a match that was left a while ago is not pushed out by one that goes on for long.
+    private string NextAuto(string match, string? spare)
     {
-        SaveEntry entry = Look(name);
-        return entry.Trouble == SaveTrouble.Unreadable ? (long.MaxValue, default) : entry is { Trouble: SaveTrouble.None, Head: { } head } ? (head.Number, head.Saved) : (-1, default(DateTime));
-    })!;
+        string[] ended;
+        try { ended = EndedMatches(); } catch (Exception problem) when (Expected(problem)) { ended = []; }
+        SaveEntry[] all = [.. Enumerable.Range(1, Autos).Select(n => Look($"auto-{n}{Ending}"))];
+        SaveEntry[] whole = [.. all.Where(e => e is { Trouble: SaveTrouble.None, Head: not null })];
+        return all.Where(e => e.File != spare).MinBy(e => e switch
+        {
+            { Trouble: SaveTrouble.Unreadable } => (4, 0L),
+            { Trouble: not SaveTrouble.None } => (0, 0L),
+            _ when ended.Contains(e.Head!.Match) || whole.Any(o => o.Head!.Match == e.Head.Match && o.Head.Number > e.Head.Number) => (1, e.Head.Number),
+            _ when e.Head.Match == match => (2, e.Head.Number),
+            _ => (3, e.Head.Number),
+        })!.File;
+    }
 
     private SaveEntry Look(string name)
     {
@@ -191,9 +207,12 @@ public sealed class SaveShelf(string folder, string game, string build)
                 (SaveTrouble trouble, SaveHead? head, byte[] match, byte[] screen) = SaveFile.Open(File.ReadAllBytes(path), Key(), build);
                 if (trouble != SaveTrouble.None) return Not(trouble, Look(name).Head);
                 // Whoever has been further in this match goes back now.
-                int furthest = List().Where(e => e.Head?.Match == head!.Match).Select(e => e.Head!.Tick).Append(head!.Tick).Max();
+                (int furthest, int times) = Reached(head!.Match);
+                furthest = List().Where(e => e.Head?.Match == head.Match).Select(e => e.Head!.Tick).Append(furthest).Max();
                 if (running == head.Match) furthest = Math.Max(furthest, reached);
-                return (null, furthest > head.Tick ? head with { WentBack = head.WentBack + 1 } : head, match, screen);
+                times = Math.Max(times, head.WentBack) + (furthest > head.Tick ? 1 : 0);
+                Reach(head.Match, furthest, times);
+                return (null, head with { WentBack = times }, match, screen);
             }
             catch (Exception problem) when (Expected(problem)) { return Not(SaveTrouble.Unreadable); }
         }
@@ -222,6 +241,36 @@ public sealed class SaveShelf(string folder, string game, string build)
             catch (Exception problem) when (Expected(problem)) { }
             foreach (SaveEntry entry in List()) if (entry.Head is { Kind: SaveKind.Auto } head && head.Match == match) Delete(entry.File);
         }
+    }
+
+    // How far each match has come and how often somebody went back in it. The saves alone do not know: the player may delete them.
+    private Dictionary<string, (int Tick, int Times)> AllReached()
+    {
+        var all = new Dictionary<string, (int, int)>();
+        string path = Path.Combine(folder, ReachedFile);
+        if (File.Exists(path) && new FileInfo(path).Length < 1 << 20)
+            foreach (string line in File.ReadAllLines(path))
+                if (line.Split(' ') is [var match, var tick, var times] && int.TryParse(tick, out int t) && int.TryParse(times, out int n) && t >= 0 && n >= 0) all[match] = (t, n);
+        return all;
+    }
+
+    private (int Tick, int Times) Reached(string match)
+    {
+        try { return AllReached().GetValueOrDefault(match); }
+        catch (Exception problem) when (Expected(problem)) { return default; }
+    }
+
+    private void Reach(string match, int tick, int times)
+    {
+        try
+        {
+            Dictionary<string, (int Tick, int Times)> all = AllReached();
+            (int Tick, int Times) old = all.GetValueOrDefault(match), now = (Math.Max(old.Tick, tick), Math.Max(old.Times, times));
+            if (now == old) return;
+            all.Remove(match);
+            Put(ReachedFile, System.Text.Encoding.ASCII.GetBytes(string.Join("\n", all.Select(a => (a.Key, a.Value)).TakeLast(MostEnded - 1).Append((match, now)).Select(a => $"{a.Item1} {a.Item2.Tick} {a.Item2.Times}"))));
+        }
+        catch (Exception problem) when (Expected(problem)) { } // the save itself is there, and that is what counts
     }
 
     private string[] EndedMatches()

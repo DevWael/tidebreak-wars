@@ -21,7 +21,16 @@ public class StateTests
     }
 
     [Fact]
-    public void Nothing_of_a_match_lies_outside_of_it() => Assert.Equal([], Layout.Loose());
+    public void Nothing_of_a_match_lies_outside_of_it()
+    {
+        Assert.Equal([], Layout.Loose());
+        // A read-only list can still be filled. So all of them are compared before and after a match.
+        Dictionary<string, ulong> before = Layout.Shared();
+        foreach (MatchMode mode in Enum.GetValues<MatchMode>()) Play(MatchSetup.Duel(6, BotLevel.Admiral, BotLevel.Hard).With("usa", "russia") with { Mode = mode }, 3000);
+        Assert.Equal(before, Layout.Shared());
+        Assert.Contains("Catalogue.Standard", before.Keys);
+        Assert.Equal([], before.Where(b => b.Value == 0).Select(b => b.Key).Except(["MapFile._options"]));
+    }
 
     /// <summary>Changes every field of a real match, one after the other, and looks whether the comparison names it and the save brings it back.</summary>
     [Theory]
@@ -132,7 +141,6 @@ public class StateTests
             ["aircraft in the air"] = () => Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.Kind[i] == Mover.Air),
             ["a slot that is used again"] = () => world.Generation.Any(g => g > 0),
             ["wrecks"] = () => match.Wrecks.Count > 0,
-            ["a strike under way"] = () => match.Strikes.Count > 0,
         };
         var copies = new List<(string What, int From, Match Match)>();
         for (int t = 0; t < 14 * 1200 && match.Winner < 0 && (moments.Count > 0 || copies.Count > 0); t++)
@@ -152,6 +160,40 @@ public class StateTests
         }
         foreach (var copy in copies) Same(match, copy.Match, $"after {copy.What}");
         Assert.True(moments.Count == 0, $"never seen: {string.Join(", ", moments.Keys)}");
+    }
+
+    public static TheoryData<string> Weapons => [.. Power.All.Select(p => p.Id)];
+
+    /// <summary>Every weapon of mass destruction, saved on its way and at work.</summary>
+    [Theory]
+    [MemberData(nameof(Weapons))]
+    public void A_strike_goes_on(string id)
+    {
+        Power power = Power.All.First(p => p.Id == id);
+        var match = new Match(Today.Bases(1).With(power.Nuclear ? "france" : power.Country, power.Country == "usa" ? "france" : "usa"));
+        MatchState state = MatchState.Begin(match);
+        Catalogue types = match.World.Types;
+        int home = Today.Home(0, Mover.Land), theirs = Today.Home(1, Mover.Land), type = types.Find(id);
+        for (int n = 0; n < 2; n++) match.World.Add(types.Find("fusion-plant"), 0, home - 20 + (n * 14 - 7) * Grid.Width);
+        match.World.Add(type, 0, Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => Grid.Between(c, home)).First(c => Grid.Between(c, home) > 40_000L * 40_000));
+        for (int t = 0; t < 30; t++) match.Step();
+        match.Players[0].Charge = Power.FirstCharge;
+        // A wave needs the sea, so it has to be Flood.
+        while (match.World.Tick < (power.Works == Works.Wave ? Tide.FloodAt : 40)) match.Step();
+        int[] cells = [.. Enumerable.Range(0, Math.Max(1, power.Clicks)).Select(n => theirs + n * 6)];
+        match.Give(new Command(0, OrderKind.Strike, cells[0], -1, power.Aim == Aim.Places ? cells : [], CellEnd: cells.Length > 1 ? cells[1] : -1, Type: type));
+        match.Step();
+        Strike strike = Assert.Single(match.Strikes);
+        var copies = new List<Match>();
+        int end = power.Warning + power.Lasts + 400;
+        for (int t = 1; t <= end; t++)
+        {
+            if (t == power.Warning / 2 || t == power.Warning + Math.Max(1, power.Lasts / 2)) copies.Add(MatchState.Load(state.Save()).Match);
+            match.Step();
+            foreach (Match copy in copies) copy.Step();
+        }
+        Assert.Equal(2, copies.Count);
+        foreach (Match copy in copies) Same(match, copy, $"after {id}");
     }
 
     /// <summary>What a replay needs: a state without orders and without computers, and the orders of the whole match.</summary>
@@ -219,14 +261,15 @@ public static class StateKinds
         SeaSpeed[] seas = Enum.GetValues<SeaSpeed>();
         int n = 0;
         // Every map with and without bases, and over all of them every sea and every number of players.
-        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only) kinds.Add(map.Title, mode, seas[n % seas.Length], 2 + n % 5); n++; }
+        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only) kinds.Add(map.Title, mode, seas[n % seas.Length], map.Starts.Length > 2 ? 8 : 2 + n % 5); n++; }
         return kinds;
     }
 
     public static void Plays(string map, MatchMode mode, SeaSpeed sea, int players)
     {
+        int sides = map == Map.PracticeEight ? players : MapFile.Plan(map).Starts.Length; // everybody for himself on the largest map, and teams on the others
         string[] countries = [.. Country.All.Select(c => c.Id)];
-        PlayerSetup[] all = [.. Enumerable.Range(0, players).Select(n => new PlayerSetup((byte)(n % 2), (BotLevel)((n + players) % 4), Country: countries[(n * 3 + players) % countries.Length]))];
+        PlayerSetup[] all = [.. Enumerable.Range(0, players).Select(n => new PlayerSetup((byte)(n % sides), (BotLevel)((n + players) % 4), Country: countries[(n * 3 + players) % countries.Length]))];
         var match = new Match(new MatchSetup(77 + (ulong)players, all, Map: map, Mode: mode, Sea: sea));
         MatchState state = MatchState.Begin(match);
         // Loaded copies of three moments go on beside the match that was never saved.

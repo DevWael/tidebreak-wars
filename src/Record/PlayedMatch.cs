@@ -28,9 +28,9 @@ public sealed record PlayedMatch
     public string Game { get; init; } = "";
     public ulong Seed { get; init; }
     /// <summary>A number drawn by chance when the match began, or nothing for matches from before there were saves. Whoever loads a save and plays it to its end again has a match with the same number, and that counts once only.</summary>
-    public string Id { get; init; } = "";
+    public string? Id { get; init; }
     /// <summary>How often the player loaded an earlier moment of this match. Such a match counts, but it sets no best time.</summary>
-    public int WentBack { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int WentBack { get; init; }
     /// <summary>The kind of match: the name of a <see cref="MatchMode"/>. Later kinds bring names of their own.</summary>
     public string Kind { get; init; } = "";
     /// <summary>The title of the map.</summary>
@@ -89,7 +89,7 @@ public sealed record PlayedMatch
     /// <summary>Reads the facts from a match that is over, or from one that goes on without the player: his team is out, so he has lost.</summary>
     /// <param name="deeds">What a witness of the whole match has seen, or null.</param>
     /// <param name="mostVents">By the number of the team, how many vents it held at once at its best. What is missing is saved as not known.</param>
-    public static PlayedMatch Of(Match match, int me, int[] mostVents, DateTime ended, string game, int orders, PlayedDeeds? deeds = null, string id = "", int wentBack = 0)
+    public static PlayedMatch Of(Match match, int me, int[] mostVents, DateTime ended, string game, int orders, PlayedDeeds? deeds = null, string? id = null, int wentBack = 0)
     {
         if (match.Winner < 0 && !match.IsOut(match.Setup.Players[me].Side)) throw new ArgumentException("The match is not over.");
         MatchSetup setup = match.Setup;
@@ -121,7 +121,7 @@ public sealed record PlayedMatch
 
     internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
-        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && (object?)Id is not null && Id.Length <= 64 && WentBack >= 0
+        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && Id is null or { Length: <= 64 } && WentBack >= 0
         && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0 && Deeds?.MakesSense != false
         && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents is null or >= 0 && t.Points >= 0);
 }

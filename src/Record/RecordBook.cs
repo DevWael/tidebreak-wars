@@ -60,8 +60,8 @@ public sealed class RecordBook
     // A match that was loaded and played to its end again has another time, but the same number. The first end is the one that counts.
     private bool IsNew(PlayedMatch match)
     {
-        if (match.Id != "" && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return false;
-        if (match.Id != "") _ids.Add(match.Id);
+        if (match.Id != null && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return false;
+        if (match.Id != null) _ids.Add(match.Id);
         return true;
     }
 

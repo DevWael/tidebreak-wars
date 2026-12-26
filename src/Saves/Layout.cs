@@ -50,5 +50,26 @@ public static class Layout
     /// <summary>Static fields of the rules that can change. A match may not keep anything there, because no save and no second match would know.</summary>
     public static string[] Loose() => [.. typeof(Match).Assembly.GetTypes().Where(t => !t.Name.StartsWith('<'))
         .SelectMany(t => t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-        .Where(f => !f.IsLiteral && !f.IsInitOnly).Select(f => $"{f.DeclaringType!.Name}.{Fields.NameOf(f)}")];
+        .Where(f => !f.IsLiteral && !f.IsInitOnly).Select(f => $"{f.DeclaringType!.Name}.{Fields.NameOf(f)}").Where(f => !LeftOut.Statics.ContainsKey(f))];
+
+    /// <summary>What is in the tables that all matches share, each as a number. They can be read-only and still change inside. A table that cannot be looked into has the number 0.</summary>
+    public static Dictionary<string, ulong> Shared()
+    {
+        var all = new Dictionary<string, ulong>();
+        foreach (Type type in typeof(Match).Assembly.GetTypes().Where(t => !t.Name.StartsWith('<') && !t.ContainsGenericParameters))
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => f.IsInitOnly && !Fields.IsPlain(f.FieldType) && f.FieldType != typeof(string)))
+                all[$"{type.Name}.{Fields.NameOf(field)}"] = (ulong)typeof(Layout).GetMethod(nameof(PrintOf), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(field.FieldType).Invoke(null, [field.GetValue(null)])!;
+        return all;
+    }
+
+    private static ulong PrintOf<T>(T value)
+    {
+        try
+        {
+            var pen = new Pen();
+            Form<T>.The.Write(pen, ref value);
+            return Origin.Print(pen.Written) | 1;
+        }
+        catch (Exception problem) when (problem is NotSupportedException or TypeInitializationException) { return 0; }
+    }
 }

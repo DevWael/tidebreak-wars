@@ -104,6 +104,28 @@ public sealed class SaveTests : IDisposable
     }
 
     [Fact]
+    public void A_match_that_was_left_is_not_pushed_out_by_another()
+    {
+        for (int n = 1; n <= 3; n++) Put(kind: SaveKind.Auto, match: "left", tick: n);
+        for (int n = 10; n < 30; n++) Put(kind: SaveKind.Auto, match: "long", tick: n);
+        Assert.Equal(3, Assert.Single(_shelf.List(), e => e.Head!.Match == "left").Head!.Tick);
+        Assert.Equal([29, 28, 27, 26], _shelf.List().Where(e => e.Head!.Match == "long").Select(e => e.Head!.Tick));
+        // Five matches that were left, and a sixth: the one that was left first goes.
+        foreach (string match in (string[])["a", "b", "c", "d"]) Put(kind: SaveKind.Auto, match: match, tick: 50);
+        Assert.Equal(["a", "b", "c", "d", "long"], _shelf.List().Select(e => e.Head!.Match).Order());
+    }
+
+    [Fact]
+    public void The_save_that_is_loaded_is_not_the_one_that_makes_room()
+    {
+        for (int n = 1; n <= SaveShelf.Autos; n++) Put(kind: SaveKind.Auto, match: $"M{n}", tick: n);
+        SaveEntry oldest = _shelf.List()[^1];
+        Assert.Null(_shelf.Save(Head(kind: SaveKind.Auto, match: "running", tick: 70), Picture, Match, Screen, oldest.File));
+        Assert.Contains(_shelf.List(), e => e.File == oldest.File && e.Head!.Match == oldest.Head!.Match);
+        Assert.Contains(_shelf.List(), e => e.Head!.Match == "running");
+    }
+
+    [Fact]
     public void Going_on_is_offered_until_the_match_is_over()
     {
         Assert.Null(_shelf.Newest());
@@ -122,10 +144,15 @@ public sealed class SaveTests : IDisposable
     {
         Put("early", tick: 100); Put(kind: SaveKind.Auto, tick: 500);
         string early = _shelf.Named("early")!.File, late = _shelf.Newest()!.File;
-        Assert.Equal(1, _shelf.Open(early).Head.WentBack);
         Assert.Equal(0, _shelf.Open(late).Head.WentBack);
-        Assert.Equal(1, _shelf.Open(late, "M1", 501).Head.WentBack);
-        Assert.Equal(0, _shelf.Open(late, "other", 9000).Head.WentBack);
+        Assert.Equal(1, _shelf.Open(early).Head.WentBack);
+        Assert.Equal(0, _shelf.Open(late).Head.WentBack - 1); // the match has it from now on, whichever of its saves goes on
+        Assert.Equal(2, _shelf.Open(late, "M1", 501).Head.WentBack);
+        Assert.Equal(3, _shelf.Open(late, "other", 9000).Head.WentBack); // it was at 501 once
+        // Whoever deletes the later saves has been there all the same.
+        Put("a", match: "M2", tick: 100); Put("b", match: "M2", tick: 900);
+        Assert.True(_shelf.Delete(_shelf.Named("b")!.File));
+        Assert.Equal([1, 2], new[] { 1, 2 }.Select(_ => Shelf().Open(_shelf.Named("a")!.File).Head.WentBack));
     }
 
     // ---- What must be refused ----
