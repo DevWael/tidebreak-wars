@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker }
 
     private readonly Match _match;
     private readonly World _world;
@@ -121,7 +121,7 @@ public sealed partial class Builder
         _theirs.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i]) continue;
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace) continue; // the guns of a fort look after themselves
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
@@ -143,6 +143,7 @@ public sealed partial class Builder
         SendHackers();
         Mend();
         SendRunners();
+        SeekPlaces();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
         if (_habits.Thrifty) Raid();

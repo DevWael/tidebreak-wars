@@ -309,7 +309,7 @@ public sealed partial class Builder
         for (int round = strong ? 0 : 1; round < 2 && best < 0; round++)
             foreach ((int enemy, int at) in Enemies())
             {
-                if (_world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsBuilding: true } type) continue;
+                if (_world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsBuilding: true, IsOfPlace: false } type) continue;
                 if (round == 0 ? !type.IsCore : type.Damage > 0 && !strong) continue;
                 long far = Far(from, at);
                 if (far >= nearest || !CanReach(at, ships)) continue;
