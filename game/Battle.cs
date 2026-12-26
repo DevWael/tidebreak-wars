@@ -83,7 +83,7 @@ public partial class Battle : Node3D
         if (!open) Fog = new Fog(Map);
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
-        (_units, _buildings, _effects, _missiles, _pontoons) = (new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
+        (_domes, _units, _buildings, _effects, _missiles, _pontoons) = (new DomeModels(land), new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
@@ -108,6 +108,7 @@ public partial class Battle : Node3D
         AddChild(_buildings);
         AddChild(_pontoons);
         AddChild(_missiles);
+        AddChild(_domes);
         AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D

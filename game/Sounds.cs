@@ -118,7 +118,7 @@ public partial class Sounds : Node3D
     {
         "lance-guns" => "bolt",
         "flak-guns" => "flak",
-        _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", Flight.Torpedo => "torpedo", _ => "naval" },
+        _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam or Flight.Lightning => "laser", Flight.Flame => "flame", Flight.Torpedo => "torpedo", _ => "naval" },
     });
     public string ImpactOf(Weapon gun, bool struck) => gun.Blast <= 3000 && gun.Flight != Flight.Instant && !struck ? "splash" : Named($"impact_{gun.Id}", gun.Blast > 3000 ? "blast" : gun.Flight == Flight.Instant ? "ping" : "hit");
     public string LaunchOf(Power power) => Named($"launch_{power.Id}", power.Works == Works.Wave ? "gates" : "launch");

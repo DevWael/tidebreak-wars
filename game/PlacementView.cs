@@ -67,6 +67,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         int[] cells = [.. Map.Under(type, Battle.PlaceCell)];
         if (cells.Length > 0) PaintFoot(cells.Min(c => c % Map.Width) * 2, cells.Min(c => c / Map.Width) * 2, cells.Max(c => c % Map.Width) * 2 + 2, cells.Max(c => c / Map.Width) * 2 + 2, fine ? Good : Danger, 0);
+        foreach (float reach in Battle.ReachesOf(type)) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, reach, new Color(Sea, 0.8f));
         if (type.Damage > 0) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000f, new Color(Bad, 0.7f));
     }
 

@@ -116,6 +116,17 @@ public sealed class Snapshot
     /// <summary>For an enemy building in sight: ticks until its new passwords are old, and whether a jammer that the player sees keeps hackers out.</summary>
     public readonly int[] Passwords = new int[Capacity];
     public readonly bool[] Sealed = new bool[Capacity];
+    /// <summary>What a unit suffers from: a bit for each look of a condition, and how much of its speed is gone, from 0 to 1.</summary>
+    public readonly int[] Ails = new int[Capacity];
+    public readonly float[] Drag = new float[Capacity];
+    /// <summary>Of a dome: what is left in its store, from 0 to 1, and whether it stands. It does not while it charges from nothing.</summary>
+    public readonly float[] Store = new float[Capacity];
+    public readonly bool[] Dome = new bool[Capacity];
+    /// <summary>What a beam has gained on its target, and a building by its neighbours, in percent.</summary>
+    public readonly int[] Heat = new int[Capacity], Gain = new int[Capacity];
+    /// <summary>A gun that lies under the ground now.</summary>
+    public readonly bool[] Down = new bool[Capacity];
+    public bool Suffers(int i, ConditionLook look) => (Ails[i] & 1 << (int)look) != 0;
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -201,7 +212,16 @@ public sealed class Snapshot
             Auto[i] = world.Auto[i];
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
+            Ails[i] = 0;
+            Drag[i] = world.DragOf(i) / 100f;
+            Heat[i] = world.HeatOf(i);
+            if (Kind[i] != Mover.Fixed) continue;
+            (Store[i], Dome[i], Down[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i), world.IsDown(i));
+            (int harder, int farther, _) = world.BondOf(i);
+            Gain[i] = harder + farther;
         }
+        foreach (Suffering one in world.Sufferings)
+            if (world.SlotOf(one.Unit) is >= 0 and var slot && Alive[slot] && Tick < one.Until) Ails[slot] |= 1 << (int)world.Types.Conditions[one.What].Look;
         if (Owner.Length != match.Owner.Length) (Owner, Taker, Capture, Contested, Found) = (new int[match.Owner.Length], new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);
         for (int v = 0; v < Owner.Length; v++)
         {
