@@ -94,6 +94,7 @@ public sealed partial class Builder
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
         // On a map for many the computers do not all think in the same tick.
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? player * _habits.Reaction / match.Players.Length : 0);
+        _gathers = new bool[slots];
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
         _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
@@ -535,6 +536,7 @@ public sealed partial class Builder
             long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
+            if (_presses && type.IsCore) worth *= Knob(6, 2);
             worth -= Flak(from, at) * 6L / 10 / Math.Max(1, ready.Length);
             if (worth > most) (most, best) = (worth, enemy);
         }

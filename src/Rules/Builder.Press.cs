@@ -96,11 +96,79 @@ public sealed partial class Builder
         int best = -1, most = Follows;
         foreach (int i in _mine)
         {
-            if (_role[i] != Post.Attacker || _world.Kind[i] == Mover.Ship || _world.DistanceBetween(i, group[0]) is var way && (way < near || way > far)) continue;
+            if (_role[i] != Post.Attacker || _gathers[i] || _world.Kind[i] == Mover.Ship || _world.DistanceBetween(i, group[0]) is var way && (way < near || way > far)) continue;
             int strength = Strength(_mine.Where(o => _role[o] == Post.Attacker && _world.Kind[o] != Mover.Ship && _world.DistanceBetween(o, i) < near));
             if (strength > most) (most, best) = (strength, _world.CellOf(i));
         }
         return best;
+    }
+
+    /// <summary>
+    /// Attackers who stand at something that makes buildings or units, and are clearly stronger than those who defend it,
+    /// shoot at that and not at whatever is nearest. Everything else can be built again as long as it stands.
+    /// </summary>
+    private void Storm(int[] away)
+    {
+        const long near = 65_000L * 65_000;
+        foreach ((int enemy, int at) in Enemies())
+        {
+            if (_world.Player[enemy] != _rival || !_world.TypeOf(enemy).IsCore || !View.CanSee(enemy)) continue;
+            int[] there = [.. away.Where(i => _role[i] == Post.Attacker && Far(_world.CellOf(i), at) < near && _world.Order[i] != OrderKind.Attack && _world.Types.GunFor(_world.Type[i], _world.Type[enemy]) != null)];
+            if (there.Length == 0) continue;
+            int friends = Strength(away.Where(i => _role[i] == Post.Attacker && Far(_world.CellOf(i), at) < near)), foes = 0;
+            foreach ((int cell, int danger) in _armed) if (Far(cell, at) < near) foes += danger;
+            if (friends < 4 || friends * 2 < foes * 3) continue;
+            _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(enemy), [.. there.Select(_world.IdOf)]));
+        }
+    }
+
+    private readonly bool[] _gathers;               // attackers on the way to the assembly, or waiting there
+    private int _assembly = -1, _assemblyOf = -1, _gatheredSince = -1; // where the army gathers, against whom, and since when somebody waits there
+
+    /// <summary>
+    /// Dry ground at some distance from the place to attack, on the side from which the army comes. Whoever arrives alone
+    /// falls alone, so all go there first, in groups as they are ready, and attack together. It stays the same as long as
+    /// the rival does and nobody drives them away.
+    /// </summary>
+    private int Assembly(int target, int[] units)
+    {
+        if (_assemblyOf == _rival && _assembly >= 0 && !Guarded(_assembly) && Metres(_assembly, target) is > 150 and < 450) return CanCross(Base, _assembly, units) ? _assembly : -1;
+        int best = -1, least = int.MaxValue, region = Map.Region(Mover.Land, Base), whole = Metres(Base, target);
+        if (whole >= 400)
+            foreach (int cell in _match.Camps)
+            {
+                int left = Metres(cell, target);
+                if (left is < 200 or > 350 || Metres(Base, cell) is var way && (way + left * 2 >= least || way + left > whole * 3 / 2)) continue;
+                if (Map.Region(Mover.Land, cell) != region || Guarded(cell) || !CanCross(Base, cell, units)) continue;
+                (least, best) = (way + left * 2, cell);
+            }
+        if (best != _assembly) _gatheredSince = -1;
+        (_assembly, _assemblyOf) = (best, _rival);
+        return best;
+    }
+
+    /// <summary>Those who gather wait at the assembly until enough are there, or until they have waited for long.</summary>
+    /// <returns>The idle ones who have to be sent on.</returns>
+    private int[] Gather(int[] part)
+    {
+        if (_assembly < 0 || _assemblyOf != _rival || _rival < 0)
+        {
+            foreach (int i in part) _gathers[i] = false;
+            return part;
+        }
+        const long near = 80_000L * 80_000;
+        int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
+        if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
+        int strength = Strength(there);
+        if (strength >= Math.Clamp(FearedThere(), 15, Knob(8, 30)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 120) * Second)
+        {
+            foreach (int i in there) _gathers[i] = false;
+            _gatheredSince = -1;
+        }
+        // Who was stopped on the way goes on to the assembly.
+        int[] late = [.. part.Where(i => _gathers[i] && !there.Contains(i))];
+        if (late.Length > 0 && CanCross(_world.CellOf(late[0]), _assembly, late)) Give(OrderKind.AttackMove, _assembly, late, cautious: true);
+        return [.. part.Where(i => !_gathers[i])];
     }
 
     /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>

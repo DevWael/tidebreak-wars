@@ -222,6 +222,7 @@ public sealed partial class Builder
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
         MendHurt();
         if (_rival < 0) return;
+        if (_presses && Knob(5, 1) == 1) Storm(away);
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.
         bool still = Map.Clock.Still;
@@ -251,14 +252,16 @@ public sealed partial class Builder
         if (_presses ? !IsArmy(ready, size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
+        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= Knob(7, 3) ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
-        if (stops) target = Camp(Base, target, ready);
+        if (camp >= 0) target = camp;
+        else if (stops) target = Camp(Base, target, ready);
         if (target < 0) return;
         int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
-        foreach (int i in ready) _role[i] = Post.Attacker;
+        foreach (int i in ready) (_role[i], _gathers[i]) = (Post.Attacker, camp >= 0);
         int[] rest = _presses && land ? Float(ready) : ready;
-        if (rest.Length > 0) Send(rest, target, land && !stops);
+        if (rest.Length > 0) Send(rest, target, land && !stops && camp < 0);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(LargestFirst, _habits.Largest), _army * 5 / 4), tide, tick, _rival);
         if (land) _waited = 0;
         _attacks++;
@@ -267,7 +270,9 @@ public sealed partial class Builder
     /// <summary>Those who are out there and have nothing to do go on to the next place, or wait where it is dry.</summary>
     private void SendOn(int[] part, bool ships)
     {
-        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !part.Contains(i))];
+        if (_presses && !ships) part = Gather(part);
+        if (part.Length == 0) return;
+        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !_gathers[i] && !part.Contains(i))];
         if (fighting.Length > 2 * part.Length)
         {
             int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
