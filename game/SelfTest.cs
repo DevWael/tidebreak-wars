@@ -865,7 +865,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
-        await Until(() => view.Said != "", 30);
+        await Until(() => view.Said.Contains("Something stands here"), 60); // on a busy computer the words for the last place are still there
         string taken = view.Said;
         await Click(At(home), MouseButton.Left);
         Check("a place that is taken is refused with a reason", taken.Contains("Something stands here") && battle.Placing == plant, taken);
