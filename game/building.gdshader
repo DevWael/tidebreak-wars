@@ -6,10 +6,11 @@ shader_type spatial;
 uniform int house; // whose paint the model comes with: 0 blue, 1 red
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
-uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry), 3 two halves slide apart (silo)
+uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry), 3 two halves slide apart (silo), 4 turns and rises out of the ground
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
+uniform int mill; // 1: what spins turns around an axle that lies level, like the sails of a windmill
 
 varying flat vec3 team;
 varying flat float enemy;
@@ -39,15 +40,21 @@ void vertex() {
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	if (part == 3.0) {
 		VERTEX -= axle;
-		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.z);
+		if (mill == 1) {
+			VERTEX.xy = turned(VERTEX.xy, INSTANCE_CUSTOM.z);
+			NORMAL.xy = turned(NORMAL.xy, INSTANCE_CUSTOM.z);
+		} else {
+			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.z);
+			NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.z);
+		}
 		VERTEX += axle;
-		NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.z);
 	} else if (part > 0.5) {
 		if (moves == 1) VERTEX.y += INSTANCE_CUSTOM.x;
 		else if (moves == 2) VERTEX.x += INSTANCE_CUSTOM.x;
 		else if (moves == 3) VERTEX.x += sign(VERTEX.x) * INSTANCE_CUSTOM.x;
 		else {
-			if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+			if (moves == 4) VERTEX.y -= 3.4 * (1.0 - INSTANCE_CUSTOM.y);
+			else if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;

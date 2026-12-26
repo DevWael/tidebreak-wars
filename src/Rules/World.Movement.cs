@@ -6,6 +6,7 @@ public sealed partial class World
     /// <summary>Every two seconds a unit checks that its route still works, that it is moving and that it is safe.</summary>
     private void Think(int i)
     {
+        if (_drag[i] >= 100) { _idle[i] = 0; return; } // something holds it, so it is not stuck
         if (Kind[i] == Mover.Air) return; // the sea and the ground do not matter up there
         int cell = CellOf(i);
         Mover kind = Kind[i];
@@ -141,7 +142,8 @@ public sealed partial class World
             if (Map.IsClosed(kind, cell, Tick)) CaughtByKind[(int)kind]++;
             List<PathFinder.Stop> path = _path[i];
             SkipPassedCells(i, path);
-            if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
+            if (_stunned[i]) { }
+            else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i])
             {
                 int target = path[_next[i]].Cell;
@@ -158,6 +160,7 @@ public sealed partial class World
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
+                    speed = Dragged(i, speed);
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }

@@ -1,0 +1,6 @@
+id,name,text,on,lasts_ms,rest_ms,steps,then,speed,taken,stops,fells
+cold,Cold,Slower with every moment in the cold,infantry light heavy hull air,4000,0,12,frozen,40,100,0,0
+frozen,Frozen,Stands still and breaks easily,infantry light heavy hull air,3000,5000,0,,0,150,1,0
+off,Switched off,Does nothing until it starts again,light heavy hull air structure,4000,8000,0,,0,100,1,30
+held,Held,A harpoon holds it: it can shoot but not move,hull,2500,4000,0,,0,100,0,0
+salt,Salt,Rock salt slows everybody near it,infantry light heavy hull,1000,0,0,,60,100,0,0
