@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Saves;
@@ -19,6 +21,8 @@ internal static class LeftOut
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
         [(typeof(PathFinder), "_time")] = SearchOnly, [(typeof(PathFinder), "_parent")] = SearchOnly, [(typeof(PathFinder), "_seen")] = SearchOnly,
         [(typeof(PathFinder), "_done")] = SearchOnly, [(typeof(PathFinder), "_waited")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
+        [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
+        [(NotesPart.Notes, "_nodes")] = "NotesPart saves the pages that are in use. The rest is left from older searches",
     };
 }
 
@@ -29,12 +33,14 @@ internal abstract class Part
     public abstract void Read(Reading from, object owner);
     public abstract string? Differs(object one, object other);
 
-    public static readonly Dictionary<Type, Part> Of = new() { [typeof(PathFinder)] = new SearchPart() };
+    public static readonly Dictionary<Type, Part> Of = new() { [typeof(PathFinder)] = new SearchPart(), [NotesPart.Notes] = new NotesPart() };
 }
 
 /// <summary>
 /// A search for a way can go on over many ticks. Its tables have three entries for each cell of the map, and nearly all are
-/// left from older searches: they count only when they carry the number of the present one.
+/// left from older searches: they count only when they carry the number of the present one. On a large map the tables are
+/// empty. There the search keeps its notes on pages (PathFinder.Far.cs), for which there is NotesPart, and only the heap and
+/// the distances to the goal come from here.
 /// </summary>
 internal sealed class SearchPart : Part
 {
@@ -44,9 +50,17 @@ internal sealed class SearchPart : Part
     private static readonly At<PathFinder, long[]> _heap = Fields.At<PathFinder, long[]>("_heap");
     private static readonly At<PathFinder, int> _heapSize = Fields.At<PathFinder, int>("_heapSize"), _search = Fields.At<PathFinder, int>("_search");
 
+    private static readonly At<PathFinder, (int, int, int)[]> _field = Fields.At<PathFinder, (int, int, int)[]>("_field");
+    private static readonly FieldInfo _look = Fields.Of(typeof(PathFinder)).First(f => f.Name == "_look");
+
+    /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them.</summary>
+    private static Span<byte> FarOf(PathFinder finder) => _look.GetValue(finder)!.ToString() == "Field" ? Plain.Bytes(_field(ref finder).AsSpan()) : [];
+
     public override void Write(Pen pen, object owner)
     {
         var finder = (PathFinder)owner;
+        pen.Int(FarOf(finder).Length);
+        pen.Bytes(FarOf(finder));
         int search = _search(ref finder);
         int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
         bool[] waited = _waited(ref finder);
@@ -70,8 +84,12 @@ internal sealed class SearchPart : Part
     public override void Read(Reading from, object owner)
     {
         var finder = (PathFinder)owner;
+        int far = from.Int(), one = Plain.Bytes(new (int, int, int)[1].AsSpan()).Length;
+        if (far < 0 || far > from.Left || far % one != 0) throw new BrokenSaveException("A search for a way has a wrong size");
+        _field(ref finder) = new (int, int, int)[far / one];
+        from.Bytes(far).CopyTo(Plain.Bytes(_field(ref finder).AsSpan()));
         int length = from.Int(), cells = _map(ref finder)?.Cells ?? 0;
-        if (cells == 0 || length < cells || length > 8L * cells || length % cells != 0) throw new BrokenSaveException("A search for a way has no map");
+        if (cells == 0 || length < 0 || length > 8L * cells || length % cells != 0) throw new BrokenSaveException("A search for a way has no map");
         // A side that begins to search in the middle of a match gets its finder then.
         if (_seen(ref finder) == null)
         {
@@ -84,10 +102,11 @@ internal sealed class SearchPart : Part
         bool[] waited = _waited(ref finder);
         if (size < 0 || size > room || size > from.Left / 8 || room is < 1 or > 1 << 26 || search < 0) throw new BrokenSaveException("A search for a way has a wrong size");
         if (_heap(ref finder).Length != room) _heap(ref finder) = new long[room];
+        long states = length > 0 ? length : 8L * cells;
         for (int n = 0; n < size; n++)
         {
             long item = _heap(ref finder)[n] = from.Long();
-            if ((uint)item >= (uint)seen.Length) throw new BrokenSaveException("A search for a way leaves the map");
+            if ((uint)item >= states) throw new BrokenSaveException("A search for a way leaves the map");
         }
         for (int at = from.Int(), last = -1; at != -1; last = at, at = from.Int())
         {
@@ -106,6 +125,7 @@ internal sealed class SearchPart : Part
     {
         (var a, var b) = ((PathFinder)one, (PathFinder)other);
         int search = _search(ref a);
+        if (!FarOf(a).SequenceEqual(FarOf(b))) return "_field";
         if (!_heap(ref a).AsSpan(0, _heapSize(ref a)).SequenceEqual(_heap(ref b).AsSpan(0, _heapSize(ref b)))) return "_heap";
         for (int at = 0; search > 0 && at < _seen(ref a).Length; at++)
         {
@@ -116,4 +136,40 @@ internal sealed class SearchPart : Part
         }
         return null;
     }
+}
+
+/// <summary>The notes of a search on a large map. They lie on pages that are filled one after the other, and only those in use count.</summary>
+internal sealed class NotesPart : Part
+{
+    public static readonly Type Notes = typeof(PathFinder).GetNestedType("Notes", BindingFlags.NonPublic)!;
+    private static readonly FieldInfo _nodes = Of("_nodes"), _used = Of("_used"), _page = Of("_page");
+    private static readonly int _onPage = (int)Notes.GetField("Page", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!;
+    private static readonly Type _node = _nodes.FieldType.GetElementType()!;
+    private static readonly int _size = Marshal.SizeOf(_node); // two whole numbers
+
+    private static new FieldInfo Of(string name) => Fields.Of(Notes).First(f => f.Name == name);
+
+    private static Span<byte> InUse(object notes)
+    {
+        var nodes = (Array)_nodes.GetValue(notes)!;
+        long used = (long)((List<int>)_used.GetValue(notes)!).Count * _onPage;
+        return used <= nodes.Length ? MemoryMarshal.CreateSpan(ref MemoryMarshal.GetArrayDataReference(nodes), (int)used * _size) : throw new BrokenSaveException("The notes of a search have a wrong size");
+    }
+
+    public override void Write(Pen pen, object owner)
+    {
+        pen.Int(((Array)_nodes.GetValue(owner)!).Length);
+        pen.Bytes(InUse(owner));
+    }
+
+    public override void Read(Reading from, object owner)
+    {
+        int length = from.Int(), pages = ((int[])_page.GetValue(owner)!).Length;
+        if (length < _onPage || length % _onPage != 0 || length > Math.Max(64L, 2L * pages) * _onPage) throw new BrokenSaveException("The notes of a search have a wrong size");
+        _nodes.SetValue(owner, Array.CreateInstance(_node, length));
+        Span<byte> used = InUse(owner);
+        from.Bytes(used.Length).CopyTo(used);
+    }
+
+    public override string? Differs(object one, object other) => InUse(one).SequenceEqual(InUse(other)) ? null : "_nodes";
 }
