@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -87,7 +88,10 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 if (Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
                 VBoxContainer words = Menu.Column(line, -4, true);
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? $"Player {p + 1}", 21, Menu.Ink, Look.Strong);
-                Menu.Words(words, setup.Players[p].Computer is { } level ? $"The computer, {level}" : "You", 17, new Color("c3d5de"));
+                // Every enemy has his commander. With few of them there is room to say how he plays.
+                Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
+                Menu.Words(words, setup.Players[p].Computer is { } level ? $"{leads?.Name ?? "The computer"}, {level}" : "You", 17, new Color("c3d5de"));
+                if (leads != null && setup.Players.Length <= 4) Menu.Words(list, leads.Plays, 17, new Color("e6dcc6"), wrap: 290);
             }
         }
     }
@@ -96,6 +100,18 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     private void AddSide(HBoxContainer row, Nation nation, bool enemy, string who, Color colour)
     {
         VBoxContainer panel = Menu.Panel(row, 10, fills: true, sides: 22, above: 18);
+        panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkEnd; // the lines of both sides stay level, also when a commander stands above them
+        if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
+        {
+            HBoxContainer leads = Menu.Row(panel, 20);
+            leads.AddChild(new CommanderFace(nation) { WithFlag = false, CustomMinimumSize = new Vector2(168, CommanderFace.Portrait(nation) == null ? 96 : 126) });
+            VBoxContainer about = Menu.Column(leads, 0, true);
+            about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Tag(about, "Enemy commander", colour, 19);
+            Menu.Heading(about, commander.Name, 28);
+            Menu.Words(about, commander.Plays, 19, new Color("d3e2ea"), wrap: 300);
+            Menu.Line(panel);
+        }
         HBoxContainer inside = Menu.Row(panel, 20);
         Menu.Picture(inside, nation.Flag, 168, 112);
         VBoxContainer words = Menu.Column(inside, 0, true);
