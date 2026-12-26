@@ -91,7 +91,8 @@ public partial class Battle
         for (int n = 0; n < Now.Places.Length && n < _before.Places.Length; n++)
         {
             PlaceView now = Now.Places[n], was = _before.Places[n];
-            if (now.Holder == Side && now.Taker >= 0 && was.Taker < 0) Threaten(n, now.Taker);
+            // Also when he looked there as it began, and has looked away since.
+            if (now.Holder == Side && now.Taker >= 0 && (was.Taker < 0 || !Alerts.Has(AlertKind.PlaceThreat, SpotOf(n)))) Threaten(n, now.Taker);
         }
     }
 
