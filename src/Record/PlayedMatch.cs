@@ -21,6 +21,8 @@ public sealed record PlayedTeam(int Points = 0, int VentsTaken = 0, int? MostVen
 public sealed record PlayedMatch
 {
     public const string Win = "won", Loss = "lost";
+    /// <summary>The kind of a match against waves.</summary>
+    public const string Survival = "Survival";
 
     /// <summary>In universal time.</summary>
     public DateTime Ended { get; init; }
@@ -52,6 +54,10 @@ public sealed record PlayedMatch
     public int PointsToWin { get; init; }
     public int LeadChanges { get; init; }
     public int Orders { get; init; }
+    /// <summary>In a match of survival: how many waves the player survived. Null in every other match.</summary>
+    public int? Waves { get; init; }
+    /// <summary>The goal of survival is reached, and the player goes on. A later line with the same number takes the place of this one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool GoesOn { get; init; }
     /// <summary>What a <see cref="Witness"/> saw. Null when none was there: then nobody knows.</summary>
     public PlayedDeeds? Deeds { get; init; }
 
@@ -91,16 +97,17 @@ public sealed record PlayedMatch
     /// <param name="mostVents">By the number of the team, how many vents it held at once at its best. What is missing is saved as not known.</param>
     public static PlayedMatch Of(Match match, int me, int[] mostVents, DateTime ended, string game, int orders, PlayedDeeds? deeds = null, string? id = null, int wentBack = 0)
     {
-        if (match.Winner < 0 && !match.IsOut(match.Setup.Players[me].Side)) throw new ArgumentException("The match is not over.");
+        if (match.Winner < 0 && !match.IsOut(match.Setup.Players[me].Side) && match.Survival is not { Won: true }) throw new ArgumentException("The match is not over.");
         MatchSetup setup = match.Setup;
         return new PlayedMatch
         {
-            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = setup.Mode.ToString(), Map = setup.Map,
-            Result = match.Winner == setup.Players[me].Side ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
+            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = match.Survival != null ? Survival : setup.Mode.ToString(), Map = setup.Map,
+            Result = match.Winner == setup.Players[me].Side || match.Survival is { Won: true } ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
             Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders, Deeds = deeds, Id = id, WentBack = wentBack,
+            Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
         };
     }
 
@@ -121,7 +128,7 @@ public sealed record PlayedMatch
 
     internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
-        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && Id is null or { Length: <= 64 } && WentBack >= 0
+        (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && Id is null or { Length: <= 64 } && WentBack >= 0 && Waves is null or >= 0
         && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0 && Deeds?.MakesSense != false
         && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents is null or >= 0 && t.Points >= 0);
 }

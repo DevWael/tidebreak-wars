@@ -212,7 +212,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         SavedPlace[] enemies = Enemies(head);
         string?[] levels = [.. enemies.Select(e => e.Computer).Where(l => l != null).Distinct().OrderBy(l => Array.IndexOf(Enum.GetNames<BotLevel>(), l))];
         string level = levels.Length == 0 ? "" : levels.Length == 1 ? $", {levels[0]}" : $", {levels[0]} to {levels[^1]}";
-        return enemies.Length == 1 ? levels.Length == 0 ? "Another player" : $"The computer{level}" : $"{enemies.Length} on {enemies.Select(e => e.Side).Distinct().Count()} {(enemies.Select(e => e.Side).Distinct().Count() == 1 ? "team" : "teams")}{level}";
+        return enemies.Length == 1 ? levels.Length == 0 ? "Another player" : $"The {(head.Mode == Record.PlayedMatch.Survival ? "waves" : "computer")}{level}" : $"{enemies.Length} on {enemies.Select(e => e.Side).Distinct().Count()} {(enemies.Select(e => e.Side).Distinct().Count() == 1 ? "team" : "teams")}{level}";
     }
     private string WrongWith(SaveEntry save) => _refused.TryGetValue(save.File, out string? said) ? said : Saves.Shelf.Say(save.Trouble, save.Head);
 

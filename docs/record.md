@@ -11,6 +11,7 @@ Every match that you play to its end is saved on your computer. The page YOUR RE
 - "New record" also says your first win, your first win at a level, and a row of three or more wins that is longer than every row before.
 - A match that was [saved and loaded](saves.md#what-counts) counts once: its first end is the one that counts. If you went back to an earlier moment it sets no best time.
 - Time is the time of the match. Pauses do not count, and the game speed changes nothing.
+- [Survival](survival.md) counts as won from wave 20 on. Your best wave counts for each map and level, and "New record" says when it is a new one.
 - The favourite country is the one you played most. Of two equal ones it is the one you played last.
 
 ## The settings
@@ -57,6 +58,8 @@ Tests and development pictures use `record-test.jsonl`, never your file.
 **A new fact** (best wave, day of the challenge) is a new property of `PlayedMatch` whose first value means "not known". Old lines stay readable, and old games pass over it. `RecordBook.Version` goes up only when an old game would misread the new file.
 
 **The same match again.** `PlayedMatch.Id` is drawn by chance when a match begins and is the same in all its saves. `RecordBook` takes each number once. `WentBack` says how often the player loaded an earlier moment.
+
+**Survival** has a fact of its own, `Waves`: how many were survived. `Best.WavesOf` looks for the most on a map and level, apart for alone and with a friend, for earned and unlimited money, and without matches in which the player went back. At wave 20 the match is saved as a victory with `GoesOn`. When it ends later, its line replaces that one, so it counts once.
 
 **A new kind of match** needs a name of its own in `Kind`. It gets its own line in the table by itself. A result other than `won` and `lost` counts as played only.
 
