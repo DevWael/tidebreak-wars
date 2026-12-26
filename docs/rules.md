@@ -200,6 +200,8 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 | Fort | Where the map has one | One or two guns, sight of 100 m, repairs everybody of the side within 45 m by 2.5% a second, 5 s after the last hit |
 | Fortress | Where the map has one | Four guns, sight of 140 m, repairs in the same way by 4% a second, as far as the fortress reaches |
 
+![Free places on the left, held ones on the right](../design/shots/places-to-capture.jpg) ![The fortress of Storm Coast in the hands of Germany](../design/shots/places-fortress.jpg)
+
 - **Soldiers take a place by standing within 16 m of it for 12 seconds, engineers three times as fast.** We chose standing and not going in: it is what players know from the vents, it needs no new order, and nobody loses a crew. An enemy in the ring stops it, a tank too, but only people on foot take it. What was begun falls back when nobody is there.
 - **A place belongs to a player** and helps his whole side. When he falls, an ally gets it, or it is free again.
 - **It cannot be destroyed or sold.** Otherwise the one who is behind would burn it down, and the reason to go out would be gone. The guns of a fort can be shot down, which is how one gets in; they come back after 90 s, with half their health, when no enemy on the ground or the sea is within 60 m. At a change of owner the guns that stand change sides, and missing ones come after 45 s. A place that was free gets its guns at once.
