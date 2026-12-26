@@ -154,6 +154,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Match.Salvage.cs` | Salvage fields (`match.Fields`) and wrecks (`match.Wrecks`) |
 | `Map.Placement.cs` | Where a building may stand |
 | `Builder.cs` | The first opponent: a fixed list of buildings, honest sight and money |
+| `Builder.Press.cs` | How it ends a match of more than two players: how large an attack must be, where it gathers, when it goes for the last buildings. `match.Road(start, to)` gives the dry way between two start places in m, or -1 |
 
 | Order | Units | Type | Cell | What it does |
 | --- | --- | --- | --- | --- |

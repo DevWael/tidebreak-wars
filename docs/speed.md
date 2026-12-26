@@ -80,7 +80,7 @@ The rules on this map (December 25, 2026, one processor):
 
 **Ways** (`PathFinder.Far.cs`, `Blocks.cs`): first over blocks of 16 x 16 cells with the tide, then cell by cell beside that way. Whoever follows another unit of his group looks only beside its way. When the quick search is not sure, a second one looks at all cells with what is left of the time, and the unit changes to the better way (`World.LookAgain`). Against a search over all cells (`ways 40 1000 map="Practice for eight"`) no way was missed; the quick ones arrive 0.5 to 4.5% later on average. The worst are mostly 10 to 25% later, and about one in 300 up to 100%, where the tide just closes the way.
 
-**The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms).
+**The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms). Since computers finish what they begin, on Salt Coast, both measured on one slower machine: 0.53 ms on average (before 0.72), 99% below 2.0 ms (before 2.3), and the worst as before, 88 to 95 ms.
 
 ## The budget
 
