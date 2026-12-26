@@ -56,6 +56,10 @@ public sealed class Reading
 
     public int Left => _bytes.Length - _at;
 
+    /// <summary>Large lists are saved without their zeros, so the file does not show how much memory they need. No match has so many that this runs out.</summary>
+    internal bool Grant(long bytes) => (_grant -= bytes) >= 0;
+    private long _grant = 1L << 30;
+
     public ReadOnlySpan<byte> Bytes(int count)
     {
         if (count < 0 || count > Left) throw new BrokenSaveException($"{count} bytes are wanted at {_at}, and {Left} are left");

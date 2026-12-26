@@ -20,11 +20,13 @@ internal static class SaveCheck
             int starts = MapFile.Plan(map).Starts.Length, players = dice.Next(starts > 2 ? 3 : 2, starts > 2 ? starts + 1 : 7), sides = Math.Min(players, dice.Next(2, starts + 1));
             var setup = new MatchSetup((ulong)dice.Next(), [.. Enumerable.Range(0, players).Select(p => new PlayerSetup((byte)(p % sides), (BotLevel)dice.Next(4), Country: Country.All[dice.Next(Country.All.Count)].Id))],
                 Map: map, Mode: bases ? MatchMode.Bases : MatchMode.Vents, Sea: (SeaSpeed)dice.Next(5), MapKnown: dice.Next(2) == 0, UnlimitedMoney: dice.Next(3) == 0);
+            long start = Stopwatch.GetTimestamp();
             var match = new Match(setup);
+            double begin = Stopwatch.GetElapsedTime(start).TotalSeconds; // a loaded match begins as a new one too
             MatchState state = MatchState.Begin(match);
             int at = dice.Next(late * 60 * Tide.TicksPerSecond);
             while (match.World.Tick < at && match.Winner < 0) match.Step();
-            long start = Stopwatch.GetTimestamp();
+            start = Stopwatch.GetTimestamp();
             byte[] bytes = state.Save();
             double save = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             start = Stopwatch.GetTimestamp();
@@ -41,7 +43,7 @@ internal static class SaveCheck
             }
             way ??= MatchState.Difference(match, copy);
             if (way != null) bad++;
-            Console.WriteLine($"{(way == null ? "same" : "DIFFERENT")}  {n}: {map}, {setup.Mode}, {players} players on {sides} sides, sea {setup.Sea}, saved at {saved / 1200.0:F1} min, {match.World.Count} slots, on to {match.World.Tick / 1200.0:F1} min. Save {save:F0} ms, {bytes.Length / 1e6:F1} MB, load {load:F1} s {way}");
+            Console.WriteLine($"{(way == null ? "same" : "DIFFERENT")}  {n}: {map}, {setup.Mode}, {players} players on {sides} sides, sea {setup.Sea}, saved at {saved / 1200.0:F1} min, {match.World.Count} slots, on to {match.World.Tick / 1200.0:F1} min. Save {save:F0} ms, {bytes.Length / 1e6:F1} MB, load {load:F1} s (a new match {begin:F1} s) {way}");
         }
         Console.WriteLine($"{matches} matches, {bad} different, slowest load {slowest:F1} s");
         return bad;

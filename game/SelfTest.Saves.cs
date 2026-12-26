@@ -222,7 +222,7 @@ public partial class SelfTest
         Main.InsteadOfQuit = () => gone = true;
         main.Notification((int)NotificationWMCloseRequest);
         await Until(() => FindButton(main, "Go on without it") != null, 300);
-        bool asks = !gone && FindButton(main, "Go on without it") != null;
+        asks = !gone && FindButton(main, "Go on without it") != null;
         await Press("Back to the match");
         await Frames(3);
         bool stayed = !gone && Running() == battle && !Find<WaitScreen>(main).Any();

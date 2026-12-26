@@ -77,7 +77,7 @@ internal sealed class ClassBody<T> : Body where T : class
     }
 }
 
-/// <summary>A list of plain numbers. A large one that is there from the start is only saved where it has changed since.</summary>
+/// <summary>A list of plain numbers. A large one that is there from the start is only saved where it has changed since, and another large one only where it is not zero.</summary>
 internal sealed class NumbersBody<T> : Body
 {
     private static Span<byte> BytesOf(object thing) => Plain.Bytes(((T[])thing).AsSpan());
@@ -89,12 +89,33 @@ internal sealed class NumbersBody<T> : Body
         if (from.Int() is var length && length != ((T[])thing).Length) throw new BrokenSaveException($"A list has {length} numbers instead of {((T[])thing).Length}");
     }
 
-    public override object New(Reading from) => new T[from.Count(Unsafe.SizeOf<T>())];
+    private const int Few = 64; // bytes
+
+    public override object New(Reading from)
+    {
+        int length = from.Int();
+        long bytes = (long)length * Unsafe.SizeOf<T>();
+        if (length < 0 || !(bytes >= Origin.Large ? from.Grant(bytes) : bytes <= from.Left)) throw new BrokenSaveException($"There are {length} numbers in a list");
+        return new T[length];
+    }
 
     public override void Write(Pen pen, object thing)
     {
         Span<byte> bytes = BytesOf(thing);
-        if (pen.Origin?.Prints.TryGetValue(thing, out ulong[]? prints) != true) { pen.Bytes(bytes); return; }
+        if (pen.Origin?.Prints.TryGetValue(thing, out ulong[]? prints) != true)
+        {
+            if (bytes.Length < Origin.Large) { pen.Bytes(bytes); return; }
+            for (int at = 0; bytes[at..].IndexOfAnyExcept((byte)0) is >= 0 and var next; )
+            {
+                at = (at + next) / Few * Few;
+                Span<byte> piece = bytes.Slice(at, Math.Min(Few, bytes.Length - at));
+                pen.Int(at);
+                pen.Bytes(piece);
+                at += piece.Length;
+            }
+            pen.Int(-1);
+            return;
+        }
         for (int n = 0; n < prints!.Length; n++)
         {
             Span<byte> piece = Origin.Piece(bytes, n);
@@ -108,7 +129,20 @@ internal sealed class NumbersBody<T> : Body
     public override void Read(Reading from, object thing)
     {
         Span<byte> bytes = BytesOf(thing);
-        if (from.Origin?.Prints.TryGetValue(thing, out ulong[]? prints) != true) from.Bytes(bytes.Length).CopyTo(bytes);
+        if (from.Origin?.Prints.TryGetValue(thing, out ulong[]? prints) != true)
+        {
+            if (bytes.Length < Origin.Large) from.Bytes(bytes.Length).CopyTo(bytes);
+            else
+            {
+                bytes.Clear();
+                for (int at = from.Int(), last = -1; at != -1; last = at, at = from.Int())
+                {
+                    if (at <= last || at >= bytes.Length || at % Few != 0) throw new BrokenSaveException("A piece of a list lies outside of it");
+                    Span<byte> piece = bytes.Slice(at, Math.Min(Few, bytes.Length - at));
+                    from.Bytes(piece.Length).CopyTo(piece);
+                }
+            }
+        }
         else
             for (int n = from.Int(), last = -1; n != -1; last = n, n = from.Int())
             {
@@ -267,4 +301,18 @@ internal sealed class DictionaryBody<TKey, T> : RowBody<Dictionary<TKey, T>, Key
 {
     protected override void Clear(Dictionary<TKey, T> row) => row.Clear();
     protected override void Add(Dictionary<TKey, T> row, KeyValuePair<TKey, T> item) { if (item.Key is null || !row.TryAdd(item.Key, item.Value)) throw new BrokenSaveException("A table has a key twice"); }
+
+    // As with a set, nobody may go through one, so its order counts for nothing. It changes when something is taken out and put in again.
+    public override string? Differs(Twins twins, object one, object other)
+    {
+        (var a, var b) = ((Dictionary<TKey, T>)one, (Dictionary<TKey, T>)other);
+        if (a.Count != b.Count) return $" has {a.Count} and {b.Count} things";
+        foreach ((TKey key, T value) in a)
+        {
+            if (!b.TryGetValue(key, out T? found)) return $"[{key}] is only in one of them";
+            (T l, T r) = (value, found);
+            if (Form<T>.The.Differs(twins, ref l, ref r) is { } way) return $"[{key}]{way}";
+        }
+        return null;
+    }
 }

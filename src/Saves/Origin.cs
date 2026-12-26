@@ -10,7 +10,8 @@ namespace TidebreakWars.Saves;
 /// </summary>
 internal sealed class Origin
 {
-    private const int PieceSize = 4096, Large = 2 * PieceSize; // bytes
+    private const int PieceSize = 4096;
+    internal const int Large = 2 * PieceSize; // bytes
 
     /// <summary>The objects of the match, by the order in which they are found.</summary>
     private readonly List<object> _things = [];
