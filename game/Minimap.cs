@@ -7,7 +7,8 @@ namespace TidebreakWars.Game;
 /// <summary>The minimap: ground and water, vents, units and what the camera sees. Left-click looks there, right-click sends the selected units there.</summary>
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
-    private const int MapWidth = 336, MapHeight = 300;
+    private const int MapWidth = 336;
+    private float MapHeight => Battle.Base == null ? 300 : Math.Clamp(Size.Y - 656, 240, 300); // with the largest text the build menu needs the room below
     private const int MostPoints = 800; // along a side of the picture
 
     private ImageTexture? _map;
@@ -149,13 +150,53 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
     }
 
-    private readonly List<(Vector2 At, int Team, float Area, int Count, bool Chosen, bool Ship)> _crowds = [];
+    private readonly MapMarks _marks = new();
+    private static readonly Mover[] Layers = [Mover.Ship, Mover.Land, Mover.Hover, Mover.Foot, Mover.Air]; // the later ones lie on top
 
     private static readonly Color Mine = new("a8dcff"); // lighter than land and sea
 
-    private void Hull(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + new Vector2(-reach * 1.5f, -reach * 0.55f), at + new Vector2(reach * 0.7f, -reach * 0.55f), at + new Vector2(reach * 1.6f, 0), at + new Vector2(reach * 0.7f, reach * 0.55f), at + new Vector2(-reach * 1.5f, reach * 0.55f)], colour);
+    private static readonly Color Edge = new(0.01f, 0.04f, 0.06f, 0.85f);
 
-    private void Diamond(Vector2 at, float reach, Color colour) => DrawColoredPolygon([at + Vector2.Up * reach, at + Vector2.Right * reach, at + Vector2.Down * reach, at + Vector2.Left * reach], colour);
+    private void PaintBuildings(Snapshot now, Vector2 corner, Vector2 scale)
+    {
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (now.Kind[i] != Mover.Fixed || !now.Alive[i] && !now.Remembered[i]) continue;
+            UnitType building = Battle.Match.World.Types[now.Type[i]];
+            if (building.OnVent) continue; // the disc of the vent says it
+            Vector2 half = new Vector2(building.Wide, building.Deep) * scale;
+            var foot = new Rect2(corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - half, half * 2);
+            Color side = TeamColour[now.Team[i]];
+            // A building out of sight is only an outline: it was there when somebody looked last.
+            if (now.Remembered[i]) _marks.AddMemory(foot, side);
+            else _marks.AddBuilding(foot, side, Battle.Selected.Contains(i) ? Colors.White : Edge);
+        }
+        _marks.Draw(this);
+        // What a building is for, where its roof has the room.
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (now.Kind[i] != Mover.Fixed || !now.Alive[i] && !now.Remembered[i]) continue;
+            UnitType building = Battle.Match.World.Types[now.Type[i]];
+            float room = Math.Min(building.Wide * scale.X, building.Deep * scale.Y) * 2;
+            if (building.OnVent || room < 7.5f || MapMarks.SignOf(building) is not { } sign) continue;
+            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? TeamColour[now.Team[i]] : new Color("07131c"));
+        }
+    }
+
+    /// <summary>Every unit has a mark of its own. So an army shows how many it has, what they are and where they go.</summary>
+    private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
+    {
+        foreach (Mover layer in Layers)
+            for (int i = 0; i < now.Count; i++)
+            {
+                if (now.Kind[i] != layer || !now.Alive[i]) continue;
+                bool own = now.Team[i] == Battle.Player;
+                Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
+                bool chosen = own && Battle.Selected.Contains(i);
+                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]), chosen ? Colors.White : own ? Mine : TeamColour[now.Team[i]], chosen ? new Color("1c6fb5") : Edge);
+            }
+        _marks.Draw(this);
+    }
 
     protected override void Paint(Snapshot now)
     {
@@ -188,39 +229,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
             Icon(this, "vent", at, 14, side);
         }
-        _crowds.Clear();
-        for (int i = 0; i < now.Count; i++)
-        {
-            if (!now.Alive[i] && !now.Remembered[i]) continue;
-            Vector2 at = box.Position + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
-            if (now.Kind[i] == Mover.Fixed)
-            {
-                UnitType building = Battle.Match.World.Types[now.Type[i]];
-                if (building.OnVent) continue; // the disc of the vent says it
-                var foot = new Rect2(at - new Vector2(building.Wide, building.Deep) * scale, new Vector2(building.Wide, building.Deep) * scale * 2);
-                DrawRect(foot.Grow(1.5f), new Color(0, 0, 0, 0.7f));
-                // A building out of sight is only an outline: it was there when somebody looked last.
-                if (now.Remembered[i]) { DrawRect(foot, TeamColour[now.Team[i]], false, 1.5f); continue; }
-                DrawRect(foot, Battle.Selected.Contains(i) ? Colors.White : TeamColour[now.Team[i]].Darkened(0.12f));
-                continue;
-            }
-            // Units close together become one larger mark, so that a fight shows two sides and not a heap of dots.
-            float size = now.Kind[i] switch { Mover.Ship => 9, Mover.Foot => 6.5f, _ => 7.5f };
-            int near = _crowds.FindIndex(c => c.Team == now.Team[i] && c.Ship == (now.Kind[i] == Mover.Ship) && c.At.DistanceTo(at) < 11);
-            if (near < 0) { _crowds.Add((at, now.Team[i], size * size, 1, Battle.Selected.Contains(i), now.Kind[i] == Mover.Ship)); continue; }
-            var crowd = _crowds[near];
-            _crowds[near] = ((crowd.At * crowd.Count + at) / (crowd.Count + 1), crowd.Team, crowd.Area + size * size, crowd.Count + 1, crowd.Chosen || Battle.Selected.Contains(i), crowd.Ship);
-        }
-        foreach ((Vector2 at, int team, float area, _, bool picked, bool ship) in _crowds)
-        {
-            float size = Math.Min(17, Mathf.Sqrt(area));
-            Color edge = picked ? Colors.White : new Color(0, 0, 0, 0.75f);
-            // An enemy is a diamond: whoever does not tell red from blue still sees the difference.
-            if (team != Battle.Player) { Diamond(at, size * 0.74f + 1.8f, edge); Diamond(at, size * 0.74f, TeamColour[team]); continue; }
-            // Buildings are squares, vehicles and squads are round, ships have the shape of a hull.
-            if (ship) { Hull(at, size * 0.62f + 1.8f, edge); Hull(at, size * 0.62f, Mine); }
-            else { DrawCircle(at, size * 0.56f + 1.7f, edge, true, -1, true); DrawCircle(at, size * 0.56f, Mine, true, -1, true); }
-        }
+        PaintBuildings(now, box.Position, scale);
+        PaintUnits(now, box.Position, scale);
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)
             for (int n = 0; n < route.Legs.Count; n++)
