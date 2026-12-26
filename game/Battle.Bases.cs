@@ -112,7 +112,7 @@ public partial class Battle
         bool floats = PlaceGround == Footing.Deep;
         // The middle of an even number of cells lies between two of them.
         float x = Map.CentreX(PlaceCell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(PlaceCell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
-        float ground = Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
+        float ground = floats || PlaceOnLegs ? Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000)) : Snapshot.BedOf(Match.World.Map, type, (int)(x * 1000), (int)(z * 1000)).Floor;
         Color colour = PlaceState != Site.Fine ? BuildingModels.Refused : PlaceGround switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => PlaceOnLegs ? BuildingModels.Deep : BuildingModels.Floods };
         Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, PlaceOnLegs, floats), z), Map.IsTurned(Match.World.StartOf(Player)), PlaceOnLegs, colour);
     }

@@ -13,8 +13,10 @@ public enum Site : byte { Fine, Unseen, TooFar, Uneven, Taken, OnRamp, NearVent,
 // Where buildings may stand, and that they never shut anybody in.
 public sealed partial class Map
 {
-    /// <summary>Between two buildings stay at least this many cells: a road for one tank or ship.</summary>
+    /// <summary>Between two buildings of a tidy base stay at least this many cells: a road for one tank or ship.</summary>
     public const int Street = 3;
+    private const int Gap = 1;                  // and this many where somebody builds as close as he likes
+    private const int Slope = 1100, Rise = 3000; // the ground under such a building, in mm: how much it may rise within two cells, and from its lowest to its highest cell
     private const int RampRoom = 4;             // cells in front of a ramp that stay free
     private const int Corner = 16;              // a corner of this many cells is not worth keeping open
     private readonly int[] _reached;
@@ -33,24 +35,33 @@ public sealed partial class Map
         return Math.Max(across, along) >= 450 && StepsFrom(Mover.Hover, cell) == 0xFF;
     }
 
-    /// <summary>What a building with its middle at a cell would stand on. Other buildings do not count.</summary>
-    public Footing FootingOf(UnitType building, int cell)
+    private bool IsGentle(int cell)
     {
-        int covered = 0, deep = 0, floods = 0;
+        int x = cell % Width, y = cell / Width;
+        return x > 0 && x < Wide - 1 && y > 0 && y < High - 1 && Math.Abs(Floor[cell + 1] - Floor[cell - 1]) < Slope && Math.Abs(Floor[cell + Width] - Floor[cell - Width]) < Slope;
+    }
+
+    /// <summary>What a building with its middle at a cell would stand on. Other buildings do not count.</summary>
+    /// <param name="rough">A gentle slope will do as well: the building gets a foundation.</param>
+    public Footing FootingOf(UnitType building, int cell, bool rough = false)
+    {
+        int covered = 0, deep = 0, floods = 0, low = int.MaxValue, high = int.MinValue;
         foreach (int under in Under(building, cell))
         {
             covered++;
+            (low, high) = (Math.Min(low, Floor[under]), Math.Max(high, Floor[under]));
             if (_ice[under] || _quick[under]) return Footing.Uneven;
             if (NeverCloses(Mover.Ship, under)) deep++;
-            else if (!IsLevel(under)) return Footing.Uneven;
+            else if (!IsLevel(under) && !(rough && IsGentle(under))) return Footing.Uneven;
             else if (!NeverCloses(Mover.Land, under)) floods++;
         }
-        if (covered < building.Wide * building.Deep || deep > 0 && deep < covered) return Footing.Uneven;
+        if (covered < building.Wide * building.Deep || deep > 0 && deep < covered || rough && deep == 0 && high - low > Rise) return Footing.Uneven;
         return deep > 0 ? Footing.Deep : floods > 0 ? Footing.Floods : Footing.Dry;
     }
 
     /// <summary>Whether the ground and what stands on it allow a building with its middle at a cell. Who may build there is another question: see Match.CheckPlace.</summary>
-    public Site SiteFor(UnitType building, int cell, bool legs, int tick)
+    /// <param name="rough">Closer together, on gentle slopes and beside ramps. Nobody is shut in either way.</param>
+    public Site SiteFor(UnitType building, int cell, bool legs, int tick, bool rough = false)
     {
         bool onVent = false;
         foreach (Vent vent in Vents)
@@ -61,7 +72,7 @@ public sealed partial class Map
         if (building.OnVent && !onVent) return Site.NeedsVent;
         if (HasIce) foreach (int under in Under(building, cell)) if (_ice[under]) return Site.OnIce;
         foreach (int under in Under(building, cell)) if (Hides(under)) return Site.Taken; // a wood
-        switch (FootingOf(building, cell))
+        switch (FootingOf(building, cell, rough))
         {
             case Footing.Uneven: return Site.Uneven;
             case Footing.Deep:
@@ -74,8 +85,8 @@ public sealed partial class Map
                 if (footing == Footing.Floods && !legs && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
                 break;
         }
-        foreach (int near in Under(building, cell, Street)) if (_blocked[near]) return Site.Taken;
-        foreach (int near in Under(building, cell, RampRoom)) if (_ramp[near]) return Site.OnRamp;
+        foreach (int near in Under(building, cell, rough ? Gap : Street)) if (_blocked[near]) return Site.Taken;
+        if (!rough) foreach (int near in Under(building, cell, RampRoom)) if (_ramp[near]) return Site.OnRamp;
         for (int mover = 0; mover < 3; mover++) if (Cuts((Mover)mover, building, cell)) return Site.ShutsIn;
         return Site.Fine;
     }
