@@ -370,3 +370,13 @@ job: Heals all your soldiers and those of your allies, wherever they are in peac
 job: Once a minute it finds the largest group of enemies that you do not see, and shows it for ten seconds.
 [fort-gun]
 job: Shoots for whoever holds the fort. When it is shot down it comes back after a while.
+[base-carrier]
+job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+beware: Everything that shoots. It has no gun and is slow, so send guards with it.
+ebb: Its time to travel. It crosses the flats and wades through shallow water.
+flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+[crawling-bastion]
+job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
+ebb: Its time to travel. It crosses the flats and wades through shallow water.
+flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
