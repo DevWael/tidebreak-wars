@@ -88,3 +88,19 @@ lighthouse,Lighthouse,none,none,fixed,heavy,,lighthouse,,,,1,1000,0,0,170,5000,0
 field-hospital,Field Hospital,none,none,fixed,heavy,,field-hospital,,,,1,1000,0,0,0,8000,0,8000,16,12,0,none,0,0,,,0,0,ground
 radio-mast,Radio Mast,none,none,fixed,heavy,,radio-mast,,,,1,1000,0,0,0,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
 fort-gun,Fort Gun,none,none,fixed,heavy,,fort-gun,fortress-gun,,mends=40,800,2000,0,0,75,3000,0,3000,6,6,0,none,0,0,,,0,0,ground
+longshot,Longshot,nato,warrior,foot,infantry,,longshot,long-rifle,,still=20,450,130,3600,314,105,1400,0,1800,0,0,0,infantry,11000,1,barracks,radar-uplink,0,0,none
+sky-trooper,Sky Trooper,nato,warrior,foot,infantry,,sky-trooper,lance-carbine,,figures=2 leaps=42,500,330,4200,314,80,1400,0,1800,0,0,0,infantry,11000,1,barracks,,0,0,none
+illusionist,Illusionist,nato,warrior,foot,infantry,curtain-up,illusionist,,,loyal,550,170,3800,314,70,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+volt-trooper,Volt Trooper,soviet,warrior,foot,infantry,,volt-trooper,volt-gloves,,stout,500,480,3400,314,65,1500,0,1900,0,0,0,infantry,11000,1,drill-hall,,0,0,none
+stoker,Stoker,soviet,warrior,foot,infantry,,stoker,stoker-flame,,figures=2,350,360,3800,314,60,1400,0,1800,0,0,0,infantry,9000,1,drill-hall,,0,0,none
+mesmer,Mesmer,soviet,warrior,foot,infantry,,mesmer,,,charms=55 loyal,900,190,3600,314,75,1400,0,1800,0,0,0,infantry,16000,1,drill-hall,tech-works,0,0,none
+exo-ranger,Exo Ranger,usa,warrior,foot,infantry,,exo-ranger,shoulder-cannon,,figures=2 leaps=36 stout,700,560,4600,314,80,1700,0,2200,0,0,0,infantry,13000,2,barracks,radar-uplink,0,0,none
+blade-dancer,Blade Dancer,france,warrior,foot,infantry,lunge,blade-dancer,light-blade,,,550,420,5400,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+shield-bearer,Shield Bearer,germany,warrior,foot,infantry,,shield-bearer,riot-gun,,figures=2 screen=13 screens=65 stout,500,560,3600,314,65,1500,0,1900,0,0,0,infantry,11000,1,barracks,,0,0,none
+summit-guard,Summit Guard,pakistan,warrior,foot,infantry,,summit-guard,marking-rifle,,figures=2 climbs=40,400,320,4000,314,85,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
+wind-rider,Wind Rider,ukraine,warrior,foot,infantry,,wind-rider,riding-charge,,figures=2 rides,500,330,9500,314,90,1600,0,2200,0,0,0,infantry,10000,1,barracks,,0,0,none
+frost-walker,Frost Walker,russia,warrior,foot,infantry,,frost-walker,cold-gun,,skates,600,440,3800,314,65,1500,0,1900,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,cheers=drums:26 loyal,600,280,3800,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,600,190,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,500,360,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+falconer,Falconer,iran,warrior,foot,infantry,,falconer,falcon-strike,,calls=62,650,240,3800,314,120,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none

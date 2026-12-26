@@ -370,3 +370,83 @@ job: Heals all your soldiers and those of your allies, wherever they are in peac
 job: Once a minute it finds the largest group of enemies that you do not see, and shows it for ten seconds.
 [fort-gun]
 job: Shoots for whoever holds the fort. When it is shot down it comes back after a while.
+[longshot]
+job: A sniper. One shot, one soldier, from 105 m. Nobody sees him from further than 20 m while he lies still.
+beware: Vehicles, which he cannot hurt, and scouts that look for him.
+ebb: Lies on a dune and holds the flats against soldiers.
+flood: Swims badly like all soldiers. High ground over the shore is his place.
+[sky-trooper]
+job: Soldiers with jet packs. They jump up to 42 m by themselves when that is shorter: over cliffs, walls, buildings and water.
+beware: Rifles and anti-air while they fly. After a jump the packs load for 8 seconds.
+ebb: Walk like others, and come over the cliff where nobody waits.
+flood: Jump over channels that stop everybody else.
+[illusionist]
+job: A stage magician with projectors. Makes three copies of the best units around him: they look real, draw fire and hurt nobody.
+beware: One hit ends a copy, and a drone on a sweep ends all of them. He has no weapon.
+ebb: Makes an attack over the flats look twice as large.
+flood: His copies of tanks drown nobody: they are gone before.
+[volt-trooper]
+job: A heavy suit with gloves of lightning. Stops a tank for a moment, charges Storm Coils beside him, and no tank drives over him.
+beware: Rifles from afar and snipers. He is slow.
+ebb: Holds a ramp against tanks.
+flood: Swims in a heavy suit: keep him on land.
+[stoker]
+job: Flame thrower. Burns soldiers out of woods, houses and trenches: cover does not help against him.
+beware: Everybody who keeps further away than 24 m.
+ebb: Clears the woods and houses at the shore.
+flood: Useless in the water.
+[mesmer]
+job: A hypnotist from the variety theatre. In 3 seconds he takes over the best enemy crew within 55 m, and leads it as long as he lives and stays near.
+beware: Snipers. When he falls the crew is free at once. Drones and buildings do not listen to him.
+ebb: A tank that comes near over the flats may turn round.
+flood: Calls ships near the shore.
+[exo-ranger]
+job: Two soldiers in walking armour with a cannon on the shoulder. They leap up to 36 m over cliffs and walls by themselves when that is shorter.
+beware: Tanks and lightning.
+ebb: Go with the tanks, and leap up the last cliff.
+flood: Leap over narrow channels. Otherwise they swim slowly.
+[blade-dancer]
+job: A fencer with a blade of light. Dashes forward, turns bullets aside for a moment, and cuts vehicles open.
+beware: Fire, and flat open ground where everybody shoots at once.
+ebb: The flats are wide and flat: go at the side of others.
+flood: Waits at the shore for who lands.
+[shield-bearer]
+job: Walks in front with a tall shield. Friends within 13 m behind take only a third of what comes from the front.
+beware: Shots from the side and from behind, bombs, rockets and mortars from above, and flames.
+ebb: Leads soldiers over the open flats.
+flood: Holds the shore for those who shoot over the shield.
+[summit-guard]
+job: Mountain soldiers. They climb cliffs, and whoever they hit is marked: everybody hits it a quarter harder for 6 seconds.
+beware: A close fight.
+ebb: Sit on a cliff and mark what crosses the flats.
+flood: Mark ships for the guns behind them.
+[wind-rider]
+job: Two soldiers on electric bikes. Very fast. They throw charges while they ride by and never stop for it.
+beware: Turrets, and woods and mud that slow them.
+ebb: Their time: over the hard sand to where nobody guards.
+flood: Push their bikes through the water, slowly.
+[frost-walker]
+job: A suit against any winter and a gun of cold. Slows and freezes, and walks over water that freezes under his feet.
+beware: Fire and snipers.
+ebb: Freezes tanks on the flats until the sea comes.
+flood: Walks over the sea as over land, and shoots there.
+[thunder-drummer]
+job: Great drums on his back. Friends within 26 m walk a quarter faster and shoot a quarter faster.
+beware: He has no weapon. Whoever gets him ends the music.
+ebb: Brings the tanks over the flats in time.
+flood: Stands behind the guns at the shore.
+[sand-conjurer]
+job: A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
+beware: Whoever is inside the storm already. He has no weapon.
+ebb: On dry ground the storm is 28 m wide.
+flood: Over water there is little sand: the storm is only half as wide.
+[mole]
+job: Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
+beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
+ebb: Digs under the dry flats to the other side.
+flood: The sea stops him: he does not dig under water.
+[falconer]
+job: A robot falcon on her arm. It strikes 74 m away and comes back, and she calls enemy drones within 62 m to her side.
+beware: Rifles, when the falcon is away.
+ebb: Sees far over the flats.
+flood: Her falcon does not mind the sea.

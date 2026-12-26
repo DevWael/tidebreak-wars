@@ -17,3 +17,6 @@ silent-running,Silent Running,Twice as hard to find for 10 seconds but slow and 
 sonar-ping,Sonar Ping,Finds hidden submarines and boats within 60 m for 8 seconds,burst,0,8000,35000,0,60,100,100,100,100,100,0,sweep,100,1
 cover-tracks,Cover Tracks,The link cannot be traced for 10 s,burst,0,10000,45000,0,0,100,100,100,100,100,0,hide,0,1
 head-on,Head-On,Takes 40% less damage and loads faster for 5 seconds,burst,0,5000,30000,0,0,100,100,100,70,60,0,none,0,1
+curtain-up,Curtain Up,Makes three copies of the units around for 25 seconds,burst,0,25000,45000,0,32,100,100,100,100,100,0,decoys,3,1
+sandstorm,Sandstorm,Raises a storm that hides everybody near for 18 seconds,burst,0,18000,45000,0,28,100,100,100,100,100,0,storm,0,1
+lunge,Lunge,Dashes forward and turns bullets aside for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
