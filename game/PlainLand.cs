@@ -10,11 +10,11 @@ namespace TidebreakWars.Game;
 internal sealed class PlainLand
 {
     public readonly int Wide, High;
-    public readonly float[] Height;
-    public readonly byte[] Colour; // red, green, blue
-    public readonly byte[][] Share;
+    public readonly float[] Height = [];
+    public readonly byte[] Colour = []; // red, green, blue
+    public readonly byte[][] Share = [];
     public readonly byte[] Palette = [255, 255, 255, 255, 255, 255, 255, 255];
-    public readonly Landscape.Thing[] Things;
+    public readonly Landscape.Thing[] Things = [];
     public readonly byte[]? Ice;
 
     // In the order of assets/terrain, see tools/maps/pack.py.
@@ -26,11 +26,37 @@ internal sealed class PlainLand
     private readonly float[] _cells;   // height in m
     private readonly byte[] _kind;
 
-    public PlainLand(string id)
+    private PlainLand(string id, bool small)
     {
         (_wide, _high, short[] ground, _kind) = MapFile.Read(id);
         (Wide, High) = (_wide * 2 + 2 * Landscape.Beyond, _high * 2 + 2 * Landscape.Beyond);
-        _cells = Calm([.. ground.Select(g => g / 1000f)]);
+        _cells = [.. ground.Select(g => g / 1000f)];
+        if (!small) _cells = Calm(_cells);
+    }
+
+    public const int CardStep = 2;
+
+    /// <summary>The small picture for the choice of map, a point for every CardStep cells in both directions: colours, and heights as in a NAME.card.</summary>
+    public static (Image Colour, Image Height, Image Ice) Card(string id)
+    {
+        const int step = CardStep;
+        var land = new PlainLand(id, true);
+        int wide = land._wide / step, high = land._high / step, frozen = Array.FindIndex(GroundKind.All, g => g.Id == "ice");
+        byte[] colour = new byte[wide * high * 3], height = new byte[colour.Length], ice = new byte[colour.Length];
+        for (int at = 0; at < wide * high; at++)
+        {
+            int cell = at / wide * step * land._wide + at % wide * step;
+            Color ground = Colours[land.MaterialOf(cell)];
+            (colour[at * 3], colour[at * 3 + 1], colour[at * 3 + 2]) = ((byte)ground.R8, (byte)ground.G8, (byte)ground.B8);
+            height[at * 3] = height[at * 3 + 1] = height[at * 3 + 2] = (byte)Math.Clamp((land._cells[cell] + 8) * 16, 0, 255);
+            if (land._kind[cell] == frozen) ice[at * 3] = ice[at * 3 + 1] = ice[at * 3 + 2] = 255;
+        }
+        Image Of(byte[] points) => Image.CreateFromData(wide, high, false, Image.Format.Rgb8, points);
+        return (Of(colour), Of(height), Of(ice));
+    }
+
+    public PlainLand(string id) : this(id, false)
+    {
         byte[] material = [.. Enumerable.Range(0, _cells.Length).Select(MaterialOf)];
         // A map can show eight materials. The rarest have to look like the most common one.
         int[] used = [.. material.CountBy(m => m).OrderByDescending(m => m.Value).ThenBy(m => m.Key).Take(8).Select(m => (int)m.Key)];
