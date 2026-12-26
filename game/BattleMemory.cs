@@ -36,6 +36,8 @@ public sealed class BattleMemory
     /// <summary>What the enemy commanders have said and seen, the losses of the last minutes too.</summary>
     public TidebreakWars.Commanders.Talk? Talk;
     public double Heard, Narrated;
+    /// <summary>What the narrator has said, and when.</summary>
+    public TidebreakWars.Commanders.NarratorMemory Narrator = new();
     public AlertsMemory Alerts = new();
     public float[] FieldSeen = [];
     // What was said already.
@@ -53,7 +55,7 @@ public sealed class BattleMemory
             && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab)
             && Book != null && Book.All(b => Within(b.Unit, Snapshot.Capacity) && b.Steps != null && b.Steps.All(Known)) && Waits(Orders) && Waits(Planned)
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
-            && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && this.Told != null && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated)
+            && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && this.Told != null && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated) && TidebreakWars.Commanders.Narrator.Fits(Narrator)
             && Talk?.Memory is { Said: not null, At: not null } talk && talk.Said.Count == talk.At.Count && talk.Lines?.Length == match.Setup.Players.Length && talk.First?.Length == talk.Lines.Length && talk.Last?.Length == talk.Lines.Length && FieldSeen?.Length == (match.HasBases ? match.World.Map.Salvage.Length : 0) && FieldSeen.All(float.IsFinite)
             && Alerts is { All: not null, Seen: not null } && Alerts.All.All(News) && (Alerts.Shown is null || News(Alerts.Shown)) && double.IsFinite(Alerts.Stepped) && double.IsFinite(Alerts.Clock);
 
