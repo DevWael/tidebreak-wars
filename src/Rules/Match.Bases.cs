@@ -82,7 +82,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -303,6 +303,8 @@ public sealed partial class Match
         {
             case OrderKind.Strike: Launch(order); break;
             case OrderKind.Steer: Steer(order); break;
+            case OrderKind.CallWave: CallWave(order.Player); break;
+            case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;
             case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)

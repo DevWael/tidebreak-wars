@@ -31,7 +31,8 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="UnlimitedMoney">In a match with bases nobody ever runs out of brine-fire, the computer included. StartMoney does not count then.</param>
 /// <param name="Sea">How fast the sea comes and goes, or that it stands still.</param>
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal)
+/// <param name="Survival">With bases: the last player has no base but sends waves, and everybody else is on one side against him. See Match.Survival.cs.</param>
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Survival = false)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);
@@ -52,6 +53,11 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
         if (person) players[0] = players[0] with { Computer = null };
         return new(seed, players, Map: map, Mode: mode);
     }
+
+    /// <summary>Survival: a player, alone or with a computer as a friend, against waves of a level.</summary>
+    /// <param name="player">The level of the computer in the place of the player, for tests and measurements. Null: a person.</param>
+    public static MatchSetup Survive(ulong seed, string map, BotLevel waves, BotLevel? player = null, BotLevel? friend = null) =>
+        new(seed, friend is { } ally ? [new(0, player), new(0, ally), new(1, waves)] : [new(0, player), new(1, waves)], Map: map, Mode: MatchMode.Bases, Survival: true);
 
     /// <summary>One against one, each with a base.</summary>
     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };

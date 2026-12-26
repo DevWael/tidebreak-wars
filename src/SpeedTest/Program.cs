@@ -26,6 +26,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
+//   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
 string? named = args.FirstOrDefault(a => a.StartsWith("map="))?[4..];
 string map = named ?? Map.WaddenSea;
@@ -42,6 +43,11 @@ if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
+}
+if (mode == "waves")
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return Waves.Show(named ?? "Storm Coast", Number(1, 6), Level(2), Level(3), Said("friend") is { } ally ? Enum.Parse<BotLevel>(ally, true) : null, args.Contains("rich"), args.Contains("story"), int.Parse(Said("most") ?? "40"), ulong.Parse(Said("from") ?? "1"), sea, parallel);
 }
 if (mode == "pairs") return Teams.Pairs(map, Number(1, 20), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel each) ? each : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("known"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
 if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 20), Number(4, 0));

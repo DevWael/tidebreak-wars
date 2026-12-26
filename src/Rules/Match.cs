@@ -71,6 +71,7 @@ public sealed partial class Match
         Array.Fill(Fields, FieldFull);
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
+        if (setup.Survival) StartSurvival();
         if (HasBases) StartBases();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
@@ -78,7 +79,7 @@ public sealed partial class Match
         World.OpenEyes(setup.MapKnown, light: !HasBases);
         if (HasBases)
         {
-            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); }
+            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); }
             return;
         }
         if (replay || setup.Players.All(p => p.Computer == null)) return;
@@ -101,12 +102,14 @@ public sealed partial class Match
         for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
         RunBases();
+        RunSurvival();
         RunPowers();
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
         HoldVents();
-        if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
+        if (Survival != null) { LeaveWrecks(); EndOfSurvival(); if (Winner < 0) HandOver(); }
+        else if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -139,6 +142,7 @@ public sealed partial class Match
         if (HasBases) for (int i = 0; i < World.Count; i++) hash.Add(_debt[i]);
         foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         AddPowers(ref hash);
+        AddSurvival(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
