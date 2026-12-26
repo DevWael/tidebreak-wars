@@ -201,6 +201,24 @@ public class CommanderTests
         Assert.Equal("e_france_defeat0", talk.LastWord(match)!.Value.Line.File);
     }
 
+    /// <summary>The same when his allies fight on.</summary>
+    [Fact]
+    public void Who_falls_before_his_team_says_goodbye_too()
+    {
+        var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [new(0, Country: "egypt"), new(1, Country: "usa"), new(1, Country: "france")], Map: Map.PracticeEight, Mode: MatchMode.Bases));
+        World world = match.World;
+        var talk = new Talk(match, 0);
+        var heard = Listen(match, talk, 3 * Minute, each: tick =>
+        {
+            if (tick != 60 * Second) return;
+            int home = world.Map.Home(world.StartOf(1), Mover.Land);
+            for (int n = 0; n < 6; n++) world.Add(Types.Find("bulwark"), 0, home + 14 + n * 4 * world.Map.Width - 10 * world.Map.Width);
+            for (int i = 0; i < world.Count; i++) if (world.Player[i] == 1 && world.Alive[i]) world.Health[i] = 1;
+        });
+        Assert.True(match.Players[1].Out && !match.IsOut(1));
+        Assert.Single(heard, h => h.Said.Line.File == "e_usa_defeat0");
+    }
+
     /// <summary>What an ally or a third side does is no deed of the player and no meeting with him, also when he sees it.</summary>
     [Theory]
     [InlineData(0, true)]   // the player himself

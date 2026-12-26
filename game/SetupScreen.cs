@@ -31,15 +31,15 @@ public sealed partial class SetupScreen : Control
     [
         "Long rests, small attacks",
         "Two factories, four extractors",
-        "Never rests, larger armies",
-        "Strong at home, lets no money lie",
+        "Takes 20% less damage",
+        "Half the damage, builds faster",
     ];
     private static readonly string[] ForVents =
     [
         "Slow, and forgets the tide",
         "Knows the tide, same units as you",
-        "Quick, and learns your habits",
-        "Like Hard, one more unit a wave",
+        "Learns, takes 20% less damage",
+        "Takes only half the damage",
     ];
 
     public override void _Ready()

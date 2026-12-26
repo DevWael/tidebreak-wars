@@ -37,6 +37,7 @@ public sealed partial class World
     /// <summary>What is left of a blow against a unit. Sea legs are where a building breaks: a third more damage.</summary>
     private int Taken(int i, int harm)
     {
+        if (_edge[Player[i]].Taken[Type[i]] is not 100 and var share) harm = harm * share / 100;
         if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;

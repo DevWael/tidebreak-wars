@@ -99,6 +99,7 @@ public class TeamsTests
         match.Step();
         Assert.True(match.Players[1].Out && !match.IsOut(1) && match.Winner < 0);
         Assert.DoesNotContain(world.Events, e => e.Kind == EventKind.SideOut);
+        Assert.Contains(world.Events, e => e.Kind == EventKind.PlayerOut && e.Unit == 1 && e.Other == 2);
         Assert.Contains(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.Team[i] == 1 && world.StartOf(world.Player[i]) == 2 && world.TypeOf(i).Role == Role.Tank);
         Destroy(match, 1);
         match.Step();
