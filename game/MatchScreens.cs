@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A match that stands still: what to do now, and how it stands.</summary>
 public sealed partial class PauseScreen(Battle battle) : Control
 {
-    public event Action? Resume, Restart, Options, Help, Keys, Leave;
+    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave;
 
     public override void _Ready()
     {
@@ -28,11 +28,13 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Menu.Words(words, "The tide is waiting for you", 19, Menu.Gold);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry("Resume", "Esc", () => Resume?.Invoke(), Menu.Kind.Main, "play");
+        Entry("Save", "With a name", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
+        Entry("Load", "An earlier moment", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry("Settings", "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry("How to play", "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry("All keys", "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
-        Menu.Words(left, "These two end the match. Its progress is lost.", 19, new Color("f0c3b9"));
+        Menu.Words(left, battle.WorthSaving ? "These two end the match. It is saved first." : "These two end the match.", 19, new Color("f0c3b9"));
         Entry("Restart match", "Same sides, same shore", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         Entry("Leave the match", "To the main menu", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
@@ -76,7 +78,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Button key = Menu.Key(left, name, press, 420, Menu.Tight ? 50 : 56, kind, 25, icon);
             key.Alignment = HorizontalAlignment.Left;
             if (about == "") return;
-            Label label = Menu.Words(key, about, 18, kind == Menu.Kind.Main ? new Color("4a3205") : new Color("f0c3b9"), Look.Strong);
+            Label label = Menu.Words(key, about, 18, kind switch { Menu.Kind.Main => new Color("4a3205"), Menu.Kind.Danger => new Color("f0c3b9"), _ => new Color("d3e2ea") }, kind == Menu.Kind.Plain ? null : Look.Strong);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             label.OffsetRight = -18;
