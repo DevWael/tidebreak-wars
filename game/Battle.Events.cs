@@ -124,7 +124,7 @@ public partial class Battle
     /// <summary>What the narrator says about something of ours that is gone.</summary>
     private string LossOf(int unit, Vector3 spot, bool water) => Now.Kind[unit] switch
     {
-        Mover.Fixed => "building_lost",
+        Mover.Fixed => Match.World.Types[Now.Type[unit]].Role == Role.OilRefinery ? "oil_burns" : "building_lost",
         Mover.Ship => "ship_lost",
         Mover.Air => "air_lost",
         _ when !water => "unit_lost",

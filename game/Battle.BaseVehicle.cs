@@ -63,7 +63,7 @@ public partial class Battle
     {
         if (happened.Kind != EventKind.Unfolded) _sounds.PlayAt("lock", Now.Place[happened.Unit]);
         if (happened.Other != Player) return;
-        if (happened.Kind == EventKind.Unfolded) { Alerts.Add(AlertKind.Built, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]); _sounds.Voices.Announce("built"); }
+        if (happened.Kind == EventKind.Unfolded) { Alerts.Add(AlertKind.Built, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]); _sounds.Voices.Announce("base_unfolded"); }
         // The card stays with it when nothing else is selected.
         else if (Selected.Count == 0) SelectOnly(happened.Unit);
     }
