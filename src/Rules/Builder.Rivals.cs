@@ -213,7 +213,7 @@ public sealed partial class Builder
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
             if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i])) _role[i] = Post.Army;
-        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
+        int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.OrderOf(i) is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
         MendHurt();
