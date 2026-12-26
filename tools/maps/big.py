@@ -425,6 +425,43 @@ def mark(picture, plan, corner=(-BEYOND, -BEYOND), scale=1.0):
 
 # ---- The plan as the game reads it ----
 
+def guard_fronts(plan, height, kind):
+    """
+    Moves the front of each start to where a turret sees every way of tanks into the base as well as it can: see GUARD in check_big.py.
+    Call it at the end of plan(), when vents and salvage have their places. A start that is guarded well enough keeps its front.
+    """
+    from check_big import GUARD, TANK, TURRET, Land
+    land_, starts = Land(height, kind, plan), plan["starts"]
+    vents = [p for v in plan["vents"] for p in v["places"]]
+    for n, s in enumerate(starts):
+        ways, home = [], land_.cell(s["land"])
+        for phase in range(4):
+            for other, t in enumerate(starts):
+                way = np.array(land_.trail(TANK, phase, t["land"], home)) if other != n and not land_.closed(TANK, phase).flat[home] else []
+                if len(way) > 1:
+                    x, z = way % land_.wide * 2 + 1.0, way // land_.wide * 2 + 1.0
+                    out = np.hypot(x - s["land"][0], z - s["land"][1]) > 45
+                    ways.append((x[out], z[out]))
+        def misses(px, pz):
+            return max((float(np.hypot(x - px, z - pz).min()) for x, z in ways if len(x)), default=0)
+        now, best = misses(*s["front"][:2]), None
+        if now <= GUARD - 12:
+            continue
+        for dx in range(-80, 81, 4):
+            for dz in range(-80, 81, 4):
+                far, x, z = math.hypot(dx, dz), s["land"][0] + dx, s["land"][1] + dz
+                if not 48 <= far <= 80 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
+                    continue
+                if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40 or land_.site(TURRET, land_.cell((x, z))) != "Fine":
+                    continue
+                cost = misses(x, z) - 0.3 * min(far, 64)                 # further out is better: the troops wait there
+                if best is None or cost < best[0]:
+                    best = cost, (float(x), float(z))
+        if best and misses(*best[1]) < now:
+            s["front"] = best[1]
+        print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")
+
+
 def for_the_game(plan):
     """
     The plan in the form of docs/maps.md, chapter "The map file": places in mm in the middle of a cell, starts in order around the map,
@@ -435,6 +472,8 @@ def for_the_game(plan):
     starts = plan["starts"]
     mx, mz = np.mean([s["land"] for s in starts], axis=0)
     order = sorted(range(len(starts)), key=lambda n: math.atan2(starts[n]["land"][1] - mz, starts[n]["land"][0] - mx))      # clockwise from the west
+    if "first" in plan:                                     # or from the start with that number in the plan: the first two are used for a duel
+        order = order[order.index(plan["first"]):] + order[:order.index(plan["first"])]
     def groups(things, kind_of):
         out = []
         for kind in dict.fromkeys(kind_of(t) for t in things if t.get("start") is not None):
