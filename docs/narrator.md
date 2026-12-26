@@ -10,7 +10,7 @@ Harbour Control tells the player what happens. Every country has its own narrato
 | `game/Voices.cs` | Finds the files and plays them |
 | `game/Battle*.cs`, `game/Alerts.cs` | `Voices.Announce("name")` where something happens, `AnnounceWhile("name", now)` for something that lasts |
 | `game/sounds/a_<country>_<name><number>.ogg` | The voices, for example `a_north-korea_vent_lost2.ogg` |
-| `tools/sounds/Narrator-Voice-Prompt.md`, `Narrator-Voice-Prompt-2.md` | All the words |
+| `tools/sounds/Narrator-Voice-Prompt.md`, `Narrator-Voice-Prompt-2.md`, `Narrator-Voice-Prompt-4.md` (not recorded yet) | All the words |
 
 **Which file is played.** First the file of the player's country, then the old one that fits everybody (`a_flood.ogg`), then the line that comes nearest: without "we have lost our command structure" it is "we have lost a building". When there is nothing, nothing is said, and the sound and the message on the screen are there as always. A match without countries has the old voice.
 

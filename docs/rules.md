@@ -188,6 +188,8 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute. With `without=airfield,skyguard` nobody can make those, which shows what a unit does to the matches, and `from=1000` plays other ones.
 
+**Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
+
 ## What a map for bases needs
 
 A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.

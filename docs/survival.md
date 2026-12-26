@@ -1,0 +1,61 @@
+# Survival
+
+You hold a base on a big shore, alone or with one computer friend, against waves that grow. Twenty waves are a victory. Then you may go on without end. This page says how it works, why it was decided so, and what was measured.
+
+## For players
+
+- **To play it:** PLAY, then Survival beside the level. ALONE next to it opens the choice of a friend. The level is that of the waves. The set-up shows your best wave for each level on this map.
+- **The panel on the left** says which wave comes, when, what it brings, how many, and from which side. The arrows on the small map show the same: sand for land, blue for the sea, white for the air. The side is that seen from the base it comes for.
+- **Enter** or a click on CALL IT NOW starts the wave at once. You get brine-fire for each second you give away, more in later waves. With unlimited money everything you have is repaired instead, one percent for each second, 50 at most.
+- **The sea decides who comes.** At Ebb tanks and soldiers drive over the dry ground, at Flood boats land soldiers and later warships come. While the sea moves both come. From wave 5 on aircraft come now and then, and from wave 13 on in two waves of three.
+- **Every fifth wave is a great one:** 40% larger, over land and sea at the same time.
+- A wave of which nothing is left brings 250 brine-fire for the first wave and 50 more for each later one.
+
+## What was decided, and why
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| What ends a wave? | Nothing is left of it, or three minutes are over | One hidden boat must not stop the match. What is left fights on beside the next wave, so waiting does not help you. Only a beaten wave is paid |
+| What if a unit gets stuck? | After 30 seconds without a shot and without 15 m of way it goes for another building. After 60 seconds it leaves: out of sight it is gone, in sight its crew blows it up | Nothing stands for ever |
+| When is it over? | When your last building that makes something falls (headquarters or factories) | The same rule as in every match with bases. Vents and turrets alone do not hold a shore |
+| And after wave 20? | You have won, and nothing takes it from you. The record has it at once. You choose: go on, or stop as the winner. If you fall later it is still a victory, with more waves | Who has won shall dare to go on |
+| The friend falls | You get his units, buildings and money, as with every ally. The waves shrink to those for one | He was half of the target |
+| You fall, the friend stands | It is over | It is your match. Nobody wants to watch a computer |
+| How large are waves for two? | 17/8 of those for one. Each gets a part of his own | Two bases earn more than twice, and help each other |
+| Do the waves see through the clouds? | They always know where your buildings are | They have no scouts and no base. It would only make them stand around |
+| Do they have a base? | No. They come from the open ground or sea about a minute of driving away, never out of what you see and never beside your guns | So there is nothing to destroy, and pressing forward is not the way out |
+| How many at once? | 240 units. The rest of the wave waits for room | More do not find the way to one base, and a tick stays short |
+| Without end? | Waves grow up to number 200 and are never worth more than 3 million. From wave 17 on their crews are veterans | Numbers stay in bounds |
+
+## The levels
+
+What the first wave is worth, in brine-fire, and the times:
+
+| Level | First wave | Before the first | Break |
+| --- | --- | --- | --- |
+| Easy | 700 | 4:30 | 1:20 |
+| Medium | 1,150 | 4:00 | 1:10 |
+| Hard | 1,500 | 3:30 | 1:00 |
+| Admiral | 2,300 | 3:00 | 0:50 |
+
+Wave n is worth n x (8 + n) / 9 times the first one: wave 10 is 20 times as large, wave 20 is 62 times. On Hard and Admiral the waves also have the better crews that computers of these levels have everywhere. With unlimited money they are 1.7 times as large at the start, and at wave 20 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
+
+## What was measured
+
+@@TABLE@@
+
+## For builders
+
+| Code | What it does |
+| --- | --- |
+| `src/Rules/Match.Survival.cs` | All rules: `Survival` is where the match stands, `PlanWave` chooses what comes, `FindEntries` from where, `Lead` keeps them going |
+| `MatchSetup.Survive` | A set-up. The last player owns the waves. He has a country and a level, but no base and no computer that thinks for him |
+| `game/Battle.Survival.cs`, `WavePanel.cs`, `Minimap.Waves.cs` | What the player sees of it |
+| `game/SetupScreen.Survival.cs`, `MatchChoice.Survival.cs`, `GoalScreen.cs`, `ResultScreen.Survival.cs`, `Main.Survival.cs` | The screens |
+| `src/SpeedTest/Waves.cs` | The measurement: `waves 1 Admiral Admiral rich map="Salt Coast"` |
+| `tests/Rules.Tests/SurvivalTests.cs`, `game/SelfTest.Survival.cs` | The tests |
+
+- **Orders** are `CallWave` and `EndSurvival`, so a replay has them. `Match.Survival` is null in every other match, and then nothing of this runs.
+- **To see a match** of it: start the game with `--survival` and, if you like, `--friend=Medium`.
+- **The voice** has three new moments: `wave_coming`, `great_wave` and `goal_reached`. The words are in `tools/sounds/Narrator-Voice-Prompt-4.md`. Until they are recorded only the sound and the card tell of it. The commanders of the enemy say nothing in this mode, because their lines are about bases that the waves do not have.
+- **A new kind of unit** comes in waves when its role stands in `_byLand`, `_bySea` or `_byAir`, with the wave from which on it comes and its share of the money.

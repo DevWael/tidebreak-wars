@@ -106,7 +106,7 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 ## Ways to play
 
 - **Sizes:** each map is made for one number of players: 1 against 1 on about 600 to 700 m, 2 against 2 on about 800 m, 3 against 3 on about 950 m. Large maps wait until the speed is measured on the Mac.
-- **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place) and survival against waves.
+- **Kinds of match:** destroy the base (the standard), the race for vents (today's game), and later king of the harbour (hold one place). [Survival](survival.md) against waves is there for the big maps.
 - **Different every time:** vents, salvage and useful buildings move between fair places from match to match, and start places can swap, so a map does not become a routine.
 
 ## How to make a big map
