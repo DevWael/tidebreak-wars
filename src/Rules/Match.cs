@@ -108,7 +108,7 @@ public sealed partial class Match
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
         HoldVents();
-        if (Survival != null) { LeaveWrecks(); EndOfSurvival(); if (Winner < 0) HandOver(); }
+        if (Survival != null) { LeaveWrecks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }

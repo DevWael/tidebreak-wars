@@ -54,21 +54,25 @@ public sealed class RecordBook
         (_tally, _medals, Trouble, _passing) = (null, null, "", false);
         try { Read(); _unread = false; }
         catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
-        foreach (PlayedMatch match in since) if (IsNew(match)) _matches.Add(match);
+        foreach (PlayedMatch match in since) if (Take(match) is { } kept) _matches.Add(kept);
     }
 
     // A match that was loaded and played to its end again has another time, but the same number. The first end is the one that counts.
-    private bool IsNew(PlayedMatch match)
+    private PlayedMatch? Take(PlayedMatch match)
     {
+        PlayedMatch kept = match;
         // Only survival has two ends: the victory after the last wave that counts, and the real one of who went on.
-        if (match.Id != null && !_known.Contains((match.Ended, match.Seed)) && _matches.FindIndex(m => m.GoesOn && m.Id == match.Id) is >= 0 and var before && match.Waves >= _matches[before].Waves)
+        if (match.Id != null && !_known.Contains((match.Ended, match.Seed)) && _matches.FindIndex(m => m.GoesOn && m.Id == match.Id) is >= 0 and var at && match.Waves >= _matches[at].Waves)
         {
-            _matches.RemoveAt(before);
+            // The victory stays as it was, with its medals. Only the waves grow, and not when he went back to a save meanwhile.
+            PlayedMatch before = _matches[at];
+            kept = before with { Ended = match.Ended, GoesOn = match.GoesOn, Waves = match.WentBack > before.WentBack && before.WentBack == 0 ? before.Waves : match.Waves };
+            _matches.RemoveAt(at);
             _ids.Remove(match.Id);
         }
-        if (match.Id != null && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return false;
+        if (match.Id != null && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return null;
         if (match.Id != null) _ids.Add(match.Id);
-        return true;
+        return kept;
     }
 
     private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or System.Security.SecurityException;
@@ -101,8 +105,8 @@ public sealed class RecordBook
             if (VersionOf(line) is { } found) { version = Math.Max(version, found); continue; }
             // Letters that are no letters mean that the disk has changed them.
             if (line.Contains('\uFFFD') || PlayedMatch.Read(line) is not { } match) { broken++; continue; }
-            if (!IsNew(match)) continue;
-            _matches.Add(match);
+            if (Take(match) is not { } kept) continue;
+            _matches.Add(kept);
             good.Add(line);
         }
         if (version > Version)
@@ -159,10 +163,10 @@ public sealed class RecordBook
         if (_unread) Open();
         PlayedMatch? first = match.Id == null ? null : _matches.Find(m => m.GoesOn && m.Id == match.Id); // told already, up to there
         _told = first == null ? [] : [.. WonBy(first)];
-        if (!IsNew(match)) return [];
+        if (Take(match) is not { } kept) return [];
         Best[] news = _unread ? [] : Best.Of(_matches, match);
         if (first != null) news = first.Waves == match.Waves ? [] : [.. news.Where(n => n.Kind == BestKind.Waves)];
-        _matches.Add(match);
+        _matches.Add(kept);
         (_tally, _medals) = (null, null);
         _waiting.Add(match.Line());
         Save();

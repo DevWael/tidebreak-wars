@@ -70,6 +70,13 @@ public partial class SelfTest
         await Frames(4);
         await Hit("Survival");
         Check("a second press brings back the match from before", MatchChoice.Setup(7) with { Players = usual.Players } == usual);
+        MatchChoice.SetBases(false);
+        MatchChoice.SetSurvival(true);
+        MatchChoice.SetSurvival(false);
+        Check("also when that was a race for vents", !MatchChoice.Bases);
+        MatchChoice.SetBases(true);
+        main.ShowStart();
+        await Frames(4);
         await Hit("Survival");
         await Press("Medium");
         await Press("START");

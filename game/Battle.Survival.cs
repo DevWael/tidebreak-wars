@@ -38,7 +38,11 @@ public partial class Battle
     }
 
     /// <summary>He has won and stops here.</summary>
-    public void EndSurvival() => _orders.Add(new Command(Player, OrderKind.EndSurvival, -1, -1, []));
+    public void EndSurvival()
+    {
+        _orders.Add(new Command(Player, OrderKind.EndSurvival, -1, -1, []));
+        if (Frozen) Freeze(); // a loaded match stands still at first, and an order waits for the next moment
+    }
 
     /// <summary>A card and one sound for each wave: what comes stands in the panel all the time.</summary>
     private void ReactToWave(Event happened)

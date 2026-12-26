@@ -20,6 +20,8 @@ public class SurvivalTests
     private static void Order(Match match, OrderKind kind, byte player = 0) => match.Give(new Command(player, kind, -1, -1, []));
     private static void Kill(Match match) { for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.IsRaider(match.World.Player[i])) match.World.Remove(i, EventKind.Destroyed); match.Survival!.Coming.Clear(); }
 
+    private static int Price(Match match, WaveGroup group) => group.Units.Sum(u => match.World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? match.World.Types[squads.Type].Cost * squads.Count : 0);
+
     [Fact]
     public void The_owner_of_the_waves_has_no_base_and_the_match_goes_on_without_one()
     {
@@ -183,6 +185,9 @@ public class SurvivalTests
         Assert.True(match.Players[1].Out);
         Assert.Equal(own + units, match.ArmySize(0));
         Assert.True(match.WorthOfWave(10) < worth);
+        // The wave that was planned for two is planned again, for one.
+        Assert.All(match.Survival.Groups, g => Assert.Equal(0, g.Against));
+        Assert.InRange(match.Survival.Groups.Sum(g => Price(match, g)), 1, match.WorthOfWave(1) * 3 / 2);
         Order(match, OrderKind.CallWave);
         match.Step();
         Assert.All(match.Survival.Groups, g => Assert.Equal(0, g.Against));
@@ -225,6 +230,63 @@ public class SurvivalTests
             Assert.Equal(book.Matches.Single().Line(), again.Matches.Single().Line());
             Assert.Equal((1, 1), (again.Tally.All.Won, again.Tally.All.Matches));
         }
+    }
+
+    [Fact]
+    public void Who_goes_on_keeps_his_victory_and_a_loaded_save_takes_nothing_from_his_best()
+    {
+        PlayedMatch Of(int waves, bool on, int back = 0, int drowned = 0, int minute = 0) => new()
+        {
+            Id = "one", Kind = PlayedMatch.Survival, Map = "Storm Coast", Waves = waves, Result = PlayedMatch.Win, GoesOn = on, WentBack = back, Seconds = 3600 + minute * 60,
+            Ended = new DateTime(2026, 12, 26, 12, minute, 0, DateTimeKind.Utc), Teams = [new(LostToSea: drowned), new()], Players = [new(0), new(1, null, "Medium")],
+        };
+        string file = Path.Combine(Directory.CreateTempSubdirectory().FullName, "record.jsonl");
+        var book = new RecordBook(file);
+        book.Add(Of(20, on: true));
+        int medals = book.Medals.Count(m => m.Won != null);
+        book.Add(Of(21, on: true, back: 1, drowned: 5, minute: 5)); // from a save before the goal
+        Assert.Equal(20, Best.WavesOf(book.Matches, "Storm Coast", "Medium", false, false));
+        book.Add(Of(24, on: false, back: 1, drowned: 9, minute: 9));
+        foreach (RecordBook now in (RecordBook[])[book, new RecordBook(file)])
+        {
+            Assert.True(now.Matches.Single() is { Won: true, GoesOn: false, Waves: 20, WentBack: 0, Seconds: 3600 } kept && kept.OwnTeam.LostToSea == 0);
+            Assert.Equal(medals, now.Medals.Count(m => m.Won != null));
+        }
+    }
+
+    [Theory]
+    [InlineData("ukraine", 1), InlineData("ukraine", 9), InlineData("egypt", 5), InlineData("germany", 9)]
+    public void A_landing_comes_in_boats_and_begins_on_the_water(string enemy, int wave)
+    {
+        Match match = new(MatchSetup.Survive(3, "Salt Coast", BotLevel.Medium).With(enemy == "ukraine" || enemy == "germany" ? "russia" : "france", enemy) with { Sea = SeaSpeed.HighWater });
+        World world = match.World;
+        match.Survival!.Wave = wave;
+        match.Survival.LastSide = -1;
+        match.Step();
+        WaveGroup[] landings = [.. match.Survival.Groups.Where(g => g.Kind == WaveKind.Sea)];
+        Assert.NotEmpty(landings);
+        Assert.Contains(landings, g => g.Squads != null);
+        foreach (WavePart part in landings.SelectMany(g => g.Units))
+        {
+            Assert.True(world.Types[part.Type].Mover is Mover.Hover or Mover.Ship);
+            Assert.True(world.Map.IsClosed(Mover.Land, part.From, match.Survival.Until));
+        }
+    }
+
+    [Fact]
+    public void A_wave_is_never_empty_even_when_nothing_is_hidden()
+    {
+        Match match = Start();
+        World world = match.World;
+        // Something of the player stands everywhere, so no place is far from his buildings.
+        int plant = match.Own(0, Role.Power);
+        for (int y = 20; y < world.Map.High; y += 60) for (int x = 20; x < world.Map.Wide; x += 60) world.Add(plant, 0, y * world.Map.Width + x);
+        match.Step();
+        Assert.NotEmpty(match.Survival!.Groups);
+        match.Survival.Until = world.Tick;
+        match.Step();
+        Assert.True(match.Survival.Fights);
+        Assert.True(match.Survival.Left + match.Survival.Coming.Count > 0);
     }
 
     [Fact]

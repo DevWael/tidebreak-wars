@@ -83,6 +83,7 @@ public sealed partial class Match
 {
     private const int LookEvery = 2 * Tide.TicksPerSecond;
     private const int Away = 170_000;               // mm: so far from every building of the player a wave starts, or further
+    private const int LookAgain = 10 * Tide.TicksPerSecond;
     private const int Travel = 62;                  // seconds that a unit needs from its start to the base
     private const int Idle = 30 * Tide.TicksPerSecond; // who gets nowhere for so long tries another way, and after twice as long he is gone
     private const int Ashore = 110_000;             // mm from its goal: here a boat puts its soldiers ashore
@@ -161,6 +162,8 @@ public sealed partial class Match
         if (!waves.Fights)
         {
             if (waves.Groups.Count == 0) PlanWave(waves);
+            // He sees early when a part has to come from elsewhere, because he has built or looks there now.
+            else if (tick % LookAgain == 0 && waves.Until - tick > 25 * Tide.TicksPerSecond) Refit(waves);
             if (tick >= waves.Until) Launch(waves);
         }
         if (waves.Fights && tick % 10 == 0) Release(waves);
@@ -213,20 +216,39 @@ public sealed partial class Match
             for (int part = 0; part < seaParts; part++) if (!AddGroup(waves, WaveKind.Sea, boats / seaParts, target)) AddGroup(waves, WaveKind.Land, boats / seaParts, target);
             if (bombs > 0 && !AddGroup(waves, WaveKind.Air, bombs, target)) AddGroup(waves, WaveKind.Land, bombs, target);
         }
+        // Everything around him is in sight or built up. Then it comes from where he sees it, and at least through the air.
+        if (waves.Groups.Count == 0)
+        {
+            _anywhere = true;
+            if (!AddGroup(waves, WaveKind.Land, worth, targets[0]) && !AddGroup(waves, WaveKind.Sea, worth, targets[0])) AddGroup(waves, WaveKind.Air, worth, targets[0]);
+            _anywhere = false;
+        }
         _measuredWays.Clear();
     }
+
+    // Only while a wave is planned: it may start in sight and near buildings.
+    private bool _anywhere;
 
     /// <summary>What a part of a wave is made of: the unit, from which wave on it comes, and its share of the money.</summary>
     private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Tank, 4, 45), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
     private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
     private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60)];
 
+    /// <summary>What the waves have for a role. A country whose own raider drives on wheels lands with the hovercraft of its union.</summary>
+    private int Comes(Role role, WaveKind kind)
+    {
+        int type = Own(Raider, role);
+        if (kind != WaveKind.Sea || type < 0 || World.Types[type].Mover is Mover.Hover or Mover.Ship) return type;
+        type = World.Types.Find(Setup.Players[Raider].Union == Union.Nato ? "nato" : "soviet", role);
+        return type >= 0 && World.Types[type].Mover is Mover.Hover or Mover.Ship ? type : -1;
+    }
+
     private bool AddGroup(Survival waves, WaveKind kind, int money, int target)
     {
         (Role Role, int From, int Share)[] list = kind switch { WaveKind.Land => _byLand, WaveKind.Sea => _bySea, _ => _byAir };
         var kinds = new List<(UnitType Type, int Share)>();
         foreach ((Role role, int from, int share) in list)
-            if (waves.Wave >= from && Own(Raider, role) is >= 0 and var type && !IsForbidden(type) && (World.Types[type].Mover == Mover.Air) == (kind == WaveKind.Air)) kinds.Add((World.Types[type], share));
+            if (waves.Wave >= from && Comes(role, kind) is >= 0 and var type && !IsForbidden(type) && (World.Types[type].Mover == Mover.Air) == (kind == WaveKind.Air)) kinds.Add((World.Types[type], share));
         if (kinds.Count == 0) return false;
         Entries entries = FindEntries(waves, kind, target, kinds.Select(k => k.Type));
         kinds.RemoveAll(k => !entries.Places.ContainsKey(k.Type.Index));
@@ -309,6 +331,7 @@ public sealed partial class Match
             // The same for all parts of a wave, so it is measured once. Ships differ in how far they shoot.
             var key = (target, type.Mover, type.Mover == Mover.Ship ? type.Index : -1);
             if (!_measuredWays.TryGetValue(key, out var way)) _measuredWays[key] = way = StepsTo(type, target, start, 260);
+            bool boat = kind == WaveKind.Sea && type.Mover == Mover.Hover;
             // For each side the place whose way is nearest to the wanted length.
             var off = new int[8];
             Array.Fill(off, int.MaxValue);
@@ -316,6 +339,7 @@ public sealed partial class Match
             {
                 int far = way.Steps[cell] * 2 * Map.CellSize * 4 / 5 / 1000;
                 if (far < want / 2 || !Map.CanPark(type.Mover, cell)) continue;
+                if (boat && !Map.IsClosed(Mover.Land, cell, start)) continue; // a landing begins on the water
                 int side = SideFrom(cell, middle), wrong = Math.Abs(far - want);
                 if (wrong >= off[side] || type.Mover == Mover.Land && Map.UntilClosed(Mover.Land, cell, start) < 60 * Tide.TicksPerSecond || !IsHidden(walls, cell)) continue;
                 (off[side], places[side][type.Index]) = (wrong, cell);
@@ -332,10 +356,11 @@ public sealed partial class Match
 
     private static readonly (int X, int Y)[] _ways = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
 
-    private bool IsHidden(List<int> walls, int cell) => !(World.Views.Count > 0 && World.Views[Setup.Players[0].Side].Sees(cell)) && IsFarFrom(walls, cell, Away);
+    private bool IsHidden(List<int> walls, int cell) => _anywhere || !(World.Views.Count > 0 && World.Views[Setup.Players[0].Side].Sees(cell)) && IsFarFrom(walls, cell, Away);
 
     private bool IsFarFrom(List<int> walls, int cell, long far)
     {
+        if (_anywhere) return true;
         foreach (int i in walls) if (Map.Between(cell, World.CellOf(i)) < far * far) return false;
         return true;
     }
@@ -376,15 +401,14 @@ public sealed partial class Match
 
     // ---- The wave comes ----
 
-    private void Launch(Survival waves)
+    /// <summary>Parts that cannot start any more where they were planned get another place.</summary>
+    private void Refit(Survival waves)
     {
-        // It was planned a while ago. The player may have built there meanwhile, or called it at another tide: then it starts elsewhere.
         List<int> walls = Walls();
-        waves.Until = World.Tick;
         for (int n = 0; n < waves.Groups.Count; n++)
         {
             WaveGroup group = waves.Groups[n];
-            bool fits = !Players[group.Against].Out && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From));
+            bool fits = !Players[group.Against].Out && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From, waves.Until));
             if (fits) continue;
             waves.Groups.RemoveAt(n--);
             int worth = group.Units.Sum(u => World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? World.Types[squads.Type].Cost * squads.Count : 0);
@@ -397,6 +421,13 @@ public sealed partial class Match
             waves.Groups.Insert(++n, now);
         }
         _measuredWays.Clear();
+    }
+
+    private void Launch(Survival waves)
+    {
+        // It was planned a while ago. The player may have built there meanwhile, or called it at another tide: then it starts elsewhere.
+        waves.Until = World.Tick;
+        Refit(waves);
         waves.Coming.Clear();
         // One of each kind in turn, so that a part of the wave is never only slow or only quick ones.
         var left = waves.Groups.Select(g => g.Units.Select(u => u.Count).ToArray()).ToArray();
@@ -419,7 +450,7 @@ public sealed partial class Match
         Tell(EventKind.WaveCame, waves.Wave, waves.Coming.Count);
     }
 
-    private bool StillOpen(UnitType type, int cell) => type.Mover is Mover.Foot || !Map.IsClosed(type.Mover, cell, World.Tick) && (type.Mover != Mover.Land || Map.UntilClosed(Mover.Land, cell, World.Tick) > 60 * Tide.TicksPerSecond);
+    private bool StillOpen(UnitType type, int cell, int start) => type.Mover is Mover.Foot || !Map.IsClosed(type.Mover, cell, start) && (type.Mover != Mover.Land || Map.UntilClosed(Mover.Land, cell, start) > 60 * Tide.TicksPerSecond);
 
     /// <summary>Whether somebody of the defenders is near a place: nobody wants to start in front of his guns.</summary>
     private bool IsWatched(int cell)
@@ -560,6 +591,14 @@ public sealed partial class Match
         if (HasCore(0)) return;
         Players[0].Out = true;
         Winner = Setup.Players[Survival!.Won ? 0 : Raider].Side;
+    }
+
+    /// <summary>A friend who falls in a break makes the next wave smaller, so it is planned again.</summary>
+    private void HandOverInSurvival()
+    {
+        int before = Defenders;
+        HandOver();
+        if (Defenders < before && !Survival!.Fights) PlanWave(Survival);
     }
 
     private void AddSurvival(ref Hash hash)

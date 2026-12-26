@@ -23,8 +23,9 @@ public partial class Pictures(Main main, string folder) : Node
             _menu = true;
             Save("menu");
             _battle = main.StartMatch(BotLevel.Medium, demo: true, open: !OS.GetCmdlineUserArgs().Contains("--fog"));
-            _battle.SkipTo(_moments[0].Tick);
+            _battle.SkipTo(_battle.Match.Survival == null ? _moments[0].Tick : 100);
         }
+        else if (_battle.Match.Survival is { } waves) ShowWaves(waves);
         else if (_next < _moments.Length)
         {
             string name = _moments[_next++].Name;
@@ -36,6 +37,26 @@ public partial class Pictures(Main main, string folder) : Node
         }
         else if (!_ended) _ended = true;
         else { Save("result"); GetTree().Quit(); }
+    }
+
+    // With --survival, and --wave=9 for another one: the break before a wave, and three moments of its fight for the base.
+    private readonly int _wave = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--wave=")) is { } wave ? wave[7..].ToInt() : 7;
+    private int _seen;
+    private bool _looks;
+
+    private void ShowWaves(Survival waves)
+    {
+        World world = _battle.Match.World;
+        if (_battle.Now.Winner >= 0 || _seen > 3) { Save("end"); GetTree().Quit(); return; }
+        if (_looks) { Save(_seen == 0 ? "break" : $"wave-{_seen}"); _seen++; _looks = false; _battle.SkipTo(world.Tick + 240); return; }
+        bool ready = waves.Wave >= _wave && (_seen == 0 ? !waves.Fights && waves.Groups.Count > 0 : waves.Fights && world.Tick > waves.Until - Survival.Longest / 2);
+        if (!ready) { _battle.SkipTo(world.Tick + (waves.Wave < _wave ? 400 : 100)); return; }
+        // Where they shoot at the base, or at home.
+        int home = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).IsCore);
+        int first = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && _battle.Match.IsRaider(world.Player[i]) && world.Aim[i] >= 0 && world.TypeOf(i).Mover != Mover.Air).OrderBy(i => world.DistanceBetween(i, home)).DefaultIfEmpty(home).First();
+        if (_seen == 0) first = home;
+        _battle.LookAt(new Vector2(world.X[first], world.Y[first]) / 1000);
+        _looks = true;
     }
 
     private void Save(string name) => GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
