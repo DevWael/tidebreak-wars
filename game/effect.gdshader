@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
 
 // All shots, fire, smoke and spray in one drawing. INSTANCE_CUSTOM: kind, age 0 to 1, seed, turn.
+// A piece of lightning (7) lies like a streak and is as bright at both ends: white in the middle, with a wide glow.
 // Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
 // the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
@@ -71,6 +72,11 @@ void fragment() {
 		float tongue = smoothstep(wide, wide * 0.15, abs(p.x)) * smoothstep(0.0, 0.04, along);
 		ALBEDO = mix(paint.rgb * vec3(1.5, 0.9, 0.6), vec3(2.0, 1.25, 0.40), tongue * tongue) * tongue * (1.0 - 0.6 * age);
 		ALPHA = tongue * 0.9 * (1.0 - age);
+	} else if (puff.x > 6.5) {
+		float wide = abs(p.x), end = smoothstep(1.0, 0.94, abs(p.y));
+		float glow = pow(max(0.0, 1.0 - wide), 2.5), core = smoothstep(0.26, 0.10, wide), now = 1.0 - age * age;
+		ALBEDO = (paint.rgb * glow + vec3(2.4, 2.5, 3.2) * core * end) * now;
+		ALPHA = 0.55 * core * end * now;
 	} else {
 		float line = smoothstep(1.0, 0.2, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
 		ALBEDO = mix(paint.rgb, vec3(1.0), line * line * 0.35) * line * 2.4 * (1.0 - age * age);

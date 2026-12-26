@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>Shots, fire, smoke and spray. All of them are flat pictures that face the camera, drawn in one go.</summary>
 public partial class Effects : Node3D
 {
-    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer }
+    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt }
     private record struct Puff(Kind Kind, Vector3 Place, Vector3 Way, float Size, float Grow, double Born, float Life, Color Colour, float Seed);
     private const int Capacity = 1400;
     private static readonly float[] Share = [0.35f, 0.7f, 1];
@@ -274,7 +274,7 @@ public partial class Effects : Node3D
                         place += puff.Way * slow + Vector3.Down * 7 * age * age;
                         along = speed * 0.035f;
                         break;
-                    case Kind.Tracer when puff.Grow < 0:
+                    case Kind.Bolt or Kind.Tracer when puff.Grow < 0:
                         // A beam is there from end to end at once.
                         along = puff.Way / 2;
                         place += along;

@@ -36,19 +36,43 @@ public sealed partial class Builder
         int against = 0, ground = 0;
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
         if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500)) return BestDefence(air: true);
-        return ground < WantedGuards && Count(_hangar) > 0 ? BestDefence(air: false) : -1;
+        if (Count(_hangar) == 0) return -1;
+        if (ground < WantedGuards) return BestDefence(air: false);
+        // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships.
+        return _level != BotLevel.Easy && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards ? BestDefence(air: false, another: true) : -1;
     }
 
-    private int BestDefence(bool air)
+    private enum Sort { Near, Far, Water, Helps, Stops }
+
+    private Sort SortOf(UnitType type) => type.OnWater ? Sort.Water : type.Damage == 0 ? Sort.Helps : type.Range >= LongShot ? Sort.Far : type.Guns.Any(g => g.Puts != null) ? Sort.Stops : Sort.Near;
+
+    /// <summary>Whether ships are a good part of what the enemy sends.</summary>
+    private bool ManyShips
+    {
+        get
+        {
+            long ships = 0, all = 0;
+            foreach (UnitType enemy in _world.Types.All)
+                if (!enemy.IsBuilding) { all += _expects[enemy.Index]; if (enemy.Armour == Armour.Hull) ships += _expects[enemy.Index]; }
+            return ships * 6 > all;
+        }
+    }
+
+    /// <param name="another">Only of a sort that it does not have.</param>
+    private int BestDefence(bool air, bool another = false)
     {
         Consider();
+        Sort[] has = another ? [.. _buildings.Where(IsDefence).Select(i => SortOf(_world.TypeOf(i)))] : [];
+        bool ships = ManyShips;
         int best = -1, luck = _level switch { BotLevel.Easy => 100, BotLevel.Medium => 40, BotLevel.Hard => 20, _ => 10 }, spare = Me.PowerMade - Me.PowerUsed;
         long most = 0;
         foreach (int type in _arsenal)
         {
             UnitType unit = _world.Types[type];
             if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
+            if (unit.Army is not ("nato" or "soviet")) score = score * 6 / 5; // what only its country has it knows best
             int have = Count(type);
             // Of everything something, but some are made to stand together.
             int fond = 0;

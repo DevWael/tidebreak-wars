@@ -115,6 +115,9 @@ public sealed partial class World
     /// <summary>Whether a dome stands now.</summary>
     public bool HasDome(int i) => TypeOf(i).Dome > 0 && !_empty[i] && Alive[i] && IsAtWork(i);
 
+    /// <summary>For tests and pictures: a dome that stands at once.</summary>
+    public void Charge(int i) => (_store[i], _empty[i]) = (TypeOf(i).Store * 100, false);
+
     private readonly List<int> _domes = [];
 
     private void FillDomes()
