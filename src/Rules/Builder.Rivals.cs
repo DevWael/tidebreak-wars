@@ -431,7 +431,7 @@ public sealed partial class Builder
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()
     {
-        if (Count(_extractor) >= MostExtractors) return false;
+        if (Count(_extractor) >= MostExtractors || _match.WhyNot(_player, _extractor) == Lack.Forbidden) return false;
         int free = 0;
         for (int v = 0; v < Map.Vents.Length; v++) if (MayPump(v) && !Guarded(Map.Vents[v].Cell)) free++;
         return free > Me.Queue.Count(j => j.Type == _extractor);
