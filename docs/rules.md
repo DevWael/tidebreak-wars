@@ -220,6 +220,8 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 
 `places 5` of the match tool lists how far every start has it to them, `places 1 story` plays one match for each map with the news about them, and the word `places` turns them on in `teams`.
 
+**Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
+
 ## What a map for bases needs
 
 A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.

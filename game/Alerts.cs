@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, PlaceThreat, PlaceLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived }
+public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, PlaceThreat, PlaceLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -31,7 +31,7 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     {
         AlertKind.Strike or AlertKind.EnemyPower or AlertKind.PowerReady or AlertKind.PowerBuilt => "nuclear",
         AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.Runs or AlertKind.BridgeLost or AlertKind.BridgeUp => "wave", AlertKind.Attacked or AlertKind.BaseAttacked => "attack", AlertKind.Lost or AlertKind.BuildingLost or AlertKind.SideOut or AlertKind.AllyOut => "lost",
-        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Hacked => "link", AlertKind.Ready or AlertKind.Built or AlertKind.Captured or AlertKind.Capturing => "base", AlertKind.Arrived => "arrive", AlertKind.Score => "warning", _ => "vent",
+        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Hacked => "link", AlertKind.Ready or AlertKind.Built or AlertKind.Captured or AlertKind.Capturing => "base", AlertKind.Arrived => "arrive", AlertKind.WaveComes => "attack", AlertKind.WaveBeaten => "shield", AlertKind.Score => "warning", _ => "vent",
     };
 }
 

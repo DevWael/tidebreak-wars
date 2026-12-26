@@ -64,25 +64,30 @@ public sealed class Tally
     }
 }
 
-public enum BestKind { FirstWin, FirstOnLevel, Faster, Row }
+public enum BestKind { FirstWin, FirstOnLevel, Faster, Row, Waves }
 
 /// <summary>Something that a match did better than all before it.</summary>
 /// <param name="Before">For a faster win: the one that was the fastest until now.</param>
-/// <param name="Count">For a row of wins: how many.</param>
+/// <param name="Count">For a row of wins: how many. For survival: how many waves.</param>
 public sealed record Best(BestKind Kind, PlayedMatch? Before = null, int Count = 0)
 {
     /// <summary>A row of wins is worth words from this length on.</summary>
     public const int ShortestRow = 3;
 
-    /// <summary>What is new about a match, the most important first. Only a win brings something.</summary>
+    /// <summary>The most waves that were survived on a map at a level: alone or with a friend, and with or without unlimited money. Who went back to a save sets no best. 0: nobody has played that yet.</summary>
+    public static int WavesOf(IEnumerable<PlayedMatch> matches, string map, string level, bool friend, bool unlimited) =>
+        matches.Where(m => m.Waves != null && m.WentBack == 0 && m.Map == map && m.Level == level && m.Players.Length > 2 == friend && m.UnlimitedMoney == unlimited).Select(m => m.Waves!.Value).DefaultIfEmpty(0).Max();
+
+    /// <summary>What is new about a match, the most important first. Only a win brings something, or more waves than ever.</summary>
     public static Best[] Of(IReadOnlyCollection<PlayedMatch> before, PlayedMatch match)
     {
-        if (!match.Won) return [];
         var found = new List<Best>();
+        if (match is { Waves: > 0, WentBack: 0 } && WavesOf(before, match.Map, match.Level, match.Players.Length > 2, match.UnlimitedMoney) < match.Waves) found.Add(new Best(BestKind.Waves, Count: match.Waves.Value));
+        if (!match.Won) return [.. found];
         if (!before.Any(m => m.Won)) found.Add(new Best(BestKind.FirstWin));
         else if (match.Level != "" && !before.Any(m => m.Won && m.Level == match.Level)) found.Add(new Best(BestKind.FirstOnLevel));
         // The page shows whole seconds, so only a whole second is a better time.
-        PlayedMatch? fastest = before.Where(m => m.Won && m.WentBack == 0 && m.Course == match.Course).MinBy(m => m.Seconds);
+        PlayedMatch? fastest = match.Waves != null ? null : before.Where(m => m.Won && m.WentBack == 0 && m.Course == match.Course).MinBy(m => m.Seconds);
         if (fastest != null && match.WentBack == 0 && Math.Floor(match.Seconds) < Math.Floor(fastest.Seconds)) found.Add(new Best(BestKind.Faster, fastest));
         Tally old = new(before);
         if (old.Row + 1 >= ShortestRow && old.Row + 1 > old.LongestRow) found.Add(new Best(BestKind.Row, Count: old.Row + 1));

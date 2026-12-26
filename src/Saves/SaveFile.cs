@@ -47,7 +47,7 @@ public sealed record SaveHead
     /// <summary>The facts about a match as it is now.</summary>
     public static SaveHead Of(Match match, int me) => new()
     {
-        Map = match.Setup.Map, Mode = match.Setup.Mode.ToString(), Tick = match.World.Tick, Me = me,
+        Map = match.Setup.Map, Mode = match.Survival != null ? "Survival" : match.Setup.Mode.ToString(), Tick = match.World.Tick, Me = me,
         Players = [.. match.Setup.Players.Select(p => new SavedPlace(p.Side, p.Country, p.Computer?.ToString()))],
     };
 

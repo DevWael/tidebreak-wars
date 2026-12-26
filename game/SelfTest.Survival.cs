@@ -1,0 +1,197 @@
+using System.Reflection;
+using Godot;
+using TidebreakWars.Record;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=survival: chosen by mouse, waves called by button and key, saved and loaded in the middle, won, gone on with, and lost.
+public partial class SelfTest
+{
+    private async Task CheckSurvival()
+    {
+        SampleRecord.Use();
+        SampleSaves.Use(0);
+        Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
+        async Task Hit(string name)
+        {
+            await Click(Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(4);
+        }
+        void Hold(Battle battle) => ((System.Collections.IList)typeof(Survival).GetField("Coming", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle.Match.Survival)!).Clear(); // what still waits to start
+        void Force(Battle battle, string what, int value) => typeof(Survival).GetProperty(what)!.SetValue(battle.Match.Survival, value);
+        async Task Quietly(Battle battle, Action change)
+        {
+            battle.Paused = true;
+            await Frames(3);
+            change();
+            battle.Paused = false;
+            int tick = battle.Now.Tick;
+            await Until(() => battle.Now.Tick > tick + 2 || main.HasScreen, 60);
+        }
+        MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        void Clear(Battle battle, Func<int, bool> who) { World world = battle.Match.World; for (int i = 0; i < world.Count; i++) if (world.Alive[i] && who(i)) remove.Invoke(world, [i, EventKind.Destroyed, -1]); }
+
+        // ---- The choice ----
+
+        MatchChoice.SetMap("Storm Coast");
+        MatchSetup usual = MatchChoice.Setup(7);
+        main.ShowStart();
+        await Frames(4);
+        await Hit("Survival");
+        MatchSetup alone = MatchChoice.Setup(7);
+        Check("survival is one press away", MatchChoice.Survival && alone is { Survival: true, Mode: MatchMode.Bases, Players.Length: 2 } && Fits() && Inside());
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(5);
+            Check($"the set-up fits, size {size}", Fits() && Inside());
+            Shoot($"survival-setup-{size}");
+        }
+        await Hit("Players");
+        Check("the window for the friend fits", Fits() && Inside());
+        Shoot("survival-friend");
+        await Hit("FriendMedium");
+        await Press("Done");
+        await Frames(3);
+        MatchSetup both = MatchChoice.Setup(7);
+        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && FindButton(main, "FRIEND: MEDIUM") != null);
+        MatchChoice.LoadAgain();
+        Check("the choice is remembered", MatchChoice.Survival && MatchChoice.Friend == BotLevel.Medium);
+        await Hit("Players");
+        await Hit("FriendAlone");
+        await Press("Done");
+        await Frames(3);
+        await Press("Change rules");
+        await Frames(3);
+        Check("the rules know survival, and fit", FindButton(main, "Survival") != null && Fits() && Inside());
+        Shoot("survival-rules");
+        await Press("Done");
+        await Frames(4);
+        await Hit("Survival");
+        Check("a second press brings back the match from before", MatchChoice.Setup(7) with { Players = usual.Players } == usual);
+        MatchChoice.SetBases(false);
+        MatchChoice.SetSurvival(true);
+        MatchChoice.SetSurvival(false);
+        Check("also when that was a race for vents", !MatchChoice.Bases);
+        MatchChoice.SetBases(true);
+        main.ShowStart();
+        await Frames(4);
+        await Hit("Survival");
+        await Press("Medium");
+        await Press("START");
+        await Frames(2);
+        Shoot("survival-loading");
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        Battle battle = Running()!;
+        HideWorld(battle);
+        await Until(() => battle.Now.Wave is { Groups.Length: > 0 }, 120);
+        await Frames(4);
+
+        // ---- The waves ----
+
+        WavePanel panel = main.Hud!.Part<WavePanel>();
+        Check("the panel says which wave comes, when, what and from where", panel.Said.Count >= 2 && panel.Said[0].StartsWith("WAVE 1 OF 20: ") && panel.Said[1].Contains(" from the "), string.Join(" | ", panel.Said));
+        Check("the hints and the news stand below it", main.Hud.LeftBottom >= panel.Bottom && panel.Bottom > 100);
+        Shoot("survival-break");
+        int money = battle.Base!.Money;
+        await Click(panel.CallKey!.Value.GetCenter(), MouseButton.Left);
+        await Until(() => battle.Now.Wave!.Fights, 60);
+        await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveComes), 60);
+        Check("a click calls the wave, and it is paid", battle.Now.Wave!.Fights && battle.Base.Money > money + 1000 && panel.CallKey == null, $"{money} {battle.Base.Money}");
+        Check("one quiet card tells of it", battle.Alerts.Newest.Count(a => a.Kind == AlertKind.WaveComes) == 1, string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
+        await Quietly(battle, () => { Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
+        await Until(() => battle.Now.Wave is { Survived: 1 }, 200);
+        Check("a beaten wave is told and the next one shows", battle.Now.Wave is { Survived: 1, Wave: 2, Fights: false, Groups.Length: > 0 } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveBeaten && a.Text.Contains("+250")), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
+        await Tap(Key.Enter);
+        await Until(() => battle.Now.Wave!.Fights, 60);
+        Check("a key calls it too", battle.Now.Wave!.Fights);
+        await Tap(Key.Enter);
+        await Frames(4);
+        Check("and does nothing while a wave is there", battle.Now.Wave is { Wave: 2, Fights: true });
+
+        // A great wave with many parts, at both sizes.
+        await Quietly(battle, () => { Force(battle, "Wave", 15); typeof(Survival).GetProperty("Fights")!.SetValue(battle.Match.Survival, false); battle.Match.Survival!.Groups.Clear(); Hold(battle); Force(battle, "Until", battle.Match.World.Tick + 1200); });
+        await Until(() => battle.Now.Wave is { Wave: 15, Groups.Length: > 1 }, 60);
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(4);
+            Shoot($"survival-great-{size}");
+            Check($"a great wave has room on the screen, size {size}", panel.Said[0].StartsWith("GREAT WAVE 15") && panel.Said.Count == Math.Min(5, battle.Now.Wave!.Groups.Length) + 1 && panel.Bottom < GetViewport().GetVisibleRect().Size.Y * 0.5f, $"{panel.Bottom}: {string.Join(" | ", panel.Said)}");
+        }
+
+        // ---- Saved and loaded in the middle ----
+
+        await Quietly(battle, () => Force(battle, "Until", battle.Match.World.Tick));
+        await Until(() => battle.Now.Wave is { Fights: true, Left: > 0 }, 200);
+        await Tap(Key.S, ctrl: true);
+        await Until(() => Saves.Shelf.QuickSave() != null, 600);
+        SaveCheckOf(battle);
+        await Tap(Key.O, ctrl: true);
+        await Until(() => Running() is { } b && b != battle && !main.HasScreen, 1200);
+        battle = Running()!;
+        HideWorld(battle);
+        await Frames(4);
+        Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
+        await Tap(Key.P);
+
+        // ---- The goal ----
+
+        await Quietly(battle, () => { Force(battle, "Wave", 20); Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
+        await Until(() => main.HasScreen, 300);
+        await Frames(4);
+        Shoot("survival-goal");
+        PlayedMatch? kept = Records.Book.Matches.SingleOrDefault();
+        Check("twenty waves are a victory, and the record has it at once", kept is { Won: true, GoesOn: true, Waves: 20, Kind: PlayedMatch.Survival } && Fits() && Inside(), $"{kept?.Line()}");
+        await Press("Go on without end");
+        await Until(() => !main.HasScreen && battle.Now.Wave is { Wave: 21 }, 100);
+        Check("then it goes on", !main.HasScreen && battle.Now is { Winner: -1, Wave.Won: true });
+        await Tap(Key.Escape);
+        await Frames(4);
+        Shoot("survival-pause");
+        Check("the menu says where he stands and lets him stop as the winner", FindButton(main, "Stop as the winner") != null && Fits());
+        await Tap(Key.Escape);
+        await Quietly(battle, () => { Force(battle, "Survived", 23); Force(battle, "Wave", 24); Clear(battle, i => battle.Match.World.Player[i] == 0 && battle.Match.World.TypeOf(i).IsCore); });
+        await Until(() => main.HasScreen, 100);
+        await Frames(4);
+        Check("who falls later has still won, with all his waves, and it counts once", battle.Now.Winner == 0 && Records.Book.Matches.Count == 1 && Records.Book.Matches[0] is { Won: true, GoesOn: false, Waves: 23 }, Records.Book.Matches[0].Line());
+        Check("the result fits", Fits() && Inside() && Find<HBoxContainer>(main).Any(h => h.Name == "Waves"));
+        Shoot("survival-won");
+
+        // ---- Lost, with a friend ----
+
+        battle = main.StartMatch(MatchSetup.Survive(Seed, "Storm Coast", BotLevel.Medium, friend: BotLevel.Easy).With("france", "usa", "russia"));
+        await Frames(6);
+        HideWorld(battle);
+        await Quietly(battle, () => { Force(battle, "Survived", 12); Force(battle, "Wave", 13); battle.Match.Survival!.Groups.Clear(); });
+        await Frames(4);
+        Shoot("survival-with-friend");
+        await Quietly(battle, () => Clear(battle, i => battle.Match.World.Player[i] == 1 && battle.Match.World.TypeOf(i).IsCore));
+        await Frames(20);
+        Check("when the friend falls the player hears it and fights on", battle.Now.Winner < 0 && main.Hud!.Part<Messages>().Shown is { Defeat: { Ally: true, Name: "United States" } });
+        await Quietly(battle, () => Clear(battle, i => battle.Match.World.Player[i] == 0 && battle.Match.World.TypeOf(i).IsCore));
+        await Until(() => main.HasScreen, 100);
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(5);
+            Check($"without his last building it is over, and the result fits, size {size}", battle.Now.Winner == 1 && Records.Book.Matches.Count == 2 && Fits() && Inside());
+            Shoot($"survival-lost-{size}");
+        }
+        await Press("Main menu");
+        await Frames(3);
+        main.ShowRecord();
+        await Frames(4);
+        Check("the page of the record has room for the new kind", Fits() && Inside());
+        Shoot("survival-record");
+        MatchChoice.SetSurvival(true);
+        MatchChoice.SetMap("Storm Coast");
+        main.ShowStart();
+        await Frames(4);
+        Check("the set-up shows the best wave of each level", MatchChoice.BestWave(BotLevel.Medium) == 0 && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("First wave after 4:00")));
+        MatchChoice.SetSurvival(false);
+    }
+
+    private void SaveCheckOf(Battle battle) => Check("a match of survival can be saved, and nothing of it is forgotten", battle.CanSave && battle.Unfilled().Length == 0, string.Join(", ", battle.Unfilled()));
+}
