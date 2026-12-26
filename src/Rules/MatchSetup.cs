@@ -19,7 +19,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
     /// <summary>What the player does better, in this kind of match.</summary>
-    public Bonus BonusIn(MatchMode mode) => Bonus ?? (mode == MatchMode.Bases ? Rules.Country.Find(Country)?.Bonus : null) ?? Rules.Bonus.None;
+    public Bonus BonusIn(MatchMode mode) => (Bonus ?? (mode == MatchMode.Bases ? Rules.Country.Find(Country)?.Bonus : null) ?? Rules.Bonus.None).With(Computer);
 }
 
 /// <summary>Everything that is decided before a match. With the orders it is all that is needed to play the match again.</summary>
