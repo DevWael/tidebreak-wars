@@ -75,7 +75,8 @@ public partial class Main : Node
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
             MatchChoice.Load();
-            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+            if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
+            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
         else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
     }
@@ -286,7 +287,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "players", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
@@ -297,6 +298,7 @@ public partial class Main : Node
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "start": ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
+            case "players": ShowStart(); ((SetupScreen)_screen!).OpenPlayers(); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
@@ -438,8 +440,9 @@ public partial class Main : Node
             result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Harder += () =>
             {
-                MatchChoice.SetLevel(battle.Level + 1);
-                if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p with { Computer = p.Computer == null ? null : battle.Level + 1 })] }); else LoadMatch();
+                if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
+                if (MatchChoice.Many) MatchChoice.Raise();
+                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
             };
             result.Home += ShowHome;
             result.Change += ShowStart;

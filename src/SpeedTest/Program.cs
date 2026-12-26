@@ -24,7 +24,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [only=0-1,2-3] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, bots, bases, sides, scripts, countries, check, teams).
-string map = args.FirstOrDefault(a => a.StartsWith("map="))?[4..] ?? Map.WaddenSea;
+string? named = args.FirstOrDefault(a => a.StartsWith("map="))?[4..];
+string map = named ?? Map.WaddenSea;
 SeaSpeed sea = Enum.Parse<SeaSpeed>(args.FirstOrDefault(a => a.StartsWith("sea="))?[4..] ?? "Normal", true);
 args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
@@ -35,7 +36,7 @@ if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.Sta
 if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
-    return Teams.Show(map == Map.WaddenSea ? Map.PracticeEight : map, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
+    return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
 }
 if (mode == "pairs") return Teams.Pairs(map, Number(1, 20), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel each) ? each : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("known"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
 if (mode == "sides") return Sides(Number(1, 60));

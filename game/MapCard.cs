@@ -11,7 +11,8 @@ public static class MapCard
     /// <param name="level">Height of the sea in m: 0 at Ebb, 3 at Flood.</param>
     public static Image Paint(string id, float level)
     {
-        if (!_loaded.TryGetValue(id, out var card))
+        if (!_loaded.TryGetValue(id, out var card) && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
+        if (card.Colour == null)
         {
             byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.card");
             var both = new Image();

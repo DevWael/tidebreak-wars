@@ -56,7 +56,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         if (battle.Base is { } mine) Fact("tank", "Army", battle.Watching ? "None. You are watching" : $"{mine.Supply:N0}");
         else Fact("flag", "Points", $"You {now.Score[Sides.Own]:N0}, {Best(now)}. {battle.Match.PointsToWin:N0} win");
-        Fact("person", "Enemy", Sides.Many ? $"{now.Out.Where((o, side) => !o && side != Sides.Own).Count()} teams, the computer, {battle.Level}" : $"The computer, {battle.Level}");
+        Fact("person", "Enemy", Sides.Many ? $"{now.Out.Where((o, side) => !o && side != Sides.Own).Count()} teams, the computer, {battle.Levels}" : $"The computer, {battle.Levels}");
         Fact("attack", "Your goal", battle.Base != null ? Sides.Many ? "Be the last team with a headquarters or a factory" : "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
         // The sea now, as it looks in this phase, and what to do about it.
         SeaClock clock = battle.Tides;
@@ -231,7 +231,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
         HBoxContainer over = Menu.Row(course, 12);
         Menu.Tag(over, battle.Base == null ? "Points over time" : "Brine-fire over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Level}", 18, new Color("d3e2ea"));
+        Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Levels}", 18, new Color("d3e2ea"));
         course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(Sides.Many ? 500 : tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         // With large text the news need the room of the tip.
         if (!tight || medals.Length == 0 || news.Length == 0 || Records.Book.Unsaved) AddTip();
@@ -239,13 +239,13 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool harder = won && battle.Level < BotLevel.Admiral;
+        bool harder = won && battle.CanBeHarder, mixed = battle.Levels != $"{battle.Level}";
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next("Main menu", "To the first screen", () => Home?.Invoke(), 230, "back");
         Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
-        Next("Play again", $"{(chance && !teams ? "New opponent" : "Same countries")}, {battle.Level}", () => Again?.Invoke(), 310, "again", !harder);
-        if (harder) Next($"Play on {battle.Level + 1}", chance && !teams ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
+        Next("Play again", $"{(chance && !teams ? "New opponent" : "Same countries")}, {battle.Levels}", () => Again?.Invoke(), 310, "again", !harder);
+        if (harder) Next(mixed ? "Play on, harder" : $"Play on {battle.Level + 1}", mixed ? "Every enemy one level better" : chance && !teams ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
         Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
 
         void AddTip()
