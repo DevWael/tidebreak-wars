@@ -23,7 +23,9 @@ public sealed partial class Builder
         {
             int wanted = Me.Money > Rich && !_growing ? MostTurrets : 1;
             // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
-            if (_level == BotLevel.Easy || _many) return wanted;
+            // Half as many as before the big arsenal, because each of them does more.
+            if (_many) return (wanted + 1) / 2;
+            if (_level == BotLevel.Easy) return wanted;
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
             // One more when the base has what it needs, and one more after an attack.
