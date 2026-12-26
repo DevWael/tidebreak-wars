@@ -209,7 +209,7 @@ public class BuildingTests
         match.Step();
         Assert.Single(me.Queue);
         me.Queue[0] = me.Queue[0] with { State = JobState.Ready };
-        match.Give(place with { Cell = Home + 4 }); // half into the command
+        match.Give(place with { Cell = 0 }); // half off the map
         match.Step();
         Assert.Single(me.Queue);
         match.Give(place);
