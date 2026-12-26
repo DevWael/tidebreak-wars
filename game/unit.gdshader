@@ -3,17 +3,18 @@ shader_type spatial;
 #include "res://paint.gdshaderinc"
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a soldier (left
-// thigh and shin, right thigh and shin), 8 and more rotors that turn around their own mast. UV2.y: 1 on team paint.
+// thigh and shin, right thigh and shin), 8 and more rotors that turn around their own mast. With a soldier 8 and 10 are
+// wheels that roll, and 9 and 11 are discs that turn all the time. UV2.y: 1 on team paint.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
 uniform int house; // the paint that the model comes with and that becomes the team colour: 0 blue, 1 red, 2 teal
-uniform vec3 joints[8]; // the hip and knee of each leg, or the masts of the rotors
+uniform vec3 joints[8]; // the hip and knee of each leg and the middles of wheels and discs, or the masts of the rotors
 uniform vec3 ring;
-uniform vec3 axle;
+uniform vec3 axle; // with a soldier: the direction around which his discs turn
 uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
-uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand
+uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand, or their wheels have turned so far below -1
 
 varying flat vec3 team;
 varying flat float enemy;
@@ -34,6 +35,10 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 	v -= joint;
 	v.yz = turned(v.yz, angle);
 	return v + joint;
+}
+
+vec3 around(vec3 v, vec3 axis, float angle) {
+	return mix(axis * dot(axis, v), v, cos(angle)) + cross(axis, v) * sin(angle);
 }
 
 void vertex() {
@@ -57,7 +62,15 @@ void vertex() {
 			if (part == 5.0 || part == 7.0) { VERTEX = bent(VERTEX, knee, bend); NORMAL.yz = turned(NORMAL.yz, bend); }
 			VERTEX = bent(VERTEX, hip, -swing);
 			NORMAL.yz = turned(NORMAL.yz, -swing);
+		} else if (part == 8.0 || part == 10.0) {
+			VERTEX = bent(VERTEX, joints[int(part) - 4], stride + 1.0);
+			NORMAL.yz = turned(NORMAL.yz, stride + 1.0);
 		} else {
+			if (part > 8.0) {
+				vec3 middle = joints[int(part) - 4], axis = normalize(axle);
+				VERTEX = around(VERTEX - middle, axis, 1.7 * TIME) + middle;
+				NORMAL = around(NORMAL, axis, 1.7 * TIME);
+			}
 			float aim = clamp(INSTANCE_CUSTOM.x, -1.2, 1.2);
 			VERTEX.xz = turned(VERTEX.xz, aim);
 			NORMAL.xz = turned(NORMAL.xz, aim);
