@@ -77,8 +77,13 @@ public partial class SelfTest
         Run(1);
         await Frames(4);
         battle.LookFrom(Flat(battle.PlaceOf(dome)), 90, 0);
-        battle.SelectOnly(i => i == dome);
-        await Frames(3);
+        battle.Selected.Clear();
+        battle.Selected.Add(dome);
+        // Its picture in the menu, with the card that says what it is for.
+        Vector2 at = Window(menu.Pictures[Type("crystal-spire")].GetCenter());
+        Input.WarpMouse(at);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+        await Frames(40);
         Check("a dome stands over its building", battle.Now.Dome[dome] && battle.Now.Store[dome] > 0.9f, $"{battle.Now.Dome[dome]} {battle.Now.Store[dome]}");
         Shoot("dome");
         int tower = await Put("winter-tower", 1, front + 40), tank = await Put("halberd", 0, front + 30);

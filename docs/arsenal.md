@@ -40,6 +40,30 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | North Korea | **Tunnel Gun** | A gun in a tunnel mouth. Two of them are joined: soldiers walk in here and come out there | Engineers and fire at the mouth |
 | Iran | **Falcon Loft** | Small drones sit on it, rise by themselves, hunt what comes near and return to load | Lasers, jamming, rifles |
 
+### Where 29a stands
+
+**Done: all sixteen,** and the ground for the other three parts.
+
+- **The page for defences** (and every other) has room for more than nine pictures: up to nine stand in three columns, up to sixteen in four, and after that a button MORE turns to the next leaf. Hold the key of the page and press a number to order: R and 3. Shift with a number is for 11 to 20.
+- **Shared rules,** all from tables, for any later unit: lightning that jumps, a beam that splits, flames, cold and freezing, switching off, holding, a dome with a store, damage paid back, a neighbour that makes stronger, an aura, a gun that hides, a tunnel. [rules.md](rules.md) lists the traits. Still to come with 29b: taking over and decoys.
+- **The computer** (`Builder.Arsenal.cs`) asks for each type what it does to the enemies that it expects, and what they do to it. A new row in `units.csv` needs no code there. The better the level, the less it leaves to chance. Late in a match it takes one more of a sort that it does not have: a dome, something that reaches far, a pier.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Storm Coils are charged by Sappers until the Volt Trooper is there | He comes with 29b. One more row in `bonds.csv` lets him do it as well |
+| The burning mirror of the Pharos has no weakness for dust | Clouds do not stop beams in the rules yet. Many small targets do beat it |
+| The Winter Tower is not weak against fire | Nothing thaws in the rules, so the text does not say it |
+| Vanishing Gun: 220 damage and 1,500 in place of 330 and 1,250 | France won 83% with it: its bonus for reach helps a gun of 88 m twice |
+| Pulse Array: 60 damage every 7 s for 900, before 24 every 8 s for 1,150 | The United States won 34%: it did nothing alone |
+| Windmill Coil: 115 damage, 1,200 health, 900 | Ukraine won 38 to 41% |
+| Fire Gate 550 in place of 450 | It stood in nearly every base |
+| Shield Dome: store 3,000, fills by 60 a second | With 2,400 and 45 the computer never built it, and it broke before anybody saw it |
+| One more defence late in a match, not for every commander | Before that no dome, no mortar and no pier was ever built |
+
+RESULTS
+
 ## 29b. Warriors
 
 | Whose | Name | The idea | What beats it |
