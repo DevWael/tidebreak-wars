@@ -242,4 +242,19 @@ public class ArsenalTests
         foreach (Country country in Country.All) Assert.Single(Types.All, t => t.Role == Role.Defence && t.Army == country.Id);
         foreach (UnitType type in Types.All.Where(t => t.Role == Role.Defence)) Assert.All(new[] { type.Job, type.Beware, type.AtEbb, type.AtFlood }, text => Assert.False(text == "", type.Id));
     }
+
+    [Theory]
+    [InlineData("pakistan", "crystal-spire")]
+    [InlineData("russia", "winter-tower")]
+    public void A_computer_finds_a_use_for_each_defence_of_its_country(string country, string own)
+    {
+        Country me = Country.Find(country)!;
+        Union foe = me.Union == Union.Nato ? Union.Soviet : Union.Nato;
+        var match = new Match(MatchSetup.Bases(7) with { Players = [new(0, BotLevel.Medium, me.Bonus, me.Id), new(1, BotLevel.Medium, null, null, foe)] });
+        for (int t = 0; t < 200; t++) match.Step();
+        (string Id, long Ground, long Air)[] all = [.. new Builder(match, 0, BotLevel.Medium, 1).Judge()];
+        Assert.Contains(all, j => j.Id == own && j.Ground > 100);
+        Assert.All(all, j => Assert.True(j.Ground > 0 || j.Air > 0, j.Id));
+        Assert.DoesNotContain(all, j => Country.Find(Types[Type(j.Id)].Army) is { } other && other.Id != country);
+    }
 }

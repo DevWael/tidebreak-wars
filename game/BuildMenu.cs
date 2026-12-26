@@ -19,6 +19,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
     public IReadOnlyDictionary<Act, Rect2> Buttons => _keys;
+    /// <summary>For the self-test: what the page shows in place of its own pictures, to see how it stands with many.</summary>
+    public int[]? Stuffed { get; set; }
+    /// <summary>Goes on to the next leaf of a long page.</summary>
+    public void NextLeaf() => _leaf++;
     public Rect2 PageBox(Tab tab) => _keys.GetValueOrDefault(Pages.First(p => p.Tab == tab).Act);
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
@@ -29,7 +33,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
-        int[] offers = own.Offers(Battle.OpenTab);
+        int[] offers = Stuffed ?? own.Offers(Battle.OpenTab);
         // Up to nine pictures stand in three columns. More of them get four, and more than twelve are a little lower, so that
         // the page never grows. Only as high as it needs. What every page has stands above the pictures, so that no button ever moves.
         (int columns, float high, bool leafs) = LayOut(offers.Length);
@@ -67,7 +71,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             KeyBox(this, more, Hovers(more), false);
             Plain(this, more.GetCenter() + new Vector2(0, -2), "MORE", 19, Ink, HorizontalAlignment.Center, Title);
             Plain(this, more.GetCenter() + new Vector2(0, 18), $"{first + 1} to {first + shown} of {offers.Length}", 14, Quiet, HorizontalAlignment.Center);
-            Button(more, _ => _leaf++, new Tip("More", "The rest of this page"));
+            Button(more, _ => NextLeaf(), new Tip("More", "The rest of this page"));
         }
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), "Comes in a later stage", 18, Quiet, HorizontalAlignment.Center);
 
