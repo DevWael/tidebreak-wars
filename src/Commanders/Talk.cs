@@ -62,10 +62,9 @@ public sealed class Talk
     private readonly ulong _seed;
     private readonly (int Player, byte Side, Line[] Lines)[] _enemies;
     // What fell, for both sides, in the last minutes. After loading it fills again.
-    private readonly Queue<(int Tick, int Player, int Cost, bool Machine)> _fallen = [];
+    private readonly Queue<(int Tick, int Player, int Cost, bool Machine, bool Ours)> _fallen = [];
     private readonly int[] _owner;
     private readonly int[] _health, _id;
-    private readonly bool[] _hurt;
     private readonly int[] _aheadSince;
     private double _healed;
     private int _boats;     // of the player, at the last look around
@@ -80,7 +79,8 @@ public sealed class Talk
         Memory = memory ?? new TalkMemory { Lines = new int[players.Length], First = Empty(), Last = Empty() };
         _owner = [.. match.Owner];
         _aheadSince = [.. Enumerable.Repeat(-1, players.Length)];
-        (_health, _id, _hurt) = (new int[match.World.X.Length], new int[match.World.X.Length], new bool[match.World.X.Length]);
+        (_health, _id) = (new int[match.World.X.Length], new int[match.World.X.Length]);
+        Array.Fill(_id, -1);
 
         int[][] Empty() => [.. players.Select(_ => Enumerable.Repeat(-1, Cues).ToArray())];
     }
@@ -130,6 +130,7 @@ public sealed class Talk
                 bool shoots = world.Team[e.Unit] == ours;
                 if (shoots == (world.Team[e.Other] == ours)) break;
                 (int mine, int his) = shoots ? (e.Unit, e.Other) : (e.Other, e.Unit);
+                if (world.Player[mine] != _viewer) break; // a fight of an ally is his own story
                 UnitType own = world.TypeOf(mine), other = world.TypeOf(his);
                 int enemy = world.Player[his];
                 // Before the mark of this fight is set: nobody has heard anything for a while.
@@ -144,18 +145,19 @@ public sealed class Talk
             case EventKind.Destroyed or EventKind.Drowned:
                 UnitType fallen = world.TypeOf(e.Unit);
                 int owner = world.Player[e.Unit];
-                _fallen.Enqueue((tick, owner, fallen.Cost, fallen.Mover is not (Mover.Foot or Mover.Fixed)));
-                if (world.Team[e.Unit] == ours) { if (fallen.IsBuilding) foreach (var foe in _enemies) if (Fresh(foe.Player, Cue.Fight, 30, tick)) Mark(foe.Player, Cue.TookOurs, tick); break; }
+                bool byUs = e.Kind == EventKind.Destroyed && e.Other >= 0 && world.SideOf(e.Other) == ours; // the sea or a third side can do it too
+                _fallen.Enqueue((tick, owner, fallen.Cost, fallen.Mover is not (Mover.Foot or Mover.Fixed), byUs));
+                if (world.Team[e.Unit] == ours) { if (fallen.IsBuilding && _enemies.Any(foe => foe.Player == e.Other)) Mark(e.Other, Cue.TookOurs, tick); break; }
                 Mark(owner, Cue.LostOne, tick);
-                if (_fallen.Count(f => f.Machine && f.Player == owner && f.Tick > tick - 20 * Second) >= 3) Mark(owner, Cue.LostMany, tick);
+                if (_fallen.Count(f => f.Machine && f.Ours && f.Player == owner && f.Tick > tick - 20 * Second) >= 3) Mark(owner, Cue.LostMany, tick);
                 if (e.Kind == EventKind.Drowned) Mark(owner, Cue.Drowned, tick);
                 if (fallen.Mover == Mover.Air) Mark(owner, Cue.LostAir, tick);
                 if (Swims(fallen)) Mark(owner, Cue.LostBoat, tick);
-                if (fallen.Armour == Armour.Light && fallen.Mover is Mover.Land or Mover.Hover) Mark(owner, Cue.LostFast, tick);
+                if (byUs && fallen.Armour == Armour.Light && fallen.Mover is Mover.Land or Mover.Hover) Mark(owner, Cue.LostFast, tick);
                 if (fallen.Role == Role.Extractor) Mark(owner, Cue.LostExtractor, tick);
                 if (fallen.Carries > 0) Mark(owner, Cue.LostBridge, tick);
                 if (fallen.Dives > 0) Memory.Last[owner][(int)Cue.Submarine] = -1; // that one says hello no more
-                if (fallen.IsBuilding && fallen.Cost >= 1000) Mark(owner, Cue.Deed, tick);
+                if (byUs && fallen.IsBuilding && fallen.Cost >= 1000) Mark(owner, Cue.Deed, tick);
                 break;
             case EventKind.VentTaken:
                 int before = _owner[e.Unit];
@@ -209,7 +211,7 @@ public sealed class Talk
             if (Swims(type)) Mark(owner, Cue.Boats, tick);
             if (type.Mover == Mover.Land) { Mark(owner, Cue.Tanks, tick); if (world.Map.Ground[world.CellOf(i)] < Tide.FloodLevel - 1000 && !world.Map.IsDeck(world.CellOf(i))) onSand[owner]++; }
             if (type.Dives > 0) Mark(owner, Cue.Submarine, tick);
-            if (world.LaysFloats(i)) Mark(owner, Cue.Rig, tick);
+            if (world.LaysFloats(i) && world.Map.Ground[world.CellOf(i)] < sea) Mark(owner, Cue.Rig, tick);
         }
         if (tick % (3 * Minute) == 0) _healed = 0;
         while (_fallen.TryPeek(out var old) && old.Tick < tick - Window) _fallen.Dequeue();
@@ -219,7 +221,7 @@ public sealed class Talk
             if (onSand[player] >= 2) Mark(player, Cue.TanksOnSand, tick);
             if (crossing >= 3) Mark(player, Cue.Crossing, tick);
             if (_healed >= 1.5 && Fresh(player, Cue.Fight, 120, tick)) Mark(player, Cue.Repaired, tick);
-            if (match.PowersOf(player).Any()) Mark(player, Cue.WeaponStands, tick);
+            if (match.PowersOf(player).Any(i => Power.Of(world.TypeOf(i))?.Country == match.Setup.Players[player].Country)) Mark(player, Cue.WeaponStands, tick);
             int his = match.Owner.Count(o => o == side), mine = match.Owner.Count(o => o == ours);
             if (his >= 2 && his > mine) Mark(player, Cue.MoreVents, tick);
             for (int v = 0; v < match.Owner.Length; v++)
@@ -235,8 +237,8 @@ public sealed class Talk
     {
         int tick = match.World.Tick;
         int Lost(bool his, int seconds) => _fallen.Where(f => f.Tick > tick - seconds * Second && (his ? f.Player == player : match.World.SideOf(f.Player) == ours)).Sum(f => f.Cost);
-        int count = _fallen.Count(f => f.Tick > tick - 40 * Second && f.Player == player);
-        if (count >= 4 && Lost(true, 40) is var won && won >= 2500 && won >= 3 * Lost(false, 40)) Mark(player, Cue.Deed, tick);
+        var beaten = _fallen.Where(f => f.Ours && f.Tick > tick - 40 * Second && f.Player == player);
+        if (beaten.Count() >= 4 && beaten.Sum(f => f.Cost) is var won && won >= 2500 && won >= 3 * Lost(false, 40)) Mark(player, Cue.Deed, tick);
         bool ahead, behind;
         if (match.Setup.Mode == MatchMode.Vents)
         {
@@ -319,7 +321,7 @@ public sealed class Talk
     private bool IsTime(Match match, int player, Line line, int tick)
     {
         // Who is out while others fight on has his last word at once, when he fought the player. Then he is silent.
-        bool gone = Memory.Last[player][(int)Cue.Out] >= 0;
+        bool gone = match.Players[player].Out;
         if (line.On == Occasion.Defeat) return Fresh(player, Cue.Out, 30, tick) && Fresh(player, Cue.Fight, 120, tick);
         if (gone) return false;
         // A match for the vents is over in ten minutes. One with bases takes twenty or more, so there the pauses grow with each line.

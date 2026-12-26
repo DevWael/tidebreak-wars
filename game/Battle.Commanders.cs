@@ -27,7 +27,7 @@ public partial class Battle
     private void HearCommanders()
     {
         bool off = Settings.CommanderTalk == CommanderTalk.Off;
-        var moment = new TalkMoment(_time - _heard, Speed, !off && Spoken == null && _time - _narrated > AfterNarrator, !IsAlarmed);
+        var moment = new TalkMoment(_time - _heard, Speed, !off && Spoken == null && !_sounds.Voices.IsAnnouncing && _time - _narrated > AfterNarrator, !IsAlarmed);
         _heard = _time;
         if (Now.Winner >= 0)
         {

@@ -201,6 +201,27 @@ public class CommanderTests
         Assert.Equal("e_france_defeat0", talk.LastWord(match)!.Value.Line.File);
     }
 
+    /// <summary>What an ally or a third side does is no deed of the player and no meeting with him, also when he sees it.</summary>
+    [Theory]
+    [InlineData(0, true)]   // the player himself
+    [InlineData(1, false)]  // his ally: no contact, but the side did well
+    [InlineData(3, false)]  // a third side
+    public void Only_what_the_player_does_is_his(int who, bool meets)
+    {
+        var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [new(0, Country: "egypt"), new(0, Country: "iran"), new(1, Country: "usa"), new(2, Country: "china")], Map: Map.PracticeEight, Mode: MatchMode.Bases));
+        World world = match.World;
+        // Beside the home of the player, so that he sees all of it.
+        int home = world.Map.Home(world.StartOf(0), Mover.Land), hangar = world.Add(Types.Find("radar-uplink"), 2, home + 24);
+        world.Health[hangar] = 1;
+        for (int i = 0; i < world.Count; i++) if (world.Player[i] == 0) world.Stances[i] = Stance.HoldFire;
+        world.Add(Types.Find("bulwark"), (byte)who, home + 34);
+        var talk = new Talk(match, 0);
+        Listen(match, talk, 25 * Second);
+        Assert.False(world.Alive[hangar]);
+        Assert.Equal(meets, talk.Memory.First[2][(int)Cue.Fight] >= 0);
+        Assert.Equal(who != 3, talk.Memory.First[2][(int)Cue.Deed] >= 0);
+    }
+
     [Fact]
     public void Without_a_country_nobody_speaks()
     {

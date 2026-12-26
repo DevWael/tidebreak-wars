@@ -22,13 +22,13 @@ public enum Cue : byte
     TanksOnSand,
     /// <summary>The player knows a factory or shipyard of his.</summary>
     Yard,
-    /// <summary>He has a weapon of mass destruction. Everybody is told that.</summary>
+    /// <summary>He has the weapon of mass destruction of his country. Everybody is told that.</summary>
     WeaponStands,
     /// <summary>His side holds more vents than the player's, or one close to the home of the player. Everybody hears who takes a vent.</summary>
     MoreVents, FarVent,
     /// <summary>He took a vent or a building from the player, or destroyed one.</summary>
     TookOurs,
-    /// <summary>The player saw it fall: anything, three vehicles, ships or aircraft at almost the same time, or one of a kind. A bridge of the map counts too.</summary>
+    /// <summary>The player saw it fall: anything, three vehicles, ships or aircraft that the player's side shot at almost the same time, or one of a kind. A bridge of the map counts too.</summary>
     LostOne, LostMany, LostAir, LostBoat, LostFast, LostExtractor, LostBridge, Drowned,
     /// <summary>The player did something well: see <see cref="Talk"/>.</summary>
     Deed,
