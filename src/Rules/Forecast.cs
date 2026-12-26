@@ -14,7 +14,11 @@ public sealed class Roads
     {
         _map = map;
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
-        int[][] For(Mover kind) => [.. map.Vents.Select((_, v) => Measure(map, kind, map.VentCell(0, v), map.VentCell(1, v)))];
+        int[][] For(Mover kind)
+        {
+            int[] cost = Costs(map, kind);
+            return [.. map.Vents.Select((_, v) => Measure(map, kind, cost, map.VentCell(0, v), map.VentCell(1, v)))];
+        }
         // Hovercraft cross a river, and tanks go round by the ford or the bridge.
         (_hover, _tank, _sea) = (For(Mover.Hover), For(Mover.Land), For(Mover.Ship));
         _turn = new byte[map.Vents.Length * 6][];
@@ -68,28 +72,52 @@ public sealed class Roads
         return (byte)best;
     }
 
-    private static int[] Measure(Map map, Mover kind, params int[] goals)
+    private static int[] Measure(Map map, Mover kind, int[] cost, params ReadOnlySpan<int> goals)
+    {
+        var length = new int[map.Cells];
+        Array.Fill(length, int.MaxValue);
+        // One list for each mm. No step is longer than there are lists, so they can be used in turn. That is many times faster
+        // than a sorted queue, and the shortest way is the same whichever of two equally far cells comes first.
+        var first = new int[Longest + 1]; // for each list its last cell plus one, and each cell knows the one before it
+        var cells = new List<(int Cell, int Before)>(map.Cells / 2);
+        int waiting = 0;
+        void Add(int cell, int far) { length[cell] = far; cells.Add((cell, first[far % first.Length])); first[far % first.Length] = cells.Count; waiting++; }
+        foreach (int goal in goals) if (length[goal] != 0) Add(goal, 0);
+        for (int now = 0; waiting > 0; now++)
+        {
+            int list = now % first.Length, at = first[list];
+            first[list] = 0;
+            while (at > 0)
+            {
+                (int cell, at) = cells[at - 1];
+                waiting--;
+                if (length[cell] != now) continue; // a shorter way was found
+                int x = cell % map.Width, y = cell / map.Width;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, ny = y + dy;
+                        if ((dx | dy) == 0 || (uint)nx >= map.Width || (uint)ny >= map.Height) continue;
+                        int next = ny * map.Width + nx;
+                        if (cost[next] == 0) continue;
+                        int far = now + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / cost[next];
+                        if (far < length[next] && map.CanStep(kind, next, cell)) Add(next, far);
+                    }
+            }
+        }
+        for (int cell = 0; cell < length.Length; cell++) if (length[cell] == int.MaxValue) length[cell] = -1;
+        return length;
+    }
+
+    private const int Longest = 2828 * 90; // mm of good ground that one step on the slowest ground counts as
+
+    /// <summary>How fast each cell is, in percent and 90 at most, or 0 where nobody of this kind ever comes.</summary>
+    private static int[] Costs(Map map, Mover kind)
     {
         Tread tread = kind switch { Mover.Ship => Tread.Keel, Mover.Hover => Tread.Hover, _ => Tread.Tracks };
-        var length = new int[map.Cells];
-        Array.Fill(length, -1);
-        var queue = new PriorityQueue<int, (int, int)>();
-        foreach (int goal in goals) queue.Enqueue(goal, (0, goal));
-        while (queue.TryDequeue(out int cell, out (int So, int) far))
-        {
-            if (length[cell] >= 0) continue;
-            length[cell] = far.So;
-            int x = cell % map.Width, y = cell / map.Width;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int nx = x + dx, ny = y + dy;
-                    if ((dx | dy) == 0 || (uint)nx >= map.Width || (uint)ny >= map.Height) continue;
-                    int next = ny * map.Width + nx;
-                    if (length[next] < 0 && map.EverOpen(kind, next) && map.CanStep(kind, next, cell)) queue.Enqueue(next, (far.So + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / Math.Min(90, PathFinder.SpeedOn(map, tread, 100, next, 0)), next));
-                }
-        }
-        return length;
+        var cost = new int[map.Cells];
+        for (int cell = 0; cell < cost.Length; cell++) if (map.EverOpen(kind, cell)) cost[cell] = Math.Min(90, PathFinder.SpeedOn(map, tread, 100, cell, 0));
+        return cost;
     }
 }
 
