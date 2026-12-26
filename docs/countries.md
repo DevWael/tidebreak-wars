@@ -93,7 +93,7 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | North Korea | 54% | 56% | 55% |
 | Iran | 49% | 61% | 58% |
 
-The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
+The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers. These numbers are from before the big arsenal; [arsenal.md](arsenal.md) has the ones with the new defences.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Pakistan has one of the oldest salt mines in the world, at Khewra, so its engineers know brine, and its summer brings the monsoon; the markhor is its national animal. Ukraine's steppe was always a land of fast riders, and the sunflower is its flower. North Korea guards two long coasts with many small, fast boats; the Siberian tiger is a symbol of all Korea, and Paektu, the volcano on its northern border, threw out one of the largest ash clouds of the last two thousand years around the year 946. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 

@@ -362,7 +362,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
   - Ebb: Covers the flats from high ground. Flood: Shells the lowland that nobody can reach.
 - **Vanishing Gun.** A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
-  - 190 mm shells: 220 ap every 5.5 s, 14 to 88 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
+  - 190 mm shells: 220 ap every 5.5 s, 14 to 84 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
   - Beware: Scout drones, and soldiers beside it: it cannot hit them there.
   - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it breaks more easily.
 
