@@ -127,7 +127,7 @@ public partial class Battle
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
-            Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
             Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, Told = _told, FirstUnits = FirstUnits,
         };
 
@@ -206,7 +206,7 @@ public partial class Battle
         [(typeof(Battle), "_lastKey")] = Hand, [(typeof(Battle), "_lastKeyTime")] = Hand, [(typeof(Battle), "LastOrder")] = "only the self-test asks for it",
         [(typeof(Battle), "_notes")] = "each waiting order is saved together with its step",
         [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short,
-        [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
+        [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
         [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
         [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
         [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,

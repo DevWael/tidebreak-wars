@@ -94,6 +94,9 @@ public partial class SelfTest
         battle.Announced += (text, _) => said.Add(text);
         BattleMemory after = battle.Remember();
         (after.Time, after.Zoom, after.Focus, after.LetGo) = (before.Time, Math.Abs(after.Zoom - before.Zoom) < 0.1f ? before.Zoom : after.Zoom, after.Focus.DistanceTo(before.Focus) < 0.1f ? before.Focus : after.Focus, before.LetGo);
+        // The clock of the narrator is one of the player too: it goes on while the match stands still. What he has said stays the same.
+        after.Narrator = Things.Read<TidebreakWars.Commanders.NarratorMemory>(Things.Write(after.Narrator));
+        if (after.Narrator.Clock >= before.Narrator.Clock && after.Narrator.Clock < before.Narrator.Clock + 10) after.Narrator.Clock = before.Narrator.Clock;
         Check("camera, groups, selection, way points, plan, speed and news are back", Things.Difference(before, after) == null && battle.Now.Tick == tick, $"{Things.Difference(before, after)}, tick {battle.Now.Tick} and {tick}");
         Check("so they are on the screen", battle.GroupMembers(1)?.Length == 21 && battle.GroupMembers(0)?.Length > 0 && battle.Selected.Count == 21 && battle.Planning && battle.Book.Of(battle.Selected.First()).Count == 4 && battle.SpeedStep == 3, $"{battle.GroupMembers(1)?.Length} {battle.GroupMembers(0)?.Length} {battle.Selected.Count} {battle.Planning} {battle.Book.Of(battle.Selected.First()).Count} {battle.SpeedStep}");
         Vector3 home = battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), there = battle.GroundOf(battle.Match.World.Map.Home(1, Mover.Land));

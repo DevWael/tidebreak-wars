@@ -50,6 +50,8 @@ public partial class Battle
     {
         for (int i = 0; i < Now.Count; i++)
         {
+            // A submarine that was not there a moment ago: somebody has found it.
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Ship && Now.Depths[i] != Depth.None && IsEnemy(i) && !Watching && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("submarine");
             if (!Now.Alive[i] || Now.Kind[i] != Mover.Air || !Match.World.Types[Now.Type[i]].Jet || Now.Landed[i]) continue;
             if (IsEnemy(i) && !Watching && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("air_raid");
             if (_clock < _nextPass || (Now.Place[i] - _focus).Length() > _zoom * 0.5f + 20) continue;
@@ -67,6 +69,7 @@ public partial class Battle
             if (!Now.Found[v] || _before.Found[v]) continue;
             _sounds.Play("arrive");
             Alerts.Add(AlertKind.VentFound, VentPlace(v), vent: v);
+            _sounds.Voices.Announce("vent_found");
         }
     }
 
@@ -114,6 +117,35 @@ public partial class Battle
         return best;
     }
 
+    /// <summary>What the narrator says about something of ours that is gone.</summary>
+    private string LossOf(int unit, Vector3 spot, bool water) => Now.Kind[unit] switch
+    {
+        Mover.Fixed => "building_lost",
+        Mover.Ship => "ship_lost",
+        Mover.Air => "air_lost",
+        _ when !water => "unit_lost",
+        _ => Map.IsIce(CellAt(spot)) ? "ice_broken" : "tank_drowned",
+    };
+
+    private bool _commandHit; // in this tick
+
+    /// <summary>What lasts for a while and is worth a word when it begins. After the events of every tick.</summary>
+    private void TellStates()
+    {
+        if (Base == null || Now.PlayerOut) return;
+        Voices voices = _sounds.Voices;
+        voices.AnnounceWhile("map_full", Base.Jobs.Any(j => j.State == JobState.MapFull));
+        voices.AnnounceWhile("no_pad", Base.Jobs.Any(j => j.State == JobState.NoPad));
+        voices.AnnounceWhile("waits_ebb", Base.Jobs.Any(j => j.State == JobState.WaitsForEbb));
+        voices.AnnounceWhile("power_held", PowerOf(Player) is { Held: true, Left: > 0 });
+        // Badly hit, and somebody is still shooting at it. It has to get well again before that is news once more.
+        if (_commandHit && Commands().Any(i => Now.Health[i] < 0.35f)) voices.AnnounceWhile("hq_danger", true);
+        else if (Now.Tick % 20 == 0 && Commands().All(i => Now.Health[i] > 0.6f)) voices.AnnounceWhile("hq_danger", false);
+        _commandHit = false;
+
+        IEnumerable<int> Commands() => Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Player[i] == Player && Match.World.Types[Now.Type[i]].Role == Role.Command);
+    }
+
     private void React(Event happened)
     {
         var place = new Vector3(happened.X / 1000f, 0, happened.Y / 1000f);
@@ -157,12 +189,13 @@ public partial class Battle
                 // Warn only about fights the player cannot see, but keep up with one that is known.
                 bool building = Now.Kind[happened.Other] == Mover.Fixed;
                 AlertKind news = building ? AlertKind.BaseAttacked : AlertKind.Attacked;
+                if (building && Now.Player[happened.Other] == Player && Match.World.Types[Now.Type[happened.Other]].Role == Role.Command) _commandHit = true;
                 bool known = Alerts.Has(news, hurt);
                 if (!known && OnScreen(happened.Other)) break;
                 Alerts.Add(news, hurt, happened.Other, Now.Type[happened.Other]);
                 if (known) break;
                 _sounds.Play("alert");
-                _sounds.Voices.Announce("attacked");
+                _sounds.Voices.Announce(building ? "base_attacked" : "attacked");
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
@@ -200,7 +233,7 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
                 _sounds.Excite(0.12f);
-                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));
                 // Units that fall before the eyes of the player are no news. A building always is.
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot))) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
@@ -213,7 +246,9 @@ public partial class Battle
                 break;
             case EventKind.Promoted:
                 _effects.Promote(Now.Place[happened.Unit] + Vector3.Up * 2, happened.Other);
-                if (Now.Player[happened.Unit] == Player) _sounds.PlayAt("promote", Now.Place[happened.Unit]);
+                if (Now.Player[happened.Unit] != Player) break;
+                _sounds.PlayAt("promote", Now.Place[happened.Unit]);
+                _sounds.Voices.Announce("promoted");
                 break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
@@ -223,8 +258,9 @@ public partial class Battle
                 bool traced = happened.Other >= 0 && Now.Alive[happened.Other];
                 Alerts.Add(AlertKind.Hacked, traced ? Now.Place[happened.Other] : Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
                 _sounds.Play("alert");
+                _sounds.Voices.Announce("hacked");
                 break;
-            case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit]); break;
+            case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit]); _sounds.Voices.Announce("hack_over"); break;
             case EventKind.Captured:
                 bool mine = happened.Other == Player;
                 if (!mine && IsEnemy(happened.Unit)) break; // others among themselves, or an ally
@@ -236,10 +272,12 @@ public partial class Battle
             case EventKind.Ready when happened.Unit == Player:
                 Alerts.Add(AlertKind.Ready, HomePlace, type: happened.Other);
                 _sounds.Play("arrive");
+                _sounds.Voices.Announce("ready");
                 break;
             case EventKind.Refused when happened.Unit == Player:
                 Say("Something came in the way. Find another place");
                 _sounds.Play("deny");
+                _sounds.Voices.Announce("place_blocked");
                 if (Placing < 0) StartPlacing(happened.Other);
                 break;
             case EventKind.CommandLost when happened.Unit == Player:
@@ -249,13 +287,14 @@ public partial class Battle
                 if (happened.X > 0) Announce($"{(happened.X == 1 ? "One building was" : $"{happened.X} buildings were")} not finished: {happened.Y:N0} brine-fire came back", Look.Gold);
                 if (Base!.Jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } kept) Announce($"The finished {Match.World.Types[kept.Type].Name} still waits for its place", Look.Good);
                 _sounds.Play("lost");
-                _sounds.Voices.Announce("building_lost");
+                _sounds.Voices.Announce("command_lost");
                 break;
-            case EventKind.NoMoney when happened.Unit == Player: Alerts.Add(AlertKind.NoMoney, HomePlace); _sounds.Play("deny"); break;
-            case EventKind.LowPower when happened.Unit == Player: Alerts.Add(AlertKind.NoPower, HomePlace); _sounds.Play("alert"); break;
-            case EventKind.PowerBack when happened.Unit == Player: Alerts.Add(AlertKind.Power, HomePlace); _sounds.Play("taken"); break;
+            case EventKind.NoMoney when happened.Unit == Player: Alerts.Add(AlertKind.NoMoney, HomePlace); _sounds.Play("deny"); _sounds.Voices.Announce("no_money"); break;
+            case EventKind.LowPower when happened.Unit == Player: Alerts.Add(AlertKind.NoPower, HomePlace); _sounds.Play("alert"); _sounds.Voices.Announce("low_power"); break;
+            case EventKind.PowerBack when happened.Unit == Player: Alerts.Add(AlertKind.Power, HomePlace); _sounds.Play("taken"); _sounds.Voices.Announce("power_back"); break;
             case EventKind.Offline or EventKind.Online when Now.Player[happened.Unit] == Player:
                 Alerts.Add(happened.Kind == EventKind.Offline ? AlertKind.Stopped : AlertKind.Runs, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
+                _sounds.Voices.Announce(happened.Kind == EventKind.Offline ? "sea_stopped" : "building_back");
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
             case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
@@ -263,6 +302,7 @@ public partial class Battle
                 bool down = happened.Kind == EventKind.BridgeDown;
                 Alerts.Add(down ? AlertKind.BridgeLost : AlertKind.BridgeUp, place).Text = $"The {Match.World.Map.Bridges[happened.Other].Name} {(down ? "has fallen" : "carries again")}";
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
+                _sounds.Voices.Announce(down ? "bridge_down" : "bridge_up");
                 break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
@@ -274,7 +314,8 @@ public partial class Battle
                 if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit, side: happened.Other);
                 else Announce($"{Sides.Enemy(happened.Other)} took a vent that you have not found yet", Look.Danger);
                 _sounds.Play(ours ? "taken" : "lost");
-                _sounds.Voices.Announce(ours ? "vent_taken" : "vent_lost");
+                // A vent that was nobody's or another enemy's is no loss of ours: the news on the screen is enough.
+                if ((ours ? "vent_taken" : had == Side ? "vent_lost" : Now.Found[happened.Unit] ? null : "vent_lost_unknown") is { } words) _sounds.Voices.Announce(words);
                 _sounds.Excite(0.15f);
                 break;
         }
