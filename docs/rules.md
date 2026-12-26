@@ -47,10 +47,26 @@ Three numbers that were the same for a long time and are not any more:
 | `quiet=65` | For a submarine: sonar hears it only from 65% of its reach. A sweep finds it like every other |
 | `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
+| `dome=30` `store=3000` `refill=60` | A dome of 30 m that swallows shells, rockets, missiles and bombs from outside until its store (hit points) is empty. It then has to fill up before it stands again. Beams, lightning, flames and torpedoes pass |
+| `aura=salt:20` | Puts every enemy within 20 m into a condition of `effects.csv` |
+| `returns=35` `returns_m=45` | Gives 35% of a hit back to whoever shot from within 45 m |
+| `buried=70` | A gun that lies under the ground between its shots: it takes 70% less damage there, and is seen only from near |
+| `tunnel` | Soldiers of its side who are sent to it come out at the next one of the same player |
+
+   A weapon has a column for what it does to its target (`effect`, a row of `effects.csv`) and `traits` of its own:
+
+| Trait of a weapon | What it does |
+| --- | --- |
+| `jumps=3` `over=18` `keeps=70` | Lightning: goes on to three more targets, each within 18 m of the last, each time with 70% of the damage. `over` is at most 26 |
+| `splits=3` `over=14` `keeps=45` | A beam that hits up to three more beside its target, each with 45% |
+| `heats=8` `hottest=300` | Each shot at the same target does 8% more, up to 300% |
+| `returns` | Only for the eye: its drones fly home after the hit |
+
+   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` the tests.
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
-5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`).
+5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`, and for a defence `Builder.GoodFor`: `dotnet run -c Release --project src/SpeedTest -- defences` shows what it thinks of each, and `countries 30 Medium plain why` how often each is built).
 
 ### Ways of moving
 

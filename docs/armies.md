@@ -146,6 +146,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sentinel Turret** | 800 | 15 s | 1,600 heavy | — | 80 m | Harbour Command | Fusion Plant |
 | **Skyguard Battery** | 900 | 15 s | 1,400 heavy | — | 110 m | Harbour Command | Barracks |
+| **Lens Tower** | 1,100 | 18 s | 1,300 heavy | — | 90 m | Harbour Command | Radar Uplink |
+| **Shield Dome** | 1,300 | 20 s | 1,500 heavy | — | 60 m | Harbour Command | Radar Uplink |
+| **Harpoon Pier** | 1,000 | 16 s | 1,700 hull | — | 90 m | Harbour Command | Naval Yard |
 
 - **Sentinel Turret.** Guards against tanks, ships and vehicles.
   - Twin lance: 180 energy every 2 s, 70 m. Damage a second: 68 to infantry, 90 to light vehicles, 112 to tanks, 90 to ships.
@@ -153,6 +156,17 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Skyguard Battery.** Shoots down jets and drones. Four missiles at a time.
   - Skyguard missiles: 50 x 4 ap every 3 s, 95 m. Damage a second: 67 to aircraft.
   - Beware: It cannot hit anything on the ground.
+- **Lens Tower.** A beam of light that splits: it burns one target and three more beside it. Each Lens Tower near it makes it a fifth stronger.
+  - Lens beam: 150 energy every 2.4 s, 78 m. Damage a second: 47 to infantry, 62 to light vehicles, 78 to tanks, 62 to ships.
+  - Beware: Artillery and ships that reach further, and a loss of power.
+  - Ebb: Tanks come close together over the flats: its best moment. Flood: Reaches ships near the shore, but less far than the large ones shoot.
+- **Shield Dome.** A dome of light 30 m wide that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for a minute. Shots of light and lightning pass.
+  - Beware: Whoever drives in under it, many shots at once, and a loss of power.
+  - Ebb: Tanks can get in under it. Flood: Keeps the shells of ships off the shore while nobody can drive in.
+- **Harpoon Pier.** Stands in the water on legs. Its harpoons break ships and submarines, and hold them where they are for a moment.
+  - Harpoons: 250 ap every 4.5 s, 85 m. Damage a second: 56 to ships.
+  - Beware: Tanks on the shore, hovercraft and aircraft. It only hits what sails.
+  - Ebb: The water stays deep around it, but tanks reach the shore beside it. Flood: Its time. No fleet passes it unhurt.
 
 ## Soviet Union
 
@@ -291,6 +305,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Pillbox** | 850 | 17 s | 2,300 heavy | — | 75 m | Command Bastion | Heat Plant |
 | **Flak Tower** | 950 | 17 s | 1,700 heavy | — | 110 m | Command Bastion | Drill Hall |
+| **Storm Coil** | 1,050 | 18 s | 1,500 heavy | — | 75 m | Command Bastion | Tech Works |
+| **Siege Mortar** | 1,600 | 24 s | 1,300 heavy | — | 60 m | Command Bastion | Tech Works |
+| **Fire Gate** | 450 | 10 s | 1,500 heavy | — | 50 m | Command Bastion | Drill Hall |
 
 - **Pillbox.** A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
   - 88 mm gun: 150 ap every 2.2 s, 62 m. Damage a second: 17 to infantry, 68 to light vehicles, 68 to tanks, 68 to ships.
@@ -298,3 +315,15 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Flak Tower.** Shoots down jets, drones and airships. It also stops a missile or a rocket near it every second.
   - Flak guns: 21 x 4 he every 1.2 s, 90 m. Damage a second: 42 to aircraft.
   - Beware: It cannot hit anything on the ground.
+- **Storm Coil.** Lightning that jumps from one target to three more. Sappers beside it turn it by hand: more reach, and it works without power.
+  - Lightning: 125 energy every 2.8 s, 62 m. Damage a second: 33 to infantry, 45 to light vehicles, 56 to tanks, 45 to ships.
+  - Beware: Missiles and shells from further away, and single strong tanks.
+  - Ebb: Whoever comes over the flats in a crowd is lost. Flood: Hits hovercraft and ships near the shore.
+- **Siege Mortar.** Very heavy shells over 185 m. It is slow, and somebody else has to see the target for it.
+  - 320 mm shells: 420 he every 11 s, 50 to 185 m, 9 m blast. Damage a second: 38 to infantry, 29 to light vehicles, 19 to tanks, 29 to ships.
+  - Beware: Everything that gets nearer than 50 m, whatever is fast, and aircraft.
+  - Ebb: Breaks up tanks that gather on the flats. Flood: Reaches ships that lie still.
+- **Fire Gate.** A wall of flame, cheap and terrible. It burns everybody on a ramp or a road, soldiers first.
+  - Jets of flame: 34 fire every 0.5 s, 26 m, 5 m blast. Damage a second: 102 to infantry, 51 to light vehicles, 24 to tanks, 27 to ships.
+  - Beware: Anything that shoots from further away than 26 m.
+  - Ebb: Belongs at the top of a ramp, where the tanks come up. Flood: Burns soldiers who swim ashore and hovercraft that land.
