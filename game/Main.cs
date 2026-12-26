@@ -154,10 +154,10 @@ public partial class Main : Node
         {
             BotLevel? friend = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--friend="))?[9..] is { } ally ? Enum.Parse<BotLevel>(ally, true) : null;
             MatchSetup survive = MatchSetup.Survive(seed, WantedMap ?? MatchChoice.FirstMap, level, demo ? BotLevel.Admiral : null, friend);
-            return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow }, open);
+            return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") }, open);
         }
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") }, open);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public partial class Main : Node
 
     /// <summary>
     /// Development only: --teams=1v7 with --level=Hard, --map=practice-eight, --vents instead of bases and --countries=ID,ID,...
-    /// (left out: one after the other). It works with --skirmish, --views and --pictures.
+    /// (left out: one after the other), and --places for the places to capture. It works with --skirmish, --views and --pictures.
     /// </summary>
     /// <param name="person">The first player is the person at the screen, not a computer.</param>
     public static MatchSetup? WantedTeams(ulong seed, bool person)
@@ -189,7 +189,7 @@ public partial class Main : Node
         try { setup = MatchSetup.Teams(seed, WantedMap ?? Map.PracticeEight, teams, level, person, arguments.Contains("--vents") ? MatchMode.Vents : MatchMode.Bases); }
         catch (ArgumentException problem) { GD.PrintErr(problem.Message); return null; }
         string[] countries = arguments.FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',') ?? [.. Nation.All.Select(n => n.Id)];
-        return setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal };
+        return setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();

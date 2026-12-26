@@ -91,6 +91,7 @@ public sealed class Snapshot
     public readonly bool[] Fallen = new bool[World.MostPlayers];
     private readonly int _own; // the side of the player
     public bool[] Found = [];              // vents the player has seen
+    public PlaceView[] Places = [];        // places to capture
     public readonly ulong[] InSight, Known; // see Vision
     /// <summary>An enemy building that is out of sight. Everything about it is as the player saw it last, also when it is gone by now.</summary>
     public readonly bool[] Remembered = new bool[Capacity];
@@ -215,6 +216,7 @@ public sealed class Snapshot
             Taker[v] = watched ? match.Taker[v] : Owner[v];
             Contested[v] = watched && match.Contested[v];
         }
+        if (match.Landmarks.Length > 0) Places = PlaceView.Of(match, view, all);
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
         if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);

@@ -185,6 +185,8 @@ public partial class Battle
                 if (!struck) break;
                 if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
+                // The gun of a fort is not the base: one quiet card says that somebody is at the fort.
+                if (FortOf(happened.Other) is >= 0 and var fort) { Threaten(fort, AttackerOf(happened.Other)); break; }
                 Vector3 hurt = Now.Place[happened.Other];
                 // Warn only about fights the player cannot see, but keep up with one that is known.
                 bool building = Now.Kind[happened.Other] == Mover.Fixed;
@@ -233,6 +235,7 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
                 _sounds.Excite(0.12f);
+                if (FortOf(happened.Unit) >= 0) break; // it comes back
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));
                 // Units that fall before the eyes of the player are no news. A building always is.
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot))) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
@@ -305,6 +308,7 @@ public partial class Battle
                 _sounds.Voices.Announce(down ? "bridge_down" : "bridge_up");
                 break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
+            case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
             case EventKind.VentTaken:

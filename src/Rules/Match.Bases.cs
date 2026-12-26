@@ -197,6 +197,7 @@ public sealed partial class Match
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
+        if (IsAtLandmark(building, cell)) return Site.NearPlace;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell, IsRebuild(player, building))) return Site.Taken;
@@ -219,7 +220,7 @@ public sealed partial class Match
         int least = IsRebuild(player, building) ? building.BuildRange : 0;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!Owns(player, i) || !TypeAt(i).IsBuilding) continue;
+            if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace) continue;
             UnitType from = TypeAt(i);
             long dx = Math.Max(0, Math.Abs(World.X[i] - Map.MiddleX(building, cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
             long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
@@ -335,7 +336,7 @@ public sealed partial class Match
             case OrderKind.Sell:
                 foreach (int i in buildings)
                 {
-                    if (!World.Alive[i]) continue; // named twice
+                    if (!World.Alive[i] || TypeAt(i).IsOfPlace) continue; // named twice, or a gun of a fort: that belongs to the fort
                     for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready && !IsRebuilt(order.Player, player.Queue[job].Type)) GiveUp(player, job);
                     player.Money += (int)((long)Worth(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
                     World.Remove(i);

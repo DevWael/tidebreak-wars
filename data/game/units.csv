@@ -67,3 +67,8 @@ hacker,Hacker,nato,spy,foot,infantry,cover-tracks,hacker,,,hacks=75,450,140,3800
 codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75,400,150,3800,314,75,1300,0,1700,0,0,0,infantry,11000,1,drill-hall,tech-works,0,0,none
 comet,Comet,soviet,fighter,air,air,head-on,comet,heavy-missiles,,flies=17 jet ammo=5 rearm=14,1500,840,33000,85,95,4000,0,6000,0,0,0,aircraft,22000,2,mast,,0,0,none
 moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1550,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+oil-rig,Oil Rig,none,none,fixed,heavy,,oil-rig,,,,1,1000,0,0,0,5000,0,5000,10,10,0,none,0,0,,,0,300,ground
+lighthouse,Lighthouse,none,none,fixed,heavy,,lighthouse,,,,1,1000,0,0,170,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
+field-hospital,Field Hospital,none,none,fixed,heavy,,field-hospital,,,,1,1000,0,0,0,8000,0,8000,16,12,0,none,0,0,,,0,0,ground
+radio-mast,Radio Mast,none,none,fixed,heavy,,radio-mast,,,,1,1000,0,0,0,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
+fort-gun,Fort Gun,none,none,fixed,heavy,,fort-gun,fortress-gun,,mends=40,800,2000,0,0,75,3000,0,3000,6,6,0,none,0,0,,,0,0,ground

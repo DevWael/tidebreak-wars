@@ -24,6 +24,7 @@ You hold a base on a big shore, alone or with one computer friend, against waves
 | How large are waves for two? | 17/8 of those for one. Each gets a part of his own | Two bases earn more than twice, and help each other |
 | Do the waves see through the clouds? | They always know where your buildings are | They have no scouts and no base. It would only make them stand around |
 | Do they have a base? | No. They come from the open ground or sea about a minute of driving away, never out of what you see and never beside your guns | So there is nothing to destroy, and pressing forward is not the way out |
+| Places to capture? | As you chose in the rules, on at first. The waves never take one, their soldiers only stop you while they stand there | An oil rig or a fort is a good reason to leave the base in a break. But you cannot be everywhere, and a fort that turns against you because a wave passed by would be no fun |
 | How many at once? | 240 units. The rest of the wave waits for room | More do not find the way to one base, and a tick stays short |
 | Without end? | Waves grow up to number 200 and are never worth more than 3 million. From wave 17 on their crews are veterans | Numbers stay in bounds |
 

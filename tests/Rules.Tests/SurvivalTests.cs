@@ -274,6 +274,22 @@ public class SurvivalTests
     }
 
     [Fact]
+    public void The_waves_take_no_place_but_stop_who_takes_it()
+    {
+        Match match = new(MatchSetup.Survive(1, "Storm Coast", BotLevel.Medium) with { Landmarks = true });
+        World world = match.World;
+        Landmark place = match.Landmarks.First(l => !l.IsFort);
+        int rifles = match.Own(1, Role.Rifles), stays = world.Add(rifles, 1, place.Cell);
+        world.Stances[stays] = Stance.HoldGround;
+        for (int n = 0; n < Match.TakeWork * 2; n++) match.Step();
+        Assert.Equal(-1, place.Owner);
+        Assert.Equal(0, place.Taken);
+        match.HandTo(place, 0);
+        for (int n = 0; n < Match.TakeWork * 2; n++) match.Step();
+        Assert.Equal(0, place.Owner);
+    }
+
+    [Fact]
     public void A_wave_is_never_empty_even_when_nothing_is_hidden()
     {
         Match match = Start();

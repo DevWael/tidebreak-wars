@@ -92,6 +92,7 @@ public sealed partial class Match
         }
         // The staff of a lost command structure gets away and goes on earning the little it did, so nobody is stuck for good.
         for (int p = 0; p < Players.Length; p++) if (LacksCommand(p)) Players[p].Owed += World.Types[Own(p, Role.Command)].Income * Players[p].Bonus.Income / 100 * 100;
+        PumpLandmarks();
         const int minute = 60 * Tide.TicksPerSecond * 100;
         foreach (PlayerState player in Players)
         {

@@ -31,6 +31,9 @@ public partial class BuildingModels : Node3D
         new("missile-silo", 16, 3) { Light = true },
         new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
         new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
+        new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
+        new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
+        new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     /// <summary>All model files, for the budget.</summary>

@@ -17,16 +17,17 @@ using TidebreakWars.Rules;
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
+//   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
-//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich]   matches of several teams on "Practice for eight" or another large map;
+//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
-//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
-//   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
+//   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
 string? named = args.FirstOrDefault(a => a.StartsWith("map="))?[4..];
 string map = named ?? Map.WaddenSea;
@@ -37,6 +38,7 @@ int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
+if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")
@@ -47,7 +49,7 @@ if (mode == "teams")
 if (mode == "waves")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
-    return Waves.Show(named ?? "Storm Coast", Number(1, 6), Level(2), Level(3), Said("friend") is { } ally ? Enum.Parse<BotLevel>(ally, true) : null, args.Contains("rich"), args.Contains("story"), int.Parse(Said("most") ?? "40"), ulong.Parse(Said("from") ?? "1"), sea, parallel);
+    return Waves.Show(named ?? "Storm Coast", Number(1, 6), Level(2), Level(3), Said("friend") is { } ally ? Enum.Parse<BotLevel>(ally, true) : null, args.Contains("rich"), args.Contains("places"), args.Contains("story"), int.Parse(Said("most") ?? "40"), ulong.Parse(Said("from") ?? "1"), sea, parallel);
 }
 if (mode == "pairs") return Teams.Pairs(map, Number(1, 20), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel each) ? each : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("known"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
 if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 20), Number(4, 0));

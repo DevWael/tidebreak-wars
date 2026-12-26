@@ -4,13 +4,13 @@ using TidebreakWars.Rules;
 /// <summary>Survival with a computer in the place of the player: how far each level gets, what ends the waves, and how long a tick takes.</summary>
 internal static class Waves
 {
-    public static int Show(string map, int matches, BotLevel waves, BotLevel player, BotLevel? friend, bool rich, bool story, int most, ulong from, SeaSpeed sea, ParallelOptions parallel)
+    public static int Show(string map, int matches, BotLevel waves, BotLevel player, BotLevel? friend, bool rich, bool places, bool story, int most, ulong from, SeaSpeed sea, ParallelOptions parallel)
     {
         var results = new string[matches];
         var reached = new int[matches];
-        Parallel.For(0, matches, story ? new ParallelOptions { MaxDegreeOfParallelism = 1 } : parallel, n => (reached[n], results[n]) = Play(MatchSetup.Survive(from + (ulong)n, map, waves, player, friend) with { UnlimitedMoney = rich, Sea = sea }, most, story));
+        Parallel.For(0, matches, story ? new ParallelOptions { MaxDegreeOfParallelism = 1 } : parallel, n => (reached[n], results[n]) = Play(MatchSetup.Survive(from + (ulong)n, map, waves, player, friend) with { UnlimitedMoney = rich, Sea = sea, Landmarks = places }, most, story));
         foreach (string line in results) Console.WriteLine(line);
-        Console.WriteLine($"{map}, waves {waves}, player {player}{(friend is { } ally ? $" with {ally}" : "")}{(rich ? ", unlimited money" : "")}: waves survived {string.Join(" ", reached.Order())}, middle {reached.Order().ElementAt(matches / 2)}, won {reached.Count(r => r >= Survival.Goal)} of {matches}");
+        Console.WriteLine($"{map}, waves {waves}, player {player}{(friend is { } ally ? $" with {ally}" : "")}{(rich ? ", unlimited money" : "")}{(places ? ", places" : "")}: waves survived {string.Join(" ", reached.Order())}, middle {reached.Order().ElementAt(matches / 2)}, won {reached.Count(r => r >= Survival.Goal)} of {matches}");
         return 0;
     }
 

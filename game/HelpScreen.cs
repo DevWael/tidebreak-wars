@@ -64,7 +64,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Title(card, icon, !tide.Still ? phase.ToString() : phase == TidePhase.Ebb ? "Low water" : "High water");
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head("From the first building to the first tank", "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
+        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.Places ? "Vents pay for it with brine-fire. On the large maps soldiers also take forts, oil rigs and other places: rest the mouse on one." : "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
         else Head("How a match for the vents goes", "Vents are hot springs with brine-fire, a salt full of energy. Both unions want them.");
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;

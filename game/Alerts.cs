@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
+public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, PlaceThreat, PlaceLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -17,6 +17,8 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public HashSet<int> Units { get; } = [];
     public Dictionary<int, int> Types { get; } = []; // how many of each type of unit
     public int Vent { get; set; } = -1;
+    /// <summary>The number of a place to capture, or -1.</summary>
+    public int Spot { get; set; } = -1;
     /// <summary>The team that did it, or -1. Its sign stands on the card when there are more than two.</summary>
     public int Side { get; set; } = -1;
     /// <summary>It happened in several places, so the text names none.</summary>
@@ -24,7 +26,7 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public string Text { get; set; } = "";
     public int Count => Types.Values.Sum();
     public bool Good => Kind >= AlertKind.VentTaken;
-    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.VentThreat or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
+    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.VentThreat or AlertKind.PlaceThreat or AlertKind.PlaceLost or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.PlaceTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
     public string Icon => Kind switch
     {
         AlertKind.Strike or AlertKind.EnemyPower or AlertKind.PowerReady or AlertKind.PowerBuilt => "nuclear",
@@ -55,12 +57,12 @@ public sealed class Alerts(Battle battle)
     public Alert? Shown { get; private set; }
     public double Clock { get; private set; }
 
-    public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1, int side = -1)
+    public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1, int side = -1, int spot = -1)
     {
-        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && (a.Side == side || !Sides.Many) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.Lost or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && a.Spot == spot && (a.Side == side || !Sides.Many || kind == AlertKind.PlaceThreat) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.Lost or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
         if (alert == null)
         {
-            _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent, Side = side });
+            _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent, Side = side, Spot = spot });
             MakeRoom();
         }
         alert.Side = side;
@@ -175,6 +177,9 @@ public sealed class Alerts(Battle battle)
         AlertKind.VentLost => $"{Sides.Enemy(alert.Side)} took the {Vent(alert.Vent)}",
         AlertKind.VentFound => $"You found the {Vent(alert.Vent)}" + (battle.Now.Owner[alert.Vent] is >= 0 and var holder && holder != battle.Side ? $", {Sides.TheEnemy(holder)} holds it" : ""),
         AlertKind.VentTaken => $"You hold the {Vent(alert.Vent)}",
+        AlertKind.PlaceTaken => $"{(alert.Side == battle.Side && battle.Now.Places[alert.Spot].Owner != Battle.Player ? "Your ally holds" : "You hold")} {Spot(alert.Spot)}",
+        AlertKind.PlaceLost => $"{Sides.Enemy(alert.Side)} took {Spot(alert.Spot)}",
+        AlertKind.PlaceThreat => $"{Sides.Enemy(alert.Side)} is at {Spot(alert.Spot)}",
         AlertKind.Arrived => $"{Names(alert)} arrived",
         AlertKind.PowerBuilt => $"{Names(alert)} stands. The countdown runs",
         AlertKind.EnemyPower => $"{Sides.Enemy(alert.Side)} has a {Names(alert)}",
@@ -189,6 +194,12 @@ public sealed class Alerts(Battle battle)
         AlertKind.NoMoney => "Not enough brine-fire to go on building",
         _ => alert.Text,
     };
+
+    /// <summary>A place to capture has the sign that it has on the ground.</summary>
+    public string IconOf(Alert alert) => alert.Spot >= 0 ? PlaceLabels.IconOf(battle.Places[alert.Spot].Kind) : alert.Icon;
+
+    /// <summary>"the Oil Rig", and a fort by its own name.</summary>
+    private string Spot(int spot) => battle.Places[spot] is var place && (place.IsFort && !place.Name.StartsWith("Fortress") && !place.Name.StartsWith("City") && !place.Name.StartsWith("Fort ")) ? place.Name : $"the {place.Name}";
 
     private string Vent(int vent) => battle.Match.World.Map.Vents[vent].Name;
 
