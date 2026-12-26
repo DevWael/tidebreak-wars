@@ -52,6 +52,7 @@ public sealed partial class Builder
     private readonly int _start;                    // its place on the map
     private readonly bool _turned;                  // and whether that is turned half around
     private readonly BotLevel _level;
+    private bool _landlocked;                       // it found no place for a yard
     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
     private readonly Habits _habits;
     private readonly int[] _plan;
@@ -92,8 +93,8 @@ public sealed partial class Builder
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _taste = _dice.Next(1000);
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
-        // On a map for many the computers do not all think in the same tick.
-        _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? player * _habits.Reaction / match.Players.Length : 0);
+        // On a map for many the computers do not all think in the same tick. The seed decides who begins.
+        _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? (match.Players.Length > 2 ? match.TurnOf(player) : player) * _habits.Reaction / match.Players.Length : 0);
         _gathers = new bool[slots];
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
@@ -183,7 +184,12 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
-            if (_tried > 3000) _tried = 0;
+            if (_tried <= 3000) return;
+            _tried = 0;
+            if (job.Type != _yard || _match.Players.Length <= 2) return;
+            // The harbour is too far from the base. It takes the money back and does without ships.
+            _landlocked = true;
+            _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
             return;
         }
     }
@@ -245,10 +251,10 @@ public sealed partial class Builder
         if (!guarding && flyers > 0 && Count(_flak) < Math.Min(MostFlak, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
         int turrets = Count(_turret), hangars = Count(_hangar);
         if (!guarding && turrets < (Me.Money > Rich && !_growing ? MostTurrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
-        _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
+        _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (_presses && Missing() is >= 0 and var missing) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[missing].Power < 0 ? _plant : missing); return; }
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
-        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
+        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         // An army for what it has to guard comes before more to guard.
         bool rich = Wealth > 0; // then he builds several things of the plan at the same time
         if (busy && (!rich || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, 1 + Wealth)) || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
@@ -256,7 +262,7 @@ public sealed partial class Builder
         foreach (int type in _plan)
         {
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
-            if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty) continue;
+            if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && (!_habits.Thrifty || _landlocked)) continue;
             if (_many && Ruined && type != _plant && type != _hangar && _world.Types[type].Role != Role.Barracks) continue; // only what can win a vent back
             if (_match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
