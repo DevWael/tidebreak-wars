@@ -18,12 +18,13 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, from 0 to 1000
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
+//   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
-//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich]   matches of several teams on "Practice for eight" or another large map;
+//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
-//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
@@ -37,6 +38,7 @@ int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
+if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")

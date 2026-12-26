@@ -205,15 +205,22 @@ public sealed partial class SetupScreen : Control
         Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
             [("Earned", "Extractors on vents and salvage bring it in", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              ("Unlimited money", "Nobody runs out, the computer included. Building still takes its time", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
-        Rule(body, "The land", "",
+        HBoxContainer both = Menu.Row(body, 28);
+        Rule(Half(both), "The land", "",
             [("Hidden", "Clouds cover what your units have not seen yet", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
              ("Known", "You see the whole shore from the start, but not the enemy", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
+        bool room = MatchChoice.HasPlaces;
+        Rule(Half(both), "Places to capture", room ? "" : bases ? "Only on the large maps" : "Only with bases",
+            [("On", "Forts, oil rigs, a hospital and more. Soldiers take them", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
+             ("Off", "Only vents and salvage lie between the bases", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
         (string, string, bool, Action) all = Weapon(national ? "All" : "Allowed", "Nuclear missiles too. Everyone can see the silo", MassWeapons.All), none = Weapon("None", "Nobody can build any", MassWeapons.None);
         Rule(body, "Weapons of mass destruction", bases ? "Late in the match. They need a base and much money" : "They need a base, so a match for the vents has none",
             national ? [all, Weapon("No nuclear missiles", "Only the weapon that each country has for itself", MassWeapons.National), none] : [all, none], bases);
+
+        static VBoxContainer Half(HBoxContainer row) { VBoxContainer half = Menu.Column(row, 0); (half.SizeFlagsHorizontal, half.SizeFlagsStretchRatio, half.CustomMinimumSize) = (SizeFlags.ExpandFill, 1, new Vector2(100, 0)); return half; }
 
         void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
         {
@@ -228,7 +235,7 @@ public sealed partial class SetupScreen : Control
                     choose();
                     // The kind of match decides whether there are weapons to choose from.
                     if (MatchChoice.Bases != bases) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
-                }, options.Length > 3 ? 106 : options.Length > 2 ? 88 : 68);
+                }, options.Length > 3 ? 106 : options.Length > 2 || into != body ? 88 : 68);
                 (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
             }
         }

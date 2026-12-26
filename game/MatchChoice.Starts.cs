@@ -15,6 +15,13 @@ public static partial class MatchChoice
         ["Northern Fjords"] = [(6, 7), (1, 8)],
     };
 
+    /// <summary>Neighbours that are even without places to capture and not with them: on Storm Coast the fortress lies better for one of the two.</summary>
+    private static readonly Dictionary<string, (int One, int Other)[]> UnevenWithPlaces = new() { ["Storm Coast"] = [(1, 2)], ["Great Delta"] = [(1, 2)] };
+
+    /// <summary>The pairs that one against one can get now.</summary>
+    public static (int One, int Other)[] PairsOf(string map, bool bases, bool places) =>
+        !(bases ? Neighbours : Races).TryGetValue(map, out (int One, int Other)[]? pairs) ? [] : bases && places && UnevenWithPlaces.TryGetValue(map, out (int One, int Other)[]? uneven) ? [.. pairs.Except(uneven)] : pairs;
+
     /// <summary>The same for a race for vents. Other land decides there: the low vents in the sea, and not the bases.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Races = new()
     {
@@ -44,7 +51,8 @@ public static partial class MatchChoice
         int[] row;
         if (count == 2)
         {
-            if (!(match.Mode == MatchMode.Bases ? Neighbours : Races).TryGetValue(match.Map, out (int One, int Other)[]? pairs) || pairs.Length == 0) return match;
+            (int One, int Other)[] pairs = PairsOf(match.Map, match.Mode == MatchMode.Bases, match.Landmarks);
+            if (pairs.Length == 0) return match;
             (int one, int other) = pairs[Throw(pairs.Length)];
             row = [one, other];
         }

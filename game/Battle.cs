@@ -122,6 +122,7 @@ public partial class Battle : Node3D
         });
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
         foreach (VentModel vent in _vents) AddChild(vent);
+        SetUpPlaces();
         if (Match.HasBases)
         {
             AddChild(_salvage = new SalvageModels(Match.World.Map, _terrain.Land));
@@ -269,6 +270,7 @@ public partial class Battle : Node3D
             }
         for (int v = 0; v < Now.Owner.Length; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) { Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v)); _sounds.Voices.Announce("vent_threat"); }
+        TellPlaces();
         TellStates();
         TellEndOfStrikes();
         Alerts.Update(_clock);

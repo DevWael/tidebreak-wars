@@ -200,6 +200,13 @@ public sealed partial class World
     /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
     {
+        Vanish(i, how, other);
+        Note(how, i, other);
+    }
+
+    /// <summary>Takes it off the map without telling anybody.</summary>
+    private void Vanish(int i, EventKind how, int other)
+    {
         Alive[i] = false;
         Aim[i] = -1;
         StopWaiting(i);
@@ -210,7 +217,6 @@ public sealed partial class World
         _plan[i].Clear();
         EndStanding(i);
         _free.Enqueue((i, Tick + SlotFree));
-        Note(how, i, other);
     }
 
     /// <summary>Whether the sea stops a building at a tick: more than wading depth around it, and no sea legs.</summary>

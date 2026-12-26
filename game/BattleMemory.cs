@@ -69,7 +69,7 @@ public sealed class BattleMemory
         bool Known(Step? step) => step != null && Told(step.Order) && step.Cell >= -1 && step.Cell < cells;
         bool Waits(WaitingOrder[]? orders) => orders != null && orders.All(o => o != null && Told(o.Order) && (o.Step is null || Known(o.Step)));
         bool News(Alert? alert) => alert is { Text: not null, Units: not null, Types: not null } && Enum.IsDefined(alert.Kind) && Whole(alert.Place) && double.IsFinite(alert.Born) && double.IsFinite(alert.Last)
-            && alert.Vent >= -1 && alert.Vent < vents && alert.Types.Keys.All(t => Within(t, types)) && (alert.Kind != AlertKind.TideRisk || alert.Types.Count > 0);
+            && alert.Vent >= -1 && alert.Vent < vents && alert.Spot >= -1 && alert.Spot < match.Landmarks.Length && alert.Types.Keys.All(t => Within(t, types)) && (alert.Kind != AlertKind.TideRisk || alert.Types.Count > 0);
     }
 }
 
