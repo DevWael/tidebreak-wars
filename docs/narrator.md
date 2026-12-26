@@ -57,7 +57,18 @@ All 105 lines are used, `Narrator.Unused` is empty. A test compares the files, t
 
 ## How much he says
 
-@@NUMBERS@@
+Whole matches of Medium computers, heard as the first player: `tools/narrator.py [MATCHES] [vents|teams] [few]`. A **grave minute** has at least one line that is Grave or First; all others are normal minutes. Answers are not in these minutes.
+
+| Matches | Minutes each | Lines in a minute | Normal minute: mean, most | Grave minute: mean, most | Over a commander |
+| --- | --- | --- | --- | --- | --- |
+| 20 with bases | 26 | 2.65 | 2.18, 3 | 3.08, 7 | never |
+| 12 for the vents | 9 | 2.61 | 2.37, 4 | 2.91, 4 | never |
+| 8 with bases, "Few" | 25 | 0.90 | 0.17, 1 | 1.88, 6 | never |
+
+- The game asks for about 80 lines in a minute of a match with bases. Nearly all are dropped.
+- In the 20 matches with bases 185 of 289 normal minutes had two lines or fewer, and none had more than three. A fourth line in a normal minute is the warning of the sea, which is always said.
+- Most often in a match with bases: a building is ready (8), attacked out of sight (8), base attacked (6), no money (5), building lost (5).
+- **What this count does not show.** A computer does not click, so refused places and most other answers are missing. The camera stands still at the base, and a player who looks at his fights hears less of attacks out of sight.
 
 ## Adding a line
 
