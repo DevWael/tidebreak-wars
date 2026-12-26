@@ -12,6 +12,9 @@ public sealed class Course(int sides)
     /// <summary>The tick in which a side lost its last building while others went on, or -1.</summary>
     public readonly int[] FellAt = [.. Enumerable.Repeat(-1, sides)];
 
+    /// <summary>How many sides it counts.</summary>
+    public int Count => sides;
+
     /// <summary>The most vents that a side held at the same time.</summary>
     public int MostVents(int side) => Moments.Select(m => m.Vents[side]).DefaultIfEmpty(0).Max();
 

@@ -9,13 +9,13 @@ internal static class Teams
         string[] words = Environment.GetCommandLineArgs();
         bool person = words.Contains("person"), rich = words.Contains("rich"); // the first player does nothing; everybody has unlimited money
         BotLevel? first = words.FirstOrDefault(w => w.StartsWith("first=")) is { } word ? Enum.Parse<BotLevel>(word[6..], true) : null; // the level of the first team
-        var results = new (Match Match, double[] Times, Attacks Attacks)[matches];
+        var results = new (Match Match, double[] Times, Attacks Attacks, int[] Fell)[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, UnlimitedMoney = rich, Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, UnlimitedMoney = rich }, minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
-        int[] played = new int[places], won = new int[places], sideWon = new int[results[0].Match.World.Sides];
+        int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
         var lengths = new List<double>();
         long[] suffered = new long[results[0].Match.Players.Length], lived = new long[suffered.Length], waves = new long[suffered.Length];
-        foreach ((Match match, double[] times, Attacks attacks) in results)
+        foreach ((Match match, double[] times, Attacks attacks, int[] fell) in results)
         {
             World world = match.World;
             double[] sorted = [.. times.Order()];
@@ -26,10 +26,14 @@ internal static class Teams
             {
                 played[world.StartOf(p)]++;
                 if (match.Winner == world.SideOf(p)) won[world.StartOf(p)]++;
+                // Who is still there comes before who fell, then who has more points in a race, then the larger army.
+                (int, int, int) Strength(int side) => (fell[side], match.HasBases ? 0 : match.Points[side], Enumerable.Range(0, match.Players.Length).Where(q => world.SideOf(q) == side).Sum(match.ArmySize));
+                place[world.StartOf(p)] += 1 + Enumerable.Range(0, world.Sides).Count(side => side != world.SideOf(p) && Strength(side).CompareTo(Strength(world.SideOf(p))) > 0);
             }
         }
         Console.WriteLine($"wins of each side: {string.Join(" ", sideWon)}");
         Console.WriteLine($"wins from each start place: {string.Join(" ", won.Select((w, n) => $"{w}/{played[n]}"))}");
+        Console.WriteLine($"place at the end from each start place, on average: {string.Join(" ", place.Select((sum, n) => $"{(double)sum / Math.Max(1, played[n]):F1}"))}");
         Console.WriteLine($"finished: {lengths.Count} of {matches}, average {(lengths.Count == 0 ? 0 : lengths.Average()):F1} min, open {matches - lengths.Count}");
         if (results[0].Match.HasBases)
         {
@@ -90,11 +94,11 @@ internal static class Teams
         return 0;
     }
 
-    private static (Match, double[], Attacks) Play(MatchSetup setup, int minutes, bool story)
+    private static (Match, double[], Attacks, int[]) Play(MatchSetup setup, int minutes, bool story)
     {
         var match = new Match(setup);
         var times = new List<double>();
-        var outs = new HashSet<int>();
+        int[] fell = [.. Enumerable.Repeat(int.MaxValue, match.World.Sides)]; // when each side went out
         var attacks = new Attacks(match);
         if (story) match.World.KeepEvents = true;
         while (match.Winner < 0 && match.World.Tick < minutes * 1200)
@@ -103,14 +107,19 @@ internal static class Teams
             match.Step();
             times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
             if (match.HasBases && match.World.Tick % 40 == 0) attacks.Look();
+            for (int side = 0; side < match.World.Sides && match.HasBases; side++)
+            {
+                if (fell[side] < int.MaxValue || !match.IsOut(side)) continue;
+                fell[side] = match.World.Tick;
+                if (story) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: side {side} is out");
+            }
             if (!story) continue;
-            for (int side = 0; side < match.World.Sides; side++) if (match.HasBases && match.IsOut(side) && outs.Add(side)) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: side {side} is out");
             match.World.Events.Clear();
             if (match.World.Tick % 2400 != 0) continue;
             int units = Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i]);
             Console.WriteLine($"  {match.World.Tick / 1200,3} min, {units,4} units and buildings, {times.TakeLast(2400).Average():F2} ms a tick, queue {match.World.Waiting}; " +
                 (match.HasBases ? "army and income: " + string.Join("  ", match.Players.Select((p, n) => $"{match.ArmySize(n)}/{p.Income}>{match.RivalOf(n)}")) : "points: " + string.Join(" ", match.Points.Select(p => p / 20))));
         }
-        return (match, [.. times], attacks);
+        return (match, [.. times], attacks, fell);
     }
 }

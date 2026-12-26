@@ -1045,6 +1045,8 @@ class Check:
                 bad.append(f"{name} at {place(where)} has no 6 m of free ground around it")
             elif footing not in fits:
                 bad.append(f"{name} at {place(where)} is a vent of kind {ground}, but the ground there is {footing}")
+            elif footing == "Floods" and len({bool(v) for v in (land.ground[land.under(EXTRACTOR, cell)] <= FLOOD - DRAFT).ravel()}) > 1:
+                bad.append(f"{name} at {place(where)} lies half above and half below {(FLOOD - DRAFT) / 1000:.1f} m, so it is uneven when the sea stands at high water")
             elif footing == "Deep" and not seabed.flat[cell]:
                 bad.append(f"no ship reaches {name} at {place(where)}")
         say.each("vent sites", bad, f"an extractor stands on all {len(self.vents)} places for vents, with free ground around")
@@ -1057,6 +1059,8 @@ class Check:
             cell = land.cell(where)
             if land.closed(TANK, 0).flat[cell] or land.ground.flat[cell] < WET_SALVAGE * 1000 and not land.ice.flat[cell] or not land.park.flat[cell] or not math.isfinite(min(self.at(t, 0, n, where) for t in (TANK, HOVER) for n in range(self.count))):
                 wet.append(f"salvage at {place(where)} cannot be collected at Ebb (height {land.ground.flat[cell] / 1000:.1f} m)")
+            elif FLOOD - DRAFT < land.ground.flat[cell] < FLOOD:
+                wet.append(f"salvage at {place(where)} lies at {land.ground.flat[cell] / 1000:.1f} m, where no ship comes at Flood (at most {(FLOOD - DRAFT) / 1000:.1f} m)")
             elif land.ground.flat[cell] >= FLOOD:
                 wet.append(f"salvage at {place(where)} lies at {land.ground.flat[cell] / 1000:.1f} m, where the sea never comes to bring it")
             wet += [f"salvage at {place(where)} lies on top of {v[0]}" for v in self.vents if math.dist(v[3], where) < SALVAGE_OFF]
@@ -1175,7 +1179,7 @@ def as_plan(plan, height):
         return "sea" if h < -1.1 else "flats" if h < 1.8 else "home" if min(math.dist(p, m(s["land"])) for s in plan["starts"]) < 80 else "field"
     vents = [{"name": name, "ground": kind_of(m(v["places"][0][0])), "start": side if len(v["names"]) > 1 else None, "places": [m(p[side]) for p in v["places"]]}      # that of the first side speaks for all
              for v in plan["vents"] for side, name in enumerate(v["names"])]
-    forts = [{"name": f["name"], "great": f.get("great", False), "middle": m(f["place"]), "reach": f["reach"] * 2, "gates": [m(g) for g in f.get("gates", [])],
+    forts = [{"name": f["name"], "great": f.get("great", False), "middle": m(f["place"]), "reach": f["reach"] * 2 + 2, "gates": [m(g) for g in f.get("gates", [])],
               **({"weak": {"place": m(f["weak"][0]["place"]), "opens": f["weak"][0]["phase"]}} if f.get("weak") else {})} for f in plan.get("forts") or []]
     return {"title": plan["title"], "about": plan["about"], "players": len(plan["starts"]), "size": [height.shape[1] * 2, height.shape[0] * 2], "wet": plan.get("wet", False),
             "starts": [{k: m(v) if isinstance(v, list) else v for k, v in s.items()} for s in plan["starts"]], "vents": vents, **({"forts": forts} if forts else {}),

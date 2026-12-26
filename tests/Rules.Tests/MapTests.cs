@@ -44,7 +44,7 @@ public class MapTests
     }
 
     [Theory, MemberData(nameof(ForMany))]
-    public void In_a_race_on_a_map_for_many_every_start_has_its_own_vents_equally_near(string title)
+    public void In_a_race_on_a_map_for_many_tanks_of_every_start_have_their_own_vents_equally_near(string title)
     {
         var asked = new HashSet<(int, int)>();
         for (ulong seed = 1; seed <= 12; seed++)
@@ -55,7 +55,13 @@ public class MapTests
             for (int first = 0; first < map.Vents.Length; first++) // those of a group come one after the other
                 for (int other = 1; map.Vents[first].Start == 0 && other < starts; other++)
                     if (asked.Add((map.Vents[first].Cell, map.Vents[first + other].Cell)))
-                        Assert.True(places.Difference(map.Vents[first].Cell, map.Vents[first + other].Cell, 0, other, cross: false) <= 15, $"{map.Vents[first]} and {map.Vents[first + other]}");
+                        foreach (Places.Way way in new[] { Places.Way.TankAtEbb, Places.Way.TankAtRising })
+                        {
+                            int one = places.TimeTo(0, way, map.Vents[first].Cell), two = places.TimeTo(other, way, map.Vents[first + other].Cell);
+                            Assert.True(Math.Max(one, two) < int.MaxValue && Math.Abs(one - two) <= Math.Min(one, two) * 15L / 100, $"{way}: {map.Vents[first]} {one / 320} s, {map.Vents[first + other]} {two / 320} s");
+                            foreach (int start in new[] { 0, other }) // how soon a ship is there depends on the coast
+                                Assert.True(places.TimeTo(start, Places.Way.ShipAtFlood, map.Vents[first + start].Cell) < int.MaxValue, $"no ship gets to {map.Vents[first + start]}");
+                        }
         }
         Assert.NotEmpty(asked);
     }

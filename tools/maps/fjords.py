@@ -635,6 +635,8 @@ def plan(w, r, h, kind):
         p = spot(int(np.where(good, np.hypot(land_.x - place[0], land_.z - place[1]), 1e9).argmin()))
         taken.append(p)
         out["salvage"].append({"start": None, "places": [p]})
+    guard_fronts(out, h, kind)
+    fair_flats(out, h, kind)
     return out
 
 

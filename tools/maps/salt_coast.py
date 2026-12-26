@@ -440,6 +440,8 @@ def build():
     steps = (nd.maximum_filter(height, 3) - nd.minimum_filter(height, 3) > 0.22 * tools.GRID) & (nd.minimum_filter(height, n) > 1.2) & (dune < 8) & (crescent < 0.4) & (bases["ramp"] < 0.05)
     rock = nd.maximum_filter(np.maximum.reduce([above, 3 * r["fort_level"], 3 * r["fort_way"], 3.0 * (built > 0), ledges]), 12 // tools.GRID | 1) > 0.3
     height = mix(height, blur(height, 7), np.clip(2.2 * blur(nd.maximum_filter((steps & ~rock).astype(np.float32), n), 4), 0, 1) * step(0.35, 0.0, blur(rock.astype(np.float32), 3)))
+    # The rain leaves ripples all over the tableland. They took two thirds of the triangles of the ground (game/Budget.cs), and nobody sees them from above.
+    height = (height + step(0.6, 2.0, above) * np.clip(blur(height, 3) - height, -0.3, 0.3)).astype(np.float32)
     height, _ = drained(w, height)
     print(f"{ponds} hollows without a way to the sea are filled")
     r["houses"] = settle(w, mound, road, above, height)
@@ -685,7 +687,7 @@ def plan(w, r, h, kind):
     border = np.minimum.reduce([field.x, field.z, w.wide - field.x, w.high - field.z]) > 24
     lake = cells(r["lake"], w)
     dry, floods = level & whole(never, 7) & border & (forts_off > 12), level & whole(~never, 7) & border & (forts_off > 12) & (h > 0.15)
-    fits = {"home": dry & (home.min(0) < 125), "field": dry & (h < 7) & (home.min(0) > 105), "flats": floods & (home.min(0) > 95), "sea": whole(deep, 15) & border & (yard > 62), "salvage": level & border & (forts_off > 12) & (h > 0.15) & (h < 2.6) & (yard > 60) & (home.min(0) > 100)}
+    fits = {"home": dry & (home.min(0) < 125), "field": dry & (nd.minimum_filter(h, 7) > 3.05) & (h < 7) & (home.min(0) > 105), "flats": floods & (home.min(0) > 95), "sea": whole(deep, 15) & border & (yard > 62), "salvage": level & border & (forts_off > 12) & (h > 0.15) & (h < 1.8) & (yard > 60) & (home.min(0) > 100)}
     taken = [tuple(s["front"]) for s in STARTS]
     dice = np.random.default_rng(SEED + 7)
     x, z = field.x.ravel(), field.z.ravel()
@@ -751,6 +753,8 @@ def plan(w, r, h, kind):
             choices.append(find("salvage", wish * 1.1, 26, 0.98, first=choices[0]))
         choices = [c for c in choices if c]
         out["salvage"] += [{"start": n, "places": [c[n] for c in choices]} for n in range(8)]
+    guard_fronts(out, h, kind)
+    fair_flats(out, h, kind)
     r["vents"] = [p for v in out["vents"] for p in v["places"]]
     return out
 

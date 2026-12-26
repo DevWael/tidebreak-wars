@@ -260,7 +260,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
-        AddHabits(Habit.AllAbilities, Habit.PauseAway);
+        AddHabits(Habit.AllAbilities, Habit.PauseAway, Habit.AutoSave);
         Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Choice("Commanders", "Enemy commanders", "They speak to you a few times in a match. Text only: on a card, without the voice. Off: not at all, and the loading screen does not name them.",
@@ -432,7 +432,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>One line of a page: the name, on a short page with what it does below it, and room for the control at the right.</summary>
     private HBoxContainer Line(string name, string note, out PanelContainer back)
     {
-        back = Menu.Field(Rows, 16, Menu.Tight ? 0 : 2);
+        back = Menu.Field(Rows, 16, Menu.Tight || Current == Tab.Gameplay ? 0 : 2); // the page Gameplay has the most lines
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
         row.CustomMinimumSize = new Vector2(0, RowHigh + (Current == Tab.Controls && !Long ? 14 : 0));
