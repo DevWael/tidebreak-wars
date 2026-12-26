@@ -32,6 +32,8 @@ public sealed partial class World
     public bool IsBelow(int i) => _landsAt[i] != 0 && TypeOf(i).Crosses == Crossing.Dig;
     /// <summary>Ticks until somebody who digs comes up.</summary>
     public int UpIn(int i) => IsBelow(i) ? _landsAt[i] - Tick : 0;
+    /// <summary>Ticks until a crossing ends.</summary>
+    public int LandsIn(int i) => _landsAt[i] == 0 ? 0 : _landsAt[i] - Tick;
     /// <summary>Whether it stands somewhere and can hold a place: not in the water, not on a jump, and no copy.</summary>
     public bool Holds(int i) => !IsSwimming(i) && _landsAt[i] == 0 && !IsCopy(i);
 

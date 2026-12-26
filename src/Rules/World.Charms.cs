@@ -24,6 +24,9 @@ public sealed partial class World
     public int LureOf(int i) => _lure[i] == 0 ? -1 : SlotOf(_lure[i] - 1);
     public int LuredOf(int i) => LureOf(i) is >= 0 and var who && _charmedBy[who] == IdOf(i) + 1 ? 1000 : _lured[i] * 1000 / CharmTicks;
 
+    /// <summary>Ticks until somebody can take it over again.</summary>
+    public int CharmRestOf(int i) => Math.Max(0, _charmFrom[i] - Tick);
+
     /// <summary>Whether one unit could take another over, wherever the two are: it needs a crew, or for those who call drones none. Nobody takes buildings, jets or whoever is loyal.</summary>
     public bool CanBeCharmed(int by, int i) => TypeOf(by).Charms > 0 && IsCharmable(TypeOf(by), TypeOf(i)) && Team[by] != Team[i] && _charmedBy[i] == 0 && Tick >= _charmFrom[i] && _landsAt[i] == 0;
 
@@ -66,7 +69,7 @@ public sealed partial class World
             if (lure >= 0 && CharmerOf(lure) == i)
             {
                 // Whoever has lost a unit sees who did it, all the time.
-                if (Views.Count > 0 && Tick % WorkEvery == 0) Views[SideOf(_native[lure])].ShotBy(i);
+                if (Views.Count > 0 && Tick % WorkEvery == 0) Views[SideOf(_native[lure])].Expose(i);
                 continue;
             }
             if (!CanCharm(i) || Stances[i] == Stance.HoldFire && Order[i] != OrderKind.Attack || Tick - _lastHit[i] < 2) { (_lure[i], _lured[i]) = (0, 0); continue; }
@@ -80,14 +83,14 @@ public sealed partial class World
             }
             if (TypeOf(i).Guns.Length == 0 && Walks(i)) { _lured[i] = 0; continue; } // he has to stand and look at him
             if (_lured[i] == 0) Note(EventKind.Charming, lure, i);
-            if (Views.Count > 0 && Tick % WorkEvery == 0) Views[Team[lure]].ShotBy(i);
+            if (Views.Count > 0 && Tick % WorkEvery == 0) Views[Team[lure]].Expose(i);
             if (++_lured[i] < CharmTicks) continue;
             _lured[i] = 0;
             if (IsCopy(lure)) { _lure[i] = 0; Fade(lure); continue; } // nobody is in there
             byte native = Player[lure];
             ChangeHands(lure, Player[i]);
             (_charmedBy[lure], _native[lure]) = (IdOf(i) + 1, native);
-            if (Views.Count > 0) Views[SideOf(native)].ShotBy(i);
+            if (Views.Count > 0) Views[SideOf(native)].Expose(i);
             if (Order[i] == OrderKind.Attack) { _target[i] = -1; Halt(i); NextWaypoint(i); }
             Note(EventKind.Charmed, lure, i);
         }

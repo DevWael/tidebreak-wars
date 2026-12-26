@@ -67,6 +67,8 @@ public sealed class TeamView
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver => true,
         EventKind.PlaceShows => happened.Other == Team,
+        EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
+        EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost => _world.SideOf(happened.Unit) == Team,
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
@@ -102,6 +104,9 @@ public sealed class TeamView
     {
         if (!CanSee(enemy) || _lights.Exists(l => l.Source == enemy && l.Until > _world.Tick)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
     }
+
+    /// <summary>This side has to see somebody from now on, also when its own eyes there are gone in a moment.</summary>
+    internal void Expose(int enemy) => Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
 
     /// <summary>A building looks out from its roof.</summary>
     private const int RoofHeight = 6000;

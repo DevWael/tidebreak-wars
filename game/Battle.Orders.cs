@@ -29,7 +29,7 @@ public partial class Battle
     private void ForgetTheLost()
     {
         if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold)) return;
-        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i]);
+        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Alive[i] && !Now.Lent[i]); // who is under a spell comes back
         Alerts.Forget(i => !Now.Alive[i]);
         TakeFromPlan(i => !Now.Alive[i]);
         foreach (Command order in _planned.ToArray())

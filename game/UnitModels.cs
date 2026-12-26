@@ -290,4 +290,13 @@ public partial class UnitModels : Node3D
 
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
+
+    /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
+    public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
+    {
+        if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        Transform3D pose = _pose[unit];
+        float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);
+        for (int n = 0; n < Math.Min(figures, MostFigures); n++) yield return PlaceInSquad(unit, n, type.Figures, pose.Origin, heading, null) + pose.Basis * new Vector3(0, 0.9f, -0.35f) * Models[m].Scale;
+    }
 }
