@@ -86,7 +86,7 @@ internal static class MapCheck
         return wrong;
     }
 
-    /// <summary>The race for vents on a map with more than two start places: everybody has a vent of each group, and compares his with those of all others.</summary>
+    /// <summary>The race for vents on a map with more than two start places: everybody has a vent of each group, and compares his way to it with those of all others to theirs.</summary>
     private static int Race(MapPlan plan, Map map, Places places)
     {
         int starts = plan.Starts.Length, fewest = int.MaxValue, worst = 0;
@@ -102,7 +102,7 @@ internal static class MapCheck
                 if (vents[first].Start != 0) continue;
                 for (int a = 0; a < starts; a++)
                     for (int b = a + 1; b < starts; b++)
-                        if (asked.Add((vents[first + a].Cell, vents[first + b].Cell, a, b)) && places.Difference(vents[first + a].Cell, vents[first + b].Cell, a, b) is var so && so > worst)
+                        if (asked.Add((vents[first + a].Cell, vents[first + b].Cell, a, b)) && places.Difference(vents[first + a].Cell, vents[first + b].Cell, a, b, cross: false) is var so && so > worst)
                             (worst, which) = (so, $", {vents[first + a].Name} and {vents[first + b].Name}");
             }
         }

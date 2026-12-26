@@ -90,11 +90,12 @@ public sealed class Places(Map map, ulong seed)
     /// ground holds it better through the Flood: tanks on the shore reach it, stay longer and come back first.
     /// </summary>
     /// <param name="side">The start place that the first one is for, and that of the second.</param>
-    public int Difference(int mine, int theirs, int side = 0, int otherSide = 1)
+    /// <param name="cross">Also compares the ways to the vent of the other one. On a coast for many nobody can lie equally far from the vents of all others.</param>
+    public int Difference(int mine, int theirs, int side = 0, int otherSide = 1, bool cross = true)
     {
         int worst = (int)Math.Min(int.MaxValue, Math.Abs((long)ToDry(mine) - ToDry(theirs)) * Unfair / Off);
         for (Way way = 0; way <= Way.TankAtFalling; way++)
-            foreach ((int a, int b) in (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)])
+            foreach ((int a, int b) in cross ? (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)] : [(mine, theirs)])
             {
                 long one = TimeTo(side, way, a), other = TimeTo(otherSide, way, b);
                 if (way >= Way.TankAtRising && one == int.MaxValue && other == int.MaxValue) continue; // the sea stops both
