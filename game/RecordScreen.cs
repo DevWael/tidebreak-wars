@@ -316,7 +316,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         Line(tile, $"Most in a row: {tally.LongestRow:N0}");
 
         tile = Tile("faster", "Fastest win", all.Fastest == null ? "–" : Records.Time(all.Fastest.Seconds));
-        Where(tile, all.Fastest, "You have not won yet");
+        Where(tile, all.Fastest, all.Won == 0 ? "You have not won yet" : "No victory counts for it yet");
 
         tile = Tile("clock", "Longest match", Records.Time(all.Longest!.Seconds));
         Where(tile, all.Longest, "");
@@ -497,7 +497,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             int friends = match.Players.Length - match.Enemies.Count() - 1, others = match.Enemies.Count() - 1;
             Cut(Menu.Words(words, $"{Side(match.Own, friends)}{(enemy == null ? "" : $" vs {Side(enemy, others)}")}", 19, Menu.Ink, Look.Strong));
-            Cut(Menu.Words(words, $"{(match.Players.Length > 2 ? match.Sides + ", " : "")}{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
+            Cut(Menu.Words(words, $"{(match.Kind == PlayedMatch.Survival ? $"{match.Waves} {(match.Waves == 1 ? "wave" : "waves")}, " : match.Players.Length > 2 ? match.Sides + ", " : "")}{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);

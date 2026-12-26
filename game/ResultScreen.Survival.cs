@@ -16,7 +16,7 @@ public sealed partial class ResultScreen
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, wave.Survived == 1 ? "wave survived" : "waves survived", 26);
         int best = Record.Best.WavesOf(Records.Book.Matches, battle.Match.Setup.Map, $"{battle.Level}", battle.Match.Players.Length > 2, battle.Match.UnlimitedMoney);
-        string about = Settings.Recording == Recording.Off ? $"{Survival.Goal} are a victory" : battle.WentBack > 0 ? $"You loaded an earlier moment, so your best stays {best}" : $"Your best on {battle.Level} here: {best}. {Survival.Goal} are a victory";
+        string about = Settings.Recording == Recording.Off ? $"A victory needs {Survival.Goal}" : battle.WentBack > 0 ? $"You loaded an earlier moment, so {(best == 0 ? "it does not count as your best" : $"your best stays {best}")}" : $"Your best on {battle.Level} here is {best}. A victory needs {Survival.Goal}";
         Menu.Words(words, about, 19, new Color("d3e2ea"));
     }
 

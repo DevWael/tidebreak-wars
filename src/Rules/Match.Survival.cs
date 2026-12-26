@@ -110,8 +110,9 @@ public sealed partial class Match
         wave = Math.Min(wave, 200);
         long worth = (long)LevelOfWaves.Money * wave * (8 + wave) / 9;
         if (IsGreat(wave)) worth = worth * 14 / 10;
-        // Money without end is worth more than one factory can spend, so it does not double the waves, but they are clearly larger.
-        if (Setup.UnlimitedMoney) worth = worth * 17 / 10;
+        // Money without end is worth more than one factory can spend, so the waves are clearly larger, and on
+        // the higher levels they grow away from him: at wave 20 it is 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
+        if (Setup.UnlimitedMoney) worth = worth * (51 + wave * (int)(Setup.Players[Raider].Computer ?? BotLevel.Medium)) / 30;
         return (int)Math.Min(worth * (9 * Defenders - 1) / 8, 3_000_000);
     }
 

@@ -53,7 +53,7 @@ public partial class Battle
         }
         if (Now.Wave is not { Groups: [var first, ..] } now) return;
         string from = string.Join(" and ", now.Groups.Select(WaveView.SideOf).Distinct().Take(2));
-        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from all sides" : $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from {from}";
+        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from all sides" : $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from the {from}";
         _sounds.Play("alert");
         _sounds.Voices.Announce(now.Great ? "great_wave" : "wave_coming");
         _sounds.Excite(0.2f);

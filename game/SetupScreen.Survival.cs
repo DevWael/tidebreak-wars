@@ -27,7 +27,7 @@ public sealed partial class SetupScreen
         _computers.Text = "THE WAVES";
         _more.Text = MatchChoice.Friend is { } friend ? $"FRIEND: {friend.ToString().ToUpper()}" : "ALONE";
         int best = MatchChoice.BestWave(MatchChoice.Level);
-        _opponent.Show(enemy?.Name ?? "Surprise", $"They land at Flood and drive at Ebb. {(best > 0 ? $"Your best wave here is {best}" : "You have not tried this yet")}", [enemy]);
+        _opponent.Show(enemy?.Name ?? "Surprise", $"They land at Flood and drive at Ebb. {(best > 0 ? $"Your best wave: {best}" : "Not tried yet")}", [enemy]);
         _against.Text = $"{own.Name}{(MatchChoice.Friend == null ? "" : " and a friend")} against {Survival.Goal} waves";
     }
 

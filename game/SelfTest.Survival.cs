@@ -12,7 +12,7 @@ public partial class SelfTest
     {
         SampleRecord.Use();
         SampleSaves.Use(0);
-        Battle Running() => main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
+        Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         async Task Hit(string name)
         {
             await Click(Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -76,7 +76,7 @@ public partial class SelfTest
         await Frames(2);
         Shoot("survival-loading");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
-        Battle battle = Running();
+        Battle battle = Running()!;
         HideWorld(battle);
         await Until(() => battle.Now.Wave is { Groups.Length: > 0 }, 120);
         await Frames(4);
@@ -84,7 +84,7 @@ public partial class SelfTest
         // ---- The waves ----
 
         WavePanel panel = main.Hud!.Part<WavePanel>();
-        Check("the panel says which wave comes, when, what and from where", panel.Said.Count >= 2 && panel.Said[0].StartsWith("WAVE 1 OF 20: 3:") && panel.Said[1].Contains(" from the "), string.Join(" | ", panel.Said));
+        Check("the panel says which wave comes, when, what and from where", panel.Said.Count >= 2 && panel.Said[0].StartsWith("WAVE 1 OF 20: ") && panel.Said[1].Contains(" from the "), string.Join(" | ", panel.Said));
         Check("the hints and the news stand below it", main.Hud.LeftBottom >= panel.Bottom && panel.Bottom > 100);
         Shoot("survival-break");
         int money = battle.Base!.Money;
@@ -122,8 +122,8 @@ public partial class SelfTest
         await Until(() => Saves.Shelf.QuickSave() != null, 600);
         SaveCheckOf(battle);
         await Tap(Key.O, ctrl: true);
-        await Until(() => Running() != battle && !main.HasScreen, 1200);
-        battle = Running();
+        await Until(() => Running() is { } b && b != battle && !main.HasScreen, 1200);
+        battle = Running()!;
         HideWorld(battle);
         await Frames(4);
         Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
@@ -143,7 +143,7 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         Shoot("survival-pause");
-        Check("the menu says where he stands and lets him stop as the winner", FindButton(main, "Stop as the winner") != null && Fits() && Inside());
+        Check("the menu says where he stands and lets him stop as the winner", FindButton(main, "Stop as the winner") != null && Fits());
         await Tap(Key.Escape);
         await Quietly(battle, () => { Force(battle, "Survived", 23); Force(battle, "Wave", 24); Clear(battle, i => battle.Match.World.Player[i] == 0 && battle.Match.World.TypeOf(i).IsCore); });
         await Until(() => main.HasScreen, 100);

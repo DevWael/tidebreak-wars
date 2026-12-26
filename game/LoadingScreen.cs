@@ -135,7 +135,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         {
             Line("shield", "Strength", nation.Gift.Replace(", the stilts under buildings,", "")); // one line, and a tip says what they are
             if (nation.OwnUnit != "") Line("tank", "Own unit", nation.OwnUnit);
-            if (setup.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
+            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
         }
         else Line("tank", "Units", "The same free units for both sides");
         Line("wave", "Strong at", nation.Strong);
