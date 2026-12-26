@@ -224,10 +224,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         {
             int me = Sides.Own, other = 1 - me;
             Line(battle.Base == null ? "Points" : "Brine-fire earned", Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
-            Line("Vents taken", now.VentsTaken[me], now.VentsTaken[other], true);
-            Line("Most vents at once", battle.Course.MostVents(me), battle.Course.MostVents(other), true);
-            Line("Lost in battle", now.LostInBattle[me], now.LostInBattle[other], false);
-            Line("Lost to the sea", now.LostToWater[me], now.LostToWater[other], false);
+            Line("Vents captured", now.VentsTaken[me], now.VentsTaken[other], true);
+            Line("Most vents held at once", battle.Course.MostVents(me), battle.Course.MostVents(other), true);
+            Line("Units lost in battle", now.LostInBattle[me], now.LostInBattle[other], false);
+            Line("Units lost to the sea", now.LostToWater[me], now.LostToWater[other], false);
         }
 
         HBoxContainer over = Menu.Row(course, 12);
@@ -243,11 +243,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool harder = won && battle.CanBeHarder, mixed = battle.Levels != $"{battle.Level}";
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Next("Main menu", "To the first screen", () => Home?.Invoke(), 230, "back");
-        Next("Change set-up", "Country, shore, rules", () => Change?.Invoke(), 270, "gear");
+        Next("Main menu", "Leave this battle", () => Home?.Invoke(), 230, "back");
+        Next("Change set-up", "Country, map and rules", () => Change?.Invoke(), 270, "gear");
         Next("Play again", $"{(chance && !teams ? "New opponent" : "Same countries")}, {battle.Levels}", () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? "Play on, harder" : $"Play on {battle.Level + 1}", mixed ? "Every enemy one level better" : chance && !teams ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
-        Next("Send feedback", "Three questions", () => Notes?.Invoke(), 250, "person");
+        Next("Send feedback", "Answer three questions", () => Notes?.Invoke(), 250, "person");
 
         void AddTip()
         {
@@ -329,7 +329,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     {
         HBoxContainer line = Menu.Row(Plate(into, "News"), 14);
         Menu.Sign(line, "best", 28, Menu.Gold);
-        Menu.Heading(line, "New best", 28, Menu.Gold);
+        Menu.Heading(line, "New record", 28, Menu.Gold);
         foreach (Best best in news.Take(2))
         {
             line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
@@ -393,7 +393,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         BestKind.FirstWin => "Your first victory",
         BestKind.FirstOnLevel => $"Your first win on {Level}",
         BestKind.Faster => $"Fastest win on {Level} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})",
-        _ => $"{best.Count:N0} wins in a row, more than ever before",
+        _ => $"{best.Count:N0} wins in a row, your longest streak yet",
     };
 
     // How it was decided, and what the sea had to do with it. Only what the figures say.
@@ -403,7 +403,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (Sides.Many && !won) return (battle.Base != null ? $"{who} is the last team that still stands" : $"{who} was the first to {battle.Match.PointsToWin:N0} points") + $". You came {Place(Array.IndexOf(battle.Course.Ranking(battle.Match), Sides.Own))} of {Sides.Count}";
         if (Sides.Many && battle.Base != null) return $"You outlived {Sides.Count - 1} other teams";
         string how = battle.Base != null
-            ? won ? "The enemy has no headquarters and no factory left" : "You have no headquarters and no factory left"
+            ? won ? "You destroyed every headquarters and factory of the enemy" : "The enemy destroyed your last headquarters and factory"
             : won ? $"You were the first to {battle.Match.PointsToWin:N0} points" : $"The enemy was the first to {battle.Match.PointsToWin:N0} points";
         int mine = now.LostToWater[Sides.Own], theirs = Sides.Many ? 0 : now.LostToWater[1 - Sides.Own];
         static string Units(int count) => count == 1 ? "one unit" : $"{count} units";
@@ -416,11 +416,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         int Most(int[] of) => of.Where((_, side) => side != me).Max(); // of the others
         string others = Sides.Many ? "Another team" : "The enemy";
         if (!battle.Tides.Still && now.LostToWater[me] > 0 && now.LostToWater[me] * 4 >= now.LostInBattle[me]) return $"The sea took {now.LostToWater[me]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
-        if (battle.Base != null && Course.WorthOf(battle.Match, me) < Most([.. Enumerable.Range(0, Sides.Count).Select(side => Course.WorthOf(battle.Match, side))])) return $"{others} earned more brine-fire. Put an extractor on one more vent before you build the second factory.";
-        if (now.VentsTaken[me] < Most(now.VentsTaken)) return $"{others} took more vents. Send two fast units to the nearest free vents as soon as the match starts.";
+        if (battle.Base != null && Course.WorthOf(battle.Match, me) < Most([.. Enumerable.Range(0, Sides.Count).Select(side => Course.WorthOf(battle.Match, side))])) return $"{others} earned more brine-fire than you. Build extractors on more vents early, before your second factory.";
+        if (now.VentsTaken[me] < Most(now.VentsTaken)) return $"{others} captured more vents. Send two fast units to the nearest free vents as soon as the match starts.";
         if (now.LostInBattle[me] > Most(now.LostInBattle)) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";
         if (won && battle.Level < BotLevel.Admiral) return $"A clear win. On {battle.Level + 1} the computer gives you a better fight.";
-        return won ? "Try another country. Each one likes another part of the tide." : battle.Tides.Still ? "Attack where the enemy cannot help, and where nothing stands in your way." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
+        return won ? "Well fought, Admiral! Try another country: each one is strong at a different tide." : battle.Tides.Still ? "Attack where the enemy cannot help, and where nothing stands in your way." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
     }
 
     /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
@@ -457,9 +457,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
                 DrawTextureRect(winner.Flag, flag, false);
                 DrawRect(flag.Grow(5), light, false, 3);
             }
-            string word = won ? "VICTORY" : "DEFEAT";
-            Look.Plain(this, new Vector2(middle, top + 219), word, 118, new Color(0, 0, 0, 0.8f), HorizontalAlignment.Center, Look.Title);
-            Look.Plain(this, new Vector2(middle, top + 215), word, 118, light, HorizontalAlignment.Center, Look.Title);
+            string word = won ? "YOU ARE VICTORIOUS!" : "YOU ARE DEFEATED";
+            int tall = Math.Min(118, (int)(118 * Math.Min(Size.X, GetViewportRect().Size.X) * 0.9f / Look.Wide(word, 118, Look.Title)));
+            Look.Plain(this, new Vector2(middle, top + 219), word, tall, new Color(0, 0, 0, 0.8f), HorizontalAlignment.Center, Look.Title);
+            Look.Plain(this, new Vector2(middle, top + 215), word, tall, light, HorizontalAlignment.Center, Look.Title);
             Look.Plain(this, new Vector2(middle, top + 252), reason, 24, Menu.Ink, HorizontalAlignment.Center, Look.Strong);
 
             // The tide runs in from both sides towards the flag.
