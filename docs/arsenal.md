@@ -33,8 +33,8 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | France | **Vanishing Gun** | A heavy gun that lies under the ground, unseen, and only comes up to shoot | Scouts, and soldiers beside it |
 | Germany | **Iron Watch** | Four guns and an eye that shoots down missiles. Repairs itself. Expensive | Long guns, lightning, many at once |
 | Pakistan | **Crystal Spire** | Rock salt that grows and glows: slows everything near it, and pays back a part of each hit it takes | Weapons that reach further |
-| Ukraine | **Windmill Coil** | Makes its own power from the wind, never goes dark, and gives some to the base. Lightning | Artillery: it stands high and breaks easily |
-| Russia | **Winter Tower** | A stream of cold: units get slower and slower, then stand frozen, and frozen ones break easily | Fire, reach, aircraft |
+| Ukraine | **Windmill Coil** | Makes its own power from the wind, needs none from the base, and gives some to the base. Lightning | Artillery: it stands high and breaks easily |
+| Russia | **Winter Tower** | A stream of cold: units get slower and slower, then stand frozen, and frozen ones break easily | Reach, aircraft |
 | China | **Firework Battery** | Dozens of small rockets into the sky and on the ground, far apart, bright and loud | One strong target: each rocket is weak |
 | Egypt | **Pharos** | A lighthouse with a burning mirror: sees very far, and its beam gets hotter the longer it rests on one target | Many small targets, clouds of dust |
 | North Korea | **Tunnel Gun** | A gun in a tunnel mouth. Two of them are joined: soldiers walk in here and come out there | Engineers and fire at the mouth |

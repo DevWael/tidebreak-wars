@@ -160,7 +160,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Lens beam: 150 energy every 2.4 s, 78 m. Damage a second: 47 to infantry, 62 to light vehicles, 78 to tanks, 62 to ships.
   - Beware: Artillery and ships that reach further, and a loss of power.
   - Ebb: Tanks come close together over the flats: its best moment. Flood: Reaches ships near the shore, but less far than the large ones shoot.
-- **Shield Dome.** A dome of light 30 m wide that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for a minute. Shots of light and lightning pass.
+- **Shield Dome.** A dome of light, 30 m to each side, that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for 50 seconds. Shots of light and lightning pass.
   - Beware: Whoever drives in under it, many shots at once, and a loss of power.
   - Ebb: Tanks can get in under it. Flood: Keeps the shells of ships off the shore while nobody can drive in.
 - **Harpoon Pier.** Stands in the water on legs. Its harpoons break ships and submarines, and hold them where they are for a moment.
@@ -364,7 +364,7 @@ What a country has besides that of its union, or instead of it. Where a building
 - **Vanishing Gun.** A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
   - 190 mm shells: 220 ap every 5.5 s, 14 to 88 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
   - Beware: Scout drones, and soldiers beside it: it cannot hit them there.
-  - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it cannot hide as well.
+  - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it breaks more easily.
 
 ### Germany
 
@@ -410,10 +410,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - F, Surge Boost: 60% faster for 4 seconds.
   - Beware: Rifles and turrets. It is thin, and it cannot swim.
   - Ebb: Its time. It races over the flats and is gone before the answer comes. Flood: Stays on the high ground, or it drowns.
-- **Windmill Coil.** Lightning that jumps, and 20 power for the base from the wind. It never goes dark.
+- **Windmill Coil.** Lightning that jumps, and 20 power for the base from the wind. It needs none from the base.
   - Lightning: 115 energy every 2.6 s, 66 m. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
   - Beware: Artillery. It stands high and breaks easily.
-  - Ebb: Sees far over the dry flats. Flood: Goes on when the sea has stopped the other power plants.
+  - Ebb: Sees far over the dry flats. Flood: Stands well on sea legs, and sees ships from far away.
 
 ### Russia
 
@@ -428,7 +428,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Ebb: Breaks a line on the flats. Flood: Keep it on high ground, near a ramp.
 - **Winter Tower.** A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
   - Stream of cold: 13 energy every 0.5 s, 48 m, 4 m blast. Damage a second: 20 to infantry, 26 to light vehicles, 32 to tanks, 26 to ships.
-  - Beware: Whoever shoots from further than 48 m, fire, and aircraft.
+  - Beware: Whoever shoots from further than 48 m, and aircraft.
   - Ebb: Whoever freezes on the flats waits there for the sea. Flood: Reaches hovercraft and ships that come close.
 
 ### China

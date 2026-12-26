@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 public sealed partial class World
 {
     // Which of these there are at all: most matches ask no further.
-    private bool _hasDomes, _hasAuras, _hasTakers, _hasTunnels;
+    private bool _hasDomes, _hasAuras, _hasTakers, _hasTunnels, _hasMirrors;
 
     private readonly int[] _store;                  // of a dome: what it can still swallow, in 1/100 of a hit point
     private readonly bool[] _empty;                // it was empty and does nothing until it is full again
@@ -20,6 +20,7 @@ public sealed partial class World
         _hasAuras |= type.Aura != null;
         _hasTakers |= Types.Bonds.Any(b => b.Taker == type.Index);
         _hasTunnels |= type.Tunnel;
+        _hasMirrors |= type.Guns.Any(g => g.Heats > 0);
     }
 
     /// <summary>It stands there with power and nothing has stopped it.</summary>
@@ -32,6 +33,7 @@ public sealed partial class World
         if (_hasTakers) FindBonds();
         if (_hasAuras) RunAuras();
         if (_hasTunnels) RunTunnels();
+        if (_hasMirrors) CoolDown();
     }
 
     // ---- Lightning that jumps, and a beam that splits ----
@@ -99,10 +101,16 @@ public sealed partial class World
     private int Heat(int i, Weapon gun, int enemy)
     {
         if (gun.Heats == 0) return 0;
-        int id = enemy < 0 ? -1 : IdOf(enemy);
-        _heat[i] = id >= 0 && id == _heatOn[i] ? Math.Min(gun.Hottest, _heat[i] + gun.Heats) : 0;
+        int id = enemy < 0 ? 0 : IdOf(enemy) + 1;
+        _heat[i] = id > 0 && id == _heatOn[i] ? Math.Min(gun.Hottest, _heat[i] + gun.Heats) : 0;
         _heatOn[i] = id;
         return _heat[i];
+    }
+
+    /// <summary>A beam that rests on nobody is cold again.</summary>
+    private void CoolDown()
+    {
+        for (int i = 0; i < Count; i++) if (_heatOn[i] > 0 && (Aim[i] < 0 || !IsAtWork(i))) (_heat[i], _heatOn[i]) = (0, 0);
     }
 
     /// <summary>What its beam has gained, in percent.</summary>
@@ -232,13 +240,24 @@ public sealed partial class World
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0 && mouth < 0; other = _bucketNext[other])
                         if (TypeOf(other).Tunnel && Alive[other] && Team[other] == Team[i] && !IsStopped(other) && DistanceTo(other, X[i], Y[i]) <= Mouth && DistanceTo(other, Map.CentreX(_goal[i]), Map.CentreY(_goal[i])) <= Mouth) mouth = other;
             if (mouth < 0 || OtherEnd(mouth) is not (>= 0 and var end)) continue;
-            int front = Map.CellAt(X[end] + FaceX[end] * (TypeOf(end).Reach + 3000) / 1000, Y[end] + FaceY[end] * (TypeOf(end).Reach + 3000) / 1000);
-            int cell = FreePlace(i, Player[i], Mover.Foot, front, Map.Region(Mover.Foot, front));
-            if (cell < 0) continue;
+            int cell = WayOut(i, end);
+            if (cell < 0) continue; // no room there now
             (X[i], Y[i]) = (_checkX[i], _checkY[i]) = (Map.CentreX(cell), Map.CentreY(cell));
             Reserve(i, cell, 60);
             Note(EventKind.CameThrough, i, end);
             Arrive(i);
         }
+    }
+
+    /// <summary>A free place beside a tunnel on the same ground as itself, at its front if there is one, or -1. It never lets anybody out at the foot of a cliff.</summary>
+    private int WayOut(int soldier, int end)
+    {
+        int far = TypeOf(end).Reach + 3000, ground = Map.Region(Mover.Foot, CellOf(end)), fx = FaceX[end], fy = FaceY[end];
+        for (int side = 0; side < 4; side++, (fx, fy) = (-fy, fx))
+        {
+            int front = Map.CellAt(X[end] + fx * far / 1000, Y[end] + fy * far / 1000);
+            if (FreePlace(soldier, Player[soldier], Mover.Foot, front, ground, 5) is >= 0 and var cell) return cell;
+        }
+        return -1;
     }
 }

@@ -146,12 +146,14 @@ public partial class Battle : Node3D
     public Vector3 PlaceOf(int i)
     {
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1);
-        return i < _before.Count && _before.Alive[i] ? _before.Place[i].Lerp(Now.Place[i], blend) : Now.Place[i];
+        // Who walked through a tunnel is there at once: nobody drives 12 m in one tick.
+        return i < _before.Count && _before.Alive[i] && _before.Place[i].DistanceSquaredTo(Now.Place[i]) < 144 ? _before.Place[i].Lerp(Now.Place[i], blend) : Now.Place[i];
     }
 
     public override void _Process(double delta)
     {
         if (!Paused) _time += delta;
+        if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }

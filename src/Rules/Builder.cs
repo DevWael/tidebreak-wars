@@ -461,7 +461,7 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy) return;
         foreach (int crew in _mine)
         {
-            if (!_world.TypeOf(crew).Repairs || _world.Order[crew] != OrderKind.None) continue;
+            if (!_world.TypeOf(crew).Repairs || _world.Order[crew] != OrderKind.None || IsBesideTaker(crew)) continue;
             int best = -1;
             long nearest = 160_000L * 160_000;
             foreach ((int enemy, int at) in Enemies())

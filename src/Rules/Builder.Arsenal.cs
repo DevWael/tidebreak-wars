@@ -35,7 +35,7 @@ public sealed partial class Builder
     {
         int against = 0, ground = 0;
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
-        if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500)) return BestDefence(air: true);
+        if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500) && BestDefence(air: true) is >= 0 and var guard) return guard;
         if (Count(_hangar) == 0) return -1;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
@@ -169,12 +169,21 @@ public sealed partial class Builder
             foreach (int building in _buildings)
             {
                 if (_world.Type[building] != bond.Taker || _mine.Any(i => _world.Type[i] == bond.Giver && (_world.DistanceBetween(i, building) < (long)bond.Reach * bond.Reach || _way[i] == _world.CellOf(building) && _world.Order[i] == OrderKind.Move))) continue;
-                int free = _mine.FirstOrDefault(i => _world.Type[i] == bond.Giver && _world.Order[i] == OrderKind.None && Far(_world.CellOf(i), Base) < 150_000L * 150_000, -1);
+                int free = _mine.FirstOrDefault(i => _world.Type[i] == bond.Giver && _world.Order[i] == OrderKind.None && Far(_world.CellOf(i), Base) < 150_000L * 150_000 && !IsBesideTaker(i) && !_buildings.Any(b => _world.Health[b] < _world.TypeOf(b).Health * 90 && _world.DistanceBetween(i, b) < 60_000L * 60_000), -1);
                 if (free < 0) break;
                 _way[free] = _world.CellOf(building);
                 Give(OrderKind.Move, _way[free], [free], cautious: true);
             }
         }
+    }
+
+    /// <summary>He stands beside a building that he makes better, and stays there.</summary>
+    private bool IsBesideTaker(int i)
+    {
+        foreach (Bond bond in _world.Types.Bonds)
+            if (bond.Giver == _world.Type[i])
+                foreach (int building in _buildings) if (_world.Type[building] == bond.Taker && _world.DistanceBetween(i, building) < (long)bond.Reach * bond.Reach) return true;
+        return false;
     }
 
     /// <summary>Soldiers who would walk much less through a tunnel are sent to its mouth first. Returns those who go on foot all the way, or do not walk.</summary>

@@ -357,9 +357,16 @@ public sealed class Snapshot
     public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
+    public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));
     public bool Knows(Vector3 place) => KnowsAt((int)(place.X * 1000), (int)(place.Z * 1000));
     /// <param name="cell">A cell of the Map.</param>
     public bool Knows(int cell) => KnowsAt(_map.CentreX(cell), _map.CentreY(cell));
+
+    private bool SeesAt(int x, int y)
+    {
+        int cell = _grid.CellAt(x, y), column = cell % _grid.Wide;
+        return (InSight[cell / _grid.Wide * _grid.Words + column / 64] >> column % 64 & 1) != 0;
+    }
 
     private bool KnowsAt(int x, int y)
     {

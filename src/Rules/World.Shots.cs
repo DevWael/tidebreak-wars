@@ -177,7 +177,7 @@ public sealed partial class World
 
     private bool Intercepts(int i)
     {
-        if (!IsShielded(i)) return false;
+        if (!IsShielded(i) || _stunned[i]) return false;
         _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
         return true;
     }
