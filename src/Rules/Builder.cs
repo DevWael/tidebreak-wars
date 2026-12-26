@@ -124,10 +124,12 @@ public sealed partial class Builder
         _mine.Clear();
         _buildings.Clear();
         _theirs.Clear();
+        _trucks.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace) continue; // the guns of a fort look after themselves
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
+            if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
@@ -192,6 +194,7 @@ public sealed partial class Builder
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
             int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? PlaceFor(_world.Types[job.Type]) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
+            if (_match.HasGold && PlaceForEarner(job.Type) is >= 0 and var earns) middle = Turn(earns);
             if (BranchFor(job.Type) is >= 0 and var branch) middle = Turn(branch);
             for (int n = 0; n < 70; n++)
             {
@@ -274,9 +277,11 @@ public sealed partial class Builder
         int hangars = Count(_hangar);
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
+        if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit) { Order(outfit); return; }
+        if (!busy && NextEarner() is >= 0 and var earner) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
         // An army for what it has to guard comes before more to guard.
         bool rich = Wealth > 0; // then he builds several things of the plan at the same time
         if (busy && (!rich || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, 1 + Wealth)) || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
@@ -392,6 +397,7 @@ public sealed partial class Builder
         {
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0 || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
+            if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
@@ -762,7 +768,7 @@ public sealed partial class Builder
         if (raiders.Length > 0)
         {
             int[] fit = [.. raiders.Where(i => _world.Health[i] > _world.TypeOf(i).Health * 40)];
-            int goal = fit.Length >= 2 ? Prey(_world.CellOf(fit[0])) : -1;
+            int goal = fit.Length >= 2 || _hunting && fit.Length > 0 ? Prey(_world.CellOf(fit[0])) : -1;
             foreach (int i in raiders)
             {
                 if (goal >= 0 && fit.Contains(i)) continue;
@@ -776,20 +782,25 @@ public sealed partial class Builder
             if (free.Length > 0) Give(OrderKind.AttackMove, goal, free);
             return;
         }
-        if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
+        // At Ebb they go with the tanks. But trucks are out at Ebb more than ever.
+        _hunting = _level >= BotLevel.Hard && TruckToHunt(Base) >= 0;
+        if (!_hunting && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
-        if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
+        if (ready.Length < (_hunting ? OnGold.Party : RaidParty) || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
         Give(OrderKind.AttackMove, first, ready);
     }
 
-    /// <summary>The nearest vent with an enemy extractor that it knows of and that looks unguarded, or -1.</summary>
+    private bool _hunting;                          // the raiders are after trucks
+
+    /// <summary>A gold truck, or the nearest vent with an enemy extractor that it knows of and that looks unguarded, or -1.</summary>
     private int Prey(int from)
     {
-        int best = -1;
+        int best = TruckToHunt(from);
+        if (best >= 0) return best;
         foreach ((int enemy, int at) in Enemies())
-            if (_world.TypeOf(enemy).OnVent && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
+            if ((_world.TypeOf(enemy).OnVent || _world.TypeOf(enemy).Role is Role.GoldRefinery or Role.OilRefinery) && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
         return best;
     }
 
