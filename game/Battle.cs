@@ -214,7 +214,9 @@ public partial class Battle : Node3D
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
-        if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
+        UnitType[] arrived = [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => Match.World.Types[Now.Type[e.Unit]])];
+        if (arrived.Length > 0) _sounds.Play("arrive");
+        if (Voices.ArrivalOf(arrived) is { } words) _sounds.Voices.Announce(words);
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
         Greet();
         foreach (Command order in _orders)

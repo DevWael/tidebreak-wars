@@ -886,12 +886,15 @@ public partial class SelfTest(Main main) : Node
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
+        Check("a building that is placed is not announced as new vehicles", Mine(plant).Length > 0 && !battle.Sounds.Voices.Asked.Any(a => a is "arrived" or "vehicles"), string.Join(" ", battle.Sounds.Voices.Asked));
         int skiffs = Mine(skiff).Length;
         battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
         Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
+        UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
+        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived" && Voices.ArrivalOf(Of("kestrel")) == "arrived");
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.
