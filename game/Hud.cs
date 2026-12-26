@@ -41,7 +41,7 @@ public sealed partial class Hud : Control
             AddChild(part);
         }
         battle.Announced += (text, colour) => messages.Add(text, colour);
-        battle.AnnouncedSide += messages.Add;
+        battle.Defeated += messages.Add;
     }
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

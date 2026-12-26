@@ -70,7 +70,7 @@ public partial class SelfTest
 
         await Quietly(() => Raze(3));
         await Frames(3);
-        Check("when a team falls everybody hears which one", battle.Now.Out[3] && battle.Now.Winner < 0 && battle.Alerts.Newest.Any(a => a is { Kind: AlertKind.SideOut, Side: 3 } && a.Text == $"{Sides.FullName(3)} is out. 3 teams are left") && panel.Rows.Single(r => r.Side == 3).Out && !main.HasScreen, string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
+        Check("when a team falls everybody hears which one", battle.Now.Out[3] && battle.Now.Winner < 0 && battle.Alerts.Newest.Any(a => a is { Kind: AlertKind.SideOut, Side: 3 } && a.Text == $"{Sides.FullName(3)} is defeated") && main.Hud!.Part<Messages>().Shown is { Defeat: { Ally: false, More: "2 enemies are left" } } && panel.Rows.Single(r => r.Side == 3).Out && !main.HasScreen, string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
         Shoot("teams-one-out");
 
         await Quietly(() => Raze(battle.Side));
@@ -112,6 +112,30 @@ public partial class SelfTest
         await Frames(4);
         Shoot("teams-result");
         Check("the match is not counted twice", Records.Book.Matches.Count == 1);
+
+        // Two against two: each who falls is told, friend or enemy, though both teams go on.
+        battle = main.StartMatch(MatchSetup.Teams(Seed, Map.PracticeEight, "2v3", BotLevel.Easy, true).With("egypt", "germany", "usa", "france", "france"));
+        await Frames(6);
+        HideWorld(battle);
+        world = battle.Match.World;
+        Messages told = main.Hud!.Part<Messages>();
+        void Fell(int player) { for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player && world.TypeOf(i).IsCore) remove.Invoke(world, [i, EventKind.Destroyed, -1]); }
+        await Quietly(() => Fell(2));
+        await Frames(20);
+        Check("when an enemy falls and his team goes on, the player hears it", told.Shown is { Defeat: { Ally: false, Name: "United States", More: "2 enemies are left" } } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.SideOut && a.Text == "United States is defeated") && battle.Now.Winner < 0, $"{told.Shown}");
+        Shoot("defeat-enemy");
+        await Quietly(() => Fell(1));
+        await Until(() => told.Shown is { Defeat.Ally: true }, 600);
+        await Frames(20);
+        Check("and so he does when his ally falls", told.Shown is { Defeat: { Ally: true, Name: "Germany", More: "Its units and its money are yours now. You fight on alone" } } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.AllyOut && a.Text == "Your ally Germany is defeated") && !main.HasScreen, $"{told.Shown}");
+        Shoot("defeat-ally");
+        Video.Set(Setting.InterfaceSize, 4);
+        await Quietly(() => Fell(3));
+        await Until(() => told.Shown is { Defeat.Ally: false }, 600);
+        await Frames(20);
+        Check("two of one country are told apart, and the largest text fits", told.Shown is { Defeat: { Name: "France (player 4)", More: "One enemy is left" } } card && new Rect2(Vector2.Zero, GetViewport().GetVisibleRect().Size).Encloses(card.Box), $"{told.Shown}");
+        Shoot("defeat-large");
+        Video.Set(Setting.InterfaceSize, 2);
 
         // Eight teams for the vents: the panel is at its longest, and there are more vents than there is room for flames.
         battle = main.StartMatch(MatchSetup.Teams(Seed, Map.PracticeEight, "1v1v1v1v1v1v1v1", BotLevel.Easy, true, MatchMode.Vents).With([.. Enumerable.Range(0, 8).Select(n => Nation.All[n].Id)]));

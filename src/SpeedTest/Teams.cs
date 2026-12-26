@@ -6,9 +6,11 @@ internal static class Teams
 {
     public static int Show(string map, string teams, int matches, BotLevel level, int minutes, MatchMode mode, bool story, ulong from, int threads, SeaSpeed sea)
     {
-        bool person = Environment.GetCommandLineArgs().Contains("person"); // the first player does nothing
+        string[] words = Environment.GetCommandLineArgs();
+        bool person = words.Contains("person"), rich = words.Contains("rich"); // the first player does nothing; everybody has unlimited money
+        BotLevel? first = words.FirstOrDefault(w => w.StartsWith("first=")) is { } word ? Enum.Parse<BotLevel>(word[6..], true) : null; // the level of the first team
         var results = new (Match Match, double[] Times, Attacks Attacks, int[] Fell)[matches];
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) with { Sea = sea }, minutes, story && n == 0));
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, UnlimitedMoney = rich, Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, UnlimitedMoney = rich }, minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
         int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
         var lengths = new List<double>();
