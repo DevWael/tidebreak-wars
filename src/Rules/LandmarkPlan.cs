@@ -271,6 +271,7 @@ internal sealed class LandmarkPlan
         if (best < 0) return null;
         UnitType gun = _types[_types.Find("fort-gun")];
         int[] gates = [.. (fort.Gates ?? []).Concat((fort.Weak ?? []).Select(w => w.Place)).Select(g => _map.CellAt(g[0], g[1]))];
+        bool[]? court = fort.Great ? Court(best, gates, inside + 8000) : null;
         var posts = new List<int>();
         for (int n = 0; n < (fort.Great ? 4 : 2); n++)
         {
@@ -280,7 +281,7 @@ internal sealed class LandmarkPlan
                 for (int cx = Math.Max(4, x - fort.Reach); cx < Math.Min(_map.Wide - 4, x + fort.Reach); cx++)
                 {
                     int cell = cy * _map.Width + cx;
-                    if (!Near(cell, middle, inside + 8000) || Near(cell, best, 9000) || !IsYard(cell, 2) || gates.Any(g => Near(cell, g, 9000)) || posts.Exists(p => Near(cell, p, 11_000))) continue;
+                    if (!Near(cell, middle, inside + 8000) || court?[cell] == false || Near(cell, best, 9000) || !IsYard(cell, 2) || gates.Any(g => Near(cell, g, 9000)) || posts.Exists(p => Near(cell, p, 11_000))) continue;
                     // One gun for each gate, and what is left as far from the others as it can be.
                     long cost = n < gates.Length ? _map.Between(cell, gates[n]) / 1000 : -posts.DefaultIfEmpty(middle).Min(p => _map.Between(cell, p)) / 1000;
                     if (cost < least && _map.SiteFor(gun, cell, false, 0, rough: true) == Site.Fine) (least, post) = (cost, cell);
@@ -291,6 +292,22 @@ internal sealed class LandmarkPlan
         }
         foreach (int post in posts) _map.Block(gun, post, false);
         return new Landmark(fort.Great ? LandmarkKind.Fortress : LandmarkKind.Fort, best, fort.Name, Math.Max(45_000, fort.Reach * Map.CellSize), [.. posts]);
+    }
+
+    /// <summary>What one reaches from the yard of a fort without going through a gate or the broken wall: its guns stand inside.</summary>
+    private bool[] Court(int yard, int[] gates, long reach)
+    {
+        var court = new bool[_map.Width * _map.High];
+        var next = new Queue<int>([yard]);
+        court[yard] = true;
+        while (next.TryDequeue(out int cell))
+            foreach (int side in (int[])[cell - 1, cell + 1, cell - _map.Width, cell + _map.Width])
+            {
+                if (side < 0 || side >= court.Length || court[side] || !Near(side, yard, 2 * reach) || _map.IsBarred(Mover.Land, side) || gates.Any(g => Near(side, g, 7000))) continue;
+                court[side] = true;
+                next.Enqueue(side);
+            }
+        return court;
     }
 
     /// <summary>Dry and level ground where soldiers and tanks can stand, not the top of a wall.</summary>
