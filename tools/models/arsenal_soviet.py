@@ -824,7 +824,13 @@ def firework_battery():
                 m.tube([x, 2.7, -1.72], [x, 3.0, -1.80], 0.02, "gun", 4, ends=False)
     tiled_roof(m, 0, 3.12, -2.72, 5.7, 2.35, 0.95, "shelter roof")
     # The rack turns: three steps of boxes that fan out.
+    # All of it is made a tenth smaller around its ring, so that it clears the railing and the shelter.
+    def smaller():
+        middle = np.array([0, 0.85, 0.75])
+        m.at, m.way = middle + (m.at - middle) * 0.9, m.way * 0.9
+
     m.part = 1
+    smaller()
     m.lathe([0, 0.85, 0.75], [(2.15, 0.02), (2.15, 0.24), (2.05, 0.30), (0.1, 0.30)], ["gun", "leaf_gold", "wood"], 26)
     lean = 0.62
     steps = [(1.35, 1.35), (0.55, 2.10), (-0.25, 2.85)]     # z from the ring, and height, of the middle of each row
@@ -836,6 +842,7 @@ def firework_battery():
     for j, (z, y) in enumerate(steps):
         for i in range(4):
             stand(m, (i - 1.5) * (1.02 + 0.03 * j), y, z + 0.75 - 0.35, 0, lean, -(i - 1.5) * 0.13)
+            smaller()
             with m.same("box"):
                 m.box([0, long / 2 - 0.5, 0], [size, long, size], "lacquer", "gun", bottom=True, bevel=0.035)
                 with m.only(0, 2):
@@ -852,10 +859,12 @@ def firework_battery():
                         with m.same(f"tip{level} {(k + i + j) % 6}"):
                             m.lathe([a, end - 0.02, b], [(0.135, 0.34), (0.08, 0.50), (0.0, 0.66)], f"tip{(k + i + j) % 6}", sides)
     m.place()
+    smaller()
     with m.only(0, 1):
         for x in (-0.55, 0.55):     # props that hold the highest row from behind
             with m.same("prop"):
                 m.tube([x, 1.15, -1.05], [x, 2.55, -0.45], 0.08, "leaf_gold", 8, ends=False)
+    m.place()
     m.part = 0
     # Crates with more rockets beside the stage.
     with m.only(0, 2):
@@ -864,6 +873,8 @@ def firework_battery():
             with m.same("crate"):
                 m.box([0, 0.26, 0], [0.62, 0.52, 0.9], "lacquer", "wood", bevel=0.03)
     m.place()
+    for f in m.faces:
+        f["normals"] = f["normals"] / np.linalg.norm(f["normals"], axis=1, keepdims=True).clip(1e-9)
     return m
 
 
