@@ -22,7 +22,8 @@ public sealed partial class Builder
         get
         {
             int wanted = Me.Money > Rich && !_growing ? MostTurrets : 1;
-            if (_level == BotLevel.Easy) return wanted;
+            // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
+            if (_level == BotLevel.Easy || _many) return wanted;
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
             // One more when the base has what it needs, and one more after an attack.
@@ -39,7 +40,7 @@ public sealed partial class Builder
         if (Count(_hangar) == 0) return -1;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
-        return _level != BotLevel.Easy && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
+        return _level != BotLevel.Easy && !_many && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
 
     private enum Sort { Near, Far, Water, Helps, Stops }
