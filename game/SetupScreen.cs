@@ -28,7 +28,7 @@ public sealed partial class SetupScreen : Control
         "Long rests, small attacks",
         "Two factories, four extractors",
         "Never rests, larger armies",
-        "Like Hard, with more of everything",
+        "Strong at home, lets no money lie",
     ];
     private static readonly string[] ForVents =
     [

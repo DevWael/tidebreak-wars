@@ -28,7 +28,7 @@ public sealed partial class Builder
         BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false, 0),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
         BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
-        _ => new(2 * Second, 1 * Second, 6, 5, 9, 90, 120, 0, true, 130),
+        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 130),
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -75,6 +75,7 @@ public sealed partial class Builder
         Catalogue types = _world.Types;
         _level = level;
         _grows = level == BotLevel.Admiral && Plainly?.Invoke(match, player) != true;
+        if (level == BotLevel.Admiral && !_grows) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
         int Own(Role role) => match.Own(player, role);
         (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
