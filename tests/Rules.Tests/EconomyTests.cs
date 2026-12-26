@@ -168,7 +168,7 @@ public class EconomyTests
         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
         _match.Owner[vent] = 0;
-        _match.Capture[vent] = -Match.CaptureTime;
+        (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
         Assert.Equal(Site.Fine, _match.CheckPlace(0, Extractor, cell, false));
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell + 1, false));
         int extractor = Add(Extractor, cell);

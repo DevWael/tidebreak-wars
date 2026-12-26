@@ -174,7 +174,7 @@ public partial class Battle
         if (hack.Hacker >= 0)
         {
             Vector3 from = Now.Place[hack.Hacker] + Vector3.Up * 3.4f;
-            Color colour = UnitModels.SideLight[hack.Ours ? 0 : 1];
+            Color colour = Sides.Light(hack.Hacker >= 0 ? Now.Team[hack.Hacker] : Sides.Own);
             int count = Math.Clamp((int)(from.DistanceTo(to) / 3.5f), 4, 26);
             for (int n = 0; n < count; n++)
             {
@@ -208,7 +208,7 @@ public partial class Battle
     private void Outline(int i, Vector3 place, float level, float heading, UnitType type)
     {
         Crowds.MakeRoom(_ringDraw.Multimesh, _rings);
-        bool seen = Now.Team[i] != Player || Now.Exposed[i];
+        bool seen = IsEnemy(i) || Now.Exposed[i];
         Color colour = seen ? new Color(1f, 0.30f, 0.20f, 0.65f + 0.35f * Mathf.Sin((float)_clock * 6)) : new Color(0.45f, 1f, 0.80f, Now.Silent[i] ? 0.35f : 0.7f);
         float half = type.Reach / 1000f, wide = 3.6f;
         var turn = new Basis(Vector3.Up, heading);
@@ -333,7 +333,7 @@ public partial class Battle
             // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
             bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.FoundAt(VentPlace(v)) > 0.6f;
             if (!shown) continue;
-            _vents[v].Show(Now.Owner[v], Now.Capture[v], Now.Contested[v], level, _clock);
+            _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
         _bridges?.Show(Now, level, _clock, delta, _effects);
@@ -372,7 +372,7 @@ public partial class Battle
             if (!MissileModels.Shows(gun.Flight) || tick < shot.Start) continue;
             float all = Math.Max(1, shot.Land - shot.Start), part = Math.Clamp((tick - shot.Start) / all, 0, 1);
             Vector3 here = MissileModels.On(gun, shot.From, shot.To, part), next = MissileModels.On(gun, shot.From, shot.To, part + 0.02f);
-            _missiles.Draw(gun, here, next - here, shot.Team);
+            _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
             _effects.Trail(gun.Flight, here, (next - here).Normalized(), delta);
             if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
         }

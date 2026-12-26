@@ -51,7 +51,7 @@ public partial class Battle
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i] || Now.Kind[i] != Mover.Air || !Match.World.Types[Now.Type[i]].Jet || Now.Landed[i]) continue;
-            if (Now.Team[i] != Player && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("air_raid");
+            if (IsEnemy(i) && !Watching && !(i < _before.Count && _before.Alive[i])) _sounds.Voices.Announce("air_raid");
             if (_clock < _nextPass || (Now.Place[i] - _focus).Length() > _zoom * 0.5f + 20) continue;
             _nextPass = _clock + 2.6;
             _sounds.PlayAt("passby", Now.Place[i]);
@@ -80,7 +80,7 @@ public partial class Battle
     /// <summary>What is seen and heard when a volley leaves.</summary>
     private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
     {
-        _effects.Shot(gun, from, to, team == 0 ? new Color("8fd8ff") : new Color("ffb27a"));
+        _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
         string sound = _sounds.ShotOf(gun);
         _sounds.PlayAt(sound, from);
         // The rest of the volley follows one by one, as each of them is heard where it lands.
@@ -151,7 +151,7 @@ public partial class Battle
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
                 if (!struck) break;
-                if (Now.Team[happened.Other] != Player) break;
+                if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
                 Vector3 hurt = Now.Place[happened.Other];
                 // Warn only about fights the player cannot see, but keep up with one that is known.
@@ -178,7 +178,7 @@ public partial class Battle
                 {
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
                     _sounds.PlayAt("fall", spot);
-                    if (Now.Team[happened.Unit] != Player) break;
+                    if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
                     Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
@@ -200,8 +200,8 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
                 _sounds.Excite(0.12f);
-                if (Now.Team[happened.Unit] == Player) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
-                if (Now.Team[happened.Unit] == Player) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
             case EventKind.Capturing:
                 _sounds.PlayAt("capture", Now.Place[happened.Unit]);
@@ -226,6 +226,7 @@ public partial class Battle
             case EventKind.HackOver when Now.Player[happened.Unit] == Player: _sounds.PlayAt("arrive", Now.Place[happened.Unit]); break;
             case EventKind.Captured:
                 bool mine = happened.Other == Player;
+                if (!mine && IsEnemy(happened.Unit)) break; // others among themselves, or an ally
                 Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);
                 _sounds.Play(mine ? "taken" : "lost");
                 _sounds.Voices.Announce(mine ? "captured" : "building_lost");
@@ -262,10 +263,14 @@ public partial class Battle
                 Alerts.Add(down ? AlertKind.BridgeLost : AlertKind.BridgeUp, place).Text = $"The {Match.World.Map.Bridges[happened.Other].Name} {(down ? "has fallen" : "carries again")}";
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 break;
+            case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.VentTaken:
-                bool ours = happened.Other == Player;
-                if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit);
-                else Announce("The enemy took a vent that you have not found yet", Look.Danger);
+                bool ours = happened.Other == Side;
+                int had = _held[happened.Unit];
+                _held[happened.Unit] = happened.Other;
+                if (Sides.Many && !ours && had != Side) break; // with many teams the others take vents from each other all the time
+                if (Now.Found[happened.Unit]) Alerts.Add(ours ? AlertKind.VentTaken : AlertKind.VentLost, place, vent: happened.Unit, side: happened.Other);
+                else Announce($"{Sides.Enemy(happened.Other)} took a vent that you have not found yet", Look.Danger);
                 _sounds.Play(ours ? "taken" : "lost");
                 _sounds.Voices.Announce(ours ? "vent_taken" : "vent_lost");
                 _sounds.Excite(0.15f);
