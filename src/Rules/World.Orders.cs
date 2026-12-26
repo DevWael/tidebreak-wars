@@ -339,14 +339,15 @@ public sealed partial class World
     }
 
     /// <summary>The free parking place nearest to a cell, so units do not fight over a spot.</summary>
-    private int FreePlace(int unit, int player, Mover kind, int cell, int region)
+    /// <param name="most">How many cells away it may be. Nearer than usual it is a free one or none, -1.</param>
+    private int FreePlace(int unit, int player, Mover kind, int cell, int region, int most = Widest)
     {
         // Who starts in the south looks in the mirrored order, so neither side gets the better places.
         int team = _sides[player];
         bool turned = _turned[player];
         if (turned) cell = Map.Opposite(cell);
         int cx = cell % Map.Width, cy = cell / Map.Width, fallback = -1;
-        for (int ring = 0; ring <= 60; ring++)
+        for (int ring = 0; ring <= most; ring++)
             for (int y = Math.Max(0, cy - ring); y <= Math.Min(Map.Height - 1, cy + ring); y++)
                 for (int x = cx - ring, across = ring == 0 || Math.Abs(y - cy) == ring ? 1 : 2 * ring; x <= cx + ring; x += across) // only the edge of the square
                 {
@@ -356,8 +357,9 @@ public sealed partial class World
                     if (fallback < 0) fallback = place;
                     if (_finder.ReservedUntil[team][place] <= Tick || _reservedBy[team][place] == unit) return place;
                 }
-        return fallback;
+        return most == Widest ? fallback : -1;
     }
+    private const int Widest = 60;
 
     private void Request(int unit)
     {

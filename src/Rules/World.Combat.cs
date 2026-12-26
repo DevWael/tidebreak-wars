@@ -11,13 +11,13 @@ public sealed partial class World
     public readonly int[] LostToWater;
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
-    public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);
+    public int RangeOf(int i) => IsActive(i) ? Reaching(i, RangeOf(Player[i], Type[i])) * TypeOf(i).Ability.Range / 100 : Reaching(i, RangeOf(Player[i], Type[i]));
 
     /// <summary>The range of the first weapon of a type that a player has, with what his country adds.</summary>
     public int RangeOf(int player, int type) => _edge[player].Range[type];
 
     /// <summary>The range of a weapon without an ability, with what the country of its owner adds.</summary>
-    private int BaseReach(int i, Weapon gun) => _edge[Player[i]].Reach(gun.Range);
+    private int BaseReach(int i, Weapon gun) => Reaching(i, _edge[Player[i]].Reach(gun.Range));
 
     /// <summary>How far a unit reaches with the weapon that it uses against another. 0: it cannot hit it.</summary>
     public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun) : 0;
@@ -30,6 +30,7 @@ public sealed partial class World
     {
         UnitType type = TypeOf(i);
         int power = _edge[Player[i]].Damage[Type[i]] * _skill[Rank[i]] / 100;
+        if (_bondDamage[i] > 0) power = power * (100 + _bondDamage[i]) / 100;
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
@@ -41,6 +42,8 @@ public sealed partial class World
         if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
+        if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
 
@@ -148,6 +151,7 @@ public sealed partial class World
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
         _lastHit[victim] = Tick;
+        if (i >= 0 && TypeOf(victim).Returns > 0 && Team[i] != Team[victim]) PayBack(victim, i, harm);
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
         Nerve[victim] = Math.Max(100, Nerve[victim] - harm * 6 / (TypeOf(victim).Health * 10));
         if (Health[victim] > 0) return;

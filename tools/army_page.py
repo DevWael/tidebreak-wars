@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "data/game"
 ARMIES = {"nato": "NATO", "soviet": "Soviet Union"}
+COUNTRIES = {"usa": "United States", "france": "France", "germany": "Germany", "pakistan": "Pakistan", "ukraine": "Ukraine", "russia": "Russia", "china": "China", "egypt": "Egypt", "north-korea": "North Korea", "iran": "Iran"}
+HEAD = ["| | Price | Time | Health | Speed | Sees | Made by | Needs |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
 TABS = [("infantry", "Infantry"), ("vehicles", "Vehicles"), ("aircraft", "Aircraft"), ("ships", "Ships"), ("structures", "Buildings"), ("defences", "Defences")]
 
 
@@ -45,6 +47,27 @@ def page():
     out = ["# The armies as they are in the game", "",
            "This page is written by `tools/army_page.py` from the tables in `data/game`, so it always says what the game does. Change the tables, not this page.",
            "Each unit has one job, one ability (F) and a clear counter, and the sea matters to every one of them.", ""]
+    def row(u):
+        speed = f"{int(u['speed_mm_s']) / 1000:g} m/s" if int(u["speed_mm_s"]) else "—"
+        makers = " or ".join(named[m] for m in u["made_by"].split())
+        needs = ", ".join(named[n] for n in u["needs"].split()) or "—"
+        return f"| **{u['name']}** | {int(u['cost']):,} | {int(u['build_ms']) / 1000:g} s | {int(u['health']):,} {u['armour']} | {speed} | {u['sight_m']} m | {makers} | {needs} |"
+
+    def about(u):
+        say = says.get(u["id"], {})
+        lines = [f"- **{u['name']}.** {say.get('job', '')}"]
+        for w in (u["weapon"], u["weapon2"]):
+            if w:
+                lines.append(f"  - {weapon_line(weapons[w], damage)}.")
+        if u["ability"]:
+            a = abilities[u["ability"]]
+            lines.append(f"  - F, {a['name']}: {a['text']}.")
+        if say.get("beware"):
+            lines.append(f"  - Beware: {say['beware']}")
+        if say.get("ebb"):
+            lines.append(f"  - Ebb: {say['ebb']} Flood: {say.get('flood', '')}")
+        return lines
+
     for army, title in ARMIES.items():
         own = [u for u in units if u["army"] == army]
         if not own:
@@ -54,28 +77,14 @@ def page():
             part = [u for u in own if u["tab"] == tab]
             if not part:
                 continue
-            out += [f"### {heading}", "", "| | Price | Time | Health | Speed | Sees | Made by | Needs |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-            for u in part:
-                speed = f"{int(u['speed_mm_s']) / 1000:g} m/s" if int(u["speed_mm_s"]) else "—"
-                makers = " or ".join(named[m] for m in u["made_by"].split())
-                needs = ", ".join(named[n] for n in u["needs"].split()) or "—"
-                out.append(f"| **{u['name']}** | {int(u['cost']):,} | {int(u['build_ms']) / 1000:g} s | {int(u['health']):,} {u['armour']} | {speed} | {u['sight_m']} m | {makers} | {needs} |")
+            out += [f"### {heading}", "", *HEAD]
+            out += [row(u) for u in part] + [""] + [line for u in part for line in about(u)]
             out.append("")
-            for u in part:
-                say = says.get(u["id"], {})
-                lines = [f"- **{u['name']}.** {say.get('job', '')}"]
-                for w in (u["weapon"], u["weapon2"]):
-                    if w:
-                        lines.append(f"  - {weapon_line(weapons[w], damage)}.")
-                if u["ability"]:
-                    a = abilities[u["ability"]]
-                    lines.append(f"  - F, {a['name']}: {a['text']}.")
-                if say.get("beware"):
-                    lines.append(f"  - Beware: {say['beware']}")
-                if say.get("ebb"):
-                    lines.append(f"  - Ebb: {say['ebb']} Flood: {say.get('flood', '')}")
-                out += lines
-            out.append("")
+    # The weapons of mass destruction have a page of their own: docs/countries.md.
+    out += ["## Only one country has it", "", "What a country has besides that of its union, or instead of it. Where a building is named, the one of its own union with the same task is meant.", ""]
+    for army, title in COUNTRIES.items():
+        part = [u for u in units if u["army"] == army and u["role"] != "national-weapon"]
+        out += [f"### {title}", "", *HEAD, *[row(u) for u in part], "", *[line for u in part for line in about(u)], ""]
     return "\n".join(out).rstrip() + "\n"
 
 

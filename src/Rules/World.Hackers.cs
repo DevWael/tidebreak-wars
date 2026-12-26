@@ -18,8 +18,8 @@ public sealed partial class World
     /// <summary>Ticks until a hacked building works again, and until one that was hacked can be hacked again. 0: at once.</summary>
     public int HackLeft(int i) => Math.Max(0, _hackedUntil[i] - Tick);
     public int PasswordsLeft(int i) => Math.Max(0, _passwords[i] - Tick);
-    /// <summary>A building does nothing: the sea stands around it, or somebody has hacked it.</summary>
-    public bool IsStopped(int i) => Offline[i] || IsHacked(i);
+    /// <summary>A building does nothing: the sea stands around it, somebody has hacked it, or a pulse has switched it off.</summary>
+    public bool IsStopped(int i) => Offline[i] || IsHacked(i) || _stunned[i];
     /// <summary>How far a hacker has come with breaking in, from 0 to 1000.</summary>
     public int BreakInOf(int i) => TypeOf(i).Hacks > 0 && Aim[i] >= 0 ? Math.Min(1000, _work[i] * 1000 / BreakInTicks) : 0;
     /// <summary>A friend of the building jams every signal around it.</summary>
