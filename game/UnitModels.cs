@@ -79,6 +79,9 @@ public partial class UnitModels : Node3D
         new("sea-tigers", 3, 10.8f, 3.4f) { Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
         new("crossing-rig", 3, 11.4f, 4.5f) { Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
         new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.5f, -0.6f, -0.4f), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.97f, 0.5f, -1.2f), Circle = 8.6f, Jets = [new(1.97f, 0.34f, -1.39f), new(-1.97f, 0.34f, -1.39f)] },
+        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
+        new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>

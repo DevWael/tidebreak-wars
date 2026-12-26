@@ -99,6 +99,5 @@ public partial class SelfTest
         await Until(() => Mine(carrier).Length == 1, 600);
         await Frames(4);
         Check("and then it is a vehicle again, and still selected", Mine(carrier).Length == 1 && Mine(command).Length == 1 && battle.Selected.SetEquals(Mine(carrier)), $"{Mine(carrier).Length} {battle.Selected.Count}");
-        await Leave();
     }
 }
