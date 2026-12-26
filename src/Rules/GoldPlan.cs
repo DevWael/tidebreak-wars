@@ -12,6 +12,7 @@ internal sealed class GoldPlan
     private const int Never = int.MaxValue / 4;
     private const int FromBase = 78_000, FromVent = 34_000, FromSalvage = 30_000, FromPlace = 34_000, FromFort = 16_000, FromEdge = 40_000; // mm, from the edge of a field but for the base
     private const int Apart = 70_000;           // between the middles of two fields
+    private const int Tries = 8;
     private const int Good = 6;                 // so many of the best places are left for chance
 
     private readonly Map _map;
@@ -25,8 +26,8 @@ internal sealed class GoldPlan
     public static GoldField[] Lay(Map map, Landmark[] landmarks, int[] starts, ulong seed, int sides) =>
         [.. new GoldPlan(map, landmarks, starts, seed).Lay().Select(f => new GoldField(f.Size, f.Cell, map.CentreX(f.Cell), map.CentreY(f.Cell), sides))];
 
-    /// <summary>For the match tool: how far it is from each start place to a cell, in m.</summary>
-    internal static int[] Ways(Map map, int cell) { var plan = new GoldPlan(map, [], [], 0); return [.. plan._way.Select(w => w[plan.Point(cell)] / 10)]; }
+    /// <summary>For the match tool: how far it is from each start place to each of some cells, in m.</summary>
+    internal static int[][] Ways(Map map, int[] cells) { var plan = new GoldPlan(map, [], [], 0); return [.. cells.Select(cell => plan._way.Select(w => w[plan.Point(cell)] / 10).ToArray())]; }
 
     private GoldPlan(Map map, Landmark[] landmarks, int[] starts, ulong seed)
     {
@@ -44,10 +45,37 @@ internal sealed class GoldPlan
         List<int> small = Places(GoldSize.Small, flats: false), dry = Places(GoldSize.Large, flats: false), great = Places(GoldSize.Great, flats: false);
         // At high water nobody would ever get to the flats.
         List<int> flats = _map.Clock.Speed == SeaSpeed.HighWater ? [] : Places(GoldSize.Large, flats: true);
-        LayGreat(great.Count > 0 ? great : dry);
-        LayLarge(dry, flats);
-        LaySmall(small);
-        return _laid;
+        // Several times over, and the most even one counts.
+        (GoldSize Size, int Cell)[] best = [];
+        int least = int.MaxValue;
+        for (int n = 0; n < Tries; n++)
+        {
+            _laid.Clear();
+            LayGreat(great, dry);
+            LayLarge(dry, flats);
+            LaySmall(small);
+            int uneven = Uneven();
+            if (n > 0 && uneven >= least) continue;
+            (least, best) = (uneven, [.. _laid]);
+        }
+        return [.. best];
+    }
+
+    /// <summary>How much more lies around the best player than around the worst one, in 1/1000. A field that is missing counts heavily.</summary>
+    private int Uneven()
+    {
+        long most = 0, few = long.MaxValue, all = 0;
+        foreach (int start in _starts)
+        {
+            long worth = Of(GoldSize.Small, 2, 2) + Of(GoldSize.Large, 2, 3) + Of(GoldSize.Great, 1, 3);
+            (most, few, all) = (Math.Max(most, worth), Math.Min(few, worth), all + worth);
+
+            // What a truck fetches in the same time, for the nearest fields of a size.
+            long Of(GoldSize size, int count, int weight) => _laid.Where(l => l.Size == size).Select(l => Way(start, l.Cell)).Order().Take(count).Sum(way => weight * 10_000_000L / (1000 + way));
+        }
+        int missing = 2 * _way.Length - _laid.Count(l => l.Size == GoldSize.Small) + Math.Max(2, _starts.Length) - _laid.Count(l => l.Size == GoldSize.Large)
+            + (_starts.Length > 4 ? 2 : 1) - _laid.Count(l => l.Size == GoldSize.Great);
+        return (int)((most - few) * 1000 * _starts.Length / Math.Max(1, all)) + 500 * missing;
     }
 
     // ---- How far it is ----
@@ -146,15 +174,22 @@ internal sealed class GoldPlan
     // ---- The three sizes ----
 
     /// <summary>Far for everybody, and for nobody much further than for the others. With more than four players there are two of them, on both sides of the middle.</summary>
-    private void LayGreat(List<int> cells)
+    private void LayGreat(List<int> wide, List<int> narrow)
     {
         int count = _starts.Length > 4 ? 2 : 1;
         for (int n = 0; n < count; n++)
         {
+            if (Draw(Far(wide, n, 350_000)) is >= 0 and var chosen) _laid.Add((GoldSize.Great, chosen));
+            // Where there is no room for a second one far away, a narrower place does as well.
+            else if (Draw(Far([.. wide, .. narrow], n, 220_000)) is >= 0 and var other) _laid.Add((GoldSize.Great, other));
+        }
+
+        List<(int, long)> Far(List<int> cells, int n, int apart)
+        {
             var good = new List<(int, long)>();
             foreach (int cell in cells)
             {
-                if (!IsFree(cell, GoldSize.Great) || _laid.Exists(l => Near(l.Cell, cell, 350_000))) continue;
+                if (!IsFree(cell, GoldSize.Great) || _laid.Exists(l => Near(l.Cell, cell, apart))) continue;
                 long[] ways = [.. _starts.Select(s => (long)Way(s, cell)).Order()];
                 if (ways[0] < 2200) continue;
                 // The nearest half of the players counts: a great field is not for all of them.
@@ -164,7 +199,7 @@ internal sealed class GoldPlan
                 if (n == 1) { long most = 0, least = long.MaxValue; foreach (int s in _starts) { long mine = Math.Min(Way(s, cell), Way(s, _laid[0].Cell)); (most, least) = (Math.Max(most, mine), Math.Min(least, mine)); } cost = (most - least) * 3 + ways[half - 1]; }
                 good.Add((cell, cost));
             }
-            if (Draw(good) is >= 0 and var chosen) _laid.Add((GoldSize.Great, chosen));
+            return good;
         }
     }
 
@@ -175,14 +210,15 @@ internal sealed class GoldPlan
         (int A, int B)[] pairs = players == 1 ? [(0, 0), (0, 0)] : players == 2 ? [(0, 1), (0, 1)] : [.. Enumerable.Range(0, players).Select(n => (n, (n + 1) % players))];
         int[] ways = [.. pairs.Select(p => Between(p.A, p.B, false)).Where(f => f.Count > 0).Select(f => f.Min(c => c.Way)).Order()];
         int way = ways.Length == 0 ? 0 : ways[ways.Length / 2], before = _laid.Count;
-        for (int n = 0; n < pairs.Length; n++)
+        // The pair with the fewest places chooses first.
+        foreach (int n in Enumerable.Range(0, pairs.Length).OrderBy(n => Between(pairs[n].A, pairs[n].B, n % 2 == first).Count).ThenBy(n => n).ToArray())
             if (Draw(Between(pairs[n].A, pairs[n].B, n % 2 == first).Select(f => (f.Cell, (long)Math.Abs(f.Way - way)))) is >= 0 and var cell) _laid.Add((GoldSize.Large, cell));
         // One for everybody or none at all.
         if (_laid.Count - before < pairs.Length) _laid.RemoveRange(before, _laid.Count - before);
 
         List<(int Cell, int Way)> Between(int a, int b, bool wet)
         {
-            foreach ((int unfair, int others) in (ReadOnlySpan<(int, int)>)[(6, 100), (12, 95), (22, 90), (40, 70), (70, 50)])
+            foreach ((int unfair, int others) in (ReadOnlySpan<(int, int)>)[(6, 100), (12, 95), (22, 90), (40, 70), (70, 50), (120, 40), (250, 25)])
                 foreach (List<int> cells in (ReadOnlySpan<List<int>>)(wet ? [flats, dry] : [dry, flats]))
                 {
                     var found = new List<(int, int)>();
