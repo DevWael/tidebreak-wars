@@ -47,8 +47,9 @@ public partial class Effects
         if (gun.Id != "firework-rockets") return false;
         Color colour = Festive[_random.Next(Festive.Length)];
         Vector3 high = place + Vector3.Up * Any(0.5f, 3);
-        Add(Kind.Light, high, Vector3.Zero, 7, 2, 0.35f, colour);
-        for (int n = 0; n < 14; n++) Add(Kind.Spark, high, Around(1).Normalized() * Any(9, 15) + Vector3.Up * 5, 0.24f, 0, Any(0.5f, 1), colour);
+        Add(Kind.Light, high, Vector3.Zero, 4.5f, 1, 0.3f, colour * 0.45f);
+        for (int n = 0; n < 14; n++) Add(Kind.Spark, high, Around(1).Normalized() * Any(9, 15) + Vector3.Up * 5, 0.12f, 0, Any(0.5f, 1), colour);
+        for (int n = 0; n < 9; n++) Add(Kind.Light, high, Around(1).Normalized() * Any(7, 11) + Vector3.Up * 3, 1.3f, 0.4f, Any(0.5f, 0.8f), colour);
         if (onWater) Splash(place, 0.7f); else Add(Kind.Smoke, place, Vector3.Up * 2, 0.8f, 1.5f, Any(0.7f, 1.3f), Haze with { A = 0.5f });
         return true;
     }
