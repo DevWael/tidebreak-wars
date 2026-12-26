@@ -40,7 +40,7 @@ public sealed partial class World
     {
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
-        int id = IdOf(i), power = (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy)) / 100; // one drone does as much as the one before
+        int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy)) / 100; // one drone does as much as the one before
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
         if (enemy >= 0 && !gun.Follows)
@@ -62,7 +62,7 @@ public sealed partial class World
             }
             int start = Tick + n * gun.Spacing;
             Shots.Add(new Shot(gun.Index, id, Team[i], power, enemy, enemy < 0 ? -1 : IdOf(enemy), X[i], Y[i], Math.Clamp(toX, 0, Map.Width * Map.CellSize - 1), Math.Clamp(toY, 0, Map.Height * Map.CellSize - 1), start, start + time, hits));
-            if (hits && enemy >= 0) _landing[enemy] += Blow(i, enemy) / gun.Volley;
+            if (hits && enemy >= 0 && power > 0) _landing[enemy] += Blow(i, enemy) / gun.Volley;
         }
         if (TypeOf(i).OneWay) _spent.Add(i);
     }
@@ -114,6 +114,12 @@ public sealed partial class World
     private void Strike(Shot shot, Weapon gun, int target)
     {
         int harmed = -1;
+        if (shot.Power == 0)
+        {
+            // The shot of a copy looks like every other one and hurts nobody.
+            if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, shot.Hits ? target : -1, shot.ToX, shot.ToY));
+            return;
+        }
         StrikeBridges(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.Flight == Flight.Flame) { Sear(shot, gun); return; }
@@ -124,10 +130,10 @@ public sealed partial class World
                 if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, target, gun.Index, X[target], Y[target]));
                 return;
             }
-            if (target >= 0 && shot.Hits)
+            if (target >= 0 && shot.Hits && CanBeHitBy(target, gun))
             {
                 harmed = target;
-                _hits.Add((shot.Shooter, target, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100)));
+                _hits.Add((shot.Shooter, target, Screened(target, shot, gun, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100, gun))));
                 if (gun.Puts != null) Afflict(target, gun.Puts, OwnerOf(shot.Shooter));
                 if (gun.Arcs > 0) Spread(shot, gun, target);
             }
@@ -141,13 +147,13 @@ public sealed partial class World
                 int harm = Types.Harm(gun, Type[i]);
                 if (harm == 0) continue;
                 int far = FarFrom(i, shot.ToX, shot.ToY, reach);
-                if (far >= reach) continue;
+                if (far >= reach || !CanBeHitBy(i, gun)) continue;
                 // Full in the middle, a quarter at the edge.
                 if (gun.Blast > 0 && far > reach * 3 / 10) harm = (int)((long)harm * (1000 - 750L * (far - reach * 3 / 10) / (reach * 7 / 10)) / 1000);
                 // A shot at a place tells where it came from too, when somebody is hurt by it.
                 if (shot.Target < 0 && SlotOf(shot.Shooter) is >= 0 and var gunner) ShowsHimself(gunner, i);
                 if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
-                _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100)));
+                _hits.Add((shot.Shooter, i, Screened(i, shot, gun, Taken(i, harm * shot.Power / 100, gun))));
                 if (gun.Puts != null && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
             }
         }
@@ -177,7 +183,7 @@ public sealed partial class World
 
     private bool Intercepts(int i)
     {
-        if (!IsShielded(i) || _stunned[i]) return false;
+        if (!IsShielded(i) || _stunned[i] || IsCopy(i)) return false;
         _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
         return true;
     }
@@ -213,14 +219,14 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || !_moved[i] || !TypeOf(i).Crushes) continue;
+            if (!Alive[i] || !_moved[i] || !TypeOf(i).Crushes || IsCopy(i)) continue;
             UnitType me = TypeOf(i);
             int bx = X[i] / BucketSize, by = Y[i] / BucketSize;
             for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                     {
-                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other]) continue;
+                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other] || TypeOf(other).Stout || _landsAt[other] != 0) continue;
                         long dx = X[other] - X[i], dy = Y[other] - Y[i];
                         long along = (dx * FaceX[i] + dy * FaceY[i]) / 1000, across = (dx * FaceY[i] - dy * FaceX[i]) / 1000;
                         if (Math.Abs(along) < me.Reach && Math.Abs(across) < me.Radius) _hits.Add((IdOf(i), other, TypeOf(other).Health * 100 / CrushTicks));

@@ -257,12 +257,12 @@ public sealed class Catalogue
 {
     /// <summary>
     /// The special unit that a country has instead of one of its union: a row with the id of the country as its army, for the
-    /// same role, that moves in the same way. The type itself when there is none.
+    /// same role, that moves in the same way. The type itself when there is none. Its own warrior comes on top of the others.
     /// </summary>
     public int InsteadOf(int type, string? country)
     {
         UnitType usual = _types[type];
-        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Army == country) return type;
+        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role == Role.Warrior || usual.Army == country) return type;
         foreach (UnitType own in _types) if (own.Army == country && own.Role == usual.Role && own.Mover == usual.Mover) return own.Index;
         return type;
     }

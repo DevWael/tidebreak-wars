@@ -125,7 +125,7 @@ public sealed partial class Builder
         _theirs.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace) continue; // the guns of a fort look after themselves
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort look after themselves, and copies go with those they are like
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);

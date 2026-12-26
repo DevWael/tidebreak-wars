@@ -15,16 +15,19 @@ public sealed partial class World
     public readonly List<Suffering> Sufferings = [];
     private readonly int[] _drag, _brittle;         // percent of its speed that it has lost, and of damage that it takes more
     private readonly bool[] _stunned;
+    private readonly int[] _haste, _rapid;          // percent of speed that it has gained, and of the time to load that it saves
 
     /// <summary>It does nothing at all: frozen, or switched off.</summary>
     public bool IsStunned(int i) => _stunned[i];
+    /// <summary>Percent of its speed that a unit has gained.</summary>
+    public int HasteOf(int i) => _haste[i];
     /// <summary>Percent of its speed that a unit has lost.</summary>
     public int DragOf(int i) => _drag[i];
 
     /// <summary>Puts a unit into a condition, or one step further into it.</summary>
     internal void Afflict(int i, Condition what, int by)
     {
-        if (!Alive[i] || !what.Works(TypeOf(i))) return;
+        if (!Alive[i] || !what.Works(TypeOf(i)) || IsBelow(i)) return;
         int id = IdOf(i), at = -1;
         for (int n = 0; n < Sufferings.Count; n++)
         {
@@ -56,7 +59,7 @@ public sealed partial class World
     {
         if (Sufferings.Count == 0) return;
         int left = 0;
-        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot]) = (0, 0, false); }
+        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot], _haste[slot], _rapid[slot]) = (0, 0, false, 0, 0); }
         for (int n = 0; n < Sufferings.Count; n++)
         {
             Suffering one = Sufferings[n];
@@ -66,6 +69,8 @@ public sealed partial class World
             if (Tick >= one.Until) continue;                // it only rests from it
             Condition what = Types.Conditions[one.What];
             _drag[i] = Math.Max(_drag[i], (100 - what.Speed) * (what.Steps > 0 ? one.Step : 1) / Math.Max(1, what.Steps));
+            if (what.Speed > 100) _haste[i] = Math.Max(_haste[i], what.Speed - 100);
+            if (what.Reload < 100) _rapid[i] = Math.Max(_rapid[i], 100 - what.Reload);
             _brittle[i] = Math.Max(_brittle[i], what.Taken - 100);
             _stunned[i] |= what.Stops;
             if (what.Fells > 0 && Kind[i] == Mover.Air && Tick % WorkEvery == 0) Harm(i, (long)TypeOf(i).Health * what.Fells * WorkEvery / Tide.TicksPerSecond, one.By);
@@ -74,5 +79,5 @@ public sealed partial class World
     }
 
     /// <summary>What a condition leaves of a unit's speed.</summary>
-    private int Dragged(int i, int speed) => _drag[i] == 0 ? speed : speed * (100 - _drag[i]) / 100;
+    private int Dragged(int i, int speed) => (_drag[i] | _haste[i]) == 0 ? speed : speed * (100 - _drag[i]) / 100 * (100 + _haste[i]) / 100;
 }
