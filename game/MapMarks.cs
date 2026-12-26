@@ -85,6 +85,25 @@ public sealed class MapMarks
         static Vector2 Turned(Vector2 v, Vector2 to) => new(v.X * to.X - v.Y * to.Y, v.X * to.Y + v.Y * to.X);
     }
 
+    // The signs of the teams, upright, in the order of Sign. The two bars are one shape drawn twice.
+    private static readonly Shape[] Signs =
+    [
+        Dot, Around(4, 1.15f, 1.15f), new(new(0, -1.2f), new(1.15f, 0.85f), new(-1.15f, 0.85f)), Around(10, 1.4f, 0.65f),
+        new(new(-0.4f, -1.1f), new(0.4f, -1.1f), new(0.4f, -0.4f), new(1.1f, -0.4f), new(1.1f, 0.4f), new(0.4f, 0.4f), new(0.4f, 1.1f), new(-0.4f, 1.1f), new(-0.4f, 0.4f), new(-1.1f, 0.4f), new(-1.1f, -0.4f), new(-0.4f, -0.4f)),
+        new(new(-0.9f, -0.9f), new(0.9f, -0.9f), new(0.9f, 0.9f), new(-0.9f, 0.9f)), new([.. Enumerable.Range(0, 6).Select(n => Vector2.FromAngle(n * Mathf.Tau / 6) * 1.1f)]),
+        new(new(-0.34f, -1.1f), new(0.34f, -1.1f), new(0.34f, 1.1f), new(-0.34f, 1.1f)),
+    ];
+
+    /// <summary>Corners around the middle, the first at the top, in turns far and near.</summary>
+    private static Shape Around(int corners, float far, float near) => new([.. Enumerable.Range(0, corners).Select(n => Vector2.FromAngle(n * Mathf.Tau / corners - Mathf.Pi / 2) * (n % 2 == 0 ? far : near))]);
+
+    /// <summary>The sign of a team instead of the shape of a unit: see Sides.</summary>
+    public void AddSign(Sign sign, Vector2 at, float size, Color fill, Color edge)
+    {
+        if (sign != Sign.Bars) { Add(Signs[(int)sign], at, Mathf.Pi / 2, size, fill, edge); return; }
+        foreach (float aside in (float[])[-0.75f, 0.75f]) Add(Signs[(int)sign], at + new Vector2(aside * size, 0), Mathf.Pi / 2, size, fill, edge, 0.7f);
+    }
+
     /// <summary>The ground of a building with cut corners: a roof that catches the light above, and a darker wall below.</summary>
     public void AddBuilding(Rect2 foot, Color colour, Color edge)
     {

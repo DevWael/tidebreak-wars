@@ -87,7 +87,7 @@ For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` re
 | Entry | What it is |
 | --- | --- |
 | `title`, `about` | The name for the player and one or two sentences |
-| `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. (Matches of more than two teams come next. Until they are in, a match uses place 0 and place 1, and at most six players share them.) Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
+| `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
 | `vents` | Groups of vents, see below. At most 48 vents on a map |
 | `salvage` | Groups of fields, like vents without names |
 | `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |

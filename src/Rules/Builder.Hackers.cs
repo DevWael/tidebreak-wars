@@ -58,10 +58,10 @@ public sealed partial class Builder
                 Give(OrderKind.AttackMove, best, [hacker], cautious: true);
             }
             // Nothing to do: behind the army, or at home.
-            else if (_world.Tick - _sentAt[hacker] > 8 * Second && Far(here, front < 0 ? _world.Map.Front(_side) : front) > 45_000L * 45_000)
+            else if (_world.Tick - _sentAt[hacker] > 8 * Second && Far(here, front < 0 ? _world.Map.Front(_start) : front) > 45_000L * 45_000)
             {
                 (_way[hacker], _sentAt[hacker]) = (-1, _world.Tick);
-                Give(OrderKind.AttackMove, front < 0 ? _world.Map.Front(_side) : front, [hacker], cautious: true);
+                Give(OrderKind.AttackMove, front < 0 ? _world.Map.Front(_start) : front, [hacker], cautious: true);
             }
         }
     }

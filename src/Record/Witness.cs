@@ -69,7 +69,8 @@ public sealed class Witness(int me)
     private void NoteEvents(Match match, int team, TidePhase phase)
     {
         World world = match.World;
-        bool two = match.Setup.Players.All(p => p.Side < 2); // the events do not say who destroyed something
+        bool two = match.Setup.Players.All(p => p.Side < 2); // then every loss of the enemy counts, whatever it was. With more teams only what the own one did
+        bool Ours(in Event e) => two || e.Other >= 0 && match.Setup.Players[e.Other].Side == team;
         foreach (Event happened in world.Events)
             switch (happened.Kind)
             {
@@ -79,9 +80,9 @@ public sealed class Witness(int me)
                     if (world.Player[happened.Unit] == me) _deeds = _deeds with { BuildingsLost = _deeds.BuildingsLost + 1 };
                     else if (world.Team[happened.Unit] == team) break;
                     else if (taken && happened.Other == me) _deeds = _deeds with { Captured = _deeds.Captured + 1 };
-                    else if (!taken && phase == TidePhase.Flood && two) _deeds = _deeds with { FloodRaid = Math.Max(_deeds.FloodRaid, ++_raid) };
+                    else if (!taken && phase == TidePhase.Flood && Ours(happened)) _deeds = _deeds with { FloodRaid = Math.Max(_deeds.FloodRaid, ++_raid) };
                     break;
-                case EventKind.Destroyed when two && world.Team[happened.Unit] != team && world.TypeOf(happened.Unit) is { OneWay: false, Life: 0 }:
+                case EventKind.Destroyed when Ours(happened) && world.Team[happened.Unit] != team && world.TypeOf(happened.Unit) is { OneWay: false, Life: 0 }:
                     if (phase == TidePhase.Ebb) _deeds = _deeds with { EbbKills = _deeds.EbbKills + 1 };
                     if (phase == TidePhase.Flood) _deeds = _deeds with { FloodKills = _deeds.FloodKills + 1 };
                     break;

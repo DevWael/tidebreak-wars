@@ -166,7 +166,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (building.OnVent) continue; // the disc of the vent says it
             Vector2 half = new Vector2(building.Wide, building.Deep) * scale;
             var foot = new Rect2(corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - half, half * 2);
-            Color side = TeamColour[now.Team[i]];
+            Color side = Sides.ColourOf(now.Player[i]);
             // A building out of sight is only an outline: it was there when somebody looked last.
             if (now.Remembered[i]) _marks.AddMemory(foot, side);
             else _marks.AddBuilding(foot, side, Battle.Selected.Contains(i) ? Colors.White : Edge);
@@ -179,7 +179,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             UnitType building = Battle.Match.World.Types[now.Type[i]];
             float room = Math.Min(building.Wide * scale.X, building.Deep * scale.Y) * 2;
             if (building.OnVent || room < 7.5f || MapMarks.SignOf(building) is not { } sign) continue;
-            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? TeamColour[now.Team[i]] : new Color("07131c"));
+            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? Sides.ColourOf(now.Player[i]) : new Color("07131c"));
         }
     }
 
@@ -190,10 +190,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             for (int i = 0; i < now.Count; i++)
             {
                 if (now.Kind[i] != layer || !now.Alive[i]) continue;
-                bool own = now.Team[i] == Battle.Player;
+                bool own = now.Team[i] == Sides.Own, mine = now.Player[i] == Battle.Player;
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
-                bool chosen = own && Battle.Selected.Contains(i);
-                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]), chosen ? Colors.White : own ? Mine : TeamColour[now.Team[i]], chosen ? new Color("1c6fb5") : Edge);
+                bool chosen = mine && Battle.Selected.Contains(i);
+                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]);
+                // With several enemies it matters more whose it is than what it is.
+                if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.Colour(now.Team[i]), Edge); continue; }
+                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Mine : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
             }
         _marks.Draw(this);
     }
@@ -223,11 +226,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
-            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : TeamColour[now.Owner[v]].Lightened(0.12f);
+            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : Sides.Colour(now.Owner[v]).Lightened(0.12f);
             Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 11)];
             DrawColoredPolygon(hexagon, new Color("0a141b"));
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
-            Icon(this, "vent", at, 14, side);
+            if (Sides.Many && now.Owner[v] >= 0) Sides.Draw(this, at, 6, Sides.SignOf(now.Owner[v]), side, new Color("0a141b"));
+            else Icon(this, "vent", at, 14, side);
         }
         PaintBuildings(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);

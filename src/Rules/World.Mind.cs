@@ -182,12 +182,12 @@ public sealed partial class World
         if (!holds)
         {
             int post = Order[i] == OrderKind.None ? _guard[i] : -1;
-            int turn = (Tick / MindEvery & 1) + (Team[i] == 0 ? 0 : 8);
+            int turn = (Tick / MindEvery & 1) + (IsTurned(i) ? 8 : 0);
             for (int n = 0; n <= 16; n++)
             {
                 // The last one is the place it is already going to, so it does not change its mind for nothing.
                 if (n == 16 && _step[i] < 0) break;
-                int far = n < 8 ? 10_000 : 22_000, way = Team[i] == 1 && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
+                int far = n < 8 ? 10_000 : 22_000, way = IsTurned(i) && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
                 int x = n == 16 ? Map.CentreX(_step[i]) : X[i] + WayX[way] * (far / 1000), y = n == 16 ? Map.CentreY(_step[i]) : Y[i] + WayY[way] * (far / 1000);
                 if (post >= 0 && Beyond(post, x, y, Leash(i)))
                 {
@@ -298,6 +298,7 @@ public sealed partial class World
     private void StopStep(int i)
     {
         _step[i] = _goal[i] = -1;
+        StopWaiting(i);
         _path[i].Clear();
         _next[i] = 0;
     }

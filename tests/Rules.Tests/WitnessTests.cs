@@ -62,6 +62,26 @@ public class WitnessTests
         Assert.True(both[1 - watched.Winner].Deeds!.Behind > 0);
     }
 
+    [Fact]
+    public void With_three_teams_only_what_the_own_team_destroyed_counts()
+    {
+        MatchSetup setup = MatchSetup.Teams(5, Map.PracticeEight, "1v1v1");
+        var match = new Match(setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] });
+        match.World.KeepEvents = true;
+        var witness = new Witness(0);
+        int tank = Type("halberd"), cell = match.World.Map.Home(match.World.StartOf(1), Mover.Land);
+        int first = match.World.Add(tank, 1, cell), second = match.World.Add(tank, 1, cell);
+        int kills = 0;
+        foreach ((int victim, int by) in new[] { (first, 2), (second, 0) })
+        {
+            match.World.Events.Clear();
+            match.World.Harm(victim, int.MaxValue, by);
+            match.Step();
+            witness.Note(match);
+            Assert.Equal(by == 0 ? ++kills : kills, witness.Deeds!.EbbKills);
+        }
+    }
+
     /// <summary>Whole matches on every sea. The record works out from the time what the sea did, and that has to be what the match really had.</summary>
     [Theory]
     [InlineData(SeaSpeed.Normal), InlineData(SeaSpeed.Slow), InlineData(SeaSpeed.VerySlow), InlineData(SeaSpeed.LowWater), InlineData(SeaSpeed.HighWater)]
@@ -203,7 +223,7 @@ public class WitnessTests
         var match = new Match(Today.Duel(5) with { Sea = sea, PointsToWin = 9000 });
         match.World.KeepEvents = true;
         var witness = new Witness(0);
-        for (int v = 0; v < 2; v++) (match.Owner[v], match.Capture[v]) = (0, -Match.CaptureTime);
+        for (int v = 0; v < 2; v++) (match.Owner[v], match.Taker[v], match.Capture[v]) = (0, 0, Match.CaptureTime);
         Run(match, witness, Tide.FloodAt * slower + 10);
         Assert.Equal((2, 0, 0), (witness.Deeds!.EbbVents, witness.Deeds.FloodVents, witness.Deeds.HeldFlood));
         // One is lost for a moment. It counts as taken again, but not as held.
