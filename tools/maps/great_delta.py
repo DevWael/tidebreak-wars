@@ -88,8 +88,8 @@ STARTS = [
 # Banks of silt that only the Flood covers, for starts whose rivers have steep banks: a vent there is for tanks and for ships.
 BANKS = [(638, 340, 18), (52, 540, 18), (1590, 650, 20)]
 TIDAL = [(1590, 650), (638, 340), (52, 540), (1216, 350), (1156, 1592)]        # the few places where such a vent fits for starts 3, 1, 8, 2 and 5: no salvage there
-# Old village mounds that no sea covers, for a second base: starts 4 and 6 have no other place for one. x, z, radius
-RISES = [(1535, 1135, 50), (687, 1326, 50)]
+# Old village mounds that no sea covers, for a second base: starts 4 and 6 have no other place for one. And two small ones for vents near start 3. x, z, radius
+RISES = [(1535, 1135, 50), (687, 1326, 50), (1680, 262, 20), (1846, 300, 20)]
 OPEN = 114       # m around each command where neither woods nor villages stand, so that the base can grow
 # What each base stands on, and the lanes that people use there.
 GROUND = ["gardens", "tea", "dune", "clearing", "town", "bricks", "orchard", "landing"]
@@ -795,6 +795,11 @@ def riches(w, r, h, kind, plan_):
     yard = np.minimum.reduce([np.hypot(m.x - s["harbour"][0], m.z - s["harbour"][1]) for s in STARTS])
     ford = np.minimum.reduce([near_line(m.x, m.z, np.array(q, float))[0] for q in FORDS])      # an own vent of the ships at a ford belongs to whoever comes across
     fits = {"home": open_ & calm & (low > 3.1) & (base > 10), "field": open_ & (low > 0.95) & (base < -14), "flats": open_ & (low > -0.6) & (high < 1.75) & (base < -14), "sea": deep & (yard > 52) & (ford > 56)}
+    # The site of an extractor lies on one side of the high water. A race for vents uses those that lie low, if they belong to nobody
+    # or a whole group does: ships have to get there, and tanks at Ebb.
+    dry_, low_lying = nd.minimum_filter(h, 7) > 1.95, nd.maximum_filter(h, 7) < 1.85
+    tidal = low_lying & np.isfinite(tank.min(0)) & np.isfinite(ship.min(0))
+    fits["field"] &= dry_ | low_lying
     grid = np.zeros(h.shape, bool)
     grid[1::3, 1::3] = True
     taken, vents, salvage = [s["front"] for s in STARTS], [], []
@@ -848,7 +853,7 @@ def riches(w, r, h, kind, plan_):
         places = []
         for p in wanted:
             off = np.hypot(m.x - p[0], m.z - p[1])
-            ok = fits[ground] & (off < 70) if ground != "court" else court & (off < 60)
+            ok = fits[ground] & (dry_ | tidal) & (off < 110) if ground != "court" else court & (off < 60)
             for q in taken:
                 ok &= np.hypot(m.x - q[0], m.z - q[1]) > 36
             order = np.flatnonzero(ok)
@@ -865,8 +870,8 @@ def riches(w, r, h, kind, plan_):
 
 
 # What belongs to nobody: name, kind of ground, places near which it lies.
-PRIZES = [("Market Vent", "court", (1072, 760)), ("Citadel Vent", "court", (976, 838)), ("Polder Vent", "flats", (940, 1130)), ("West Dyke Vent", "field", (110, 1290)), ("Heron Rock Vent", "court", (394, 334)), ("Stone Ferry Vent", "court", (1370, 486)), ("Fork Vent", "court", (1424, 1106)), ("Mouth Vent", "court", (440, 1340)),
-          ("North Ferry Vent", "field", (890, 330)), ("East Arm Vent", "field", (1460, 880), (1400, 930)), ("Quarry Vent", "field", (1680, 262)), ("Fish Pond Vent", "field", (546, 444)), ("Lotus Vent", "court", (982, 1513)), ("Marsh Vent", "flats", (130, 846)), ("Palm Vent", "field", (1846, 300)), ("Fish Station Vent", "flats", (1770, 1590), (1700, 1580))]
+PRIZES = [("Market Vent", "court", (1072, 760)), ("Citadel Vent", "court", (976, 838)), ("Polder Vent", "field", (940, 1130)), ("West Dyke Vent", "field", (110, 1290)), ("Heron Rock Vent", "court", (394, 334)), ("Stone Ferry Vent", "court", (1370, 486)), ("Fork Vent", "court", (1424, 1106)), ("Mouth Vent", "court", (440, 1340)),
+          ("North Ferry Vent", "field", (890, 330)), ("East Arm Vent", "field", (1460, 880), (1400, 930)), ("Quarry Vent", "field", (1680, 262)), ("Fish Pond Vent", "field", (546, 444)), ("Lotus Vent", "court", (982, 1513)), ("Marsh Vent", "field", (130, 846)), ("Palm Vent", "field", (1846, 300)), ("Fish Station Vent", "flats", (1640, 1580), (1580, 1600))]
 
 
 def stuff(w, r, more):

@@ -1059,6 +1059,8 @@ class Check:
                 bad.append(f"{name} at {place(where)} is a vent of kind {ground}, but the ground there is {footing}")
             elif footing == "Floods" and len({bool(v) for v in (land.ground[land.under(EXTRACTOR, cell)] <= FLOOD - DRAFT).ravel()}) > 1:
                 bad.append(f"{name} at {place(where)} lies half above and half below {(FLOOD - DRAFT) / 1000:.1f} m, so it is uneven when the sea stands at high water")
+            elif (start is None or ground == "flats") and footing == "Floods" and land.ground[land.under(EXTRACTOR, cell)].max() <= FLOOD - DRAFT and not (seabed.flat[cell] and np.isfinite(min(t.flat[cell] for t in self.times[TANK, 0]))):
+                bad.append(f"{name} at {place(where)} lies low, so a race for vents uses it, but ships at Flood or tanks at Ebb do not get there")
             elif footing == "Deep" and not seabed.flat[cell]:
                 bad.append(f"no ship reaches {name} at {place(where)}")
         say.each("vent sites", bad, f"an extractor stands on all {len(self.vents)} places for vents, with free ground around")
