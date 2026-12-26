@@ -45,7 +45,23 @@ Wave n is worth n x (8 + n) / 9 times the first one: wave 10 is 20 times as larg
 
 ## What was measured
 
-@@TABLE@@
+A computer stood in for the player (December 26, 2026, slow sea, places to capture on). **It is one match each, so a wave or two more or less mean nothing.** A dash was not measured with places.
+
+| Waves survived, both on the same level | Storm Coast | Salt Coast | Great Delta | Northern Fjords |
+| --- | --- | --- | --- | --- |
+| Easy | 10 | – | – | – |
+| Medium | 21 | – | 21 | – |
+| Hard | – | 23 | – | 19 |
+| Admiral | 20 | – | – | 19 |
+
+- **Without places**, shortly before: Easy 6 to 7, Medium 17 to 21, Hard 18 to 21, Admiral 15 to 19 on the four maps. So places help by one to four waves.
+- **Another level than the own:** a Medium player on Storm Coast held 26 Easy waves, 10 on Hard and 4 on Admiral. A Hard player held 7 on Admiral (Salt Coast). These four are without places.
+- **With a friend:** Hard with a Medium friend held 16 on Storm Coast, without places.
+- **Unlimited money:** Medium 16 on Storm Coast. Admiral 23 on Storm Coast, but on Salt Coast still all 30 that were played. An Admiral player against Hard waves held 30 on Great Delta. So with unlimited money the twenty waves can be won on the highest level by who plays as well as the best computer.
+- **Every wave had contact with the base,** in every match. 1% to 9% of the units withdrew because they got nowhere.
+- **Time of the rules for a tick,** of 50 ms: 0.2 to 3.6 ms on average with earned money, 5.6 to 6.9 ms on Hard and Admiral with unlimited money, 99% below 25 ms. The worst are 110 to 250 ms, mostly when a wave is planned. That is one short stop in a wave, in the thread of the rules and not in the picture.
+
+![The break before a wave](../design/shots/survival-break.jpg) ![A great wave comes to the base](../design/shots/survival-great-wave.jpg)
 
 ## For builders
 
