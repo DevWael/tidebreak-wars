@@ -30,6 +30,7 @@ Threads that change the same files do not run at the same time.
 | 2 | 10 match set-up for teams · 1 save and load · 13 things to capture · 22 weather · 20 patrol and escort · 4 medals |
 | 3 | 2 replays · 8 survival · 12 soldiers in buildings · 16 walls and gates · 14 upgrades · 23 night |
 | 4 | 9 king of the harbour · 15 commander powers · 17 mines · 18 transports · 21 five more maps · 11 daily challenge |
+| Next | 29 the big arsenal, in four parts: [arsenal.md](arsenal.md), the owner's wish of December 26, before what is left of waves 2 to 4 |
 | 5 | 7 story missions · 6 controller · 5 languages |
 
 ## The points
@@ -97,3 +98,5 @@ Threads that change the same files do not run at the same time.
 **6. Controller.** A whole match and every menu can be played with it: a pointer that sticks to units, wheels for orders and building, groups, camera. Signs for the keys of the kinds in use. Changing to the mouse works at any moment.
 
 **5. Languages.** All texts come from tables. English, German, French, Spanish and Arabic, with writing from right to left and a font that has the letters. Speech stays English with written lines. A test finds texts that are missing or do not fit. Nobody who speaks these languages has read them: say so in the menu.
+
+**29. The big arsenal.** 63 new types: defences, warriors, vehicles and aircraft, for each union and for each country its own. The plan is in [arsenal.md](arsenal.md). Four parts, one pull request each. Rule 5 is lifted for it: armies change, so the expected fingerprint changes once for each part.
