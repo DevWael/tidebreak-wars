@@ -16,7 +16,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     private const int ControlWide = 300, KeyWide = 146;
     /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 58, (false, true) => 38, _ => 68 };
+    /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
+    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 62 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -56,7 +57,6 @@ public partial class SettingsScreen(bool overBattle) : Control
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: Menu.Tight ? 12 : 20);
-        _page.AddThemeConstantOverride("separation", Menu.Tight ? 3 : 6);
         panel.AddChild(_page);
         VBoxContainer about = Menu.Panel(both, Menu.Tight ? 8 : 12, 440, true, 26, Menu.Tight ? 16 : 24);
         about.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
@@ -86,6 +86,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
+        _page.AddThemeConstantOverride("separation", Menu.Tight ? 3 : tab == Tab.Gameplay ? 5 : 6);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();
@@ -166,7 +167,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     private static readonly string[] VolumeNotes =
-        ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots."];
+        ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots.", "What they say to you in a match."];
     private static readonly string[] SwitchNotes =
         ["A few words when you select them or give an order.", "A voice tells you what happens on the whole shore.", "No sound from the game while you use another program."];
 
@@ -262,6 +263,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddHabits(Habit.AllAbilities, Habit.PauseAway);
         Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
+        Choice("Commanders", "Enemy commanders", "They speak to you a few times in a match. Text only: on a card, without the voice. Off: not at all, and the loading screen does not name them.",
+            [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
         Choice("Zoom", "Distance", back, [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));

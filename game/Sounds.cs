@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Sounds : Node3D
 {
-    private static readonly string[] Channels = ["Effects", "Voices", "Ambience", "Music"];
+    private static readonly string[] Channels = ["Effects", "Voices", "Ambience", "Music", "Commanders"];
     private const float MasterGain = 3;
     private static bool _busesReady;
 
@@ -156,15 +156,24 @@ public partial class Sounds : Node3D
         }
         // Last in the list, so that the others hear speech after its own volume and mute are applied.
         AudioServer.MoveBus(AudioServer.GetBusIndex("Voices"), -1);
+        AudioServer.MoveBus(AudioServer.GetBusIndex("Commanders"), -1);
         // Godot's compressor cuts 2.08 x overshoot x (1 - 1 / ratio), about twice what the ratio says. Above 1.92 loud sounds would
         // even come out softer than quiet ones. So 1.45 here means a normal 3:1, and 1.3 a normal 2:1.
         AddCompressor("Master", -20, 1.3f, 250, gain: MasterGain);
         AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         AddCompressor("Effects", -16, 1.45f, 160);
         // Everything else makes room when someone speaks: about 4 dB for the battle, 6 for the sea and 8 for the music.
-        AddCompressor("Effects", -30, 1.08f, 420, "Voices");
-        AddCompressor("Ambience", -30, 1.13f, 420, "Voices");
-        AddCompressor("Music", -30, 1.18f, 420, "Voices");
+        foreach (string speech in (ReadOnlySpan<string>)["Voices", "Commanders"])
+        {
+            AddCompressor("Effects", -30, 1.08f, 420, speech);
+            AddCompressor("Ambience", -30, 1.13f, 420, speech);
+            AddCompressor("Music", -30, 1.18f, 420, speech);
+        }
+        // The commanders speak over the radio of the enemy: narrow, and a little rough. Their files are dry.
+        int radio = AudioServer.GetBusIndex("Commanders");
+        AudioServer.AddBusEffect(radio, new AudioEffectHighPassFilter { CutoffHz = 320, Resonance = 0.6f });
+        AudioServer.AddBusEffect(radio, new AudioEffectDistortion { Mode = AudioEffectDistortion.ModeEnum.Overdrive, PreGain = 4, Drive = 0.06f, KeepHfHz = 16000, PostGain = 1 });
+        AudioServer.AddBusEffect(radio, new AudioEffectLowPassFilter { CutoffHz = 4200, Resonance = 0.6f });
         Settings.Load();
     }
 

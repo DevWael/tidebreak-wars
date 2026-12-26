@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -168,6 +169,7 @@ public sealed partial class Demo : Control
             if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; }
             if (demo._what == "NewStance") { Stances(); return; }
             if (demo._what == "Record") { Kept(); return; }
+            if (demo._what == "Commanders") { Speaks(); return; }
             if (demo._what == "pace0") { Says($"Scrolling at {Settings.ScrollSpeed * 100:F0}%"); return; }
             if (demo._what == "pace1") { Says($"Zooming at {Settings.ZoomSpeed * 100:F0}%"); return; }
             if (!Enum.TryParse(demo._what, out Habit habit)) return;
@@ -228,6 +230,19 @@ public sealed partial class Demo : Control
                 Look.Plain(this, plate.Position + new Vector2(plate.Size.X - 20, 37), "12:34", 24, Menu.Ink, HorizontalAlignment.Right, Look.Strong);
             }
             Says(Settings.Recording switch { Recording.On => "On: saved, and praised for medals and a new best", Recording.Quiet => "Saved, without a word about it", _ => "Off: not saved, and no medals" });
+        }
+
+        /// <summary>The enemy commander on a card, with a voice or without.</summary>
+        private void Speaks()
+        {
+            CommanderTalk talk = Settings.CommanderTalk;
+            Nation nation = Nation.Find(MatchChoice.Enemy) ?? Nation.Find(Country.Find(MatchChoice.Country)?.Union == Union.Nato ? "russia" : "france")!;
+            if (talk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
+            {
+                Line line = Commander.Lines.First(l => l.Country == nation.Id && l.On == Occasion.Greeting);
+                CommanderCard.Show(this, new Rect2(24, 24, CommanderCard.WideCard, CommanderCard.HighOf(line.Text)), new Battle.Speech(1, nation, commander, line, 0, 0), Look.TeamColour[1], 1, talk == CommanderTalk.Voice ? (float)demo._clock : null);
+            }
+            Says(talk switch { CommanderTalk.Voice => "They write and speak to you", CommanderTalk.Text => "They only write to you", _ => "Off: nobody writes or speaks" });
         }
 
         /// <summary>The clock of a match, as fast as it will run.</summary>
@@ -440,9 +455,9 @@ public sealed partial class Demo : Control
         {
             Ground();
             int chosen = demo._what.Length > 5 ? demo._what[5] - '0' : -1;
-            string[] icons = ["speaker", "note", "attack", "person", "wave"], names = ["All", "Music", "Battle", "Voices", "Sea"];
-            float each = (Size.X - 60) / 5, foot = Size.Y - 92, tall = foot - 36;
-            for (int n = 0; n < 5; n++)
+            string[] icons = ["speaker", "note", "attack", "person", "wave", "flag"], names = ["All", "Music", "Battle", "Voices", "Sea", "Enemy"];
+            float each = (Size.X - 60) / names.Length, foot = Size.Y - 92, tall = foot - 36;
+            for (int n = 0; n < names.Length; n++)
             {
                 float loud = Settings.Volume(n) * (n == 0 ? 1 : Settings.Volume(0)), x = 30 + each * (n + 0.5f);
                 bool on = n == chosen || chosen < 0;
