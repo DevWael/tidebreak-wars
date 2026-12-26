@@ -276,7 +276,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("Turn", "Rotation", $"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}",
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head("What you see");
-        AddHabits(Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
+        AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
         Explain("Gameplay", "How a new match begins, and how your units behave in it. Point at a line to see it.", "GameSpeed");
     }
 

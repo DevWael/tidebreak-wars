@@ -34,13 +34,13 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         void Flag(Nation nation, int team)
         {
             var box = new Rect2(map.Position.X + 78 + team * 46, map.Position.Y - MatchControls.High + 6, 38, 24);
-            DrawRect(box.Grow(3), (team == 0 ? Sides.Colour(Sides.Own) : TeamColour[1]).Darkened(0.2f));
+            DrawRect(box.Grow(3), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.2f));
             DrawTextureRect(nation.Flag, box, false, new Color(0.80f, 0.80f, 0.78f));
             // Light from above and a brass edge, as an enamel badge.
             DrawRect(new Rect2(box.Position, box.Size.X, box.Size.Y * 0.45f), new Color(1, 1, 1, 0.10f));
             DrawRect(box, Brass.Darkened(0.15f), false, 1.6f);
             string gift = Battle.Base != null ? $" {nation.Gift}. Its own unit: {nation.OwnUnit}." : "";
-            Button(box, _ => { }, new Tip($"{(team == 0 ? "You" : "The enemy")}: {nation.Name}{(team == 1 && Battle.Match.Players.Length > 2 ? " and allies" : "")}", $"{nation.Specialty}.{gift}\n{(team == 0 ? "Your marks are plain blue." : "Its marks are red with dark bars, and diamonds on the small map.")}"));
+            Button(box, _ => { }, new Tip($"{(team == 0 ? "You" : "The enemy")}: {nation.Name}{(team == 1 && Battle.Match.Players.Length > 2 ? " and allies" : "")}", $"{nation.Specialty}.{gift}\n{(team == 0 ? $"Your marks are plain {Sides.ColourName(Sides.Own)}." : $"Its marks are {Sides.ColourName(1 - Sides.Own)} with dark bars, and diamonds on the small map.")}"));
         }
     }
 }

@@ -48,6 +48,7 @@ public partial class Main : Node
         if (arguments.Contains("--selftest")) Video.Load("user://graphics-test.cfg"); // the player's own choice stays as it is
         else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Video.Load();
         Graphics.ReadOptions(arguments);
+        if (arguments.Contains("--plain-sides")) Settings.Pretend(Habit.PlainSides);
         Graphics.Lowered += Tell;
         AddChild(new Graphics());
         _rate = Words(_layer, "", 18, new Color("f5b041"));
@@ -177,7 +178,7 @@ public partial class Main : Node
 
     /// <summary>
     /// Development only: --teams=1v7 with --level=Hard, --map=practice-eight, --vents instead of bases and --countries=ID,ID,...
-    /// (left out: one after the other), and --places for the places to capture. It works with --skirmish, --views and --pictures.
+    /// (left out: one after the other), --colours=2,0,... (numbers of docs/teams.md, from 0 on), and --places for the places to capture. It works with --skirmish, --views and --pictures.
     /// </summary>
     /// <param name="person">The first player is the person at the screen, not a computer.</param>
     public static MatchSetup? WantedTeams(ulong seed, bool person)
@@ -189,7 +190,10 @@ public partial class Main : Node
         try { setup = MatchSetup.Teams(seed, WantedMap ?? Map.PracticeEight, teams, level, person, arguments.Contains("--vents") ? MatchMode.Vents : MatchMode.Bases); }
         catch (ArgumentException problem) { GD.PrintErr(problem.Message); return null; }
         string[] countries = arguments.FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',') ?? [.. Nation.All.Select(n => n.Id)];
-        return setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") };
+        setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
+        if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
+            setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
+        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -325,7 +329,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -337,6 +341,7 @@ public partial class Main : Node
             case "start": ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players": ShowStart(); ((SetupScreen)_screen!).OpenPlayers(); break;
+            case "players-eight" or "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name != "start-eight") ((SetupScreen)_screen!).OpenPlayers(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;

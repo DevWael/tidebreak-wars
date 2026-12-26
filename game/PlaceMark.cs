@@ -19,7 +19,7 @@ public partial class PlaceMark : Node3D
     public void Show(PlaceView place, float level, double clock)
     {
         bool changes = place.Taker >= 0;
-        _ring.SetShaderParameter("colour", changes ? Sides.Light(place.Taker) : place.Holder >= 0 ? Sides.Light(place.Holder) : Unowned);
+        _ring.SetShaderParameter("colour", changes ? Sides.Light(place.Taker) : place.Holder >= 0 ? Sides.LightOf(place.Owner) : Unowned);
         _ring.SetShaderParameter("taken", changes ? place.Taken : place.Holder >= 0 ? 1f : 0f);
         _ring.SetShaderParameter("level", level - Position.Y);
         _ring.SetShaderParameter("pulse", place.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);

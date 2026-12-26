@@ -41,6 +41,7 @@ public sealed partial class SetupScreen
         var group = new ButtonGroup();
         Pick("Alone", "All waves come for you", null);
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(level.ToString(), level switch { BotLevel.Easy => "Will need your help", BotLevel.Medium => "Holds its base for a while", BotLevel.Hard => "Good crews", _ => "Your best friend" }, level);
+        Reach(_window);
         Menu.Words(body, "If your friend falls, you get what is left, and the waves become smaller. If you fall, the match is over.", 19, new Color("d3e2ea"));
 
         void Pick(string name, string about, BotLevel? level)
