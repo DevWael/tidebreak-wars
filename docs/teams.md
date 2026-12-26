@@ -4,27 +4,33 @@ How two to eight teams are told apart. The rules of such matches are in [rules.m
 
 ## Who is who
 
-- Your own team is always blue with a circle. In a match of two the other one is always red with a diamond, and the screen says "the enemy". Such a match looks as it did before there were more teams.
-- With three teams or more each enemy has a colour and a sign, in the order of the table. The sign stands wherever a colour alone would say who it is: on the small map, beside the bars of units and over squads, on vents, on countdowns, in the panel of the teams, on news and in the result.
+- **The colour says which player it is, the sign says which team.** Each player has a colour that nobody else has. All players of a team have the same sign.
+- Your own team is always a circle. In a match of two the other one is always a diamond, and the screen says "the enemy". With three teams or more each enemy team has a sign, in the order of the table. The sign stands wherever a colour alone would say who it is: on the small map, beside the bars of units and over squads, on vents, on countdowns, in the panel of the teams, on news and in the result.
+- Where something belongs to a whole team (a vent, points, a line in the chart) it has the colour of its first player. For your own team that is you.
 - A team of one player has the name of his country, a team of several is "Team Star" and so on. When a country plays for two teams the sign stands behind its name.
-- Enemies have their whole hull in the colour of their team with dark slanting bars, as always. Allies have your white hull and marks in a blue of their own, so that you see whose unit it is.
+- **Friend or enemy** never depends on the colour. Enemies have dark slanting bars on hulls and walls, red health bars, diamonds over squads and a dark bar across the roof on the small map. You and your allies have plain marks and green health bars. Every health bar stands on a thin line in the colour of its player.
+- **"Me blue, allies green, enemies red"** in Settings, page Gameplay, puts these three in place of the chosen colours. It is off at first and works at once, also in the middle of a match. The signs stay. `Sides` asks for it whenever it gives a colour, so nothing has to be told of a change.
 
 ## The colours
 
-| Team | Sign | On the screen | Paint | Light |
+| Colour | Sign in the same row | On the screen | Paint | Light |
 | --- | --- | --- | --- | --- |
-| You | Circle | `5aa9ee` | `1c56b4` | `2480ff` |
-| 1st enemy | Diamond | `ef6b57` | `b02a1a` | `ff3a1e` |
-| 2nd | Triangle | `e9d11a` | `f0e005` | `fff025` |
-| 3rd | Star | `7b57e6` | `431758` | `5d248c` |
-| 4th | Cross | `42e6b5` | `18f1bc` | `19f9bd` |
-| 5th | Square | `2b6b48` | `398e6a` | `1b5b46` |
-| 6th | Hexagon | `cc2979` | `ff75f3` | `e695cf` |
-| 7th | Bars | `956709` | `b38221` | `8c3300` |
+| Blue | Circle: your team | `5aa9ee` | `1c56b4` | `2480ff` |
+| Red | Diamond: 1st enemy team | `ef6b57` | `b02a1a` | `ff3a1e` |
+| Yellow | Triangle | `e9d11a` | `f0e005` | `fff025` |
+| Purple | Star | `7b57e6` | `431758` | `5d248c` |
+| Mint | Cross | `42e6b5` | `18f1bc` | `19f9bd` |
+| Green | Square | `2b6b48` | `398e6a` | `1b5b46` |
+| Pink | Hexagon | `cc2979` | `ff75f3` | `e695cf` |
+| Brown | Bars | `956709` | `b38221` | `8c3300` |
+
+Colour and sign were one thing once, so the tables below name the colours by the sign in their row. A match that is started without a choice of colours, as tests do, gives them out in this order: you, one player of each enemy team, then the others.
+
+The green for allies of the switch is `6fe08a`, paint `4fd84a`, light `30ff50`. Against the blue and the red beside it the smallest difference for any of the four kinds of eyes is 12, 28 and 18.
 
 They were chosen by a search for the largest smallest difference, with the first two fixed. The difference is CIEDE2000: below 2 nobody sees it, from about 10 on two colours are clearly not the same. For people who do not see all colours the picture was changed as Machado, Oliveira and Fernandes describe (2009, full strength).
 
-The two teams that are most alike:
+The two colours that are most alike:
 
 | Eyes | On the screen | Paint | Light |
 | --- | --- | --- | --- |
@@ -37,7 +43,7 @@ Paint against the ground, first for eyes that see all colours, then the worst of
 
 | Team | Sand | Grass | Deep water | Shallow water | Snow |
 | --- | --- | --- | --- | --- | --- |
-| You | 52 / 50 | 53 / 21 | 20 / 19 | 16 / 7 | 47 / 42 |
+| Circle | 52 / 50 | 53 / 21 | 20 / 19 | 16 / 7 | 47 / 42 |
 | Diamond | 38 / 25 | 43 / 8 | 44 / 29 | 51 / 34 | 52 / 46 |
 | Triangle | 24 / 15 | 35 / 33 | 79 / 75 | 60 / 52 | 33 / 22 |
 | Star | 61 / 46 | 59 / 32 | 19 / 9 | 34 / 17 | 71 / 70 |
@@ -50,16 +56,34 @@ The two smallest ones, 7 and 8, are the blue and the red that were there before.
 
 ## The choice before the match
 
-PLAY has one computer against you, as always. "More players" opens a window with a place for each player: `game/SetupScreen.Players.cs`, and what is chosen and saved is in `game/MatchChoice.Seats.cs`.
+PLAY has one computer against you, as always. "Players, places" opens a window with a row for each player and the map beside them: `game/SetupScreen.Players.cs`. What is chosen and saved is in `game/MatchChoice.Seats.cs`.
 
-- Each place for a computer is closed or has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first) and a team. You are always in team 1. A computer in team 1 is your friend.
+- Each row for a computer is closed or has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a team. You are always in team 1. A computer in team 1 is your friend.
 - One press sets the usual matches: one against one, all against all, 2 against 2, 4 against 4, you against all, four teams of 2. Only those that fit the map are there.
 - A map has as many places as it has starts. A map with two starts has two sides, and two bases fit on each, so it has four places and two teams. With three bases on a side the third one starves: in a test on all five maps, 14 minutes of 3 against 3 on Medium left at least one player on each map without a vent. When a side gets too many, a computer changes to the other side, and the window says which one.
 - There is always somebody to fight against: the last enemy can neither be closed nor become a friend.
 - Everything is remembered in `match.cfg`, also places that a smaller map does not use. One press on a usual match forgets those. A match of one against one is exactly the match it was before.
-- With more than two starts the map shows them all in white. Who gets which one is decided when the match starts, with allies beside each other. One against one and two against two start near each other: [maps.md](maps.md#which-start-places-a-small-match-gets).
+- What nobody chose is decided when the match starts, with allies beside each other. One against one and two against two start near each other: [maps.md](maps.md#which-start-places-a-small-match-gets).
 - The levels in the set-up itself change all computers at once. After a win "Play on" makes every enemy one level better and leaves your friends as they are. QUICK MATCH on the first screen plays the same choice again.
 - Only big maps can be chosen (`MatchChoice.Open`): those with more than two starts. A new player starts on Storm Coast, and so does one whose saved choice names a small map. What is said here about a map with two sides holds for small maps, which `--map=`, saved matches and tests still know. A map with more than two starts says on its picture for how many teams it is.
+
+### Your place and your colour
+
+The code is in `game/MatchChoice.Wishes.cs`, `game/SetupScreen.Map.cs` and `game/SetupScreen.Fields.cs`.
+
+- **Places.** The map has a numbered button for each start place. On the set-up a click takes one for you, and a second click leaves it to chance again. In the window a press on a name at the left says whose place the next click chooses. The field "Place" in the row does the same. A place in the colour of a player is his; a pale one is free.
+- Two never share a place. Whoever takes one that somebody has changes places with him, and the window says so.
+- **Near** are places at most 800 m apart. That is at most 136 seconds for a tank; all others are 157 seconds or more. A dashed line joins them, a red one leads to an enemy at your door, and the window names him. An unfair choice is allowed.
+- **Random** is the usual. When nobody has chosen, the pairs and rows of [maps.md](maps.md#which-start-places-a-small-match-gets) are the same as before, with the same seed. When somebody has, one against one and two against two still start near each other: first the even pairs and rows with that place, then any neighbours. In all other matches the rules put the rest beside their allies and far from enemies.
+- **Colours.** You have one of the eight, blue at first. A computer has one or leaves it to chance, then the seed gives him one that nobody has. What somebody has cannot be taken.
+- **Survival** has your place and your colour. The waves are red, and blue when you are red. A friend starts beside you.
+- A place that a map does not have is left to chance there and is back on the next map that has it. The same happens to a colour or place that two would have: you come first, then the computers in their order. A closed row forgets both.
+- "Play again" and QUICK MATCH use the same choice, and chance decides anew. "Restart match" has exactly the same places and colours.
+- In a match both stand in `PlayerSetup` (`Start`, `Colour`), so saves have them. The rules never ask for the colour, and a test proves that it changes nothing.
+- **With the keys:** the arrows go from button to button, Enter presses, Esc closes the list, then the window, then the screen.
+- For pictures: `--colours=2,0,...` beside `--teams`, `--plain-sides` for the switch, and `PARTS=colours tools/screens.sh FOLDER`. The part `wishes` of the self-test plays all of this.
+
+![Eight players with places and colours](../design/shots/place-and-colour-setup.jpg) ![Chosen colours in a battle and on its small map](../design/shots/place-and-colour-battle.jpg) ![The same with the switch on](../design/shots/place-and-colour-switch.jpg)
 
 ## When a team falls
 

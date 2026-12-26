@@ -140,7 +140,7 @@ public sealed partial class SetupScreen
                 bool now = inside && !child.IsQueuedForDeletion() || child == part;
                 if (child is Button key)
                 {
-                    key.FocusMode = now ? FocusModeEnum.All : FocusModeEnum.None;
+                    key.FocusMode = now && !key.Disabled ? FocusModeEnum.All : FocusModeEnum.None;
                     if (now) key.AddThemeStyleboxOverride("focus", _ring);
                 }
                 Visit(child, now);
@@ -151,7 +151,8 @@ public sealed partial class SetupScreen
     /// <summary>Gives the focus back to the button of this name, after everything was built anew.</summary>
     private void FocusOn(string name)
     {
-        if (_byKeys && name != "" && FindChild(name, true, false) is Button { FocusMode: FocusModeEnum.All } key) key.GrabFocus();
+        // The old window may still be there, but nothing in it can have the focus.
+        if (_byKeys && name != "") FindChildren(name, "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.GrabFocus();
     }
 
     private string Focused => _byKeys && GetViewport().GuiGetFocusOwner() is { } has && IsAncestorOf(has) ? has.Name : "";

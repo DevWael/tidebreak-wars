@@ -1,6 +1,6 @@
 # Saved matches
 
-A match can be saved at any moment and goes on later exactly as if nothing had happened: units, shots in the air, a capture, a strike under way, what the computers think, what you know of the map, your camera and your groups.
+A match can be saved at any moment and goes on later exactly as if nothing had happened: units, shots in the air, a capture, a strike under way, what the computers think, what you know of the map, your camera and your groups, and the place and colour of everybody.
 
 ## For players
 
