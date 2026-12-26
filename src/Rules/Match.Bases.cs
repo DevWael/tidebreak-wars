@@ -82,7 +82,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -101,7 +101,7 @@ public sealed partial class Match
     /// Whether a player has lost his last command structure and may order a new one from any building that makes something.
     /// One of the other union does not count: it cannot make his buildings.
     /// </summary>
-    public bool LacksCommand(int player) => HasBases && !Players[player].Out && Own(player, Role.Command) is >= 0 and var command && IsFor(player, command) && !HasCommand(player);
+    public bool LacksCommand(int player) => HasBases && !Players[player].Out && Own(player, Role.Command) is >= 0 and var command && IsFor(player, command) && !HasCommand(player) && !HasBaseVehicle(player);
 
     /// <summary>Whether a type is the command structure that a player has lost and may build anew: without what it needs otherwise, one at a time.</summary>
     public bool IsRebuilt(int player, int type) => type == Own(player, Role.Command) && LacksCommand(player);
@@ -133,7 +133,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!Owns(player, i) || !CanMake(player, i, type)) continue;
-            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? World.Map.Clock.Cycle : 0) + World.HackLeft(i);
+            int left = QueueTicks(player, World.IdOf(i), type) + (World.Offline[i] ? World.Map.Clock.Cycle : 0) + World.HackLeft(i) + (World.FoldsUp(i) ? World.Map.Clock.Cycle : World.FoldLeft(i));
             // Of two that are as soon, the one that was built first: that does not depend on slots.
             if (left > least || left == least && World.Born[i] >= World.Born[World.SlotOf(best)]) continue;
             (best, least) = (World.IdOf(i), left);
@@ -213,18 +213,17 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>Buildings go near the others of the player. The distance counts from wall to wall.</summary>
+    /// <summary>
+    /// Buildings go into the circle around a base building of the player, from middle to middle. Nothing else carries the base
+    /// further. A new command structure may stand that near to whatever is left: from the yard in the harbour that is the old high ground.
+    /// </summary>
     private bool InReach(int player, UnitType building, int cell)
     {
-        // A new command structure reaches as far as it will itself, so that the old place is in reach even from the yard in the harbour.
         int least = IsRebuild(player, building) ? building.BuildRange : 0;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace) continue;
-            UnitType from = TypeAt(i);
-            long dx = Math.Max(0, Math.Abs(World.X[i] - Map.MiddleX(building, cell)) - (from.Wide + building.Wide) * Map.CellSize / 2);
-            long dy = Math.Max(0, Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) - (from.Deep + building.Deep) * Map.CellSize / 2);
-            long reach = Math.Max(from.BuildRange, least);
+            if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;
+            long dx = World.X[i] - Map.MiddleX(building, cell), dy = World.Y[i] - Map.MiddleY(building, cell), reach = Math.Max(TypeAt(i).BuildRange, least);
             if (dx * dx + dy * dy <= reach * reach) return true;
         }
         return false;
@@ -249,6 +248,7 @@ public sealed partial class Match
     {
         foreach (Command order in _baseOrders) Obey(order);
         _baseOrders.Clear();
+        if (HasBases) RunSettlers();
         CountPower();
         for (int p = 0; HasBases && p < Players.Length; p++) WatchCommand(p);
         // Nobody works for a building that is gone. Only a new command structure goes on in another building.
@@ -275,7 +275,7 @@ public sealed partial class Match
     {
         PlayerState player = Players[p];
         bool had = player.HadCommand;
-        player.HadCommand = HasCommand(p);
+        player.HadCommand = HasCommand(p) || HasBaseVehicle(p);
         (int stopped, int returned) = (player.Stopped, player.Returned);
         (player.Stopped, player.Returned) = (0, 0);
         int before = player.Money, command = Own(p, Role.Command);
@@ -304,6 +304,8 @@ public sealed partial class Match
         {
             case OrderKind.Strike: Launch(order); break;
             case OrderKind.Steer: Steer(order); break;
+            case OrderKind.Unfold: Unfold(order); break;
+            case OrderKind.FoldUp: FoldUp(order); break;
             case OrderKind.CallWave: CallWave(order.Player); break;
             case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;
@@ -355,10 +357,12 @@ public sealed partial class Match
         PlayerState old = Players[World.Player[building]];
         for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready && !IsRebuilt(World.Player[building], old.Queue[job].Type)) GiveUp(old, job);
         (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
+        int folds = World.FoldState(building);
         World.Remove(building, EventKind.Captured, player);
         int now = World.Add(type, player, cell, legs, quietly: true);
         if (now < 0) return;
         (World.Health[now], World.Born[now]) = (health, born);
+        World.BeginFold(now, folds);
         if (World.Types[type].OnVent && Array.FindIndex(World.Map.Vents, v => v.Cell == cell) is >= 0 and var vent) (Owner[vent], Taker[vent], Capture[vent]) = (World.Team[now], World.Team[now], CaptureTime);
     }
 
