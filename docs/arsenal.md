@@ -55,7 +55,7 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Storm Coils are charged by Sappers until the Volt Trooper is there | He comes with 29b. One more row in `bonds.csv` lets him do it as well |
 | The burning mirror of the Pharos has no weakness for dust | Clouds do not stop beams in the rules yet. Many small targets do beat it |
 | The Winter Tower is not weak against fire | Nothing thaws in the rules, so the text does not say it |
-| Vanishing Gun: 220 damage and 1,500 in place of 330 and 1,250, and the reach of France 7% further in place of 8% | France won 83% with it, and later 62%: its bonus helps a gun of 88 m most |
+| Vanishing Gun: 220 damage over 84 m for 1,500, before 330 over 88 m for 1,250. The bonus of France: 6% more reach, before 8% | France won 83% with it, and later 62%: its bonus helps such a gun most |
 | Pulse Array: 60 damage every 7 s for 900, before 24 every 8 s for 1,150 | The United States won 34%: it did nothing alone |
 | Windmill Coil: 115 damage, 1,200 health, 900 | Ukraine won 38 to 41% |
 | Fire Gate 600 in place of 450 | It stood in nearly every base |
@@ -63,7 +63,26 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Shield Dome: store 3,000, fills by 60 a second | With 2,400 and 45 the computer never built it, and it broke before anybody saw it |
 | One more defence late in a match, not for every commander | Before that no dome, no mortar and no pier was ever built |
 
-RESULTS
+**Measured** on December 26, 2026: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country (`countries 100 Medium plain why`). One result can be 5 points off. The numbers of France and Russia are from after the last changes, which also made the Fire Gate dearer for all; the other eight are from just before them.
+
+| Country | Wins | Its own defence, in how many of 100 matches |
+| --- | --- | --- |
+| United States | 52% | Pulse Array 55 |
+| France | 60% | Vanishing Gun 100 |
+| Germany | 56% | Iron Watch 35 |
+| Pakistan | 57% | Crystal Spire 99 |
+| Ukraine | 49% | Windmill Coil 99 |
+| Russia | 54% | Winter Tower 99 |
+| China | 56% | Firework Battery 76 |
+| Egypt | 57% | Pharos 61 |
+| North Korea | 57% | Tunnel Gun 82 |
+| Iran | 52% | Falcon Loft 61 |
+
+- **The unions:** the Soviet Union won 49 of 100, NATO 43, and 8 were not finished.
+- **How often each of the shared ones is built,** in 100 matches of one country: Lens Tower 40 to 74, Shield Dome 24 to 53 (never by Pakistan), Harpoon Pier 0 to 11, Storm Coil 21 to 76, Siege Mortar 37 to 55, Fire Gate 67 to 98. The old Sentinel Turret stands in 8 to 99 and the Pillbox in 6 to 13.
+- **Not as wished:** four countries build their own defence in nearly every match. It is cheap and early, and it is what makes them different, so it stayed. The Harpoon Pier is rare, because the computers seldom send many ships; the United States never built one in this row.
+- **Speed:** eight computers on Medium, 20 minutes with bases: 0.88 ms a tick, before 0.86. 99% stay below 3.0 ms, before 2.9.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction.
 
 ## 29b. Warriors
 
