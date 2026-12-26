@@ -38,8 +38,8 @@ public sealed partial class Builder
         if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500)) return BestDefence(air: true);
         if (Count(_hangar) == 0) return -1;
         if (ground < WantedGuards) return BestDefence(air: false);
-        // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships.
-        return _level != BotLevel.Easy && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards ? BestDefence(air: false, another: true) : -1;
+        // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
+        return _level != BotLevel.Easy && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
 
     private enum Sort { Near, Far, Water, Helps, Stops }
@@ -72,7 +72,7 @@ public sealed partial class Builder
             if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
             if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
-            if (unit.Army is not ("nato" or "soviet")) score = score * 6 / 5; // what only its country has it knows best
+            if (unit.Army is not ("nato" or "soviet")) score = score * 11 / 10; // what only its country has it knows best
             int have = Count(type);
             // Of everything something, but some are made to stand together.
             int fond = 0;
