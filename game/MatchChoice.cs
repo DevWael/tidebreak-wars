@@ -62,12 +62,14 @@ public static partial class MatchChoice
     public static void SetPlaces(bool on) { Places = on; Save(); }
     public static void SetUnlimitedMoney(bool unlimited) { UnlimitedMoney = unlimited; Save(); }
 
-    /// <summary>The maps to choose from. Every one works for both kinds of match.</summary>
+    /// <summary>All maps, also those that nobody can choose any more: the record, saved matches and tests know them. Every one works for both kinds of match.</summary>
     public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
-    /// <summary>The same, and the plain map for eight players as long as no other has so many places.</summary>
-    public static readonly MapPlan[] Open = Maps.Any(m => m.Starts.Length == MapFile.MostStarts) ? Maps : [.. Maps, .. MapFile.All.Where(m => m.Title == Rules.Map.PracticeEight)];
+    /// <summary>The maps to choose from: the big ones, with room for more than two bases.</summary>
+    public static readonly MapPlan[] Open = [.. Maps.Where(m => m.Starts.Length > 2)];
+    /// <summary>The map of a new player, and of one whose map cannot be chosen any more. It is the smallest of the big ones.</summary>
+    public const string FirstMap = "Storm Coast";
     /// <summary>The title of the map.</summary>
-    public static string Map { get; private set; } = Rules.Map.WaddenSea;
+    public static string Map { get; private set; } = FirstMap;
     public static void SetMap(string title) { Map = title; Save(); }
     /// <summary>For development: any map, and only until the game ends.</summary>
     public static void UseMap(string title) => Map = title;
@@ -76,7 +78,7 @@ public static partial class MatchChoice
     public static MatchSetup Setup(ulong seed)
     {
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Landmarks = Places && HasPlaces };
+        return Near(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Landmarks = Places && HasPlaces });
     }
 
     private static string Someone(ulong seed)
@@ -84,6 +86,9 @@ public static partial class MatchChoice
         Rules.Country[] others = [.. Rules.Country.All.Where(c => c.Union != Rules.Country.Find(Country)!.Union)];
         return others[seed % (ulong)others.Length].Id;
     }
+
+    /// <summary>For the self-test: as when the game starts anew.</summary>
+    public static void LoadAgain() { _loaded = false; Load(); }
 
     /// <summary>Reads the saved choice once. What is broken or no longer exists keeps its first value.</summary>
     public static void Load()
@@ -100,7 +105,7 @@ public static partial class MatchChoice
         UnlimitedMoney = file.GetValue("match", "unlimited_money", false).AsBool();
         Places = file.GetValue("match", "places", true).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
-        if (Open.Any(m => m.Title == map)) Map = map;
+        Map = Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
         _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);

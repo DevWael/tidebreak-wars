@@ -15,9 +15,9 @@ public partial class SelfTest
         }
         bool Down(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).ButtonPressed;
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
+        await CheckMaps();
         MatchSetup duel = MatchChoice.Setup(7);
         Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
-        Check("without other maps for eight the plain one can be chosen", MatchChoice.Open.Any(m => m.Starts.Length == 8) && MatchChoice.Open.All(m => !m.Practice || m.Starts.Length == 8));
 
         // A map with two sides: up to two bases on each.
         await Hit("Players");
