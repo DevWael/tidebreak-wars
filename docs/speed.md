@@ -69,6 +69,18 @@ Measured on December 25, 2026 without a graphics card, on four processors, with 
 
 The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km was measured again on the same day, with four teams and before the first picture: 11.6 s in a Debug build, of which 7.3 s are the rules (`new Match`: the map works out where everybody can drive) and 2.3 s the land, and 8.2 s with an optimised one, as players get it. The first two pictures then take some 10 s more without a graphics card, because the shaders are made then.
 
+**Loading a match on the big maps** (December 26, 2026, one against one, in the cloud: four processors, no graphics card, an optimised build). With bases, from START to the moment before the first picture, and the memory of the whole program after the first pictures. Without a graphics card the pictures lie in that memory too.
+
+| Map | With bases | Of that the rules | Memory of the program | A race for vents, only the rules: before | Now |
+| --- | --- | --- | --- | --- | --- |
+| Wadden Sea | 2.1 s | 0.3 s | 1.6 GB | 1.0 s | 0.6 s |
+| Storm Coast | 3.7 s | 1.3 s | 2.0 GB | 5.0 s | 1.7 s |
+| Salt Coast | 4.3 s | 1.5 s | 2.1 GB | 15.8 s | 3.2 s |
+| Great Delta | 5.4 s | 2.6 s | 2.2 GB | 16.2 s | 4.1 s |
+| Northern Fjords | 4.6 s | 1.6 s | 2.1 GB | 14.9 s | 3.1 s |
+
+The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
+
 The rules on this map (December 25, 2026, one processor):
 
 | What | Before | Now |
@@ -80,7 +92,7 @@ The rules on this map (December 25, 2026, one processor):
 
 **Ways** (`PathFinder.Far.cs`, `Blocks.cs`): first over blocks of 16 x 16 cells with the tide, then cell by cell beside that way. Whoever follows another unit of his group looks only beside its way. When the quick search is not sure, a second one looks at all cells with what is left of the time, and the unit changes to the better way (`World.LookAgain`). Against a search over all cells (`ways 40 1000 map="Practice for eight"`) no way was missed; the quick ones arrive 0.5 to 4.5% later on average. The worst are mostly 10 to 25% later, and about one in 300 up to 100%, where the tide just closes the way.
 
-**The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms).
+**The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms). Since computers finish what they begin, on Salt Coast, both measured on one slower machine: 0.53 ms on average (before 0.72), 99% below 2.0 ms (before 2.3), and the worst as before, 88 to 95 ms.
 
 ## The budget
 
