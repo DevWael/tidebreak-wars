@@ -34,6 +34,7 @@ public sealed partial class SetupScreen
     /// <summary>The window in which the player takes a friend, or none.</summary>
     public void OpenFriend()
     {
+        NoteOpener();
         _window?.QueueFree();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, "Alone, or with a friend?", "A computer of your own union starts beside you. The waves are nearly twice as large then, and each of you gets his part", _tight ? 1100 : 1180, Close);

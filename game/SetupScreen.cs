@@ -186,6 +186,7 @@ public sealed partial class SetupScreen : Control
     /// <param name="chance">What chance would pick, or nothing when that is no choice.</param>
     private void PickCountry(string title, string line, string chance, string now, Action<string> choose)
     {
+        NoteOpener();
         _other.Clear();
         (_window, VBoxContainer body) = Menu.Window(this, title, line, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
         AddFlags(body, _other, Take, 104, false);
@@ -207,7 +208,7 @@ public sealed partial class SetupScreen : Control
         _window?.QueueFree();
         (_window, _leave, _list) = (null, null, null);
         Refresh();
-        Reach(this);
+        FocusOn(_opener);
     }
 
     // ---- The rules of the match ----
@@ -225,11 +226,12 @@ public sealed partial class SetupScreen : Control
             Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
             _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
         }
-        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear");
+        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear").Name = "Rules";
     }
 
     public void OpenRules()
     {
+        NoteOpener();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many || MatchChoice.Survival ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
@@ -410,6 +412,7 @@ public sealed partial class SetupScreen : Control
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
         _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 
     // ---- Building blocks ----

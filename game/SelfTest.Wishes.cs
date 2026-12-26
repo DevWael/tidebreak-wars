@@ -79,6 +79,12 @@ public partial class SelfTest
         await Tap(Key.Right);
         await Frames(2);
         Check("the arrows go from field to field, and not behind the window", GetViewport().GuiGetFocusOwner()?.Name == "Place2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Named("Country2").GrabFocus();
+        await Tap(Key.Enter);
+        await Frames(3);
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("after the window of the countries the row has the focus again", GetViewport().GuiGetFocusOwner()?.Name == "Country2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -98,8 +104,9 @@ public partial class SelfTest
         Check("the choice is remembered", MatchChoice.Start == 3 && MatchChoice.Colour == 2 && MatchChoice.Seats[0] is { Start: 2, Colour: 5 } && MatchChoice.Seats[2].Start == 6);
         MatchChoice.SetMap("Storm Coast");
         Check("a place that a smaller map does not have is left to chance", MatchChoice.Start == 3 && MatchChoice.Seats[2].Start == null && Many().All(Apart));
+        MatchChoice.SetSeat(1, MatchChoice.Seats[1] with { Level = BotLevel.Hard });
         MatchChoice.SetMap("Salt Coast");
-        Check("and the large map has it again", MatchChoice.Seats[2].Start == 6);
+        Check("and the large map has it again, also when something else was changed meanwhile", MatchChoice.Seats[2].Start == 6 && MatchChoice.Seats[1].Level == BotLevel.Hard);
         MatchChoice.SetSurvival(true);
         MatchChoice.SetFriend(BotLevel.Medium);
         Check("survival has your place and colour, a friend beside you, and red waves", Many().All(m => m.Players[0] is { Start: 3, Colour: 2 } && m.Players[2].Colour == 1 && Seating.Deal(m with { Players = m.Players[..2] }, MatchChoice.Plan)![1] is 2 or 4 && m.Players.Select(p => p.Colour).Distinct().Count() == 3));
@@ -109,6 +116,16 @@ public partial class SelfTest
         MatchChoice.SetColour(0, 6);
         MatchChoice.Arrange(0, 1, 1);
         Check("two against two around a chosen place: the ally is beside you and all four are in a row", Many().All(m => m.Players[0].Start == 3 && Apart(m)));
+
+        MatchChoice.SetSeat(1, MatchChoice.Seats[1] with { Start = 6, Colour = 4 });
+        MatchChoice.SetSeat(2, MatchChoice.Seats[2] with { Level = null });
+        MatchChoice.SetSeat(0, MatchChoice.Seats[0] with { Level = null, Start = 1, Colour = 3 });
+        MatchChoice.SetEnemy("china");
+        Check("the last enemy keeps his place and colour when he gets another country", !MatchChoice.Many && MatchChoice.Seats[0] is { Country: "china", Start: 6, Colour: 4 } && MatchChoice.Setup(5).Players[1] is { Start: 6, Colour: 4 });
+        MatchChoice.SetEnemy(MatchChoice.Any);
+        MatchChoice.SetStart(1, null);
+        MatchChoice.SetColour(1, null);
+        MatchChoice.Arrange(0, 1, 1);
 
         // And the match.
         main.ShowStart();

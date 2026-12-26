@@ -49,7 +49,13 @@ public static partial class MatchChoice
     public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
     public static void SetCountry(string id) { Country = id; Save(); }
     /// <summary>Of the computer in a match of two.</summary>
-    public static void SetEnemy(string id) { (_level, _enemy, _several) = (Level, id, _several && Survival); Save(); }
+    public static void SetEnemy(string id)
+    {
+        // The one that is left can stand in any row. It takes its place and its colour along to the first.
+        if (Lone != null && Array.FindIndex(Seats, s => s.Level != null) is > 0 and var n && !Survival) (_seats[0], _seats[n]) = (_seats[n], _seats[0] with { Level = null, Start = null, Colour = null });
+        (_level, _enemy, _several) = (Level, id, _several && Survival);
+        Save();
+    }
     public static void SetBases(bool bases) { (_bases, Survival) = (bases, false); Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     /// <summary>For every computer that plays on this map.</summary>

@@ -155,6 +155,9 @@ public sealed partial class SetupScreen
         if (_byKeys && name != "") FindChildren(name, "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.GrabFocus();
     }
 
+    private string _opener = "", _row = ""; // the button that opened the window, and the field that opened the countries out of it
+    private void NoteOpener() { if (_window == null) _opener = Focused; }
+
     private string Focused => _byKeys && GetViewport().GuiGetFocusOwner() is { } has && IsAncestorOf(has) ? has.Name : "";
 
     // Esc closes the list first, then the window, then the screen. The first arrow finds a button to begin with.

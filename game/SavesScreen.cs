@@ -199,9 +199,10 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     private static SavedPlace? Enemy(SaveHead head) => head.Players.FirstOrDefault(p => p.Side != head.Players[head.Me].Side);
     private static SavedPlace[] Enemies(SaveHead head) => [.. head.Players.Where(p => p.Side != head.Players[head.Me].Side)];
 
-    /// <summary>Who plays against whom: "Egypt vs Russia", or "Egypt and 1 ally vs 6 enemies".</summary>
-    private static Color Shade(int colour) => Game.Sides.Ink(Game.Sides.Shade(colour));
+    /// <summary>The colour that he has in the match, with the switch of the settings too.</summary>
+    private static Color Shade(int? chosen, int plain) => Game.Sides.Ink(Game.Sides.Shade(Settings.Has(Habit.PlainSides) ? plain : chosen ?? plain));
 
+    /// <summary>Who plays against whom: "Egypt vs Russia", or "Egypt and 1 ally vs 6 enemies".</summary>
     private static string Sides(SaveHead head)
     {
         SavedPlace[] enemies = Enemies(head);
@@ -257,9 +258,9 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             if (Enemies(head).Length == 1 && Nation.Find(head.Players[head.Me].Country) is { } own && Enemy(head) is { } enemy && Nation.Find(enemy.Country) is { } other)
             {
                 HBoxContainer sides = Menu.Row(into, 12);
-                Side(sides, own, Shade(head.Players[head.Me].Colour ?? 0));
+                Side(sides, own, Shade(head.Players[head.Me].Colour, 0));
                 Menu.Heading(sides, "vs", 22, Menu.Quiet);
-                Side(sides, other, Shade(enemy.Colour ?? 1));
+                Side(sides, other, Shade(enemy.Colour, 1));
             }
             else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
             Menu.Line(into);

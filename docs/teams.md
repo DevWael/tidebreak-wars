@@ -78,7 +78,7 @@ The code is in `game/MatchChoice.Wishes.cs`, `game/SetupScreen.Map.cs` and `game
 - **Colours.** You have one of the eight, blue at first. A computer has one or leaves it to chance, then the seed gives him one that nobody has. What somebody has cannot be taken.
 - **Survival** has your place and your colour. The waves are red, and blue when you are red. A friend starts beside you.
 - A place that a map does not have is left to chance there and is back on the next map that has it. The same happens to a colour or place that two would have: you come first, then the computers in their order. A closed row forgets both.
-- "Play again" and QUICK MATCH use the same choice, and chance decides anew. "Restart match" has exactly the same places and colours.
+- QUICK MATCH, and "Play again" after one against one, use the same choice, and chance decides anew. With more players "Play again" and "Play on" bring the same match again: same countries, same colours, and the places that the set-up had fixed. "Restart match" has exactly the same places and colours.
 - In a match both stand in `PlayerSetup` (`Start`, `Colour`), so saves have them. The rules never ask for the colour, and a test proves that it changes nothing.
 - **With the keys:** the arrows go from button to button, Enter presses, Esc closes the list, then the window, then the screen.
 - For pictures: `--colours=2,0,...` beside `--teams`, `--plain-sides` for the switch, and `PARTS=colours tools/screens.sh FOLDER`. The part `wishes` of the self-test plays all of this.

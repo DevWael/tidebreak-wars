@@ -13,7 +13,9 @@ public sealed partial class SetupScreen
     /// <param name="note">What the player should know about his last press.</param>
     private void OpenPlayers(string note)
     {
-        string focused = Focused;
+        NoteOpener();
+        string focused = _row != "" ? _row : Focused;
+        _row = "";
         _window?.QueueFree();
         (_leave, _list) = (null, null);
         bool shared = MatchChoice.Teams == 2, places = MatchChoice.CanPlace;
@@ -150,7 +152,7 @@ public sealed partial class SetupScreen
         void Country(HBoxContainer row, string name, string country, Action change, bool plays = true)
         {
             var key = new CountryKey(Nation.Find(country), plays) { Name = name, CustomMinimumSize = new Vector2(countryWide, 42), Disabled = !plays };
-            key.Pressed += () => { Main.Click(); _window?.QueueFree(); change(); };
+            key.Pressed += () => { Main.Click(); _row = name; _window?.QueueFree(); change(); };
             row.AddChild(key);
         }
     }

@@ -108,13 +108,24 @@ public static partial class MatchChoice
     {
         Seat[] seats = Seats;
         for (int n = 0; n < seats.Length; n++) seats[n] = n < teams.Length ? seats[n] with { Level = seats[n].Level ?? _level, Team = teams[n] } : seats[n] with { Level = null };
-        for (int n = seats.Length; n < _seats.Length; n++) _seats[n] = _seats[n] with { Level = null }; // also those that this map does not have
+        for (int n = seats.Length; n < _seats.Length; n++) _seats[n] = _seats[n] with { Level = null, Start = null, Colour = null }; // also those that this map does not have
         Take(seats);
     }
 
     private static void Take(Seat[] seats)
     {
-        seats.CopyTo(_seats, 0);
+        // A place or colour that this map or somebody else hides is not forgotten by a change of something else.
+        Seat[] shown = Seats;
+        for (int n = 0; n < seats.Length; n++)
+        {
+            Seat raw = _seats[n];
+            bool plays = seats[n].Level != null;
+            _seats[n] = seats[n] with
+            {
+                Start = !plays ? null : seats[n].Start ?? (shown[n].Start == null ? raw.Start : null),
+                Colour = !plays ? null : seats[n].Colour ?? (shown[n].Colour == null ? raw.Colour : null),
+            };
+        }
         _several = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
         if (!_several) (_level, _enemy) = (seats[0].Level!.Value, seats[0].Country);
         Save();
