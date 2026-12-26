@@ -172,7 +172,7 @@ public partial class Sounds : Node3D
         // The commanders speak over the radio of the enemy: narrow, and a little rough. Their files are dry.
         int radio = AudioServer.GetBusIndex("Commanders");
         AudioServer.AddBusEffect(radio, new AudioEffectHighPassFilter { CutoffHz = 320, Resonance = 0.6f });
-        AudioServer.AddBusEffect(radio, new AudioEffectDistortion { Mode = AudioEffectDistortion.ModeEnum.Overdrive, PreGain = 4, Drive = 0.06f, KeepHfHz = 16000, PostGain = 2 });
+        AudioServer.AddBusEffect(radio, new AudioEffectDistortion { Mode = AudioEffectDistortion.ModeEnum.Overdrive, PreGain = 4, Drive = 0.06f, KeepHfHz = 16000, PostGain = 1 });
         AudioServer.AddBusEffect(radio, new AudioEffectLowPassFilter { CutoffHz = 4200, Resonance = 0.6f });
         Settings.Load();
     }

@@ -177,6 +177,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Effects, engines, sea, buttons | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes`. The launch of seven great weapons is made from these finished files and from calculation (`starts.py`) | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
+| Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
 
 **Before the game is shared or sold:** the recordings were taken from copies on archive.org, and Sonniss does not license copies uploaded by others. Download the bundles from sonniss.com/gameaudiogdc and rebuild the effects from those. Check too whether the shop asks you to mention computer-made voices.
 
