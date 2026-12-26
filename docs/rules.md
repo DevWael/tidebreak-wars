@@ -205,6 +205,29 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
 
 `match.Give(new Command(player, kind, cell, target, units))`. Units and target are ids. The order is carried out at the start of the next tick, and it is ignored for units that are gone or belong to somebody else. The screen thinks in slots and turns them into ids in one place, `Snapshot.WithIds`.
 
+### Patrol and escort
+
+`World.Patrol.cs` and `World.Escort.cs`. Both are standing orders: they do not end by themselves. `world.OrderOf(i)` says what a unit was told to do, `world.Order[i]` what it does for that at this moment.
+
+- **Patrol** adds the point `Cell` to the way. The first point is where the unit stands when the patrol begins. It goes there and back; a Patrol with a `CellEnd` adds no point and closes the way into a circle (three points or more). `world.PatrolOf(i)` has the points, whether it is a circle, and where it goes now. With other orders behind it, it goes round once and then on.
+- **Every leg is an attack-move,** so whatever holds for those holds for patrols: fights, abilities, ammunition and landing of jets. Three things differ. Nobody goes further from where he left his way than his stance allows (30 m, with Chase 60 m). Hold Fire does not shoot. Submarines keep their gun silent.
+- **The group stays together:** it travels at the speed of the slowest who is still alive, and whoever comes to a point first waits up to 15 s. Jets do not wait, and nobody waits for them.
+- **The sea.** A point is left out when the sea has closed it, will soon, or would hold the unit up for more than 15 s on the way (`World.Refuses`). Only when all other points are left out too it waits, on safe ground. Who cannot go on never waits on the flats. Units on patrol leave the flats 10 s earlier than others (`IsLate`), because somebody who comes there again and again is caught by every small delay. `IsTrap` alone is not enough for a time in the future: for a place that is closed then it speaks about the next time.
+- Who cannot fight turns round before the reach of an enemy, unless that is the only way left.
+- **Escort** goes with the unit or building `Target` (`world.WardOf(i)`). It keeps a place of its own beside him at his speed. When somebody attacks, that place is its post, and it fights like every unit that guards a post.
+
+| The friend | What the escort does |
+| --- | --- |
+| falls, is sold or taken | guards the place where it is, or goes on with its other orders |
+| goes where it cannot follow, or the sea comes between | waits on safe ground as near as it can, and follows again when it can |
+| is a jet | guards his airfield. A jet flies around him, lands when he has landed and rises with him |
+| dives | ships keep 12 m more distance. A submarine as escort looks for deep water beside its friend |
+| is told to escort his escort | the newer order counts, the older one ends, also over others in between. The escort of an ally keeps his order, and the new one comes to nothing |
+| is in the group that gets the order | he goes on with what he does, the others go with him |
+
+- Their lists are not made with `Each`: they count in the fingerprint only for units that have such an order, so all other matches keep their number.
+- **The computer does not give these orders.** They are the player's. It was built and measured in duels of Medium against Medium, one with the orders and one without: with a patrol between its extractors it won 207 of 400 matches, with escorts for artillery and runners 187 of 400, with both 193 of 400. And with scouts that flew rounds its Morays sank ships in 12 of 60 matches at high water instead of 34. So a match against the computer is the same as before.
+
 ## Sight
 
 Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows something for a side asks the view and never the world.

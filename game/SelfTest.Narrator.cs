@@ -41,7 +41,8 @@ public partial class SelfTest
         for (int n = 0; n < 8; n++) { battle.Build(locked); await Frames(2); }
         await Watch(() => voices.Said.Count > said && !voices.IsSpeaking, 400);
         Check("clicking again and again on what cannot be built gets one answer", voices.Said.Count(s => s.Name == "needs_building") == 1, Heard());
-        await Watch(() => voices.Narrator.Memory.Clock - voices.Narrator.Memory.Answered > Narrator.BetweenAnswers, 600);
+        // While the enemy commander greets, answers to clicks are dropped, and he may do so just now.
+        await Watch(() => voices.Narrator.Memory.Clock - voices.Narrator.Memory.Answered > Narrator.BetweenAnswers && battle.Commanders.Speaks == "", 1500);
         battle.Freeze();
         await Frames(2);
         Check("the pause is told at once", voices.Said[^1].File == "a_germany_paused0", Heard());

@@ -23,10 +23,11 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
+        if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
-            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0)];
+            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
             {
@@ -90,6 +91,7 @@ public sealed partial class World
     private void StartAfresh(int i, bool cautious)
     {
         Release(i);
+        EndStanding(i);
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
         _idle[i] = 0;
         _pace[i] = 0;
@@ -133,7 +135,7 @@ public sealed partial class World
             Halt(i);
             _later[i] = -1;
             // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
-            if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); LockDown(i); }
+            if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); EndStanding(i); LockDown(i); }
             _ownLock[i] = false;
         }
         else if (ability.Use == AbilityUse.Burst)
@@ -167,12 +169,15 @@ public sealed partial class World
     private bool NextWaypoint(int i)
     {
         _later[i] = -1; // what waited for the tide is over
+        if (_ward[i] != 0 || IsOnPatrol(i) && TakeNextLeg(i)) return true;
         if (_plan[i].Count == 0) return false;
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
+        if (kind == OrderKind.Escort) return BeginEscort(i, target) || NextWaypoint(i);
+        if (kind == OrderKind.Patrol) { BeginPatrol(i, cell, pace); return NextWaypoint(i); }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
         if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
@@ -391,7 +396,7 @@ public sealed partial class World
                         _queued[next] = false;
                         if (!Alive[next] || _goal[next] == -1) continue;
                         GoBeside(next);
-                        finder.Begin(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
+                        finder.Begin(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
                         before = 0; // on a large map it has looked at the blocks already
                         _searching[side] = (IdOf(next), _goal[next]);
                         Searches++;
@@ -451,7 +456,7 @@ public sealed partial class World
                 if (!NextToLook(side, out now)) { now.Unit = -1; return; }
                 if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
                 int next = SlotOf(now.Unit);
-                finder.BeginAgain(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
+                finder.BeginAgain(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
                 before = 0;
                 Searches++;
             }
@@ -546,7 +551,7 @@ public sealed partial class World
     private void FindPath(int i)
     {
         GoBeside(i);
-        bool found = _finder.Find(Team[i], TypeOf(i).Tread, SpeedOf(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i), IsTurned(i));
+        bool found = _finder.Find(Team[i], TypeOf(i).Tread, TravelSpeed(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i), IsTurned(i));
         CellsSearched += _finder.Opened;
         TakeWay(i, found, _finder);
     }
@@ -587,6 +592,7 @@ public sealed partial class World
             if (!found || finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
             return;
         }
+        if (Refuses(i, found, finder)) return;
         if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + finder.Duration)) { found = false; path.Clear(); }
         if (found && finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {
