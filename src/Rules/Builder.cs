@@ -187,9 +187,10 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
-            if (_tried <= 3000) return;
+            bool guard = _world.Types[job.Type].Role == Role.Defence;
+            if (_tried <= (guard ? 1000 : 3000)) return; // a thousand reach 60 m: further out it would guard nothing
             _tried = 0;
-            if (_world.Types[job.Type].Role == Role.Defence)
+            if (guard)
             {
                 _noPlace.Add(job.Type);         // there is no ground for it here
                 _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));

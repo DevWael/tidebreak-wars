@@ -72,13 +72,13 @@ shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=30
 harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,1000,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,25,0,water
 storm-coil,Storm Coil,soviet,defence,fixed,heavy,,storm-coil,storm-lightning,,,1050,1500,0,0,75,3500,0,4000,8,8,-20,defences,18000,0,bastion,tech-works,25,0,ground
 siege-mortar,Siege Mortar,soviet,defence,fixed,heavy,,siege-mortar,siege-shells,,,1600,1300,0,0,60,4500,0,5000,10,10,0,defences,24000,0,bastion,tech-works,25,0,ground
-fire-gate,Fire Gate,soviet,defence,fixed,heavy,,fire-gate,fire-jets,,,550,1500,0,0,50,3500,0,4000,8,4,0,defences,10000,0,bastion,drill-hall,25,0,ground
+fire-gate,Fire Gate,soviet,defence,fixed,heavy,,fire-gate,fire-jets,,,600,1500,0,0,50,3500,0,4000,8,4,0,defences,10000,0,bastion,drill-hall,25,0,ground
 pulse-array,Pulse Array,usa,defence,fixed,heavy,,pulse-array,pulse-wave,,,900,1300,0,0,85,3500,0,4000,8,8,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
 vanishing-gun,Vanishing Gun,france,defence,fixed,heavy,,vanishing-gun,vanishing-shells,,stealth=28 buried=45,1500,1700,0,0,80,4500,0,5000,10,10,-10,defences,19000,0,harbour-command,war-hangar,25,0,ground
 iron-watch,Iron Watch,germany,defence,fixed,heavy,,iron-watch,watch-guns,,guards=38 shield_ms=1000 mends=100,1850,2500,0,0,85,3500,0,4000,8,8,-20,defences,24000,0,harbour-command,radar-uplink,25,0,ground
 crystal-spire,Crystal Spire,pakistan,defence,fixed,heavy,,crystal-spire,,,aura=salt:38 returns=35 returns_m=62 mends=60,650,2300,0,0,50,3000,0,3000,6,6,0,defences,13000,0,harbour-command,barracks,25,0,ground
 windmill-coil,Windmill Coil,ukraine,defence,fixed,heavy,,windmill-coil,windmill-lightning,,,900,1200,0,0,110,3500,0,4000,8,8,20,defences,17000,0,harbour-command,barracks,25,0,ground
-winter-tower,Winter Tower,russia,defence,fixed,heavy,,winter-tower,cold-stream,,,950,1800,0,0,70,3500,0,4000,8,8,-10,defences,16000,0,bastion,drill-hall,25,0,ground
+winter-tower,Winter Tower,russia,defence,fixed,heavy,,winter-tower,cold-stream,,,850,1800,0,0,70,3500,0,4000,8,8,-10,defences,16000,0,bastion,drill-hall,25,0,ground
 firework-battery,Firework Battery,china,defence,fixed,heavy,,firework-battery,firework-rockets,,,900,1400,0,0,85,3500,0,4000,8,8,-5,defences,15000,0,bastion,drill-hall,25,0,ground
 pharos,Pharos,egypt,defence,fixed,heavy,,pharos,burning-mirror,,,1500,1800,0,0,170,4500,0,5000,10,10,-20,defences,22000,0,bastion,tech-works,25,0,ground
 tunnel-gun,Tunnel Gun,north-korea,defence,fixed,heavy,,tunnel-gun,tunnel-cannon,,tunnel,1000,2600,0,0,70,5500,0,6000,12,10,0,defences,17000,0,bastion,drill-hall,25,0,ground
