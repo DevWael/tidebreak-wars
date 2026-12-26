@@ -37,7 +37,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
-        var box = new Rect2(16, 12, WideCard, high);
+        var box = new Rect2(16, Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);

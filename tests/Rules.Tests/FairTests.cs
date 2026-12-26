@@ -55,9 +55,9 @@ public class FairTests
         foreach (MapPlan plan in MapFile.All)
         {
             var map = new Map(plan.Title);
-            int cell = map.High / 2 * map.Width + map.Wide / 3;
+            int cell = map.High / 2 * map.Width + map.Wide / 3, turned = Enumerable.Range(0, plan.Starts.Length).First(map.IsTurned);
             foreach (UnitType building in Catalogue.Standard.All.Where(t => t.IsBuilding))
-                Assert.Equal(map.Under(building, cell).Select(map.Mirror).Order(), map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
+                Assert.Equal(map.Under(building, cell).Select(map.Mirror).Order(), map.Under(building, map.Mirror(cell) + map.ShiftFor(building, turned)).Order());
         }
     }
 

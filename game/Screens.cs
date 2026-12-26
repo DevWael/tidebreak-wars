@@ -263,12 +263,12 @@ public partial class Screens(Main main, string folder) : Node
     private void LookAtFight(float zoom)
     {
         Snapshot now = _battle.Now;
-        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
+        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Sides.Own && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
         _battle.LookFrom(new Vector2(now.Place[unit].X, now.Place[unit].Z), zoom, 0);
     }
 
     private Vector2 Home { get { int home = _battle.Match.World.Map.Home(0, Mover.Land); return new(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f); } }
-    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && wanted(i)).DefaultIfEmpty(-1).First();
+    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Sides.Own && wanted(i)).DefaultIfEmpty(-1).First();
     private string TypeName(int i) => _battle.Match.World.Types[_battle.Now.Type[i]].Id;
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private Task Settle() => Frames(4);
