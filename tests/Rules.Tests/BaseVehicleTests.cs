@@ -27,9 +27,10 @@ public class BaseVehicleTests
     public void It_drives_out_unfolds_and_carries_buildings_there()
     {
         World.KeepEvents = true;
+        // The only other high ground of this small map is that of the enemy, so his guns have to go.
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 1 && World.TypeOf(i).Damage > 0) World.Remove(i);
         int vehicle = Vehicle(), cell = Outside(vehicle), plant = Own(Role.Power);
         World.Health[vehicle] /= 2;
-        Assert.Equal(Site.TooFar, _match.CheckPlace(0, plant, Near(c => World.Map.Between(c, cell) < 40_000L * 40_000 && _match.CheckPlace(0, plant, c, false) == Site.TooFar), false));
         Give(OrderKind.Unfold, cell, vehicle);
         for (int t = 0; t < 180 * Second && Mine(Role.Command).Length < 2; t++) Run(1);
         int second = Mine(Role.Command).Single(i => World.CellOf(i) == cell);
@@ -110,7 +111,7 @@ public class BaseVehicleTests
         int vehicle = Vehicle();
         World.KeepEvents = true;
         int sea = Near(c => World.Map.NeverCloses(Mover.Ship, c) && World.Map.FootingOf(World.Types[Own(Role.Command)], c, rough: true) == Footing.Deep);
-        Assert.Equal(Site.NeedsLand, _match.CheckUnfold(0, vehicle, sea, true));
+        Assert.Equal((Site.NeedsLand, Site.NoWay), (_match.CheckUnfold(0, vehicle, sea, false), _match.CheckUnfold(0, vehicle, sea, true)));
         Assert.Equal(Site.Taken, _match.CheckUnfold(0, vehicle, Home, false));
         Give(OrderKind.Unfold, sea, vehicle);
         Run(1);

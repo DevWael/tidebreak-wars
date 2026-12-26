@@ -4,13 +4,15 @@ namespace TidebreakWars.Rules;
 /// <param name="Unit">Its id.</param>
 /// <param name="Cell">The middle of the base.</param>
 /// <param name="Tries">How often it came to a stop too far away.</param>
-public readonly record struct Settler(int Unit, int Cell, bool Legs, int Tries);
+/// <param name="Again">When it tries once more.</param>
+/// <param name="Cautious">It does not go where the sea would catch it. The computers ask for that.</param>
+public readonly record struct Settler(int Unit, int Cell, bool Legs, int Tries, int Again, bool Cautious);
 
 // The base vehicle: a factory makes it, it drives anywhere, unfolds into a base building, and folds up again.
 public sealed partial class Match
 {
     private const int UnfoldWithin = 7_000, StopsWithin = 26_000; // mm from the middle of the place: there it unfolds at once, or when it can get no nearer
-    private const int MostTries = 4;
+    private const int MostTries = 4, TryEvery = 3 * Tide.TicksPerSecond;
 
     /// <summary>The base vehicles that have an order to unfold.</summary>
     public readonly List<Settler> Settlers = [];
@@ -61,8 +63,8 @@ public sealed partial class Match
         bool legs = order.Legs && WantsLegs(type, order.Cell);
         Forget(World.IdOf(slot));
         if (CheckUnfold(order.Player, slot, order.Cell, legs) != Site.Fine) { Tell(EventKind.Refused, order.Player, type); return; }
-        Settlers.Add(new Settler(World.IdOf(slot), order.Cell, legs, 0));
-        if (FarFrom(slot, type, order.Cell) > UnfoldWithin) Drive(slot, order.Cell);
+        Settlers.Add(new Settler(World.IdOf(slot), order.Cell, legs, 0, World.Tick + TryEvery, order.Cautious));
+        if (FarFrom(slot, type, order.Cell) > UnfoldWithin) Drive(slot, order.Cell, order.Cautious);
     }
 
     private void FoldUp(Command order)
@@ -86,7 +88,7 @@ public sealed partial class Match
 
     private void Forget(int id) => Settlers.RemoveAll(s => s.Unit == id);
 
-    private void Drive(int slot, int cell) => World.Give(new Command(World.Player[slot], OrderKind.Move, cell, -1, [World.IdOf(slot)]));
+    private void Drive(int slot, int cell, bool cautious) => World.Give(new Command(World.Player[slot], OrderKind.Move, cell, -1, [World.IdOf(slot)], cautious));
 
     private long FarFrom(int slot, int type, int cell)
     {
@@ -107,7 +109,8 @@ public sealed partial class Match
             if (far > UnfoldWithin && !stands || World.IsStunned(slot)) continue;
             if (far > (stands && one.Tries > 0 ? StopsWithin : UnfoldWithin))
             {
-                if (one.Tries < MostTries) { Settlers[n] = one with { Tries = one.Tries + 1 }; Drive(slot, one.Cell); continue; }
+                if (World.Tick < one.Again) continue;
+                if (one.Tries < MostTries) { Settlers[n] = one with { Tries = one.Tries + 1, Again = World.Tick + TryEvery }; Drive(slot, one.Cell, one.Cautious); continue; }
                 Settlers.RemoveAt(n);
                 Tell(EventKind.Refused, player, type);
                 continue;
@@ -148,6 +151,6 @@ public sealed partial class Match
 
     private void AddSettlers(ref Hash hash)
     {
-        foreach (Settler one in Settlers) { hash.Add((long)one.Unit << 32 | (uint)one.Cell); hash.Add(one.Tries << 1 | (one.Legs ? 1 : 0)); }
+        foreach (Settler one in Settlers) { hash.Add((long)one.Unit << 32 | (uint)one.Cell); hash.Add((long)one.Again << 32 | (uint)(one.Tries << 2 | (one.Legs ? 2 : 0) | (one.Cautious ? 1 : 0))); }
     }
 }
