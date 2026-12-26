@@ -252,7 +252,6 @@ public sealed partial class Builder
         int turrets = Count(_turret), hangars = Count(_hangar);
         if (!guarding && turrets < (Me.Money > Rich && !_growing ? MostTurrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
-        if (_presses && Missing() is >= 0 and var missing) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[missing].Power < 0 ? _plant : missing); return; }
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         // An army for what it has to guard comes before more to guard.
@@ -387,7 +386,7 @@ public sealed partial class Builder
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
-            if (_presses) score = score * (unit.IsDrone ? Knob(14, 100) : Arrives(unit)) / 100;
+            if (_presses) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
@@ -542,7 +541,7 @@ public sealed partial class Builder
             long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
-            if (_presses && type.IsCore) worth *= Knob(6, 2);
+            if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
             worth -= Flak(from, at) * 6L / 10 / Math.Max(1, ready.Length);
             if (worth > most) (most, best) = (worth, enemy);
         }
@@ -754,7 +753,7 @@ public sealed partial class Builder
             if (free.Length > 0) Give(OrderKind.AttackMove, goal, free);
             return;
         }
-        if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb && !(_presses && Knob(15, 0) == 1)) return; // then they go with the tanks
+        if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;

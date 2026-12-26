@@ -1,17 +1,16 @@
 namespace TidebreakWars.Rules;
 
-// Matches of more than two players come to an end because computers finish what they begin. Four things do it: an army goes
-// as one and nobody follows alone, it takes the roads that the sea never covers at every tide, it grows with the match, and
-// an enemy who is nearly out comes before all others. Easy knows nothing of this.
+// Matches of more than two players come to an end because computers finish what they begin: an army goes as one and nobody
+// follows alone, it takes the roads that the sea never covers at every tide, only those go far who are quick enough, and an
+// enemy who is nearly out comes before all others. Easy knows nothing of this, and nobody does in a match of two.
 public sealed partial class Builder
 {
-    internal static int[] Knobs = (Environment.GetEnvironmentVariable("KNOBS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
-    internal static int Knob(int n, int normal) => Knobs.Length > n && Knobs[n] >= 0 ? Knobs[n] : normal;
-    private static int MostRaiders => Knob(0, 6);              // more of them would be missing in the army
+    private const int MostRaiders = 6;              // more of them would be missing in the army. Without raids matches are four minutes longer
     private const int Follows = 6;                  // strength of a group that may follow an army that is out there
 
-    /// <summary>The largest army that it waits for: it grows with the match, because those of the others do too.</summary>
-    private int LargestFirst => !_presses ? 30 : Math.Clamp(_world.Tick / Minute * 2, 30, Knob(4, 50));
+    private const int Largest = 30;                 // strength of the largest army that it waits for at home
+    private const int Enough = 50, Patience = 3 * Minute; // strength at the assembly with which it attacks whatever it expects, and how long it waits there
+    private const int LastFew = 4;                  // with so many players left the ways are long, and armies gather before they attack
 
     private int _waited;                            // tides in which it did not dare to attack
 
@@ -24,7 +23,7 @@ public sealed partial class Builder
         if (sea) return Math.Min(_army, feared);
         int own = Strength(_mine.Where(i => _role[i] is Post.Army or Post.Attacker && _world.Kind[i] != Mover.Ship && !_world.TypeOf(i).Jet));
         for (int n = 0; n < Math.Min(4, _waited); n++) feared = feared * 3 / 4;
-        return Math.Max(_habits.Attack * 2 / 3, Math.Min(LargestFirst, Math.Max(feared, own * (Knob(11, 0) == 1 && own * 2 >= feared * 3 ? 3 : 6) / 10)));
+        return Math.Max(_habits.Attack * 2 / 3, Math.Min(Largest, Math.Max(feared, own * 6 / 10)));
     }
 
     /// <summary>Whether a group is clearly stronger than all it expects at its rival. Then it goes for what decides the match.</summary>
@@ -49,7 +48,7 @@ public sealed partial class Builder
     {
         int fresh = Strength(ready);
         if (sea) return fresh >= Math.Min(6, needed);
-        return fresh >= needed || fresh >= Math.Max(Follows, needed / Knob(2, 3)) && size >= needed;
+        return fresh >= needed || fresh >= Follows && size >= needed;
     }
 
     /// <summary>How much more speaks for an enemy who is nearly out. Then it does not matter that others go for him too.</summary>
@@ -65,7 +64,7 @@ public sealed partial class Builder
     /// </summary>
     private int Dying(int player)
     {
-        if (Knob(13, 1) == 0 || _world.Tick < 8 * Minute || _world.Tick - LookedAt(HomeOf(player)) > 3 * Minute) return 0;
+        if (_world.Tick < 8 * Minute || _world.Tick - LookedAt(HomeOf(player)) > 3 * Minute) return 0;
         return KnownCores(player) > 2 ? 0 : player == _rival ? 450 : 150;
     }
 
@@ -83,20 +82,8 @@ public sealed partial class Builder
     /// <summary>What a slow unit is worth when its rival is far away, in percent: on a long way it comes last and alone.</summary>
     private int Arrives(UnitType unit) => _rival < 0 || unit.Speed >= Walk || Metres(Base, HomeOf(_rival)) < 400 ? 100 : Math.Max(40, unit.Speed * unit.Speed * 100 / (Walk * Walk));
 
-    /// <summary>
-    /// What it needs to make tanks and has lost, or -1. With some income that comes before one more extractor: on a large map
-    /// there is always a free vent, and money without a factory wins nothing.
-    /// </summary>
-    private int Missing()
-    {
-        if (Count(_extractor) < Knob(1, 4)) return -1;
-        foreach (int type in (ReadOnlySpan<int>)[_hangar, _match.Own(_player, Role.Tech)])
-            if (Count(type) + Queued(type) == 0 && _match.WhyNot(_player, type) == Lack.None) return type;
-        return -1;
-    }
-
     /// <summary>Whoever is still there takes over the vents of those who are out, two for each, so that the one who wins grows.</summary>
-    private int MoreExtractors => !_presses ? 0 : Knob(3, 2) * _match.Players.Count(p => p.Out);
+    private int MoreExtractors => !_presses ? 0 : 2 * _match.Players.Count(p => p.Out);
 
     /// <summary>Where the main body is that a few scattered ones should join, or -1 when they are enough by themselves or alone.</summary>
     private int Main(int[] group)
@@ -172,7 +159,7 @@ public sealed partial class Builder
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
-        if (strength >= Math.Clamp(FearedThere(), 15, Knob(8, 50)) || strength >= 10 && _world.Tick - _gatheredSince > Knob(9, 180) * Second)
+        if (strength >= Math.Clamp(FearedThere(), 15, Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;
@@ -183,13 +170,10 @@ public sealed partial class Builder
         return [.. part.Where(i => !_gathers[i])];
     }
 
-    /// <summary>Whether the way home is so long that a damaged unit does more where it is. Only a wreck turns round then.</summary>
-    private bool IsTooFar(int unit) => Knob(10, 0) == 1 && _world.Health[unit] >= _world.TypeOf(unit).Health * 12 && Far(_world.CellOf(unit), Base) > 500_000L * 500_000;
-
     /// <summary>What is left of an attack goes back to the assembly and comes again with the next, instead of falling one by one.</summary>
     private bool Regroups(int[] group)
     {
-        if (Knob(12, 1) == 0 || _assembly < 0 || _assemblyOf != _rival || Strength(group) >= 10 || !CanCross(_world.CellOf(group[0]), _assembly, group)) return false;
+        if (_assembly < 0 || _assemblyOf != _rival || Strength(group) >= 10 || !CanCross(_world.CellOf(group[0]), _assembly, group)) return false;
         foreach (int i in group) _gathers[i] = true;
         Give(OrderKind.AttackMove, _assembly, group, cautious: true);
         return true;
@@ -219,6 +203,7 @@ public sealed partial class Builder
         return [.. group.Except(afloat)];
     }
 
+    /// <summary>The start place that is nearest to a cell.</summary>
     private int StartNear(int cell)
     {
         int best = 0;
