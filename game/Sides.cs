@@ -62,7 +62,7 @@ public static class Sides
 
     // ---- Names ----
 
-    private static int[] PlayersOf(int side) => [.. Enumerable.Range(0, _setup.Players.Length).Where(p => SideOf(p) == side)];
+    public static int[] PlayersOf(int side) => [.. Enumerable.Range(0, _setup.Players.Length).Where(p => SideOf(p) == side)];
     public static Nation? NationOf(int player) => Nation.Find(_setup.Players[player].Country);
     /// <summary>The countries of a team, in the order of its players.</summary>
     public static Nation[] NationsOf(int side) => [.. PlayersOf(side).Select(NationOf).OfType<Nation>()];
@@ -75,6 +75,15 @@ public static class Sides
     {
         if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return $"Team {SignOf(side)}";
         return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{nation.Name} ({SignOf(side).ToString().ToLower()})" : nation.Name;
+    }
+
+    /// <summary>The country of a player. When others have it too, his team or his place stands behind it.</summary>
+    public static string PlayerName(int player)
+    {
+        int side = SideOf(player);
+        if (NationOf(player) is not { } nation) return $"Player {player + 1}";
+        int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
+        return same.Length == 1 ? nation.Name : same.Count(p => SideOf(p) == side) == 1 ? $"{nation.Name} ({SignOf(side).ToString().ToLower()})" : $"{nation.Name} (player {player + 1})";
     }
 
     /// <summary>The team at the start of a sentence: "The enemy" in a match of two.</summary>

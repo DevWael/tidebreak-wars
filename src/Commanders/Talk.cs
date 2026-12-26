@@ -174,7 +174,9 @@ public sealed class Talk
             case EventKind.Captured:
                 foreach (var foe in _enemies) if (e.Other == _viewer ? foe.Player == world.Player[e.Unit] : foe.Player == e.Other) Mark(foe.Player, e.Other == _viewer ? Cue.Deed : Cue.TookOurs, tick);
                 break;
-            case EventKind.SideOut: foreach (var foe in _enemies) if (foe.Side == e.Unit) Mark(foe.Player, Cue.Out, tick); break;
+            // Who fell before his team did has said goodbye already.
+            case EventKind.PlayerOut: foreach (var foe in _enemies) if (foe.Player == e.Unit) Mark(foe.Player, Cue.Out, tick); break;
+            case EventKind.SideOut: foreach (var foe in _enemies) if (foe.Side == e.Unit && Memory.First[foe.Player][(int)Cue.Out] < 0) Mark(foe.Player, Cue.Out, tick); break;
             case EventKind.BridgeDown: foreach (var foe in _enemies) if (Fresh(foe.Player, Cue.Fight, 30, tick)) Mark(foe.Player, Cue.LostBridge, tick); break;
         }
     }
