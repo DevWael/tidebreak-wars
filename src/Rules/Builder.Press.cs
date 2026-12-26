@@ -5,10 +5,13 @@ namespace TidebreakWars.Rules;
 // an enemy who is nearly out comes before all others. Easy knows nothing of this.
 public sealed partial class Builder
 {
+    internal static int[] Knobs = (Environment.GetEnvironmentVariable("KNOBS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+    private static int Knob(int n, int normal) => Knobs.Length > n && Knobs[n] >= 0 ? Knobs[n] : normal;
+    private static int MostRaiders => Knob(0, 6);              // more of them would be missing in the army
     private const int Follows = 6;                  // strength of a group that may follow an army that is out there
 
     /// <summary>The largest army that it waits for: it grows with the match, because those of the others do too.</summary>
-    private int LargestFirst => !_presses ? 30 : Math.Clamp(_world.Tick / Minute * 2, 30, 50);
+    private int LargestFirst => !_presses ? 30 : Math.Clamp(_world.Tick / Minute * 2, 30, Knob(4, 50));
 
     private int _waited;                            // tides in which it did not dare to attack
 
@@ -46,7 +49,7 @@ public sealed partial class Builder
     {
         int fresh = Strength(ready);
         if (sea) return fresh >= Math.Min(6, needed);
-        return fresh >= needed || fresh >= Math.Max(Follows, needed / 3) && size >= needed;
+        return fresh >= needed || fresh >= Math.Max(Follows, needed / Knob(2, 3)) && size >= needed;
     }
 
     /// <summary>How much more speaks for an enemy who is nearly out. Then it does not matter that others go for him too.</summary>
@@ -70,8 +73,20 @@ public sealed partial class Builder
     /// <summary>What a slow unit is worth when its rival is far away, in percent: on a long way it comes last and alone.</summary>
     private int Arrives(UnitType unit) => _rival < 0 || unit.Speed >= Walk || Metres(Base, HomeOf(_rival)) < 400 ? 100 : Math.Max(40, unit.Speed * unit.Speed * 100 / (Walk * Walk));
 
+    /// <summary>
+    /// What it needs to make tanks and has lost, or -1. With some income that comes before one more extractor: on a large map
+    /// there is always a free vent, and money without a factory wins nothing.
+    /// </summary>
+    private int Missing()
+    {
+        if (Count(_extractor) < Knob(1, 4)) return -1;
+        foreach (int type in (ReadOnlySpan<int>)[_hangar, _match.Own(_player, Role.Tech)])
+            if (Count(type) + Queued(type) == 0 && _match.WhyNot(_player, type) == Lack.None) return type;
+        return -1;
+    }
+
     /// <summary>Whoever is still there takes over the vents of those who are out, two for each, so that the one who wins grows.</summary>
-    private int MoreExtractors => !_presses ? 0 : 2 * _match.Players.Count(p => p.Out);
+    private int MoreExtractors => !_presses ? 0 : Knob(3, 2) * _match.Players.Count(p => p.Out);
 
     /// <summary>Where the main body is that a few scattered ones should join, or -1 when they are enough by themselves or alone.</summary>
     private int Main(int[] group)
