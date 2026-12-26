@@ -125,11 +125,34 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Exo Ranger: explosive shells, good against soldiers and light vehicles | The plan says that tanks beat them |
 | Volt Trooper: one arc to a second target, and a tank stands still for one second in six | Longer would have made two of them a wall |
 | Mesmer: three seconds of looking, ten seconds of rest for the one who was free | The player has to be able to answer |
-| Not every commander likes every helper | Before that Sky Troopers, Illusionists and Mesmers were in nearly every army |
-| The price of the Sky Trooper stays at 500 | They are useful on every map with cliffs, and the computer takes them always |
+| Not every commander likes every helper | Before that Illusionists and Mesmers were in nearly every army |
+| Volt Trooper: 430 health for 550, before 480 for 500. Stoker 400, before 350 | The Soviet Union won 58 of 100 against NATO |
+| Blade Dancer 480 health for 500, Frost Walker 520 for 500, Thunder Drummer 360 for 450, Sand Conjurer 240 for 500, Exo Ranger for 650, Shield Bearer 620 health and a gun of 54 damage | France, Russia, China, Egypt, the United States and Germany won 40 to 46% |
+| North Korea: boats 8% faster, before 10%. Sea Tigers 680, before 650 | It won 66%, also when it built no Moles |
 | Others cannot follow the Frost Walker over his ice | That is the idea of the Icebreaker in 29c |
 
-@@MEASURED@@
+**Measured** on December 26, 2026, in the same way as 29a: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country (`countries 100 Medium plain why`). One result can be 5 points off, and several are from before the last changes to other countries.
+
+| Country | Wins | Its own warrior, in how many of 100 matches |
+| --- | --- | --- |
+| United States | 48% | Exo Ranger 99 |
+| France | 54% | Blade Dancer 99 |
+| Germany | 50% | Shield Bearer 100 |
+| Pakistan | 57% | Summit Guard 100 |
+| Ukraine | 54% | Wind Rider 64 |
+| Russia | 52% | Frost Walker 100 |
+| China | 50% | Thunder Drummer 55 |
+| Egypt | 54% | Sand Conjurer 68 |
+| North Korea | 50% | Mole 72 |
+| Iran | 52% | Falconer 83 |
+
+- **The unions:** the Soviet Union won 51 of 100, NATO 46, and 3 were not finished. That was before the last changes to five of the countries; the shared units are the same.
+- **How often each of the shared ones is built,** in 100 matches of one country: Sky Trooper 100, Longshot 19 to 65, Illusionist 60 to 63, Volt Trooper 99 to 100, Stoker 54 to 73, Mesmer 63 to 66.
+- **What they do in one match:** 70 to 160 jumps and climbs of a NATO country, 5 tunnels of North Korea, 4 to 6 copies, one storm of Egypt, one crew taken over.
+- **Not as wished:** Sky Troopers and Volt Troopers are in every army, as riflemen are, though only two to four at a time among 20 or more units. Six countries build their own warrior in nearly every match. A match between Soviet armies lasts about 40 minutes, one between NATO armies 34.
+- **Speed:** eight computers on Medium, 20 minutes with bases: 0.56 ms a tick, 0.61 without the warriors, both measured side by side. 99% stay below 3.1 ms in both.
+- **The expected fingerprint** of the crowd test did not change: nobody in it is new.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet; they were only measured.
 
 ## 29c. Tanks and vehicles
 
