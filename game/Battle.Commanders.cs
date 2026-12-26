@@ -30,6 +30,7 @@ public partial class Battle
         bool off = Settings.CommanderTalk == CommanderTalk.Off;
         var moment = new TalkMoment(_time - _heard, Speed, !off && Spoken == null && !_sounds.Voices.IsAnnouncing && _time - _narrated > AfterNarrator, !IsAlarmed);
         _heard = _time;
+        if (Match.Survival != null) return; // they talk of a base and of vents, and the waves have none. And there is news enough
         if (Now.Winner >= 0)
         {
             int before = Said.At.Count > 0 ? Now.Tick - Said.At[^1] : int.MaxValue;

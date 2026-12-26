@@ -313,6 +313,7 @@ public partial class Battle
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 _sounds.Voices.Announce(down ? "bridge_down" : "bridge_up");
                 break;
+            case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;

@@ -146,6 +146,7 @@ public partial class Main
             await Saved();
             if (!IsInstanceValid(this) || !IsInsideTree()) return false;
             wait.QueueFree();
+            if (_battle == battle) KeepWaves(battle);
         }
         return wrong == null || await AskToLose(wrong);
     }
@@ -193,7 +194,7 @@ public partial class Main
                 if (stays && before != null && _battle == before) before.Paused = paused;
             }
 
-            async Task Both() { await save; await Saved(); }
+            async Task Both() { await save; await Saved(); if (before != null && _battle == before) KeepWaves(before); }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
         finally

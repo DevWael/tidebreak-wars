@@ -12,7 +12,7 @@ public enum Act
     // Stances
     Aggressive, Guard, HoldGround, HoldFire,
     // Match
-    Freeze, Slower, Faster, TidePreview, HealthBars, HideScreen, Picture, QuickSave, QuickLoad,
+    Freeze, Slower, Faster, TidePreview, HealthBars, HideScreen, Picture, QuickSave, QuickLoad, NextWave,
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
@@ -107,6 +107,7 @@ public static class Keys
         [Act.Picture] = new("Save a picture", Key.F12, default),
         [Act.QuickSave] = new("Quick save", new(Key.S, Ctrl: true), Key.F5, "There is one quick save, and a new one takes its place"),
         [Act.QuickLoad] = new("Quick load", new(Key.O, Ctrl: true), Key.F9, "Back to the quick save. What is played now is saved by itself before that"),
+        [Act.NextWave] = new("Call the next wave", Key.Enter, Key.KpEnter, "Survival only. What is left of the break is paid"),
         [Act.ScrollLeft] = new("Scroll left", Key.Left, default),
         [Act.ScrollRight] = new("Scroll right", Key.Right, default),
         [Act.ScrollUp] = new("Scroll up", Key.Up, default),
