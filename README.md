@@ -59,7 +59,7 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 **The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. MORE PLAYERS there makes it a match of up to eight: friends and enemies, each with a country, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
-![The match set-up: ten countries, five shores, the computer and the rules of the match](design/shots/start.jpg)
+![The match set-up: ten countries, the shores, the computer and the rules of the match](design/shots/start.jpg)
 
 Every country has its own paint, and its flag flies over its base. Your marks are plain blue; those of the enemy are red with dark bars, and diamonds on the small map.
 
@@ -78,7 +78,7 @@ Every country also has a weapon of its own: rods from orbit, three missiles from
 There are two kinds of match:
 
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
-- **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 8 to 10 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
+- **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 6 to 8 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
 **Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time. An army has no limit, with money or without.
 

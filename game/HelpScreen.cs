@@ -83,7 +83,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Step(1, Of(Role.Raider), "Look", "Clouds lie over the land. Send fast units out to find the vents.");
             Step(2, Of(Role.Tank), "Hold", "Stand on a vent for 6 seconds. It earns a point a second for you.");
             Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), "Change", (tide.Speed switch { SeaSpeed.LowWater => "Without a Flood tanks come instead of ships.", SeaSpeed.HighWater => "Without an Ebb ships come instead of tanks.", _ => "At Flood ships take over from the tanks." }) + " New units come every 30 seconds.");
-            Step(4, Of(Role.Extractor), "Win", "The first side to 1,000 points wins, after 8 to 10 minutes.");
+            Step(4, Of(Role.Extractor), "Win", "The first side to 1,000 points wins, after 6 to 8 minutes.");
         }
 
         void Step(int number, UnitType type, string name, string text)
