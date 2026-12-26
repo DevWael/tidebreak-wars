@@ -10,7 +10,7 @@ mkdir -p "$folder"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 n=0
-for part in ${PARTS:-home,start,help,keys,credits,record,record-empty,record-delete,graphics,video,sound,controls,loading,strike,place base,structures,unit,army fleet,pause,options,victory,defeat,victory-best}; do
+for part in ${PARTS:-home,start,help,keys,credits,record,record-empty,record-delete,graphics,video,sound,controls,loading,strike,place saves,saves-other,saves-delete,saves-empty,home-continue,match-keys base,structures,unit,army fleet,pause,saves-name,options,victory,defeat,victory-best}; do
     n=$((n + 1)); mkdir -p "$work/$n"
     XDG_DATA_HOME="$work/$n" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-280}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" --audio-driver Dummy --fixed-fps 15 \
         --rendering-method "${METHOD:-forward_plus}" --windowed --resolution "$size" -- --rough "--screens=$folder" "--only=$part" "$@" > "$folder/log-$n.txt" 2>&1 &

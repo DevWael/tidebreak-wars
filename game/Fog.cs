@@ -90,6 +90,16 @@ public sealed partial class Fog : Node
     /// <summary>Shows the end of all fading at once.</summary>
     public void Settle() => Fade(100);
 
+    /// <summary>For a loaded match: what the player knows is there at once, on the minimap too.</summary>
+    public void ShowNow(Snapshot now)
+    {
+        Read(now);
+        Settle();
+        while (_painting) PaintMore();
+        PaintMap();
+        while (_painting) PaintMore();
+    }
+
     /// <summary>How well a place is known as it is drawn, 0 to 1. For what appears together with its ground.</summary>
     public float FoundAt(Vector3 place) => _found[Cell(place)];
     /// <summary>How much a place is in sight as it is drawn, 0 to 1.</summary>

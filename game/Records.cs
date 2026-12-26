@@ -24,7 +24,7 @@ public static class Records
     public static Best[] Save(Battle battle)
     {
         if (Settings.Recording == Recording.Off || battle.Match.Winner < 0 || battle.Match.Setup.Players[Battle.Player].Computer != null) return [];
-        Best[] news = Book.Add(PlayedMatch.Of(battle.Match, Battle.Player, [battle.Course.MostVents(0), battle.Course.MostVents(1)], DateTime.UtcNow, Main.Version, battle.OrdersGiven));
+        Best[] news = Book.Add(PlayedMatch.Of(battle.Match, Battle.Player, [battle.Course.MostVents(0), battle.Course.MostVents(1)], DateTime.UtcNow, Main.Version, battle.OrdersGiven, battle.Id, battle.WentBack));
         if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
         return Settings.Recording == Recording.Quiet ? [] : news;
     }

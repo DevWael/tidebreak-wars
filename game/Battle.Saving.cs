@@ -1,0 +1,244 @@
+using System.Diagnostics;
+using System.Reflection;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+/// <summary>A battle between two ticks, ready to be written: the match, what the screen remembers, and the facts for the list of saves.</summary>
+public sealed record SavedMoment(SaveHead Head, byte[] Match, byte[] Screen);
+
+// Saving and loading. The match is saved by the task that runs the rules, just before a tick, so nobody can step or give an
+// order meanwhile. What belongs to the screen is taken at the same moment by the main thread.
+public partial class Battle
+{
+    public MatchState State { get; }
+    /// <summary>The number of this match. All its saves have it, so that it counts once in the record.</summary>
+    public string Id { get; }
+    /// <summary>How often the player went back to an earlier moment of this match.</summary>
+    public int WentBack { get; }
+    /// <summary>A person plays it, and nobody has won yet.</summary>
+    public bool CanSave => !_demo && !Now.Open && !_done;
+    /// <summary>It has a winner. The task that writes saves asks this too.</summary>
+    public bool IsOver => Volatile.Read(ref _done);
+    /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
+    public bool WorthSaving => CanSave && (Now.Tick - _firstTick >= 10 * Tide.TicksPerSecond || OrdersGiven != _firstOrders);
+    /// <summary>How long the last save held up the main thread, in ms.</summary>
+    public double SaveCost { get; private set; }
+
+    /// <summary>The hint about the first water was given.</summary>
+    public bool TideSaid { get; set; }
+    /// <summary>The ids of the units that the player had at the start, for the hints.</summary>
+    public HashSet<int>? FirstUnits { get; set; }
+
+    /// <summary>A quick save or a quick load is wanted.</summary>
+    public event Action<Act>? SaveWanted;
+
+    private BattleMemory? _memory; // of a loaded match, until it is on the screen
+    private int _firstTick, _firstOrders;
+    private TaskCompletionSource<SavedMoment?>? _wanted;
+    private SavePicture? _picture;
+
+    /// <summary>Takes hold of the next moment between two ticks, also while the match stands still. Two who ask at the same time get the same one.</summary>
+    /// <returns>Nothing when the match has ended before that.</returns>
+    public Task<SavedMoment?> Capture()
+    {
+        if (_done || !IsInsideTree()) return Task.FromResult<SavedMoment?>(null);
+        if (_step.IsFaulted) return Task.FromException<SavedMoment?>(_step.Exception!);
+        return (_wanted ??= new TaskCompletionSource<SavedMoment?>(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+    }
+
+    /// <summary>A small picture of the battlefield as the player sees it, without panels. Empty where nothing can be drawn.</summary>
+    public Task<byte[]> TakePicture()
+    {
+        long start = Stopwatch.GetTimestamp();
+        if (_picture == null) AddChild(_picture = new SavePicture());
+        Task<byte[]> picture = _picture.Take(Camera);
+        PictureCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        return picture;
+    }
+    public double PictureCost { get; private set; }
+
+    // Only when the last tick is over. First comes the save, when somebody wants one, and then the tick.
+    private void StartStep(bool tick)
+    {
+        TaskCompletionSource<SavedMoment?>? wanted = _wanted;
+        if (wanted == null) { if (tick) _step = Task.Run(Match.Step); return; }
+        _wanted = null;
+        long start = Stopwatch.GetTimestamp();
+        SaveHead? head = null;
+        byte[] screen = [];
+        try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
+        catch (Exception problem) { wanted.SetException(problem); }
+        _step = Task.Run(() =>
+        {
+            // Whatever goes wrong with the save, the match goes on.
+            if (head != null)
+                try { wanted.SetResult(new SavedMoment(head, State.Save(), screen)); }
+                catch (Exception problem) { wanted.SetException(problem); }
+            if (tick) Match.Step();
+        });
+        SaveCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    /// <summary>A save while no tick comes: in a menu, or while the match stands still.</summary>
+    private void SaveStandingStill()
+    {
+        if (_wanted == null || !_step.IsCompleted) return;
+        CheckStep();
+        // One tick more is ready than the screen shows. Its events have to be seen before the save, or they would be lost. When
+        // it was the last one the result is told in the loaded match.
+        if (Match.World.Tick != Now.Tick && Match.Winner < 0) { ShowTick(); _sinceTick = Math.Max(0, _sinceTick); }
+        StartStep(false);
+    }
+
+    // A fault in the rules stops the match. Whoever waits for a save hears of it, or he would wait for ever.
+    private void CheckStep()
+    {
+        if (!_step.IsFaulted) return;
+        _wanted?.TrySetException(_step.Exception!);
+        _wanted = null;
+        throw _step.Exception!;
+    }
+
+    private void DropCapture()
+    {
+        _wanted?.TrySetResult(null);
+        _wanted = null;
+    }
+
+    /// <summary>The first look at the match. A loaded one can have events that nobody has seen yet, and they stay for the first tick.</summary>
+    private void ReadFirst()
+    {
+        Event[] unseen = _memory == null ? [] : [.. Match.World.Events];
+        Now.Read(Match);
+        _before.Read(Match);
+        Match.World.Events.AddRange(unseen);
+    }
+
+    /// <summary>What the screen has to remember. It holds the living things themselves, so write it before anything goes on.</summary>
+    internal BattleMemory Remember()
+    {
+        return new BattleMemory
+        {
+            Focus = _focus, ZoomTo = _zoomTo, Zoom = _zoom, WantedZoom = _wantedZoom, Yaw = _yaw, Bookmarks = _bookmarks,
+            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab,
+            Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
+            OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
+            SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
+            Course = Course, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, FirstUnits = FirstUnits,
+        };
+
+        WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
+    }
+
+    /// <summary>
+    /// Puts back what the screen remembered. The match then stands still, however it was saved: whoever loads one has to find
+    /// his way about first, and in a battle seconds count. He can look around and give orders, and the key for the pause lets
+    /// it go on. The screen says so.
+    /// </summary>
+    private void Recall(BattleMemory memory)
+    {
+        (_focus, _zoomTo, _zoom, _wantedZoom, _yaw) = (memory.Focus, memory.ZoomTo, memory.Zoom, memory.WantedZoom, memory.Yaw);
+        memory.Bookmarks.CopyTo(_bookmarks, 0);
+        Selected.UnionWith(memory.Selected);
+        memory.Groups.CopyTo(_groups, 0);
+        (Subgroup, OpenTab) = (memory.Subgroup, memory.OpenTab);
+        Wait(_orders, memory.Orders);
+        Wait(_planned, memory.Planned);
+        (Planning, _letGo, _steered) = (memory.Planning, memory.LetGo, memory.Steered);
+        (OrdersGiven, _lastOrder, LongestWait) = (memory.OrdersGiven, memory.LastOrder, memory.LongestWait);
+        (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
+        memory.FieldSeen.CopyTo(_fieldSeen, 0);
+        (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
+        // The view stays as it was, also when the settings have changed since.
+        (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
+        (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
+        _started = true; // no welcome a second time
+        Frozen = Match.Winner < 0;
+        _sinceTick = TickLength; // the first tick comes at once when it goes on
+        Fog?.ShowNow(Now);
+        _memory = null;
+
+        void Wait(List<Command> orders, WaitingOrder[] waiting)
+        {
+            foreach (WaitingOrder one in waiting)
+            {
+                orders.Add(one.Order);
+                if (one.Step is not { } step) continue;
+                _notes[one.Order] = step;
+                Step.GoOnAfter(step.Id);
+            }
+        }
+    }
+
+    /// <summary>A message about saving, in the middle of the screen.</summary>
+    public void Tell(string text, bool trouble = false) => Announce(text, trouble ? Look.Danger : new Color("dce7ec"));
+
+    // ---- What is not kept ----
+
+    private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself";
+
+    /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
+    internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
+    {
+        [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
+        [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Seed")] = Made, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
+        [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match always stands still at first", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
+        [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
+        [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
+        [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
+        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
+        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
+        [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
+        [(typeof(Battle), "Aiming")] = Hand, [(typeof(Battle), "AimPlace")] = Hand, [(typeof(Battle), "AimPlaces")] = Hand, [(typeof(Battle), "AimClicks")] = Hand, [(typeof(Battle), "Pending")] = Hand, [(typeof(Battle), "_pendingStays")] = Hand,
+        [(typeof(Battle), "DragBox")] = Hand, [(typeof(Battle), "Pointer")] = Hand, [(typeof(Battle), "HoverUnit")] = Hand, [(typeof(Battle), "PointerOnScreen")] = Hand, [(typeof(Battle), "_leftDown")] = Hand, [(typeof(Battle), "_rightDown")] = Hand,
+        [(typeof(Battle), "_formation")] = Hand, [(typeof(Battle), "_formationEnd")] = Hand, [(typeof(Battle), "_dragging")] = Hand, [(typeof(Battle), "_turning")] = Hand, [(typeof(Battle), "_bothDown")] = Hand, [(typeof(Battle), "_swallow")] = Hand,
+        [(typeof(Battle), "_lastKey")] = Hand, [(typeof(Battle), "_lastKeyTime")] = Hand, [(typeof(Battle), "LastOrder")] = "only the self-test asks for it",
+        [(typeof(Battle), "_notes")] = "each waiting order is saved together with its step",
+        [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short,
+        [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
+        [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
+        [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
+        [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
+        [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
+        [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
+        [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
+        [(typeof(Alerts), "battle")] = Made,
+    };
+
+    /// <summary>For the self-test: what somebody has added to the screen without thinking of the saves, and what is wrong with the list above.</summary>
+    internal static string[] Forgotten()
+    {
+        var wrong = new List<string>();
+        foreach ((Type owner, Type memory) in (ReadOnlySpan<(Type, Type)>)[(typeof(Battle), typeof(BattleMemory)), (typeof(Alerts), typeof(AlertsMemory)), (typeof(OrderBook), typeof(BattleMemory))])
+        {
+            string[] kept = [.. memory.GetFields().Select(f => f.Name)], fields = [.. FieldsOf(owner).Select(NameOf)];
+            foreach (string field in fields)
+                if (!NotKept.ContainsKey((owner, field)) && !kept.Contains(Plain(field))) wrong.Add($"{owner.Name}.{field} is not in {memory.Name}, and Battle.NotKept does not say why");
+            foreach ((Type of, string field) in NotKept.Keys) if (of == owner && !fields.Contains(field)) wrong.Add($"{owner.Name}.{field} in Battle.NotKept does not exist");
+            if (owner != typeof(OrderBook)) foreach (string field in kept) if (!fields.Any(f => Plain(f) == field)) wrong.Add($"{memory.Name}.{field} belongs to no field of {owner.Name}");
+        }
+        return [.. wrong];
+    }
+
+    /// <summary>For the self-test: fields that the memory has but does not fill with what the battle holds.</summary>
+    internal string[] Unfilled()
+    {
+        BattleMemory memory = Remember();
+        return [.. from field in FieldsOf(typeof(Battle))
+                   where !NotKept.ContainsKey((typeof(Battle), NameOf(field)))
+                   let kept = typeof(BattleMemory).GetField(Plain(NameOf(field)))
+                   where kept?.FieldType == field.FieldType && !Equals(kept.GetValue(memory), field.GetValue(this))
+                   select NameOf(field)];
+    }
+
+    private static FieldInfo[] FieldsOf(Type type) => type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+    // "Winner" for the field behind a property or a parameter of the class, and otherwise the name as it stands in the code.
+    private static string NameOf(FieldInfo field) => field.Name.StartsWith('<') ? field.Name[1..field.Name.IndexOf('>')] : field.Name;
+    private static string Plain(string name) => name.StartsWith('_') ? char.ToUpper(name[1]) + name[2..] : name;
+}

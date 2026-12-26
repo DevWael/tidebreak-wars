@@ -212,6 +212,16 @@ public sealed partial class Demo : Control
                     Look.Plain(this, plate.Position + new Vector2(62, 43), "LOCK DOWN", 28, on ? Menu.Dark : Menu.Ink, font: Look.Title);
                     Says(on ? "On: units use it when they see fit" : "Off: units wait for your order");
                     break;
+                case Habit.AutoSave:
+                    for (int n = 0; n < 5; n++)
+                    {
+                        // The five that are kept, the newest at the right.
+                        var one = new Rect2(middle.X - 240 + n * 98, 40, 88, 56);
+                        Look.Part(this, one, new Color("0b1d28", 0.94f), on ? Menu.Gold : Menu.Quiet, 2);
+                        Look.Plain(this, one.Position + new Vector2(44, 37), $"{3 + n * 3}:00", 24, on ? Menu.Gold : Menu.Quiet, HorizontalAlignment.Center, Look.Title);
+                    }
+                    Says(on ? "On: every three minutes of play" : "Off: only when you leave the match");
+                    break;
                 case Habit.BrightFlashes: Says(on ? "On: a white screen" : "Off: a faint flash"); break;
             }
         }

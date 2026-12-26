@@ -13,7 +13,8 @@ public partial class Battle
     /// <summary>The group that was made last, and when. Its tab lights up.</summary>
     public (int Number, double At) GroupMade { get; private set; } = (-1, -10);
     public double Seconds => _time;
-    private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
+    internal const int MostGroups = 10;
+    private readonly HashSet<int>?[] _groups = new HashSet<int>?[MostGroups];
 
     /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
     private void Group(int number, bool save, bool add, bool jump)

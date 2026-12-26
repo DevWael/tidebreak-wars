@@ -12,7 +12,7 @@ public enum Act
     // Stances
     Aggressive, Guard, HoldGround, HoldFire,
     // Match
-    Freeze, Slower, Faster, TidePreview, HealthBars, HideScreen, Picture,
+    Freeze, Slower, Faster, TidePreview, HealthBars, HideScreen, Picture, QuickSave, QuickLoad,
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
@@ -103,6 +103,8 @@ public static class Keys
         [Act.HealthBars] = new("Health bars on all units", new(Key.Space, Shift: true), default),
         [Act.HideScreen] = new("Hide the panels", Key.End, Key.Backspace),
         [Act.Picture] = new("Save a picture", Key.F12, default),
+        [Act.QuickSave] = new("Quick save", new(Key.S, Ctrl: true), Key.F5, "There is one quick save, and a new one takes its place"),
+        [Act.QuickLoad] = new("Quick load", new(Key.O, Ctrl: true), Key.F9, "Back to the quick save. What is played now is saved by itself before that"),
         [Act.ScrollLeft] = new("Scroll left", Key.Left, default),
         [Act.ScrollRight] = new("Scroll right", Key.Right, default),
         [Act.ScrollUp] = new("Scroll up", Key.Up, default),
@@ -201,5 +203,9 @@ public static class Keys
             string[] saved = file.GetValue("keys", act.ToString(), "").AsString().Split(' ');
             if (saved.Length == 2 && Combo.Read(saved[0], out Combo first) && Combo.Read(saved[1], out Combo second)) (_set[act][0], _set[act][1]) = (first, second);
         }
+        // A later version can bring a new action whose first key the player has given to something else. His choice counts.
+        Combo[] own = [.. _info.Keys.Where(a => !IsStandard(a)).SelectMany(a => _set[a]).Where(c => c.Code != Key.None)];
+        foreach (Act act in _info.Keys.Where(IsStandard).ToArray())
+            for (int n = 0; n < 2; n++) if (own.Contains(_set[act][n])) _set[act][n] = default;
     }
 }

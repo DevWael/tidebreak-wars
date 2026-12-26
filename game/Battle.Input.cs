@@ -165,6 +165,7 @@ public partial class Battle
             case Act.HealthBars: Settings.Set(Habit.HealthBars, !Settings.Has(Habit.HealthBars)); break;
             case Act.HideScreen: HudHidden = !HudHidden; break;
             case Act.Picture: SavePicture(); break;
+            case Act.QuickSave or Act.QuickLoad: SaveWanted?.Invoke(act); break;
             case >= Act.View1 and <= Act.View4: if (_bookmarks[act - Act.View1] is { } saved) LookAt(new Vector2(saved.X, saved.Z)); break;
             case Act.Structures: OpenPage(Tab.Structures); break;
             case Act.Support: OpenPage(Tab.Defences); break;

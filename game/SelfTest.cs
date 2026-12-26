@@ -87,6 +87,9 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
+        if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
+        if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
@@ -122,12 +125,12 @@ public partial class SelfTest(Main main) : Node
         if (Wants("settings")) { await Tap(Key.Escape); await CheckControls(battle); await CheckGraphicsSettings();
             if (Wants("bases"))
             {
-                await Press("Leave the match");
+                await Leave();
                 await Press("PLAY");
                 await PressRule("With bases");
                 await CheckBases();
             }
-            else await Press("Leave the match");
+            else await Leave();
             await CheckSpeedTest(battle);
         }
         CheckErrors();
@@ -1053,7 +1056,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-sea-in-match");
         Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
         await Press("Back");
-        await Press("Leave the match");
+        await Leave();
         await Press("PLAY");
         await Press("Change rules");
         await Frames(2);
@@ -1219,7 +1222,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Play again");
         await Begun();
         await Tap(Key.Escape);
-        await Press("Leave the match");
+        await Leave();
         await Frames(3);
         Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1 && Says("0 won, 1 lost"));
         await Press("YOUR RECORD");
@@ -1623,10 +1626,12 @@ public partial class SelfTest(Main main) : Node
     {
         private readonly List<string> _seen = [];
         public string[] Seen { get { lock (_seen) return [.. _seen]; } }
+        /// <summary>An error with these words is made on purpose.</summary>
+        public string? Meant { get; set; }
 
         public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
         {
-            if (errorType == (int)ErrorType.Warning) return;
+            if (errorType == (int)ErrorType.Warning || Meant is { } meant && (rationale + code).Contains(meant)) return;
             lock (_seen) _seen.Add($"{(rationale.Length > 0 ? rationale : code)} ({file}:{line})");
         }
     }
@@ -1670,6 +1675,14 @@ public partial class SelfTest(Main main) : Node
 
     private static void Button(Vector2 at, MouseButton button, bool down, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false) => Input.ParseInputEvent(new InputEventMouseButton
         { DoubleClick = twice && down, Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });
+
+    /// <summary>Leaves the match from the pause screen. It is saved first, and that takes some frames.</summary>
+    private async Task Leave()
+    {
+        await Press("Leave the match");
+        await Until(() => Find<HomeScreen>(main).Any(), 300);
+        await Frames(2);
+    }
 
     /// <summary>Clicks a button of a menu by its text.</summary>
     private Task Press(string text) => Click(FindButton(main, text)!.GetGlobalRect().GetCenter(), MouseButton.Left);

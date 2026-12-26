@@ -20,8 +20,6 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     private Hint? _hint;
     private double _asked = -1, _tideUntil = -1, _byeUntil = -1;
-    private bool _tideSaid;
-    private HashSet<int>? _start;
 
     public float Bottom { get; private set; }
     /// <summary>What it says now, for the self-test.</summary>
@@ -56,14 +54,14 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock < _byeUntil) return _hint;
         Catalogue types = Battle.Match.World.Types;
         // The first water is worth more than the next building.
-        if (!_tideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { _tideSaid = true; _tideUntil = Clock + TideStays; }
+        if (!Battle.TideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { Battle.TideSaid = true; _tideUntil = Clock + TideStays; }
         if (Clock < _tideUntil) return new Hint("The sea comes back", $"Select the tanks on the sand and press {Keys.Name(Act.Retreat)}: they drive to safe ground. The others drown.");
 
         int tank = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Role == Role.Tank, -1); // the tank of his union or his country
         if (tank < 0) return null;
         // Some units are there from the start. The first one that the player made counts.
-        _start ??= [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] == Battle.Player).Select(i => now.Id[i])];
-        if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !_start.Contains(now.Id[i])))
+        Battle.FirstUnits ??= [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] == Battle.Player).Select(i => now.Id[i])];
+        if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !Battle.FirstUnits.Contains(now.Id[i])))
         {
             Settings.Set(Habit.Hints, false);
             _byeUntil = Clock + ByeStays;

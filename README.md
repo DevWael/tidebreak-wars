@@ -32,6 +32,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
+| [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
@@ -99,6 +100,8 @@ The first match with a base shows hints from the first power plant to the first 
 
 **After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
+**Saved matches:** Ctrl + S (on a Mac Command + S) saves at any moment and Ctrl + O loads it; F5 and F9 do the same. With a name it goes through Esc, Save. The game also saves by itself every three minutes and when you leave, and CONTINUE on the first screen goes on from there. [What counts, and how it works](docs/saves.md).
+
 **Your record** is on the first screen: matches, wins and losses by country, level, map and kind of match, the fastest win, the longest match, what the sea took, and your last matches. The result says when something was a new best. A match that you leave does not count. It is saved [on your computer](docs/record.md), and you can delete it there.
 
 ![Your record: totals, a table by country, and the last matches](design/shots/record-page.jpg)
@@ -131,6 +134,7 @@ The first match with a base shows hints from the first power plant to the first 
 | Folder | What it is |
 | --- | --- |
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
+| `src/Saves` | Saves a match with everything in it, and the files and the folder of the saves. No Godot |
 | `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |

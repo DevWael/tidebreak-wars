@@ -259,7 +259,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
-        AddHabits(Habit.AllAbilities, Habit.PauseAway);
+        AddHabits(Habit.AllAbilities, Habit.PauseAway, Habit.AutoSave);
         Choice("Record", "Your record", "On: every finished match is saved, and the result says what is a new best. No praise: saved, but without a word about it. Off: new matches are not saved. What is there stays until you delete it on the page Your record.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Head("Camera at the start");
@@ -429,7 +429,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>One line of a page: the name, on a short page with what it does below it, and room for the control at the right.</summary>
     private HBoxContainer Line(string name, string note, out PanelContainer back)
     {
-        back = Menu.Field(Rows, 16, Menu.Tight ? 0 : 2);
+        back = Menu.Field(Rows, 16, Menu.Tight || Current == Tab.Gameplay ? 0 : 2); // the page Gameplay has the most lines
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
         row.CustomMinimumSize = new Vector2(0, RowHigh + (Current == Tab.Controls && !Long ? 14 : 0));

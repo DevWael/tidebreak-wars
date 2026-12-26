@@ -169,13 +169,22 @@ public partial class Screens(Main main, string folder) : Node
     /// <summary>The pause screen over a battle and both results.</summary>
     private async Task Ends()
     {
-        if (Wants("pause") || Wants("options"))
+        if (Wants("pause") || Wants("options") || Wants("saves-name"))
         {
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
             _battle.SkipTo(8400);
             await Pass(7);
             main.Preview("pause");
             await Save("pause");
+            if (Wants("saves-name"))
+            {
+                var shots = new List<byte[]>();
+                foreach ((float zoom, float turn) in new[] { (150f, 0f), (110, 0.6f), (190, -0.4f) }) { LookAtFight(zoom); _battle.LookFrom(new Vector2(_battle.Focus.X, _battle.Focus.Z), zoom, turn); await Frames(2); shots.Add(await _battle.TakePicture()); }
+                GD.PrintErr($"pictures of {string.Join(", ", shots.Select(s => s.Length))} bytes, {_battle.PictureCost:F1} ms");
+                SampleSaves.Use(9, [.. shots]);
+                main.Preview("saves-name");
+                await Save("saves-name");
+            }
             if (Wants("options")) { main.Preview("graphics"); await Save("options"); }
         }
         foreach ((string name, BotLevel own, BotLevel other) in ((string, BotLevel, BotLevel)[])[("victory", BotLevel.Medium, BotLevel.Easy), ("defeat", BotLevel.Easy, BotLevel.Medium)])

@@ -1,6 +1,7 @@
 using Godot;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -34,6 +35,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        GetTree().AutoAcceptQuit = false; // closing the window saves the match first: see CloseGame
         AddChild(_music);
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 });
         AddChild(_sample);
@@ -76,12 +78,16 @@ public partial class Main : Node
             MatchChoice.Load();
             LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
         }
-        else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
+        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); } ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
 
-    public override void _ExitTree() => Graphics.Lowered -= Tell;
+    public override void _ExitTree()
+    {
+        Graphics.Lowered -= Tell;
+        GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
+    }
 
     /// <summary>A short message that stays for a while, over the battle.</summary>
     private void Tell(string text)
@@ -116,6 +122,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        CountToSave(delta);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
@@ -169,9 +176,14 @@ public partial class Main : Node
 
     private void Create(MatchSetup setup, bool open)
     {
+        Begin(new Battle(setup, open));
+    }
+
+    private void Begin(Battle battle)
+    {
         _matches++;
-        (_played, _drawn) = (0, 0);
-        _battle = new Battle(setup, open);
+        (_played, _drawn, _sinceSave) = (0, 0, 0);
+        _battle = battle;
     }
 
     private void Enter()
@@ -181,6 +193,7 @@ public partial class Main : Node
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
+        _battle.SaveWanted += SaveOrLoadQuickly;
         if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
@@ -191,19 +204,32 @@ public partial class Main : Node
     {
         if (_loading) return;
         _loading = true;
+        if (await SaveBeforeTheEnd()) await Build(setup, () => MatchState.Begin(new Match(setup)));
+        else _loading = false;
+    }
+
+    /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null)
+    {
         var screen = new LoadingScreen(setup);
         Show(screen);
+        EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         if (!await Step("Drawing the shore", 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task land = Task.Run(() => Landscape.Of(setup.Map));
+        Task<MatchState> land = Task.Run(() =>
+        {
+            Landscape.Of(setup.Map);
+            MatchState state = begin();
+            Saves.WarmUp(state);
+            return state;
+        });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step("Calling both armies", 0.55f)) return;
-        EndBattle();
-        Create(setup, false);
+        Begin(new Battle(land.Result, saved: saved));
         Battle battle = _battle!;
         if (!await Step("Planting trees and houses", 0.8f)) { battle.Free(); return; }
         Enter();
-        battle.FollowSettings();
+        if (saved == null) battle.FollowSettings();
         battle.Paused = true;
         if (!await Step("Letting the water in", 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
@@ -245,7 +271,9 @@ public partial class Main : Node
         home.Options += () => ShowSettings(ShowHome);
         home.Record += ShowRecord;
         home.Credits += ShowCredits;
-        home.Quit += () => GetTree().Quit();
+        home.Continue += Continue;
+        home.Saves += () => ShowSaves();
+        home.Quit += CloseGame;
         Show(home);
         Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
     }
@@ -263,7 +291,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "saves", "saves-other", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -276,11 +304,16 @@ public partial class Main : Node
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
+            case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
+            case "home-continue": SampleSaves.Use(9); ShowHome(); break;
+            case "saves" or "saves-other" or "saves-delete": SampleSaves.Use(9); SavesScreen saves = ShowSaves(); if (name == "saves-other") saves.Choose(2); if (name == "saves-delete") saves.AskToDelete(); break;
+            case "saves-empty": SampleSaves.Use(0); ShowSaves(); break;
+            case "saves-name": ShowSaves(true); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
@@ -320,7 +353,9 @@ public partial class Main : Node
         pause.Restart += () => LoadMatch(_battle.Match.Setup);
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
-        pause.Leave += ShowHome;
+        pause.Save += () => ShowSaves(true);
+        pause.Load += () => ShowSaves();
+        pause.Leave += LeaveMatch;
         Show(pause, Resume);
     }
 
@@ -348,6 +383,7 @@ public partial class Main : Node
 
     public override void _Notification(int what)
     {
+        if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
         if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
@@ -375,6 +411,7 @@ public partial class Main : Node
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
+        if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Best[] news = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
