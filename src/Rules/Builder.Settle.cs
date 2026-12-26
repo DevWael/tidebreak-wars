@@ -6,17 +6,18 @@ namespace TidebreakWars.Rules;
 public sealed partial class Builder
 {
     /// <param name="From">The tick from which it thinks of a second base.</param>
+    /// <param name="Until">From then on what it has must do: with new bases all the time no match would end.</param>
     /// <param name="Bases">How many it wants altogether.</param>
     /// <param name="Guards">Strength that goes with the vehicle.</param>
     /// <param name="Purse">Money that it wants to have before it orders one.</param>
-    private sealed record SettleHabits(int From, int Bases, int Guards, int Purse);
+    private sealed record SettleHabits(int From, int Until, int Bases, int Guards, int Purse);
 
     private SettleHabits OnBases => _level switch
     {
-        BotLevel.Easy => new(16 * Minute, 2, 0, 4000),
-        BotLevel.Medium => new(10 * Minute, 2, 3, 1800),
-        BotLevel.Hard => new(8 * Minute, 3, 5, 1500),
-        _ => new(6 * Minute, 4, 7, 1200),
+        BotLevel.Easy => new(16 * Minute, 30 * Minute, 2, 0, 4000),
+        BotLevel.Medium => new(10 * Minute, 20 * Minute, 2, 3, 3000),
+        BotLevel.Hard => new(8 * Minute, 18 * Minute, 2, 5, 3000),
+        _ => new(6 * Minute, 18 * Minute, 3, 7, 2500),
     };
 
     private const long OwnGround = 200_000L * 200_000;  // square mm: nearer to a base it brings nothing new
@@ -94,7 +95,9 @@ public sealed partial class Builder
     {
         SettleHabits habits = OnBases;
         int tick = _world.Tick, bases = Bases.Count();
-        if (tick < Math.Max(habits.From, _settleFrom) || bases == 0 || bases >= habits.Bases + Wealth / 4 || Me.Queue.Any(j => _world.Types[j.Type].Role == Role.BaseVehicle)) return false;
+        if (tick < Math.Max(habits.From, _settleFrom) || !_match.UnlimitedMoney && tick > habits.Until || bases == 0 || bases >= habits.Bases + Wealth / 4 || Me.Queue.Any(j => _world.Types[j.Type].Role == Role.BaseVehicle)) return false;
+        // The last two are there to finish it: then everything goes into the army.
+        if (_many && _match.Players.Length > 2 && _match.Players.Count(p => !p.Out) <= 2) return false;
         if (_many && Ruined || Me.Money < habits.Purse || !Guarding || Strength(_mine) < 6 + 4 * bases || IsPressed) return false;
         return _level == BotLevel.Easy || !Bases.Any(b => !HasOutfit(b)); // the last one is not finished yet
     }
