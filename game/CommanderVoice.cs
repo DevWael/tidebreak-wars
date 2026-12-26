@@ -16,7 +16,10 @@ public sealed partial class CommanderVoice : Node
     private bool _ends;
 
     /// <summary>The line that is being spoken, or nothing.</summary>
-    public string Speaks => _player.Playing ? _speaks : "";
+    public string Speaks => (Rehearses ? _left > 0 : _player.Playing) ? _speaks : "";
+    /// <summary>Development only, as in <see cref="Voices.Rehearses"/>.</summary>
+    public bool Rehearses { get; set; }
+    private double _left;
     private string _speaks = "";
 
     public override void _Ready() => AddChild(_player);
@@ -35,6 +38,8 @@ public sealed partial class CommanderVoice : Node
     {
         if (Find(file) is not { } line) return 0;
         (_speaks, _ends) = (file, false);
+        _left = line.GetLength();
+        if (Rehearses) return _left;
         _player.Stream = line;
         _player.VolumeDb = Loud;
         _player.StreamPaused = false;
@@ -49,6 +54,7 @@ public sealed partial class CommanderVoice : Node
     /// <param name="narrator">The narrator speaks. He always goes first.</param>
     public void Follow(bool waits, bool narrator, float delta)
     {
+        if (Rehearses) { _left = _ends ? Math.Min(_left - delta, 0.5) : _left - delta; return; }
         if (_player.StreamPaused != waits) _player.StreamPaused = waits;
         if (waits || !_player.Playing) return;
         _player.VolumeDb = Mathf.MoveToward(_player.VolumeDb, _ends ? -60 : narrator ? Low : Loud, delta * (_ends ? 120 : 40));

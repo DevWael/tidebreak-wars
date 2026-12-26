@@ -128,7 +128,9 @@ public sealed class Alerts(Battle battle)
         foreach (Mover mover in (ReadOnlySpan<Mover>)[Mover.Land, Mover.Ship])
         {
             int[] units = [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == battle.Side && now.Kind[i] == mover && !now.Moving[i] && Left(i) < RiskTicks)];
+            bool begins = false;
             Alert? alert = _all.Find(a => a.Kind == AlertKind.TideRisk && battle.Match.World.Types[a.Types.Keys.First()].Mover == mover);
+            if (mover == Mover.Ship) battle.Sounds.Voices.AnnounceWhile("ship_aground", units.Any(i => Left(i) == 0 && !IsIce(i)));
             if (units.Length == 0) { if (alert != null) _all.Remove(alert); _seen.Remove(mover); continue; }
             if (_seen.Contains(mover)) continue;
             if (alert == null)
@@ -136,6 +138,7 @@ public sealed class Alerts(Battle battle)
                 _all.Add(alert = new Alert(AlertKind.TideRisk, now.Place[units[0]], Clock));
                 MakeRoom();
                 battle.Sounds.Play("alert");
+                begins = true;
             }
             alert.Units.Clear();
             alert.Units.UnionWith(units);
@@ -144,11 +147,14 @@ public sealed class Alerts(Battle battle)
             alert.Last = Clock;
             int first = units.MinBy(Left), left = Left(first);
             alert.Place = now.Place[first];
-            bool ship = mover == Mover.Ship, ice = map.IsIce(Map.CellAt((int)(alert.Place.X * 1000), (int)(alert.Place.Z * 1000)));
+            bool ship = mover == Mover.Ship, ice = IsIce(first);
+            if (begins && left > 0) battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk");
             alert.Text = left > 0
                 ? $"{Names(alert)} will {(ship ? ice ? "freeze in" : "run aground" : ice ? "break through the ice" : "drown")} in {Look.Minutes(left)}"
                 : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? "held by the ice" : "aground" : ice ? "sinking" : "drowning")}";
         }
+
+        bool IsIce(int i) => map.IsIce(Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000)));
 
         int Left(int i)
         {

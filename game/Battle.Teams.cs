@@ -81,6 +81,7 @@ public partial class Battle
         Alerts.Add(defeat.Ally ? AlertKind.AllyOut : AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(player), Mover.Land)), side: defeat.Side).Text = $"{(defeat.Ally ? "Your ally " : "")}{defeat.Name} is defeated";
         Defeated?.Invoke(defeat);
         _sounds.Play(defeat.Ally ? "lost" : "taken");
+        _sounds.Voices.Announce(defeat.Ally ? "ally_out" : "enemy_out");
         _sounds.Excite(0.3f);
     }
 
