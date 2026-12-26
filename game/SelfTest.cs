@@ -39,6 +39,10 @@ public partial class SelfTest(Main main) : Node
         Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
         MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
+        Check("a new player starts on a big map", MatchChoice.Map == MatchChoice.FirstMap && MatchChoice.Open.Any(m => m.Title == MatchChoice.FirstMap));
+        MatchChoice.SetMap(Map.WaddenSea); // and this land
+        main.ShowStart();
+        await Frames(3);
         await CheckCountries();
         Check("menu music plays", main.Music.Now == Music.Mood.Menu && main.Music.Playing);
         Video.Set(Setting.InterfaceSize, 4);

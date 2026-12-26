@@ -234,7 +234,7 @@ The map decides whether the tide is fun, so every map has to pass these rules be
 - **Two wide ramps for each base.** Each is at least 34 m wide. In the speed test a single 24 m ramp jammed, and tanks drowned in the queue.
 - **Travel time.** A tank needs 45 to 70 seconds from base to base at Ebb, so an attack started at the beginning of Ebb can finish before the water returns.
 
-The first map is **Wadden Sea**, 640 x 576 m, for both kinds of match. It is not mirrored: the land is turned half around and every shore is drawn anew, and vents are placed so that both sides need the same time to reach theirs. The two circle maps of the first versions are only used by tests now.
+The maps to choose from are in [maps.md](maps.md): four big ones. The first map was **Wadden Sea**, 640 x 576 m, for both kinds of match. It is not mirrored: the land is turned half around and every shore is drawn anew, and vents are placed so that both sides need the same time to reach theirs. The two circle maps of the first versions are only used by tests now.
 
 ## Game modes
 
@@ -261,7 +261,7 @@ A new player should understand the tide before learning anything else.
 | Minutes 0 to 5 | Move, attack, and that the water is coming | A tutorial with three tanks on a sandbar: leave before the flood or lose them |
 | Minutes 5 to 12 | Income and building | Take one vent, build one factory |
 | Minutes 12 to 20 | Attacking with the tide | Break a base that is easy at Ebb and very hard at Flood |
-| After that | A full match | Easy skirmish on Wadden Sea with tide hints on |
+| After that | A full match | Easy skirmish on Storm Coast with tide hints on |
 
 ## UI and controls
 
