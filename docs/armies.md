@@ -337,7 +337,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Ghost Bomber** | 1,550 | 27 s | 600 air | 36 m/s | 90 m | Airfield | — |
-| **Pulse Array** | 950 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
+| **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
 
 - **Ghost Bomber.** The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
@@ -354,7 +354,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Gun Truck** | 1,100 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
-| **Vanishing Gun** | 1,400 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
+| **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
 
 - **Gun Truck.** France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
@@ -362,7 +362,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
   - Ebb: Covers the flats from high ground. Flood: Shells the lowland that nobody can reach.
 - **Vanishing Gun.** A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
-  - 190 mm shells: 240 ap every 5.5 s, 14 to 88 m. Damage a second: 11 to infantry, 44 to light vehicles, 44 to tanks, 44 to ships.
+  - 190 mm shells: 220 ap every 5.5 s, 14 to 88 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
   - Beware: Scout drones, and soldiers beside it: it cannot hit them there.
   - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it cannot hide as well.
 

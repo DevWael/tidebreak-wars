@@ -84,11 +84,11 @@ public partial class Effects
     {
         const float life = 0.75f;
         float speed = length * 1.6f / (1 - Mathf.Exp(-1.6f * life));
-        for (int n = 0; n < 15; n++)
+        for (int n = 0; n < 26; n++)
         {
-            float wait = n * 0.034f;
+            float wait = n * 0.0195f;
             Vector3 aim = (way + new Vector3(Any(-0.05f, 0.05f), Any(-0.02f, 0.05f), Any(-0.05f, 0.05f))) * speed * Any(0.75f, 1.02f);
-            Add(kind, from + way * Any(0, 1.5f), aim, kind == Kind.Fire ? 0.55f : 0.5f, 3.1f, life * Any(0.8f, 1.1f), colour, wait);
+            Add(kind, from + way * Any(0, 1.5f), aim, kind == Kind.Fire ? 0.7f : 0.6f, 3.4f, life * Any(0.8f, 1.1f), colour, wait);
         }
         Add(Kind.Light, from + way * length * 0.4f, way * length * 0.6f, kind == Kind.Fire ? 6 : 4, 0, 0.5f, kind == Kind.Fire ? Warm * 0.7f : Azure * 0.35f);
         if (kind != Kind.Fire) for (int n = 0; n < 5; n++) Add(Kind.Spark, from, way * speed * 0.7f + Around(3), 0.06f, 0, Any(0.4f, 0.8f), new Color(1.2f, 1.6f, 2f), n * 0.1f);
