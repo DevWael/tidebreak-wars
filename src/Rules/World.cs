@@ -392,6 +392,7 @@ public sealed partial class World
             hash.Add(IdOf(i));
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
             if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a storm of ash was, so that other matches keep their number
+            if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
             foreach (PathFinder.Stop stop in _path[i]) hash.Add((long)stop.Cell << 32 | (uint)stop.NotBefore);
