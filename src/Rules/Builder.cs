@@ -71,6 +71,7 @@ public sealed partial class Builder
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
+        _presses = _many && match.Players.Length > 2 && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
@@ -95,7 +96,7 @@ public sealed partial class Builder
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? player * _habits.Reaction / match.Players.Length : 0);
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
-        _ = (match.Camps, match.Basins); // measured before the match begins
+        _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
     }
 
     private PlayerState Me => _match.Players[_player];
@@ -378,6 +379,7 @@ public sealed partial class Builder
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
+            if (_presses) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
@@ -385,7 +387,7 @@ public sealed partial class Builder
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * 3) continue;
+            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * (_presses ? 1 : 3)) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.

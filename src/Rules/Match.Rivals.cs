@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 // otherwise measure for themselves on a large map.
 public sealed partial class Match
 {
-    private int[]? _camps, _basins;
+    private int[]? _camps, _basins, _roads;
 
     /// <summary>The player whom a computer player fights now, or -1. Allies tell each other, and the match tool counts it.</summary>
     internal int RivalOf(int player)
@@ -30,6 +30,35 @@ public sealed partial class Match
                 if (dry) camps.Add(y * Map.Width + x);
             }
         return [.. camps];
+    }
+
+    /// <summary>How long the way is by land from one start place to another without ever crossing ground that the sea covers, in m, or -1 when there is none.</summary>
+    internal int Road(int start, int to) => (_roads ??= FindRoads())[start * Map.Plan.Starts.Length + to];
+
+    private int[] FindRoads()
+    {
+        int starts = Map.Plan.Starts.Length;
+        var roads = new int[starts * starts];
+        Array.Fill(roads, -1);
+        var steps = new int[Map.Cells];
+        var queue = new Queue<int>();
+        for (int from = 0; from < starts; from++)
+        {
+            Array.Clear(steps);
+            int first = Map.Home(from, Mover.Land);
+            steps[first] = 1;
+            queue.Enqueue(first);
+            while (queue.TryDequeue(out int here))
+                foreach (int next in (ReadOnlySpan<int>)[here - 1, here + 1, here - Map.Width, here + Map.Width])
+                {
+                    if (!Map.InGrid(next) || steps[next] > 0 || Math.Abs(next % Map.Width - here % Map.Width) > 1 || !Map.Has(next) || !Map.NeverCloses(Mover.Land, next)) continue;
+                    steps[next] = steps[here] + 1;
+                    queue.Enqueue(next);
+                }
+            // A cell is 2 m wide. The steps go along the edges of the cells, and a tank cuts the corners.
+            for (int to = 0; to < starts; to++) if (steps[Map.Home(to, Mover.Land)] is > 0 and var far) roads[from * starts + to] = (far - 1) * 2 * 4 / 5;
+        }
+        return roads;
     }
 
     /// <summary>For each cell that ships can always sail: the number of its piece of sea, from 1 on.</summary>

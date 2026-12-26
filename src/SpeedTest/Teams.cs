@@ -19,7 +19,7 @@ internal static class Teams
         {
             World world = match.World;
             double[] sorted = [.. times.Order()];
-            Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; fingerprint {match.Fingerprint():X16}");
+            Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; out after {string.Join(" ", fell.Where(t => t < int.MaxValue).Order().Select(t => $"{t / 1200.0:F0}"))}; fingerprint {match.Fingerprint():X16}");
             if (match.Winner >= 0) { sideWon[match.Winner]++; lengths.Add(world.Tick / 1200.0); }
             for (int p = 0; p < suffered.Length; p++) { suffered[p] += attacks.On[p]; lived[p] += attacks.Lived[p]; waves[p] += attacks.Waves[p]; }
             for (int p = 0; p < match.Players.Length; p++)
@@ -37,6 +37,9 @@ internal static class Teams
         Console.WriteLine($"finished: {lengths.Count} of {matches}, average {(lengths.Count == 0 ? 0 : lengths.Average()):F1} min, open {matches - lengths.Count}");
         if (results[0].Match.HasBases)
         {
+            // When the first side fell, the second and so on: the middle one of all matches, and in how many it came to that.
+            int[][] order = [.. results.Select(r => r.Fell.Where(t => t < int.MaxValue).Order().ToArray())];
+            Console.WriteLine($"out, minute in the middle match: {string.Join("  ", Enumerable.Range(0, results[0].Match.World.Sides - 1).Select(k => order.Where(o => o.Length > k).Select(o => o[k] / 1200.0).Order().ToArray() is { Length: > 0 } when ? $"{when[when.Length / 2]:F0} ({when.Length}x)" : "-"))}; finished within 35 min {results.Count(r => r.Match.Winner >= 0 && r.Match.World.Tick <= 35 * 1200)}, within 40 min {results.Count(r => r.Match.Winner >= 0 && r.Match.World.Tick <= 40 * 1200)} of {matches}");
             double all = Math.Max(1, suffered.Sum()), minutesOfAll = Math.Max(1, lived.Sum());
             Console.WriteLine($"attacked, for each player: share of all enemies at his base {string.Join(" ", suffered.Select(s => $"{100 * s / all:F1}%"))}; that for each minute he was there, 1.0 is fair {string.Join(" ", suffered.Select((s, p) => $"{s / all / Math.Max(1e-9, lived[p] / minutesOfAll):F2}"))}; attacks {string.Join(" ", waves)}; minutes there {string.Join(" ", lived.Select(l => $"{l / 30.0 / matches:F0}"))}");
         }
