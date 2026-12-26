@@ -60,6 +60,11 @@ public static class Settings
     public static CommanderTalk CommanderTalk { get; private set; }
     public static void SetCommanderTalk(CommanderTalk talk) { CommanderTalk = talk; Save(); }
 
+    /// <summary>How much the announcer says: everything that is worth a word, or only what is grave.</summary>
+    public static readonly string[] AnnouncerWords = ["All", "Few"];
+    public static bool AnnouncerSaysAll { get; private set; } = true;
+    public static void SetAnnouncerSaysAll(bool all) { AnnouncerSaysAll = all; Save(); }
+
     /// <summary>How far away the view starts, in the numbers of Battle.Zoom, how steeply it looks down, and how far it is turned to the right, both in degrees.</summary>
     public static readonly (string Name, float Value)[] Zooms = [("Very near", 100), ("Near", 150), ("Normal", Battle.NormalZoom), ("Far", 265), ("Very far", 330)];
     public static readonly (string Name, float Value)[] Tilts = [("Very low", 40), ("Low", 47), ("Normal", Battle.NormalTilt), ("Steep", 62), ("Very steep", 70), ("From above", 80)];
@@ -127,6 +132,7 @@ public static class Settings
             float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
             Keys.Read(file);
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
+            AnnouncerSaysAll = file.GetValue("sound", "announcer_words", AnnouncerWords[0]).AsString() != AnnouncerWords[1];
         }
         for (int i = 0; i < _volume.Length; i++) Apply(i);
     }
@@ -148,6 +154,7 @@ public static class Settings
     {
         for (int i = 0; i < _volume.Length; i++) { _volume[i] = Volumes[i].First; Apply(i); }
         for (int i = 0; i < _on.Length; i++) _on[i] = Switches[i].First;
+        AnnouncerSaysAll = true;
         Save();
     }
 
@@ -163,6 +170,7 @@ public static class Settings
         var file = new ConfigFile();
         for (int i = 0; i < _volume.Length; i++) file.SetValue("volume", Volumes[i].Bus, _volume[i]);
         for (int i = 0; i < _on.Length; i++) file.SetValue("sound", Switches[i].Key, _on[i]);
+        file.SetValue("sound", "announcer_words", AnnouncerWords[AnnouncerSaysAll ? 0 : 1]);
         for (int i = 0; i < _habit.Length; i++) file.SetValue("controls", Habits[i].Key, _habit[i]);
         for (int i = 0; i < _pace.Length; i++) file.SetValue("controls", Paces[i].Key, _pace[i]);
         file.SetValue("gameplay", "speed", GameSpeed);

@@ -37,13 +37,14 @@ public partial class Battle
     public void AimStrike(int type = -1)
     {
         if (OwnSteered != null) { _letGo = !_letGo; _sounds.Play("select"); return; }
-        if (_demo || Watching || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); return; }
-        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Hacked ? "A hacker has stopped the building" : own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
+        if (_demo || Watching || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no weapon of mass destruction"); if (!_demo && !Watching) _sounds.Voices.Announce("no_weapon"); return; }
+        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); _sounds.Voices.Announce(own.Held ? "power_held" : "power_wait"); Say(own.Hacked ? "A hacker has stopped the building" : own.Held ? "The countdown stands still: too little power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
         StopPlacing();
         StopAiming();
         (Tool, Pending, Aiming) = (Tool.None, null, next);
         _sounds.Play(next >= 0 ? "select" : "deny");
+        if (next >= 0) _sounds.Voices.Announce("choose_target");
     }
 
     private void StopAiming() { Aiming = -1; AimPlace = null; AimPlaces = null; AimClicks.Clear(); }
@@ -53,7 +54,7 @@ public partial class Battle
     {
         if (Aiming < 0 || Power.Of(Match.World.Types[Aiming]) is not { } power) return;
         AimClicks.Add(CellAt(place));
-        if (Match.AimAt(power, Guess(power, AimClicks[^1])) is null) { AimClicks.RemoveAt(AimClicks.Count - 1); _sounds.Play("deny"); Say("There is no sea near this place"); return; }
+        if (Match.AimAt(power, Guess(power, AimClicks[^1])) is null) { AimClicks.RemoveAt(AimClicks.Count - 1); _sounds.Play("deny"); _sounds.Voices.Announce("bad_target"); Say("There is no sea near this place"); return; }
         if (AimClicks.Count < power.Clicks) { _sounds.Play("select"); return; }
         _orders.Add(new Command(Player, OrderKind.Strike, AimClicks[0], -1, power.Aim == Aim.Places ? [.. AimClicks] : [], CellEnd: power.Clicks > 1 ? AimClicks[1] : -1, Type: Aiming));
         Count();
@@ -103,8 +104,9 @@ public partial class Battle
         if (Aiming >= 0 && PowerOf(Player) is not { Left: 0, Held: false }) StopAiming();
         AimPlace = Aiming < 0 || PointerOnScreen ? null : Pointer;
         AimPlaces = AimPlace is { } at && Power.Of(Match.World.Types[Aiming]) is { } power ? Match.AimAt(power, Guess(power, CellAt(at))) : null;
-        if (AimPlaces is not { } places) { _aim.Hide(); return; }
+        if (AimPlaces is not { } places) { _aim.Hide(); if (Aiming < 0) _narrator.Begins("own_risk", false); return; }
         power = Power.Of(Match.World.Types[Aiming])!;
+        _sounds.Voices.AnnounceWhile("own_risk", OwnAt(power, places));
         _aim.Show(power, [.. places.Select(p => new Vector3(p.X / 1000f, Snapshot.GroundAt(Match.World.Map, p.X, p.Y), p.Y / 1000f))], Now.Tick + power.Warning, WaterLevel, 0.9f, (float)_time * 0.5f);
     }
 
@@ -123,6 +125,22 @@ public partial class Battle
     }
 
     private Vector3 Shaking => Strikes.Shake <= 0 || Paused ? Vector3.Zero : new Vector3(GD.Randf() - 0.5f, (GD.Randf() - 0.5f) * 0.6f, GD.Randf() - 0.5f) * Strikes.Shake * _zoom / 160;
+
+    /// <summary>A strike of the enemy is over, and nobody has stopped it.</summary>
+    private void TellEndOfStrikes()
+    {
+        if (_before.Strikes.Any(s => s.Team != Side && s.Done > 0 && !Now.Strikes.Any(n => n.Number == s.Number)) && !Now.Events.Any(e => e.Kind == EventKind.CalledOff)) _sounds.Voices.Announce("strike_over");
+    }
+
+    /// <summary>Units and buildings of the player where a strike would hit.</summary>
+    private bool OwnAt(Power power, (int X, int Y)[] places)
+    {
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && Now.Team[i] == Side)
+                foreach ((int x, int y) in places)
+                    if (power.HarmAt((int)(new Vector2(Now.Place[i].X - x / 1000f, Now.Place[i].Z - y / 1000f).Length() * 1000), Now.Kind[i] == Mover.Fixed) > 0) return true;
+        return false;
+    }
 
     /// <summary>A minute before the enemy can strike everybody is told once.</summary>
     private void TellCountdowns()
@@ -181,8 +199,11 @@ public partial class Battle
             case EventKind.CalledOff:
                 Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other, side: side).Text = ours ? "Your strike was stopped" : $"{whose} strike was stopped";
                 Announce(ours ? "Your strike was stopped before it could hit" : "The strike is stopped", ours ? Look.Danger : Look.Good);
+                _sounds.Voices.Announce(ours ? "our_strike_stopped" : "strike_stopped");
                 break;
             case EventKind.Struck:
+                // Only the first hit of each strike.
+                if (Now.Strikes.Any(s => s.Number == happened.Unit && s.Team == Side) && !_before.Strikes.Any(s => s.Number == happened.Unit && s.Done > 0)) _sounds.Voices.Announce("strike_hit");
                 HearHit(Power.Of(Match.World.Types[happened.Other])!, place);
                 break;
         }
