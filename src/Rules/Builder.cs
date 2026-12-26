@@ -754,7 +754,7 @@ public sealed partial class Builder
             if (free.Length > 0) Give(OrderKind.AttackMove, goal, free);
             return;
         }
-        if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
+        if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb && !(_presses && Knob(15, 0) == 1)) return; // then they go with the tanks
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
