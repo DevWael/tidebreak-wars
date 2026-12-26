@@ -89,7 +89,7 @@ field-hospital,Field Hospital,none,none,fixed,heavy,,field-hospital,,,,1,1000,0,
 radio-mast,Radio Mast,none,none,fixed,heavy,,radio-mast,,,,1,1000,0,0,0,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
 fort-gun,Fort Gun,none,none,fixed,heavy,,fort-gun,fortress-gun,,mends=40,800,2000,0,0,75,3000,0,3000,6,6,0,none,0,0,,,0,0,ground
 longshot,Longshot,nato,warrior,foot,infantry,,longshot,long-rifle,,still=20,450,130,3600,314,105,1400,0,1800,0,0,0,infantry,11000,1,barracks,radar-uplink,0,0,none
-sky-trooper,Sky Trooper,nato,warrior,foot,infantry,,sky-trooper,lance-carbine,,figures=2 leaps=42,450,420,4200,314,80,1400,0,1800,0,0,0,infantry,11000,1,barracks,,0,0,none
+sky-trooper,Sky Trooper,nato,warrior,foot,infantry,,sky-trooper,lance-carbine,,figures=2 leaps=42,500,420,4200,314,80,1400,0,1800,0,0,0,infantry,11000,1,barracks,,0,0,none
 illusionist,Illusionist,nato,warrior,foot,infantry,curtain-up,illusionist,,,loyal,550,170,3800,314,70,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 volt-trooper,Volt Trooper,soviet,warrior,foot,infantry,,volt-trooper,volt-gloves,,stout,500,480,3400,314,65,1500,0,1900,0,0,0,infantry,11000,1,drill-hall,,0,0,none
 stoker,Stoker,soviet,warrior,foot,infantry,,stoker,stoker-flame,,figures=2,350,360,3800,314,60,1400,0,1800,0,0,0,infantry,9000,1,drill-hall,,0,0,none

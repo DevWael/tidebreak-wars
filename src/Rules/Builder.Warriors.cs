@@ -54,7 +54,7 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy || _world.Tick < _nextHelper) return 0;
         int least = _level >= BotLevel.Hard ? 12 : 16;
-        if (Me.Supply < least) return 0;
+        if (Me.Supply < least || (_taste + unit.Index * 7) % 10 < 3) return 0; // not every commander likes each of them
         if (unit.Charms > 0)
         {
             int prey = 0;
