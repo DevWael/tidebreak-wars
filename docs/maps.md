@@ -57,7 +57,7 @@ Each is inspired by a real coast, one from every country in the game. They are f
 
 ### Big maps with fortresses
 
-Land for four to eight start places, no two alike and none of them a mirror. Each has one great fortress and small forts of different kinds. Every fortress has a weak side, most of them one that the tide opens. They are free inventions after coasts of the real world.
+Land for four to eight start places, no two alike and none of them a mirror. Each has one great fortress and small forts of different kinds. Every fortress has a broken wall besides its gates. Where the sea lies below it, only the tide opens that way: at Tempest Fort and Old Narrows Tower at Ebb. At the others it is open at all times. They are free inventions after coasts of the real world.
 
 | Map | Size and start places | Environments | Fortresses |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` re
 | `starts` | **2 to 8 start places, in order around the map:** place n and place n + 1 are neighbours, and the last is the neighbour of the first. Allies get places beside each other. The most players a map can have is the number of its start places; a map with two also takes several allies on each |
 | `vents` | Groups of vents, see below. At most 48 vents on a map |
 | `salvage` | Groups of fields, like vents without names |
-| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
+| `forts` | Optional. `{"name": "The Citadel", "place": [x, y], "reach": 60, "great": true, "gates": [[x, y], ...], "weak": [{"place": [x, y], "phase": "Ebb"}]}`: a fortress and how far it goes from its middle, in cells. `great` for the one that is worth a war. `gates` are their middles and those of broken walls that no tide closes, `weak` where the tide opens it and in which phase (`Ebb`, `Rising`, `Flood` or `Falling`); all three can be left out. The rules only keep the list; point 13 makes them something to capture |
 | `lands` | The environments for the map card: a name and one line each |
 | `bridges` | See `Map.Bridges.cs` |
 | `mirror` | Both halves are exactly the same when turned. Only for test maps with two starts |

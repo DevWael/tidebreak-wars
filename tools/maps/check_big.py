@@ -1164,24 +1164,23 @@ def read(name):
     wide, high = struct.unpack("<HH", raw[4:8])
     body = gzip.decompress(raw[8:])
     height = np.cumsum(np.frombuffer(body[:wide * high * 2], "<i2").reshape(high, wide).astype(np.int32), axis=1) / 1000
-    return height, np.frombuffer(body[wide * high * 2:], np.uint8).reshape(high, wide), two_sides(json.loads(Path(f"{name}.json").read_text(encoding="utf-8")), height)
+    return height, np.frombuffer(body[wide * high * 2:], np.uint8).reshape(high, wide), as_plan(json.loads(Path(f"{name}.json").read_text(encoding="utf-8")), height)
 
 
-def two_sides(plan, height):
-    """The plan of a map for two in the words of a big one. Its vents have no kinds, so the ground gives them."""
+def as_plan(plan, height):
+    """The plan of a map of the game in the words of a big one. Its vents have no kinds, so the ground gives them."""
     m = lambda p: [p[0] / 1000, p[1] / 1000]
-    vents = []
-    for v in plan["vents"]:
-        first = m(v["places"][0][0])                    # that of the first side speaks for both
-        h = height[int(first[1] // 2), int(first[0] // 2)]
-        ground = "sea" if h < -1.1 else "flats" if h < 1.8 else "home" if min(math.dist(first, m(s["land"])) for s in plan["starts"]) < 80 else "field"
-        for side in range(len(v["names"])):
-            spots = [m(p[side]) for p in v["places"]]
-            vents.append({"name": v["names"][side], "ground": ground, "start": side if len(v["names"]) > 1 else None, "places": spots})
-    return {"title": plan["title"], "about": plan["about"], "players": 2, "size": [height.shape[1] * 2, height.shape[0] * 2], "wet": plan.get("wet", False),
-            "starts": [{k: m(v) if isinstance(v, list) else v for k, v in s.items()} for s in plan["starts"]], "vents": vents,
-            "salvage": [{"start": side, "places": [m(p[side]) for p in group]} for group in plan["salvage"] for side in range(2)],
-            "bridges": [{"name": b["name"], "from": m(b["from"]), "to": m(b["to"]), "wide": b["wide"] / 1000, "deck": b["deck"] / 1000} for b in plan.get("bridges") or []]}
+    def kind_of(p):
+        h = height[int(p[1] // 2), int(p[0] // 2)]
+        return "sea" if h < -1.1 else "flats" if h < 1.8 else "home" if min(math.dist(p, m(s["land"])) for s in plan["starts"]) < 80 else "field"
+    vents = [{"name": name, "ground": kind_of(m(v["places"][0][0])), "start": side if len(v["names"]) > 1 else None, "places": [m(p[side]) for p in v["places"]]}      # that of the first side speaks for all
+             for v in plan["vents"] for side, name in enumerate(v["names"])]
+    forts = [{"name": f["name"], "great": f.get("great", False), "middle": m(f["place"]), "reach": f["reach"] * 2, "gates": [m(g) for g in f.get("gates", [])],
+              **({"weak": {"place": m(f["weak"][0]["place"]), "opens": f["weak"][0]["phase"]}} if f.get("weak") else {})} for f in plan.get("forts") or []]
+    return {"title": plan["title"], "about": plan["about"], "players": len(plan["starts"]), "size": [height.shape[1] * 2, height.shape[0] * 2], "wet": plan.get("wet", False),
+            "starts": [{k: m(v) if isinstance(v, list) else v for k, v in s.items()} for s in plan["starts"]], "vents": vents, **({"forts": forts} if forts else {}),
+            "salvage": [{"start": side if len(group[0]) > 1 else None, "places": [m(p[side]) for p in group]} for group in plan["salvage"] for side in range(len(group[0]))],
+            "lands": plan.get("lands") or [], "bridges": [{"name": b["name"], "from": m(b["from"]), "to": m(b["to"]), "wide": b["wide"] / 1000, "deck": b["deck"] / 1000} for b in plan.get("bridges") or []]}
 
 
 def faults(height, kind, plan):

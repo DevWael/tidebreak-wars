@@ -29,11 +29,12 @@ internal static class Teams
     }
 
     /// <summary>Every start place against every other, half of the matches with the two players changed: shows which place is too strong, and against whom.</summary>
-    /// <param name="only">Just some of them, like "0-1,2-3".</param>
+    /// <param name="only">Just some of them, counted from 1, like "1-2,3-4".</param>
     public static int Pairs(string map, int each, BotLevel level, ulong from, bool known, string? only, SeaSpeed sea)
     {
         int starts = MapFile.Plan(map).Starts.Length, open = 0;
-        var jobs = (from a in Enumerable.Range(0, starts) from b in Enumerable.Range(a + 1, starts - a - 1) where only == null || only.Split(',').Contains($"{a}-{b}") from n in Enumerable.Range(0, each) select (a, b, n)).ToArray();
+        var jobs = (from a in Enumerable.Range(0, starts) from b in Enumerable.Range(a + 1, starts - a - 1) where only == null || only.Split(',').Contains($"{a + 1}-{b + 1}") from n in Enumerable.Range(0, each) select (a, b, n)).ToArray();
+        if (jobs.Length == 0) throw new ArgumentException($"no pair of the {starts} start places is in '{only}': write the smaller number first, like 1-2");
         var won = new int[starts, starts];
         Parallel.ForEach(jobs, job =>
         {

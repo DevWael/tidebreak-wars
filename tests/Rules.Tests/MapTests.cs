@@ -7,7 +7,7 @@ namespace TidebreakWars.Rules.Tests;
 public class MapTests
 {
     public static TheoryData<string> Maps => [.. MapFile.All.Where(m => !m.Practice).Select(m => m.Title)];
-    /// <summary>Maps where each thing of one side has a partner on the other. With more start places tools/maps/check_big.py measures what is fair.</summary>
+    /// <summary>Maps where each thing of one side has a partner on the other. With more start places the tests for many look at the race, and tools/maps/check_big.py measures the rest.</summary>
     public static TheoryData<string> ForTwo => [.. MapFile.All.Where(m => !m.Practice && m.Starts.Length == 2).Select(m => m.Title)];
     public static TheoryData<string> ForMany => [.. MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).Select(m => m.Title)];
 
@@ -41,6 +41,23 @@ public class MapTests
             for (int a = 0; a < map.Vents.Length; a++)
                 for (int b = 0; b < a; b++) Assert.True(map.Between(map.Vents[a].Cell, map.Vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {map.Vents[a]} and {map.Vents[b]}");
         }
+    }
+
+    [Theory, MemberData(nameof(ForMany))]
+    public void In_a_race_on_a_map_for_many_every_start_has_its_own_vents_equally_near(string title)
+    {
+        var asked = new HashSet<(int, int)>();
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var map = new Map(title, seed, MatchMode.Vents);
+            var places = new Places(map, 1);
+            int starts = map.Plan.Starts.Length;
+            for (int first = 0; first < map.Vents.Length; first++) // those of a group come one after the other
+                for (int other = 1; map.Vents[first].Start == 0 && other < starts; other++)
+                    if (asked.Add((map.Vents[first].Cell, map.Vents[first + other].Cell)))
+                        Assert.True(places.Difference(map.Vents[first].Cell, map.Vents[first + other].Cell, 0, other, cross: false) <= 15, $"{map.Vents[first]} and {map.Vents[first + other]}");
+        }
+        Assert.NotEmpty(asked);
     }
 
     [Theory, MemberData(nameof(ForMany))]
