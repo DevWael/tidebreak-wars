@@ -752,6 +752,8 @@ def plan(w, r, h, kind):
         choices = [c for c in choices if c]
         out["salvage"] += [{"start": n, "places": [c[n] for c in choices]} for n in range(8)]
     r["vents"] = [p for v in out["vents"] for p in v["places"]]
+    guard_fronts(out, h, kind)
+    fair_flats(out, h, kind)
     return out
 
 

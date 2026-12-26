@@ -7,11 +7,11 @@ internal static class Teams
     public static int Show(string map, string teams, int matches, BotLevel level, int minutes, MatchMode mode, bool story, ulong from, int threads, SeaSpeed sea)
     {
         var lines = new string[matches];
-        var results = new (Match Match, double[] Times)[matches];
+        var results = new (Match Match, double[] Times, int[] Fell)[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, mode: mode) with { Sea = sea }, minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
-        int[] played = new int[places], won = new int[places], sideWon = new int[results[0].Match.World.Sides];
-        foreach ((Match match, double[] times) in results)
+        int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
+        foreach ((Match match, double[] times, int[] fell) in results)
         {
             World world = match.World;
             double[] sorted = [.. times.Order()];
@@ -21,10 +21,14 @@ internal static class Teams
             {
                 played[world.StartOf(p)]++;
                 if (match.Winner == world.SideOf(p)) won[world.StartOf(p)]++;
+                // Who is still there comes before who fell, and the larger army first.
+                (int, int) Strength(int side) => (fell[side], Enumerable.Range(0, match.Players.Length).Where(q => world.SideOf(q) == side).Sum(match.ArmySize));
+                place[world.StartOf(p)] += 1 + Enumerable.Range(0, world.Sides).Count(side => side != world.SideOf(p) && Strength(side).CompareTo(Strength(world.SideOf(p))) > 0);
             }
         }
         Console.WriteLine($"wins of each side: {string.Join(" ", sideWon)}");
         Console.WriteLine($"wins from each start place: {string.Join(" ", won.Select((w, n) => $"{w}/{played[n]}"))}");
+        Console.WriteLine($"place at the end from each start place, on average: {string.Join(" ", place.Select((sum, n) => $"{(double)sum / Math.Max(1, played[n]):F1}"))}");
         return 0;
     }
 
@@ -50,25 +54,30 @@ internal static class Teams
         return 0;
     }
 
-    private static (Match, double[]) Play(MatchSetup setup, int minutes, bool story)
+    private static (Match, double[], int[]) Play(MatchSetup setup, int minutes, bool story)
     {
         var match = new Match(setup);
         var times = new List<double>();
-        var outs = new HashSet<int>();
+        int[] fell = [.. Enumerable.Repeat(int.MaxValue, match.World.Sides)]; // when each side went out
         if (story) match.World.KeepEvents = true;
         while (match.Winner < 0 && match.World.Tick < minutes * 1200)
         {
             long start = Stopwatch.GetTimestamp();
             match.Step();
             times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            for (int side = 0; side < match.World.Sides && match.HasBases; side++)
+            {
+                if (fell[side] < int.MaxValue || !match.IsOut(side)) continue;
+                fell[side] = match.World.Tick;
+                if (story) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: side {side} is out");
+            }
             if (!story) continue;
-            for (int side = 0; side < match.World.Sides; side++) if (match.HasBases && match.IsOut(side) && outs.Add(side)) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: side {side} is out");
             match.World.Events.Clear();
             if (match.World.Tick % 2400 != 0) continue;
             int units = Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i]);
             Console.WriteLine($"  {match.World.Tick / 1200,3} min, {units,4} units and buildings, {times.TakeLast(2400).Average():F2} ms a tick, queue {match.World.Waiting}; " +
                 (match.HasBases ? "army and income: " + string.Join("  ", match.Players.Select((p, n) => $"{match.ArmySize(n)}/{p.Income}")) : "points: " + string.Join(" ", match.Points.Select(p => p / 20))));
         }
-        return (match, [.. times]);
+        return (match, [.. times], fell);
     }
 }

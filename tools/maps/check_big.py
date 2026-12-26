@@ -1175,7 +1175,7 @@ def as_plan(plan, height):
         return "sea" if h < -1.1 else "flats" if h < 1.8 else "home" if min(math.dist(p, m(s["land"])) for s in plan["starts"]) < 80 else "field"
     vents = [{"name": name, "ground": kind_of(m(v["places"][0][0])), "start": side if len(v["names"]) > 1 else None, "places": [m(p[side]) for p in v["places"]]}      # that of the first side speaks for all
              for v in plan["vents"] for side, name in enumerate(v["names"])]
-    forts = [{"name": f["name"], "great": f.get("great", False), "middle": m(f["place"]), "reach": f["reach"] * 2, "gates": [m(g) for g in f.get("gates", [])],
+    forts = [{"name": f["name"], "great": f.get("great", False), "middle": m(f["place"]), "reach": f["reach"] * 2 + 2, "gates": [m(g) for g in f.get("gates", [])],
               **({"weak": {"place": m(f["weak"][0]["place"]), "opens": f["weak"][0]["phase"]}} if f.get("weak") else {})} for f in plan.get("forts") or []]
     return {"title": plan["title"], "about": plan["about"], "players": len(plan["starts"]), "size": [height.shape[1] * 2, height.shape[0] * 2], "wet": plan.get("wet", False),
             "starts": [{k: m(v) if isinstance(v, list) else v for k, v in s.items()} for s in plan["starts"]], "vents": vents, **({"forts": forts} if forts else {}),

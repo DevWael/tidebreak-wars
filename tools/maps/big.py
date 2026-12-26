@@ -447,10 +447,10 @@ def guard_fronts(plan, height, kind):
         now, best = misses(*s["front"][:2]), None
         if now <= GUARD - 12:
             continue
-        for dx in range(-80, 81, 4):
-            for dz in range(-80, 81, 4):
+        for dx in range(-92, 93, 3):
+            for dz in range(-92, 93, 3):
                 far, x, z = math.hypot(dx, dz), s["land"][0] + dx, s["land"][1] + dz
-                if not 48 <= far <= 80 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
+                if not 46 <= far <= 92 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
                     continue
                 if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40 or land_.site(TURRET, land_.cell((x, z))) != "Fine":
                     continue
@@ -460,6 +460,68 @@ def guard_fronts(plan, height, kind):
         if best and misses(*best[1]) < now:
             s["front"] = best[1]
         print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")
+
+
+def benches(w, height, places, top=1.1, seed=77):
+    """Flat banks at the edge of deep water that only the Flood covers, as rivers and screes leave them: x, z, radius. Ships come beside them, tanks drive down to them."""
+    x, z = w.x + 7 * noise(w.x, w.z, 34, seed, 3), w.z + 7 * noise(w.x, w.z, 34, seed + 1, 3)
+    for px, pz, radius in places:
+        far = np.hypot(x - px, z - pz)
+        height = mix(height, top + 0.12 * noise(w.x, w.z, 12, seed + 2, 3), step(radius + 13, radius, far)).astype(np.float32)
+    return height
+
+
+def fair_flats(plan, height, kind):
+    """
+    Finds places for the own vents on the flats that tanks of every start reach equally soon, also when the sea rises, and ships at Flood at times as equal as the land allows.
+    In a race for vents these are the only own ones. Call it in plan(), after everything else has its place.
+    """
+    from check_big import EXTRACTOR, SHIP, TANK, Land
+    land_, starts, count = Land(height, kind, plan), plan["starts"], len(plan["starts"])
+    shape = height.shape
+    way = lambda mover, phase, key: np.stack([np.asarray(land_.drive(mover, phase, s[key])).reshape(shape) for s in starts])
+    ebb, rising, ship = way(TANK, 0, "land"), way(TANK, 1, "land"), way(SHIP, 2, "sea")
+    even = nd.binary_erosion(land_.level & ~land_.barred[TANK] & (land_.tall == 0) & ~land_.ramp & ~land_.quick & ~land_.deck & ~land_.ice, np.ones((9, 9)))
+    even &= (height > 0.45) & (height < 1.6) & ~nd.binary_dilation(land_.ramp, np.ones((13, 13)))
+    cz, cx = np.mgrid[0:shape[0], 0:shape[1]] * 2 + 1.0
+    own = [v for v in plan["vents"] if v["ground"] == "flats" and v["start"] is not None]
+    others = [p for v in plan["vents"] if not any(v is o for o in own) for p in v["places"]] + [p for q in plan["salvage"] for p in q["places"]]
+    free = even.copy()
+    for p in others:
+        free &= np.hypot(cx - p[0], cz - p[1]) > 36
+    for s in starts:
+        free &= (np.hypot(cx - s["front"][0], cz - s["front"][1]) > 34) & (np.hypot(cx - s["harbour"][0], cz - s["harbour"][1]) > 50)
+    spots = []
+    for n in range(count):
+        first = ebb[n] <= 0.88 * np.min(np.delete(ebb, n, 0), 0)
+        spots.append(np.nonzero(free & first & (ebb[n] > 24) & (ebb[n] < 64) & (rising[n] < 1.04 * ebb[n] + 0.5) & (ship[n] < 400)))
+        if not len(spots[-1][0]):
+            print(f"flats: no place for start {n + 1} that tanks and ships reach")
+            return
+    best = []
+    for t in np.arange(26, 62, 1.0):
+        near = [np.abs(ebb[n][z, x] / t - 1) < 0.035 for n, (z, x) in enumerate(spots)]
+        if not all(q.any() for q in near):
+            continue
+        for u in 14 * 1.07 ** np.arange(0, 38):                         # tanks need equally long, and ships as nearly as the land allows
+            picks, times = [], []
+            for n, (z, x) in enumerate(spots):
+                k = int(np.where(near[n], np.abs(np.log(ship[n][z, x] / u)), 99).argmin())
+                times.append(float(ship[n][z[k], x[k]]))
+                picks.append((float(x[k] * 2 + 1), float(z[k] * 2 + 1)))
+            best.append((max(times) / min(times), t, times, picks))
+    if not best:
+        print("flats: no time for tanks that all starts have in common", [(round(float(ebb[n][q].min())), round(float(ebb[n][q].max()))) for n, q in enumerate(spots)])
+        return
+    best.sort(key=lambda b: b[0])
+    choices = [best[0]]
+    more = [b for b in best if b[0] < best[0][0] * 1.15 and min(math.dist(p, q) for p, q in zip(b[3], best[0][3])) > 24]
+    if len(own[0]["places"]) > 1 and more:
+        choices.append(more[0])
+    for _, t, times, _ in choices:
+        print(f"flats: {t:.0f} s for tanks, {' '.join(f'{u:.0f}' for u in times)} s for ships")
+    for v in own:
+        v["places"] = [c[3][v["start"]] for c in choices]
 
 
 def for_the_game(plan):
@@ -496,7 +558,7 @@ def for_the_game(plan):
     out["vents"] = [{"names": names, "places": places} for names, places in vents]
     out["salvage"] = [places for _, places in salvage]
     if plan.get("forts"):
-        out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"]), "gates": [spot(g) for g in f["gates"] + f.get("breaches", [])],
+        out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"]), "gates": [spot(g) for g in f["gates"] + [b for b in f.get("breaches", []) if not f.get("weak") or math.dist(b[:2], f["weak"]["place"][:2]) > 3]],
                          **({"weak": [{"place": spot(f["weak"]["place"]), "phase": f["weak"]["opens"]}]} if f.get("weak") else {})} for f in plan["forts"]]
     if plan.get("bridges"):
         out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000))} for b in plan["bridges"]]

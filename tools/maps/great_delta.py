@@ -756,6 +756,8 @@ def plan(w, r, h, kind):
         rows.append({**got, "weak": {"place": gaps[0], "opens": "Ebb", "how": f["how"]}})
     out = {"title": "Great Delta", "about": ABOUT, "starts": starts, "vents": [], "salvage": [], "forts": rows, "bridges": bridges, "lands": LANDS}
     out["vents"], out["salvage"] = riches(w, r, h, kind, out)
+    guard_fronts(out, h, kind)
+    fair_flats(out, h, kind)
     return out
 
 
