@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 // blinded sees it at the place itself, with a word that says what to do (UnitBars.Warriors.cs).
 public partial class Battle
 {
-    private static readonly Color Spell = new("d58bff"), IcePlate = new(0.80f, 0.94f, 1f, 0.9f), Shaken = new("ffb35c");
+    private static readonly Color Spell = new("ff8fc4"), IcePlate = new(0.80f, 0.94f, 1f, 0.9f), Shaken = new("ffb35c");
     private readonly List<(Vector3 Place, float Size, double Born)> _plates = []; // ice where somebody walked over the sea
     private readonly Vector3[] _lastPlate = new Vector3[Snapshot.Capacity];
     private readonly double[] _beatAt = new double[Snapshot.Capacity];

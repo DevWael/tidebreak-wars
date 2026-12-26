@@ -438,7 +438,7 @@ flood: Stands behind the guns at the shore.
 [sand-conjurer]
 job: A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
 beware: Whoever is inside the storm already. He has no weapon.
-ebb: On dry ground the storm is 28 m wide.
+ebb: On dry ground the storm reaches 28 m to all sides.
 flood: Over water there is little sand: the storm is only half as wide.
 [mole]
 job: Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.

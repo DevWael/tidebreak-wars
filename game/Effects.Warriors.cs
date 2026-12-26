@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 // What the warriors of the big arsenal do: jumps, tunnels, storms, copies and spells.
 public partial class Effects
 {
-    private static readonly Color Spell = new(1.15f, 0.35f, 1.5f), Mirror = new(0.35f, 1.1f, 1.4f), Sand = new(0.52f, 0.38f, 0.21f, 0.5f), Drum = new(1.6f, 0.75f, 0.2f);
+    private static readonly Color Spell = new(1.6f, 0.45f, 0.85f), Mirror = new(0.35f, 1.1f, 1.4f), Sand = new(0.52f, 0.38f, 0.21f, 0.5f), Drum = new(1.6f, 0.75f, 0.2f);
 
     /// <summary>Somebody leaves the ground, or comes down on it.</summary>
     public void Stamp(Vector3 place, bool up)
