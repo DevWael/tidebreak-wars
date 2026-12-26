@@ -68,7 +68,7 @@ public sealed partial class Builder
         // Whoever attacks it, or its friends, comes first.
         points += Math.Min(300, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
         // Not everybody at the same one: he would have no chance, and the others grow in peace.
-        points -= 150 * Math.Min(2, _presses ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
+        points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
         if (_presses) points += Finishing(player, own);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
@@ -117,6 +117,8 @@ public sealed partial class Builder
             int side = _world.SideOf(p), vents = _match.Owner.Count(o => o == side) / Math.Max(1, _match.Setup.Players.Where((s, n) => s.Side == side && !_match.Players[n].Out).Count());
             int late = Math.Max(0, _world.Tick / Minute - 15); // who lives long has a large army
             int guess = Math.Min(30 + 3 * Math.Min(20, late), 3 + vents * (Math.Min(4, 1 + _world.Tick / (3 * Minute)) + Math.Min(5, late / 5)));
+            // Whoever has just looked at his base knows better.
+            if (_presses && _world.Tick - LookedAt(HomeOf(p)) < 90 * Second) guess /= 2;
             _power[p] = Math.Max((int)(seen[p] / OneStrong), guess * 2 / 3);
             _hurts[p] = _hurts[p] * 9 / 10 + (int)(near[p] / OneStrong);
             _hurtsAllies[p] = _hurtsAllies[p] * 9 / 10 + (int)(beside[p] / OneStrong);
@@ -255,7 +257,8 @@ public sealed partial class Builder
         int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) _role[i] = Post.Attacker;
-        Send(ready, target, land && !stops);
+        int[] rest = _presses && land ? Float(ready) : ready;
+        if (rest.Length > 0) Send(rest, target, land && !stops);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(LargestFirst, _habits.Largest), _army * 5 / 4), tide, tick, _rival);
         if (land) _waited = 0;
         _attacks++;
@@ -279,6 +282,9 @@ public sealed partial class Builder
             int first = part[0], here = _world.CellOf(first);
             int[] group = [.. part.Where(i => _world.DistanceBetween(i, first) < 90_000L * 90_000)];
             part = [.. part.Except(group)];
+            if (_presses && !ships && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
+            if (_presses && !ships) group = Float(group);
+            if (group.Length == 0) continue;
             int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= Strong / 2 || _presses && IsStronger(Strength(group)));
             if (goal >= 0 && !ships && !CanCross(here, goal, group))
             {
@@ -412,7 +418,7 @@ public sealed partial class Builder
     }
 
     /// <summary>How many extractors it wants on a large map: as many as it can hold.</summary>
-    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 };
+    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
 
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()

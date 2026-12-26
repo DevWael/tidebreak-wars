@@ -70,6 +70,48 @@ public sealed partial class Builder
     /// <summary>What a slow unit is worth when its rival is far away, in percent: on a long way it comes last and alone.</summary>
     private int Arrives(UnitType unit) => _rival < 0 || unit.Speed >= Walk || Metres(Base, HomeOf(_rival)) < 400 ? 100 : Math.Max(40, unit.Speed * unit.Speed * 100 / (Walk * Walk));
 
+    /// <summary>Whoever is still there takes over the vents of those who are out, two for each, so that the one who wins grows.</summary>
+    private int MoreExtractors => !_presses ? 0 : 2 * _match.Players.Count(p => p.Out);
+
+    /// <summary>Where the main body is that a few scattered ones should join, or -1 when they are enough by themselves or alone.</summary>
+    private int Main(int[] group)
+    {
+        if (Strength(group) >= Follows) return -1;
+        const long near = 90_000L * 90_000, far = 500_000L * 500_000;
+        int best = -1, most = Follows;
+        foreach (int i in _mine)
+        {
+            if (_role[i] != Post.Attacker || _world.Kind[i] == Mover.Ship || _world.DistanceBetween(i, group[0]) is var way && (way < near || way > far)) continue;
+            int strength = Strength(_mine.Where(o => _role[o] == Post.Attacker && _world.Kind[o] != Mover.Ship && _world.DistanceBetween(o, i) < near));
+            if (strength > most) (most, best) = (strength, _world.CellOf(i));
+        }
+        return best;
+    }
+
+    /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>
+    private bool StaysBehind(UnitType unit) => Arrives(unit) < 50 && Count(_hangar) > 0 && Strength(_mine) > 15;
+
+    /// <summary>Whether it knows of nothing that makes buildings or units and still belongs to its rival: he has begun again somewhere else.</summary>
+    private bool Hides() => _rival >= 0 && _world.Tick > 12 * Minute && !Enemies().Exists(e => _world.Player[e.Unit] == _rival && _world.TypeOf(e.Unit) is { IsCore: true, OnWater: false });
+
+    /// <summary>
+    /// Tanks do not get to a yard out in the water. When it is the last thing they know of that makes something, those who
+    /// float go there.
+    /// </summary>
+    /// <returns>Those who are left.</returns>
+    private int[] Float(int[] group)
+    {
+        if (!Hides()) return group;
+        int[] afloat = [.. group.Where(i => _world.Kind[i] == Mover.Hover)];
+        if (Strength(afloat) < 3) return group;
+        int here = _world.CellOf(afloat[0]), yard = -1;
+        foreach ((int enemy, int at) in Enemies())
+            if (_world.Player[enemy] == _rival && _world.TypeOf(enemy) is { IsCore: true, OnWater: true } && (yard < 0 || Far(here, at) < Far(here, yard))) yard = at;
+        if (yard < 0) return group;
+        Give(OrderKind.AttackMove, yard, afloat, cautious: true);
+        return [.. group.Except(afloat)];
+    }
+
     private int StartNear(int cell)
     {
         int best = 0;
