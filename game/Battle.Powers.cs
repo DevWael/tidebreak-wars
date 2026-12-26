@@ -159,7 +159,7 @@ public partial class Battle
                 Alerts.Add(AlertKind.Strike, place, type: happened.Other).Text = ours ? "Your strike will hit here" : "The enemy strikes here";
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
-                if (PowerSource(happened.Other, happened.Unit) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
+                if ((Now.Strikes.LastOrDefault(s => s.Player == happened.Unit)?.Source ?? PowerSource(happened.Other, happened.Unit)) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
                 break;
             case EventKind.CalledOff:
                 Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other).Text = ours ? "Your strike was stopped" : "The enemy's strike was stopped";

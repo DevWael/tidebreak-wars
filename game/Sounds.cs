@@ -25,6 +25,9 @@ public partial class Sounds : Node3D
     private readonly AudioListener3D _ear = new();
     private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" }, _surge = new() { Bus = "Effects" };
 
+    // Three warheads can fall within three seconds, and a wave beside them. Their ends are long.
+    private readonly AudioStreamPlayer[] _great = [.. Enumerable.Range(0, 5).Select(_ => new AudioStreamPlayer { Bus = "Effects" })];
+    private readonly Dictionary<string, ulong> _begun = [];
     // Two, so that one can take over from the other.
     private readonly AudioStreamPlayer[] _alarm = [new() { Bus = "Effects" }, new() { Bus = "Effects" }];
 
@@ -52,7 +55,7 @@ public partial class Sounds : Node3D
         AddChild(_ear);
         AddChild(_siren);
         AddChild(_surge);
-        foreach (AudioStreamPlayer alarm in _alarm) AddChild(alarm);
+        foreach (AudioStreamPlayer player in _alarm.Concat(_great)) AddChild(player);
         AddChild(Mixer);
         _ear.MakeCurrent();
         for (int i = 0; i < 8; i++)
@@ -179,8 +182,12 @@ public partial class Sounds : Node3D
     public void Play(string name)
     {
         if (!_sounds.TryGetValue(name, out (SoundRow Row, AudioStream[] Clips) sound)) return;
-        // The tide has its own players, so that quick clicking can never cut them off.
-        AudioStreamPlayer? player = name switch { "siren" => _siren, "surge" => _surge, _ => FreePlain(name, sound.Row.Weight) };
+        // Many alerts in one moment are one alert.
+        ulong now = Time.GetTicksMsec();
+        if (_begun.TryGetValue(name, out ulong last) && now - last < (ulong)Math.Max(100, sound.Row.Gap)) return;
+        _begun[name] = now;
+        // The tide and the great blasts have their own players, so that quick clicking can never cut them off.
+        AudioStreamPlayer? player = name switch { "siren" => _siren, "surge" => _surge, _ when sound.Row.Weight == Weight.Big => _great.FirstOrDefault(p => !p.Playing) ?? _great.MaxBy(p => p.GetPlaybackPosition()), _ => FreePlain(name, sound.Row.Weight) };
         if (player == null) return;
         AudioStream clip = sound.Clips[GD.RandRange(0, sound.Clips.Length - 1)];
         if (player.Stream != clip) player.Stream = clip;

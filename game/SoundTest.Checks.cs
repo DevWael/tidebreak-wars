@@ -113,6 +113,23 @@ public partial class SoundTest
         Check("missing files do not stop the game", poor.Has("rocket") && !poor.Has("flame") && poor.LaunchOf(Power.All[1]) == "launch" && poor.Tally.Played.Sum() > 20);
         poor.QueueFree();
 
+        // A strike among ordinary explosions.
+        await Until(() => !sounds.Mixer.Playing.Any(), 8);
+        sounds.PlayAt("blast", here);
+        await Frames(2);
+        sounds.PlayAt("blast", here, Weight.Big);
+        await Frames(2);
+        Check("a great blast that joins a small one still matters most", sounds.Mixer.Playing.Count() == 1 && sounds.Mixer.Playing.Single().Weight == Weight.Big);
+        for (int n = 0; n < 10; n++) { await Wait(0.1); sounds.PlayAt("blast", here); }
+        Check("not more than four equal ones play at one place, whatever they matter", sounds.Mixer.Playing.Count() <= 4, $"{sounds.Mixer.Playing.Count()}");
+        for (int n = 0; n < 3; n++) { sounds.Play("nuke"); await Wait(0.15); }
+        foreach (SoundRow row in SoundTable.Rows.Where(r => r.Gap == 0 && r.Weight is Weight.Own or Weight.Warning)) for (int n = 0; n < 3; n++) { sounds.Play(row.Name); await Wait(0.11); }
+        int nukes = sounds.GetChildren().OfType<AudioStreamPlayer>().Count(p => p.Playing && p.Stream.ResourcePath.Contains("nuke"));
+        Check("no alert and no click cuts off a great blast", nukes == 3, $"{nukes} of 3");
+        int alerts = sounds.Tally.Played[(int)Weight.Warning];
+        for (int n = 0; n < 8; n++) sounds.Play("taken");
+        Check("eight alerts in one moment are one", sounds.Tally.Played[(int)Weight.Warning] - alerts <= 1);
+
         // Forty equal ones at one place are one sound, only louder.
         int played = sounds.Tally.Played.Sum(), joined = sounds.Tally.Joined.Sum();
         for (int n = 0; n < 40; n++) sounds.Mixer.Ask("many", silence, here + new Vector3(n % 5, 0, n / 5), -75, Weight.Big, 0.04, false);

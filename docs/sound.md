@@ -41,13 +41,13 @@ The same battle before and after the change of December 2026:
 | | Before | After |
 |---|---|---|
 | Asked for | 2288 | 2950 |
-| Played | 1260 | 1123 |
-| Became part of an equal one | 0 | 1067 |
-| Not played | 1028 | 760 |
-| Cut off while still loud | 664 (53%) | 276 (25%) |
+| Played | 1260 | 1116 |
+| Became part of an equal one | 0 | 1079 |
+| Not played | 1028 | 755 |
+| Cut off while still loud | 664 (53%) | 257 (23%) |
 | ... of these by one that matters less | 154 | 0 |
 | Big weapons cut off | 8 of 11 | 0 of 72 |
-| Loudness, highest peak | -15.4 LUFS, -3.7 dB | -15.5 LUFS, -3.1 dB |
-| Time in a picture | 0.036 ms | 0.038 ms |
+| Loudness, highest peak | -15.4 LUFS, -3.7 dB | -15.5 LUFS, -3.2 dB |
+| Time in a picture | 0.036 ms | 0.035 to 0.046 ms |
 
 More is asked for now, because each shot of a volley and the warnings are counted; the hits of the rocket rain counted as near explosions before. Before, every sound that came too soon after an equal one anywhere on the map was thrown away; that is "not played" in the first column. Two runs differ by a few percent, since they are played in real time.

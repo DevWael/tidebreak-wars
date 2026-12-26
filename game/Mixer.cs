@@ -119,6 +119,7 @@ public partial class Mixer(Node3D ear) : Node3D
         {
             if (voice.Name != name || _clock - voice.Began >= gap || !voice.Playing || !Within(voice.Place, place, reach)) continue;
             if (again) return;
+            if (weight > voice.Base) voice.Base = voice.Weight = weight; // it matters as much as the greatest that is part of it
             Tally.Asked[(int)voice.Weight]++;
             Tally.Joined[(int)voice.Weight]++;
             if (_clock - voice.Began < Together) { voice.Count++; Tune(voice); }
@@ -186,17 +187,17 @@ public partial class Mixer(Node3D ear) : Node3D
         foreach (Voice voice in _voices)
         {
             if (!voice.Playing) continue;
-            if (IsOver(voice)) { if (ended == null || voice.Loud < ended.Loud) ended = voice; }
+            if (IsOver(voice)) { if (ended == null || voice.Weight < ended.Weight || voice.Weight == ended.Weight && voice.Loud < ended.Loud) ended = voice; }
             else if (least == null || voice.Weight < least.Weight || voice.Weight == least.Weight && voice.Loud < least.Loud) least = voice;
             if (voice.Name != wish.Name || !Within(voice.Place, wish.Place, reach)) continue;
             here++;
-            if (old == null || voice.Began < old.Began) old = voice;
+            if (voice.Weight <= wish.Weight && (old == null || voice.Began < old.Began)) old = voice;
         }
         Voice? goes = null;
-        if (here >= Crowd && old!.Weight <= wish.Weight)
+        if (here >= Crowd)
         {
             // Many equal ones: the new one takes the place of the oldest there, and covers its end. When all are new, they are enough.
-            if (_clock - old.Began < 0.4 * old.Over) { Tally.Joined[(int)wish.Weight]++; return false; }
+            if (old == null || _clock - old.Began < 0.4 * old.Over) { Tally.Joined[(int)wish.Weight]++; return false; }
             goes = old;
         }
         else if (_playing >= Room)
