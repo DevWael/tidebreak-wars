@@ -69,7 +69,7 @@ public sealed partial class Builder
         points += Math.Min(300, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
         // Not everybody at the same one: he would have no chance, and the others grow in peace.
         points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
-        if (_presses) points += Finishing(player, own);
+        if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
         return points;

@@ -59,6 +59,18 @@ public sealed partial class Builder
         return 100 + 150 * Math.Min(2, _pressed[player]) + 50 * _failed[player];
     }
 
+    /// <summary>
+    /// What speaks for an enemy who has hardly anything left that makes buildings or units, as far as it has seen lately.
+    /// Whoever fights him already does not let go for anybody: a base that is left alone for five minutes stands again.
+    /// </summary>
+    private int Dying(int player)
+    {
+        if (Knob(13, 1) == 0 || _world.Tick < 8 * Minute || _world.Tick - LookedAt(HomeOf(player)) > 3 * Minute) return 0;
+        int cores = 0;
+        foreach ((int enemy, int _) in Enemies()) if (_world.Player[enemy] == player && _world.TypeOf(enemy).IsCore) cores++;
+        return cores > 2 ? 0 : player == _rival ? 450 : 150;
+    }
+
     /// <summary>Whether tanks get to its rival at every tide.</summary>
     private bool OpensByRoad() => HasRoad(Base, HomeOf(_rival));
 
