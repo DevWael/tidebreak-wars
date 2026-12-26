@@ -28,6 +28,28 @@ internal static class Teams
         return 0;
     }
 
+    /// <summary>Every start place against every other, half of the matches with the two players changed: shows which place is too strong, and against whom.</summary>
+    /// <param name="only">Just some of them, counted from 1, like "1-2,3-4".</param>
+    public static int Pairs(string map, int each, BotLevel level, ulong from, bool known, string? only, SeaSpeed sea)
+    {
+        int starts = MapFile.Plan(map).Starts.Length, open = 0;
+        var jobs = (from a in Enumerable.Range(0, starts) from b in Enumerable.Range(a + 1, starts - a - 1) where only == null || only.Split(',').Contains($"{a + 1}-{b + 1}") from n in Enumerable.Range(0, each) select (a, b, n)).ToArray();
+        if (jobs.Length == 0) throw new ArgumentException($"no pair of the {starts} start places is in '{only}': write the smaller number first, like 1-2");
+        var won = new int[starts, starts];
+        Parallel.ForEach(jobs, job =>
+        {
+            int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level) with { Sea = sea, MapKnown = known };
+            var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = seats[n] })] });
+            while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
+            if (match.Winner < 0) Interlocked.Increment(ref open);
+            else Interlocked.Increment(ref won[seats[match.Winner], seats[1 - match.Winner]]);
+        });
+        foreach ((int a, int b) in jobs.Select(j => (j.a, j.b)).Distinct()) Console.WriteLine($"start place {a + 1} against {b + 1}: {won[a, b]}:{won[b, a]}");
+        Console.WriteLine($"not finished: {open}");
+        return 0;
+    }
+
     private static (Match, double[]) Play(MatchSetup setup, int minutes, bool story)
     {
         var match = new Match(setup);

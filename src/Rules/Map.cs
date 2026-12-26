@@ -113,11 +113,11 @@ public sealed partial class Map
         if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
         bool race = seed != null && mode == MatchMode.Vents;
         // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
-        Vent[]? usual = race && sea != SeaSpeed.Normal && Plan.Starts.Length == 2 ? new Map(name, seed, mode).Vents : null;
+        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
-            Vents = ManyVents(seed, race: mode == MatchMode.Vents);
+            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
             return;
         }
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
