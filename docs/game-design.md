@@ -248,7 +248,7 @@ The first map is **Wadden Sea**, 640 x 576 m, for both kinds of match. It is not
 
 Campaign missions teach one idea each: mission 2 introduces Ebb salvage, mission 4 the first Flood assault, mission 6 the faction tide tool.
 
-**Difficulty.** The four levels are Easy, Medium, Hard and Admiral, called Recruit, Officer, Commander and Admiral in the campaign. They change how well the computer leads its army: how fast it reacts, how far it looks ahead and whether it remembers the tide. The units themselves are equally clever on both sides at every level. Easy gets a quarter less income and Admiral a quarter more, and the menu says so.
+**Difficulty.** The four levels are Easy, Medium, Hard and Admiral, called Recruit, Officer, Commander and Admiral in the campaign. They change how well the computer leads its army: how fast it reacts, how far it looks ahead and whether it remembers the tide. The units themselves are equally clever on both sides at every level. Hard and Admiral also have tougher units, more income and faster building: the numbers are in the [object reference](object-reference.md#difficulty-levels).
 
 **How the computer thinks.** Neither units nor commander follow a script. Units compare the places and targets around them and take what is worth most. The commander plays many plans forward in its head, orders the best, and learns during the match how hard you hit and where you like to be at each tide. The [object reference](object-reference.md#unit-ai-and-control) has the details.
 
