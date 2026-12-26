@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -26,11 +27,13 @@ public partial class Screens(Main main, string folder) : Node
     {
         await Menus();
         await FirstBase();
+        await Rebuild();
         await LargeBase();
         await Army();
         await Fleet();
         await Strike();
         await Ends();
+        await NewMedals();
     }
 
     private async Task Menus()
@@ -61,6 +64,39 @@ public partial class Screens(Main main, string folder) : Node
             await Mouse(at.X, at.Y);
             await Save("place");
         }
+    }
+
+    /// <summary>The last command structure has fallen: the message and the button, the work, and a place for the new one.</summary>
+    private async Task Rebuild()
+    {
+        if (!Wants("rebuild")) return;
+        Open(MatchSetup.Bases(2));
+        await Settle();
+        _battle.SkipTo(_battle.Now.Tick);
+        World world = _battle.Match.World;
+        int home = world.Map.Home(0, Mover.Land), command = Mine(i => TypeName(i) == "bastion");
+        world.Add(Type("drill-hall"), 0, home + 22);
+        world.Add(Type("foundry"), 0, home - 22);
+        _battle.Match.Players[0].Queue.Add(new Job(Type("heat-plant"), world.IdOf(command), 650, 0, JobState.Ready));
+        _battle.Match.Players[0].Queue.Add(new Job(Type("tech-works"), world.IdOf(command), 400, 100));
+        world.Health[command] = 1;
+        world.Add(Type("halberd"), 1, home + 18 * Map.Width);
+        _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+        await Mouse(960, 560);
+        for (int n = 0; n < 300 && !_battle.Base!.LacksCommand; n++) await Frames(1);
+        await Pass(1);
+        await Save("rebuild");
+        _battle.Build(Type("bastion"));
+        await Settle();
+        _battle.SkipTo(_battle.Now.Tick + 500);
+        await Pass(1);
+        await Save("rebuild-work");
+        _battle.SkipTo(_battle.Now.Tick + 2 * world.Types[Type("bastion")].BuildTicks);
+        await Pass(1);
+        _battle.StartPlacing(Type("bastion"));
+        Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(Home.X, 4, Home.Y));
+        await Mouse(at.X, at.Y);
+        await Save("rebuild-place");
     }
 
     /// <summary>A base in the middle of a match, built by the computer, with a factory at work and the mouse on a unit.</summary>
@@ -199,6 +235,20 @@ public partial class Screens(Main main, string folder) : Node
         await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
     }
 
+    /// <summary>A result with one new medal, with five and a new best, and with all at once.</summary>
+    private async Task NewMedals()
+    {
+        if (!Wants("victory-medals")) return;
+        SampleRecord.Use();
+        await End("victory-medal", BotLevel.Medium, BotLevel.Easy, true);
+        Best[] news = [new(BestKind.FirstWin), new(BestKind.Row, Count: 12)];
+        foreach ((string name, Best[] best, string[] medals) in ((string, Best[], string[])[])[("victory-medals", news, ["two-flags", "dry-boots", "old-hands"]), ("victory-medals-five", news, ["two-flags", "sand-and-sea", "rock-in-the-surf", "against-the-current", "nothing-for-the-sea"]), ("victory-medals-all", news, [.. Medal.All.Select(m => m.Id)])])
+        {
+            main.PreviewResult(best, [.. medals.Select(id => Medal.Find(id)!)]);
+            await Save(name, 8);
+        }
+    }
+
     /// <param name="counts">It counts as played by a person, so it comes into the record.</param>
     private async Task End(string name, BotLevel own, BotLevel other, bool counts = false)
     {
@@ -222,12 +272,12 @@ public partial class Screens(Main main, string folder) : Node
     private void LookAtFight(float zoom)
     {
         Snapshot now = _battle.Now;
-        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
+        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Sides.Own && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
         _battle.LookFrom(new Vector2(now.Place[unit].X, now.Place[unit].Z), zoom, 0);
     }
 
     private Vector2 Home { get { int home = _battle.Match.World.Map.Home(0, Mover.Land); return new(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f); } }
-    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && wanted(i)).DefaultIfEmpty(-1).First();
+    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Sides.Own && wanted(i)).DefaultIfEmpty(-1).First();
     private string TypeName(int i) => _battle.Match.World.Types[_battle.Now.Type[i]].Id;
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private Task Settle() => Frames(4);

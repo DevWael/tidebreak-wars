@@ -12,6 +12,7 @@ public static class Paint
     /// <summary>Set before a match is drawn. A player without a country gets plain enamel.</summary>
     public static void Choose(MatchSetup setup)
     {
+        Sides.Choose(setup);
         Array.Fill(_country, Plain);
         Fog.LayGrain();
         for (int n = 0; n < setup.Players.Length; n++) _country[n] = Country.Find(setup.Players[n].Country)?.Index ?? Plain;
@@ -22,5 +23,5 @@ public static class Paint
 
     /// <summary>The colour of an instance for the unit and building shaders: the colour of the side as light, and in A who painted it.</summary>
     /// <param name="team">0 for the side of the player at the screen.</param>
-    public static Color Of(int team, int player) => UnitModels.TeamColour[team].SrgbToLinear() with { A = 2 * _country[player] + team };
+    public static Color Of(int team, int player) => Sides.CoatOf(team, player).SrgbToLinear() with { A = 2 * _country[player] + (team == Sides.Own ? 0 : 1) };
 }

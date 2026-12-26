@@ -1,0 +1,77 @@
+namespace TidebreakWars.Game;
+
+/// <summary>What is heard at a distance: the sound itself, nothing, or a distant rumble.</summary>
+public enum Afar : byte { Same, Nothing, Rumble }
+
+/// <summary>One thing that can be heard. Its files are Name.wav or .ogg, or Name0, Name1, ... in game/sounds: as many as there are.</summary>
+/// <param name="Level">In dB. All files are equally loud (tools/sounds/level.py), so this alone decides what stands out.</param>
+/// <param name="Gap">In thousandths of a second: so soon after itself it does not begin again at the same place. Shorter than the time between two shots.</param>
+/// <param name="Else">What is played when there is no file of that name.</param>
+public sealed record SoundRow(string Name, Weight Weight, int Gap, float Level, string Else = "", Afar Afar = Afar.Same);
+
+/// <summary>
+/// All sounds of a match that are no speech, no music and no loop. docs/sound.md says how to add files. A weapon can have
+/// sounds of its own without a row here: shot_ID and impact_ID (weapons.csv), launch_ID and strike_ID (powers.csv).
+/// </summary>
+public static class SoundTable
+{
+    public static readonly SoundRow[] Rows =
+    [
+        // Shots
+        new("rifle", Weight.Near, 90, -3, Afar: Afar.Nothing),
+        new("bolt", Weight.Near, 40, -1, "lance"),
+        new("lance", Weight.Near, 40, 1, Afar: Afar.Rumble),
+        new("naval", Weight.Near, 40, 1, Afar: Afar.Rumble),
+        new("missile", Weight.Near, 40, 0, Afar: Afar.Rumble),
+        new("rocket", Weight.Near, 40, 1, "missile", Afar.Rumble),
+        new("torpedo", Weight.Near, 40, 0),
+        new("laser", Weight.Near, 80, -3),
+        new("flak", Weight.Near, 150, 0),           // two rounds in one sound, and a volley has four
+        // Where they land
+        new("ping", Weight.Small, 110, -7, Afar: Afar.Nothing),
+        new("hit", Weight.Near, 70, -2, Afar: Afar.Nothing),
+        new("splash", Weight.Small, 70, -2, Afar: Afar.Nothing),
+        new("blast", Weight.Near, 70, 2, "explode", Afar.Rumble),
+        new("flame", Weight.Near, 300, -2, Afar: Afar.Nothing),
+        new("far", Weight.Far, 220, 0),             // all of them from far away
+        // Losses
+        new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),
+        new("sink", Weight.Near, 60, 3, "explode"),
+        new("drown", Weight.Near, 60, 2, "splash"),
+        new("fall", Weight.Small, 120, -4, Afar: Afar.Nothing),
+        // Units at work
+        new("lock", Weight.Own, 40, 1),
+        new("boost", Weight.Own, 40, 1),
+        new("promote", Weight.Own, 900, -4),
+        new("weld", Weight.Small, 300, -3, Afar: Afar.Nothing),
+        new("capture", Weight.Near, 400, -2),
+        new("zap", Weight.Small, 700, -1),
+        new("dive", Weight.Small, 400, -3),
+        new("sonar", Weight.Small, 1500, -9),
+        new("passby", Weight.Small, 1500, -5),
+        // Weapons of mass destruction
+        new("launch", Weight.Big, 40, 5),
+        new("gates", Weight.Big, 40, 4, "launch"),
+        new("hammer", Weight.Big, 40, 4, "blast"),
+        new("thunder", Weight.Big, 120, 3, "blast"),
+        new("rail", Weight.Big, 40, 4, "lance"),
+        new("nuke", Weight.Big, 0, 7, "blast"),
+        new("wave", Weight.Big, 0, 5),
+        new("alarm", Weight.Warning, 0, -4, "siren"),
+        // The tide, news and buttons: they have no place on the map
+        new("siren", Weight.Warning, 0, -3),
+        new("surge", Weight.Warning, 0, -4),
+        new("alert", Weight.Warning, 0, -5),
+        new("taken", Weight.Warning, 0, -5),
+        new("lost", Weight.Warning, 0, -5),
+        new("arrive", Weight.Own, 500, -7),
+        new("select", Weight.Own, 0, -2),
+        new("order", Weight.Own, 0, -2),
+        new("attack", Weight.Own, 0, -2, "order"),
+        new("deny", Weight.Own, 0, -2),
+        new("click", Weight.Small, 0, -2),
+    ];
+
+    private static readonly Dictionary<string, SoundRow> _rows = Rows.ToDictionary(r => r.Name);
+    public static SoundRow? Find(string name) => _rows.GetValueOrDefault(name);
+}

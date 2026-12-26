@@ -15,7 +15,7 @@ public sealed partial class Hud : Control
     public Rect2 MapRoom => _minimap.Room;
     public Rect2 MapFrame => _minimap.Frame;
     /// <summary>Where the panel at the upper left ends.</summary>
-    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Battle.Base != null ? Part<ResourcePanel>().Bottom : Part<ScorePanel>().Bottom);
+    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Part<ScorePanel>().Bottom);
 
     /// <summary>What the mouse rests on, and for how long.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipShown { get; private set; }
@@ -40,7 +40,8 @@ public sealed partial class Hud : Control
             _parts.Add(part);
             AddChild(part);
         }
-        battle.Announced += messages.Add;
+        battle.Announced += (text, colour) => messages.Add(text, colour);
+        battle.AnnouncedSide += messages.Add;
     }
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -88,6 +89,7 @@ public abstract partial class HudPart(Hud hud) : Control
 
     public override void _Draw()
     {
+        if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         _areas.Clear();
         _buttons.Clear();
         if (!Battle.HudHidden) Paint(Battle.Now);

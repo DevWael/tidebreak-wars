@@ -30,7 +30,9 @@ public sealed class BattleMemory
     public int SpeedStep, AtOnce;
     public bool Follows, Greeted;
     public double Clock, Time;
-    public Course Course = new();
+    public Course Course = new(0);
+    public Record.Witness Witness = new(0);
+    public int[] Held = [];
     public AlertsMemory Alerts = new();
     public float[] FieldSeen = [];
     // What was said already.
@@ -47,7 +49,7 @@ public sealed class BattleMemory
             && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab)
             && Book != null && Book.All(b => Within(b.Unit, Snapshot.Capacity) && b.Steps != null && b.Steps.All(Known)) && Waits(Orders) && Waits(Planned)
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
-            && Course?.Moments != null && FieldSeen?.Length == (match.HasBases ? match.World.Map.Salvage.Length : 0) && FieldSeen.All(float.IsFinite)
+            && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && Held?.Length == vents && FieldSeen?.Length == (match.HasBases ? match.World.Map.Salvage.Length : 0) && FieldSeen.All(float.IsFinite)
             && Alerts is { All: not null, Seen: not null } && Alerts.All.All(News) && (Alerts.Shown is null || News(Alerts.Shown)) && double.IsFinite(Alerts.Stepped) && double.IsFinite(Alerts.Clock);
 
         static bool Within(int number, int count) => number >= 0 && number < count;

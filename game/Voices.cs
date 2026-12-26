@@ -17,7 +17,7 @@ public partial class Voices : Node
     private static readonly Dictionary<string, (int Count, double Pause)> News = new()
     {
         ["welcome"] = (1, 0), ["flood_soon"] = (1, 0), ["ebb_soon"] = (1, 0), ["flood"] = (1, 0), ["ebb"] = (1, 0), ["vent_taken"] = (3, 4), ["vent_lost"] = (3, 4),
-        ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["air_raid"] = (1, 75), ["arrived"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
+        ["attacked"] = (3, 25), ["capturing"] = (1, 15), ["captured"] = (1, 3), ["building_lost"] = (1, 8), ["air_raid"] = (1, 75), ["arrived"] = (2, 0), ["vehicles"] = (2, 0), ["tank_drowned"] = (2, 12), ["unit_lost"] = (2, 50), ["winning"] = (1, 999), ["losing"] = (1, 999), ["victory"] = (1, 0), ["defeat"] = (1, 0),
         ["power_built"] = (1, 0), ["enemy_power"] = (1, 0), ["power_ready"] = (1, 0), ["enemy_ready"] = (1, 0), ["strike_soon"] = (1, 30), ["launched"] = (1, 0), ["strike"] = (1, 0),
     };
     private static readonly string[] Urgent = ["flood_soon", "ebb_soon", "victory", "defeat", "strike", "launched"];
@@ -34,6 +34,8 @@ public partial class Voices : Node
     /// <summary>How many lines were spoken, for the self-test.</summary>
     public int CrewLines { get; private set; }
     public int NewsLines { get; private set; }
+    /// <summary>What was asked to be announced so far, also when it waited too long, for the self-test.</summary>
+    public List<string> Asked { get; } = [];
 
     public override void _Ready()
     {
@@ -41,7 +43,13 @@ public partial class Voices : Node
             foreach ((string action, int count) in Actions) _lines[$"v_{crew}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{crew}_{action}{n}"))];
         foreach (Country country in Country.All)
             foreach ((string action, int count) in CountryActions) _lines[$"v_{country.Id}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{country.Id}_{action}{n}"))];
-        foreach ((string name, (int count, _)) in News) _lines["a_" + name] = count == 1 ? [Sounds.Load("a_" + name)] : [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"a_{name}{n}"))];
+        foreach ((string name, (int count, _)) in News)
+        {
+            string file = name == "vehicles" ? "a_arrived" : "a_" + name;
+            _lines["a_" + name] = count == 1 ? [Sounds.Load(file)] : [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"{file}{n}"))];
+        }
+        // "New crews, ready for orders" fits everybody, "New vehicles have landed" only what drives.
+        _lines["a_arrived"] = [_lines["a_arrived"][0]];
         AddChild(_crew);
         AddChild(_control);
     }
@@ -67,8 +75,16 @@ public partial class Voices : Node
         CrewLines++;
     }
 
+    /// <summary>What the narrator says about units that have just come. A building that was placed is no arrival.</summary>
+    public static string? ArrivalOf(UnitType[] came)
+    {
+        UnitType[] units = [.. came.Where(t => !t.IsBuilding)];
+        return units.Length == 0 ? null : units.All(t => t.Mover is Mover.Tank or Mover.Hover) ? "vehicles" : "arrived";
+    }
+
     public void Announce(string name)
     {
+        Asked.Add(name);
         if (!Settings.AnnouncerSpeaks) return;
         double rest = News[name].Pause;
         if (_lastNews.TryGetValue(name, out double last) && _clock - last < rest || _waiting.Any(w => w.Name == name)) return;

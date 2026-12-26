@@ -29,12 +29,13 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        Bottom = 0;
+        (Bottom, Rebuild) = (0, null);
+        if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
         if (Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
-        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
+        var box = new Rect2(16, Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);
@@ -47,6 +48,51 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock < _byeUntil || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
+    }
+
+    /// <summary>The button for a new command structure while there is none, for the self-test.</summary>
+    public Rect2? Rebuild { get; private set; }
+
+    /// <summary>
+    /// The last command structure is gone. This is no hint for beginners: it stays until a new one stands, and one click on
+    /// it does what comes next, whatever page of the build menu is open.
+    /// </summary>
+    private void PaintRebuild(BaseView own)
+    {
+        Catalogue types = Battle.Match.World.Types;
+        UnitType command = types[own.Command];
+        JobView job = own.Jobs.FirstOrDefault(j => j.Type == own.Command, new JobView(-1, -1, default, 0, 0));
+        bool ordered = job.Type >= 0 || Battle.Waiting(own.Command) > 0, ready = job.Type >= 0 && job.State == JobState.Ready, placing = Battle.Placing == own.Command, poor = job.Type >= 0 && job.State == JobState.NoMoney;
+        string maker = own.Maker[own.Command] is >= 0 and var slot ? types[Battle.Now.Type[slot]].Name : "other building";
+        const string more = "Salvage, extractors and buildings that you sell bring more.";
+        string text = placing ? "Click level ground near your buildings. The old place is good. When it is red, the text at the mouse says why." : ready ? "It is finished. Find a place for it near any of your buildings."
+            : poor ? $"The work waits for brine-fire, and your units wait for it too. {more}" : job.Type >= 0 && job.State == JobState.Waiting ? "The sea or a hacker has stopped the building that makes it. The work goes on when that is over." : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
+            : $"Without it you can build no other buildings. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
+        float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
+        var box = new Rect2(16, 12, WideCard, high);
+        Bottom = box.End.Y;
+        Box(this, box);
+        Area(box);
+        DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Danger);
+        Plain(this, box.Position + new Vector2(22, 31), $"{command.Name} lost".ToUpper(), 21, Bad, font: Title);
+        DrawMultilineString(Letters, box.Position + new Vector2(22, 54), text, HorizontalAlignment.Left, WideCard - 44, 18, -1, Ink);
+
+        var key = new Rect2(box.Position.X + 22, box.End.Y - 72, WideCard - 44, 60);
+        bool waits = ordered && !ready;
+        float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
+        Color edge = ready ? Good : poor ? Gold : waits ? Sea : Gold;
+        Part(this, key, waits ? new Color("12252f") : Dark.Lerp(edge, 0.22f + 0.10f * beat), Hovers(key) ? Ink : edge, waits ? 1.2f : 2);
+        Photo(this, command, new Rect2(key.Position + new Vector2(4, 4), 76, 52), Colors.White);
+        float x = key.Position.X + 92;
+        Plain(this, new Vector2(x, key.Position.Y + 26), placing ? "FIND A PLACE" : ready ? "PLACE IT" : waits ? "BEING BUILT" : "BUILD A NEW ONE", 21, waits ? Ink : edge, font: Title);
+        if (waits)
+        {
+            Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), job.Type < 0 ? "ORDERED" : BuildMenu.StateOf(job), 19, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
+            Bar(this, new Rect2(x, key.Position.Y + 38, key.End.X - x - 12, 8), Math.Max(0, job.Share), poor ? Gold : Sea);
+        }
+        else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? "Click the ground" : ready ? "Click, then click the ground" : $"{own.Price[own.Command]:N0} brine-fire, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", 17, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
+        Button(key, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(own.Command); else if (ready || !ordered) Battle.Build(own.Command); }, new Tip(command.Name, waits ? "A right-click cancels it and pays back." : "One click does what comes next. It is also the first picture of the build menu."));
+        Rebuild = key;
     }
 
     private Hint? Think(Snapshot now, BaseView own)

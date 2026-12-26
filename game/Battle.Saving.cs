@@ -18,8 +18,8 @@ public partial class Battle
     public string Id { get; }
     /// <summary>How often the player went back to an earlier moment of this match.</summary>
     public int WentBack { get; }
-    /// <summary>A person plays it, and nobody has won yet.</summary>
-    public bool CanSave => !_demo && !Now.Open && !_done;
+    /// <summary>A person plays it, he has not lost everything, and nobody has won yet.</summary>
+    public bool CanSave => !_demo && !Now.Open && !_done && !_fell && !_sideFell;
     /// <summary>It has a winner. The task that writes saves asks this too.</summary>
     public bool IsOver => Volatile.Read(ref _done);
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
@@ -127,7 +127,7 @@ public partial class Battle
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
-            Course = Course, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Course = Course, Witness = Witness, Held = _held, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
             Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, FirstUnits = FirstUnits,
         };
 
@@ -152,6 +152,7 @@ public partial class Battle
         (OrdersGiven, _lastOrder, LongestWait) = (memory.OrdersGiven, memory.LastOrder, memory.LongestWait);
         (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
+        memory.Held.CopyTo(_held, 0);
         (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
         // The view stays as it was, also when the settings have changed since.
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
@@ -180,13 +181,14 @@ public partial class Battle
     // ---- What is not kept ----
 
     private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
-        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself";
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more";
 
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
     {
         [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
-        [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Seed")] = Made, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
+        [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
+        [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "AnnouncedSide")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
         [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match always stands still at first", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",

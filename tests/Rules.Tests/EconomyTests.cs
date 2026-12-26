@@ -168,7 +168,7 @@ public class EconomyTests
         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
         _match.Owner[vent] = 0;
-        _match.Capture[vent] = -Match.CaptureTime;
+        (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
         Assert.Equal(Site.Fine, _match.CheckPlace(0, Extractor, cell, false));
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell + 1, false));
         int extractor = Add(Extractor, cell);
@@ -544,7 +544,7 @@ public class EconomyTests
     }
 
     [Fact]
-    public void A_finished_building_goes_over_to_another_maker_or_its_price_comes_back()
+    public void A_finished_building_goes_over_to_another_maker_or_waits_in_the_last_building_that_makes_something()
     {
         int first = Hall, second = Add(Command, Home + 30 * Grid.Width);
         Me.Queue.Add(new Job(Turret, World.IdOf(first), 800, 30_000, JobState.Ready));
@@ -554,11 +554,11 @@ public class EconomyTests
         Give(OrderKind.Cancel, Turret, maker: second);
         Run(1);
         Assert.Equal((6800, 0), (Me.Money, Me.Queue.Count));
-        Add(Hangar, Home - 30);
+        int hangar = Add(Hangar, Home - 30);
         Me.Queue.Add(new Job(Turret, World.IdOf(second), 800, 30_000, JobState.Ready));
         World.Remove(second);
         Run(1);
-        Assert.Equal((7600, 0), (Me.Money, Me.Queue.Count));
+        Assert.Equal((6800, World.IdOf(hangar), true), (Me.Money, Me.Queue[0].Maker, Me.Queue[0].Ready)); // see RebuildTests
     }
 
     [Fact]

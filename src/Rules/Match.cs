@@ -24,11 +24,13 @@ public sealed partial class Match
     public readonly World World;
     /// <summary>The side that holds each vent of the map, or -1.</summary>
     public readonly int[] Owner;
-    /// <summary>How far each vent is captured: below 0 towards side 0, above 0 towards side 1.</summary>
+    /// <summary>The side that has brought a vent as far as Capture says: whoever comes next has to undo that first. -1 when nobody was there yet.</summary>
+    public readonly int[] Taker;
+    /// <summary>How far each vent is captured by its Taker, from 0 to CaptureTime.</summary>
     public readonly int[] Capture;
     public readonly bool[] Contested;
-    public readonly int[] Points = new int[2];      // of each side, in ticks: 20 are one point
-    public readonly int[] VentsTaken = new int[2];
+    public readonly int[] Points;      // of each side, in ticks: 20 are one point
+    public readonly int[] VentsTaken;
     public readonly List<(int Tick, Command Command)> Log = [];
     public int Winner { get; private set; } = -1;
     public int LeadChanges { get; private set; }
@@ -52,10 +54,14 @@ public sealed partial class Match
     {
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
-        World = new World(setup.Seed, HasBases ? MostThings : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea), [.. Players.Select(p => p.Bonus)]);
+        var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
+        World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan));
         int vents = World.Map.Vents.Length;
-        (Owner, Capture, Contested) = (new int[vents], new int[vents], new bool[vents]);
+        (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
+        Array.Fill(Taker, -1);
+        (Points, VentsTaken) = (new int[World.Sides], new int[World.Sides]);
+        _debt = new int[World.X.Length];
         // A weaker or stronger wave, as the menu says: Easy gets a tank less and may have 30 units, Admiral a unit more and 42.
         _extra = [.. setup.Players.Select(p => p.Computer is { } level ? Skill.Of(level).Extra : 0)];
         _types = [.. Units.Select(World.Types.Find)];
@@ -116,7 +122,8 @@ public sealed partial class Match
     {
         var hash = new Hash();
         hash.Add((long)World.Fingerprint());
-        foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Capture, Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[Owner, Signed(), Points, VentsTaken]) foreach (int number in numbers) hash.Add(number);
+        if (World.Sides > 2) foreach (int taker in Taker) hash.Add(taker);
         foreach (bool contested in Contested) hash.Add(contested ? 1 : 0);
         foreach (PlayerState player in Players)
         {
@@ -138,6 +145,9 @@ public sealed partial class Match
         return hash.Value;
     }
 
+    // With two sides a vent is one number, below 0 for side 0. So old matches keep their fingerprints.
+    private int[] Signed() => [.. Capture.Select((far, v) => World.Sides == 2 && Taker[v] == 0 ? -far : far)];
+
     /// <summary>The points of a side.</summary>
     public int Score(int team) => Points[team] / Tide.TicksPerSecond;
 
@@ -154,7 +164,7 @@ public sealed partial class Match
     /// </summary>
     private int Sent(int kind) => (Setup.Sea, kind) switch { (SeaSpeed.LowWater, 2) => 0, (SeaSpeed.HighWater, 0) => 2, _ => kind };
 
-    private void Add(int kind, byte player) => World.Add(_types[Sent(kind)], player, World.Map.Home(Setup.Players[player].Side, World.Types[_types[Sent(kind)]].Mover));
+    private void Add(int kind, byte player) => World.Add(_types[Sent(kind)], player, World.Map.Home(World.StartOf(player), World.Types[_types[Sent(kind)]].Mover));
 
     private void HoldVents()
     {
@@ -162,19 +172,24 @@ public sealed partial class Match
         {
             Vent vent = World.Map.Vents[v];
             if (Extractors[v] >= 0 && World.Alive[Extractors[v]]) { Contested[v] = false; continue; } // whoever wants it has to destroy the extractor
-            int blue = 0, red = 0;
+            int side = -1;
+            bool several = false;
             for (int i = 0; i < World.Count; i++)
             {
                 if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsSwimming(i)) continue;
                 long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
-                if (World.Team[i] == 0) blue++; else red++;
+                several |= side >= 0 && side != World.Team[i];
+                side = World.Team[i];
             }
-            Contested[v] = blue > 0 && red > 0;
-            if (!Contested[v] && blue + red > 0)
+            Contested[v] = several;
+            if (!several && side >= 0)
             {
-                Capture[v] = Math.Clamp(Capture[v] + (blue > 0 ? -1 : 1), -CaptureTime, CaptureTime);
-                int owner = Capture[v] == -CaptureTime ? 0 : Capture[v] == CaptureTime ? 1 : -1;
+                // What another side has done is undone first.
+                if (Taker[v] == side) Capture[v] = Math.Min(Capture[v] + 1, CaptureTime);
+                else if (Capture[v] > 0) Capture[v]--;
+                else (Taker[v], Capture[v]) = (side, 1);
+                int owner = Capture[v] == CaptureTime ? Taker[v] : -1;
                 if (owner >= 0 && owner != Owner[v])
                 {
                     Owner[v] = owner;
@@ -188,11 +203,12 @@ public sealed partial class Match
     private void CountPoints()
     {
         foreach (int owner in Owner) if (owner >= 0) Points[owner]++;
-        int leader = Points[0] == Points[1] ? _leader : Points[0] > Points[1] ? 0 : 1;
+        int most = Points.Max(), leader = Points.Count(p => p == most) > 1 ? _leader : Array.IndexOf(Points, most);
         if (leader != _leader) { if (_leader >= 0) LeadChanges++; _leader = leader; }
         int goal = PointsToWin * Tide.TicksPerSecond;
-        if (Points[0] < goal && Points[1] < goal) return;
-        Winner = Points[0] == Points[1] ? World.Random(2) : Points[0] > Points[1] ? 0 : 1;
+        if (most < goal) return;
+        int[] first = [.. Enumerable.Range(0, Points.Length).Where(side => Points[side] == most)];
+        Winner = first.Length > 1 ? first[World.Random(first.Length)] : first[0];
     }
 
     private void Reinforce()

@@ -49,13 +49,14 @@ public sealed partial class HomeScreen : Control
         }
         Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
-        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {MatchChoice.Level}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
+        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? $"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players" : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
         Entry(left, "SAVED MATCHES", saves.Length == 0 ? "None yet" : saves.Length == 1 ? "1 save" : $"{saves.Length:N0} saves", () => Saves?.Invoke());
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
-        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost", () => Record?.Invoke());
+        int medals = Records.Book.Medals.Count(m => m.Won != null);
+        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost{(medals == 0 ? "" : medals == 1 ? ", 1 medal" : $", {medals} medals")}", () => Record?.Invoke());
         Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
         Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
         Entry(left, "QUIT", "", () => Quit?.Invoke());
