@@ -7,6 +7,9 @@ namespace TidebreakWars.Rules.Tests;
 public class MapTests
 {
     public static TheoryData<string> Maps => [.. MapFile.All.Where(m => !m.Practice).Select(m => m.Title)];
+    /// <summary>Maps where each thing of one side has a partner on the other. With more start places the tests for many look at the race, and tools/maps/check_big.py measures the rest.</summary>
+    public static TheoryData<string> ForTwo => [.. MapFile.All.Where(m => !m.Practice && m.Starts.Length == 2).Select(m => m.Title)];
+    public static TheoryData<string> ForMany => [.. MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).Select(m => m.Title)];
 
     [Fact]
     public void There_are_maps_to_play() => Assert.Contains(MapFile.All, m => m is { Practice: false, Title: Map.WaddenSea });
@@ -26,7 +29,57 @@ public class MapTests
         Assert.Equal(map.Vents.Length, map.Vents.Select(v => v.Name).Distinct().Count());
     }
 
-    [Theory, MemberData(nameof(Maps))]
+    [Theory, MemberData(nameof(ForMany))]
+    public void In_a_race_on_a_map_for_many_every_start_has_equally_many_vents(string title)
+    {
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var map = new Map(title, seed, MatchMode.Vents);
+            int[] own = [.. Enumerable.Range(0, map.Plan.Starts.Length).Select(start => map.Vents.Count(v => v.Start == start))];
+            Assert.True(own.Min() >= 1 && own.Min() == own.Max(), string.Join(" ", own));
+            // And nobody holds two of them from one place.
+            for (int a = 0; a < map.Vents.Length; a++)
+                for (int b = 0; b < a; b++) Assert.True(map.Between(map.Vents[a].Cell, map.Vents[b].Cell) > 4L * Match.VentRadius * Match.VentRadius, $"seed {seed}: {map.Vents[a]} and {map.Vents[b]}");
+        }
+    }
+
+    [Theory, MemberData(nameof(ForMany))]
+    public void In_a_race_on_a_map_for_many_every_start_has_its_own_vents_equally_near(string title)
+    {
+        var asked = new HashSet<(int, int)>();
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var map = new Map(title, seed, MatchMode.Vents);
+            var places = new Places(map, 1);
+            int starts = map.Plan.Starts.Length;
+            for (int first = 0; first < map.Vents.Length; first++) // those of a group come one after the other
+                for (int other = 1; map.Vents[first].Start == 0 && other < starts; other++)
+                    if (asked.Add((map.Vents[first].Cell, map.Vents[first + other].Cell)))
+                        Assert.True(places.Difference(map.Vents[first].Cell, map.Vents[first + other].Cell, 0, other, cross: false) <= 15, $"{map.Vents[first]} and {map.Vents[first + other]}");
+        }
+        Assert.NotEmpty(asked);
+    }
+
+    [Theory, MemberData(nameof(ForMany))]
+    public void Every_start_of_a_map_for_many_stands_on_ground_that_works(string title)
+    {
+        var map = new Map(title);
+        Catalogue types = Catalogue.Standard;
+        int Cell(int[] place) => map.CellAt(place[0], place[1]);
+        StartPlace first = map.Plan.Starts[0];
+        foreach (StartPlace start in map.Plan.Starts)
+        {
+            Assert.Equal(Site.Fine, map.SiteFor(types[types.Find("harbour-command")], Cell(start.Land), false, 0));
+            Assert.Equal(Footing.Deep, map.FootingOf(types[types.Find("naval-yard")], Cell(start.Harbour)));
+            Assert.True(map.NeverCloses(Mover.Land, Cell(start.Land)) && map.NeverCloses(Mover.Ship, Cell(start.Sea)) && map.CanPark(Mover.Land, Cell(start.Front)));
+            Assert.Equal(map.Region(Mover.Land, Cell(first.Land)), map.Region(Mover.Land, Cell(start.Land)));
+            Assert.Equal(map.Region(Mover.Ship, Cell(first.Sea)), map.Region(Mover.Ship, Cell(start.Sea)));
+        }
+        // Nobody drives into a fortress anywhere but at its gates and its weak side, so its walls are ground that tanks cannot use.
+        Assert.All(map.Plan.Forts!, f => Assert.Contains(Enumerable.Range(0, map.Cells), c => map.KindAt(c).Id == "wall" && map.Between(c, Cell(f.Place)) < (long)f.Reach * f.Reach * Map.CellSize * Map.CellSize));
+    }
+
+    [Theory, MemberData(nameof(ForTwo))]
     public void Vents_in_the_race_are_equally_far_for_both_sides(string title)
     {
         var map = new Map(title);

@@ -58,7 +58,7 @@ public class PlacesTests
                 for (int b = 0; b < a; b++) Assert.True(Grid.Between(vents[a].Cell, vents[b].Cell) > 55_000L * 55_000, $"{vents[a]} and {vents[b]}");
     }
 
-    [Theory, MemberData(nameof(MapTests.Maps), MemberType = typeof(MapTests))]
+    [Theory, MemberData(nameof(MapTests.ForTwo), MemberType = typeof(MapTests))]
     public void Nobody_holds_two_vents_from_one_place(string title)
     {
         var map = new Map(title);

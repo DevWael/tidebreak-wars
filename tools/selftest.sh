@@ -8,7 +8,7 @@ size=${1:-960x540}
 [ $# -gt 0 ] && shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for part in ${PARTS:-orders news menus,settings bases rebuild fast gameplay record size teams players units guide powers weapons-nato weapons-soviet}; do
+for part in ${PARTS:-orders news menus,settings bases rebuild fast gameplay record size forts teams players units guide powers weapons-nato weapons-soviet}; do
     mkdir -p "$work/$part"
     XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
         --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1 &
@@ -16,7 +16,7 @@ done
 [ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --path "$(dirname "$0")/../game" -- --budget > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
 wait
 failed=0
-for part in ${PARTS:-orders news menus,settings bases rebuild fast gameplay record size teams players units guide powers weapons-nato weapons-soviet}; do
+for part in ${PARTS:-orders news menus,settings bases rebuild fast gameplay record size forts teams players units guide powers weapons-nato weapons-soviet}; do
     grep -E "^(ok|FAIL|     )" "$work/$part.txt"
     grep -q "^SELFTEST PASS" "$work/$part.txt" || { failed=1; echo "FAIL part $part"; grep -q "^SELFTEST" "$work/$part.txt" || tail -15 "$work/$part.txt"; }
 done
