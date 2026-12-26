@@ -81,6 +81,7 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 - **The unions:** the Soviet Union won 49 of 100, NATO 43, and 8 were not finished.
 - **How often each of the shared ones is built,** in 100 matches of one country: Lens Tower 40 to 74, Shield Dome 24 to 53 (never by Pakistan), Harpoon Pier 0 to 11, Storm Coil 21 to 76, Siege Mortar 37 to 55, Fire Gate 67 to 98. The old Sentinel Turret stands in 8 to 99 and the Pillbox in 6 to 13.
 - **Not as wished:** four countries build their own defence in nearly every match. It is cheap and early, and it is what makes them different, so it stayed. The Harpoon Pier is rare, because the computers seldom send many ships; the United States never built one in this row.
+- **Large matches end a little less often.** Eight teams on Salt Coast, Medium, 50 minutes at most, the same 32 seeds: 21 end, before 27; within 40 minutes 9, before 16. The first five fall as early as before, the last duel takes longer, because an attack costs more against these defences. With as many guns as in a small match it was 9 of 16, so among many players each computer now keeps to one against the ground (and those against aircraft); survival is left out of that. Two alone on the map for eight end as before: 19 of 20 within an hour both times, after 37 and 39 minutes on average.
 - **Speed:** eight computers on Medium, 20 minutes with bases: 0.88 ms a tick, before 0.86. 99% stay below 3.0 ms, before 2.9.
 - **Not measured:** other maps, other levels, and matches with weapons of mass destruction.
 
