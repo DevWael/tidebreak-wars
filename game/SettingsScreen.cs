@@ -17,7 +17,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 62 : 68 };
+    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 55 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -185,6 +185,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             int which = i;
             AddSwitch(Row(Settings.Switches[i].Name, SwitchNotes[i], i == 2 ? "sound" : "sound3"), Settings.IsOn(i), on => Settings.Switch(which, on));
+            if (i == 1)
+                Choice("AnnouncerWords", "How much the announcer says", "Few: only what is grave, and the sea.",
+                    Settings.AnnouncerWords, () => Settings.AnnouncerSaysAll ? 0 : 1, n => Settings.SetAnnouncerSaysAll(n == 0), "sound3");
         }
     }
 
@@ -278,10 +281,10 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     /// <summary>A setting with a few values. Past the last one it starts again.</summary>
-    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose)
+    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose, string? shows = null)
     {
         Label value = null!;
-        value = Arrows(Row(name, note, id), id, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
+        value = Arrows(Row(name, note, shows ?? id), id, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
         Tell();
         void Tell() => value.Text = values[now()];
     }

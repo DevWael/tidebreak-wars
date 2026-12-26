@@ -42,10 +42,11 @@ public partial class Battle
     {
         if (Base == null || _demo) return;
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
-        if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); return; }
+        if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); if (LackIn(Base.Lack[type]) is { } lack) _sounds.Voices.Announce(lack); return; }
         for (int n = 0; n < count; n++) _orders.Add(new Command(Player, OrderKind.Build, -1, -1, [Base.Maker[type]], Type: type));
         Count();
         _sounds.Play("order");
+        _sounds.Voices.Announce(Match.World.Types[type].IsBuilding ? "build_start" : "unit_order");
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
@@ -53,14 +54,23 @@ public partial class Battle
     {
         if (Base == null) return;
         int waits = _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type);
-        if (waits >= 0) { _orders.RemoveAt(waits); _sounds.Play("deny"); return; }
+        if (waits >= 0) { _orders.RemoveAt(waits); _sounds.Play("deny"); _sounds.Voices.Announce("job_cancelled"); return; }
         JobView job = Base.Jobs.LastOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
         if (job.Type < 0 || job.Maker < 0) return;
         _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [job.Maker], Type: type));
         if (Placing == type) StopPlacing();
         Count();
         _sounds.Play("deny");
+        _sounds.Voices.Announce("job_cancelled");
     }
+
+    /// <summary>What the narrator says when something cannot be ordered, and when a building cannot stand somewhere.</summary>
+    internal static string? LackIn(Lack lack) => lack switch { Lack.NoMaker or Lack.NeedsBuilding => "needs_building", Lack.QueueFull => "queue_full", Lack.OnlyOne => "only_one", _ => null };
+
+    internal static string RefusalOf(Site site) => site switch
+    {
+        Site.TooFar => "place_far", Site.Taken => "place_blocked", Site.NeedsVent => "place_vent", Site.NeedsWater => "place_water", Site.NeedsLegs => "place_legs", Site.NoMoney => "no_money", _ => "bad_place",
+    };
 
     private void Count() { OrdersGiven++; _lastOrder = Now.Tick * TickLength; }
 
@@ -120,7 +130,7 @@ public partial class Battle
     private void PutDown()
     {
         if (PlaceCell < 0) return;
-        if (PlaceState != Site.Fine) { _sounds.Play("deny"); return; }
+        if (PlaceState != Site.Fine) { _sounds.Play("deny"); _sounds.Voices.Announce(RefusalOf(PlaceState)); return; }
         _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
         Alerts.Settle(Placing);
         Count();
@@ -147,10 +157,15 @@ public partial class Battle
         if (tool == Tool.Repair)
         {
             int[] hurt = [.. buildings.Where(i => Now.Health[i] < 1)];
-            if (hurt.Length == 0) { Say("Nothing to repair here"); return; }
+            if (hurt.Length == 0) { Say("Nothing to repair here"); _sounds.Voices.Announce("no_damage"); return; }
             _orders.Add(new Command(Player, OrderKind.Repair, Base!.Repairing[hurt[0]] ? 0 : 1, -1, hurt));
+            if (!Base.Repairing[hurt[0]]) _sounds.Voices.Announce("repair_start");
         }
-        else _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
+        else
+        {
+            _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
+            _sounds.Voices.Announce("sold");
+        }
         Count();
         _sounds.Play("order");
     }
