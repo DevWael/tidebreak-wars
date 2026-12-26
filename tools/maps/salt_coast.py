@@ -441,7 +441,7 @@ def build():
     rock = nd.maximum_filter(np.maximum.reduce([above, 3 * r["fort_level"], 3 * r["fort_way"], 3.0 * (built > 0), ledges]), 12 // tools.GRID | 1) > 0.3
     height = mix(height, blur(height, 7), np.clip(2.2 * blur(nd.maximum_filter((steps & ~rock).astype(np.float32), n), 4), 0, 1) * step(0.35, 0.0, blur(rock.astype(np.float32), 3)))
     # The rain leaves ripples all over the tableland. They took two thirds of the triangles of the ground (game/Budget.cs), and nobody sees them from above.
-    height = (height + step(0.6, 2.0, above) * np.clip(blur(height, 3) - height, -0.3, 0.3)).astype(np.float32)
+    height = (height + step(0.6, 2.0, above) * np.clip(blur(height, 3) - height, -0.4, 0.4)).astype(np.float32)
     height, _ = drained(w, height)
     print(f"{ponds} hollows without a way to the sea are filled")
     r["houses"] = settle(w, mound, road, above, height)
@@ -449,7 +449,7 @@ def build():
         a, b = HOUSES[name][::-1] if turned else HOUSES[name]
         built[(np.abs(x + tools.GRID / 2 - hx) < a / 2) & (np.abs(z + tools.GRID / 2 - hz) < b / 2)] = 2 if name in CLOSED else 3
     # ---- What grows: palms where the dry rivers bring water, mangroves in the lagoon ----
-    clear = (above < 0.5) & (bases["ramp"] < 0.05) & (r["fort_level"] < 0.05) & (road < -9) & (height > 1.5) & (lake < -6) & (built == 0) & (ledges < 0.1) & (strand < -4) & (homes_ > 62)
+    clear = (above < 0.5) & (bases["ramp"] < 0.05) & (r["fort_level"] < 0.05) & (road < -9) & (height > 1.5) & (lake < -6) & (built == 0) & (ledges < 0.1) & (strand < -4) & (homes_ > 122)          # no palms where the base grows
     moist = np.maximum.reduce([step(q * 1.6, q * 0.3, np.hypot(bx - a, bz - b)) for a, b, q in OASES])
     grove = (clear & (moist * 1.5 + 0.8 * noise(x, z, 26, SEED + 50, 3) > 0.78) & (moist > 0.05)).astype(np.float32)
     clearing = np.hypot(x - 1272, z - 286) + 8 * middle
