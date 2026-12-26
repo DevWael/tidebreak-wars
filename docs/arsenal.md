@@ -1,0 +1,107 @@
+# The big arsenal: many more things to build
+
+The owner's wish of December 26, 2026: more defence buildings, wild kinds of warriors, more tanks and more aircraft, and each country with groups and types of its own. Until now a country has one unit of its own. This page is the plan. It is point 29 of [threads.md](threads.md), in four parts, one pull request each.
+
+**What it adds:** 63 types. Each union gets 11 that all its countries share. Each country gets four of its own: a defence, a warrior, a vehicle and an aircraft. The United States gets a fifth, because air power is its specialty. The special units that exist stay.
+
+Names, prices and numbers here are a start. The thread that builds a part may change them when a test shows why, and writes it down here.
+
+## Rules for all of them
+
+1. **One clear idea each.** It must open something that nothing else does, and a player must see the idea at once: in the shape, in the shot and in one line of text. If two turn out alike, change one.
+2. **Everything has an answer.** Each has something that beats it, and the tooltip says what.
+3. **The tide counts.** Say for each what Ebb and Flood mean to it.
+4. **Nothing is copied.** Red Alert is the taste, not the source: no names, looks or sounds from other games.
+5. **Respect:** the chapter in [countries.md](countries.md#respect). No religion, no real people, no chemical or biological weapons, nobody who blows himself up, nothing that points to a war of today. Names of real products of real makers are out too.
+6. **Stages.** Not everything at once: cheap ones after the barracks or the factory, strong ones after the Radar Uplink or the Tech Works. Those marked *one only* exist once for each player at a time.
+7. **The computer builds and uses all of them,** by what the enemy has and by its level. A type that it never builds, or that is in nearly every army, is not finished: measure how often each is built.
+8. **Fair:** each country wins 47% to 60% against its union without a country, and the unions 45% to 55% against each other.
+9. **Looks:** a model with a silhouette of its own, a portrait, a shot and a sound that fit. The coat of the country as everywhere.
+10. **Voices:** crews that exist speak for the new ones first. What needs lines of its own goes into a list for the owner's audio agent, like `tools/sounds/Narrator-Voice-Prompt-2.md`.
+
+## 29a. Defences
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| NATO | **Lens Tower** | A beam of light that hits one target and splits to others beside it. Lens Towers near each other pass their light on: the more there are, the stronger the one that shoots | Reach, and a loss of power |
+| NATO | **Shield Dome** | A dome of light over a part of the base that swallows shells, bombs and rockets until it is empty, and then has to charge | Units that walk in under it |
+| NATO | **Harpoon Pier** | Stands in the water on legs. Heavy harpoons for ships and submarines, and it holds a ship that it has hit for a moment | Tanks at Ebb |
+| Soviet Union | **Storm Coil** | Lightning that jumps from target to target. Volt Troopers beside it charge it: more reach, and it works without power | Reach, single strong tanks |
+| Soviet Union | **Siege Mortar** | Very heavy shells over a very long way, slow, and helpless against what is close. Needs somebody who sees | Anything fast, aircraft |
+| Soviet Union | **Fire Gate** | Cheap, short reach: a wall of flame on a ramp or a road. Terrible for soldiers | Anything that shoots from further away |
+| United States | **Pulse Array** | Switches vehicles, drones and buildings off for a few seconds and hardly hurts them | Soldiers |
+| France | **Vanishing Gun** | A heavy gun that lies under the ground, unseen, and only comes up to shoot | Scouts, and soldiers beside it |
+| Germany | **Iron Watch** | Four guns and an eye that shoots down missiles. Repairs itself. Expensive | Long guns, lightning, many at once |
+| Pakistan | **Crystal Spire** | Rock salt that grows and glows: slows everything near it, and pays back a part of each hit it takes | Weapons that reach further |
+| Ukraine | **Windmill Coil** | Makes its own power from the wind, never goes dark, and gives some to the base. Lightning | Artillery: it stands high and breaks easily |
+| Russia | **Winter Tower** | A stream of cold: units get slower and slower, then stand frozen, and frozen ones break easily | Fire, reach, aircraft |
+| China | **Firework Battery** | Dozens of small rockets into the sky and on the ground, far apart, bright and loud | One strong target: each rocket is weak |
+| Egypt | **Pharos** | A lighthouse with a burning mirror: sees very far, and its beam gets hotter the longer it rests on one target | Many small targets, clouds of dust |
+| North Korea | **Tunnel Gun** | A gun in a tunnel mouth. Two of them are joined: soldiers walk in here and come out there | Engineers and fire at the mouth |
+| Iran | **Falcon Loft** | Small drones sit on it, rise by themselves, hunt what comes near and return to load | Lasers, jamming, rifles |
+
+## 29b. Warriors
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| NATO | **Longshot** | A sniper: one shot, one soldier, from very far. Not seen while he lies still | Vehicles, scouts |
+| NATO | **Sky Trooper** | Soldiers with jet packs who jump over cliffs, walls and water | Anti-air while they fly, rifles |
+| NATO | **Illusionist** | A stage magician with projectors: makes copies of your units that look real, draw fire and hurt nobody | Drones on a sweep, one hit on a copy |
+| Soviet Union | **Volt Trooper** | Heavy suit and gloves of lightning. Stops a tank for a moment, charges Storm Coils, cannot be run over | Rifles from afar, snipers |
+| Soviet Union | **Stoker** | Flame thrower, clears woods, houses and dug-in soldiers | Everybody who keeps away |
+| Soviet Union | **Mesmer** | A hypnotist from the variety theatre: takes over one enemy unit and leads it as long as he lives and stays near | Snipers, and whatever has no crew: drones and robots do not listen |
+| United States | **Exo Ranger** | Two soldiers in walking armour, a cannon on the shoulder, a great leap | Tanks |
+| France | **Blade Dancer** | A fencer with a blade of light: dashes forward, cuts vehicles open, turns bullets aside for a moment | Fire, flat open ground |
+| Germany | **Shield Bearer** | Walks in front with a tall shield: who walks behind is safe from shots from the front | From the side, from above |
+| Pakistan | **Summit Guard** | Mountain soldiers who climb cliffs and mark a target for the guns behind them | Close fight |
+| Ukraine | **Wind Rider** | Soldiers on electric bikes: fast, throw charges while they ride by | Turrets, woods |
+| Russia | **Frost Walker** | A suit against any winter and a gun of cold: slows and freezes, walks over water that it freezes under its feet | Fire, snipers |
+| China | **Thunder Drummer** | Great drums on his back: everybody near him walks and shoots faster while he plays | He has no weapon |
+| Egypt | **Sand Conjurer** | A magician of the desert: raises a sandstorm that hides your army and blinds the enemy, or leads him after a mirage | Those who are already inside the storm |
+| North Korea | **Mole** | Digs himself in and comes up somewhere else, behind the lines | Turrets at the place where the ground shakes |
+| Iran | **Falconer** | A robot falcon on her arm: it scouts, strikes, comes back, and can take over enemy drones | Rifles, when the falcon is away |
+
+## 29c. Tanks and vehicles
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| NATO | **Chameleon** | A tank that looks like a tree, a rock or a wreck when it stands, and shoots first | Scouts, soldiers close by |
+| NATO | **Refractor** | A long beam that breaks at the target and hits everybody beside it | Anything that reaches it: thin armour |
+| NATO | **Strider** | Four long legs: walks up cliffs, over walls and through the Flood | Heavy tanks, missiles |
+| Soviet Union | **Coil Crawler** | A tank with lightning in place of a gun, that jumps over to the next one | Reach |
+| Soviet Union | **Colossus** | A land battleship on four tracks with guns against everything. *One only* | Bombers, the sea: it is slow, so watch the clock |
+| Soviet Union | **Magnet Crane** | Pulls an enemy vehicle or ship to itself, over water and cliffs, and holds it | Soldiers |
+| United States | **Longhorn** | A tank with a rail gun: through everything in a line, needs time to charge | Whoever comes close between two shots |
+| France | **Cuirassier** | Six wheels, fast, a big gun, and a second magazine for one quick burst | Heavy tanks in a long duel |
+| Germany | **Workshop Walker** | A machine on legs that repairs in battle and builds a small turret where it stands | Everybody who gets past its guards |
+| Pakistan | **Indus** | A tank that swims: the only heavy one that does not fear the Flood | Torpedoes and ships while it swims, dearer than others |
+| Ukraine | **Wagon Fort** | Armoured wagons that close to a ring: standing beside each other they join their armour, and soldiers behind them are safe | Artillery on the ring |
+| Russia | **Icebreaker** | Freezes the shallow sea in front of it into a road. Others can follow for a while, also at Flood | Fire on the ice, and then swim |
+| China | **Clay Guard** | Three walking robots of fired clay for the price of one tank. No crew, no fear, no hypnosis | Shells with a wide blast, pulses |
+| Egypt | **Sun Chariot** | Light and very fast, draws a line of heat behind its beam while it drives past | Walls of guns, rifles |
+| North Korea | **Turtle** | Closes its shell and is nearly safe, opens it to shoot fire on all sides. Swims slowly | Reach, when it is open |
+| Iran | **Mirror Tank** | Plates of mirror work: beams, lasers and lightning go back to where they came from | Plain old shells |
+
+## 29d. Aircraft
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| NATO | **Hammerhead** | An attack helicopter: stands in the air behind a cliff, comes up, shoots, goes down again | Fighters, rifles |
+| NATO | **Cloudbreaker** | A gunship that circles over one place and fires down without a pause | Fighters, any anti-air |
+| Soviet Union | **Boar** | A flying tank: tough, slow, rockets for the ground, lands anywhere to repair itself | Fighters |
+| Soviet Union | **Storm Glider** | Hangs on a small cloud of its own and throws lightning, stronger over water | Reach: it is slow |
+| United States | **Sky Carrier** | A flying aircraft carrier: launches small jets and takes them back. *One only* | Fighters in numbers |
+| United States | **Arrow** | A plane too fast to shoot down: one bomb, one photo of everything on its way | Costs much for one hit, empty after it |
+| France | **Swallow** | A nimble jet for both, air and ground, that throws decoys | Two at once |
+| Germany | **Night Owl** | Turns its engine off and glides in without a sound: nobody hears it until the bombs fall | Radar, scouts |
+| Pakistan | **Lammergeier** | A fighter of the high mountains: picks up a small vehicle and drops it where you want | Skyguards |
+| Ukraine | **Stork** | A slow, friendly plane that lands anywhere: brings repairs and a crate of ammunition to the front | Everybody: it has no weapon |
+| Russia | **Blizzard** | A bomber whose bombs leave a field of ice: whoever drives into it slides and freezes | Fighters |
+| China | **Dragon Kite** | A long row of small jets that fly as one and turn like a dragon. Each one that falls makes it shorter | Weapons that hit many |
+| Egypt | **Solar Ibis** | Wide wings of mirrors: stays up for ever, sees everything below it, and sends light to the Pharos, which then reaches further | Anything that gets up to it |
+| North Korea | **Night Crane** | An old biplane of wood and cloth: radar does not see it, cheap, flies between the hills | Eyes: rifles and turrets close by |
+| Iran | **Simurgh** | The great bird of the old stories: a mother drone that lets smaller ones out and calls them home | Jamming, fighters |
+
+## Order
+
+29a comes first, because it also lays the ground for the others: room in the build menu for more pictures, own types that come on top for each country, the shared effects (lightning that jumps, freezing, switching off, taking over, a shield with a store) and a computer that chooses by what a type is good for, without a line of code for each. Then 29b, then 29c, then 29d. Two may run at the same time when the first is in. Survival waits for the first parts, because waves are better with more kinds of enemies.
