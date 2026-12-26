@@ -36,9 +36,9 @@ public partial class BuildingModels : Node3D
         new("lens-tower", 12, 0, new(0, 7.6f, 0), default, new(0, 1.3f, 1.8f)) { Light = true }, new("shield-dome", 10, 0, default, new(0, 5, 0)) { Light = true }, new("harpoon-pier", 13, 0, new(0, 3.2f, 0), default, new(0, 1.1f, 3.6f), 0.5f) { Light = true },
         new("pulse-array", 10, 0, new(0, 3.4f, 0), default, new(0, 1.6f, 2.2f)) { Light = true }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.2f, 5.2f), 0.6f) { Light = true }, new("iron-watch", 10, 0, new(0, 3.2f, 0), default, new(1.5f, 0.9f, 3.8f), 0.4f) { Light = true },
         new("crystal-spire", 10) { Light = true }, new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 8.6f, 2.2f), new(0, 4.6f, 0)) { Light = true, Mill = true },
-        new("storm-coil", 13, 0, default, default, new(0, 11, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 1.4f, 0), default, new(0, 5.2f, 2.8f), 0.8f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.4f, 0), default, new(0, 0.5f, 1.9f)) { Light = true },
-        new("winter-tower", 12, 0, new(0, 7.2f, 0), default, new(0, 0.9f, 2.6f)) { Light = true }, new("firework-battery", 10, 0, new(0, 1.8f, 0), default, new(1.2f, 2.6f, 1.4f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 15.2f, 0), default, new(0, 1.1f, 1.1f)) { Light = true },
-        new("tunnel-gun", 14, 0, new(0, 4.4f, 0), default, new(0, 0.7f, 4.4f), 0.5f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 10.6f, 0)) { Light = true },
+        new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
+        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.75f), default, new(0.5f, 2.4f, 1.0f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 14.6f, 0), default, new(0, 1.45f, 1.0f)) { Light = true },
+        new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 11, 0)) { Light = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
