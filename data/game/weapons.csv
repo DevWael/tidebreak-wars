@@ -46,3 +46,4 @@ firework-rockets,Firework rockets,he,26,16,100,9000,82,8,80,0,rocket,60000,3500,
 burning-mirror,Burning mirror,energy,24,1,0,500,80,0,96,0,beam,0,0,0,60,110,150,130,0,0,,heats=8 hottest=300
 tunnel-cannon,105 mm gun,ap,150,1,0,2300,64,0,85,0,shell,440000,0,0,70,100,150,120,0,0,,
 falcons,Falcon drones,he,80,5,300,9000,95,0,90,0,drone,34000,0,0,110,130,120,100,70,15,,returns
+crawler-gun,Machine gun,bullet,16,1,0,700,38,0,80,100,instant,0,0,0,150,120,40,20,70,12,,

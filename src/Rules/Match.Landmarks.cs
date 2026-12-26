@@ -76,7 +76,7 @@ public sealed partial class Match
     private void PumpLandmarks()
     {
         foreach (Landmark place in Landmarks)
-            if (place is { Kind: LandmarkKind.OilRig, Owner: >= 0 and var owner }) Players[owner].Owed += _rigEarns * Players[owner].Bonus.Income / 100 * 100;
+            if (place is { Kind: LandmarkKind.OilRig, Owner: >= 0 and var owner }) Players[owner].Owe(_rigEarns * Players[owner].Bonus.Income / 100 * 100, Source.Places);
     }
 
     private void TakeLandmarks()
