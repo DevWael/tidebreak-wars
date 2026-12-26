@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 LEVEL_ROOM = 15000          # m2 that never flood within 130 m: the command and 12 buildings with their streets (docs/rules.md)
 BUILDINGS = 12              # that many must really find a place beside the command, big ones too
-YARD_WALL = 88              # m from the walls of the command to the yard: the command builds no further
+YARD_WALL, YARDS = 88, 8    # m slantwise from the walls of the command to the yard: it builds 90 m far. And how many places in and around the harbour have to be near enough
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
 GUARD = 70                  # m: what the first turret reaches, and it stands at the front (weapons.csv, twin-lance). Every way of tanks into the base passes within its reach, or a start loses to whoever comes the other way: seen on Storm Coast, 3 to 17
 WAYS = 2                    # into every base, or one turret and one mine close it for good
@@ -553,10 +553,15 @@ class Check:
             if fit < BUILDINGS:
                 bad["town"].append(f"{who} has room for {fit} buildings beside the command")
             harbour = land.cell(s["harbour"])
-            wall = round(math.hypot(max(0, abs(harbour % land.wide - home % land.wide) * 2 - COMMAND[0] - YARD[0]), max(0, abs(harbour // land.wide - home // land.wide) * 2 - COMMAND[1] - YARD[1])))     # slantwise, as Match.InReach
-            site = land.site(YARD, harbour, spots, water=True)
-            told["harbour"].append(str(wall))
-            why = [f"the site of the yard is {site}"] * (site != "Fine") + [f"it lies {wall} m from the command"] * (wall > YARD_WALL)
+            yards = 0
+            for dy in range(-12, 13, 2):                                    # as the computers look for a place, see Builder.PlaceReady
+                for dx in range(-12, 13, 2):
+                    at = harbour + dy * land.wide + dx
+                    if 0 <= at < land.wide * land.high and yards < 40:
+                        wall = math.hypot(max(0, abs(at % land.wide - home % land.wide) * 2 - COMMAND[0] - YARD[0]), max(0, abs(at // land.wide - home // land.wide) * 2 - COMMAND[1] - YARD[1]))
+                        yards += wall <= YARD_WALL and land.site(YARD, at, spots, water=True) == "Fine"
+            told["harbour"].append(str(yards))
+            why = [f"the yard has only {yards} places that are near enough to the command, {YARDS} are wanted"] * (yards < YARDS)
             why += [f"the {name} at {place(s[key])} is not joined to the open sea at every tide" for name, key in (("harbour", "harbour"), ("fleet", "sea")) if not sea.flat[land.cell(s[key])]]
             if why:
                 bad["harbour"].append(f"{who}: " + ", ".join(why))
@@ -568,7 +573,7 @@ class Check:
                 bad["front"].append(f"{who}: the site of a turret at the front {place(s['front'])} is {site}, {far:.0f} m from the command")
         self.say.each("base", bad["base"], f"level ground that never floods within 130 m: {' '.join(told['base'])} m2 (at least {LEVEL_ROOM}), the command stands")
         self.say.each("town", bad["town"], f"{BUILDINGS} more buildings with their streets fit beside every command")
-        self.say.each("harbour", bad["harbour"], f"the yard stands in deep water {' '.join(told['harbour'])} m from the command (at most {YARD_WALL}), joined to the open sea at every tide")
+        self.say.each("harbour", bad["harbour"], f"places for the yard, near enough to the command: {' '.join(told['harbour'])} (at least {YARDS}, counted up to 40), joined to the open sea at every tide")
         self.say.each("front", bad["front"], f"a turret stands at the front, {' '.join(told['front'])} m from the command")
 
     def guard(self):
