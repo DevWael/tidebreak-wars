@@ -38,7 +38,7 @@ public sealed partial class World
     /// <summary>The work of a hacker: what it was ordered to do, or what is worth most within its reach.</summary>
     private void Hack(int i)
     {
-        if (Order[i] == OrderKind.None && _plan[i].Count > 0) NextWaypoint(i);
+        if (Order[i] == OrderKind.None && HasMore(i)) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack)
         {
             int prey = _target[i];

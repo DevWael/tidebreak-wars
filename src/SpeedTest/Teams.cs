@@ -15,6 +15,7 @@ internal static class Teams
         int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
         var lengths = new List<double>();
         long[] suffered = new long[results[0].Match.Players.Length], lived = new long[suffered.Length], waves = new long[suffered.Length];
+        var between = new long[places, places]; // attacks from each start place on each other
         foreach ((Match match, double[] times, Attacks attacks, int[] fell) in results)
         {
             World world = match.World;
@@ -22,6 +23,7 @@ internal static class Teams
             Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; out after {string.Join(" ", fell.Where(t => t < int.MaxValue).Order().Select(t => $"{t / 1200.0:F0}"))}; fingerprint {match.Fingerprint():X16}");
             if (match.Winner >= 0) { sideWon[match.Winner]++; lengths.Add(world.Tick / 1200.0); }
             for (int p = 0; p < suffered.Length; p++) { suffered[p] += attacks.On[p]; lived[p] += attacks.Lived[p]; waves[p] += attacks.Waves[p]; }
+            for (int p = 0; p < suffered.Length; p++) for (int q = 0; q < suffered.Length; q++) between[world.StartOf(p), world.StartOf(q)] += attacks.Between[p, q];
             for (int p = 0; p < match.Players.Length; p++)
             {
                 played[world.StartOf(p)]++;
@@ -42,6 +44,7 @@ internal static class Teams
             Console.WriteLine($"out, minute in the middle match: {string.Join("  ", Enumerable.Range(0, results[0].Match.World.Sides - 1).Select(k => order.Where(o => o.Length > k).Select(o => o[k] / 1200.0).Order().ToArray() is { Length: > 0 } when ? $"{when[when.Length / 2]:F0} ({when.Length}x)" : "-"))}; finished within 35 min {results.Count(r => r.Match.Winner >= 0 && r.Match.World.Tick <= 35 * 1200)}, within 40 min {results.Count(r => r.Match.Winner >= 0 && r.Match.World.Tick <= 40 * 1200)} of {matches}");
             double all = Math.Max(1, suffered.Sum()), minutesOfAll = Math.Max(1, lived.Sum());
             Console.WriteLine($"attacked, for each player: share of all enemies at his base {string.Join(" ", suffered.Select(s => $"{100 * s / all:F1}%"))}; that for each minute he was there, 1.0 is fair {string.Join(" ", suffered.Select((s, p) => $"{s / all / Math.Max(1e-9, lived[p] / minutesOfAll):F2}"))}; attacks {string.Join(" ", waves)}; minutes there {string.Join(" ", lived.Select(l => $"{l / 30.0 / matches:F0}"))}");
+            if (places > 2) for (int to = 0; to < places; to++) Console.WriteLine($"attacks on start place {to + 1} in each match there: {Enumerable.Range(0, places).Sum(o => between[o, to]) / (double)Math.Max(1, played[to]):F1}, from {string.Join(", ", Enumerable.Range(0, places).Where(o => between[o, to] > 0).OrderByDescending(o => between[o, to]).Take(4).Select(o => $"{o + 1}: {between[o, to] / (double)Math.Max(1, played[to]):F1}"))}");
         }
         return 0;
     }
@@ -52,6 +55,7 @@ internal static class Teams
         private readonly int _players = match.Players.Length;
         private readonly int[] _last = [.. Enumerable.Repeat(-9999, match.Players.Length * match.Players.Length)];
         public readonly long[] On = new long[match.Players.Length], Waves = new long[match.Players.Length], Lived = new long[match.Players.Length];
+        public readonly long[,] Between = new long[match.Players.Length, match.Players.Length];
 
         public void Look()
         {
@@ -69,7 +73,7 @@ internal static class Teams
             {
                 On[n % _players] += there[n];
                 if (there[n] < 4) continue;
-                if (world.Tick - _last[n] > 1200) Waves[n % _players]++;
+                if (world.Tick - _last[n] > 1200) { Waves[n % _players]++; Between[n / _players, n % _players]++; }
                 _last[n] = world.Tick;
             }
         }
