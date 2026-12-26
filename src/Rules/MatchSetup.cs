@@ -32,7 +32,8 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="Sea">How fast the sea comes and goes, or that it stands still.</param>
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
 /// <param name="Landmarks">Neutral places to capture, in a match with bases on a map with more than two start places. Off, a match is exactly what it was before there were any.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false)
+/// <param name="Survival">With bases: the last player has no base but sends waves, and everybody else is on one side against him. See Match.Survival.cs.</param>
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);
@@ -52,6 +53,17 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
         PlayerSetup[] players = [.. sizes.SelectMany((size, side) => Enumerable.Repeat(new PlayerSetup((byte)side, level), size))];
         if (person) players[0] = players[0] with { Computer = null };
         return new(seed, players, Map: map, Mode: mode);
+    }
+
+    /// <summary>Survival: a player, alone or with a computer as a friend, against waves of a level.</summary>
+    /// <param name="player">The level of the computer in the place of the player, for tests and measurements. Null: a person.</param>
+    public static MatchSetup Survive(ulong seed, string map, BotLevel waves, BotLevel? player = null, BotLevel? friend = null)
+    {
+        // The player gets any start place, and his friend one beside him.
+        int places = MapFile.Plan(map).Starts.Length;
+        int? start = places == 2 ? null : (int)((seed * 0x9E3779B97F4A7C15UL >> 33) % (ulong)places);
+        PlayerSetup own = new(0, player, Start: start), all = new(1, waves);
+        return new(seed, friend is { } ally ? [own, new(0, ally), all] : [own, all], Map: map, Mode: MatchMode.Bases, Survival: true);
     }
 
     /// <summary>One against one, each with a base.</summary>

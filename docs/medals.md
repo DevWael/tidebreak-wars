@@ -72,7 +72,7 @@ These numbers also changed the medals. A first version of The Sea as Ally asked 
 
 **A new medal** is one entry in `Medal.All`, at the end of its rank, and a picture for its id. An id never changes. If it asks for something new, that is a new property of `PlayedDeeds` that is **null at first**, because old lines do not know it. The numbers there now are never null: every match with a witness has them.
 
-- **Survival** brings a `Kind` and a fact of its own, for example the best wave. Its end should be a `Result` of its own and not `lost`, because nearly every such match ends in defeat. The Long Swell only counts matches with bases and for vents.
+- **Survival** has the `Kind` `Survival` and the fact `Waves`. It is `won` from wave 20 on and `lost` before. A medal for it would ask for `Waves`.
 - **The daily challenge** needs the day as a fact of the match. A medal for a row of days is a counter like `Row`.
 - **King of the harbour** works with the medals that are there. "Beat three enemies alone" can be built from `Players`.
 - **More than two teams:** the event `Destroyed` says which player did it, and with more than two teams `Witness.NoteEvents` counts only what the own team destroyed. With two teams every loss of the enemy counts.

@@ -21,6 +21,7 @@ public sealed partial class Match
         for (int n = 0; n < players; n++)
         {
             byte player = (byte)((_first + n) % players);
+            if (IsRaider(player)) continue;
             int start = World.StartOf(player), home = World.Map.Home(start, Mover.Land), ally = Enumerable.Range(0, player).Count(p => World.StartOf(p) == start);
             bool turned = World.Map.IsTurned(start);
             // On a map with two start places allies stand beside each other on the same plateau.

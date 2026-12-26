@@ -91,6 +91,7 @@ public partial class Battle : Node3D
         Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
         _memory = saved?.Memory;
         _narrator = new Narrator(_memory?.Narrator);
+        _goalTold = Match.Survival is { Won: true };
         _talk = _memory?.Talk ?? new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
@@ -157,7 +158,7 @@ public partial class Battle : Node3D
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
-        if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }
+        if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : Now.Wave != null ? "Build your base, and be ready for the first wave" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
@@ -284,6 +285,7 @@ public partial class Battle : Node3D
         HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
+        NoteTheGoal();
         if (Watching) _orders.Clear();
         Greet();
         return true;
