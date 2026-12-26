@@ -151,9 +151,10 @@ public sealed partial class Builder
         SeekPlaces();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
-        if (_habits.Thrifty) Raid();
+        if (_habits.Thrifty && _match.Survival == null) Raid();
         Prowl();
-        if (_many) Campaign(); else Attack();
+        if (_match.Survival != null) MendHurt(); // waves have no base to go to: it stays at home
+        else if (_many) Campaign(); else Attack();
     }
 
     private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>

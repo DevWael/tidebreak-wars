@@ -316,7 +316,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         Line(tile, $"Most in a row: {tally.LongestRow:N0}");
 
         tile = Tile("faster", "Fastest win", all.Fastest == null ? "–" : Records.Time(all.Fastest.Seconds));
-        Where(tile, all.Fastest, "You have not won yet");
+        Where(tile, all.Fastest, all.Won == 0 ? "You have not won yet" : "No victory counts for it yet");
 
         tile = Tile("clock", "Longest match", Records.Time(all.Longest!.Seconds));
         Where(tile, all.Longest, "");
@@ -453,7 +453,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
         2 => [.. MatchChoice.Maps.Select(m => m.Title)],
-        _ => [nameof(MatchMode.Bases), nameof(MatchMode.Vents)],
+        _ => [nameof(MatchMode.Bases), nameof(MatchMode.Vents), PlayedMatch.Survival],
     };
 
     /// <summary>The name of a country, level, map or kind of match. What this version does not know is named as it is saved.</summary>
@@ -497,7 +497,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             int friends = match.Players.Length - match.Enemies.Count() - 1, others = match.Enemies.Count() - 1;
             Cut(Menu.Words(words, $"{Side(match.Own, friends)}{(enemy == null ? "" : $" vs {Side(enemy, others)}")}", 19, Menu.Ink, Look.Strong));
-            Cut(Menu.Words(words, $"{(match.Players.Length > 2 ? match.Sides + ", " : "")}{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
+            Cut(Menu.Words(words, $"{(match.Kind == PlayedMatch.Survival ? $"{match.Waves} {(match.Waves == 1 ? "wave" : "waves")}, " : match.Players.Length > 2 ? match.Sides + ", " : "")}{NameOf(2, match.Map)}, {NameOf(1, match.Level)}", 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);
@@ -674,7 +674,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
                     DrawRect(new Rect2(start + n * wide * 1.5f, foot - high, wide, high), n <= rank ? Menu.Gold : new Color(1, 1, 1, 0.13f));
                 }
             }
-            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
+            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : key == PlayedMatch.Survival ? "shield" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Menu.Sea);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
         }
     }
