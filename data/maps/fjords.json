@@ -1,0 +1,65 @@
+{
+  "title": "Northern Fjords",
+  "about": "A sea map: islands and long fjords of the far north at the end of winter. At Ebb the sounds between the islands freeze and carry tanks up to the great fortress in the middle; at Flood ships sail there. The fjords never freeze.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [353000, 415000], "sea": [73000, 331000], "harbour": [299000, 325000], "front": [385000, 461000], "landReach": 42, "seaReach": 24},
+    {"land": [823000, 277000], "sea": [771000, 49000], "harbour": [895000, 211000], "front": [835000, 311000], "landReach": 42, "seaReach": 24},
+    {"land": [1313000, 363000], "sea": [1065000, 399000], "harbour": [1225000, 389000], "front": [1313000, 405000], "landReach": 42, "seaReach": 24},
+    {"land": [1683000, 665000], "sea": [1563000, 171000], "harbour": [1625000, 565000], "front": [1637000, 691000], "landReach": 42, "seaReach": 24},
+    {"land": [1571000, 1235000], "sea": [1367000, 1651000], "harbour": [1507000, 1323000], "front": [1539000, 1217000], "landReach": 42, "seaReach": 24},
+    {"land": [1121000, 1491000], "sea": [701000, 1731000], "harbour": [1063000, 1587000], "front": [1121000, 1447000], "landReach": 42, "seaReach": 24},
+    {"land": [565000, 1391000], "sea": [167000, 1487000], "harbour": [449000, 1387000], "front": [595000, 1361000], "landReach": 42, "seaReach": 24},
+    {"land": [261000, 957000], "sea": [37000, 881000], "harbour": [205000, 1053000], "front": [303000, 959000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Kettle Island Home Vent", "Gull Island Home Vent", "Three Sisters Home Vent", "Troll Fjord Home Vent", "Copper Fjord Home Vent", "Cod Harbour Home Vent", "Birch Island Home Vent", "Whaleback Island Home Vent"], "places": [[[403000, 409000], [873000, 287000], [1335000, 319000], [1685000, 613000], [1559000, 1187000], [1165000, 1469000], [567000, 1339000], [217000, 935000]]]},
+    {"names": ["Kettle Island Sea Vent", "Gull Island Sea Vent", "Three Sisters Sea Vent", "Troll Fjord Sea Vent", "Copper Fjord Sea Vent", "Cod Harbour Sea Vent", "Birch Island Sea Vent", "Whaleback Island Sea Vent"], "places": [[[29000, 441000], [721000, 157000], [1081000, 273000], [1655000, 259000], [1281000, 1743000], [807000, 1677000], [241000, 1585000], [111000, 783000]], [[87000, 169000], [637000, 127000], [1053000, 231000], [1709000, 221000], [1231000, 1739000], [823000, 1627000], [293000, 1389000], [71000, 729000]]]},
+    {"names": ["Kettle Island Heath Vent", "Gull Island Heath Vent", "Three Sisters Heath Vent", "Troll Fjord Heath Vent", "Copper Fjord Heath Vent", "Cod Harbour Heath Vent", "Birch Island Heath Vent", "Whaleback Island Heath Vent"], "places": [[[467000, 507000], [729000, 399000], [1419000, 481000], [1529000, 649000], [1661000, 1111000], [1223000, 1377000], [649000, 1263000], [391000, 875000]]]},
+    {"names": ["Kettle Island Shore Vent", "Gull Island Shore Vent", "Three Sisters Shore Vent", "Troll Fjord Shore Vent", "Copper Fjord Shore Vent", "Cod Harbour Shore Vent", "Birch Island Shore Vent", "Whaleback Island Shore Vent"], "places": [[[403000, 595000], [1015000, 253000], [1179000, 243000], [1649000, 871000], [1371000, 1233000], [937000, 1499000], [739000, 1301000], [219000, 781000]]]},
+    {"names": ["Narrow Sound Vent"], "places": [[[631000, 467000]]]},
+    {"names": ["Valley Vent"], "places": [[[1387000, 625000]]]},
+    {"names": ["Isthmus Vent"], "places": [[[1317000, 1301000]]]},
+    {"names": ["Birch Sound Vent"], "places": [[[525000, 1101000]]]},
+    {"names": ["Long Fjord Vent"], "places": [[[1299000, 1029000]]]},
+    {"names": ["Fortress Bar Vent"], "places": [[[979000, 1003000]]]},
+    {"names": ["Ice Road Vent"], "places": [[[793000, 709000]]]},
+    {"names": ["Fortress Vent"], "places": [[[979000, 863000]]]},
+    {"names": ["Battery Vent"], "places": [[[301000, 707000]]]},
+    {"names": ["Tower Vent"], "places": [[[1005000, 539000]]]},
+    {"names": ["Pass Fort Vent"], "places": [[[1701000, 941000]]]},
+    {"names": ["Ruin Vent"], "places": [[[853000, 1347000]]]},
+    {"names": ["Glacier Vent"], "places": [[[1645000, 1609000]]]},
+    {"names": ["Headland Vent"], "places": [[[519000, 521000]]]},
+    {"names": ["Fell Vent"], "places": [[[1859000, 807000]]]},
+    {"names": ["Seal Island Vent"], "places": [[[237000, 1691000]]]}
+  ],
+  "salvage": [
+    [[[505000, 649000], [653000, 457000], [1109000, 571000], [1603000, 905000], [1635000, 985000], [879000, 1413000], [623000, 1139000], [491000, 825000]]],
+    [[[623000, 493000], [933000, 489000], [1069000, 529000], [1573000, 899000], [1713000, 993000], [849000, 1553000], [569000, 1107000], [537000, 869000]]],
+    [[[879000, 927000]], [[965000, 1035000]]],
+    [[[1063000, 777000]], [[1137000, 777000]]],
+    [[[791000, 879000]]],
+    [[[959000, 633000]], [[997000, 637000]]],
+    [[[37000, 203000]]],
+    [[[851000, 1711000]]],
+    [[[1129000, 639000]], [[1147000, 665000]]]
+  ],
+  "forts": [
+    {"name": "Sound Fortress", "place": [947000, 857000], "reach": 43, "great": true, "gates": [[981000, 803000], [989000, 907000], [915000, 907000]], "weak": [{"place": [879000, 851000], "phase": "Ebb"}]},
+    {"name": "Frozen Sound Battery", "place": [303000, 695000], "reach": 29, "great": false, "gates": [[325000, 699000]], "weak": [{"place": [299000, 741000], "phase": "Ebb"}]},
+    {"name": "Narrows Tower", "place": [1009000, 535000], "reach": 20, "great": false, "gates": [[985000, 541000]], "weak": [{"place": [1021000, 565000], "phase": "Ebb"}]},
+    {"name": "Pass Fort", "place": [1701000, 929000], "reach": 27, "great": false, "gates": [[1729000, 949000]], "weak": [{"place": [1677000, 951000], "phase": "Ebb"}]},
+    {"name": "Kelp Ruin", "place": [853000, 1337000], "reach": 30, "great": false, "gates": [[881000, 1367000], [845000, 1295000], [887000, 1351000], [853000, 1377000], [837000, 1375000]], "weak": [{"place": [823000, 1357000], "phase": "Ebb"}]}
+  ],
+  "lands": [
+    ["Sea ice", "At Ebb it carries tanks over deep water. When the sea rises it breaks, and who is on it sinks."],
+    ["Fjords and outer sea", "They never freeze and never fall dry: ships sail here at every tide."],
+    ["Mountains", "Nobody drives over them. Tanks need the passes and the valleys."],
+    ["Heath and snow", "Heath is good ground. Deep snow makes everybody slow."],
+    ["Woods", "Pine and birch in the valleys. Nobody sees far into them, and tanks are slow."],
+    ["Fortresses", "The walls have one gap: the frozen sea leads up to it at Ebb."]
+  ]
+}
