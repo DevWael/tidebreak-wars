@@ -193,19 +193,19 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 
 | Place | How many | What it gives to whoever holds it |
 | --- | --- | --- |
-| Oil rig | One between each two neighbours, two for two players | 300 brine-fire a minute. Most stand on tidal flats, so soldiers reach them only at Ebb |
+| Oil rig | Two for two players, one for each pair of neighbours with more: 2 for four players, 4 for eight, and with an odd number as many as players | 300 brine-fire a minute. Most stand on tidal flats, so soldiers reach them only at Ebb |
 | Lighthouse | 1 | Sees 170 m far, over hills and walls |
 | Field hospital | 1 | Heals all soldiers of the side by 1% a second in peace, within 45 m by 5% |
 | Radio mast | 1 | Every 60 s it shows the largest group of enemies that the side does not see, for 10 s |
-| Fort | Where the map has one | One or two guns, sight of 100 m, repairs whoever stands in it by 2.5% a second |
-| Fortress | Where the map has one | Up to four guns, sight of 140 m, repairs by 4% a second |
+| Fort | Where the map has one | One or two guns, sight of 100 m, repairs everybody of the side within 45 m by 2.5% a second, 5 s after the last hit |
+| Fortress | Where the map has one | Four guns, sight of 140 m, repairs in the same way by 4% a second, as far as the fortress reaches |
 
 - **Soldiers take a place by standing within 16 m of it for 12 seconds, engineers three times as fast.** We chose standing and not going in: it is what players know from the vents, it needs no new order, and nobody loses a crew. An enemy in the ring stops it, a tank too, but only people on foot take it. What was begun falls back when nobody is there.
 - **A place belongs to a player** and helps his whole side. When he falls, an ally gets it, or it is free again.
-- **It cannot be destroyed or sold.** Otherwise the one who is behind would burn it down, and the reason to go out would be gone. The guns of a fort can be shot down, which is how one gets in; they come back after 90 s when no enemy is within 60 m. At a change of owner the guns that stand change sides.
-- **Everybody hears who holds which place.** How a fight for it goes only shows to who sees it.
+- **It cannot be destroyed or sold.** Otherwise the one who is behind would burn it down, and the reason to go out would be gone. The guns of a fort can be shot down, which is how one gets in; they come back after 90 s, with half their health, when no enemy on the ground or the sea is within 60 m. At a change of owner the guns that stand change sides, and missing ones come after 45 s. A place that was free gets its guns at once.
+- **Everybody hears who takes which place,** and the plate and the small map show it. When a player falls and an ally gets his places, or they are free again, there is no news of its own. How a fight for it goes only shows to who sees it.
 - **Where they lie** is decided by `LandmarkPlan.cs` with the seed: level ground, at least 165 m from every base and 48 m from every vent, and about equally far on foot for the start places that are played. When one pair of neighbours has no room for a rig, nobody gets one. The forts of the map lie where it has them, and they are not equally near.
-- **The computer** (`Builder.Landmarks.cs`) sends squads of its own. Easy begins after 5 minutes, takes only free places and defends none. Medium begins after 3 minutes and takes them from others too. Hard begins after 2 minutes with two parties and an escort, Admiral after a minute and a half with three.
+- **The computer** (`Builder.Landmarks.cs`) sends squads of its own, but not while somebody attacks its base. When a party is lost it leaves that place alone, longer each time. Easy begins after 5 minutes, takes only free places and defends none. Medium begins after 3 minutes and takes them from others too. Hard begins after 2 minutes with two parties and an escort, Admiral after a minute and a half with three.
 
 | File | What is in it |
 | --- | --- |

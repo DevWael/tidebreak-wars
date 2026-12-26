@@ -21,17 +21,19 @@ public sealed partial class Builder
         _ => new(3 * Minute / 2, 3, 2, 2, true, 700),
     };
 
-    private int[] _placeWait = [], _placeSent = [];  // for each place: until when it leaves it alone, and when it last sent somebody
+    private int[] _placeWait = [], _placeSent = [], _placeFailed = [];  // for each place: until when it leaves it alone, when the party left that is under way (0: none), and how many failed in a row
     private int _helped;                            // when the army last went to help a place
 
     private void SeekPlaces()
     {
         Landmark[] places = _match.Landmarks;
         if (places.Length == 0) return;
-        if (_placeWait.Length == 0) (_placeWait, _placeSent) = (new int[places.Length], new int[places.Length]);
+        if (_placeWait.Length == 0) (_placeWait, _placeSent, _placeFailed) = (new int[places.Length], new int[places.Length], new int[places.Length]);
         PlaceHabits habits = OnPlaces;
         int parties = 0;
         for (int n = 0; n < places.Length; n++) if (LeadParty(n, habits)) parties++;
+        // First the own base.
+        if (Enemies().Any(e => _world.TypeOf(e.Item1) is { IsBuilding: false, Damage: > 0 } && View.CanSee(e.Item1) && IsAtBuilding(e.Item2, mine: true))) return;
         if (_level > BotLevel.Easy) HelpPlaces(habits);
         if (_world.Tick < habits.From || parties >= habits.Parties || _many && Ruined || _match.LacksCommand(_player)) return;
         SendParty(habits);
@@ -44,9 +46,14 @@ public sealed partial class Builder
     {
         Landmark place = _match.Landmarks[n];
         int[] party = PartyOf(n), squads = [.. party.Where(i => _world.Kind[i] == Mover.Foot)];
-        if (party.Length == 0) return false;
         int tick = _world.Tick;
         bool ours = _match.HolderOf(place) == _side;
+        if (ours) (_placeSent[n], _placeFailed[n]) = (0, 0);
+        if (party.Length == 0)
+        {
+            if (_placeSent[n] > 0) GiveUp(); // all of them fell
+            return false;
+        }
         if (ours && place.Taken == 0 && !place.Contested)
         {
             // Done. One squad stays, unless the sea comes here; the others are free again.
@@ -59,9 +66,19 @@ public sealed partial class Builder
         {
             // Nobody is left who could take it, or they never got there.
             foreach (int i in party) Release(i);
-            _placeWait[n] = tick + (_level >= BotLevel.Hard ? 2 : 4) * Minute;
+            GiveUp();
             return false;
         }
+        int rest = squads.Min(i => Metres(_world.CellOf(i), place.Cell)) * 1000 / 180;
+        if (place.Taken == 0 && !IsDryFrom(place.Cell, tick + rest))
+        {
+            // The sea is faster than they are.
+            foreach (int i in party) Release(i);
+            (_placeSent[n], _placeWait[n]) = (0, tick + Minute);
+            return false;
+        }
+        foreach (int i in party) if (_world.Aim[i] < 0 && _world.Health[i] < _world.TypeOf(i).Health * 30) Release(i);
+        party = [.. party.Where(i => _role[i] == Post.Taker)];
         int[] astray = [.. party.Where(i => _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && tick - _sentAt[i] > 6 * Second && Far(_world.CellOf(i), place.Cell) > 13_000L * 13_000)];
         foreach (IGrouping<bool, int> part in astray.GroupBy(i => _world.Kind[i] == Mover.Foot))
         {
@@ -70,6 +87,8 @@ public sealed partial class Builder
         }
         return true;
 
+        // Each time that it goes wrong it waits longer.
+        void GiveUp() => (_placeSent[n], _placeWait[n], _placeFailed[n]) = (0, tick + (_level >= BotLevel.Hard ? 2 : 4) * Minute * Math.Min(4, 1 + _placeFailed[n]), _placeFailed[n] + 1);
         void Release(int i) => (_role[i], _way[i], _sentAt[i]) = (Post.Army, -1, tick);
     }
 
@@ -121,7 +140,7 @@ public sealed partial class Builder
     {
         int tick = _world.Tick, best = -1;
         long most = 0;
-        int[] squads = [.. _mine.Where(i => _world.Kind[i] == Mover.Foot && _world.TypeOf(i).Damage > 0 && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_role[i] == Post.Army || _role[i] == Post.Taker && _world.Order[i] == OrderKind.None))];
+        int[] squads = [.. _mine.Where(i => _world.Kind[i] == Mover.Foot && _world.TypeOf(i).Damage > 0 && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 60 && _role[i] == Post.Army)];
         int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.Kind[i] is (Mover.Land or Mover.Hover) && _world.TypeOf(i) is { Damage: > 0, OnlyProtects: false } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         // What is needed at home does not go for a walk.
         int spare = Strength(army) - NeededAtHome() - 3;
@@ -143,7 +162,7 @@ public sealed partial class Builder
         }
         if (best < 0) return;
         int goal = _match.Landmarks[best].Cell;
-        int[] men = [.. squads.Where(i => _role[i] == Post.Army || Far(_world.CellOf(i), goal) < 400_000L * 400_000).OrderBy(i => Far(_world.CellOf(i), goal)).ThenBy(i => i).Take(habits.Squads)];
+        int[] men = [.. squads.OrderBy(i => Far(_world.CellOf(i), goal)).ThenBy(i => i).Take(habits.Squads)];
         if (men.Length < habits.Squads) { OrderSquad(); return; }
         int there = DangerAt(goal), strength = there > 0 ? Need(there) : Math.Min(habits.Escort, spare), escort = 0;
         var guards = new List<int>();

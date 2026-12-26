@@ -168,7 +168,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Team[i] == HolderOf(place) || World.TypeOf(i).Damage == 0 || World.Kind[i] == Mover.Fixed) continue;
+            if (!World.Alive[i] || World.Team[i] == HolderOf(place) || World.TypeOf(i).Damage == 0 || World.Kind[i] is Mover.Fixed or Mover.Air) continue;
             long dx = Map.CentreX(place.Cell) - World.X[i], dy = Map.CentreY(place.Cell) - World.Y[i];
             if (dx * dx + dy * dy < (long)GunQuiet * GunQuiet) return true;
         }
@@ -212,9 +212,10 @@ public sealed partial class Match
         TeamView view = World.Views[side];
         long most = 0;
         place.NextLook = World.Tick + ListenEvery;
+        // Who hides so well that light alone does not show him is left out: a ring around nothing would give him away.
         // The middle of the group is the unit with most around it. Only every third is asked when there are many.
         var hidden = new List<int>();
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] != side && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsUnder(i) && !view.CanSee(i)) hidden.Add(i);
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] != side && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsUnder(i) && !view.CanSee(i) && view.FoundWithin(i) == int.MaxValue) hidden.Add(i);
         int step = 1 + hidden.Count / 200;
         for (int k = 0; k < hidden.Count; k += step)
         {

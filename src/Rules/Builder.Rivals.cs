@@ -100,7 +100,7 @@ public sealed partial class Builder
             if (_world.Team[i] == _side || !View.HasMet(i) || View.SawFall(i) || _world.TypeOf(i) is not { Damage: > 0 } type) continue;
             (int x, int y, _, int tick) = View.LastSeen(i);
             int age = _world.Tick - tick, player = _world.Player[i], at = Map.CellAt(x, y);
-            if (!type.Jet && type.Mover != Mover.Ship) seen[player] += Faded(type, age, View.Remembers(i));
+            if (!type.Jet && type.Mover != Mover.Ship && !type.IsOfPlace) seen[player] += Faded(type, age, View.Remembers(i));
             if (type.IsBuilding || age > Minute) continue;
             if (age < 8 * Second) { if (IsAtBuilding(at, mine: true)) near[player] += type.Cost; else if (IsAtBuilding(at, mine: false)) beside[player] += type.Cost; }
             for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.SideOf(p) != _world.Team[i] && Far(at, HomeOf(p)) < (long)Nearby * Nearby) crowd[p] |= 1 << _world.Team[i];
@@ -374,7 +374,7 @@ public sealed partial class Builder
             int here = _world.CellOf(i);
             if (type.Damage == 0 || type.Jet || type.OnlySinks || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
             // An army that is away and does not fight comes back when the heart of the base is in danger.
-            if (_role[i] != Post.Army && !(heart && _role[i] == Post.Attacker && sent < danger * 3 / 2)) continue;
+            if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker) && sent < danger * 3 / 2)) continue;
             if (!MayGo(i, intruder) || _world.Kind[i] == Mover.Land && !CanCross(here, intruder, [i])) continue;
             if (own < 0 && (sent > danger * 3 / 2 || _world.Kind[i] == Mover.Foot && Far(here, intruder) > 300_000L * 300_000)) continue;
             if (own >= 0 && Far(here, intruder) > 900_000L * 900_000) continue;

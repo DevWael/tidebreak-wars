@@ -186,7 +186,7 @@ public partial class Battle
                 if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
                 // The gun of a fort is not the base: one quiet card says that somebody is at the fort.
-                if (FortOf(happened.Other) is >= 0 and var fort) { Threaten(fort, Visitor(SpotOf(fort), 200)); break; }
+                if (FortOf(happened.Other) is >= 0 and var fort) { Threaten(fort, AttackerOf(happened.Other)); break; }
                 Vector3 hurt = Now.Place[happened.Other];
                 // Warn only about fights the player cannot see, but keep up with one that is known.
                 bool building = Now.Kind[happened.Other] == Mover.Fixed;

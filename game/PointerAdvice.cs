@@ -127,6 +127,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
+        if (type.IsOfPlace) return ("belongs to the fort: take that, and the gun is yours", Gold);
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
         return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
     }

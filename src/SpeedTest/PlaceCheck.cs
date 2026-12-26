@@ -7,15 +7,17 @@ internal static class PlaceCheck
     public static int Show(string? only, int seeds, ulong from, bool story, SeaSpeed sea)
     {
         int wrong = 0;
+        // starts=3-4 looks at a match of two from these start places: the set-up gives one against one two neighbours.
+        int[]? wanted = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("starts="))?[7..].Split('-').Select(s => int.Parse(s) - 1).ToArray();
         foreach (MapPlan plan in MapFile.All.Where(m => only == null ? !m.Practice && m.Starts.Length > 2 : m.Title == only))
-            foreach (int players in new[] { 2, 3, 4, 8 }.Where(n => n <= plan.Starts.Length))
+            foreach (int players in (wanted != null ? [wanted.Length] : new[] { 2, 3, 4, 8 }).Where(n => n <= plan.Starts.Length))
             {
                 var results = new (string Text, int Lacks, double Rigs, double Once)[seeds];
                 Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = 2 }, n =>
                 {
                     MatchSetup setup = MatchSetup.Teams(from + (ulong)n, plan.Title, string.Join('v', Enumerable.Repeat(1, players)), BotLevel.Medium) with { Sea = sea };
                     var map = new Map(plan.Title, setup.Seed, MatchMode.Bases, sea);
-                    int[] starts = Seating.Deal(setup, plan) ?? [.. Enumerable.Range(0, players)];
+                    int[] starts = wanted ?? Seating.Deal(setup, plan) ?? [.. Enumerable.Range(0, players)];
                     long begun = Stopwatch.GetTimestamp();
                     Landmark[] laid = LandmarkPlan.Lay(map, Catalogue.Standard, starts, setup.Seed);
                     double ms = Stopwatch.GetElapsedTime(begun).TotalMilliseconds;

@@ -59,7 +59,7 @@ public sealed class Alerts(Battle battle)
 
     public Alert Add(AlertKind kind, Vector3 place, int unit = -1, int type = -1, int vent = -1, int side = -1, int spot = -1)
     {
-        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && a.Spot == spot && (a.Side == side || !Sides.Many) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.Lost or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
+        Alert? alert = _all.FindLast(a => a.Kind == kind && a.Vent == vent && a.Spot == spot && (a.Side == side || !Sides.Many || kind == AlertKind.PlaceThreat) && Clock - a.Last < MergeTime && (kind is not (AlertKind.Ready or AlertKind.Built) || a.Types.ContainsKey(type)) && (kind is AlertKind.Arrived or AlertKind.Lost or AlertKind.NoMoney || Flat(a.Place - place).Length() < MergeReach));
         if (alert == null)
         {
             _all.Add(alert = new Alert(kind, place, Clock) { Vent = vent, Side = side, Spot = spot });

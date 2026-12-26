@@ -105,6 +105,15 @@ public partial class Battle
         if (!known) _sounds.Play("alert");
     }
 
+    /// <summary>The side of the armed enemy who is seen nearest to a gun, or -1.</summary>
+    private int AttackerOf(int gun)
+    {
+        int best = -1;
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && IsEnemy(i) && Match.World.Types[Now.Type[i]].Damage > 0 && Now.Place[i].DistanceTo(Now.Place[gun]) < 150 && (best < 0 || Now.Place[i].DistanceSquaredTo(Now.Place[gun]) < Now.Place[best].DistanceSquaredTo(Now.Place[gun]))) best = i;
+        return best < 0 ? -1 : Now.Team[best];
+    }
+
     /// <summary>The fort whose gun this is, or -1.</summary>
     private int FortOf(int gun)
     {
