@@ -94,16 +94,18 @@ public class RivalTests
     }
 
     [Fact]
-    public void An_Admiral_with_much_money_works_on_many_things_at_once_and_the_others_do_not()
+    public void With_unlimited_money_every_level_works_on_several_things_at_once()
     {
-        foreach (BotLevel level in Enum.GetValues<BotLevel>())
+        int[] at = new int[4];
+        Parallel.ForEach(Enum.GetValues<BotLevel>(), level =>
         {
             // Against an equal one: an easy enemy falls before the Admiral has got used to his money.
             var match = new Match(MatchSetup.Bases(2, level, level) with { Map = Map.PracticeBases, UnlimitedMoney = true });
             int most = 1;
             while (match.Winner < 0 && match.World.Tick < 12 * 1200) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
-            Assert.True(level == BotLevel.Admiral ? most > 3 : most == 1, $"{level}: {most}");
-        }
+            at[(int)level] = most;
+        });
+        Assert.True(at.All(n => n > 1) && at[3] > 3, string.Join(' ', at));
     }
 
     [Fact]
