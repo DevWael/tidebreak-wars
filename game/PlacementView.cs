@@ -99,7 +99,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed || now.Unfolded[i] < 1) continue;
             UnitType from = Battle.Match.World.Types[now.Type[i]];
-            float range = anew && !from.IsOfPlace ? Math.Max(from.BuildRange, type.BuildRange) : from.BuildRange;
+            float range = anew && !from.IsOfPlace ? Match.RebuildReach : from.BuildRange;
             if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), range / 1000f));
         }
         Vector2? top = null;

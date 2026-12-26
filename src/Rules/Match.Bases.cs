@@ -71,6 +71,8 @@ public sealed partial class Match
 {
     /// <summary>Jobs one building can have in its queue.</summary>
     public const int LongestQueue = 30;
+    /// <summary>How near to anything of his a player may build the command structure that he has lost, in mm from middle to middle: from the yard in the harbour the old high ground is in reach on every map.</summary>
+    public const int RebuildReach = 130_000;
     /// <summary>What sea legs cost, in percent of the price of the building.</summary>
     public const int LegsPercent = 25;
 
@@ -219,7 +221,7 @@ public sealed partial class Match
     /// </summary>
     private bool InReach(int player, UnitType building, int cell)
     {
-        int least = IsRebuild(player, building) ? building.BuildRange : 0;
+        int least = IsRebuild(player, building) ? RebuildReach : 0;
         for (int i = 0; i < World.Count; i++)
         {
             if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;

@@ -114,10 +114,13 @@ public class RebuildTests
         _match.Step();
         Assert.Equal([new Job(plant, World.IdOf(barracks), 700, 0, JobState.Ready)], Me.Queue);
         Assert.Equal(money + 350, Me.Money);
-        // It keeps nobody from working, and it can be placed.
+        // It keeps nobody from working, and it can be placed as soon as there is a base again to stand by.
         Build(Own(Role.Rifles), World.IdOf(barracks));
         Run(5);
         Assert.Equal(JobState.Working, Me.Queue[1].State);
+        Assert.Equal(-1, Place(plant));
+        World.Add(Own(Role.Command), 0, World.Map.Home(0, Mover.Land));
+        Run(1);
         _match.Give(new Command(0, OrderKind.Place, Place(plant), -1, [], Type: plant));
         Run(2);
         Assert.Single(Mine(plant));
