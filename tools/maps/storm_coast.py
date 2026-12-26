@@ -574,15 +574,15 @@ def ground(w, r):
 # Where vents and salvage should be, for each start in order. The search below takes the places near them that all starts reach equally soon.
 OWN = [("home", "vent", [[(276, 462), (408, 372)], [(900, 160), (800, 200)], [(1080, 712), (1050, 600)], [(500, 952), (610, 870)]]),
        ("field", "vent", [[(428, 302), (236, 520)], [(968, 244), (900, 338)], [(976, 808), (1026, 522)], [(688, 850), (662, 982)]]),
-       ("flats", "vent", [[(400, 575), (330, 620)], [(700, 430), (870, 20)], [(880, 610), (1110, 900)], [(600, 764), (640, 1050)]]),
+       ("flats", "vent", [[(345, 185)], [(905, 14)], [(1031, 869)], [(350, 915)]]),
        ("sea", "vent", [[(120, 170), (60, 360)], [(620, 20), (600, -20)], [(960, 1080), (1050, 1080)], [(220, 1130), (400, 1220)]]),
        ("flats", "salvage", [[(420, 560), (250, 640)], [(640, 460), (760, 450)], [(860, 520), (890, 660)], [(560, 750), (690, 740)]]),
        ("flats", "salvage", [[(500, 450), (390, 560)], [(830, 20), (580, 440)], [(1130, 890), (840, 560)], [(700, 1030), (480, 740)]])]
 COURTS = ("Tempest Vent", "Gun Rock Vent", "Narrows Vent", "Moor Vent")          # these lie inside the forts
 SHARED = [("Tempest Vent", "field", [(700, 572)]), ("Gun Rock Vent", "field", [(404, 668)]), ("Narrows Vent", "field", [(566, 158)]), ("Moor Vent", "field", [(1040, 402)]), ("Polder Vent", "field", [(788, 840)]),
-          ("Riverhead Vent", "field", [(1450, 280), (1330, 180)]), ("Mine Vent", "field", [(1442, 896), (1450, 690)]), ("Reef Vent", "flats", [(700, 1150), (800, 1150)]), ("Lighthouse Vent", "sea", [(60, 760), (180, 790)]), ("South Sea Vent", "sea", [(630, 1272), (56, 930)])]
+          ("Riverhead Vent", "field", [(1450, 280), (1330, 180)]), ("Mine Vent", "field", [(1442, 896), (1450, 690)]), ("Oyster Vent", "flats", [(641, 483)]), ("Wreck Vent", "flats", [(695, 677)]), ("Lighthouse Vent", "sea", [(60, 760), (180, 790)]), ("South Sea Vent", "sea", [(630, 1272), (56, 930)])]
 SHARED_SALVAGE = [(560, 560), (320, 730), (860, 460), (780, 700), (1200, 900), (1330, 720), (740, 1180), (518, 706)]
-NAMES = {"home": ["Cape Vent", "Oakwater Vent", "Farm Vent", "Head Vent"], "field": ["West Field Vent", "Hill Vent", "Dune Vent", "Polder Side Vent"], "flats": ["Cape Sands Vent", "North Sands Vent", "Beach Vent", "South Sands Vent"], "sea": ["Stacks Vent", "Ria Mouth Vent", "Lee Sea Vent", "Cove Sea Vent"]}
+NAMES = {"home": ["Cape Vent", "Oakwater Vent", "Farm Vent", "Head Vent"], "field": ["West Field Vent", "Hill Vent", "Dune Vent", "Polder Side Vent"], "flats": ["Creek Vent", "North Sands Vent", "Beach Vent", "Cove Vent"], "sea": ["Stacks Vent", "Ria Mouth Vent", "Lee Sea Vent", "Cove Sea Vent"]}
 
 
 def plan(w, r, h, kind):
@@ -631,7 +631,7 @@ def plan(w, r, h, kind):
     found = [{} for _ in START]
     for group, (ground, what, hints) in enumerate(OWN):
         t, gap = ways["ship" if ground == "sea" else "tank"], 44 if what == "vent" else 34
-        for choice in range(2):
+        for choice in range(len(hints[0])):
             best = None
             free = clear(gap)
             sets = []
