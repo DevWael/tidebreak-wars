@@ -288,7 +288,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || Kind[i] != Mover.Foot || Order[i] != OrderKind.Move || _goal[i] < 0 || IsSwimming(i) || IsStunned(i)) continue;
+            if (!Alive[i] || Kind[i] != Mover.Foot || Order[i] != OrderKind.Move || _goal[i] < 0 || _landsAt[i] != 0 || IsSwimming(i) || IsStunned(i)) continue;
             int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mouth = -1;
             for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1) && mouth < 0; cy++)
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1) && mouth < 0; cx++)

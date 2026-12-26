@@ -368,4 +368,66 @@ public class WarriorTests
         foreach (string id in new[] { "longshot", "sky-trooper", "illusionist", "shield-bearer", "riflemen" }) Assert.True(match.IsFor(0, Type(id)) && !match.IsFor(1, Type(id)), id);
         foreach (string id in new[] { "volt-trooper", "stoker", "mesmer", "falconer", "conscripts" }) Assert.True(match.IsFor(1, Type(id)) && !match.IsFor(0, Type(id)), id);
     }
+
+    // ---- What a second reader found ----
+
+    [Fact]
+    public void Who_is_taken_over_loses_the_one_he_leads()
+    {
+        int falconer = Put("falconer", 0, 0), drone = _world.Add(Type("hornets"), 1, Home + 14);
+        Quiet(drone);
+        Until(() => _world.CharmerOf(drone) == falconer, 10 * Second);
+        Assert.Equal(falconer, _world.CharmerOf(drone));
+        Quiet(falconer);
+        Quiet(drone);
+        int mesmer = Put("mesmer", 1, 14);
+        Until(() => _world.CharmerOf(falconer) == mesmer, 10 * Second);
+        Assert.Equal((mesmer, -1, (byte)1), (_world.CharmerOf(falconer), _world.CharmerOf(drone), _world.Player[drone]));
+    }
+
+    [Fact]
+    public void A_mole_walks_into_a_tunnel_and_comes_out_at_its_other_end()
+    {
+        int near = Put("tunnel-gun", 0, -20), far = Put("tunnel-gun", 0, 30), mole = Put("mole", 0, -36);
+        Order(OrderKind.Move, mole, _world.CellOf(near));
+        Run(2);
+        bool dug = false;
+        Until(() => { dug |= _world.IsBelow(mole); return _world.Order[mole] == OrderKind.None; }, 40 * Second);
+        Run(Second);
+        Assert.False(dug);
+        Assert.True(_world.Order[mole] == OrderKind.None, $"x {_world.X[mole] - _world.X[near]} y {_world.Y[mole] - _world.Y[near]} moving {_world.IsMoving(mole)}");
+        Assert.True(Ground.Between(_world.CellOf(mole), _world.CellOf(far)) < 25_000L * 25_000);
+    }
+
+    [Fact]
+    public void Of_all_that_hides_somebody_the_best_counts()
+    {
+        var match = new Match(Today.Bases(1).With("usa", "iran"));
+        World world = match.World;
+        int sniper = world.Add(Type("longshot"), 0, world.Map.Front(0));
+        world.Stances[sniper] = Stance.HoldFire;
+        for (int n = 0; n < 3 * Second; n++) world.Step();
+        Assert.True(world.IsLying(sniper));
+        Assert.Equal(20_000, world.Views[1].FoundWithin(sniper));
+        world.Storms.Add(new Storm(world.X[sniper], world.Y[sniper], 20_000, world.Tick, world.Tick + Second, 0, 0));
+        Assert.Equal(World.StormSight, world.Views[1].FoundWithin(sniper));
+    }
+
+    [Fact]
+    public void A_strike_does_not_reach_who_is_under_the_ground_and_a_copy_leaves_no_wreck()
+    {
+        int mole = Put("mole", 0, -25);
+        Order(OrderKind.Move, mole, Home + 25);
+        Until(() => _world.IsBelow(mole), 4 * Second);
+        _world.Harm(mole, 1_000_000);
+        Assert.Equal(0, Lost(mole));
+        int artist = Put("illusionist", 1, 0, 6);
+        Put("halberd", 1, 6, 6);
+        _world.Give(new Command(1, OrderKind.Ability, -1, -1, [_world.IdOf(artist)]));
+        Run(4);
+        int copy = Enumerable.Range(0, _world.Count).First(i => _world.Alive[i] && _world.IsCopy(i));
+        int lost = _world.Lost.Count, fallen = _world.LostInBattle[1];
+        _world.Remove(copy, EventKind.Destroyed);
+        Assert.Equal((lost, fallen), (_world.Lost.Count, _world.LostInBattle[1]));
+    }
 }

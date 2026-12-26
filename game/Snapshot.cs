@@ -189,7 +189,7 @@ public sealed class Snapshot
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
             Team[i] = world.Team[i];
             Remembered[i] = false;
-            Lent[i] = world.IsCharmed(i) && world.NativeOf(i) == Battle.Player && world.Player[i] != Battle.Player;
+            Lent[i] = world.Alive[i] && world.IsCharmed(i) && world.NativeOf(i) == Battle.Player && world.Player[i] != Battle.Player;
             if (!all && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];

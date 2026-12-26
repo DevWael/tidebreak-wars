@@ -115,8 +115,8 @@ public sealed class TeamView
     public static int EyeOf(World world, int unit)
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
-        int ground = world.Map.Floor[world.CellOf(unit)];
-        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
+        int cell = world.CellUnder(unit), ground = world.Map.Floor[cell];
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
     }
@@ -176,13 +176,20 @@ public sealed class TeamView
     /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
     /// place that knows who is hard to see. Sonar and a sweep find it from further away: World.FindsWithin.
     /// </summary>
-    public int FoundWithin(int unit) =>
-        _world.IsUnder(unit) ? _world.IsSilent(unit) ? _world.TypeOf(unit).Dives / 2 : _world.TypeOf(unit).Dives :
-        _world.IsBelow(unit) ? _world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin :
-        _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
-        _world.IsLying(unit) ? _world.TypeOf(unit).Still :
-        _world.Storms.Count > 0 && _world.Kind[unit] != Mover.Fixed && _world.IsVeiled(unit) ? World.StormSight :
-        _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
+    public int FoundWithin(int unit)
+    {
+        World world = _world;
+        UnitType type = world.TypeOf(unit);
+        if (world.IsUnder(unit)) return world.IsSilent(unit) ? type.Dives / 2 : type.Dives;
+        if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
+        // Of all that hides it, the best counts.
+        int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
+        if (world.Kind[unit] == Mover.Fixed) return near;
+        if (type.Still > 0 && world.IsLying(unit)) near = Math.Min(near, type.Still);
+        if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
+        if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
+        return near;
+    }
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)
