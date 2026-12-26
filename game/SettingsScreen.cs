@@ -17,7 +17,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 55 : 68 };
+    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 30 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 55 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -86,7 +86,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
-        _page.AddThemeConstantOverride("separation", Menu.Tight ? 3 : tab == Tab.Gameplay ? 5 : 6);
+        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 2 : 3 : tab == Tab.Gameplay ? 5 : 6);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();

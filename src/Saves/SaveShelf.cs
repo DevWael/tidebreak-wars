@@ -52,12 +52,13 @@ public sealed class SaveShelf(string folder, string game, string build)
         string path = Path.Combine(folder, KeyFile);
         for (int tries = 0; ; tries++)
         {
-            if (File.Exists(path) && File.ReadAllBytes(path) is { Length: 32 } found) return _key = found;
+            bool there = File.Exists(path); // asked once: a key that another game writes from now on must not be replaced
+            if (there && File.ReadAllBytes(path) is { Length: 32 } found) return _key = found;
             // A second game that starts at the same moment may be just writing it.
-            if (File.Exists(path) && tries < 5) { Thread.Sleep(20); continue; }
+            if (there && tries < 5) { Thread.Sleep(20); continue; }
             Directory.CreateDirectory(folder);
             byte[] fresh = RandomNumberGenerator.GetBytes(32);
-            Put(KeyFile, fresh, replace: File.Exists(path));
+            Put(KeyFile, fresh, replace: there);
         }
     }
 
