@@ -74,6 +74,7 @@ public sealed partial class Builder
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
+        _grows = level == BotLevel.Admiral && Plainly?.Invoke(match, player) != true;
         _plan = [.. _order.Select(role => match.Own(player, role))];
         int Own(Role role) => match.Own(player, role);
         (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
@@ -126,6 +127,7 @@ public sealed partial class Builder
         LookAround();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
         if (_many) { PickRival(); Recover(); }
+        SpendMore();
         PlaceReady();
         OrderBuildings();
         OrderUnits();
@@ -235,18 +237,20 @@ public sealed partial class Builder
         bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Defences);
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air, Damage: > 0 }).Sum(i => _world.TypeOf(i).Cost);
-        if (!guarding && flyers > 0 && Count(_flak) < Math.Min(4, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
+        if (!guarding && flyers > 0 && Count(_flak) < Math.Min(MostFlak, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
         int turrets = Count(_turret), hangars = Count(_hangar);
-        if (!guarding && turrets < (Me.Money > Rich && !_growing ? Turrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
-        _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < _habits.Extractors && HasRoomForExtractor()));
+        if (!guarding && turrets < (Me.Money > Rich && !_growing ? MostTurrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
+        _growing = busy || _plan.Distinct().Any(t => Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
+        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         // An army for what it has to guard comes before more to guard.
-        if (busy || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
+        bool rich = Wealth > 0; // then he builds several things of the plan at the same time
+        if (busy && (!rich || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, 1 + Wealth)) || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
         var wanted = new Dictionary<int, int>(); // only looked up, never gone through
         foreach (int type in _plan)
         {
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
-            if (Count(type) >= so || type == _extractor && (_many || so > _habits.Extractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
+            if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && !_habits.Thrifty ) continue;
             if (_match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
@@ -298,7 +302,7 @@ public sealed partial class Builder
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
-        if (saving || Strength(_mine) >= _habits.Most) return;
+        if (saving || Strength(_mine) >= MostStrength) return;
         Consider();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
         var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).ToArray();
@@ -306,6 +310,7 @@ public sealed partial class Builder
         foreach ((int factory, (int type, int score)) in wanted)
         {
             int id = _world.IdOf(factory);
+            if (_grows && Me.AtOnce > 1) { FillUp(factory, id); continue; }
             if (_busyAt[factory] > _world.Tick || Me.Queue.Any(j => j.Maker == id)) continue;
             if (Me.Money < 1500 && score < most * (_growing && Guarding ? 10 : 7) / 10) continue;
             Give(OrderKind.Build, -1, [factory], type);
@@ -803,13 +808,13 @@ public sealed partial class Builder
         if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
-        if (size > _habits.Largest)
+        if (size > MostSent)
         {
             int sent = 0;
-            ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= _habits.Largest * OneStrong)];
+            ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= MostSent * OneStrong)];
         }
         foreach (int i in ready) _role[i] = Post.Attacker;
-        Give(OrderKind.AttackMove, target, ready, cautious: true);
+        Send(ready, target, land);
         if (land) (_army, _strikes) = (Math.Min(Math.Min(26, _habits.Largest), _army * 4 / 3), tide);
         _attacks++;
     }

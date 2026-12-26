@@ -237,10 +237,10 @@ public sealed partial class Builder
         if (target < 0) return;
         if (land && !CanCross(Base, target, ready)) target = Camp(Base, target, ready);
         if (target < 0) return;
-        int most = _habits.Largest * 3 / 2 * OneStrong, sent = 0;
+        int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) _role[i] = Post.Attacker;
-        Give(OrderKind.AttackMove, target, ready, cautious: true);
+        Send(ready, target, land);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(30, _habits.Largest), _army * 5 / 4), tide, tick, _rival);
         _attacks++;
     }
