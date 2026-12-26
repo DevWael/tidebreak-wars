@@ -14,6 +14,7 @@ public partial class SelfTest
         DirAccess.MakeDirRecursiveAbsolute(voices);
         using (var file = Godot.FileAccess.Open(voices + "e_usa_greeting0.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Godot.FileAccess.GetFileAsBytes("res://sounds/a_welcome.ogg"));
         using (var broken = Godot.FileAccess.Open(voices + "e_usa_free1.ogg", Godot.FileAccess.ModeFlags.Write)) broken.StoreString("this is no sound");
+        Check("a file that Godot has taken in is found by its name, and one that is missing is no error", CommanderVoice.Find("a_welcome") != null && CommanderVoice.Find("e_usa_nothing0") == null);
         CommanderVoice.Folder = voices;
 
         await PressRule("Vents only");

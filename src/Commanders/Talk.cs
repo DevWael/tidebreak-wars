@@ -62,7 +62,7 @@ public sealed class Talk
     private readonly ulong _seed;
     private readonly (int Player, byte Side, Line[] Lines)[] _enemies;
     // What fell, for both sides, in the last minutes. After loading it fills again.
-    private readonly Queue<(int Tick, int Player, int Cost)> _fallen = [];
+    private readonly Queue<(int Tick, int Player, int Cost, bool Machine)> _fallen = [];
     private readonly int[] _owner;
     private readonly int[] _health, _id;
     private readonly bool[] _hurt;
@@ -144,10 +144,10 @@ public sealed class Talk
             case EventKind.Destroyed or EventKind.Drowned:
                 UnitType fallen = world.TypeOf(e.Unit);
                 int owner = world.Player[e.Unit];
-                _fallen.Enqueue((tick, owner, fallen.Cost));
+                _fallen.Enqueue((tick, owner, fallen.Cost, fallen.Mover is not (Mover.Foot or Mover.Fixed)));
                 if (world.Team[e.Unit] == ours) { if (fallen.IsBuilding) foreach (var foe in _enemies) if (Fresh(foe.Player, Cue.Fight, 30, tick)) Mark(foe.Player, Cue.TookOurs, tick); break; }
                 Mark(owner, Cue.LostOne, tick);
-                if (_fallen.Count(f => f.Player == owner && f.Tick > tick - 20 * Second) >= 3) Mark(owner, Cue.LostMany, tick);
+                if (_fallen.Count(f => f.Machine && f.Player == owner && f.Tick > tick - 20 * Second) >= 3) Mark(owner, Cue.LostMany, tick);
                 if (e.Kind == EventKind.Drowned) Mark(owner, Cue.Drowned, tick);
                 if (fallen.Mover == Mover.Air) Mark(owner, Cue.LostAir, tick);
                 if (Swims(fallen)) Mark(owner, Cue.LostBoat, tick);

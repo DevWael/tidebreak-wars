@@ -157,6 +157,13 @@ public partial class Screens(Main main, string folder) : Node
         _battle.Speak(new TidebreakWars.Commanders.Said(1, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_tide_bad0")));
         await Pass(1);
         await Save("commander");
+        // Two enemies of one country and one of another: the sign says which of them speaks.
+        GetViewport().Disable3D = true;
+        _battle = main.StartMatch(new MatchSetup(3, [new(0, Country: "egypt"), new(1, BotLevel.Easy, Country: "germany"), new(2, BotLevel.Easy, Country: "usa"), new(3, BotLevel.Easy, Country: "germany")], Map: TidebreakWars.Rules.Map.PracticeEight, Mode: MatchMode.Vents), open: false);
+        await Settle();
+        _battle.Speak(new TidebreakWars.Commanders.Said(3, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_free1")));
+        await Pass(1);
+        await Save("commander-teams");
     }
 
     /// <summary>The whole army in a fight for a vent, with groups and news.</summary>

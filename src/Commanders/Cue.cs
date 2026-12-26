@@ -28,7 +28,7 @@ public enum Cue : byte
     MoreVents, FarVent,
     /// <summary>He took a vent or a building from the player, or destroyed one.</summary>
     TookOurs,
-    /// <summary>The player saw it fall: anything, three things at almost the same time, or one of a kind. A bridge of the map counts too.</summary>
+    /// <summary>The player saw it fall: anything, three vehicles, ships or aircraft at almost the same time, or one of a kind. A bridge of the map counts too.</summary>
     LostOne, LostMany, LostAir, LostBoat, LostFast, LostExtractor, LostBridge, Drowned,
     /// <summary>The player did something well: see <see cref="Talk"/>.</summary>
     Deed,

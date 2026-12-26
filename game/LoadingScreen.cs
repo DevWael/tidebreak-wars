@@ -91,7 +91,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 // Every enemy has his commander. With few of them there is room to say how he plays.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
                 Menu.Words(words, setup.Players[p].Computer is { } level ? $"{leads?.Name ?? "The computer"}, {level}" : "You", 17, new Color("c3d5de"));
-                if (leads != null && setup.Players.Length <= 4) Menu.Words(words, leads.Plays, 17, new Color("c3d5de"), wrap: 230);
+                if (leads != null && setup.Players.Length <= 4) Menu.Words(list, leads.Plays, 17, new Color("e6dcc6"), wrap: 290);
             }
         }
     }
