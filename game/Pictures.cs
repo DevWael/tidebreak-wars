@@ -49,7 +49,7 @@ public partial class Pictures(Main main, string folder) : Node
         World world = _battle.Match.World;
         if (_battle.Now.Winner >= 0 || _seen > 3) { Save("end"); GetTree().Quit(); return; }
         if (_looks) { Save(_seen == 0 ? "break" : $"wave-{_seen}"); _seen++; _looks = false; _battle.SkipTo(world.Tick + 240); return; }
-        bool Ready() => waves.Wave >= _wave && (_seen == 0 ? !waves.Fights && waves.Groups.Count > 0 : waves.Fights && world.Tick > waves.Until - Survival.Longest / 2);
+        bool Ready() => waves.Wave >= _wave && (_seen == 0 ? !waves.Fights && waves.Groups.Count > 0 : waves.Fights && Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && _battle.Match.IsRaider(world.Player[i]) && world.Aim[i] >= 0) >= 8);
         while (!Ready() && _battle.Match.Winner < 0) _battle.SkipTo(world.Tick + 100); // a frame takes seconds here, so none is drawn on the way
         if (_battle.Match.Winner >= 0) return;
         // Where they shoot at the base, or at home.

@@ -153,7 +153,7 @@ public partial class Main : Node
         if (OS.GetCmdlineUserArgs().Contains("--survival"))
         {
             BotLevel? friend = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--friend="))?[9..] is { } ally ? Enum.Parse<BotLevel>(ally, true) : null;
-            MatchSetup survive = MatchSetup.Survive(seed, WantedMap ?? MatchChoice.FirstMap, level, demo ? BotLevel.Admiral : null, friend);
+            MatchSetup survive = MatchSetup.Survive(seed, WantedMap ?? MatchChoice.FirstMap, level, demo ? BotLevel.Medium : null, friend);
             return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow, Landmarks = OS.GetCmdlineUserArgs().Contains("--places") }, open);
         }
         BotLevel? blue = demo ? BotLevel.Medium : null;

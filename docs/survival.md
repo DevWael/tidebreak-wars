@@ -25,7 +25,7 @@ You hold a base on a big shore, alone or with one computer friend, against waves
 | Do the waves see through the clouds? | They always know where your buildings are | They have no scouts and no base. It would only make them stand around |
 | Do they have a base? | No. They come from the open ground or sea about a minute of driving away, never out of what you see and never beside your guns | So there is nothing to destroy, and pressing forward is not the way out |
 | Places to capture? | As you chose in the rules, on at first. The waves never take one, their soldiers only stop you while they stand there | An oil rig or a fort is a good reason to leave the base in a break. But you cannot be everywhere, and a fort that turns against you because a wave passed by would be no fun |
-| How many at once? | 240 units. The rest of the wave waits for room | More do not find the way to one base, and a tick stays short |
+| How many at once? | 240 units, and 400 with unlimited money. The rest of the wave waits for room | More do not find the way to one base, and a tick stays short |
 | Without end? | Waves grow up to number 200 and are never worth more than 3 million. From wave 17 on their crews are veterans | Numbers stay in bounds |
 
 ## The levels
@@ -41,7 +41,7 @@ What the first wave is worth, in brine-fire, and the times:
 
 Wave n is worth n x (8 + n) / 9 times the first one: wave 10 is 20 times as large, wave 20 is 62 times. On Hard and Admiral the waves also have the better crews that computers of these levels have everywhere. With unlimited money they are 1.7 times as large at the start, and at wave 20 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
 
-**More than there is room for.** Only 240 units of the waves fight at once, so from some size on more money changed nothing. A wave worth more than 220,000 therefore brings the dear units first, and for each 150,000 its crews are one rank higher. With earned money only the last waves on Admiral reach that.
+**More than there is room for.** Only so many units of the waves fight at once, so from some size on more money changed nothing. A wave worth more than 220,000 therefore brings the dear units first, and for each 150,000 its crews are one rank higher. With earned money only the last waves on Admiral reach that.
 
 ## What was measured
 

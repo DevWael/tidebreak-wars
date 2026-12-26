@@ -41,7 +41,7 @@ public sealed class Survival
     /// <summary>A wave is over after this time at the latest. Whoever is left of it fights on beside the next one.</summary>
     public const int Longest = 180 * Tide.TicksPerSecond;
     /// <summary>So many units of the waves are there at the same time. The others wait until there is room.</summary>
-    public const int MostAtOnce = 240;
+    public const int MostAtOnce = 240, MostWhenRich = 400;
 
     /// <summary>The number of the wave that is there, or that comes next.</summary>
     public int Wave { get; internal set; } = 1;
@@ -465,7 +465,7 @@ public sealed partial class Match
     /// <summary>Some units of the wave start, twice a second, as long as there is room.</summary>
     private void Release(Survival waves)
     {
-        int room = Math.Min(Math.Min(6, Survival.MostAtOnce - waves.Left), World.FreeSlots - KeptForBuildings), done = 0;
+        int room = Math.Min(Setup.UnlimitedMoney ? Math.Min(12, Survival.MostWhenRich - waves.Left) : Math.Min(6, Survival.MostAtOnce - waves.Left), World.FreeSlots - KeptForBuildings), done = 0;
         for (; done < room && done < waves.Coming.Count; done++)
         {
             (int type, int from, int against, int squad) = waves.Coming[done];
