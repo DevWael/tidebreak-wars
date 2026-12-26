@@ -1,13 +1,16 @@
 using Godot;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Play, Again, Help, Record, Options, Credits, Quit;
+    public event Action? Saves, Play, Again, Help, Record, Options, Credits, Quit;
+    /// <summary>The file of the newest save.</summary>
+    public event Action<string>? Continue;
     private const int Wide = 490;
 
     public override void _Ready()
@@ -22,7 +25,8 @@ public sealed partial class HomeScreen : Control
         foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 72), ("right", 60), ("top", 56), ("bottom", 40)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         AddChild(edges);
         HBoxContainer both = Menu.Row(edges, 40);
-        VBoxContainer left = Menu.Column(both, 12);
+        bool tight = Menu.Tight;
+        VBoxContainer left = Menu.Column(both, tight ? 7 : 12);
         left.CustomMinimumSize = new Vector2(Wide, 0);
 
         HBoxContainer name = Menu.Row(left, 18);
@@ -33,12 +37,21 @@ public sealed partial class HomeScreen : Control
         Label wars = Menu.Heading(words, "W A R S", 40, Menu.Gold);
         wars.AddThemeConstantOverride("line_spacing", 0);
         Menu.Words(left, "2035. The sea comes, the sea goes,\nand two unions want the same shore.", 20, new Color("d3e2ea"));
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 14) });
 
-        Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), Menu.Kind.Main, 34, 82);
+        // Whoever has begun a match most likely wants to go on with it.
+        SaveEntry[] saves = Game.Saves.Shelf.List();
+        SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
+        if (newest is { Head: { } head })
+        {
+            string country = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
+            Entry(left, "CONTINUE", $"{country}, {Game.Saves.TimeOf(head)}\n{head.Map}", () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
+        }
+        Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
         Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? $"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players" : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
+        Entry(left, "SAVED MATCHES", saves.Length == 0 ? "None yet" : saves.Length == 1 ? "1 save" : $"{saves.Length:N0} saves", () => Saves?.Invoke());
         Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
@@ -61,6 +74,7 @@ public sealed partial class HomeScreen : Control
     /// <summary>A line of the menu: its name, and in small letters what is behind it.</summary>
     private static void Entry(VBoxContainer into, string name, string about, Action press, Menu.Kind kind = Menu.Kind.Plain, int size = 25, int high = 52)
     {
+        if (Menu.Tight && high == 52) high = 46;
         Button key = Menu.Key(into, name, press, Wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
         if (about == "") return;
@@ -68,6 +82,9 @@ public sealed partial class HomeScreen : Control
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -18;
+        // A long name ends in dots before it runs into the words at the left.
+        words.OffsetLeft = 34 + Look.Wide(name, size, Look.Title);
+        (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
     }
 }
 

@@ -25,6 +25,7 @@ public static class Settings
         ("Bright flashes", "bright_flashes", "A nuclear blast fills the screen with white. Off makes it faint.", true),
         ("Pause when another window is in front", "pause_away", "The match waits until you come back.", false),
         ("Units use every ability by themselves", "all_abilities", "Also those that hold them back, such as Lock Down of the tanks. For new units.", false),
+        ("Save by itself every three minutes", "auto_save", "The five newest are kept. A match is also saved when you leave it, whatever stands here.", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -183,4 +184,4 @@ public enum Recording { On, Quiet, Off }
 /// <summary>How the enemy commanders speak. Text: the card comes without a voice.</summary>
 public enum CommanderTalk { Voice, Text, Off }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave }

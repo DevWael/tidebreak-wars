@@ -1,0 +1,290 @@
+using System.Diagnostics;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+// When a match is saved and loaded, and what the player hears of it. How it is done stands in Battle.Saving.cs and Saves.cs.
+public partial class Main
+{
+    private const int LongestGoodbye = 4000; // ms: closing the game never waits longer for a save
+    private const string Broken = "The match could not be saved because of a fault in the game. Your older saves are whole.";
+
+    private readonly List<Task> _saving = [];
+    private double _sinceSave;
+    private bool _closing;
+    /// <summary>For the self-test: what happens in place of closing the game.</summary>
+    internal static Action? InsteadOfQuit { get; set; }
+    /// <summary>How long the last save held up the main thread in all, in ms.</summary>
+    public double SaveCost { get; private set; }
+
+    /// <summary>Saves the running match while it goes on.</summary>
+    /// <param name="spare">A file that may not make room for it.</param>
+    /// <returns>A sentence about what went wrong, or null.</returns>
+    private async Task<string?> SaveMatch(Battle battle, SaveKind kind, string name = "", string? spare = null)
+    {
+        if (!battle.CanSave) return "This match cannot be saved.";
+        var done = new TaskCompletionSource();
+        _saving.Add(done.Task);
+        try
+        {
+            Task<SavedMoment?> capture = battle.Capture();
+            Task<byte[]> drawing = battle.TakePicture();
+            if (await capture is not { } moment) return kind == SaveKind.Auto ? null : "The match is over, so it was not saved.";
+            byte[] picture = await drawing;
+            long start = Stopwatch.GetTimestamp();
+            Task<string?> writing = Saves.Write(moment.Head with { Kind = kind, Name = name }, picture, moment.Match, moment.Screen, () => battle.IsOver, spare);
+            SaveCost = battle.SaveCost + battle.PictureCost + Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            return await writing;
+        }
+        catch (Exception problem) { GD.PushError($"A save failed: {problem}"); return Broken; }
+        finally { _saving.Remove(done.Task); done.SetResult(); }
+    }
+
+    /// <summary>Until every save that was asked for is on the disk.</summary>
+    private async Task Saved()
+    {
+        while (_saving.Count > 0) await Task.WhenAll([.. _saving]);
+        await Saves.Written;
+    }
+
+    private void CountToSave(double delta)
+    {
+        if (_battle is not { Paused: false, Frozen: false, CanSave: true } battle || _loading || !Settings.Has(Habit.AutoSave)) return;
+        if ((_sinceSave += delta) < Saves.Every) return;
+        _sinceSave = 0;
+        SaveAndTell(battle, SaveKind.Auto, null);
+    }
+
+    private async void SaveAndTell(Battle battle, SaveKind kind, string? well)
+    {
+        string? wrong = await SaveMatch(battle, kind);
+        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(text, wrong != null);
+    }
+
+    private void SaveOrLoadQuickly(Act act)
+    {
+        if (_battle is not { } battle || _loading) return;
+        if (act == Act.QuickLoad) LoadQuickly(battle);
+        else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, $"Saved. {Keys.Name(Act.QuickLoad)} brings you back to this moment");
+        else battle.Tell("This match cannot be saved: the computer plays both sides", true);
+    }
+
+    private async void LoadQuickly(Battle battle)
+    {
+        _loading = true;
+        bool paused = battle.Paused;
+        battle.Paused = true;
+        await Saved(); // the quick save may be just on its way to the disk
+        _loading = false;
+        if (!IsInsideTree() || _battle != battle) return;
+        battle.Paused = paused;
+        if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(sentence, true));
+        else battle.Tell($"There is no quick save yet. {Keys.Name(Act.QuickSave)} makes one", true);
+    }
+
+    /// <summary>
+    /// Loads a match. The one that runs waits meanwhile, and it only ends when the other is whole and it is saved itself.
+    /// </summary>
+    /// <param name="fail">Gets the sentence when it cannot be loaded. Then everything is as before.</param>
+    private async void LoadSaved(string file, Action<string> fail)
+    {
+        if (_loading) return;
+        _loading = true;
+        Battle? running = _battle;
+        bool paused = running?.Paused ?? false;
+        if (running != null) running.Paused = true;
+        var wait = new WaitScreen("Opening the saved match");
+        _layer.AddChild(wait);
+        string? wrong;
+        MatchState? state = null;
+        SavedBattle? saved = null;
+        try
+        {
+            await Saved();
+            SaveShelf shelf = Saves.Shelf;
+            (string? id, int reached) = (running?.Id, running?.Now.Tick ?? 0);
+            (wrong, state, saved) = await Task.Run(() => Saves.Open(shelf, file, id, reached));
+        }
+        catch (Exception problem) { GD.PushError($"A save could not be loaded: {problem}"); wrong = Saves.Shelf.Say(SaveTrouble.Damaged); }
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        wait.QueueFree();
+        bool stays = wrong != null || !await SaveBeforeTheEnd(file);
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        if (stays)
+        {
+            _loading = false;
+            if (running != null && _battle == running) running.Paused = paused;
+            if (wrong != null) fail(wrong);
+            return;
+        }
+        try { await Build(state!.Match.Setup, () => state, saved); }
+        catch (Exception problem)
+        {
+            // Without this the loading screen would stay for ever.
+            GD.PushError($"A loaded match could not be shown: {problem}");
+            _loading = false;
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+            ShowHome();
+            ShowSaves().Refused(file, Saves.Shelf.Say(SaveTrouble.Damaged));
+        }
+    }
+
+    /// <summary>Saves the running match, because it is about to end. When that fails the player is asked. Tells whether to go on.</summary>
+    /// <param name="next">The file that is loaded then. It stays: who leaves the loaded match at once has lost nothing.</param>
+    private async Task<bool> SaveBeforeTheEnd(string? next = null)
+    {
+        if (_battle is not { } battle) return true;
+        battle.Paused = true;
+        string? wrong = null;
+        if (battle.WorthSaving || _saving.Count > 0)
+        {
+            var wait = new WaitScreen("Saving the match");
+            _layer.AddChild(wait);
+            if (battle.WorthSaving) wrong = await SaveMatch(battle, SaveKind.Auto, spare: next);
+            await Saved();
+            if (!IsInstanceValid(this) || !IsInsideTree()) return false;
+            wait.QueueFree();
+        }
+        return wrong == null || await AskToLose(wrong);
+    }
+
+    private async Task<bool> AskToLose(string wrong)
+    {
+        var question = new UnsavedQuestion(wrong);
+        _layer.AddChild(question);
+        bool goesOn = await question.Answer;
+        if (IsInstanceValid(question)) question.QueueFree();
+        return goesOn;
+    }
+
+    private async void LeaveMatch()
+    {
+        if (_loading) return;
+        _loading = true;
+        bool goes = await SaveBeforeTheEnd();
+        _loading = false;
+        if (goes && IsInstanceValid(this) && IsInsideTree()) ShowHome();
+    }
+
+    /// <summary>Saves what runs and closes the game. A second wish closes it at once, and so does a save that takes too long: the older ones are whole.</summary>
+    private async void CloseGame()
+    {
+        bool again = _closing, stays = false;
+        _closing = true;
+        WaitScreen? wait = null;
+        try
+        {
+            if (again) return;
+            // Also while another match is being opened: this one is only saved when that is whole. A save that is on its way is enough.
+            Battle? before = _battle;
+            bool paused = before?.Paused ?? false;
+            Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
+            if (_battle is { } running) running.Paused = true;
+            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen("Saving the match"));
+            await Task.WhenAny(Both(), Task.Delay(LongestGoodbye));
+
+            // When it cannot be saved the player decides, as in all other places. A second wish to close does not ask.
+            if (save.IsCompletedSuccessfully && save.Result is { } wrong && IsInstanceValid(this) && IsInsideTree())
+            {
+                wait?.QueueFree();
+                stays = !await AskToLose(wrong) && IsInstanceValid(this) && IsInsideTree();
+                if (stays && before != null && _battle == before) before.Paused = paused;
+            }
+
+            async Task Both() { await save; await Saved(); }
+        }
+        catch (Exception problem) { GD.PushError($"{problem}"); }
+        finally
+        {
+            if (stays) _closing = false;
+            else if (InsteadOfQuit is { } instead) { _closing = false; instead(); }
+            else if (IsInstanceValid(this) && IsInsideTree()) GetTree().Quit();
+        }
+    }
+
+    /// <summary>All saved matches. In a match it is also the place to save it with a name.</summary>
+    /// <param name="naming">The player wants to save, so he can write the name at once.</param>
+    private SavesScreen ShowSaves(bool naming = false)
+    {
+        Battle? battle = _battle;
+        Action back = battle != null ? ShowPause : ShowHome;
+        var saves = new SavesScreen(battle, naming);
+        saves.Closed += back;
+        saves.Load += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); });
+        saves.Save += name => SaveNamed(saves, battle!, name);
+        Show(saves, back);
+        return saves;
+    }
+
+    private async void SaveNamed(SavesScreen page, Battle battle, string name)
+    {
+        if (_loading) return;
+        _loading = true;
+        var wait = new WaitScreen("Saving the match");
+        _layer.AddChild(wait);
+        string? wrong = await SaveMatch(battle, SaveKind.Named, name);
+        _loading = false;
+        if (IsInstanceValid(wait)) wait.QueueFree();
+        if (IsInstanceValid(page) && page.IsInsideTree()) page.WasSaved(name, wrong);
+    }
+
+    /// <summary>The first screen: goes on with the newest match. When that cannot be loaded the list shows why, and the others.</summary>
+    private void Continue(string file) => LoadSaved(file, sentence => ShowSaves().Refused(file, sentence));
+}
+
+/// <summary>Lies over everything for the moment that a save takes, so that nobody clicks into it. Its words only come when it takes longer than a blink.</summary>
+public sealed partial class WaitScreen(string text) : Control
+{
+    private double _clock;
+    private Control _box = null!;
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_box = centre);
+        HBoxContainer row = Menu.Row(Menu.Panel(centre, sides: 34, above: 24), 18);
+        row.AddChild(new Spinner { CustomMinimumSize = new Vector2(44, 44) });
+        Menu.Heading(row, text, 28);
+        _box.Visible = false;
+    }
+
+    public override void _Process(double delta) => _box.Visible = (_clock += delta) > 0.15;
+
+    public override void _Input(InputEvent input) { if (input is InputEventKey) GetViewport().SetInputAsHandled(); }
+}
+
+/// <summary>The running match could not be saved, and it is about to end.</summary>
+public sealed partial class UnsavedQuestion(string wrong) : Control
+{
+    private readonly TaskCompletionSource<bool> _answer = new();
+    /// <summary>Whether to go on without a save.</summary>
+    public Task<bool> Answer => _answer.Task;
+
+    public override void _Ready()
+    {
+        (Theme, MouseFilter) = (Menu.Theme, MouseFilterEnum.Stop);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (_, VBoxContainer body) = Menu.Question(this, "This match is not saved", 820, () => Say(false));
+        Menu.Words(body, $"{wrong}\nIf you go on now, the progress of this match is lost.", 21, wrap: 740);
+        Menu.Line(body);
+        HBoxContainer row = Menu.Row(body, 14);
+        Menu.Key(row, "Go on without it", () => Say(true), 330, 58, Menu.Kind.Danger, 24);
+        Menu.Gap(row);
+        Menu.Key(row, "Back to the match", () => Say(false), 330, 58, Menu.Kind.Main, 24, "back");
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (input is not InputEventKey) return;
+        GetViewport().SetInputAsHandled();
+        if (input is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) Say(false);
+    }
+
+    public override void _ExitTree() => Say(false);
+    private void Say(bool goesOn) => _answer.TrySetResult(goesOn);
+}

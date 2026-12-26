@@ -19,6 +19,7 @@ public sealed class RecordBook
     private readonly string _path;
     private readonly List<PlayedMatch> _matches = [];
     private readonly HashSet<(DateTime, ulong)> _known = [];
+    private readonly HashSet<string> _ids = [];
     private readonly List<string> _waiting = []; // lines that could not be written yet
     private Tally? _tally;
     private MedalState[]? _medals;
@@ -49,10 +50,19 @@ public sealed class RecordBook
         PlayedMatch[] since = [.. _matches]; // what was played while the file could not be opened
         _matches.Clear();
         _known.Clear();
+        _ids.Clear();
         (_tally, _medals, Trouble, _passing) = (null, null, "", false);
         try { Read(); _unread = false; }
         catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
-        foreach (PlayedMatch match in since) if (_known.Add((match.Ended, match.Seed))) _matches.Add(match);
+        foreach (PlayedMatch match in since) if (IsNew(match)) _matches.Add(match);
+    }
+
+    // A match that was loaded and played to its end again has another time, but the same number. The first end is the one that counts.
+    private bool IsNew(PlayedMatch match)
+    {
+        if (match.Id != null && _ids.Contains(match.Id) || !_known.Add((match.Ended, match.Seed))) return false;
+        if (match.Id != null) _ids.Add(match.Id);
+        return true;
     }
 
     private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or System.Security.SecurityException;
@@ -85,7 +95,7 @@ public sealed class RecordBook
             if (VersionOf(line) is { } found) { version = Math.Max(version, found); continue; }
             // Letters that are no letters mean that the disk has changed them.
             if (line.Contains('\uFFFD') || PlayedMatch.Read(line) is not { } match) { broken++; continue; }
-            if (!_known.Add((match.Ended, match.Seed))) continue;
+            if (!IsNew(match)) continue;
             _matches.Add(match);
             good.Add(line);
         }
@@ -141,7 +151,7 @@ public sealed class RecordBook
     {
         if (!match.MakesSense) { Trouble = "Your last match was not saved: its facts make no sense."; return []; }
         if (_unread) Open();
-        if (!_known.Add((match.Ended, match.Seed))) return [];
+        if (!IsNew(match)) return [];
         Best[] news = _unread ? [] : Best.Of(_matches, match);
         _matches.Add(match);
         (_tally, _medals) = (null, null);
@@ -214,6 +224,7 @@ public sealed class RecordBook
         catch (Exception problem) when (Expected(problem)) { (Trouble, _passing) = ("The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again.", true); return false; }
         _matches.Clear();
         _known.Clear();
+        _ids.Clear();
         _waiting.Clear();
         (_tally, _medals, _newer, _unread, Trouble) = (null, null, 0, false, "");
         _passing = false;
