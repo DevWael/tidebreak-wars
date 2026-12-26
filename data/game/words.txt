@@ -280,3 +280,13 @@ job: Hunter submarine. It hears other submarines from 55 m, stays hidden from so
 beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
 ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
 flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.
+[oil-rig]
+job: Earns 300 brine-fire a minute for whoever holds it.
+[lighthouse]
+job: Shows everything within 170 m of it, over hills and walls.
+[field-hospital]
+job: Heals all your soldiers and those of your allies, wherever they are in peace. Close to it they heal five times as fast.
+[radio-mast]
+job: Once a minute it finds the largest group of enemies that you do not see, and shows it for ten seconds.
+[fort-gun]
+job: Shoots for whoever holds the fort. When it is shot down it comes back after a while.

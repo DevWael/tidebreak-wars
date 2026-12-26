@@ -74,6 +74,8 @@ public sealed class Narrator(NarratorMemory? memory = null)
         new("sea_stopped", 1, Matter.News, 60), new("building_back", 1, Matter.Small, 60), new("bridge_down", 1, Matter.News, 15), new("bridge_up", 1, Matter.Small, 30),
         // The vents.
         new("vent_taken", 3, Matter.News, 30), new("vent_lost", 3, Matter.News, 30), new("vent_lost_unknown", 1, Matter.News, 60, "vent_lost"), new("vent_found", 1, Matter.News, 60), new("vent_threat", 1, Matter.News, 60),
+        // The places to capture.
+        new("place_taken", 1, Matter.News, 60), new("place_lost", 1, Matter.News, 60),
         // The fight.
         new("attacked", 3, Matter.News, 90), new("base_attacked", 2, Matter.Grave, 90, "attacked"), new("hq_danger", 1, Matter.Grave, 60), new("air_raid", 1, Matter.News, 150), new("submarine", 1, Matter.News, 180),
         new("unit_lost", 2, Matter.Small, 90, Group: "lost"), new("ship_lost", 1, Matter.Small, 90, "unit_lost", "lost"), new("air_lost", 1, Matter.Small, 90, "unit_lost", "lost"),
