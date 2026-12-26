@@ -154,16 +154,23 @@ public sealed partial class World
     private void DigTo(int i, List<PathFinder.Stop> path)
     {
         if (Order[i] != OrderKind.Move || Tick - _lastHit[i] < Tide.TicksPerSecond || IsSwimming(i)) return;
-        int here = CellOf(i), goal = path[^1].Cell, x = here % Map.Width, y = here / Map.Width, dx = goal % Map.Width - x, dy = goal / Map.Width - y, steps = Math.Max(Math.Abs(dx), Math.Abs(dy)), best = -1;
+        int goal = path[^1].Cell, best = DigEnd(i, goal);
+        if (best < 0) return;
+        path.Clear();
+        path.Add(new PathFinder.Stop(best, 0));
+        if (best != goal) path.Add(new PathFinder.Stop(goal, 0)); // from there he looks for a way again
+    }
+
+    /// <summary>How far on the straight way to a place he gets below the ground, or -1.</summary>
+    internal int DigEnd(int i, int goal)
+    {
+        int here = CellOf(i), x = here % Map.Width, y = here / Map.Width, dx = goal % Map.Width - x, dy = goal / Map.Width - y, steps = Math.Max(Math.Abs(dx), Math.Abs(dy)), best = -1;
         for (int n = 1; n <= steps; n++)
         {
             int cell = (y + dy * n / steps) * Map.Width + x + dx * n / steps, far = Numbers.Sqrt(Map.Between(here, cell));
             if (far > TypeOf(i).CrossReach || !Map.Has(cell) || Map.IsClosed(Mover.Land, cell, Tick) || Map.IsClosed(Mover.Land, cell, Tick + far / Math.Max(1, SpeedOf(i)))) break;
             if (far >= LeastDig && CanLand(i, cell) && Map.Region(Kind[i], cell) == Map.Region(Kind[i], here)) best = cell;
         }
-        if (best < 0) return;
-        path.Clear();
-        path.Add(new PathFinder.Stop(best, 0));
-        if (best != goal) path.Add(new PathFinder.Stop(goal, 0)); // from there he looks for a way again
+        return best;
     }
 }

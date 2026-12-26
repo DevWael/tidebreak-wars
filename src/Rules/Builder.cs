@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger }
 
     private readonly Match _match;
     private readonly World _world;
@@ -151,6 +151,8 @@ public sealed partial class Builder
         SeekPlaces();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
+        FreeCharmed();
+        SendDiggers();
         if (_habits.Thrifty) Raid();
         Prowl();
         if (_many) Campaign(); else Attack();
@@ -338,6 +340,7 @@ public sealed partial class Builder
             Give(OrderKind.Build, -1, [factory], type);
             _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
+            if (_world.Types[type].Helps) _nextHelper = _world.Tick + HelperRest;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }
@@ -364,6 +367,8 @@ public sealed partial class Builder
             seen += worth;
         }
         foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0) _expects[type.Index] += 250 + seen / 40;
+        _crowd = 0;
+        foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
 
     /// <summary>The unit that a factory should make next, or -1. The score is from 0 to about 1000.</summary>
@@ -382,7 +387,7 @@ public sealed partial class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => unit.Helps ? HelpersWanted(unit) : 0 };
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
             }
@@ -420,20 +425,26 @@ public sealed partial class Builder
     /// </summary>
     private int Worth(UnitType unit)
     {
-        long sum = 0, weights = 0;
+        long sum = 0, weights = 0, prey = 0;
         foreach (UnitType enemy in _world.Types.All)
         {
             int weight = _expects[enemy.Index];
             if (weight == 0) continue;
-            long gain = Rate(unit, enemy), loss = Rate(enemy, unit);
+            long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
+            if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             weights += weight;
             // Who hides under water is found late, or not at all.
             if (unit.Dives > 0 && enemy.Sonar == 0) loss /= 2;
             if (enemy.Dives > 0 && unit.Sonar == 0) gain /= 2;
             // Even against somebody who cannot answer something is lost now and then.
+            if (gain > 0) prey += weight;
             if (gain > 0) sum += weight * 1000 * gain / (gain + Math.Max(loss, gain * 15 / 100) + 1);
         }
-        return weights == 0 ? 500 : (int)(sum / weights);
+        if (weights == 0) return 500;
+        long worth = sum / weights;
+        // Who is made for one kind of enemy counts for a part by what it does to that kind, as long as there is enough of it.
+        if (unit.Role == Role.Warrior && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
+        return (int)(worth * Trick(unit) / 100);
     }
 
     /// <summary>What one type destroys of another in a minute, for each brine-fire that it costs, in 1/1000. Who reaches further shoots longer.</summary>
@@ -560,13 +571,15 @@ public sealed partial class Builder
     /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
     private void SendSupport()
     {
-        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps)];
         if (helpers.Length == 0) return;
-        int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
-        int goal = out_.Length == 0 ? _world.Map.Front(_start) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+        int goal = ArmyPlace();
         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
         foreach (int i in far) _way[i] = goal;
-        if (far.Length > 0) Give(OrderKind.Move, goal, far);
+        int[] fly = [.. far.Where(i => _world.Kind[i] == Mover.Air || _world.TypeOf(i).Jams > 0)], walk = [.. far.Except(fly)];
+        if (fly.Length > 0) Give(OrderKind.Move, goal, fly);
+        // Soldiers stop before they come into the reach of an enemy, and use what they can on the way.
+        if (walk.Length > 0) Give(OrderKind.AttackMove, goal, walk, cautious: true);
     }
 
     private void Mend()
@@ -763,7 +776,7 @@ public sealed partial class Builder
             return;
         }
         if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
