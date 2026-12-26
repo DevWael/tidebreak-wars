@@ -68,7 +68,7 @@ codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75
 comet,Comet,soviet,fighter,air,air,head-on,comet,heavy-missiles,,flies=17 jet ammo=5 rearm=14,1500,840,33000,85,95,4000,0,6000,0,0,0,aircraft,22000,2,mast,,0,0,none
 moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1550,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 lens-tower,Lens Tower,nato,defence,fixed,heavy,,lens-tower,lens-beam,,,1100,1300,0,0,90,3000,0,3000,6,6,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
-shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=2400 refill=45,1400,1300,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,25,0,ground
+shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=3000 refill=60,1300,1500,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,25,0,ground
 harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,1000,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,25,0,water
 storm-coil,Storm Coil,soviet,defence,fixed,heavy,,storm-coil,storm-lightning,,,1050,1500,0,0,75,3500,0,4000,8,8,-20,defences,18000,0,bastion,tech-works,25,0,ground
 siege-mortar,Siege Mortar,soviet,defence,fixed,heavy,,siege-mortar,siege-shells,,,1600,1300,0,0,60,4500,0,5000,10,10,0,defences,24000,0,bastion,tech-works,25,0,ground

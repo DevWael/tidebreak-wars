@@ -42,6 +42,7 @@ public partial class Stage(Main main, string folder) : Node
                 if (wanted.Length > 5) world.Health[unit] = world.TypeOf(unit).Health * wanted[5].ToInt();
                 if (wanted.Length > 6) world.Rank[unit] = wanted[6].ToInt();
                 if (wanted.Length > 7 && Vector2.FromAngle(Mathf.DegToRad(wanted[7].ToFloat())) is var face) (world.FaceX[unit], world.FaceY[unit]) = ((int)(face.X * 1000), (int)(face.Y * 1000));
+                world.Charge(unit);
                 units.Add(unit);
             }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))

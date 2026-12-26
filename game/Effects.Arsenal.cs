@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 // The shots of the big arsenal: lightning, flames, cold, a mortar, fireworks, and what a condition looks like.
 public partial class Effects
 {
-    private static readonly Color Spark1 = new(0.50f, 0.62f, 2.1f), Core = new(1.7f, 1.7f, 2.3f), Ice = new(0.62f, 0.84f, 1f, 0.55f), Azure = new(0.35f, 0.75f, 1.5f);
+    private static readonly Color Violet = new(0.26f, 0.30f, 1.5f), Ice = new(0.62f, 0.84f, 1f, 0.55f), Azure = new(0.35f, 0.75f, 1.5f);
     private static readonly Color[] Festive = [new(1.9f, 0.35f, 0.25f), new(1.9f, 1.3f, 0.3f), new(0.3f, 1.7f, 0.6f), new(0.5f, 0.8f, 2f), new(1.6f, 0.5f, 1.7f)];
 
     /// <summary>What leaves the barrel, when the weapon is not one of the usual kinds.</summary>
@@ -68,15 +68,14 @@ public partial class Effects
             {
                 float part = n / (float)parts, loose = Math.Min(2.4f, length * 0.07f) * 4 * part * (1 - part) + 0.25f;
                 Vector3 next = n == parts ? to : from + way * part + new Vector3(Any(-1, 1), Any(-1, 1), Any(-1, 1)) * loose;
-                Add(Kind.Tracer, last, next - last, 0.34f * strength, -1, 0.13f, Spark1, time * 0.10f);
-                Add(Kind.Tracer, last, next - last, 0.10f * strength, -1, 0.15f, Core, time * 0.10f);
+                Add(Kind.Bolt, last, (next - last) * 1.02f, 0.85f * strength, -1, 0.14f, Violet, time * 0.11f);
                 // Side branches that end in the air.
-                if (strength > 0.8f && n < parts && _random.NextSingle() < 0.22f) Add(Kind.Tracer, next, way / length * Any(1, 3) + Around(2.4f), 0.13f, -1, 0.10f, Spark1, time * 0.10f);
+                if (strength > 0.8f && n < parts && _random.NextSingle() < 0.22f) Add(Kind.Bolt, next, way / length * Any(1, 3) + Around(2.4f), 0.4f, -1, 0.10f, Violet, time * 0.10f);
                 last = next;
             }
         }
-        Add(Kind.Light, from, Vector3.Zero, 4 * strength, 0, 0.22f, Spark1 * 0.7f);
-        Add(Kind.Light, to, Vector3.Zero, 4.5f * strength, 0, 0.26f, Spark1 * 0.8f);
+        Add(Kind.Light, from, Vector3.Zero, 4 * strength, 0, 0.22f, Violet * 0.7f);
+        Add(Kind.Light, to, Vector3.Zero, 4.5f * strength, 0, 0.26f, Violet * 0.8f);
         Sparks(to, (int)(6 * strength), 8, new Color(0.9f, 1, 1.9f));
     }
 
