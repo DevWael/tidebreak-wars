@@ -113,11 +113,12 @@ public partial class Battle
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
-        foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place, 60);
+        foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place);
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
         _flash.Color = _flash.Color with { A = Strikes.Flash * most };
         _flash.Visible = Strikes.Flash > 0.004f;
         _sounds.Hush(Strikes.Hush);
+        _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
         TellCountdowns();
     }
 
@@ -174,17 +175,14 @@ public partial class Battle
             case EventKind.Launched:
                 Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? "Your strike will hit here" : $"{who} strikes here";
                 Announce(ours ? "Launched. Everybody sees the target now" : "A strike is on its way. Leave the red area", Look.Danger);
-                _sounds.Play("alarm");
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
-                if (PowerSource(happened.Other, happened.Unit) is { } source && LaunchSound(Power.Of(Match.World.Types[happened.Other])!) is { } sound) _sounds.PlayAt(sound, source);
+                if ((Now.Strikes.LastOrDefault(s => s.Player == happened.Unit)?.Source ?? PowerSource(happened.Other, happened.Unit)) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
                 break;
             case EventKind.CalledOff:
                 Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other, side: side).Text = ours ? "Your strike was stopped" : $"{whose} strike was stopped";
                 Announce(ours ? "Your strike was stopped before it could hit" : "The strike is stopped", ours ? Look.Danger : Look.Good);
-                _sounds.StopAlarm();
                 break;
             case EventKind.Struck:
-                _sounds.StopAlarm();
                 HearHit(Power.Of(Match.World.Types[happened.Other])!, place);
                 break;
         }
@@ -192,30 +190,12 @@ public partial class Battle
 
     private void HearHit(Power power, Vector3 place)
     {
-        switch (power.Works)
-        {
-            case Works.Wave: _sounds.Play("wave"); break;
-            case Works.Hits when power.Aim == Aim.Line: _sounds.PlayAt("hammer", place); break;
-            case Works.Hits when power.Spread > 0: _sounds.PlayAt("blast", place, 90); break;
-            case Works.Shells: _sounds.PlayAt("hammer", place); break;
-            case Works.Bolts: _sounds.PlayAt("thunder", place, 120); break;
-            case Works.Swarm: _sounds.PlayAt("explode", place, 90); break;
-            case Works.Beam or Works.Storm: break; // they have a sound of their own that moves with them
-            default:
-                _sounds.Play("nuke");
-                _sounds.Excite(-1); // the music falls silent
-                break;
-        }
+        if (_sounds.HitOf(power) is not { } sound) return;
+        // The largest have no place: they are heard everywhere.
+        bool blast = power.Works == Works.Hits && power.Aim != Aim.Line && power.Spread == 0;
+        if (blast || power.Works == Works.Wave) _sounds.Play(sound); else _sounds.PlayAt(sound, place, Weight.Big);
+        if (blast) _sounds.Excite(-1); // the music falls silent
     }
-
-    /// <summary>What everybody near the building hears when it launches.</summary>
-    private static string? LaunchSound(Power power) => power.Works switch
-    {
-        Works.Wave => "gates",
-        Works.Hits when power.Aim == Aim.Line || power.Health > 0 => null,
-        Works.Hits => "launch",
-        _ => null,
-    };
 
     private Vector3? PowerSource(int type, int player)
     {

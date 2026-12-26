@@ -257,20 +257,14 @@ v_ship_attack4	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wa
 v_ship_attack4	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
 v_ship_attack4	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
 v_ship_ability0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
-v_ship_ability0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
-v_ship_ability0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
-v_ship_ability0	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
-v_ship_ability0	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_ship_ability0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav (click taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
+v_ship_ability0	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
 v_ship_ability1	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
-v_ship_ability1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
-v_ship_ability1	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
-v_ship_ability1	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
-v_ship_ability1	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_ship_ability1	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select1.ogg)	Sonniss GDC bundle, royalty free
+v_ship_ability1	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav (squelch taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
 v_ship_ability2	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
-v_ship_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav	Sonniss GDC bundle, royalty free
-v_ship_ability2	2015	Soundopolis - CB Radio/CB Radio_Freq 06_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
-v_ship_ability2	2024	Pole Position - The Vehicle Impulse Response Library/Patria 6x6 - IMPULSE RESPONSE - Passenger Compartment - Altiverb 3 - INTERIOR - Middle - MKH8020.wav	Sonniss GDC bundle, royalty free
-v_ship_ability2	2019	Pole Position - Tugboat Deutz VM 145/tugboat_t1_onbrd_slow_drive_slight_acceleraton_engine_room_XY_DPA4021.wav	Sonniss GDC bundle, royalty free
+v_ship_ability2	2026	Sonic Bat - Vintage Radio/SBvr_Mode Select Wheel 006.wav (click taken from the finished v_ship_select2.ogg)	Sonniss GDC bundle, royalty free
+v_ship_ability2	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav (squelch taken from the finished v_ship_select0.ogg)	Sonniss GDC bundle, royalty free
 v_ship_retreat0	2025	Kokoro-82M v1.0 text to speech (hexgrad), run locally	Apache 2.0
 v_ship_retreat0	2016	3maze -  Buttons and Switches/vintage_radio_button_006.wav	Sonniss GDC bundle, royalty free
 v_ship_retreat0	2015	Soundopolis - CB Radio/CB Radio_Freq 08_Static_Fienup_001.wav	Sonniss GDC bundle, royalty free
