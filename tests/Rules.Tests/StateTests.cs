@@ -252,16 +252,17 @@ public class StateTests
     }
 }
 
-/// <summary>Every map with and without bases. Two classes, so that they run side by side.</summary>
+/// <summary>Every map with and without bases. Several classes, so that they run side by side.</summary>
 public static class StateKinds
 {
-    public static TheoryData<string, MatchMode, SeaSpeed, int> Kinds(MatchMode only)
+    /// <param name="large">Only the maps with more than two start places, or only the others. Left out: all.</param>
+    public static TheoryData<string, MatchMode, SeaSpeed, int> Kinds(MatchMode only, bool? large)
     {
         var kinds = new TheoryData<string, MatchMode, SeaSpeed, int>();
         SeaSpeed[] seas = Enum.GetValues<SeaSpeed>();
         int n = 0;
         // Every map with and without bases, and over all of them every sea and every number of players.
-        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only) kinds.Add(map.Title, mode, seas[n % seas.Length], map.Starts.Length > 2 ? map.Starts.Length : 2 + n % 5); n++; }
+        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only && (large ?? map.Starts.Length > 2) == map.Starts.Length > 2) kinds.Add(map.Title, mode, seas[n % seas.Length], map.Starts.Length > 2 ? map.Starts.Length : 2 + n % 5); n++; }
         return kinds;
     }
 
@@ -288,13 +289,20 @@ public static class StateKinds
 public class StateWithBasesTests
 {
     [Theory]
-    [MemberData(nameof(StateKinds.Kinds), MatchMode.Bases, MemberType = typeof(StateKinds))]
+    [MemberData(nameof(StateKinds.Kinds), MatchMode.Bases, null, MemberType = typeof(StateKinds))]
     public void It_goes_on_in_the_same_way(string map, MatchMode mode, SeaSpeed sea, int players) => StateKinds.Plays(map, mode, sea, players);
 }
 
 public class StateForVentsTests
 {
     [Theory]
-    [MemberData(nameof(StateKinds.Kinds), MatchMode.Vents, MemberType = typeof(StateKinds))]
+    [MemberData(nameof(StateKinds.Kinds), MatchMode.Vents, false, MemberType = typeof(StateKinds))]
+    public void It_goes_on_in_the_same_way(string map, MatchMode mode, SeaSpeed sea, int players) => StateKinds.Plays(map, mode, sea, players);
+}
+
+public class StateForVentsOnLargeMapsTests
+{
+    [Theory]
+    [MemberData(nameof(StateKinds.Kinds), MatchMode.Vents, true, MemberType = typeof(StateKinds))]
     public void It_goes_on_in_the_same_way(string map, MatchMode mode, SeaSpeed sea, int players) => StateKinds.Plays(map, mode, sea, players);
 }
