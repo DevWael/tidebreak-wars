@@ -76,6 +76,7 @@ public sealed class Witness(int me)
             {
                 // The place of a lost unit is not used again for ten seconds, so it still says what it was.
                 case EventKind.Destroyed or EventKind.Captured when world.Kind[happened.Unit] == Mover.Fixed:
+                    if (world.TypeOf(happened.Unit).IsOfPlace) break; // the gun of a fort comes back
                     bool taken = happened.Kind == EventKind.Captured;
                     if (world.Player[happened.Unit] == me) _deeds = _deeds with { BuildingsLost = _deeds.BuildingsLost + 1 };
                     else if (world.Team[happened.Unit] == team) break;

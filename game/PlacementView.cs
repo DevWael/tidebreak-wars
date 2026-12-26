@@ -132,7 +132,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         string no = Battle.PlaceState switch
         {
             Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "Too steep, or half in the water", Site.Taken => "Something stands here: a building, a wood or an enemy",
-            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
+            Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NearPlace => "Too near to a place that can be captured", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
             Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);

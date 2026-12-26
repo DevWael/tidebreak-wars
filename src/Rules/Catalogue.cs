@@ -138,6 +138,8 @@ public sealed class UnitType
     /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
     public bool IsCore => Makes.Length > 0;
     public bool IsBuilding => Mover == Mover.Fixed;
+    /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
+    public bool IsOfPlace => IsBuilding && Army == "none";
 
     internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities, Condition[] conditions)
     {

@@ -13,10 +13,10 @@ public sealed partial class World
     internal readonly List<(int Building, byte Player)> Handovers = [];
 
     /// <summary>Whether a unit does something else than shooting to another: capture it or repair it.</summary>
-    public bool HasWorkAt(int i, int target) => TypeOf(i).Repairs && (Team[target] == Team[i] ? IsMendable(i, target) : Kind[target] == Mover.Fixed);
+    public bool HasWorkAt(int i, int target) => TypeOf(i).Repairs && (Team[target] == Team[i] ? IsMendable(i, target) : Kind[target] == Mover.Fixed && !TypeOf(target).IsOfPlace);
 
     /// <summary>Whether a building is weak enough to be captured.</summary>
-    public bool CanBeCaptured(int building) => Health[building] < (long)TypeOf(building).Health * (TypeOf(building).Role == Role.Command ? CaptureCommandBelow : CaptureBelow);
+    public bool CanBeCaptured(int building) => !TypeOf(building).IsOfPlace && Health[building] < (long)TypeOf(building).Health * (TypeOf(building).Role == Role.Command ? CaptureCommandBelow : CaptureBelow);
 
     /// <summary>How far a capture is, from 0 to 1000.</summary>
     public int CaptureOf(int engineer) => Order[engineer] == OrderKind.Attack && _target[engineer] >= 0 && Team[_target[engineer]] != Team[engineer] ? Math.Min(1000, _work[engineer] * 1000 / CaptureTicks) : 0;

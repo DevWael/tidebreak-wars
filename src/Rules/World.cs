@@ -40,10 +40,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// Afflicted: Unit is in the condition Other now. Arced: a shot of the weapon X went on from Unit to Other. Swallowed: the dome Unit
 /// has swallowed a shot of the weapon Other. DomeDown: it is empty. PaidBack: Unit gave a part of a hit back to Other. CameThrough:
 /// the soldiers Unit have come out of the tunnel Other.
+/// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
+/// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -306,6 +308,9 @@ public sealed partial class World
 
     /// <summary>Takes a unit out of the match that was not lost, such as a building that is sold.</summary>
     internal void Remove(int i, EventKind how = EventKind.Sold, int other = -1) => Destroy(i, how, other);
+
+    /// <summary>The same without a word to anybody, for the guns of a fort that change sides.</summary>
+    internal void TakeAway(int i) => Vanish(i, EventKind.Used, -1);
 
     /// <summary>How many more units and buildings the match has room for. Some of the places may have to wait a little: see TakeSlot.</summary>
     public int FreeSlots => X.Length - Count + _free.Count;
