@@ -552,7 +552,7 @@ def houses(w, r):
 
 # Vents that belong to nobody: name, the two starts between them (the way there is equally long) or a place, kind of ground.
 BETWEEN = [("Narrow Sound Vent", 0, 1, "flats"), ("Valley Vent", 2, 3, "field"), ("Isthmus Vent", 4, 5, "any"), ("Birch Sound Vent", 6, 7, "flats")]
-MIDDLE = [("Long Fjord Vent", (1300, 1030), "sea"), ("Fortress Bar Vent", (980, 1010), "flats"), ("Ice Road Vent", (800, 700), "flats"), ("Fortress Vent", (980, 864), "court"), ("Battery Vent", (300, 700), "yard"), ("Tower Vent", (1006, 544), "yard"), ("Pass Fort Vent", (1700, 942), "yard"), ("Ruin Vent", (854, 1348), "yard"), ("Glacier Vent", (1646, 1610), "field"), ("Seal Island Vent", (240, 1690), "field")]
+MIDDLE = [("Long Fjord Vent", (1300, 1030), "sea"), ("Fortress Bar Vent", (980, 1010), "flats"), ("Ice Road Vent", (800, 700), "flats"), ("Fortress Vent", (980, 864), "court"), ("Battery Vent", (300, 700), "yard"), ("Tower Vent", (1006, 544), "yard"), ("Pass Fort Vent", (1700, 942), "yard"), ("Ruin Vent", (854, 1348), "yard"), ("Glacier Vent", (1646, 1610), "field"), ("Headland Vent", (505, 522), "field"), ("Fell Vent", (1830, 800), "field"), ("Seal Island Vent", (240, 1690), "field")]
 
 
 def plan(w, r, h, kind):
@@ -573,7 +573,7 @@ def plan(w, r, h, kind):
     fort = cells(r["level"], w) > 0.02
     frozen = kind == KINDS.index("ice")
     never_sea = [deep & (harbour < 0.05), free & never & (base < -3) & ~fort, free & (h < 1.6) & (h > 0.1) & ~frozen & ~fort, free & never & (base > 6), free & court]
-    fits = {"sea": room(never_sea[0]) > 17, "field": room(never_sea[1]) > 12.5, "flats": room(never_sea[2]) > 9.5, "home": room(never_sea[3]) > 9, "court": room(never_sea[4]) > 11, "yard": nd.minimum_filter(never_sea[4], check_big.EXTRACTOR[0] + 6), "any": room(never_sea[1] | never_sea[2]) > 8.5}
+    fits = {"sea": room(never_sea[0]) > 17, "field": room(never_sea[1]) > 14, "flats": room(never_sea[2]) > 9.5, "home": room(never_sea[3]) > 9, "court": room(never_sea[4]) > 11, "yard": nd.minimum_filter(never_sea[4], check_big.EXTRACTOR[0] + 6), "any": room(never_sea[1] | never_sea[2]) > 8.5}
     small_fits = room(never_sea[2]) > 5
     taken = [s[k] for s in STARTS for k in ("land", "harbour", "front")]
     middle = np.mean([s["land"] for s in STARTS], 0)
@@ -609,7 +609,7 @@ def plan(w, r, h, kind):
 
     title = {"home": "Home", "field": "Heath", "flats": "Shore", "sea": "Sea"}
     for ground, wanted, gap, within, choices in (("home", 9, 36, 0.05, 1), ("sea", 16, 50, 0.04, 2), ("field", 26, 40, 0.06, 1), ("flats", 43, 42, 0.05, 1)):
-        got = [g for g in (own(ground, wanted * (1 + (0.05 if ground == "flats" else 0.25) * k), gap, within) for k in range(choices)) if g]
+        got = [g for g in (own(ground, wanted * (1 + (0.05 if ground == "flats" else 0.25) * k), gap, within, 0.70 if ground == "sea" else 0.85) for k in range(choices)) if g]
         for n, s in enumerate(STARTS):
             if got:
                 out["vents"].append({"name": f"{s['name']} {title[ground]} Vent", "ground": ground, "start": n, "places": [g[n] for g in got]})
@@ -639,14 +639,16 @@ def plan(w, r, h, kind):
         taken.append(p)
         out["vents"].append({"name": name, "ground": "field" if ground in ("court", "yard") else ground, "start": None, "places": [p]})
     for place in ((900, 960), (1060, 760), (780, 880), (960, 640), (24, 160), (836, 1716), (1130, 640)):
-        good = small_fits & (np.hypot(land_.x - place[0], land_.z - place[1]) < 75)
-        good &= apart(28)
-        if not good.any():
+        found = []                                                          # two places where there is room for them: the seed takes one
+        for px, pz in (place, (place[0] + 70, place[1] + 50)):
+            good = small_fits & (np.hypot(land_.x - px, land_.z - pz) < 75) & apart(28)
+            if good.any():
+                found.append(spot(int(np.where(good, np.hypot(land_.x - px, land_.z - pz), 1e9).argmin())))
+                taken.append(found[-1])
+        if found:
+            out["salvage"].append({"start": None, "places": found})
+        else:
             print("no salvage at", place)
-            continue
-        p = spot(int(np.where(good, np.hypot(land_.x - place[0], land_.z - place[1]), 1e9).argmin()))
-        taken.append(p)
-        out["salvage"].append({"start": None, "places": [p]})
     guard_fronts(out, h, kind, least=34)
     fair_flats(out, h, kind, apart=0.045)
     return out
