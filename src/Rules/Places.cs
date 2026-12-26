@@ -24,7 +24,7 @@ public sealed class Places(Map map, ulong seed)
     private const int Unfair = 5;               // percent by which the ways of the two sides may differ
     private const int Late = 7 * Tide.TicksPerSecond * 16;  // and the time by which one may be back later after the Flood
     private const int Off = 5 * Tide.TicksPerSecond;        // and how much further from dry ground a place may lie, in ticks for a tank
-    private readonly int[,][] _time = new int[2, 4][];  // in 1/16 ticks: for each side its ways, see Way
+    private readonly int[,][] _time = new int[map.Plan.Starts.Length, 4][];  // in 1/16 ticks: for each start place its ways, see Way
 
     /// <summary>
     /// What has to be equal. A tank at Ebb and a ship at Flood are not enough: when the sea has risen by a third, the short
@@ -77,20 +77,27 @@ public sealed class Places(Map map, ulong seed)
     }
 
     /// <summary>What a tank needs from a place to the nearest dry ground, whoever holds it.</summary>
-    internal int ToDry(int cell) => Math.Min(map.RetreatTime(0, Mover.Land, Tank, cell), map.RetreatTime(1, Mover.Land, Tank, cell));
+    internal int ToDry(int cell)
+    {
+        int least = int.MaxValue;
+        for (int start = 0; start < map.Plan.Starts.Length; start++) least = Math.Min(least, map.RetreatTime(start, Mover.Land, Tank, cell));
+        return least;
+    }
 
     /// <summary>
     /// How unequal two places are for the two sides, in percent: each side's way to its own, and to the other's. After the
     /// Flood both have waited long, so there only seconds count: Late is as bad as Unfair. And who has its vent nearer to dry
     /// ground holds it better through the Flood: tanks on the shore reach it, stay longer and come back first.
     /// </summary>
-    public int Difference(int mine, int theirs)
+    /// <param name="side">The start place that the first one is for, and that of the second.</param>
+    /// <param name="cross">Also compares the ways to the vent of the other one. On a coast for many nobody can lie equally far from the vents of all others.</param>
+    public int Difference(int mine, int theirs, int side = 0, int otherSide = 1, bool cross = true)
     {
         int worst = (int)Math.Min(int.MaxValue, Math.Abs((long)ToDry(mine) - ToDry(theirs)) * Unfair / Off);
         for (Way way = 0; way <= Way.TankAtFalling; way++)
-            foreach ((int a, int b) in (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)])
+            foreach ((int a, int b) in cross ? (ReadOnlySpan<(int, int)>)[(mine, theirs), (theirs, mine)] : [(mine, theirs)])
             {
-                long one = TimeTo(0, way, a), other = TimeTo(1, way, b);
+                long one = TimeTo(side, way, a), other = TimeTo(otherSide, way, b);
                 if (way >= Way.TankAtRising && one == int.MaxValue && other == int.MaxValue) continue; // the sea stops both
                 if (one == int.MaxValue || other == int.MaxValue) return int.MaxValue;
                 long whole = way == Way.TankAtFalling ? Late * 100 / Unfair : Math.Max(1, Math.Min(one, other));

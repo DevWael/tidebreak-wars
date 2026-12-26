@@ -54,7 +54,7 @@ public sealed partial class Builder
     /// <summary>Its extractors that quick units can reach, one after the other from the base on.</summary>
     private int[] Stops()
     {
-        int region = _world.Map.Region(Mover.Hover, _world.Map.Front(_side)), from = Base;
+        int region = _world.Map.Region(Mover.Hover, _world.Map.Front(_start)), from = Base;
         var left = new List<int>();
         foreach (int b in _buildings) if (_world.TypeOf(b).OnVent) left.Add(MiddleOf(b, _world.X[b], _world.Y[b]));
         var stops = new List<int>();

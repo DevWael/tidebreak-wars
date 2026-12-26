@@ -48,6 +48,8 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 
 `dotnet run -c Release --project src/SpeedTest -- medals 14 Admiral` plays whole matches, with a computer in the place of the player, and says which medals each match would have brought.
 
+All these numbers are from before Hard and Admiral got tougher units (see the [levels](object-reference.md#difficulty-levels)), so medals that need a win against them are rarer now.
+
 With a computer on Hard or Admiral as the player, 437 matches on the normal sea and 126 on Slow, on Wadden Sea and White Sea, brought this:
 
 - 18 of the 19 medals for a single match were won by a computer at least once, on each of the two seas. The rarest on the normal sea were Two to One (7 of 37 wins against an Admiral in matches for vents), The Sea as Ally (12 matches) and Old Hands (5). On Slow it was Swift as the Tide (1 of 34 wins with bases on Hard or better, in 11.9 minutes; on the normal sea the fastest took 8.8 minutes).
@@ -73,6 +75,6 @@ These numbers also changed the medals. A first version of The Sea as Ally asked 
 - **Survival** brings a `Kind` and a fact of its own, for example the best wave. Its end should be a `Result` of its own and not `lost`, because nearly every such match ends in defeat. The Long Swell only counts matches with bases and for vents.
 - **The daily challenge** needs the day as a fact of the match. A medal for a row of days is a counter like `Row`.
 - **King of the harbour** works with the medals that are there. "Beat three enemies alone" can be built from `Players`.
-- **More than two teams:** the event `Destroyed` does not say who did it. So in such a match destroyed enemies and buildings count for nobody, and Sand and Sea and High-Water Raid cannot be won there. To change that, put the player who fired into the event, and count only those of the own team in `Witness.NoteEvents`.
-- **Save and load** has to save the `Witness` with the match. It has no way to do so yet: its private fields have to be written and read. A witness that has missed a single tick says that it knows nothing, and the match then counts like an old one. A medal that must not be won in a loaded match needs a fact such as `Loaded` in `PlayedMatch`, and asks for it in its condition.
+- **More than two teams:** the event `Destroyed` says which player did it, and with more than two teams `Witness.NoteEvents` counts only what the own team destroyed. With two teams every loss of the enemy counts.
+- **Save and load:** a [saved match](saves.md) holds the `Witness` with all its fields, also new ones, so a loaded match counts like any other. It counts once: the first end of a match is the one that wins medals. `PlayedMatch.WentBack` says how often the player loaded an earlier moment. The medals that are there do not ask for it. One that has to be won in one go asks for `WentBack == 0` in its condition.
 - **Another speed of the sea** needs nothing here: `PlayedMatch.Clock` and the witness ask `SeaClock`. A name that this version does not know counts as a sea that stands still.

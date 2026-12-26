@@ -13,7 +13,8 @@ public partial class Battle
     /// <summary>The group that was made last, and when. Its tab lights up.</summary>
     public (int Number, double At) GroupMade { get; private set; } = (-1, -10);
     public double Seconds => _time;
-    private readonly HashSet<int>?[] _groups = new HashSet<int>?[10];
+    internal const int MostGroups = 10;
+    private readonly HashSet<int>?[] _groups = new HashSet<int>?[MostGroups];
 
     /// <param name="save">Make the group from the selected units, or with Shift put them into it.</param>
     private void Group(int number, bool save, bool add, bool jump)
@@ -61,7 +62,8 @@ public partial class Battle
         if (types.Length > 0) Subgroup = types[(Array.IndexOf(types, Subgroup) + step + types.Length) % types.Length];
     }
 
-    private int UnitAt(Vector2 screen, int? team)
+    /// <param name="wanted">Which teams count. Left out: all.</param>
+    private int UnitAt(Vector2 screen, Func<int, bool>? wanted)
     {
         int best = -1;
         int building = -1;
@@ -69,7 +71,7 @@ public partial class Battle
         Vector3? ground = GroundUnder(screen);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || team != null && Now.Team[i] != team) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || wanted != null && !wanted(Now.Team[i])) continue;
             // A building is where its walls are. A unit in front of it goes first.
             if (Now.Kind[i] == Mover.Fixed)
             {
@@ -115,14 +117,14 @@ public partial class Battle
 
     private void SelectAt(Vector2 screen, bool add)
     {
-        int unit = UnitAt(screen, Player);
+        int unit = UnitAt(screen, team => team == Side);
         if (unit < 0) { if (!add) Selected.Clear(); return; }
         if (add && Selected.Contains(unit)) Deselect(unit); else Choose(i => i == unit, add);
     }
 
     private void SelectKindAt(Vector2 screen)
     {
-        int unit = UnitAt(screen, Player);
+        int unit = UnitAt(screen, team => team == Side);
         if (unit >= 0) Choose(i => Now.Kind[i] == Now.Kind[unit] && OnScreen(i));
     }
 

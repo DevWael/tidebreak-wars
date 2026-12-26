@@ -55,15 +55,16 @@ public class FairTests
         foreach (MapPlan plan in MapFile.All)
         {
             var map = new Map(plan.Title);
-            int cell = map.High / 2 * map.Width + map.Wide / 3;
+            int cell = map.High / 2 * map.Width + map.Wide / 3, turned = Enumerable.Range(0, plan.Starts.Length).First(map.IsTurned);
             foreach (UnitType building in Catalogue.Standard.All.Where(t => t.IsBuilding))
-                Assert.Equal(map.Under(building, cell).Select(map.Mirror).Order(), map.Under(building, map.Mirror(cell) + map.ShiftFor(building, 1)).Order());
+                Assert.Equal(map.Under(building, cell).Select(map.Mirror).Order(), map.Under(building, map.Mirror(cell) + map.ShiftFor(building, turned)).Order());
         }
     }
 
     // On the natural maps no match is the same the other way round. So here each cause that made one side win is tested for itself.
 
     public static TheoryData<string> Maps => MapTests.Maps;
+    public static TheoryData<string> ForTwo => MapTests.ForTwo;
 
     [Theory, MemberData(nameof(Maps))]
     public void The_commander_thinks_that_his_tanks_get_to_every_vent_and_take_it(string title)
@@ -82,9 +83,12 @@ public class FairTests
             for (int vent = 0; vent < map.Vents.Length; vent++)
             {
                 int home = map.Home(side, Mover.Land), late = 0;
-                var group = new Group { Team = side, Type = tank, Count = 6, X = Grid.CentreX(home), Y = Grid.CentreY(home), Health = 6 * tank.Health };
+                var group = new Group { Team = side, Type = tank, Count = 6, X = map.CentreX(home), Y = map.CentreY(home), Health = 6 * tank.Health };
                 Assert.True(finder.Find(side, tank.Tread, tank.Speed, home, map.VentCell(side, vent), 0, []));
-                while (forecast.OwnerAtEnd(vent) != side && late < 120 * Tide.TicksPerSecond || late == 0) forecast.Play([group], [new Duty(Goal.Vent, vent)], late += Tide.TicksPerSecond * 3, true);
+                // On a large map some vents are further than he thinks ahead, or the way to them has to wait for the Ebb.
+                int far = 120 * Tide.TicksPerSecond;
+                if (map.Plan.Starts.Length > 2 && finder.Duration > far) continue;
+                while (forecast.OwnerAtEnd(vent) != side && late < far || late == 0) forecast.Play([group], [new Duty(Goal.Vent, vent)], late += Tide.TicksPerSecond * 3, true);
                 Assert.Equal((title, side, vent, 6 * tank.Cost), (title, side, vent, forecast.Worth[side]));
                 // It has the vent when the first tank is within 14 m, so a little earlier than at the end of the way.
                 Assert.InRange(late - Match.CaptureTime, finder.Duration * 8 / 10, finder.Duration * 11 / 10);
@@ -101,7 +105,7 @@ public class FairTests
         Assert.True(places.Difference(Grid.CellAt(297_000, 361_000), Grid.CellAt(355_000, 365_000)) > 6);
     }
 
-    [Theory, MemberData(nameof(Maps))]
+    [Theory, MemberData(nameof(ForTwo))]
     public void Both_sides_are_back_at_their_vents_equally_early_after_the_Flood(string title)
     {
         // A low place on the way of one side brings it back later at every tide: 15 cm are four seconds.
@@ -140,7 +144,7 @@ public class FairTests
         Assert.InRange(nearer / vents, -seconds * Tide.TicksPerSecond, seconds * Tide.TicksPerSecond);
     }
 
-    [Theory, MemberData(nameof(Maps))]
+    [Theory, MemberData(nameof(ForTwo))]
     public void Both_sides_find_their_first_vent_equally_early(string title)
     {
         // On the White Sea the second side needed 17 seconds more in nearly every race: its scouts went the wrong way first.

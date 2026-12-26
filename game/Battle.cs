@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -50,28 +51,45 @@ public partial class Battle : Node3D
 
     /// <summary>The country of the player and of the enemy, or nothing in a development match.</summary>
     public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
-    public Nation? EnemyNation => Nation.Find(Match.Setup.Players[1].Country);
+    public Nation? EnemyNation => Nation.Find(Match.Setup.Players.First(p => p.Side != Side).Country);
     /// <summary>The enemy in words: "France (Medium)".</summary>
-    public string EnemyName => EnemyNation is { } nation ? $"{nation.Name} ({Level})" : $"{Level}";
+    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : nation.Name)} ({Levels})" : Match.Players.Length > 2 ? $"{Teams} ({Levels})" : Levels;
+
+    /// <summary>How well the enemies play: "Hard", or "Easy to Admiral" when they differ. Level is that of the best one, as in the record.</summary>
+    public string Levels { get; }
+    /// <summary>At least one enemy could play better.</summary>
+    public bool CanBeHarder { get; }
 
     /// <param name="setup">Player 0 is the person at the screen. With a computer level there the computer plays both sides: for development pictures.</param>
     /// <param name="open">Nothing is hidden. Also for development pictures.</param>
-    public Battle(MatchSetup setup, bool open = false)
+    public Battle(MatchSetup setup, bool open = false) : this(MatchState.Begin(new Match(setup)), open) { }
+
+    /// <param name="state">A match before its first tick, or a loaded one.</param>
+    /// <param name="saved">What the screen remembers of a loaded match: see Battle.Saving.cs.</param>
+    public Battle(MatchState state, bool open = false, SavedBattle? saved = null)
     {
-        Level = setup.Players.First(p => p.Side != setup.Players[Player].Side).Computer ?? BotLevel.Easy;
+        MatchSetup setup = state.Match.Setup;
+        (State, Match, Id, WentBack) = (state, state.Match, saved?.Head.Match ?? SaveShelf.NewMatch(), saved?.Head.WentBack ?? 0);
+        BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
+        Level = levels.Max() ?? BotLevel.Easy;
+        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? $"{levels.Min()} to {Level}" : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
-        Match = new Match(setup);
+        Course = saved?.Memory.Course ?? new Course(Match.World.Sides);
+        Witness = saved?.Memory.Witness ?? new Record.Witness(Player);
         Paint.Choose(setup);
+        _held = [.. Match.Owner];
         if (!open) Fog = new Fog(Map);
-        (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map));
+        (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
         (_units, _buildings, _effects, _missiles, _pontoons) = (new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
         Routes = new Routes(this);
-        Alerts = new Alerts(this);
+        Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
+        _memory = saved?.Memory;
+        _talk = _memory?.Talk ?? new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
     public override void _Ready()
@@ -79,6 +97,7 @@ public partial class Battle : Node3D
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
         AddChild(_sounds = new Sounds());
+        AddChild(Commanders);
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);
         AddChild(_units);
@@ -105,17 +124,17 @@ public partial class Battle : Node3D
             Array.Fill(_fieldSeen, 1);
         }
         SetUpStrikes();
-        Now.Read(Match);
-        _before.Read(Match);
+        ReadFirst();
         Fog?.Read(Now);
         _focus = StartView;
         _phase = Tides.Phase(Now.Tick);
+        if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { _step.Wait(); Routes.Wait(); }
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); } // a step that has failed was told already
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
-    public Vector3 StartView { get { Vector3 home = GroundOf(Match.World.Map.Home(0, Mover.Land)); return (home + 0.18f * (GroundOf(Match.World.Map.Home(1, Mover.Land)) - home)) with { Y = 0 }; } }
+    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 
@@ -131,9 +150,10 @@ public partial class Battle : Node3D
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : "Send units out to find the vents and the enemy", new Color("f5b041")); _sounds.Voices.Announce("welcome"); _lastOrder = 0; }
-        if (played > 0) AdvanceMatch(played);
+        if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
+        FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();
         FindTarget();
@@ -145,9 +165,9 @@ public partial class Battle : Node3D
     }
 
     /// <summary>How the match went so far, for the chart at its end.</summary>
-    public Course Course { get; } = new();
+    public Course Course { get; }
     /// <summary>What the player did that the end of the match no longer shows, for the medals.</summary>
-    public Record.Witness Witness { get; } = new(Player);
+    public Record.Witness Witness { get; }
 
     /// <summary>Development only: plays ahead without drawing.</summary>
     public void SkipTo(int tick)
@@ -184,7 +204,15 @@ public partial class Battle : Node3D
     /// <summary>Shows what the last tick has brought and starts the next one.</summary>
     private void NextTick()
     {
-        if (_step.IsFaulted) throw _step.Exception!;
+        if (!ShowTick()) return;
+        GiveOrders();
+        StartStep(true);
+    }
+
+    /// <summary>Shows what the last tick has brought. The same one again does no harm. Tells whether the match goes on.</summary>
+    private bool ShowTick()
+    {
+        CheckStep();
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Witness.Note(Match); // before the picture of the tick takes the events away
@@ -198,24 +226,35 @@ public partial class Battle : Node3D
         FixSubgroup();
         Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
+        HearVolleys();
         Discover();
         LeaveTrails();
         WatchSky();
-        for (int team = 0; team < 2; team++)
+        for (int team = 0; team < Now.Score.Length; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
-                _sounds.Voices.Announce(team == Player ? "winning" : "losing");
-                if (team != Player) Alerts.Add(AlertKind.Score, StartView).Text = $"The enemy needs only {Match.PointsToWin - Now.Score[team]} more points";
+                _sounds.Voices.Announce(team == Side ? "winning" : "losing");
+                if (team != Side) Alerts.Add(AlertKind.Score, StartView, side: team).Text = $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more points";
             }
         for (int v = 0; v < Now.Owner.Length; v++)
-            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Player) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v);
+            if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v));
         Alerts.Update(_clock);
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
-        if (Now.Events.Any(e => e.Kind == EventKind.Arrived && e.Other == Player)) { _sounds.Play("arrive"); _sounds.Voices.Announce("arrived"); }
-        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Player ? "victory" : "defeat"); Finished?.Invoke(); return; }
+        UnitType[] arrived = [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => Match.World.Types[Now.Type[e.Unit]])];
+        if (arrived.Length > 0) _sounds.Play("arrive");
+        if (Voices.ArrivalOf(arrived) is { } words) _sounds.Voices.Announce(words);
+        HearCommanders();
+        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
+        NoteTheFallen();
+        if (Watching) _orders.Clear();
         Greet();
+        return true;
+    }
+
+    private void GiveOrders()
+    {
         foreach (Command order in _orders)
         {
             _notes.Remove(order, out Step? step);
@@ -226,7 +265,6 @@ public partial class Battle : Node3D
             step?.SentAt = Now.Tick;
         }
         _orders.Clear();
-        _step = Task.Run(Match.Step);
     }
 
     /// <summary>A match that the player starts from the menu begins as he wants it: see the page Gameplay of the settings.</summary>
@@ -240,7 +278,7 @@ public partial class Battle : Node3D
     /// <summary>Gives new units the stance and the freedom that the player has chosen. These are orders like all others, so the match can be played again.</summary>
     private void Greet()
     {
-        if (!_follows) return;
+        if (!_follows || Now.PlayerOut) return;
         if (Base != null && Settings.AtOnce != _atOnce) Match.Give(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
         int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
         _greeted = true;

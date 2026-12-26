@@ -123,7 +123,7 @@ public partial class BuildingModels : Node3D
     /// <param name="works">It is making something.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0)
     {
         int m = _models[type.Model];
         Model model = Models[m];
@@ -153,9 +153,12 @@ public partial class BuildingModels : Node3D
             Crowds.Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
             Crowds.Put(_shadows[b], _nextShadow[b]++, where, colour, pose);
         }
-        if (left > 0 || !(legs || floats) || type.OnWater) return;
+        if (left > 0 || !(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
-        Crowds.Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f), colour, default);
+        // On a slope it stands on a foundation that goes down into the ground.
+        float thick = legs || floats ? 0.5f : footing + 0.6f;
+        Crowds.Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, thick, deep)), place + Vector3.Down * (thick / 2 - (legs || floats ? 0 : 0.05f))), colour, default);
+        if (!legs && !floats) return;
         if (floats)
         {
             for (int n = -1; n <= 1; n++)
@@ -200,10 +203,10 @@ public partial class BuildingModels : Node3D
     /// <summary>Shows where a building would stand.</summary>
     /// <param name="place">The middle of its floor: see HeightOf.</param>
     /// <param name="colour">Dry, Floods, Deep or Refused.</param>
-    public void Ghost(UnitType type, Vector3 place, int team, bool legs, Color colour)
+    public void Ghost(UnitType type, Vector3 place, bool turned, bool legs, Color colour)
     {
         _ghost.Mesh = _meshes[_models[type.Model]][1];
-        var turn = new Basis(Vector3.Up, HeadingOf(team));
+        var turn = new Basis(Vector3.Up, HeadingOf(turned));
         _ghost.Transform = new Transform3D(turn, place + turn * Models[_models[type.Model]].Shift);
         _ghostPaint.SetShaderParameter("tint", colour with { A = 0.75f });
         _ghost.Visible = true;
@@ -218,5 +221,5 @@ public partial class BuildingModels : Node3D
     public void HideGhost() => _ghost.Visible = _ghostBeside.Visible = _ghostDeck.Visible = false;
 
     /// <summary>Buildings of a side look towards the enemy.</summary>
-    public static float HeadingOf(int team) => team == 0 ? 0 : Mathf.Pi;
+    public static float HeadingOf(bool turned) => turned ? Mathf.Pi : 0;
 }

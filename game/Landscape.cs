@@ -291,9 +291,9 @@ public sealed class Landscape
             // Along a cliff the picture may be one cell off: a tank is three cells long. So only count what no neighbour explains.
             if (seen > FloodLine && !Around(map, cell, c => map.NeverCloses(Mover.Tank, c))) dryButFloods++;
             if (real > FloodLine && seen < FloodLine - 0.4f && !Around(map, cell, c => !map.NeverCloses(Mover.Tank, c))) wetButSafe++;
-            // At Ebb the colour of the water shows where ships fit.
+            // At Ebb the colour of the water shows where ships fit. Under a bridge and under ice the player sees something else.
             bool deep = map.IsClosed(Mover.Ship, cell, 0) == false;
-            if (deep != seen < -Map.ShipDraft / 1000f && !Around(map, cell, c => map.IsClosed(Mover.Ship, c, 0) == deep, 2)) sail++;
+            if (!map.IsDeck(cell) && !map.IsIce(cell) && deep != seen < -Map.ShipDraft / 1000f && !Around(map, cell, c => map.IsClosed(Mover.Ship, c, 0) == deep, 2)) sail++;
             if (!map.CanPark(Mover.Tank, cell)) continue;
             level++;
             float gap = Math.Max(seen - Highest(map, cell), -seen - Highest(map, cell, -1));

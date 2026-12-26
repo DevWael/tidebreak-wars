@@ -123,7 +123,7 @@ public partial class Battle
         bool again = code == _lastKey && _time - _lastKeyTime < 0.4;
         _lastKey = code;
         _lastKeyTime = _time;
-        if (code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
+        if (!Watching && code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
         if (Keys.Find(Combo.Of(key)) is { } act) Do(act, key.ShiftPressed, again);
         else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say("View saved"); }
     }
@@ -131,6 +131,7 @@ public partial class Battle
     /// <summary>Does what a key does. The buttons on the screen use it too.</summary>
     public void Do(Act act, bool later = false, bool again = false)
     {
+        if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
             case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed); break;
@@ -167,6 +168,7 @@ public partial class Battle
             case Act.HealthBars: Settings.Set(Habit.HealthBars, !Settings.Has(Habit.HealthBars)); break;
             case Act.HideScreen: HudHidden = !HudHidden; break;
             case Act.Picture: SavePicture(); break;
+            case Act.QuickSave or Act.QuickLoad: SaveWanted?.Invoke(act); break;
             case >= Act.View1 and <= Act.View4: if (_bookmarks[act - Act.View1] is { } saved) LookAt(new Vector2(saved.X, saved.Z)); break;
             case Act.Structures: OpenPage(Tab.Structures); break;
             case Act.Support: OpenPage(Tab.Defences); break;

@@ -61,7 +61,7 @@ public sealed partial class Map
     private readonly int[][] _region = new int[Lanes][];
     // For each mover: the neighbours that can be entered from a cell, one bit each, row by row.
     private readonly byte[][] _steps = new byte[Lanes][];
-    private readonly int[][] _retreat = new int[2 * Lanes][]; // for each team
+    private readonly int[][] _retreat = new int[2 * Lanes][]; // for each side of a map with two start places; Map.Starts.cs has the others
     private readonly bool[][] _barred = new bool[Lanes][]; // ground that this lane cannot use at all, such as a wood for hovercraft
 
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
@@ -105,11 +105,12 @@ public sealed partial class Map
             _region[Lane(m)] = new int[Cells];
             _steps[Lane(m)] = new byte[Cells];
             FindRegions(m);
-            for (int cell = 0; cell < Cells; cell++) FindSteps(m, cell);
+            FindSteps(m);
         }
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
-        for (int team = 0; team < 2; team++)
-            foreach (Mover m in _movers) FindRetreatTimes(team, m);
+        _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
+        FindRetreatTimes();
+        if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
         bool race = seed != null && mode == MatchMode.Vents;
         // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
         Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
@@ -122,6 +123,9 @@ public sealed partial class Map
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
         Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
     }
+
+    /// <summary>The map in blocks, for ways over a long distance. Only for maps larger than the first ones: there every way is looked for cell by cell.</summary>
+    internal readonly Blocks? Blocks;
 
     private readonly bool[] _ice, _quick;
     /// <summary>Quicksand: who stands still on it sinks.</summary>
@@ -170,10 +174,13 @@ public sealed partial class Map
         var vents = new List<Vent>();
         for (int g = 0; g < chosen.Count; g++)
         {
-            if (race && chosen[g].Any(p => IsClosed(Mover.Land, Place(p), 0) || IsClosed(Mover.Ship, Place(p), Tide.FloodAt))) continue;
-            for (int n = 0; n < chosen[g].Length; n++) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], chosen[g].Length == Plan.Starts.Length ? n : -1));
+            bool theirs = chosen[g].Length == Plan.Starts.Length;
+            if (race && theirs && !chosen[g].All(IsSeabed)) continue; // for each start place, or for none
+            for (int n = 0; n < chosen[g].Length; n++) if (!race || IsSeabed(chosen[g][n])) vents.Add(new Vent(Plan.Vents[g].Names[n], Place(chosen[g][n]), chosen[g][n][0], chosen[g][n][1], theirs ? n : -1));
         }
         return [.. vents];
+
+        bool IsSeabed(int[] p) => !IsClosedAt(Mover.Land, Place(p), 0) && IsClosedAt(Mover.Land, Place(p), Tide.FloodAt) && !IsClosedAt(Mover.Ship, Place(p), Tide.FloodAt);
     }
 
     private Vent[] PlannedVents(ulong? seed)
@@ -198,11 +205,11 @@ public sealed partial class Map
     /// </summary>
     internal int Opposite(int cell) => Plan.Facing ? cell - cell % Width + Width - 1 - cell % Width : Cells - 1 - cell;
 
-    /// <summary>The direction across the map that the second side sees when the first looks south: 1 or -1.</summary>
-    internal int South(int side) => side == 0 || Plan.Facing ? 1 : -1;
+    /// <summary>The direction across the map that a player sees who starts there, when the first one looks south: 1 or -1.</summary>
+    internal int South(int start) => !IsTurned(start) || Plan.Facing ? 1 : -1;
 
-    /// <summary>The cell a side sends its units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
-    public int VentCell(int side, int vent) => side == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
+    /// <summary>The cell a player who starts there sends his units to for a vent. When a vent lies between four cells each side aims for the one on its own side.</summary>
+    public int VentCell(int start, int vent) => start == 0 || !Plan.Mirror ? Vents[vent].Cell : Mirror(Vents[Vents.Length - 1 - vent].Cell);
 
     /// <summary>How fast something drives on dry ground here, in percent of its best.</summary>
     public int SpeedAt(Tread tread, int cell) => _speed[(int)tread][Kind[cell]];
@@ -212,9 +219,9 @@ public sealed partial class Map
     public GroundKind KindAt(int cell) => GroundKind.All[Kind[cell]];
 
     /// <summary>Where new units and turrets go: the side of the base towards the enemy.</summary>
-    public int Front(int team) => Place(Plan.Starts[team].Front);
+    public int Front(int start) => Place(Plan.Starts[start].Front);
     /// <summary>The middle of the water where a yard fits.</summary>
-    public int Harbour(int team) => Place(Plan.Starts[team].Harbour);
+    public int Harbour(int start) => Place(Plan.Starts[start].Harbour);
 
     /// <summary>Whose closed times a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
     private static int Sea(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
@@ -248,17 +255,20 @@ public sealed partial class Map
     /// the second side, where everything is turned round, it has to be put this much further to stand on the same ground.
     /// Where only left and right are exchanged (Plan.Facing), north and south stay as they are.
     /// </summary>
-    public int ShiftFor(UnitType building, int side) => side == 0 ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !Plan.Facing ? Width : 0);
+    public int ShiftFor(UnitType building, int start) => !IsTurned(start) ? 0 : (building.Wide % 2 == 0 ? 1 : 0) + (building.Deep % 2 == 0 && !Plan.Facing ? Width : 0);
 
     /// <summary>The middle of a building that is put at a cell, in mm. With an even number of cells it lies between two of them.</summary>
     public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
     public int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
 
-    public bool IsClosed(Mover mover, int cell, int tick)
+    public bool IsClosed(Mover mover, int cell, int tick) => IsClosedAt(mover, cell, Clock.At(tick));
+
+    /// <summary>The same at a moment of the normal tide, whatever the sea does in this match.</summary>
+    private bool IsClosedAt(Mover mover, int cell, int t)
     {
         int from = _closedFrom[Sea(mover)][cell];
         if (from < 0) return from == Always;
-        int to = _closedTo[Sea(mover)][cell], t = Clock.At(tick);
+        int to = _closedTo[Sea(mover)][cell];
         return from < to ? t >= from && t < to : t >= from || t < to;
     }
 
@@ -297,18 +307,10 @@ public sealed partial class Map
     }
 
     /// <summary>A place to sit out the whole tide cycle. The enemy's base does not count.</summary>
-    public bool IsSafe(int team, Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell) && !InBase(1 - team, cell, 14);
+    public bool IsSafe(int team, Mover mover, int cell) => NeverCloses(Shore(mover), cell) && CanPark(mover, cell) && !InEnemyBase(team, cell, 14);
 
-
-    /// <summary>The middle of a side's base, or of its harbour for ships.</summary>
-    public int Home(int team, Mover mover) => _home[team * 2 + (mover == Mover.Ship ? 1 : 0)];
-
-    /// <summary>Whether a cell belongs to a side's base or harbour, with some extra cells around them.</summary>
-    public bool InBase(int team, int cell, int extra = 0)
-    {
-        StartPlace start = Plan.Starts[team];
-        return Apart(cell, _home[team * 2]) <= start.LandReach + extra || Apart(cell, _home[team * 2 + 1]) <= start.SeaReach + extra;
-    }
+    /// <summary>The middle of the base at a start place, or of its harbour for ships.</summary>
+    public int Home(int start, Mover mover) => _home[start * 2 + (mover == Mover.Ship ? 1 : 0)];
 
     private int Apart(int a, int b)
     {
@@ -320,7 +322,7 @@ public sealed partial class Map
     public int RetreatTime(int team, Mover mover, int speed, int cell)
     {
         mover = Shore(mover);
-        int time = _retreat[team * Lanes + Lane(mover)][cell];
+        int time = Plan.Starts.Length > 2 ? RetreatAmongMany(team, mover, cell) : _retreat[team * Lanes + Lane(mover)][cell];
         return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(mover)] / speed);
     }
 
@@ -355,6 +357,7 @@ public sealed partial class Map
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
             for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
                 foreach (Mover mover in _movers) FindSteps(mover, y * Width + x);
+        Blocks?.Renew(left, top, left + building.Wide + 1, top + building.Deep + 1);
     }
 
     /// <summary>
@@ -362,6 +365,27 @@ public sealed partial class Map
     /// bit 7 the one below on the right. Nobody cuts across the corner of a cliff.
     /// </summary>
     public int StepsFrom(Mover mover, int cell) => _steps[Lane(mover)][cell];
+
+    /// <summary>All cells at once. Most of them lie in the open, where one can go everywhere.</summary>
+    private void FindSteps(Mover mover)
+    {
+        var plain = new bool[Cells];
+        byte[] steps = _steps[Lane(mover)];
+        for (int cell = 0; cell < Cells; cell++) plain[cell] = EverOpen(mover, cell) && !_barred[Lane(mover)][cell] && !_blocked[cell];
+        for (int cell = 0; cell < Cells; cell++)
+        {
+            if (cell < Width || cell >= Cells - Width || cell % Width is var x && (x == 0 || x == Width - 1)) { FindSteps(mover, cell); continue; }
+            bool open = true;
+            int least = int.MaxValue, most = int.MinValue;
+            for (int row = cell - Width - 1; row < cell + 2 * Width - 1; row += Width)
+            {
+                open &= plain[row] & plain[row + 1] & plain[row + 2];
+                least = Math.Min(least, Math.Min(Floor[row], Math.Min(Floor[row + 1], Floor[row + 2])));
+                most = Math.Max(most, Math.Max(Floor[row], Math.Max(Floor[row + 1], Floor[row + 2])));
+            }
+            if (open && (mover == Mover.Ship || most - least <= MaxStep)) steps[cell] = 0xFF; else FindSteps(mover, cell);
+        }
+    }
 
     private void FindSteps(Mover mover, int cell)
     {
@@ -455,27 +479,45 @@ public sealed partial class Map
     private void FindRetreatTimes(int team, Mover mover)
     {
         int[] time = _retreat[team * Lanes + Lane(mover)] ??= new int[Cells];
+        for (int cell = 0; cell < Cells; cell++) time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
+        Spread(mover, time);
+    }
+
+    /// <summary>Works out the time to the nearest cell that has the time 0, for all cells.</summary>
+    /// <param name="unless">Leaves out what these times beat already.</param>
+    private void Spread(Mover mover, int[] time, int[]? unless = null)
+    {
         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
-        var queue = new PriorityQueue<int, (int, int)>();
-        for (int cell = 0; cell < Cells; cell++)
+        // One list for each time. No step takes longer than there are lists, so they can be used in turn.
+        int slowest = Pace[Sea(mover)];
+        foreach (int percent in _speed[(int)tread]) slowest = Math.Min(slowest, Pace[Sea(mover)] * percent / 100);
+        var lists = new List<int>[2828 / Math.Max(1, slowest) + 2];
+        for (int n = 0; n < lists.Length; n++) lists[n] = [];
+        if (unless != null) lists[0].AddRange(_touched);
+        else
+            for (int cell = 0; cell < Cells; cell++)
+                if (time[cell] == 0 && !(cell > Width && cell < Cells - Width - 1 && (time[cell - 1] | time[cell + 1] | time[cell - Width] | time[cell + Width] | time[cell - Width - 1] | time[cell - Width + 1] | time[cell + Width - 1] | time[cell + Width + 1]) == 0)) lists[0].Add(cell);
+        for (int now = 0, empty = 0; empty < lists.Length; now++)
         {
-            time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
-            if (time[cell] == 0) queue.Enqueue(cell, (0, cell));
-        }
-        while (queue.TryDequeue(out int cell, out var cost))
-        {
-            if (cost.Item1 != time[cell]) continue;
-            int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int nx = x + dx, ny = y + dy;
-                    if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
-                    int next = ny * Width + nx, arrive = time[cell] + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
-                    if (arrive >= time[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
-                    time[next] = arrive;
-                    queue.Enqueue(next, (arrive, next));
-                }
+            List<int> list = lists[now % lists.Length];
+            empty = list.Count == 0 ? empty + 1 : 0;
+            foreach (int cell in list)
+            {
+                if (time[cell] != now) continue;
+                int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, ny = y + dy;
+                        if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
+                        int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
+                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
+                        if (unless != null && time[next] == int.MaxValue) _touched.Add(next);
+                        time[next] = arrive;
+                        lists[arrive % lists.Length].Add(next);
+                    }
+            }
+            list.Clear();
         }
     }
 }

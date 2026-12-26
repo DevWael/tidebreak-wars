@@ -29,6 +29,7 @@ public partial class Screens(Main main, string folder) : Node
         await FirstBase();
         await Rebuild();
         await LargeBase();
+        await Commander();
         await Army();
         await Fleet();
         await Patrol();
@@ -143,6 +144,29 @@ public partial class Screens(Main main, string folder) : Node
         await Save("unit");
     }
 
+    /// <summary>The commander of the enemy speaks while a base is at work and units are selected.</summary>
+    private async Task Commander()
+    {
+        if (!Wants("commander")) return;
+        Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
+        _battle.SkipTo(8400);
+        _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+        await Pass(3);
+        _battle.SelectAll(null);
+        await Tap(Key.Key1);
+        await Mouse(960, 470);
+        _battle.Speak(new TidebreakWars.Commanders.Said(1, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_tide_bad0")));
+        await Pass(1);
+        await Save("commander");
+        // Two enemies of one country and one of another: the sign says which of them speaks.
+        GetViewport().Disable3D = true;
+        _battle = main.StartMatch(new MatchSetup(3, [new(0, Country: "egypt"), new(1, BotLevel.Easy, Country: "germany"), new(2, BotLevel.Easy, Country: "usa"), new(3, BotLevel.Easy, Country: "germany")], Map: TidebreakWars.Rules.Map.PracticeEight, Mode: MatchMode.Vents), open: false);
+        await Settle();
+        _battle.Speak(new TidebreakWars.Commanders.Said(3, TidebreakWars.Commanders.Commander.Lines.First(l => l.File == "e_germany_free1")));
+        await Pass(1);
+        await Save("commander-teams");
+    }
+
     /// <summary>The whole army in a fight for a vent, with groups and news.</summary>
     private async Task Army()
     {
@@ -244,13 +268,22 @@ public partial class Screens(Main main, string folder) : Node
     /// <summary>The pause screen over a battle and both results.</summary>
     private async Task Ends()
     {
-        if (Wants("pause") || Wants("options"))
+        if (Wants("pause") || Wants("options") || Wants("saves-name"))
         {
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy));
             _battle.SkipTo(8400);
             await Pass(7);
             main.Preview("pause");
             await Save("pause");
+            if (Wants("saves-name"))
+            {
+                var shots = new List<byte[]>();
+                foreach ((float zoom, float turn) in new[] { (150f, 0f), (110, 0.6f), (190, -0.4f) }) { LookAtFight(zoom); _battle.LookFrom(new Vector2(_battle.Focus.X, _battle.Focus.Z), zoom, turn); await Frames(2); shots.Add(await _battle.TakePicture()); }
+                GD.PrintErr($"pictures of {string.Join(", ", shots.Select(s => s.Length))} bytes, {_battle.PictureCost:F1} ms");
+                SampleSaves.Use(9, [.. shots]);
+                main.Preview("saves-name");
+                await Save("saves-name");
+            }
             if (Wants("options")) { main.Preview("graphics"); await Save("options"); }
         }
         foreach ((string name, BotLevel own, BotLevel other) in ((string, BotLevel, BotLevel)[])[("victory", BotLevel.Medium, BotLevel.Easy), ("defeat", BotLevel.Easy, BotLevel.Medium)])
@@ -302,12 +335,12 @@ public partial class Screens(Main main, string folder) : Node
     private void LookAtFight(float zoom)
     {
         Snapshot now = _battle.Now;
-        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Battle.Player && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
+        int unit = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Team[i] == Sides.Own && now.Kind[i] != Mover.Fixed).OrderByDescending(i => (now.Aim[i] >= 0 ? 1000 : 0) + Enumerable.Range(0, now.Count).Count(o => now.Alive[o] && now.Place[o].DistanceSquaredTo(now.Place[i]) < 1600)).First();
         _battle.LookFrom(new Vector2(now.Place[unit].X, now.Place[unit].Z), zoom, 0);
     }
 
     private Vector2 Home { get { int home = _battle.Match.World.Map.Home(0, Mover.Land); return new(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f); } }
-    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Battle.Player && wanted(i)).DefaultIfEmpty(-1).First();
+    private int Mine(Func<int, bool> wanted) => Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && _battle.Now.Team[i] == Sides.Own && wanted(i)).DefaultIfEmpty(-1).First();
     private string TypeName(int i) => _battle.Match.World.Types[_battle.Now.Type[i]].Id;
     private int Type(string id) => _battle.Match.World.Types.Find(id);
     private Task Settle() => Frames(4);

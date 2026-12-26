@@ -34,8 +34,9 @@ public sealed record PowerState(int Player, int Team, int[] Types, int Left, int
 /// <param name="Health">What is left of a bomber on its way.</param>
 /// <param name="At">Where something that moves is now: a beam, a wave or a storm.</param>
 /// <param name="Coming">The hits of the next seconds, for what can be seen falling. Landed has all so far, Stopped what was shot down just before it hit.</param>
+/// <param name="Turned">The building looks north: see Map.IsTurned.</param>
 /// <param name="Washed">How high the sea has been since it hit, in m.</param>
-public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hit[] Stopped, Hunter[] Hunters, int Health);
+public sealed record StrikeState(int Number, Power Power, int Player, int Team, int Start, int Done, float Washed, int From, Vector3 Home, Vector3? Source, Vector3[] Places, Vector3 At, Hit[] Coming, Hit[] Landed, Hit[] Stopped, Hunter[] Hunters, int Health, bool Turned = false);
 
 /// <summary>
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
@@ -78,9 +79,17 @@ public sealed class Snapshot
     public float[] BridgeHealth = [];
     public bool[] BridgeStands = [];
     public int[] Owner = [];                // of each vent of the map
+    /// <summary>The side that has brought a vent as far as Capture says, from 0 to 1. The next one has to undo that first.</summary>
+    public int[] Taker = [];
     public float[] Capture = [];
     public bool[] Contested = [];
-    public readonly int[] Score = new int[2], Army = new int[2], LostInBattle = new int[2], LostToWater = new int[2], VentsTaken = new int[2];
+    public readonly int[] Score, Army, LostInBattle, LostToWater, VentsTaken; // of each side
+    /// <summary>The sides that have lost while others go on, and whether the player himself has.</summary>
+    public readonly bool[] Out;
+    public bool PlayerOut;
+    /// <summary>The same for each player: one can fall while his team fights on.</summary>
+    public readonly bool[] Fallen = new bool[World.MostPlayers];
+    private readonly int _own; // the side of the player
     public bool[] Found = [];              // vents the player has seen
     public readonly ulong[] InSight, Known; // see Vision
     /// <summary>An enemy building that is out of sight. Everything about it is as the player saw it last, also when it is gone by now.</summary>
@@ -116,7 +125,10 @@ public sealed class Snapshot
 
     public Snapshot(Match match)
     {
-        (_map, _grid) = (match.World.Map, match.World.Views[Battle.Player].Land);
+        int sides = match.World.Sides;
+        _own = match.World.SideOf(Battle.Player);
+        (Score, Army, LostInBattle, LostToWater, VentsTaken, Out) = (new int[sides], new int[sides], new int[sides], new int[sides], new int[sides], new bool[sides]);
+        (_map, _grid) = (match.World.Map, match.World.Views[_own].Land);
         (InSight, Known) = (new ulong[_grid.High * _grid.Words], new ulong[_grid.High * _grid.Words]);
     }
 
@@ -124,7 +136,7 @@ public sealed class Snapshot
     public void Read(Match match, Snapshot? before = null)
     {
         World world = match.World;
-        TeamView view = world.Views[Battle.Player];
+        TeamView view = world.Views[_own];
         bool all = Open || match.Winner >= 0;
         view.Vision.Seen.CopyTo(InSight);
         view.Vision.Found.CopyTo(Known);
@@ -167,9 +179,9 @@ public sealed class Snapshot
             Active[i] = world.IsActive(i);
             Jammed[i] = world.IsJammed(i);
             Rank[i] = world.Rank[i];
-            Learned[i] = Team[i] == Battle.Player && world.NextRankAt(i) is > 0 and var next ? Math.Min(1, world.DeedsOf(i) / (float)next) : 0;
+            Learned[i] = Team[i] == _own && world.NextRankAt(i) is > 0 and var next ? Math.Min(1, world.DeedsOf(i) / (float)next) : 0;
             (Depths[i], Silent[i]) = (world.DepthOf(i), world.IsSilent(i));
-            Exposed[i] = Team[i] == Battle.Player && view.FoundWithin(i) < int.MaxValue && world.Views[1 - Team[i]].CanSee(i);
+            Exposed[i] = Team[i] == _own && view.FoundWithin(i) < int.MaxValue && world.IsSeenByEnemy(i);
             Figures[i] = world.FiguresOf(i);
             Ammo[i] = world.Ammo[i];
             Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;
@@ -190,14 +202,15 @@ public sealed class Snapshot
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
         }
-        if (Owner.Length != match.Owner.Length) (Owner, Capture, Contested, Found) = (new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);
+        if (Owner.Length != match.Owner.Length) (Owner, Taker, Capture, Contested, Found) = (new int[match.Owner.Length], new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);
         for (int v = 0; v < Owner.Length; v++)
         {
             Owner[v] = match.Owner[v];
             // Everybody hears who took a vent. How a fight for it goes, only those who see it know.
             bool watched = all || view.Sees(world.Map.Vents[v].Cell);
             Found[v] = all || view.Knows(world.Map.Vents[v].Cell);
-            Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : Owner[v] * 2 - 1;
+            Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : 1;
+            Taker[v] = watched ? match.Taker[v] : Owner[v];
             Contested[v] = watched && match.Contested[v];
         }
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
@@ -207,18 +220,21 @@ public sealed class Snapshot
         Wrecks.Clear();
         foreach (Match.Wreck wreck in match.Wrecks)
             if (Tick >= wreck.From && (all || view.Sees(_map.CellAt(wreck.X, wreck.Y)))) Wrecks.Add(new Vector3(wreck.X / 1000f, 0, wreck.Y / 1000f));
-        for (int team = 0; team < 2; team++)
+        for (int team = 0; team < Score.Length; team++)
         {
             Score[team] = match.Score(team);
-            LostInBattle[team] = all || team == Battle.Player ? world.LostInBattle[team] : 0;
-            LostToWater[team] = all || team == Battle.Player ? world.LostToWater[team] : 0;
+            LostInBattle[team] = all || team == _own ? world.LostInBattle[team] : 0;
+            LostToWater[team] = all || team == _own ? world.LostToWater[team] : 0;
             VentsTaken[team] = match.VentsTaken[team];
+            Out[team] = match.IsOut(team);
         }
+        for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
+        PlayerOut = Fallen[Battle.Player];
         Hacks.Clear();
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i]) continue;
-            if (Kind[i] == Mover.Fixed && Team[i] != Battle.Player)
+            if (Kind[i] == Mover.Fixed && Team[i] != _own)
             {
                 (Passwords[i], Sealed[i]) = (world.PasswordsLeft(i), false);
                 for (int j = 0; j < Count && !Sealed[i]; j++) Sealed[i] = Alive[j] && Team[j] == Team[i] && world.TypeOf(j).Jams > 0 && world.DistanceBetween(i, j) < (long)world.JamsWithin(j) * world.JamsWithin(j);
@@ -226,15 +242,15 @@ public sealed class Snapshot
             if (Kind[i] == Mover.Fixed && world.IsHacked(i))
             {
                 int hacker = world.HackerOf(i), left = world.HackLeft(i);
-                Hacks.Add(new HackView(i, hacker >= 0 && Alive[hacker] ? hacker : -1, true, left / (float)World.HackTicks, left, Team[i] != Battle.Player));
+                Hacks.Add(new HackView(i, hacker >= 0 && Alive[hacker] ? hacker : -1, true, left / (float)World.HackTicks, left, Team[i] != _own));
             }
-            else if (world.BreakInOf(i) is > 0 and var part && Alive[world.Aim[i]]) Hacks.Add(new HackView(world.Aim[i], i, false, part / 1000f, 0, Team[i] == Battle.Player));
+            else if (world.BreakInOf(i) is > 0 and var part && Alive[world.Aim[i]]) Hacks.Add(new HackView(world.Aim[i], i, false, part / 1000f, 0, Team[i] == _own));
         }
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
             (int x, int y) = shot.At(Tick);
-            if (!all && shot.Team != Battle.Player && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == Battle.Player)) continue;
+            if (!all && shot.Team != _own && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == _own)) continue;
             Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water), shot.Start, shot.Land));
         }
         Powers.Clear();
@@ -249,7 +265,7 @@ public sealed class Snapshot
             int from = world.SlotOf(strike.Source);
             Strikes.Add(new StrikeState(strike.Number, strike.Power, strike.Player, world.SideOf(strike.Player), strike.Start, strike.Done, strike.Washed / 1000f, from, new Vector3(strike.From.X / 1000f, 0, strike.From.Y / 1000f),
                 from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
-                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Stopped], [.. strike.Hunters], strike.Health));
+                new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Stopped], [.. strike.Hunters], strike.Health, world.Map.IsTurned(world.StartOf(strike.Player))));
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
@@ -301,17 +317,18 @@ public sealed class Snapshot
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
-        return BuildingModels.HeightOf(ground, water, Legs[i], Floats[i]);
+        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : BedOf(world.Map, type, world.X[i], world.Y[i]).Floor, water, Legs[i], Floats[i]);
     }
 
     /// <summary>A building as it was when it was last in sight. Only the sea around it goes on, because everybody knows the tide.</summary>
     private void Recall(Match match, int i, Snapshot? before)
     {
         World world = match.World;
-        (int x, int y, int health, _) = world.Views[Battle.Player].LastSeen(i);
+        (int x, int y, int health, _) = world.Views[_own].LastSeen(i);
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
+        if (!Legs[i] && !Floats[i]) ground = BedOf(world.Map, world.TypeOf(i), x, y).Floor;
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
@@ -332,6 +349,19 @@ public sealed class Snapshot
     }
 
     /// <summary>Height of what is under a unit as it is drawn, in m: the ground, or the road of a bridge.</summary>
+    /// <summary>The ground under a building: the floor lies on its highest place, and a foundation fills what is lower. On flat ground both are the ground in the middle.</summary>
+    public static (float Floor, float Low) BedOf(Map map, UnitType type, int x, int y)
+    {
+        float middle = GroundAt(map, x, y), low = middle, high = middle;
+        for (int across = -2; across <= 2; across++)
+            for (int along = -2; along <= 2; along++)
+            {
+                float here = GroundAt(map, x + across * (type.Wide * Map.CellSize / 4 - 200), y + along * (type.Deep * Map.CellSize / 4 - 200));
+                (low, high) = (Math.Min(low, here), Math.Max(high, here));
+            }
+        return high - low < 0.9f ? (middle, middle) : (high - 0.15f, low);
+    }
+
     public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>

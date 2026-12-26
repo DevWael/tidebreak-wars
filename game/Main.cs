@@ -1,6 +1,8 @@
 using Godot;
 using TidebreakWars.Record;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -34,6 +36,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        GetTree().AutoAcceptQuit = false; // closing the window saves the match first: see CloseGame
         AddChild(_music);
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 });
         AddChild(_sample);
@@ -71,17 +74,23 @@ public partial class Main : Node
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
+        else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
             MatchChoice.Load();
-            LoadMatch(MatchChoice.Setup(NewSeed()) with { Map = WantedMap ?? MatchChoice.Map });
+            if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
+            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) Records.Use(Records.Own); ShowHome(); } // the self-test comes here after the speed test
+        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); } ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
 
-    public override void _ExitTree() => Graphics.Lowered -= Tell;
+    public override void _ExitTree()
+    {
+        Graphics.Lowered -= Tell;
+        GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
+    }
 
     /// <summary>A short message that stays for a while, over the battle.</summary>
     private void Tell(string text)
@@ -116,6 +125,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        CountToSave(delta);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
@@ -137,6 +147,7 @@ public partial class Main : Node
     public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
     {
         ulong seed = demo ? 3 : NewSeed();
+        if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
         BotLevel? blue = demo ? BotLevel.Medium : null;
         return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }, open);
     }
@@ -156,6 +167,23 @@ public partial class Main : Node
         }
     }
 
+    /// <summary>
+    /// Development only: --teams=1v7 with --level=Hard, --map=practice-eight, --vents instead of bases and --countries=ID,ID,...
+    /// (left out: one after the other). It works with --skirmish, --views and --pictures.
+    /// </summary>
+    /// <param name="person">The first player is the person at the screen, not a computer.</param>
+    public static MatchSetup? WantedTeams(ulong seed, bool person)
+    {
+        string[] arguments = OS.GetCmdlineUserArgs();
+        if (arguments.FirstOrDefault(a => a.StartsWith("--teams="))?[8..] is not { } teams) return null;
+        BotLevel level = arguments.FirstOrDefault(a => a.StartsWith("--level="))?[8..] is { } name && Enum.TryParse(name, true, out BotLevel wanted) ? wanted : BotLevel.Medium;
+        MatchSetup setup;
+        try { setup = MatchSetup.Teams(seed, WantedMap ?? Map.PracticeEight, teams, level, person, arguments.Contains("--vents") ? MatchMode.Vents : MatchMode.Bases); }
+        catch (ArgumentException problem) { GD.PrintErr(problem.Message); return null; }
+        string[] countries = arguments.FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',') ?? [.. Nation.All.Select(n => n.Id)];
+        return setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal };
+    }
+
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
 
     public Battle StartMatch(MatchSetup setup, bool open = false)
@@ -169,9 +197,14 @@ public partial class Main : Node
 
     private void Create(MatchSetup setup, bool open)
     {
+        Begin(new Battle(setup, open));
+    }
+
+    private void Begin(Battle battle)
+    {
         _matches++;
-        (_played, _drawn) = (0, 0);
-        _battle = new Battle(setup, open);
+        (_played, _drawn, _sinceSave) = (0, 0, 0);
+        _battle = battle;
     }
 
     private void Enter()
@@ -181,6 +214,10 @@ public partial class Main : Node
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
+        _battle.SaveWanted += SaveOrLoadQuickly;
+        _battle.FellOut += ShowOut;
+        Battle battle = _battle;
+        battle.SideFell += () => { battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
@@ -191,19 +228,32 @@ public partial class Main : Node
     {
         if (_loading) return;
         _loading = true;
+        if (await SaveBeforeTheEnd()) await Build(setup, () => MatchState.Begin(new Match(setup)));
+        else _loading = false;
+    }
+
+    /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null)
+    {
         var screen = new LoadingScreen(setup);
         Show(screen);
+        EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         if (!await Step("Drawing the shore", 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task land = Task.Run(() => Landscape.Of(setup.Map));
+        Task<MatchState> land = Task.Run(() =>
+        {
+            Landscape.Of(setup.Map);
+            MatchState state = begin();
+            Saves.WarmUp(state);
+            return state;
+        });
         while (!land.IsCompleted) if (!await Frame()) return;
-        if (!await Step("Calling both armies", 0.55f)) return;
-        EndBattle();
-        Create(setup, false);
+        if (!await Step(setup.Players.Length > 2 ? "Calling the armies" : "Calling both armies", 0.55f)) return;
+        Begin(new Battle(land.Result, saved: saved));
         Battle battle = _battle!;
         if (!await Step("Planting trees and houses", 0.8f)) { battle.Free(); return; }
         Enter();
-        battle.FollowSettings();
+        if (saved == null) battle.FollowSettings();
         battle.Paused = true;
         if (!await Step("Letting the water in", 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
@@ -229,6 +279,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
     }
@@ -245,7 +296,9 @@ public partial class Main : Node
         home.Options += () => ShowSettings(ShowHome);
         home.Record += ShowRecord;
         home.Credits += ShowCredits;
-        home.Quit += () => GetTree().Quit();
+        home.Continue += Continue;
+        home.Saves += () => ShowSaves();
+        home.Quit += CloseGame;
         Show(home);
         Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
     }
@@ -263,7 +316,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -274,19 +327,31 @@ public partial class Main : Node
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "start": ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
+            case "players": ShowStart(); ((SetupScreen)_screen!).OpenPlayers(); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
+            case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
+            case "home-continue": SampleSaves.Use(9); ShowHome(); break;
+            case "saves" or "saves-other" or "saves-damaged" or "saves-delete": SampleSaves.Use(9); SavesScreen saves = ShowSaves(); if (name == "saves-other") saves.Choose(2); if (name == "saves-damaged") saves.Choose(7); if (name == "saves-delete") saves.AskToDelete(); break;
+            case "saves-empty": SampleSaves.Use(0); ShowSaves(); break;
+            case "saves-name": ShowSaves(true); break;
             case "medals": SampleRecord.Use(SampleRecord.SomeMedals()); ShowRecord(true); break;
             case "medals-empty": SampleRecord.Use(); ShowRecord(true); break;
             case "medals-all": SampleRecord.Use(SampleRecord.AllMedals()); ShowRecord(true); break;
             case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
             case "medal-art": Show(new MedalSheet()); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
+            case "loading-teams" or "loading-eight":
+                string[] countries = ["egypt", "germany", "usa", "france", "pakistan", "ukraine", "russia", "iran"];
+                var many = new LoadingScreen(new MatchSetup(1, [.. countries.Take(name == "loading-teams" ? 4 : 8).Select((c, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Bases));
+                Show(many);
+                many.Show("Planting trees and houses", 0.62f);
+                break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
             default: ShowHome(); break;
@@ -335,7 +400,9 @@ public partial class Main : Node
         pause.Restart += () => LoadMatch(_battle.Match.Setup);
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
-        pause.Leave += ShowHome;
+        pause.Save += () => ShowSaves(true);
+        pause.Load += () => ShowSaves();
+        pause.Leave += LeaveMatch;
         Show(pause, Resume);
     }
 
@@ -351,7 +418,7 @@ public partial class Main : Node
     // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
     private void Sample(string bus)
     {
-        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", _ => null };
+        string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null };
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);
         _sample.Bus = bus == "Master" ? "Effects" : bus;
@@ -363,6 +430,7 @@ public partial class Main : Node
 
     public override void _Notification(int what)
     {
+        if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
         if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
@@ -375,29 +443,51 @@ public partial class Main : Node
         if (_battle != null) _battle.Paused = false;
     }
 
+    /// <summary>The player has lost everything and others fight on.</summary>
+    private void ShowOut()
+    {
+        Battle battle = _battle!;
+        battle.Paused = true;
+        var screen = new OutScreen(battle);
+        screen.Watch += Watch;
+        screen.Leave += ShowHome;
+        Show(screen, Watch);
+
+        void Watch() { battle.Watch(); Resume(); }
+    }
+
     private void ShowResult()
     {
         Battle battle = _battle!;
         Snapshot now = battle.Now;
-        bool won = now.Winner == Battle.Player;
+        bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int seconds = now.Tick / Tide.TicksPerSecond;
+        int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
+        string them = Sides.Many ? Sides.FullName(other) : "enemy";
         string facts =
-            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[0]} to {now.Score[1]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
-            $"Vents taken: you {now.VentsTaken[0]}, enemy {now.VentsTaken[1]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {battle.Match.Players[0].Earned:N0}, enemy {battle.Match.Players[1].Earned:N0}.\n") +
-            $"Lost in battle: you {now.LostInBattle[0]}, enemy {now.LostInBattle[1]}. Lost to the sea: you {now.LostToWater[0]}, enemy {now.LostToWater[1]}.\n" +
-            (battle.Match.Bots.Count > 0 ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
+            $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[me]} to {now.Score[other]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
+            $"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.\n") +
+            $"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}. Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.\n" +
+            (battle.Match.Bots.Count > 0 && !Sides.Many ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
-        (Best[] news, Medal[] medals) = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+        (Best[] news, Medal[] medals) = battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
             var result = new ResultScreen(battle, news, medals);
-            result.Again += LoadMatch;
-            result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
+            bool teams = battle.Match.Players.Length > 2;
+            result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Harder += () =>
+            {
+                if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
+                if (MatchChoice.Many) MatchChoice.Raise();
+                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
+            };
             result.Home += ShowHome;
             result.Change += ShowStart;
             result.Notes += () =>

@@ -8,6 +8,14 @@ namespace TidebreakWars.Game;
 public sealed partial class Messages(Hud hud) : HudPart(hud)
 {
     private readonly List<(string Text, Color Colour, double Until)> _messages = [];
+    private readonly List<(Battle.Defeat Defeat, double From)> _defeats = []; // the first one is shown, the others wait
+    private const double DefeatStays = 7, DefeatHurries = 3; // seconds; the short time when the next one waits
+
+    /// <summary>The defeat that is shown now and its card, for the self-test.</summary>
+    public (Battle.Defeat Defeat, Rect2 Box)? Shown { get; private set; }
+
+    /// <summary>Somebody is out: a card with his flag.</summary>
+    public void Add(Battle.Defeat defeat) => _defeats.Add((defeat, _defeats.Count == 0 ? Clock : double.MaxValue));
 
     public void Add(string text, Color colour)
     {
@@ -18,6 +26,11 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
     public override void _Process(double delta)
     {
         _messages.RemoveAll(m => m.Until < Clock);
+        if (_defeats.Count > 0 && Clock - _defeats[0].From > (_defeats.Count > 1 ? DefeatHurries : DefeatStays))
+        {
+            _defeats.RemoveAt(0);
+            if (_defeats.Count > 0) _defeats[0] = (_defeats[0].Defeat, Clock);
+        }
         base._Process(delta);
     }
 
@@ -29,11 +42,43 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         // Below the tide clock and all countdowns, never over them.
         float y = Hud.Part<PowerPanel>().Bottom + 34;
         Top = null;
+        Shown = null;
+        if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
         foreach ((string text, Color colour, double until) in _messages) Say(text, 21, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
+        if (Battle.Watching) Say("You are watching. Esc: menu", 19, Quiet, 1);
         if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
         if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
         if (Battle.ShowTide && Battle.Tides.Still) Say("The sea stands still in this match: nothing floods and nothing dries", 19, Ink, 1);
         else if (Battle.ShowTide) Say("Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb", 19, Ink, 1);
+
+        // The flag, who it is, and what it means now. Green when an enemy is gone, red when it was a friend.
+        void Fall(Battle.Defeat defeat, float age)
+        {
+            Color colour = defeat.Ally ? Bad : Good;
+            string over = defeat.Ally ? "YOUR ALLY IS DEFEATED" : defeat.Nation == null ? "ENEMY TEAM DEFEATED" : "ENEMY DEFEATED", name = defeat.Name.ToUpper();
+            if (Battle.Watching) over = "DEFEATED";
+            float strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(DefeatStays - age) / 0.8f), 0, 1), slide = (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 24;
+            const float flagWide = 92, high = 104;
+            float text = Math.Max(Math.Max(Wide(over, 19, Title), Wide(name, 38, Title)), Wide(defeat.More, 19, Strong)), wide = Math.Max(400, text + flagWide + 66);
+            var box = new Rect2(Size.X / 2 - wide / 2, y - 26 - slide, wide, defeat.More == "" ? high - 22 : high);
+            Top ??= box.Position.Y;
+            Shown = (defeat, box);
+            Look.Box(this, box, strength);
+            DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
+            var flag = new Rect2(box.Position.X + 22, box.GetCenter().Y - 29, flagWide, 58);
+            if (defeat.Nation is { } nation)
+            {
+                DrawTextureRect(nation.Flag, flag, false, new Color(0.72f, 0.72f, 0.70f, strength));
+                DrawRect(flag, new Color(colour, strength), false, 2);
+            }
+            // With several teams the sign says which one, on the flag or in its place.
+            if (Sides.Many || defeat.Nation == null) Sides.Draw(this, defeat.Nation == null ? flag.GetCenter() : flag.End - new Vector2(4, 4), defeat.Nation == null ? 24 : 11, defeat.Side, strength);
+            float x = flag.End.X + 22, line = box.Position.Y + 28;
+            Plain(this, new Vector2(x, line), over, 19, new Color(colour, strength), font: Title);
+            Plain(this, new Vector2(x, line + 34), name, 38, new Color(Ink, strength), font: Title);
+            if (defeat.More != "") Plain(this, new Vector2(x, line + 59), defeat.More, 19, new Color("d6e4ea") { A = strength }, font: Strong);
+            y = box.End.Y + slide + 34;
+        }
 
         void Say(string text, int size, Color colour, float strength)
         {

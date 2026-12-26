@@ -20,8 +20,6 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     private Hint? _hint;
     private double _asked = -1, _tideUntil = -1, _byeUntil = -1;
-    private bool _tideSaid;
-    private HashSet<int>? _start;
 
     public float Bottom { get; private set; }
     /// <summary>What it says now, for the self-test.</summary>
@@ -37,7 +35,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
-        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
+        var box = new Rect2(16, Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);
@@ -71,7 +69,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             : poor ? $"The work waits for brine-fire, and your units wait for it too. {more}" : job.Type >= 0 && job.State == JobState.Waiting ? "The sea or a hacker has stopped the building that makes it. The work goes on when that is over." : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
             : $"Without it you can build no other buildings. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
         float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
-        var box = new Rect2(16, Hud.Part<ResourcePanel>().Bottom + 6, WideCard, high);
+        var box = new Rect2(16, 12, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
         Area(box);
@@ -102,14 +100,14 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock < _byeUntil) return _hint;
         Catalogue types = Battle.Match.World.Types;
         // The first water is worth more than the next building.
-        if (!_tideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { _tideSaid = true; _tideUntil = Clock + TideStays; }
+        if (!Battle.TideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { Battle.TideSaid = true; _tideUntil = Clock + TideStays; }
         if (Clock < _tideUntil) return new Hint("The sea comes back", $"Select the tanks on the sand and press {Keys.Name(Act.Retreat)}: they drive to safe ground. The others drown.");
 
         int tank = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Role == Role.Tank, -1); // the tank of his union or his country
         if (tank < 0) return null;
         // Some units are there from the start. The first one that the player made counts.
-        _start ??= [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] == Battle.Player).Select(i => now.Id[i])];
-        if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !_start.Contains(now.Id[i])))
+        Battle.FirstUnits ??= [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] == Battle.Player).Select(i => now.Id[i])];
+        if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !Battle.FirstUnits.Contains(now.Id[i])))
         {
             Settings.Set(Habit.Hints, false);
             _byeUntil = Clock + ByeStays;

@@ -8,7 +8,7 @@ public static class Settings
 {
     /// <summary>What each slider is called, the sound channel it moves, and how loud it is at first.</summary>
     public static readonly (string Name, string Bus, float First)[] Volumes =
-        [("All sound", "Master", 1), ("Music", "Music", 0.6f), ("Battle effects", "Effects", 0.9f), ("Voices", "Voices", 1), ("Sea, wind and engines", "Ambience", 0.8f)];
+        [("All sound", "Master", 1), ("Music", "Music", 0.6f), ("Battle effects", "Effects", 0.9f), ("Voices", "Voices", 1), ("Sea, wind and engines", "Ambience", 0.8f), ("Enemy commanders", "Commanders", 1)];
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
@@ -25,6 +25,7 @@ public static class Settings
         ("Bright flashes", "bright_flashes", "A nuclear blast fills the screen with white. Off makes it faint.", true),
         ("Pause when another window is in front", "pause_away", "The match waits until you come back.", false),
         ("Units use every ability by themselves", "all_abilities", "Also those that hold them back, such as Lock Down of the tanks. For new units.", false),
+        ("Save by itself every three minutes", "auto_save", "The five newest are kept. A match is also saved when you leave it, whatever stands here.", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -54,6 +55,11 @@ public static class Settings
     public static Recording Recording { get; private set; }
     public static void SetRecording(Recording recording) { Recording = recording; Save(); }
 
+    /// <summary>How the enemy commanders speak to the player: as a card with a voice, only as a card, or not at all.</summary>
+    public static readonly (string Name, CommanderTalk Talk)[] CommanderTalks = [("Voice and text", CommanderTalk.Voice), ("Text only", CommanderTalk.Text), ("Off", CommanderTalk.Off)];
+    public static CommanderTalk CommanderTalk { get; private set; }
+    public static void SetCommanderTalk(CommanderTalk talk) { CommanderTalk = talk; Save(); }
+
     /// <summary>How far away the view starts, in the numbers of Battle.Zoom, how steeply it looks down, and how far it is turned to the right, both in degrees.</summary>
     public static readonly (string Name, float Value)[] Zooms = [("Very near", 100), ("Near", 150), ("Normal", Battle.NormalZoom), ("Far", 265), ("Very far", 330)];
     public static readonly (string Name, float Value)[] Tilts = [("Very low", 40), ("Low", 47), ("Normal", Battle.NormalTilt), ("Steep", 62), ("Very steep", 70), ("From above", 80)];
@@ -73,7 +79,7 @@ public static class Settings
     {
         for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
         MatchChoice.SetSea(MatchChoice.UsualSea);
-        (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On);
+        (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording, CommanderTalk) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On, CommanderTalk.Voice);
         Save();
     }
 
@@ -115,6 +121,7 @@ public static class Settings
             if (Enum.TryParse(file.GetValue("gameplay", "stance", "").AsString(), out Stance stance) && Stances.Any(s => s.Stance == stance)) NewStance = stance;
             if (file.GetValue("gameplay", "at_once", 1).AsInt32() is var count && Makes.Any(m => m.Count == count)) AtOnce = count;
             if (Enum.TryParse(file.GetValue("gameplay", "record", "").AsString(), out Recording recording) && Enum.IsDefined(recording)) Recording = recording;
+            if (Enum.TryParse(file.GetValue("gameplay", "commanders", "").AsString(), out CommanderTalk talk) && Enum.IsDefined(talk)) CommanderTalk = talk;
             // Saved by name, so that a later version can still move them a little.
             (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
             float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
@@ -162,6 +169,7 @@ public static class Settings
         file.SetValue("gameplay", "stance", NewStance.ToString());
         file.SetValue("gameplay", "at_once", AtOnce);
         file.SetValue("gameplay", "record", Recording.ToString());
+        file.SetValue("gameplay", "commanders", CommanderTalk.ToString());
         file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
         file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
         file.SetValue("gameplay", "turn", Turns.First(t => t.Value == Turn).Name);
@@ -173,4 +181,7 @@ public static class Settings
 /// <summary>What is done with a finished match. Quiet: it is saved, but the result does not speak of a new best.</summary>
 public enum Recording { On, Quiet, Off }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities }
+/// <summary>How the enemy commanders speak. Text: the card comes without a voice.</summary>
+public enum CommanderTalk { Voice, Text, Off }
+
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave }

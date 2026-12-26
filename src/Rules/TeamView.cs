@@ -24,6 +24,9 @@ public sealed class TeamView
     public readonly Sightlines Land;
     /// <summary>For each type: enemies that this side has seen fall, to a shell or to the sea.</summary>
     public readonly int[] Fallen;
+    private readonly int[,] _fallen;            // the same for each side alone
+    /// <summary>How many units of a type it has seen a side lose.</summary>
+    public int FallenOf(int side, int type) => _fallen[side, type];
     private readonly World _world;
     private readonly int[] _generation, _seenAt, _lastX, _lastY, _lastHealth;
     private readonly bool[] _met, _gone, _fell;
@@ -35,12 +38,12 @@ public sealed class TeamView
     {
         (_world, Team, Land, Vision) = (world, team, land, new Vision(land));
         int capacity = world.X.Length;
-        Fallen = new int[world.Types.Count];
+        (Fallen, _fallen) = (new int[world.Types.Count], new int[world.Sides, world.Types.Count]);
         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         if (mapKnown) Vision.KnowAll();
-        int home = world.Map.Home(team, Mover.Tank);
-        if (light) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
+        for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
+            if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
         Look();
     }
 
@@ -62,7 +65,7 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut => true,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost => _world.SideOf(happened.Unit) == Team,
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
@@ -113,6 +116,9 @@ public sealed class TeamView
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
+    /// <summary>This side is out of the match. It will not look any more, so nothing waits for it to find out what has fallen.</summary>
+    internal void Leave() { for (int i = 0; i < _met.Length; i++) _gone[i] = true; }
+
     internal void Forget(int slot)
     {
         _generation[slot] = _world.Generation[slot];
@@ -213,7 +219,7 @@ public sealed class TeamView
             {
                 _fell[i] = Witnessed(i);
                 _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
-                if (_fell[i]) Fallen[world.Type[i]]++;
+                if (_fell[i]) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
             }
         }
     }

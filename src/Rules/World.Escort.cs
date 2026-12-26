@@ -127,7 +127,7 @@ public sealed partial class World
         int[] places = TypeOf(i).Damage > 0 ? _armedPlaces : _unarmedPlaces;
         ring += n / places.Length * (2 * TypeOf(i).Reach + 4000);
         int way = places[n % places.Length];
-        if (Team[i] == 1 && Map.Plan.Facing) way = -way & 15; // the other side of the map is a mirror image there
+        if (IsTurned(i) && Map.Plan.Facing) way = -way & 15; // the other side of the map is a mirror image there
         long x = ((long)FaceX[friend] * WayX[way] - (long)FaceY[friend] * WayY[way]) / 1000, y = ((long)FaceX[friend] * WayY[way] + (long)FaceY[friend] * WayX[way]) / 1000;
         if (moves) (hisX, hisY) = (hisX + _wayX[friend] * 20, hisY + _wayY[friend] * 20);
         return Map.CellAt((int)Math.Clamp(hisX + x * ring / 1000, 0, Map.Wide * Map.CellSize - 1), (int)Math.Clamp(hisY + y * ring / 1000, 0, Map.High * Map.CellSize - 1));
@@ -144,7 +144,7 @@ public sealed partial class World
     private int FindNear(int i, int cell, int rings, bool deep)
     {
         // The second side looks in the mirrored order, like FreePlace.
-        bool turned = Team[i] == 1;
+        bool turned = IsTurned(i);
         if (turned) cell = Map.Opposite(cell);
         int cx = cell % Map.Width, cy = cell / Map.Width, region = Map.Region(Kind[i], CellOf(i)), speed = SpeedOf(i);
         for (int ring = 0; ring <= rings; ring++)

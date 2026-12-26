@@ -168,7 +168,7 @@ public class EconomyTests
         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
         _match.Owner[vent] = 0;
-        _match.Capture[vent] = -Match.CaptureTime;
+        (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
         Assert.Equal(Site.Fine, _match.CheckPlace(0, Extractor, cell, false));
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell + 1, false));
         int extractor = Add(Extractor, cell);
@@ -268,7 +268,10 @@ public class EconomyTests
     public void The_ground_says_what_the_sea_will_do()
     {
         Assert.Equal([Footing.Dry, Footing.Floods, Footing.Floods, Footing.Deep], new[] { Home + 20, Lowland, Flats, Deep }.Select(c => _match.GroundUnder(Plant, c)));
-        Assert.Equal(Footing.Uneven, _match.GroundUnder(Plant, 45 * Grid.Width + 90)); // the edge of the plateau
+        // The edge of the plateau is a slope: nothing for level ground, but gentle enough for a foundation. Its cliff is not.
+        int edge = 45 * Grid.Width + 90;
+        Assert.Equal((Footing.Uneven, Footing.Dry), (Map_.FootingOf(Types[Plant], edge), _match.GroundUnder(Plant, edge)));
+        Assert.Contains(Enumerable.Range(0, Grid.Cells), c => _match.GroundUnder(Plant, c) == Footing.Uneven && !Map_.EverOpen(Mover.Ship, c));
         Assert.Equal([false, true, true, true], new[] { Home + 20, Lowland, Flats, Deep }.Select(c => _match.WantsLegs(Plant, c)));
         Assert.False(_match.WantsLegs(Yard, Deep));
     }
@@ -351,9 +354,30 @@ public class EconomyTests
         Add(Skiff, far);
         Run(1);
         Assert.Equal(Site.TooFar, _match.CheckPlace(0, Turret, far, true));
-        Assert.Equal((Site.Taken, Site.Fine), (_match.CheckPlace(0, Plant, Home + 12, false), _match.CheckPlace(0, Plant, Home + 13, false)));
-        Assert.Equal(Site.OnRamp, _match.CheckPlace(0, Turret, 45 * Grid.Width + 86, false));
+        // A tidy base has a road between its buildings and keeps its ramps free. A player may build closer, but leaves a gap.
+        Assert.Equal((Site.Taken, Site.Fine), (_match.CheckPlace(0, Plant, Home + 12, false, tidy: true), _match.CheckPlace(0, Plant, Home + 13, false, tidy: true)));
+        int near = Enumerable.Range(1, 14).First(n => _match.CheckPlace(0, Plant, Home + n, false) == Site.Fine);
+        Assert.Equal((11, Site.Taken), (near, _match.CheckPlace(0, Plant, Home + near - 1, false)));
+        Assert.Equal(Site.OnRamp, _match.CheckPlace(0, Turret, 45 * Grid.Width + 86, false, tidy: true));
         Assert.Equal(Site.NearVent, _match.CheckPlace(0, Turret, Map_.Vents[Vent("North Terrace")].Cell + 6, false));
+    }
+
+    [Fact]
+    public void A_whole_army_makes_room_for_a_building()
+    {
+        Alone();
+        int place = Place(Hangar);
+        int[] tanks = [.. Enumerable.Range(0, 40).Select(n => Add(Tank, place + (n % 8 - 4) * 2 + (n / 8 - 2) * 2 * Grid.Width))];
+        Run(1);
+        Assert.Equal(Site.Fine, _match.CheckPlace(0, Hangar, place, false));
+        Me.Queue.Add(new Job(Hangar, World.IdOf(Hall), 2000, 30_000, JobState.Ready));
+        Give(OrderKind.Place, Hangar, place);
+        Run(1);
+        int hangar = World.Count - 1;
+        Assert.Equal(Hangar, World.Type[hangar]);
+        Run(12 * Second);
+        Assert.Empty(tanks.Where(t => Map_.IsBlocked(World.CellOf(t))));
+        Assert.All(tanks, t => Assert.True(World.Alive[t]));
     }
 
     [Fact]

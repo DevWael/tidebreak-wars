@@ -1,0 +1,235 @@
+using TidebreakWars.Rules;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>What only happens on maps larger than 640 m: ways are looked for over blocks first, and sight must not cost what the map is large.</summary>
+public class BigMapTests(ITestOutputHelper output)
+{
+    private static readonly Map _map = new(Map.PracticeEight);
+    private static readonly string[] _kinds = ["halberd", "skiff-lancer", "lamplighter", "riflemen"];
+
+    private static (int Start, int Goal, int Tick) Trip(Map map, UnitType type, Random64 dice, int phase, int least = 600)
+    {
+        int tick = map.Clock.Cycle + phase * map.Clock.Cycle / 4 + dice.Next(1500), start, goal;
+        do start = dice.Next(map.Cells); while (!map.CanPark(type.Mover, start) || !map.EverOpen(type.Mover, start) || map.IsClosed(type.Mover, start, tick));
+        for (int tries = 0; ; tries++)
+        {
+            goal = dice.Next(map.Cells);
+            if (map.CanPark(type.Mover, goal) && map.EverOpen(type.Mover, goal) && map.Region(type.Mover, goal) == map.Region(type.Mover, start) && map.Between(start, goal) > least * 1000L * least * 1000) return (start, goal, tick);
+            if (tries > 20_000) return Trip(map, type, dice, phase, least / 2); // a small piece of ground
+        }
+    }
+
+    /// <summary>Goes along a way as a unit does: it waits where it has to, and never enters a closed cell.</summary>
+    private static void Walk(Map map, UnitType type, int start, int goal, int tick, List<PathFinder.Stop> path)
+    {
+        long time = (long)tick << 4;
+        int from = start;
+        foreach ((int cell, int notBefore) in path)
+        {
+            int dx = cell % map.Width - from % map.Width, dy = cell / map.Width - from / map.Width, bit = (dy + 1) * 3 + dx + 1;
+            Assert.True(Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1 && (map.StepsFrom(type.Mover, from) >> (bit > 4 ? bit - 1 : bit) & 1) != 0, $"no step from {from} to {cell}");
+            time += (dx != 0 && dy != 0 ? 2828 : 2000) * 16 / PathFinder.SpeedOn(map, type.Tread, type.Speed, cell, (int)(time >> 4));
+            time = Math.Max(time, (long)notBefore << 4);
+            int at = (int)(time >> 4);
+            if (map.IsClosed(type.Mover, cell, at))
+            {
+                int wait = map.UntilOpen(type.Mover, cell, at);
+                Assert.True(!map.IsClosed(type.Mover, from, at) && map.UntilClosed(type.Mover, from, at) >= wait, $"{type.Id} waits at {from} for {cell}, and the sea takes {from} first");
+                time += (long)wait << 4;
+            }
+            from = cell;
+        }
+        Assert.Equal(goal, from);
+    }
+
+    [Fact]
+    public void The_quick_search_finds_every_way_and_hardly_a_longer_one()
+    {
+        var dice = new Random64(3);
+        var late = new List<double>();
+        foreach (string id in _kinds)
+            for (int phase = 0; phase < 4; phase++)
+            {
+                UnitType type = Catalogue.Standard[Catalogue.Standard.Find(id)];
+                PathFinder quick = new(_map) { Margin = 100 }, whole = new(_map) { Margin = 100, Everywhere = true };
+                List<PathFinder.Stop> way = [], best = [];
+                for (int n = 0; n < 4; n++)
+                {
+                    (int start, int goal, int tick) = Trip(_map, type, dice, phase);
+                    bool there = whole.Find(0, type.Tread, type.Speed, start, goal, tick, best);
+                    Assert.Equal(there, quick.Find(0, type.Tread, type.Speed, start, goal, tick, way));
+                    if (!there) continue;
+                    Walk(_map, type, start, goal, tick, way);
+                    late.Add(100.0 * (quick.Duration - whole.Duration) / whole.Duration);
+                }
+            }
+        output.WriteLine($"{late.Count} trips, {late.Average():F1}% later on average, {late.Max():F1}% at worst");
+        Assert.True(late.Count > 40 && late.Average() < 5 && late.Max() < 30, $"{late.Average():F1}% later on average, {late.Max():F1}% at worst");
+    }
+
+    /// <summary>It counted as out of date for ever, was asked for again at once, and the match stood still.</summary>
+    [Fact]
+    public void A_search_that_has_no_hope_is_never_out_of_date()
+    {
+        var map = new Map(Map.PracticeEight);
+        UnitType tank = Catalogue.Standard[Catalogue.Standard.Find("halberd")], plant = Catalogue.Standard[Catalogue.Standard.Find("fusion-plant")];
+        int home = map.Home(0, Mover.Land), sea = map.Home(0, Mover.Ship);
+        Assert.NotEqual(map.Region(Mover.Land, home), map.Region(Mover.Land, sea));
+        var finder = new PathFinder(map);
+        List<PathFinder.Stop> way = [];
+        finder.Begin(0, tank.Tread, tank.Speed, home, map.Home(1, Mover.Land), 0);
+        Assert.False(finder.IsStale);
+        map.Block(plant, map.Front(0), true);
+        Assert.True(finder.IsStale); // the ground has changed under this one, so it begins again
+        finder.Begin(0, tank.Tread, tank.Speed, home, sea, 0);
+        Assert.False(finder.IsStale);
+        Assert.False(finder.Go(100, way));
+        Assert.Empty(way);
+    }
+
+    [Theory]
+    [InlineData(SeaSpeed.LowWater)]
+    [InlineData(SeaSpeed.HighWater)]
+    [InlineData(SeaSpeed.VerySlow)]
+    public void Ways_are_found_at_every_speed_of_the_sea(SeaSpeed sea)
+    {
+        var map = new Map(Map.PracticeEight, sea: sea);
+        var dice = new Random64(8);
+        foreach (string id in _kinds)
+            for (int n = 0; n < 2; n++)
+            {
+                UnitType type = Catalogue.Standard[Catalogue.Standard.Find(id)];
+                PathFinder quick = new(map) { Margin = 100 }, whole = new(map) { Margin = 100, Everywhere = true };
+                List<PathFinder.Stop> way = [], best = [];
+                (int start, int goal, int tick) = Trip(map, type, dice, n * 2);
+                bool there = whole.Find(0, type.Tread, type.Speed, start, goal, tick, best);
+                Assert.Equal(there, quick.Find(0, type.Tread, type.Speed, start, goal, tick, way));
+                if (map.Clock.Still) Assert.True(there); // it lies on the same ground, and nothing ever changes
+                if (there) Walk(map, type, start, goal, tick, way);
+            }
+    }
+
+    /// <summary>A search that stops after every few cells finds the same as one that goes through.</summary>
+    [Fact]
+    public void A_search_in_small_pieces_finds_the_same_way()
+    {
+        UnitType tank = Catalogue.Standard[Catalogue.Standard.Find("halberd")];
+        PathFinder one = new(_map) { Margin = 100 }, two = new(_map) { Margin = 100 };
+        List<PathFinder.Stop> way = [], pieces = [];
+        var dice = new Random64(12);
+        for (int n = 0; n < 6; n++)
+        {
+            (int start, int goal, int tick) = Trip(_map, tank, dice, 2);
+            bool there = one.Find(0, tank.Tread, tank.Speed, start, goal, tick, way);
+            two.Begin(0, tank.Tread, tank.Speed, start, goal, tick);
+            bool? found;
+            while ((found = two.Go(777, pieces)) == null) { }
+            Assert.Equal(there, found);
+            Assert.Equal(way, pieces);
+            Assert.Equal(one.Opened, two.Opened);
+        }
+    }
+
+    private static World Group(string id, int tick, int count, out int goal)
+    {
+        var world = new World(5, 80, WorldSettings.Match, map: new Map(Map.PracticeEight));
+        world.OpenEyes(mapKnown: true);
+        int type = world.Types.Find(id), from = world.Map.Home(0, world.Types[type].Mover);
+        goal = world.Map.Home(3, world.Types[type].Mover);
+        for (int n = 0; n < count; n++) world.Add(type, 0, from);
+        while (world.Tick < tick) world.Step();
+        world.Give(new Command(0, OrderKind.Move, goal, -1, [.. Enumerable.Range(0, count)]));
+        return world;
+    }
+
+    [Theory]
+    [InlineData("halberd", 600)]
+    [InlineData("halberd", Tide.RisingAt + 600)]
+    [InlineData("halberd", Tide.FloodAt + 600)]
+    [InlineData("halberd", Tide.FallingAt + 600)]
+    [InlineData("lamplighter", 600)]
+    public void A_group_sets_off_soon_and_crosses_the_map(string id, int tick)
+    {
+        World world = Group(id, tick, 30, out int goal);
+        int set = 0;
+        while (set < 300 && Enumerable.Range(0, 30).Any(i => !world.IsMoving(i))) { world.Step(); set++; }
+        int most = world.Tick + 18_000;
+        while (world.Tick < most && world.Tick % 20 != 0 || world.Tick < most && Enumerable.Range(0, 30).Any(i => world.Order[i] != OrderKind.None)) world.Step();
+        int there = Enumerable.Range(0, 30).Count(i => world.Alive[i] && world.Map.Between(world.CellOf(i), goal) < 100_000L * 100_000);
+        output.WriteLine($"all on the way after {set / 20.0:F1} s, {there} there after {(world.Tick - tick) / 20} s");
+        Assert.True(set < 160, $"it took {set / 20} s until all were on their way");
+        // One or two tanks of 30 are lost to the sea when the group jams at a ford. Nobody has looked yet whether that can be better.
+        Assert.True(there >= 27, $"{there} of 30 got there, {world.LostToWater[0]} drowned");
+    }
+
+    [Fact]
+    public void The_same_orders_give_the_same_match()
+    {
+        ulong[] prints = [.. Enumerable.Range(0, 2).Select(_ =>
+        {
+            World world = Group("halberd", Tide.FloodAt + 600, 20, out _);
+            ulong print = 0;
+            for (int t = 0; t < 400; t++) { world.Step(); if (t % 20 == 0) print = print * 31 + world.Fingerprint(); }
+            return print;
+        })];
+        Assert.Equal(prints[0], prints[1]);
+    }
+
+    [Fact]
+    public void A_building_on_the_way_is_driven_around()
+    {
+        var map = new Map(Map.PracticeEight);
+        UnitType tank = Catalogue.Standard[Catalogue.Standard.Find("halberd")], hangar = Catalogue.Standard[Catalogue.Standard.Find("war-hangar")];
+        int start = map.Home(0, Mover.Land), goal = map.Home(1, Mover.Land), tick = 100;
+        var finder = new PathFinder(map) { Margin = 100 };
+        List<PathFinder.Stop> way = [];
+        for (int n = 0; n < 10; n++)
+        {
+            Assert.True(finder.Find(0, tank.Tread, tank.Speed, start, goal, tick, way));
+            Walk(map, tank, start, goal, tick, way);
+            map.Block(hangar, way[way.Count / 2].Cell, true); // right in the middle of it, again and again
+        }
+    }
+
+    [Fact]
+    public void Sight_is_the_same_as_when_every_line_is_followed()
+    {
+        var land = new Sightlines(_map);
+        var vision = new Vision(land);
+        var dice = new Random64(4);
+        var eyes = new (int X, int Y, int Height, int Reach)[60];
+        for (int round = 0; round < 6; round++)
+        {
+            for (int n = 0; n < eyes.Length; n++)
+            {
+                if (round > 0 && dice.Next(3) > 0) continue; // some stay where they are, at the edges of the map too
+                int x = dice.Next(5) == 0 ? dice.Next(2) * 2_047_000 : dice.Next(2_048_000), y = dice.Next(5) == 0 ? dice.Next(2) * 2_047_000 : dice.Next(2_048_000);
+                eyes[n] = (x, y, dice.Next(6) == 0 ? TeamView.FromAbove : _map.Ground[_map.CellAt(x, y)] + 2000 + dice.Next(5000), 8000 + dice.Next(12) * 10_000);
+                vision.Look(n, x, y, eyes[n].Height, eyes[n].Reach);
+            }
+            vision.Combine(round);
+            var seen = new HashSet<int>();
+            foreach ((int x, int y, int height, int reach) in eyes) Follow(land, x, y, height, reach, seen);
+            for (int cell = 0; cell < land.Cells; cell++) Assert.True(vision.SeesCell(cell) == seen.Contains(cell), $"cell {cell % land.Wide}, {cell / land.Wide} in round {round}");
+        }
+    }
+
+    private static void Follow(Sightlines land, int x, int y, int height, int reach, HashSet<int> seen)
+    {
+        int at = land.CellAt(x, y), cx = at % land.Wide, cy = at / land.Wide, limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp), near = Sightlines.Within(TeamView.WoodSight);
+        for (int n = 0; n < Sightlines.Within(reach); n++)
+        {
+            bool sees = true;
+            for (int step = n; sees && step > 0; )
+            {
+                int here = land.At(cx + Sightlines.Around[step].X, cy + Sightlines.Around[step].Y);
+                sees = land.Low[here] <= limit && (step == n || land.Ground[here] <= limit || step < near);
+                step = Sightlines.Around[step].Before;
+            }
+            if (sees) seen.Add((cy + Sightlines.Around[n].Y) * land.Wide + cx + Sightlines.Around[n].X);
+        }
+    }
+}

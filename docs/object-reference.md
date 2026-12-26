@@ -488,13 +488,16 @@ A tank that is finished while the sea stands around its factory stays inside unt
 
 ## Difficulty levels
 
-The levels change how well the computer leads, not how clever its units are. Easy also gets less income, Hard never gets extra, and Admiral gets 25% more, which the menu says. The campaign also scales enemy damage, health and reinforcements.
+The levels change how well the computer leads, not how clever its units are. Hard and Admiral also get tougher units, more income and faster building, because the owner of the game won too easily, two against six. The menu says the first of these. The campaign also scales enemy damage, health and reinforcements.
 
 | Setting | Easy | Medium | Hard | Admiral |
 | --- | --- | --- | --- | --- |
 | Campaign name | Recruit | Officer | Commander | Admiral |
-| AI income | 75% | 100% | 100% (no bonus) | 125% |
-| AI build speed | 80% | 100% | 100% | 100% |
+| AI income | 100% | 100% | 115% | 150% |
+| AI build speed | 100% | 100% | 115% | 150% |
+| Damage its units take | 100% | 100% | 80% | 50% |
+| Damage its buildings take | 100% | 100% | 90% | 75% |
+| Damage it does | 100% | 100% | 100% | 120% |
 | AI orders per minute | 30 | 70 | 140 | 200 |
 | Reaction to a threat | 6 s | 2 s | 1 s | 1 s |
 | Looks ahead | 40 s | 60 s | 90 s | 100 s |
@@ -527,9 +530,11 @@ It corrects itself during the match. When a fight costs more than expected it tr
 | Rusher | Trades units for ground. Spends everything on cheap units and attacks early and often; weak if it is held off. |
 | Tide-timer | Plays for what it holds when the tide turns. Builds for its faction’s best phase and launches its waves as that phase begins. |
 
-Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It is the only level where the AI gets bonus income, and the menu says so.
+Any personality can run at any difficulty. Admiral is available in the campaign and in skirmish. It gets the most help, and a weapon of mass destruction still hits it with full force.
 
-**In matches with bases** a simpler opponent plays for now. It pays for everything, earns like a player, sees only what its units and buildings see, and gets no help at any level. It builds from a fixed list, replaces what it loses, takes the vents of its own half with two hovercraft, collects salvage at Ebb and sends its army to whatever is attacked. It attacks with tanks when the flats fall dry, and a large army goes for the War Hangar or the Harbour Command instead of the nearest building. While the sea keeps the tanks at home, four or more hovercraft raid extractors that nobody guards. If it did not dare to attack during an Ebb, a smaller army will do at the next one. The levels differ in how often it looks (every 8, 4, 2 or 2 s), how long it rests between buildings (40, 15, 8 or 1 s), how much it values quick units (Easy and Medium only look at guns, Hard sees some of it, and Admiral knows that whoever is quick is where he is needed), how many extractors it wants (2, 4, 6 or 6), and how large an army it keeps for each of them. Easy keeps at most 8 supply, sends 4 at once, builds no ships, never raids, collects no salvage and never repairs. A computer that plans takes its place in wave 3.
+**In matches with bases** a simpler opponent plays for now. It pays for everything and sees only what its units and buildings see. What Hard and Admiral get beside that is in the table above and in `Bonus.With`. With it Admiral won 16 of 16 matches against Hard, 8 of 8 alone against two of them and 2 of 8 against three; Hard won 16 of 16 against Medium. It builds from a fixed list, replaces what it loses, takes the vents of its own half with two hovercraft, collects salvage at Ebb and sends its army to whatever is attacked. It attacks with tanks when the flats fall dry, and a large army goes for the War Hangar or the Harbour Command instead of the nearest building. While the sea keeps the tanks at home, four or more hovercraft raid extractors that nobody guards. If it did not dare to attack during an Ebb, a smaller army will do at the next one. The levels differ in how often it looks (every 8, 4, 2 or 2 s), how long it rests between buildings (40, 15, 8 or 1 s), how much it values quick units (Easy and Medium only look at guns, Hard sees some of it, and Admiral knows that whoever is quick is where he is needed), how many extractors it wants (2, 4, 6 or 6), and how large an army it keeps for each of them. Admiral keeps more than twice the guard of Hard for each extractor before it builds on, and lets no money lie: for each 3,000 brine-fire above the first 3,000 it lets its buildings work on one more thing at once (up to 8, as every player can), builds more factories, turrets and extractors, keeps a larger army, and sends a third of a very large one to a second place at the same time. It gets used to wealth one step every 150 s. Easy keeps at most 8 supply, sends 4 at once, builds no ships, never raids, collects no salvage and never repairs. A computer that plans takes its place in wave 3.
+
+**With several enemies** it wants up to 3, 7, 9 or 11 extractors, by level. It picks one player and stays with him for some minutes. Near and weak ones attract it, and whoever attacks it or an ally comes first. It looks for somebody else when two others already press him or when its last army came to nothing. Allies prefer the same enemy, and a person shows whom he fights by where he sends his units. All it knows of the others is what its side has seen and what everybody hears: who holds how many vents and who is out. With money that it earned, Medium and Hard too build more when some lies idle, as an Admiral does in every match. On a map that is too large to cross in one Ebb its army waits for the next on dry ground on the way.
 
 **In the race for vents** there is no income: Easy gets one tank less in each wave of four units and may have 30 units at once, you 36, and Admiral gets one unit more and may have 42. The rows about income, build speed, first attack, wave size, number of vents, counter-building, haulers, cards and superweapons describe the full game and start to count when bases exist.
 

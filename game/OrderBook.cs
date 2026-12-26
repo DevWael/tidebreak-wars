@@ -24,6 +24,9 @@ public sealed class Step(Command order, int between)
     public bool Gone { get; set; }
     /// <summary>It adds no point to a patrol, but closes its way into a circle.</summary>
     public bool Closes => Order.Kind == OrderKind.Patrol && Order.CellEnd >= 0;
+
+    /// <summary>Steps of a save came in with their own numbers. New ones get others.</summary>
+    public static void GoOnAfter(int id) => _made = Math.Max(_made, id);
 }
 
 /// <summary>
@@ -38,6 +41,13 @@ public sealed class OrderBook(Map map)
     private readonly List<Step>[] _steps = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new List<Step>())];
 
     public IReadOnlyList<Step> Of(int unit) => _steps[unit];
+
+    /// <summary>For a save: the units that have something to do. Units with the same order hold the same step.</summary>
+    public (int Unit, List<Step> Steps)[] Kept
+    {
+        get => [.. Enumerable.Range(0, _steps.Length).Where(unit => _steps[unit].Count > 0).Select(unit => (unit, _steps[unit]))];
+        init { foreach ((int unit, List<Step> steps) in value) { _steps[unit].AddRange(steps); foreach (Step step in steps) Step.GoOnAfter(step.Id); } }
+    }
 
     /// <summary>The player gave an order.</summary>
     public Step? Note(Command order)

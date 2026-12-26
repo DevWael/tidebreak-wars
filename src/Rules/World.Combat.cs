@@ -7,8 +7,8 @@ public sealed partial class World
     private const int LookEvery = 8; // ticks between looks for a better target
 
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
-    public readonly int[] LostInBattle = new int[2];
-    public readonly int[] LostToWater = new int[2];
+    public readonly int[] LostInBattle;
+    public readonly int[] LostToWater;
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
     public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);
@@ -37,6 +37,7 @@ public sealed partial class World
     /// <summary>What is left of a blow against a unit. Sea legs are where a building breaks: a third more damage.</summary>
     private int Taken(int i, int harm)
     {
+        if (_edge[Player[i]].Taken[Type[i]] is not 100 and var share) harm = harm * share / 100;
         if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
@@ -152,7 +153,7 @@ public sealed partial class World
         if (Health[victim] > 0) return;
         if (Kind[victim] != Mover.Fixed) LostInBattle[Team[victim]]++;
         Shake(victim);
-        Destroy(victim, EventKind.Destroyed);
+        Destroy(victim, EventKind.Destroyed, OwnerOf(from));
     }
 
     /// <summary>Force attack: shells land on a place and hurt anyone there, friends too.</summary>
@@ -189,11 +190,16 @@ public sealed partial class World
         return dx * dx + dy * dy < distance * distance;
     }
 
+    /// <summary>The player of a unit that shot, also when it has fallen since; -1 when nobody knows any more.</summary>
+    private int OwnerOf(int id) => id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
+
+    /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
     {
         Alive[i] = false;
         Aim[i] = -1;
-        if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i); }
+        StopWaiting(i);
+        if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);

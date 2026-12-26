@@ -6,9 +6,26 @@ A short map of `src/Rules` for the threads that add to it. The code says how; th
 
 - A unit lives in a **slot**: `world.X[i]`, `world.Health[i]` and so on. `Alive[i]` first, always.
 - What it is: `world.TypeOf(i)`, a row of `data/game/units.csv`. How it moves: `world.Kind[i]`. Do not ask "is it a tank"; ask what you mean: `Kind == Mover.Land`, `TypeOf(i).Ability.Holds`, `TypeOf(i).Damage == 0`, `TypeOf(i).Role`.
-- Who commands it: `world.Player[i]` (up to 6). Whose side it is on: `world.Team[i]` (0 or 1). Allies share a side: sight, vents and points go by side; orders and money go by player.
+- Who commands it: `world.Player[i]` (up to 8). Whose side it is on: `world.Team[i]` (0 to 7; `world.Sides` says how many there can be). Allies share a side: sight, vents and points go by side; orders and money go by player.
 - **Slots are used again** 10 seconds after a unit is lost. Whoever keeps something about a unit for longer than a tick has two ways: remember its **id** (`world.IdOf(slot)`; `world.SlotOf(id)` is -1 once the unit is gone), or start afresh when `world.Generation[slot]` changes.
 - A new list for each unit is made with `Each<T>()` in the constructor of `World`. Then it is emptied for a new unit and counts in the fingerprint by itself.
+
+### Sides, players and start places
+
+Three numbers that were the same for a long time and are not any more:
+
+| What | Ask | For |
+| --- | --- | --- |
+| **Player** | `world.Player[i]` | Orders, money, queues, country |
+| **Side**, or team | `world.Team[i]`, `world.SideOf(player)` | Who is a friend, sight, vents, points, who wins |
+| **Start place** | `world.StartOf(player)` | `Map.Home`, `Harbour`, `Front`, `VentCell`, `IsAtStart` |
+
+- Never write `1 - team` or "the enemy": there can be seven. Compare `Team[a] != Team[b]`, go through `world.Views` and leave out the own one, or ask `world.IsSeenByEnemy(i)`.
+- `Map.InBase(side, cell)`, `InEnemyBase(side, cell)`, `IsSafe(side, ...)` and `RetreatTime(side, ...)` take a **side** and know who sits where. `Map.Home`, `Front` and `Harbour` take a **start place**. With two start places both numbers are the same, so a mistake only shows on a large map: test there.
+- Whatever has an order (first the nearest place, then from one corner on) begins at the other end for a player whose base looks north: `world.IsTurned(i)`, `Map.IsTurned(start)`. That took the place of `Team == 1`.
+- `Match.Taker[v]` is the side that has brought a vent as far as `Match.Capture[v]` says (0 to `CaptureTime`). Another side has to undo that first. Several sides at a vent: `Contested`.
+- **Who is out:** a player when he has nothing left that makes buildings or units. An ally takes over what he had, and `EventKind.PlayerOut` tells everybody. When a whole side is out and more than one is left, everything it still has goes with it, its vents are free, and `EventKind.SideOut` tells everybody. `match.IsOut(side)`. The last side wins.
+- `MatchSetup.Teams(seed, map, "2v2v2")` makes a match for tests; `teams 1v1v1v1 story` of the match tool plays it. `PlayerSetup.Side` can be any mix, and `PlayerSetup.Start` chooses a start place. Without it `Seating.Deal` lets the seed decide, with allies beside each other. On a map with two start places there are exactly two sides, and allies share a place. How the screen tells the teams apart: [teams.md](teams.md).
 
 ### Add a unit
 
@@ -127,7 +144,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 ## Matches with bases
 
-`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`).
+`MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.
 
 | File | What is in it |
 | --- | --- |
@@ -177,11 +194,12 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
 - **Home ground** for each player: high ground that never floods, room for the Harbour Command and at least 12 more buildings with their streets of 6 m (about 15,000 m²), level enough that two cells side by side differ by less than 0.45 m.
 - **Two ways up**, each at least 34 m wide. Nobody can build within 8 m of them.
 - **A harbour**: water that stays at least 1.1 m deep at Ebb, with room for a 30 x 26 m yard and ships around it, joined to the open sea at every tide. The yard must fit within 90 m of the walls of the Harbour Command, and the command must see it.
+- Which entries of the map file say all this, also for more than two players: [maps.md](maps.md#the-map-file).
 - **Four natural vents for each player**: one on the home ground, one in deep water, one on the lowland and one on the flats. The first is in sight at the start. An extractor needs 10 x 10 m of one kind of ground right at the vent, with 6 m free around it.
 - **Two salvage fields for each player**, on flats that are dry at Ebb and flooded at Flood, nearer to the middle than the vents.
 - **Way between the bases** at Ebb: 45 to 70 seconds for a tank.
 - Ground on which something stands counts with its bumps: `FootingOf` answers "uneven" where slopes begin. A map with too little even lowland takes the choice of sea legs away.
-- Vents and salvage in mirrored order: thing n of one side is thing Length - 1 - n of the other.
+- With two start places, vents and salvage in mirrored order: thing n of one side is thing Length - 1 - n of the other. With more, `Vent.Start` says whose a vent is.
 
 ## Orders
 
@@ -292,8 +310,8 @@ The same with 40 matches on each of the other maps, first side : second side:
 - `Seabed(room)` lists the cells that will do: level, open to tanks at Ebb and to ships at Flood, in one piece with both bases, with that much room around, and not visible from where the armies start. That last part uses fixed distances (118 m from the base, 131 m from the fleet).
 - `Pair(cells, gap)` takes a cell and its partner for the other side, away from everything placed before. On natural land the partner is the place near the mirror image that takes the other side just as long to reach: at most 5% apart, for tanks at Ebb, for tanks when the sea has risen by a third, and for ships at Flood, to the own place and to the other's. And after the Flood both are back at their places within 7 seconds of each other. What the sea does on the way matters: on the Bay of the Mount one side's short way went under water a minute before the other's, and that side lost 86 of 100 races. The vents of a pair are also as far from dry ground as the map allows, within two and a half seconds for a tank, or five where there is no such pair: on the White Sea those of one side lay 14 m nearer to its shore, tanks on the shore held them better through Flood and Falling, and that side won 125 of 200. `Difference(a, b)` measures all of it.
 - With bases, vents and salvage come from the file: pairs with one or more places each, and the seed chooses. The tool finds fair partners in the same way.
-- Lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
-- `map.Home(side, mover)`, `map.Harbour(side)` (where a yard fits) and `map.Front(side)` (towards the enemy: turrets and new units) come from the file. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Home` as known; with several start places the bot has to find it first.
+- On a map with two start places, lists such as `map.Vents` are in mirrored order: thing n of one side is thing `Length - 1 - n` of the other. The bot counts on it. Nothing may assume three vents, or one in the middle.
+- `map.Home(start, mover)`, `map.Harbour(start)` (where a yard fits) and `map.Front(start)` (towards the enemy: turrets and new units) come from the file. `Bot.GuessTheRest` and `Bot.Foresee` take the enemy's `Home` as known; with several start places the bot has to find it first.
 
 **What sight needs from a map (`Sightlines` in `Vision.cs`).**
 
@@ -318,7 +336,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 - `new Match(setup)`, where `MatchSetup` says everything that is decided before the match: seed, players with side and computer level, points to win, start money or unlimited money, whether the map is known, and the map. `MatchSetup.Duel(seed, blue, red)` is one against one.
 - **Play it again:** `new Match(setup, replay: true)` and give it the orders in `match.Log` at their ticks.
 - **Vents lie elsewhere in every match.** In the race for vents `Places` chooses them: three with one in the middle, or four without. With bases the seed chooses among the places of the map file. Two vents never lie so close that one place holds both. The mouth of the Nile has no room for two such pairs, so there it is always three. Whatever else should be hidden and fair (salvage, things to capture) goes through `Places` too, always in mirrored pairs. A `Map` without a seed has fixed vents, for tests.
-- Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Capture` and `Contested` have one entry for each of them.
+- Vents are a list on the map, `world.Map.Vents`. `match.Owner`, `Taker`, `Capture` and `Contested` have one entry for each of them.
 - `match.Fingerprint()` covers everything that can differ between two computers. If you keep something new in `Match` or `PlayerState` that can change the result, add it there.
 
 ## The rules of the rules
