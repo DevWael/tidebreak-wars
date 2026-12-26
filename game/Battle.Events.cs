@@ -258,6 +258,7 @@ public partial class Battle
                 _sounds.PlayAt("promote", Now.Place[happened.Unit]);
                 _sounds.Voices.Announce("promoted");
                 break;
+            case EventKind.Unfolds or EventKind.Unfolded or EventKind.FoldedUp: ReactToFold(happened); break;
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
@@ -287,7 +288,7 @@ public partial class Battle
                 Say("Something came in the way. Find another place");
                 _sounds.Play("deny");
                 _sounds.Voices.Announce("place_blocked");
-                if (Placing < 0) StartPlacing(happened.Other);
+                if (Placing < 0 && Base!.Jobs.Any(j => j.Type == happened.Other && j.State == JobState.Ready)) StartPlacing(happened.Other);
                 break;
             case EventKind.CommandLost when happened.Unit == Player:
                 UnitType command = Match.World.Types[happened.Other];

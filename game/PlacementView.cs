@@ -34,7 +34,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         if (Battle.Placing < 0) return;
         UnitType type = Battle.Match.World.Types[Battle.Placing];
-        if (!type.OnVent) PaintReach(now, type);
+        if (!type.OnVent && Battle.Unfolding < 0) PaintReach(now, type);
         if (Battle.PlaceCell < 0) return;
         PaintCells(now, type);
         PaintAdvice(type);
@@ -90,28 +90,29 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (line.Count > 2) DrawPolyline([.. line], colour, 2, true);
     }
 
-    /// <summary>The edge of the ground where the middle of this building may stand: one line around all buildings of the player.</summary>
+    /// <summary>The circle around each base building in which this building may have its middle, drawn as one line around all of them.</summary>
     private void PaintReach(Snapshot now, UnitType type)
     {
-        var homes = new List<(Vector2 At, Vector2 Half, float Round)>();
+        bool anew = Battle.Base is { LacksCommand: true } own && own.Command == type.Index; // then every building will do
+        var homes = new List<(Vector2 At, float Round)>();
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed) continue;
+            if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed || now.Unfolded[i] < 1) continue;
             UnitType from = Battle.Match.World.Types[now.Type[i]];
-            float range = Battle.Base is { LacksCommand: true } own && own.Command == type.Index ? Math.Max(from.BuildRange, type.BuildRange) : from.BuildRange;
-            if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), new Vector2(from.Wide + type.Wide, from.Deep + type.Deep), range / 1000f));
+            float range = anew && !from.IsOfPlace ? Math.Max(from.BuildRange, type.BuildRange) : from.BuildRange;
+            if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), range / 1000f));
         }
         Vector2? top = null;
-        foreach ((Vector2 middle, Vector2 half, float round) in homes)
+        foreach ((Vector2 middle, float round) in homes)
         {
             var line = new List<Vector2>();
             const int parts = 160;
             for (int n = 0; n <= parts; n++)
             {
-                float turn = n % parts * Mathf.Tau / parts, sx = Mathf.Sin(turn), sz = Mathf.Cos(turn);
-                Vector2 place = middle + new Vector2(sx * round + (sx >= 0 ? half.X : -half.X), sz * round + (sz >= 0 ? half.Y : -half.Y));
+                float turn = n % parts * Mathf.Tau / parts;
+                Vector2 place = middle + round * new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
                 // What lies within the reach of another building is no edge.
-                bool inside = homes.Any(h => h.At != middle && ((place - h.At).Abs() - h.Half).Max(Vector2.Zero).Length() < h.Round - 0.2f);
+                bool inside = homes.Any(h => h.At != middle && place.DistanceTo(h.At) < h.Round - 0.2f);
                 if (!inside && OnScreen(place.X, place.Y, calm: true) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (top == null || at.Y < top.Value.Y)) top = at; }
                 else Finish(line);
             }
@@ -133,7 +134,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "Too steep, or half in the water", Site.Taken => "Something stands here: a building, a wood or an enemy",
             Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NearPlace => "Too near to a place that can be captured", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
-            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
+            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NoWay => "The vehicle cannot get there", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
         else if (OwnUnitsUnder(type)) Say("Your units make room", Ink);

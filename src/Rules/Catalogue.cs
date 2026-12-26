@@ -15,7 +15,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, BaseVehicle }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -123,7 +123,7 @@ public sealed class UnitType
     public readonly Ground StandsOn;
     public bool OnWater => StandsOn == Ground.Water;
     public bool OnVent => StandsOn == Ground.Vent;
-    public readonly int BuildRange;         // new buildings may stand this near to it, in mm from wall to wall
+    public readonly int BuildRange;         // for a base building: new buildings stand in this circle around it, in mm from middle to middle
     // How it is made.
     public readonly Tab Tab;                // where the build menu shows it
     public readonly int BuildTicks;         // with enough power
@@ -137,6 +137,8 @@ public sealed class UnitType
     public bool MakesLandUnits { get; internal set; }
     /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
     public bool IsCore => Makes.Length > 0;
+    /// <summary>A player is not out as long as he has one of these: what makes something, or a vehicle that becomes a base.</summary>
+    public bool KeepsAlive => IsCore || Role == Role.BaseVehicle;
     public bool IsBuilding => Mover == Mover.Fixed;
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
