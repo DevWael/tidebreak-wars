@@ -7,10 +7,12 @@ public sealed partial class Builder
 {
     private const int Minute = 60 * Second;
     private const int Nearby = 150_000;             // mm: who is this near to a base belongs to the fight there
+    internal const int MostHurt = 300;              // what an attack on its own base counts for at most
     private const int Loyal = 4 * Minute;           // how long a choice counts for more than a new one
     private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
 
     private readonly bool _many;
+    private readonly bool _presses;                 // it finishes what it begins: see Builder.Press.cs
     private int _tideThen, _rival = -1, _measured, _chosenAt, _choose, _sent, _sentTo = -1;
     // For each player: how strong he is as far as it knows, what he does near its base and near those of its allies, how
     // many others press him, how often it has failed against him, and how much it likes to fight him without a reason.
@@ -65,9 +67,10 @@ public sealed partial class Builder
         points -= Math.Min(130, _power[player] * 60 / own);
         if (_power[player] * 3 < own && _world.Tick > 8 * Minute) points += 40;
         // Whoever attacks it, or its friends, comes first.
-        points += Math.Min(300, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
+        points += Math.Min(MostHurt, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
         // Not everybody at the same one: he would have no chance, and the others grow in peace.
-        points -= 150 * Math.Min(2, _pressed[player]) + 70 * _failed[player];
+        points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
+        if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
         return points;
@@ -115,6 +118,8 @@ public sealed partial class Builder
             int side = _world.SideOf(p), vents = _match.Owner.Count(o => o == side) / Math.Max(1, _match.Setup.Players.Where((s, n) => s.Side == side && !_match.Players[n].Out).Count());
             int late = Math.Max(0, _world.Tick / Minute - 15); // who lives long has a large army
             int guess = Math.Min(30 + 3 * Math.Min(20, late), 3 + vents * (Math.Min(4, 1 + _world.Tick / (3 * Minute)) + Math.Min(5, late / 5)));
+            // Whoever has just looked at his base knows better.
+            if (_presses && _world.Tick - LookedAt(HomeOf(p)) < 90 * Second) guess /= 2;
             _power[p] = Math.Max((int)(seen[p] / OneStrong), guess * 2 / 3);
             _hurts[p] = _hurts[p] * 9 / 10 + (int)(near[p] / OneStrong);
             _hurtsAllies[p] = _hurtsAllies[p] * 9 / 10 + (int)(beside[p] / OneStrong);
@@ -185,7 +190,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether tanks get from one place to another before the sea comes: over the flats in time, or on the same dry ground.</summary>
-    private bool CanCross(int from, int to, IEnumerable<int> units) =>
+    private bool CanCross(int from, int to, IEnumerable<int> units) => _presses && HasRoad(from, to) ||
         Map.Clock.Still && (Map.Clock.Speed == SeaSpeed.LowWater || units.All(i => _world.Kind[i] != Mover.Land || Map.Region(Mover.Land, from) == Map.Region(Mover.Land, to))) ||
         TimeToCross() > TimeFor(from, to, units) + 10 * Second || Far(from, to) < 130_000L * 130_000 && Map.NeverCloses(Mover.Land, from) && Map.NeverCloses(Mover.Land, to);
 
@@ -212,22 +217,26 @@ public sealed partial class Builder
         int tick = _world.Tick;
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
-            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i])) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * (30 + 6 * _world.Rank[i]) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
         MendHurt();
         if (_rival < 0) return;
+        if (_presses) Storm(away);
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.
         bool still = Map.Clock.Still;
         SeaClock clock = still ? SeaClock.Normal : Map.Clock;
         TidePhase phase = clock.Phase(tick);
-        bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second, land = !sea && (still || TimeToCross() > 45 * Second);
+        bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second, land = !sea && (still || TimeToCross() > 45 * Second) || _presses && OpensByRoad();
+        if (_presses && sea && land) sea = tick / _habits.Reaction % 2 == 0; // both can go: they take turns
+        if (sea) land = false;
         int tide = (tick + (Tide.Cycle - FlatsOpen) * clock.Slower) / clock.Cycle; // the one whose Ebb the tanks can use now
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             _strikes = tide;
+            _waited++;
             if (tide > 0) _army = Math.Max(_habits.Attack * 2 / 3, _army * 80 / 100);
         }
         if (!land && !sea) return;
@@ -235,29 +244,36 @@ public sealed partial class Builder
         if (goal < 0) return;
         // Slow ones stay at home when it is far: they would come one by one, or not at all.
         int far = Metres(Base, goal);
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && CrossesOver(_world.Kind[i]) && !_world.TypeOf(i).OnlySinks && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land && (far < 450 || _world.SpeedOf(i) > 250)) && Far(_world.CellOf(i), Base) < 300_000L * 300_000)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && CrossesOver(_world.Kind[i]) && !_world.TypeOf(i).OnlySinks && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (_world.Kind[i] == Mover.Ship ? sea : land && (far < (_presses ? 800 : 450) || _world.SpeedOf(i) > 250)) && Far(_world.CellOf(i), Base) < 300_000L * 300_000)];
         int keep = land ? NeededAtHome() * OneStrong : 0;
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
-        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100));
-        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
-        int target = Goal(Base, sea, size >= Strong);
+        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100);
+        needed = _presses ? Dares(needed, sea) : Math.Min(_army, needed);
+        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
+        int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
+        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= LastFew ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
-        if (stops) target = Camp(Base, target, ready);
+        if (camp >= 0) target = camp;
+        else if (stops) target = Camp(Base, target, ready);
         if (target < 0) return;
         int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
-        foreach (int i in ready) _role[i] = Post.Attacker;
-        Send(ready, target, land && !stops);
+        foreach (int i in ready) (_role[i], _gathers[i]) = (Post.Attacker, camp >= 0);
+        int[] rest = _presses && land ? Float(ready) : ready;
+        if (rest.Length > 0) Send(rest, target, land && !stops && camp < 0);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(30, _habits.Largest), _army * 5 / 4), tide, tick, _rival);
+        if (land) _waited = 0;
         _attacks++;
     }
 
     /// <summary>Those who are out there and have nothing to do go on to the next place, or wait where it is dry.</summary>
     private void SendOn(int[] part, bool ships)
     {
-        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !part.Contains(i))];
+        if (_presses && !ships) part = Gather(part);
+        if (part.Length == 0) return;
+        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !_gathers[i] && !part.Contains(i))];
         if (fighting.Length > 2 * part.Length)
         {
             int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
@@ -272,7 +288,11 @@ public sealed partial class Builder
             int first = part[0], here = _world.CellOf(first);
             int[] group = [.. part.Where(i => _world.DistanceBetween(i, first) < 90_000L * 90_000)];
             part = [.. part.Except(group)];
-            int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= Strong / 2);
+            if (_presses && !ships && Regroups(group)) continue;
+            if (_presses && !ships && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
+            if (_presses && !ships) group = Float(group);
+            if (group.Length == 0) continue;
+            int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= Strong / 2 || _presses && IsStronger(Strength(group)));
             if (goal >= 0 && !ships && !CanCross(here, goal, group))
             {
                 goal = TimeToCross() > 0 ? Camp(here, goal, group) : -1;
@@ -405,7 +425,7 @@ public sealed partial class Builder
     }
 
     /// <summary>How many extractors it wants on a large map: as many as it can hold.</summary>
-    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 };
+    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
 
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()
