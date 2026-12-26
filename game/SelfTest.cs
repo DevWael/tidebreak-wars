@@ -780,12 +780,17 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Count > 0, 60);
         Check($"{world.Types[type].Name}: aimed and launched with the mouse", shown && battle.Now.Strikes.Count == 1 && battle.Aiming < 0, $"{shown} {battle.Now.Strikes.Count} {battle.Aiming}");
         if (battle.Now.Strikes.Count == 0) return;
+        await Frames(2);
+        bool heard = battle.Sounds.Mixer.Playing.Any(p => p.Name == battle.Sounds.LaunchOf(power)), alarm = false;
         int start = battle.Now.Strikes[0].Start, before = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
         foreach (float part in new[] { -0.2f, 0.05f, 0.3f, 0.6f, 0.95f })
         {
             battle.SkipTo(start + power.Warning + (int)(part * (part < 0 ? power.Warning : power.Lasts)) + 2);
             await Frames(3);
+            if (part < 0) alarm = battle.Sounds.AlarmPlaying;
         }
+        await Until(() => !battle.Sounds.AlarmPlaying, 60);
+        Check($"{world.Types[type].Name}: its launch is heard, and the alarm goes on until it hits", heard && alarm && !battle.Sounds.AlarmPlaying, $"{heard} {alarm} {battle.Sounds.AlarmPlaying}");
         int after = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
         battle.SkipTo(start + power.Warning + power.Lasts + 60 * Tide.TicksPerSecond);
         await Until(() => battle.Now.Strikes.Count == 0, 60);
@@ -889,12 +894,15 @@ public partial class SelfTest(Main main) : Node
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
+        Check("a building that is placed is not announced as new vehicles", Mine(plant).Length > 0 && !battle.Sounds.Voices.Asked.Any(a => a is "arrived" or "vehicles"), string.Join(" ", battle.Sounds.Voices.Asked));
         int skiffs = Mine(skiff).Length;
         battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
         Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
+        UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
+        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived" && Voices.ArrivalOf(Of("kestrel")) == "arrived");
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.

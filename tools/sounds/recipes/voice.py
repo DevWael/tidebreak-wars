@@ -8,6 +8,7 @@
 Speech: Kokoro-82M (Apache 2.0), run locally. Timbre and delivery come from different blends of its voices, so no crew sounds like a stock voice.
 Radio: real walkie-talkie clicks and squelch, a real armoured-vehicle and car cabin response (deconvolved from sweep recordings), real cabin noise.
 The crew of the hunter submarine (sub) came later, without those recordings: it borrows click and squelch from finished files of the game, has no cabin response, and its noise is made here.
+The sonar lines of the frigate (ship, ability) came later too: they borrow in the same way, with the sound of the ship's own set and a made cabin response.
 Folders: SOUND_SOURCES holds dl, index and out (default: the folder above this one), KOKORO the two model files."""
 import glob, json, os, re, sys, functools, warnings
 os.environ['HF_HUB_OFFLINE'] = '1'; warnings.filterwarnings('ignore')
@@ -37,7 +38,7 @@ LINES = {
   'select': ["Lamplighter. Go ahead.", "Kettle's on. Guns, too.", "Listening on all frequencies.", "The sea is patient. Barely.", "Bridge here. Do tell."],
   'move': ["Easing her round.", "New heading. Nice weather.", "As the tide allows.", "Slow bell, steady hands.", "We'll be there by teatime."],
   'attack': ["Open fire, if you please.", "Spoil their whole day.", "One broadside. Politely.", "Guns, introduce yourselves.", "Sink it and log it."],
-  'ability': ["Flare away. Mind your eyes.", "Lighting the lamp.", "Signal sent. Rather bright."],
+  'ability': ["One ping. Pardon the noise.", "Knocking on the seabed.", "Anybody home down there?"],
   'retreat': ["Full astern, with dignity.", "Making for deep water.", "We were leaving anyway."]},
  'infantry': {
   'select': ["Riflemen. Boots laced.", "The squad is all here.", "Need somebody on foot?", "We walk. You point.", "Ready when you are."],
@@ -280,6 +281,8 @@ def rec(number, start, length):
 @functools.lru_cache(None)
 def cabin(number):
     """Turns a recorded sweep into the response of the cabin. The sweep speeds were measured from the recordings."""
+    if number == 'made':  # without the recording: the sound itself, then short made reflections that die away within a tenth of a second
+        n = int(.16 * R); h = filt(np.random.default_rng(5).standard_normal(n), 'band', [250, 4000], 1) * np.exp(-np.arange(n) / (.03 * R)); h *= .6 / np.sqrt((h ** 2).sum()); h[0] += .8; return h
     k, b = {6966: (.81972, -.883), 6967: (.81478, -.4642)}[number]
     x = rec(number, 5.5, 7.7); t = np.arange(len(x)) / R + 5.5; f = np.exp(k * t + b); n = 2 * len(x)
     X = np.fft.rfft(x * sig.windows.tukey(len(x), .02), n); S = np.fft.rfft(np.sin(2 * np.pi * f / k) * ((f > 60) & (f < 18000)), n); hz = np.fft.rfftfreq(n, 1 / R)
@@ -314,9 +317,12 @@ RADIO |= {'usa': dict(RADIO['pilot'], amount=1.7, wet=-26), 'france': dict(RADIO
 # Click: the first 30 ms of a line of the ship, before anybody speaks. Squelch: its last part, after the key is let go (as long as in RADIO['ship'], plus the 32 samples that radio() adds).
 RADIO |= {'sub': dict(key=[('v_ship_select0', 0, .03), ('v_ship_select1', 0, .03), ('v_ship_select2', 0, .03)], end=[('v_ship_select0', -.1607, .16), ('v_ship_select1', -.1607, .16), ('v_ship_select2', -.1407, .14)], key_db=-15, end_db=-16,
                       low=200, high=5200, amount=1.35, room=None, wet=None, noise=None, noise_db=-36, tone=[(320, 2., .8), (2800, 2., .9)])}
+# The sonar lines of the ship: its own set, with click and squelch from the ship's finished lines like the crew above.
+RADIO |= {'ship ability': dict(RADIO['ship'], key=RADIO['sub']['key'], end=RADIO['sub']['end'], room='made', noise=None)}
+def heard_on(who, act): return RADIO.get(f'{who} {act}', RADIO.get(who))
 
 def radio(who, x, number, act):
-    c = RADIO[who]; x = trim(x); x = x / np.abs(x).max()
+    c = heard_on(who, act); x = trim(x); x = x / np.abs(x).max()
     x = filt(filt(x, 'high', c['low'], 4), 'low', c['high'], 4)
     x = tame(x, 9); x = squeeze(x / np.abs(x).max(), -18, 3.5, .002, .07); x /= np.abs(x).max()
     for hz, gain, q in c['tone']: x = bell(x, hz, gain, q)
@@ -414,8 +420,8 @@ if __name__ == '__main__':
         for row in open(HERE + '/voice_sources.tsv').readlines()[1:]: had.setdefault(row.split('\t')[0], []).append(row)
         with open(HERE + '/voice_sources.tsv', 'w') as f:
             f.write('sound\tsource year\tsource path\tlicence\n')
-            for i, n, who, _, _ in chosen([]):
-                c = RADIO.get(who); key, end = (c[k][j % 3][0] for k, j in (('key', i), ('end', i + i // 3))) if c else (2640, 1294)
+            for i, n, who, act, _ in chosen([]):
+                c = heard_on(who, act); key, end = (c[k][j % 3][0] for k, j in (('key', i), ('end', i + i // 3))) if c else (2640, 1294)
                 if index is None and not isinstance(key, str): f.writelines(had.get(n, [])); continue
                 f.write(f'{n}\t2025\tKokoro-82M v1.0 text to speech (hexgrad), run locally\tApache 2.0\n')
                 if isinstance(key, str):  # borrowed: the second row of a finished line is its click, the third its squelch
@@ -424,7 +430,7 @@ if __name__ == '__main__':
                 for d in dict.fromkeys([key, end] + ([c['room'], c['noise'][0]] if c else [])): f.write(f'{n}\t{index[d][0]}\t{index[d][1]}\tSonniss GDC bundle, royalty free\n')
     elif job == 'levels':  # squelch against speech for the crews, sharpness of s and t for the announcer
         for i, n, who, act, words in chosen(names):
-            y, _ = sf.read(OUT + n + '.wav'); c = RADIO.get(who)
+            y, _ = sf.read(OUT + n + '.wav'); c = heard_on(who, act)
             if c is None: print(f'{n:18} L{loud(y):6.1f} s and t {edge(y):+5.1f} dB'); continue
             tail = int(c['end'][(i + i // 3) % 3][2] * R) + 40; talk, end = y[int(.03 * R):-tail - int(.005 * R)], y[-tail:]
             print(f'{n:18} L{loud(y):6.1f} squelch {burst(end, .01) - burst(talk, .02):+6.1f} dB against the loudest speech, {burst(end, .01) - spoken(talk):+6.1f} against its level, peak {20 * np.log10(np.abs(end).max()):6.1f} dBFS')

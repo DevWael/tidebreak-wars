@@ -32,6 +32,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Object reference](docs/object-reference.md) | Every unit, building, weapon, rule and number |
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
+| [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
@@ -171,13 +172,13 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | What | Made from | Licence |
 |---|---|---|
 | Effects, engines, sea, buttons | 122 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
-| Gulls, and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
+| Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
 
-**Before the game is shared or sold:** the gulls and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
+**Before the game is shared or sold:** the gulls, the launches and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
 
-`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one list, `Level` in `game/Sounds.cs`. To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
+`tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
 `bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
 
