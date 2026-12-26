@@ -66,19 +66,32 @@ Land for four to eight start places, no two alike and none of them a mirror. Eac
 | **Great Delta** | 2000 x 1840 m, 8 | A river that splits into a dozen arms: rice, tea terraces, villages on the banks, dyke roads and bridges, canals, mangrove and mud. At Flood the fields are a sea, and only banks, dykes and bridges carry tanks | **City of the Nine Arms**, a walled town with four gates in the middle of the river. Heron Rock, Stone Ferry, Fork Fort, Lotus Tower and Mouth Fort around it. Each has a broken wall whose foot lies dry only at Ebb |
 | **Northern Fjords** | 1920 x 1760 m, 8 | Islands and long fjords of the far north at the end of winter: heath, deep snow, pine and birch, bare mountains. At Ebb the sounds between the islands freeze and carry tanks. When the sea rises the ice breaks, and who is on it sinks. The fjords and the outer sea never freeze | **Sound Fortress** in the frozen sound in the middle, with three gates. Frozen Sound Battery, Narrows Tower, Pass Fort and Kelp Ruin around it |
 
-**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta, the Bay of the Mount, Storm Coast, Salt Coast, Great Delta and Northern Fjords are in the game. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg) ![Storm Coast at Ebb and at Flood, Tempest Fort and three other places](../design/shots/big-maps-storm-coast.jpg) ![Salt Coast at Ebb and at Flood, and four of its places](../design/shots/big-maps-salt-coast.jpg) ![Great Delta at Ebb and at Flood, and four of its places](../design/shots/big-maps-great-delta.jpg) ![Northern Fjords at Ebb and at Flood, and four of its places](../design/shots/big-maps-fjords.jpg)
+**State:** Wadden Sea, White Sea, the Strait of Malacca, the Nile Delta, the Bay of the Mount, Storm Coast, Salt Coast, Great Delta and Northern Fjords are in the game; the last four can be chosen. ![Bay of the Mount at Ebb and at Flood](../design/shots/bay-of-the-mount.jpg) ![Nile Delta at Ebb and at Flood](../design/shots/nile-delta.jpg) ![Strait of Malacca](../design/shots/malacca.jpg) ![White Sea at Ebb, when the ice cracks, when it breaks, and at Flood](../design/shots/white-sea.jpg) ![Storm Coast at Ebb and at Flood, Tempest Fort and three other places](../design/shots/big-maps-storm-coast.jpg) ![Salt Coast at Ebb and at Flood, and four of its places](../design/shots/big-maps-salt-coast.jpg) ![Great Delta at Ebb and at Flood, and four of its places](../design/shots/big-maps-great-delta.jpg) ![Northern Fjords at Ebb and at Flood, and four of its places](../design/shots/big-maps-fjords.jpg)
 
-**Which small maps the big ones can replace.** The owner wants to get rid of the small maps. They are still in the game, because tests and saved records use them. This is what a big map offers in place of each, and what would be lost:
+**The small maps cannot be chosen any more**, because the owner wants big maps only. The set-up leaves them out (`MatchChoice.Open`). Their files stay: saved matches, the record, medals, tests, pictures and `--map=` still know them. This is what a big map offers in place of each, and what is lost:
 
-| Small map | Replaced by | What would be lost |
+| Small map | Replaced by | What is lost |
 | --- | --- | --- |
 | **White Sea** | **Northern Fjords**: sea ice that breaks, deep snow, pine woods, fjords | Nothing of its own. The tests of the ice are written for its places |
 | **Nile Delta** | **Great Delta**: river arms, fields that flood, dykes, nine bridges | The edge of the desert and the lagoon. The tests of bridges use it |
-| **Wadden Sea** | **Storm Coast**: a tidal bay, polders behind a dyke with a sluice | The widest flats, and the most even result between two sides (195 to 203). Most tests and saved records use it, so it should go last |
-| **Bay of the Mount** | **Storm Coast**: a fortress on a rock that the Flood cuts off, fields with hedges. **Salt Coast** has the quicksand | The walled town on the rock with its houses. This map has the most known faults, so it can go first |
-| **Strait of Malacca** | **Great Delta** in part: mangrove, rice and jungle. **Salt Coast** has the reef | The open strait with limestone islands: no big map has that. It should stay until one does |
+| **Wadden Sea** | **Storm Coast**: a tidal bay, polders behind a dyke with a sluice | The widest flats, and the most even result between two sides (195 to 203). Most tests and saved records use it |
+| **Bay of the Mount** | **Storm Coast**: a fortress on a rock that the Flood cuts off, fields with hedges. **Salt Coast** has the quicksand | The walled town on the rock with its houses. It had the most known faults |
+| **Strait of Malacca** | **Great Delta** in part: mangrove, rice and jungle. **Salt Coast** has the reef | The open strait with limestone islands: no big map has that. A big map of a strait could follow later |
 
-One against one takes longer on a big map: 35 to 37 minutes on average on the three maps for eight.
+### Which start places a small match gets
+
+The rules put players as far apart as the map allows. On a map for eight that is about four minutes for a tank, and one against one took 35 to 37 minutes. So the set-up gives the two sides start places near each other, and the seed chooses which and who gets which. The lists are in `game/MatchChoice.Starts.cs`. The rules did not change, and a saved match keeps its places. Three teams or more and uneven teams are still spread out by the rules.
+
+Only neighbours are one to two minutes apart. Most of them are not equal: of 30 pairs, 11 ended about 13 to 3 or worse in 16 duels. These are the even ones (December 26, 2026, Medium, first side to second side; the length is on the slow sea, which is what a new player has):
+
+| Map | One against one with bases (48 duels each) | Length | Race for vents (24 each) | Length | Two against two, four places in a row (24 or 32 each) | Length |
+| --- | --- | --- | --- | --- | --- | --- |
+| Storm Coast | 1-2 23:22, 1-3 23:25 | 23, 24 min | 1-2 11:13, 1-3 12:12, 2-3 11:13 | 7 to 8 min | 1,2 against 3,4 13:11 | 28 min |
+| Salt Coast | 3-4 24:23, 6-7 18:30, 7-8 19:29 | 22 to 24 min | 1-2 13:11, 4-5 12:12 | 6 min | 7,8 against 1,2 12:18; 8,1 against 2,3 19:13 | 38, 32 min |
+| Great Delta | 1-2 28:20, 4-5 27:20, 5-6 28:19, 6-7 27:19 | 20 to 25 min | 2-3 13:11, 4-5 10:14 | 8 min | 5,6 against 7,8 13:13, 6 open | 37 min |
+| Northern Fjords | 6-7 28:20, 1-8 30:18 | 20, 21 min | 1-2 11:13, 5-6 10:14 | 5 to 6 min | 2,3 against 4,5 13:17; 7,8 against 1,2 12:20 | 33, 31 min |
+
+They were chosen from the same matches, so a new count can be a little less even. A tank needs 83 to 136 s from one to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length.
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
 

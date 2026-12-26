@@ -199,7 +199,7 @@ public sealed partial class SetupScreen : Control
         bool bases = MatchChoice.Bases;
         Rule(body, "Kind of match", "",
             [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases, () => MatchChoice.SetBases(true)),
-             ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 8 to 10 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
+             ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 6 to 8 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
@@ -312,8 +312,7 @@ public sealed partial class SetupScreen : Control
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
         _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => $"{Tide.Phase(moment)}" }).ToUpper();
-        MapPlan? plan = MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map);
-        if (plan == null) return;
+        MapPlan plan = MatchChoice.Plan;
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
         if (_mapPicture.GetSize() != before) _marks.QueueRedraw();
@@ -339,15 +338,15 @@ public sealed partial class SetupScreen : Control
         else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
         _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
         _mapName.Text = MatchChoice.Map.ToUpper();
-        _mapAbout.Text = MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map)?.About ?? "";
-        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map) is { } plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
+        _mapAbout.Text = MatchChoice.Plan.About;
+        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
         (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? ("Your side", "The enemy") : ("You", "The computer");
         foreach (Control part in _starts) part.Visible = places > 2;
         ((Label)_starts[1]).Text = $"{places} starts, dealt by chance";
         _marks.QueueRedraw();
-        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 8 to 10 minutes");
+        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
@@ -482,7 +481,7 @@ public sealed partial class SetupScreen : Control
 
         public override void _Draw()
         {
-            if (MatchChoice.Open.FirstOrDefault(m => m.Title == MatchChoice.Map) is not { } plan) return;
+            MapPlan plan = MatchChoice.Plan;
             // The picture keeps its proportions in the middle of its place.
             Vector2 cells = picture.GetSize();
             if (cells.X <= 0) return;
