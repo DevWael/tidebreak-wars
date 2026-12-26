@@ -23,7 +23,7 @@ public partial class VentModel : Node3D
     }
 
     /// <summary>A flat band that follows the ground; its shader lifts it to the water.</summary>
-    private static ArrayMesh Border(Vector3 middle, Landscape land)
+    internal static ArrayMesh Border(Vector3 middle, Landscape land)
     {
         const int around = 96, across = 2;
         var tool = new SurfaceTool();

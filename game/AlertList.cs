@@ -41,7 +41,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             DrawRect(new Rect2(box.Position, 3, high), new Color(alert.Colour, strength));
             bool named = Sides.Many && alert.Side >= 0;
             if (named) Sides.Draw(this, box.Position + new Vector2(19, high / 2f), first ? 9 : 7.5f, alert.Side, strength);
-            else Icon(this, alert.Icon, box.Position + new Vector2(19, high / 2f), first ? 20 : 16, new Color(alert.Colour, strength));
+            else Icon(this, Battle.Alerts.IconOf(alert), box.Position + new Vector2(19, high / 2f), first ? 20 : 16, new Color(alert.Colour, strength));
             string ago = old < 2 ? "now" : $"{(int)old} s";
             bool jumps = alert == Battle.Alerts.Next(Battle.Seconds);
             string key = Keys.Short(Act.LastEvent);
@@ -88,6 +88,6 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
         DrawPolyline([.. arrow, arrow[0]], new Color(0, 0, 0, 0.6f), 6, true);
         DrawColoredPolygon(arrow, new Color(alert.Colour, beat));
         DrawCircle(edge - way * 22, 17, new Color(Dark, 0.85f), true, -1, true);
-        Icon(this, alert.Icon, edge - way * 22, 20, new Color(alert.Colour, beat));
+        Icon(this, Battle.Alerts.IconOf(alert), edge - way * 22, 20, new Color(alert.Colour, beat));
     }
 }

@@ -69,6 +69,7 @@ public sealed partial class Match
         Fields = new int[World.Map.Salvage.Length];
         Array.Fill(Extractors, -1);
         Array.Fill(Fields, FieldFull);
+        LayLandmarks();
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (HasBases) StartBases();
@@ -106,6 +107,7 @@ public sealed partial class Match
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
         HoldVents();
+        RunLandmarks();
         if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
@@ -139,6 +141,7 @@ public sealed partial class Match
         if (HasBases) for (int i = 0; i < World.Count; i++) hash.Add(_debt[i]);
         foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         AddPowers(ref hash);
+        AddLandmarks(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

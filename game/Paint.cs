@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 public static class Paint
 {
     private const int Plain = 10;
+    private static readonly Color Free = new Color("c3c9cb").SrgbToLinear() with { A = 2 * Plain }; // a place that nobody holds
     private static readonly int[] _country = [.. Enumerable.Repeat(Plain, World.MostPlayers)];
 
     /// <summary>Set before a match is drawn. A player without a country gets plain enamel.</summary>
@@ -23,5 +24,5 @@ public static class Paint
 
     /// <summary>The colour of an instance for the unit and building shaders: the colour of the side as light, and in A who painted it.</summary>
     /// <param name="team">0 for the side of the player at the screen.</param>
-    public static Color Of(int team, int player) => Sides.CoatOf(team, player).SrgbToLinear() with { A = 2 * _country[player] + (team == Sides.Own ? 0 : 1) };
+    public static Color Of(int team, int player) => team < 0 ? Free : Sides.CoatOf(team, player).SrgbToLinear() with { A = 2 * _country[player] + (team == Sides.Own ? 0 : 1) };
 }

@@ -134,7 +134,7 @@ public sealed class PowerMind
     private List<int> Targets()
     {
         var targets = new List<int>();
-        (int Unit, int X, int Y)[] known = [.. _known.Where(k => _world.TypeOf(k.Unit).IsBuilding)];
+        (int Unit, int X, int Y)[] known = [.. _known.Where(k => _world.TypeOf(k.Unit) is { IsBuilding: true, IsOfPlace: false })];
         for (int a = 0; a < known.Length; a++)
             for (int b = a; b < known.Length; b++)
                 if (Math.Abs((long)known[a].X - known[b].X) < 70_000 && Math.Abs((long)known[a].Y - known[b].Y) < 70_000 && Map.CellAt((known[a].X + known[b].X) / 2, (known[a].Y + known[b].Y) / 2) is var cell && !targets.Contains(cell)) targets.Add(cell);

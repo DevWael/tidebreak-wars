@@ -65,7 +65,8 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken => true,
+        EventKind.PlaceShows => happened.Other == Team,
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost => _world.SideOf(happened.Unit) == Team,
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
@@ -139,7 +140,7 @@ public sealed class TeamView
             Add((ulong)i << 2 | (_gone[i] ? 2UL : 0) | (CanSee(i) ? 1UL : 0));
             Add((uint)_lastX[i]); Add((uint)_lastY[i]); Add((uint)_lastHealth[i]); Add((ulong)_seenAt[i]);
         }
-        foreach (int fallen in Fallen) Add((ulong)fallen);
+        for (int type = 0; type < Fallen.Length; type++) if (Fallen[type] != 0 || !_world.Types[type].IsOfPlace) Add((ulong)Fallen[type]); // only where there are places, so that other matches keep their number
         return hash;
     }
 
