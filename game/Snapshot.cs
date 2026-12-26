@@ -293,7 +293,7 @@ public sealed class Snapshot
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
-        return BuildingModels.HeightOf(ground, water, Legs[i], Floats[i]);
+        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : BedOf(world.Map, type, world.X[i], world.Y[i]).Floor, water, Legs[i], Floats[i]);
     }
 
     /// <summary>A building as it was when it was last in sight. Only the sea around it goes on, because everybody knows the tide.</summary>
@@ -304,6 +304,7 @@ public sealed class Snapshot
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
+        if (!Legs[i] && !Floats[i]) ground = BedOf(world.Map, world.TypeOf(i), x, y).Floor;
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
@@ -324,6 +325,19 @@ public sealed class Snapshot
     }
 
     /// <summary>Height of what is under a unit as it is drawn, in m: the ground, or the road of a bridge.</summary>
+    /// <summary>The ground under a building: the floor lies on its highest place, and a foundation fills what is lower. On flat ground both are the ground in the middle.</summary>
+    public static (float Floor, float Low) BedOf(Map map, UnitType type, int x, int y)
+    {
+        float middle = GroundAt(map, x, y), low = middle, high = middle;
+        for (int across = -2; across <= 2; across++)
+            for (int along = -2; along <= 2; along++)
+            {
+                float here = GroundAt(map, x + across * (type.Wide * Map.CellSize / 4 - 200), y + along * (type.Deep * Map.CellSize / 4 - 200));
+                (low, high) = (Math.Min(low, here), Math.Max(high, here));
+            }
+        return high - low < 0.9f ? (middle, middle) : (high - 0.15f, low);
+    }
+
     public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>

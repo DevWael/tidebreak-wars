@@ -192,7 +192,7 @@ public sealed partial class Builder
     private bool TryPlace(int type, int cell)
     {
         bool legs = _match.WantsLegs(type, cell);
-        if (_match.CheckPlace(_player, type, cell, legs) != Site.Fine) return false;
+        if (_match.CheckPlace(_player, type, cell, legs, tidy: true) != Site.Fine) return false;
         Give(OrderKind.Place, cell, [], type, legs);
         _restUntil = _world.Tick + _habits.Rest;
         _tried = 0;

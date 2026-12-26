@@ -93,5 +93,6 @@ public partial class Battle
         return null;
     }
 
-    private bool OnScreen(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && GetViewport().GetVisibleRect().HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
+    private bool OnScreen(int i) => OnScreen(PlaceOf(i));
+    private bool OnScreen(Vector3 place) => !Camera.IsPositionBehind(place) && GetViewport().GetVisibleRect().HasPoint(Camera.UnprojectPosition(place));
 }

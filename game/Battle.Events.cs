@@ -180,7 +180,7 @@ public partial class Battle
                     _sounds.PlayAt("fall", spot);
                     if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
-                    Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
                 bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
@@ -201,7 +201,8 @@ public partial class Battle
                 if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
                 _sounds.Excite(0.12f);
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) _sounds.Voices.Announce(water ? "tank_drowned" : "unit_lost");
-                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                // Units that fall before the eyes of the player are no news. A building always is.
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot))) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                 break;
             case EventKind.Capturing:
                 _sounds.PlayAt("capture", Now.Place[happened.Unit]);

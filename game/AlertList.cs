@@ -7,8 +7,8 @@ namespace TidebreakWars.Game;
 /// <summary>The latest news at the left. A click shows the place and selects the units it is about, a right-click takes it away. An arrow at the edge of the screen points to what just happened out of sight.</summary>
 public sealed partial class AlertList(Hud hud) : HudPart(hud)
 {
-    private const int Most = 4, High = 29, WideCard = 336;
-    private const double Stays = 14;
+    private const int Most = 3, High = 29, WideCard = 336;
+    private const double Stays = 12, StaysShort = 6; // seconds; short for good news and for what is usual in a fight
 
     /// <summary>The cards as they are drawn now, for the self-test.</summary>
     public IReadOnlyList<(Alert Alert, Rect2 Box)> Cards => _cards;
@@ -19,10 +19,12 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
         _cards.Clear();
         double clock = Battle.Alerts.Clock;
         float y = Hud.LeftBottom + 12;
-        foreach (Alert alert in Battle.Alerts.Newest.Where(a => a == Battle.Alerts.Shown || clock - a.Last < (a.Good ? Stays / 2 : Stays) && !IsOver(a)).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : a.Good ? 3 : Heavy(a) ? 1 : 2).Take(Most))
+        // What is usual in a fight has one quiet card for each kind: the newest.
+        var usual = new HashSet<AlertKind>();
+        foreach (Alert alert in Battle.Alerts.Newest.Where(a => a == Battle.Alerts.Shown || clock - a.Last < StayOf(a) && !IsOver(a) && (!Usual(a) || usual.Add(a.Kind))).OrderBy(a => a.Kind == AlertKind.TideRisk ? 0 : a.Good ? 4 : Heavy(a) ? 1 : a.Kind == AlertKind.Attacked ? 3 : 2).Take(Most))
         {
             float age = (float)(clock - alert.Born), old = (float)(clock - alert.Last);
-            float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)((alert.Good ? Stays / 2 : Stays) - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
+            float strength = alert == Battle.Alerts.Shown ? 1 : Mathf.Clamp((float)(StayOf(alert) - old) / 1.5f, 0, 1), slide = 1 - Mathf.Clamp(age / 0.18f, 0, 1);
             // The gravest news is the largest, and it stands first.
             bool heavy = Heavy(alert), first = heavy && _cards.Count == 0;
             float high = first ? High + 6 : High;
@@ -31,13 +33,12 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
             _cards.Add((alert, box));
             bool hot = Hovers(box);
             // Bad news has a coloured card, good news a quiet one.
-            // A loss is filled with red, a skirmish only has a red edge.
-            Color back = heavy ? Dark.Lerp(alert.Colour, 0.42f) : Back;
-            Part(this, box, new Color(back, (hot ? 0.98f : alert.Good ? 0.72f : 0.94f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : alert.Good ? Line : alert.Colour, (hot ? 0.8f : alert.Good ? 0.25f : heavy ? 1 : 0.35f) * strength), heavy ? 2 : 1);
-            // New bad news flashes for a moment.
-            if (!alert.Good && age < 1.6f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
+            // Grave news has a touch of red, the rest only a line at its side.
+            Color back = heavy ? Dark.Lerp(alert.Colour, 0.2f) : Back;
+            Part(this, box, new Color(back, (hot ? 0.98f : heavy ? 0.94f : 0.72f) * strength), new Color(hot || alert == Battle.Alerts.Shown ? Ink : heavy ? alert.Colour : Line, (hot ? 0.8f : heavy ? 0.7f : 0.25f) * strength), 1);
+            // Grave news flashes twice.
+            if (heavy && age < 0.8f && age % 0.4f < 0.2f) DrawRect(box, new Color(alert.Colour, 0.30f));
             DrawRect(new Rect2(box.Position, 3, high), new Color(alert.Colour, strength));
-            if (heavy) Corners(this, box, strength);
             bool named = Sides.Many && alert.Side >= 0;
             if (named) Sides.Draw(this, box.Position + new Vector2(19, high / 2f), first ? 9 : 7.5f, alert.Side, strength);
             else Icon(this, alert.Icon, box.Position + new Vector2(19, high / 2f), first ? 20 : 16, new Color(alert.Colour, strength));
@@ -57,7 +58,12 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Something is gone or will be: more than a skirmish.</summary>
-    private static bool Heavy(Alert alert) => alert.Kind is AlertKind.Lost or AlertKind.BuildingLost or AlertKind.Drowned or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing;
+    private static bool Heavy(Alert alert) => alert.Kind is AlertKind.BuildingLost or AlertKind.VentLost or AlertKind.BaseAttacked or AlertKind.Strike or AlertKind.EnemyPower or AlertKind.TideRisk or AlertKind.Capturing;
+
+    /// <summary>What happens all the time in a fight.</summary>
+    private static bool Usual(Alert alert) => alert.Kind is AlertKind.Lost or AlertKind.Attacked or AlertKind.Drowned;
+
+    private static double StayOf(Alert alert) => alert.Good || Usual(alert) ? StaysShort : Stays;
 
     /// <summary>A shortage that is over is no news any more.</summary>
     private bool IsOver(Alert alert) => alert.Kind == AlertKind.NoMoney && Battle.Base?.Jobs.Any(j => j.State == JobState.NoMoney) != true || alert.Kind == AlertKind.NoPower && Battle.Base?.LowPower != true;
@@ -65,7 +71,7 @@ public sealed partial class AlertList(Hud hud) : HudPart(hud)
     /// <summary>An arrow at the edge for the newest bad news that is not on the screen.</summary>
     private void PointTheWay(double clock)
     {
-        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && a.Kind is not (AlertKind.NoMoney or AlertKind.NoPower) && clock - a.Last < 6); // a shortage has no place
+        Alert? alert = Battle.Alerts.Newest.FirstOrDefault(a => !a.Good && a.Kind is not (AlertKind.NoMoney or AlertKind.NoPower or AlertKind.Lost) && clock - a.Last < 6); // a shortage has no place
         if (alert == null) return;
         Vector3 place = alert.Place;
         bool behind = Battle.Camera.IsPositionBehind(place);
