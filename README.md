@@ -181,7 +181,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 | What | Made from | Licence |
 |---|---|---|
-| Effects, engines, sea, buttons | 122 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
+| Effects, engines, sea, buttons | 169 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
 | Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
