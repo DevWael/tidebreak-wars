@@ -6,6 +6,7 @@ namespace TidebreakWars.Game;
 // What the big arsenal shows on the battlefield: conditions of units, domes, how far a building helps, and drones that fly home.
 public partial class Battle
 {
+    private const float SplitBeamLasts = 0.45f;
     private readonly DomeModels _domes;
     private readonly List<(Weapon Gun, Vector3 From, Vector3 To, double Start, int Team)> _homing = [];
     private readonly bool[] _iced = new bool[Snapshot.Capacity];
@@ -55,7 +56,7 @@ public partial class Battle
                 if (!Shown(unit) || !Shown(other)) return;
                 Vector3 from = SpotOf(unit), to = SpotOf(other);
                 if (Match.World.Types.Weapons[happened.X].Flight == Flight.Lightning) _effects.Lightning(from, to, 0.75f);
-                else _effects.Beam(from, to, IsEnemy(unit) ? new Color("8fd8ff") : new Color("ffb27a"), 0.7f);
+                else _effects.Beam(from, to, IsEnemy(unit) ? new Color("8fd8ff") : new Color("ffb27a"), 1.3f, SplitBeamLasts);
                 return;
             case EventKind.Afflicted:
                 _sounds.PlayAt(Match.World.Types.Conditions[other].Look switch { ConditionLook.Ice => "freeze", ConditionLook.Sparks => "power_down", _ => "" }, Now.Place[unit]);
