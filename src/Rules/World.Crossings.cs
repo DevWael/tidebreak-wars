@@ -32,6 +32,8 @@ public sealed partial class World
     public bool IsBelow(int i) => _landsAt[i] != 0 && TypeOf(i).Crosses == Crossing.Dig;
     /// <summary>Ticks until somebody who digs comes up.</summary>
     public int UpIn(int i) => IsBelow(i) ? _landsAt[i] - Tick : 0;
+    /// <summary>The cell under a unit, also while it jumps, climbs or digs over it. CellOf says where it comes down.</summary>
+    public int CellUnder(int i) => _landsAt[i] == 0 ? CellOf(i) : Map.CellAt(X[i], Y[i]);
     /// <summary>Ticks until a crossing ends.</summary>
     public int LandsIn(int i) => _landsAt[i] == 0 ? 0 : _landsAt[i] - Tick;
     /// <summary>Whether it stands somewhere and can hold a place: not in the water, not on a jump, and no copy.</summary>
@@ -156,7 +158,10 @@ public sealed partial class World
     private void DigTo(int i, List<PathFinder.Stop> path)
     {
         if (Order[i] != OrderKind.Move || Tick - _lastHit[i] < Tide.TicksPerSecond || IsSwimming(i)) return;
-        int goal = path[^1].Cell, best = DigEnd(i, goal);
+        int goal = path[^1].Cell;
+        // To a tunnel he walks, and goes in like everybody else.
+        for (int other = 0; other < Count; other++) if (Alive[other] && TypeOf(other).Tunnel && Team[other] == Team[i] && DistanceTo(other, Map.CentreX(goal), Map.CentreY(goal)) <= Mouth) return;
+        int best = DigEnd(i, goal);
         if (best < 0) return;
         path.Clear();
         path.Add(new PathFinder.Stop(best, 0));

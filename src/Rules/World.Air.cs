@@ -230,6 +230,6 @@ public sealed partial class World
     {
         int id = IdOf(field);
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { LostInBattle[Team[i]]++; Destroy(i, EventKind.Destroyed, by); }
+            if (Alive[i] && _field[i] == id && Air[i] == AirState.Landed && TypeOf(i).NeedsPad) { CountLoss(LostInBattle, i); Destroy(i, EventKind.Destroyed, by); }
     }
 }

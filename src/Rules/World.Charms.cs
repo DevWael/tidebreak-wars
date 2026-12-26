@@ -98,7 +98,7 @@ public sealed partial class World
 
     private bool CanCharm(int i) => !_stunned[i] && !IsSwimming(i) && _landsAt[i] == 0 && !IsJammed(i) && Tick >= _blindUntil[i] && !IsCopy(i);
 
-    private bool IsHeld(int i) => CharmerOf(i) is >= 0 and var by && CanCharm(by) && LureOf(by) == i && DistanceBetween(by, i) < Square(TypeOf(by).Charms * (long)CharmLeash / 100);
+    private bool IsHeld(int i) => CharmerOf(i) is >= 0 and var by && CanCharm(by) && LureOf(by) == i && Team[by] == Team[i] && DistanceBetween(by, i) < Square(TypeOf(by).Charms * (long)CharmLeash / 100);
 
     /// <summary>The enemy worth most within reach whom no friend works on, or -1. An order comes first.</summary>
     private int WorthCharming(int i)
@@ -144,6 +144,8 @@ public sealed partial class World
     private void ChangeHands(int i, byte player)
     {
         byte before = Team[i];
+        if (LureOf(i) is >= 0 and var led && CharmerOf(led) == i) LetGo(led); // whoever leads somebody loses him
+        (_lure[i], _lured[i]) = (0, 0);
         Unlock(i);
         Release(i);
         StopWaiting(i);

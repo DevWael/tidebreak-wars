@@ -78,7 +78,8 @@ public sealed partial class World
     /// <summary>The cell where another unit is, or where it was when its side last saw it.</summary>
     private int KnownPlace(int i, int other)
     {
-        if (Shows(i, other) || Views.Count == 0) return CellOf(other);
+        // Where it stands and not where it is going to come down: nobody can see that.
+        if (Shows(i, other) || Views.Count == 0) return CellUnder(other);
         (int x, int y, _, _) = Views[Team[i]].LastSeen(other);
         return Map.CellAt(x, y);
     }
@@ -163,7 +164,7 @@ public sealed partial class World
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
         Nerve[victim] = Math.Max(100, Nerve[victim] - harm * 6 / (TypeOf(victim).Health * 10));
         if (Health[victim] > 0) return;
-        if (Kind[victim] != Mover.Fixed) LostInBattle[Team[victim]]++;
+        if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
         Shake(victim);
         Destroy(victim, EventKind.Destroyed, OwnerOf(from));
     }
@@ -208,9 +209,13 @@ public sealed partial class World
     /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
     {
+        if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         Vanish(i, how, other);
         Note(how, i, other);
     }
+
+    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none.</summary>
+    private void CountLoss(int[] losses, int i) { if (!IsCopy(i)) losses[SideOf(NativeOf(i))]++; }
 
     /// <summary>Takes it off the map without telling anybody.</summary>
     private void Vanish(int i, EventKind how, int other)
@@ -255,7 +260,7 @@ public sealed partial class World
         if (_stood[i] <= QuicksandHolds || moves) return;
         Health[i] -= TypeOf(i).Health * QuicksandHarm / Tide.TicksPerSecond;
         if (Health[i] > 0) return;
-        LostToWater[Team[i]]++;
+        CountLoss(LostToWater, i);
         Destroy(i, EventKind.Drowned);
     }
 
@@ -278,7 +283,7 @@ public sealed partial class World
             else if (Kind[i] == Mover.Land && IsCaught(i))
             {
                 Health[i] -= full * (Map.IsIce(CellOf(i)) ? 12 : 3) / 100 / Tide.TicksPerSecond; // 3% a second, and who breaks through the ice sinks in eight seconds
-                if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
+                if (Health[i] <= 0) { CountLoss(LostToWater, i); Destroy(i, EventKind.Drowned); }
             }
             else if (Health[i] < full && Kind[i] != Mover.Fixed && !Settings.Bases && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second

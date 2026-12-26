@@ -29,7 +29,7 @@ public partial class Battle
     {
         if (_groups[number] is not { Count: > 0 } group) return;
         Choose(group.Contains, add);
-        if (jump && Middle(group) is var middle) LookAt(new Vector2(middle.X, middle.Z));
+        if (jump && GroupMembers(number) is { Length: > 0 } there && Middle(there) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
     /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
