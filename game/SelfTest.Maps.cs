@@ -18,7 +18,7 @@ public partial class SelfTest
             foreach (bool bases in new[] { false, true })
             {
                 MatchChoice.SetBases(bases);
-                (int One, int Other)[] near = (bases ? MatchChoice.Neighbours : MatchChoice.Races)[plan.Title];
+                (int One, int Other)[] near = MatchChoice.PairsOf(plan.Title, bases, MatchChoice.Places);
                 string what = $"{plan.Title}, {(bases ? "bases" : "vents")}";
                 int[][] seats = [.. Enumerable.Range(1, 60).Select(seed => MatchChoice.Setup((ulong)seed).Players.Select(p => p.Start ?? -1).ToArray())];
                 int[] seconds = [.. near.Select(n => ways.TimeTo(n.One - 1, false, map.Home(n.Other - 1, Mover.Land)) / 16 / Tide.TicksPerSecond)];

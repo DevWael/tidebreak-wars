@@ -19,7 +19,7 @@ internal static class SaveCheck
             bool bases = dice.Next(4) > 0;
             int starts = MapFile.Plan(map).Starts.Length, players = dice.Next(starts > 2 ? 3 : 2, starts > 2 ? starts + 1 : 7), sides = Math.Min(players, dice.Next(2, starts + 1));
             var setup = new MatchSetup((ulong)dice.Next(), [.. Enumerable.Range(0, players).Select(p => new PlayerSetup((byte)(p % sides), (BotLevel)dice.Next(4), Country: Country.All[dice.Next(Country.All.Count)].Id))],
-                Map: map, Mode: bases ? MatchMode.Bases : MatchMode.Vents, Sea: (SeaSpeed)dice.Next(5), MapKnown: dice.Next(2) == 0, UnlimitedMoney: dice.Next(3) == 0);
+                Map: map, Mode: bases ? MatchMode.Bases : MatchMode.Vents, Sea: (SeaSpeed)dice.Next(5), MapKnown: dice.Next(2) == 0, UnlimitedMoney: dice.Next(3) == 0, Landmarks: n % 3 != 0);
             long start = Stopwatch.GetTimestamp();
             var match = new Match(setup);
             double begin = Stopwatch.GetElapsedTime(start).TotalSeconds; // a loaded match begins as a new one too

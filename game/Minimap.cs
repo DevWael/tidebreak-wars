@@ -233,6 +233,21 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (Sides.Many && now.Owner[v] >= 0) Sides.Draw(this, at, 6, Sides.SignOf(now.Owner[v]), side, new Color("0a141b"));
             else Icon(this, "vent", at, 14, side);
         }
+        for (int n = 0; n < now.Places.Length; n++)
+        {
+            PlaceView place = now.Places[n];
+            if (!place.Found) continue;
+            Vector3 spot = Battle.SpotOf(n);
+            Vector2 at = box.Position + new Vector2(spot.X, spot.Z) * scale;
+            // A square plate, filled with the colour of who holds it: a vent has six corners and is dark.
+            Color side = place.Holder < 0 ? new Color("d3dde2") : Sides.ColourOf(place.Owner);
+            float half = Battle.Places[n].Kind == LandmarkKind.Fortress ? 10 : 8;
+            var plate = new Rect2(at - Vector2.One * half, Vector2.One * half * 2);
+            DrawRect(plate.Grow(1.5f), new Color("0a141b"));
+            if (place.Holder >= 0) DrawRect(plate, side);
+            DrawRect(plate, place.Taker >= 0 && Clock % 0.6 < 0.3 ? Gold : side, false, 1.5f);
+            Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? new Color("07131c") : side);
+        }
         PaintBuildings(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
         // Where the selected units will go.
@@ -252,6 +267,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (coming || works) AreaOf(power, [.. strike.Places.Select(p => new Vector2(p.X, p.Z))], Danger, coming ? 0.22f + 0.25f * beat : 0.2f);
             if (works && power.Works is Works.Beam or Works.Storm or Works.Shells) DrawCircle(box.Position + new Vector2(strike.At.X, strike.At.Z) * scale, Math.Max(3, power.Outer / 1000f * scale.X), new Color(Colors.White, 0.8f));
             if (!coming && power.Fallout > 0) Round(new Vector2(strike.Places[0].X, strike.Places[0].Z), power.Fallout / 1000f, new Color("a8e83a"), 0.28f, 1.5f);
+        }
+        // What a radio mast shows for a moment.
+        foreach ((Vector3 seen, double since) in Battle.Glimpses)
+        {
+            float beat = 0.6f + 0.4f * Mathf.Sin((float)(Battle.Alerts.Clock - since) * 6);
+            Round(new Vector2(seen.X, seen.Z), Match.ListenReach / 1000f, Gold with { A = beat }, 0.14f, 2);
         }
         // What the player aims at.
         if (Battle.AimPlaces is { } aimed && Power.Of(Battle.Match.World.Types[Battle.Aiming]) is { } chosen) AreaOf(chosen, [.. aimed.Select(p => new Vector2(p.X, p.Y) / 1000)], Gold, 0.25f);

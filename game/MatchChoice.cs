@@ -24,6 +24,9 @@ public static partial class MatchChoice
     public static MassWeapons Weapons { get; private set; } = MassWeapons.All;
     /// <summary>Nobody runs out of money, the computer included. Only a match with bases has money.</summary>
     public static bool UnlimitedMoney { get; private set; }
+    /// <summary>Neutral places to capture. Only the large maps have them, in a match with bases.</summary>
+    public static bool Places { get; private set; } = true;
+    public static bool HasPlaces => Bases && Open.FirstOrDefault(m => m.Title == Map)?.Starts.Length > 2;
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
     public const SeaSpeed UsualSea = SeaSpeed.Slow;
@@ -56,6 +59,7 @@ public static partial class MatchChoice
         Save();
     }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+    public static void SetPlaces(bool on) { Places = on; Save(); }
     public static void SetUnlimitedMoney(bool unlimited) { UnlimitedMoney = unlimited; Save(); }
 
     /// <summary>All maps, also those that nobody can choose any more: the record, saved matches and tests know them. Every one works for both kinds of match.</summary>
@@ -74,7 +78,7 @@ public static partial class MatchChoice
     public static MatchSetup Setup(ulong seed)
     {
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea });
+        return Near(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Landmarks = Places && HasPlaces });
     }
 
     private static string Someone(ulong seed)
@@ -99,6 +103,7 @@ public static partial class MatchChoice
         Bases = file.GetValue("match", "bases", true).AsBool();
         MapKnown = file.GetValue("match", "map_known", false).AsBool();
         UnlimitedMoney = file.GetValue("match", "unlimited_money", false).AsBool();
+        Places = file.GetValue("match", "places", true).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
         Map = Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
         _level = Read("level", _level);
@@ -113,7 +118,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("sea", Sea.ToString()), ("many", _several), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", Bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("sea", Sea.ToString()), ("many", _several), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

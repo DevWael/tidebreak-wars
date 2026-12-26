@@ -46,11 +46,12 @@ public partial class Battle
     private readonly int[] _held; // the team that held each vent last
 
     /// <summary>The enemy who stands at a vent, as far as the player sees one, or -1.</summary>
-    private int Visitor(int vent)
+    private int Visitor(int vent) => Visitor(VentPlace(vent), Match.VentRadius / 1000f + 2);
+
+    private int Visitor(Vector3 place, float reach)
     {
-        Vector3 place = VentPlace(vent);
         for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && IsEnemy(i) && Now.Kind[i] != Mover.Fixed && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).Length() < Match.VentRadius / 1000f + 2) return Now.Team[i];
+            if (Now.Alive[i] && IsEnemy(i) && Now.Kind[i] != Mover.Fixed && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).Length() < reach) return Now.Team[i];
         return -1;
     }
 

@@ -36,7 +36,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
         else GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}.png");
         if (++_next == _views.Length) { GetTree().Quit(); return; }
         string[] view = _views[_next];
-        _battle.HideHud();
+        if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--war-on=")) is { } wars && _next == 0) Occupy(int.Parse(wars[9..]));
         _battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);

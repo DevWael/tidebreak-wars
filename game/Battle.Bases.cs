@@ -145,6 +145,7 @@ public partial class Battle
     {
         if (Base == null) { Say("There are no bases in this match"); return; }
         int[] chosen = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
+        if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !Match.World.Types[Now.Type[i]].IsOfPlace)];
         StopPlacing();
         // With buildings selected it happens to them at once.
         if (chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
@@ -163,6 +164,7 @@ public partial class Battle
         }
         else
         {
+            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsOfPlace)) { Say("The guns belong to the fort and cannot be sold"); _sounds.Play("deny"); return; }
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");
         }
