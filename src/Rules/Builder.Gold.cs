@@ -54,7 +54,7 @@ public sealed partial class Builder
 
     private int BaseForOil()
     {
-        int oil = OwnOil, best = -1, least = OnGold.Oil;
+        int oil = OwnOil, best = -1, least = Count(_extractor) < 2 && _level > BotLevel.Easy ? OnGold.Oil + 2 : OnGold.Oil; // who has no vents lives from it
         foreach (int home in Bases.Where(b => !_world.IsFolding(b)).OrderBy(b => _world.Born[b]).ThenBy(b => b).Select(_world.CellOf))
         {
             int has = _buildings.Count(b => _world.Type[b] == oil && Bases.MinBy(h => Far(_world.CellOf(h), _world.CellOf(b))) is var near && _world.CellOf(near) == home);
