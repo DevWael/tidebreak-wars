@@ -47,10 +47,10 @@ Three numbers that were the same for a long time and are not any more:
 | `quiet=65` | For a submarine: sonar hears it only from 65% of its reach. A sweep finds it like every other |
 | `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
-| `dome=30` `store=3000` `refill=60` | A dome of 30 m that swallows shells, rockets, missiles and bombs from outside until its store (hit points) is empty. It then has to fill up before it stands again. Beams, lightning, flames and torpedoes pass |
+| `dome=30` `store=3000` `refill=60` | A dome that reaches 30 m to each side and swallows shells, rockets, missiles and bombs from outside until its store (hit points) is empty. It then has to fill up before it stands again. Beams, lightning, flames and torpedoes pass |
 | `aura=salt:20` | Puts every enemy within 20 m into a condition of `effects.csv` |
 | `returns=35` `returns_m=45` | Gives 35% of a hit back to whoever shot from within 45 m |
-| `buried=70` | A gun that lies under the ground between its shots: it takes 70% less damage there, and is seen only from near |
+| `buried=45` | A gun that lies under the ground between its shots: there it takes only 45% of a hit, and is seen only from near |
 | `tunnel` | Soldiers of its side who are sent to it come out at the next one of the same player |
 
    A weapon has a column for what it does to its target (`effect`, a row of `effects.csv`) and `traits` of its own:

@@ -9,7 +9,7 @@ public partial class Battle
     private const float SplitBeamLasts = 0.45f;
     private readonly DomeModels _domes;
     private readonly List<(Weapon Gun, Vector3 From, Vector3 To, double Start, int Team)> _homing = [];
-    private readonly bool[] _iced = new bool[Snapshot.Capacity];
+    private readonly int[] _iced = new int[Snapshot.Capacity]; // the id of the one in ice, so that nobody else gets rid of it
     private static readonly Color Shielded = new(0.30f, 0.72f, 1f), Foreign = new(1f, 0.42f, 0.30f);
 
     /// <summary>What a unit or a building suffers from. Call it for each that is in sight, in every frame.</summary>
@@ -17,8 +17,8 @@ public partial class Battle
     {
         bool iced = Now.Suffers(i, ConditionLook.Ice);
         if (iced) _domes.Ice(place, heading, Math.Clamp(type.Reach / 1000f, 0.9f, 7) * (type.Mover == Mover.Foot ? 1.3f : 1));
-        else if (_iced[i]) _effects.Thaw(place + Vector3.Up);
-        _iced[i] = iced;
+        else if (_iced[i] == Now.Id[i] && _before.Alive[i]) _effects.Thaw(place + Vector3.Up);
+        _iced[i] = iced ? Now.Id[i] : -1;
         if (Now.Ails[i] == 0) return;
         Vector3 middle = place + Vector3.Up * (type.IsBuilding ? 4 : 1.4f);
         if (Now.Suffers(i, ConditionLook.Frost)) _effects.Freeze(middle, 0.3f + Now.Drag[i], delta);
@@ -107,6 +107,7 @@ public partial class Battle
         {
             float part = (float)((_clock - start) * gun.Speed * Tide.TicksPerSecond / 1000) / Math.Max(1, from.DistanceTo(to));
             Vector3 here = MissileModels.On(gun, from, to, part) + Vector3.Up * 3 * Mathf.Sin(part * Mathf.Pi);
+            if (team != Side && !Now.Sees(here)) continue; // where it lives is not told
             _missiles.Draw(gun, here, to - from, team == Sides.Own);
         }
     }

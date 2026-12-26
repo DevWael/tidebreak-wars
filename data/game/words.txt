@@ -286,7 +286,7 @@ beware: Artillery and ships that reach further, and a loss of power.
 ebb: Tanks come close together over the flats: its best moment.
 flood: Reaches ships near the shore, but less far than the large ones shoot.
 [shield-dome]
-job: A dome of light 30 m wide that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for a minute. Shots of light and lightning pass.
+job: A dome of light, 30 m to each side, that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for 50 seconds. Shots of light and lightning pass.
 beware: Whoever drives in under it, many shots at once, and a loss of power.
 ebb: Tanks can get in under it.
 flood: Keeps the shells of ships off the shore while nobody can drive in.
@@ -319,7 +319,7 @@ flood: Stops ships and hovercraft in front of your guns.
 job: A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
 beware: Scout drones, and soldiers beside it: it cannot hit them there.
 ebb: Surprises tanks on the flats from high ground.
-flood: Reaches the shipping lanes. On sea legs it cannot hide as well.
+flood: Reaches the shipping lanes. On sea legs it breaks more easily.
 [iron-watch]
 job: Four guns, and a laser that shoots down missiles, rockets and drones around it. It repairs itself.
 beware: Its price, artillery in numbers, lightning, and too little power.
@@ -331,13 +331,13 @@ beware: Weapons that shoot from more than 62 m away.
 ebb: Slow tanks stay on the flats longer, and the sea comes back.
 flood: Slows ships and swimmers near the shore as well.
 [windmill-coil]
-job: Lightning that jumps, and 20 power for the base from the wind. It never goes dark.
+job: Lightning that jumps, and 20 power for the base from the wind. It needs none from the base.
 beware: Artillery. It stands high and breaks easily.
 ebb: Sees far over the dry flats.
-flood: Goes on when the sea has stopped the other power plants.
+flood: Stands well on sea legs, and sees ships from far away.
 [winter-tower]
 job: A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
-beware: Whoever shoots from further than 48 m, fire, and aircraft.
+beware: Whoever shoots from further than 48 m, and aircraft.
 ebb: Whoever freezes on the flats waits there for the sea.
 flood: Reaches hovercraft and ships that come close.
 [firework-battery]

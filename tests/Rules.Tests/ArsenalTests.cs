@@ -163,6 +163,27 @@ public class ArsenalTests
     }
 
     [Fact]
+    public void A_mirror_without_a_target_is_cold_again()
+    {
+        int mirror = Put("pharos", 1, 0), tank = Quiet(Put("halberd", 0, 20));
+        for (int t = 0; t < 80 && _world.HeatOf(mirror) < 30; t++) Run(1);
+        Assert.True(_world.HeatOf(mirror) >= 30);
+        _world.Offline[mirror] = true;
+        Run(20);
+        Assert.Equal(0, _world.HeatOf(mirror));
+        Assert.True(_world.Alive[tank]);
+    }
+
+    [Fact]
+    public void A_jammer_that_is_switched_off_jams_nobody()
+    {
+        int jammer = Quiet(Put("static", 0, 30)), array = Put("pulse-array", 1, 0), drone = Quiet(Put("sparrow", 1, 24));
+        bool jammed = false, free = false;
+        for (int t = 0; t < 200 && !free; t++) { Run(1); if (_world.IsStunned(jammer)) free |= !_world.IsJammed(drone); else jammed |= _world.IsJammed(drone); }
+        Assert.True(_world.Alive[array] && jammed && free, $"{jammed} {free}");
+    }
+
+    [Fact]
     public void The_vanishing_gun_is_not_seen_before_it_shoots_and_is_safer_below()
     {
         var match = new Match(Today.Bases(1).With("france", "egypt"));

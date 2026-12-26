@@ -13,7 +13,7 @@ public sealed partial class World
         if (Tick % WorkEvery != 0) return;
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || TypeOf(i).Ability.Effect == Effect.None || !IsActive(i)) continue;
+            if (!Alive[i] || TypeOf(i).Ability.Effect == Effect.None || !IsActive(i) || _stunned[i]) continue;
             Ability ability = TypeOf(i).Ability;
             if (ability.Effect == Effect.Mend)
                 for (int other = 0; other < Count; other++)
