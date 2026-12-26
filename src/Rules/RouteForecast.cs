@@ -27,16 +27,25 @@ public sealed record RouteLeg(OrderKind Kind, int Goal, bool Found, IReadOnlyLis
     public bool Blind { get; init; }
     /// <summary>The cell from which it sets off.</summary>
     public int From { get; init; } = -1;
+    /// <summary>The sea is in the way when a patrol comes, so it leaves this point out. For the step that closes a circle: the first point.</summary>
+    public bool LeftOut { get; init; }
     public Risk Risk => Points.Count == 0 ? Risk.None : Points.Any(p => p.Risk == Risk.SeaFirst) ? Risk.SeaFirst : Points[^1].Risk;
 }
+
+/// <summary>A patrol that goes on already: where its first point is, to which point it goes now, and whether it is on the way back.</summary>
+public readonly record struct Round(int Start, int Next, bool Back);
 
 /// <summary>
 /// Works out in advance how one unit would carry out a queue of orders: every way, every arrival time, and where the sea
 /// gets there first. It uses the same route search as the units and changes nothing in the match, so the screen can ask
 /// it at any moment, also while the match runs. One forecast answers one question at a time.
 /// </summary>
+/// <remarks>
+/// A patrol is several steps, one for each point. A step without a place closes it into a circle. The sea is no danger for a
+/// patrol, because it leaves out what is closed; so its steps have no Risk, and LeftOut instead.
+/// </remarks>
 /// <param name="player">Whose units: a country may have faster ones. Left out: the numbers of the table.</param>
-public sealed class RouteForecast(World world, int player = -1)
+public sealed partial class RouteForecast(World world, int player = -1)
 {
     private Map Map => world.Map;
     public const int ForceFireTicks = 10 * Tide.TicksPerSecond;
@@ -47,14 +56,30 @@ public sealed class RouteForecast(World world, int player = -1)
     /// <param name="start">The cell from which the unit sets off.</param>
     /// <param name="tick">The tick at which it sets off.</param>
     /// <param name="steps">What it has to do, in order, each with its place or -1.</param>
-    public List<RouteLeg> Plan(int team, UnitType type, int start, int tick, IEnumerable<(OrderKind Kind, int Cell)> steps)
+    /// <param name="round">The patrol at the front of the steps, when it goes on already.</param>
+    /// <param name="knows">Whether the player has seen a cell: a patrol must not tell him what the sea does elsewhere. Left out: he knows all.</param>
+    public List<RouteLeg> Plan(int team, UnitType type, int start, int tick, IEnumerable<(OrderKind Kind, int Cell)> steps, Round? round = null, Func<int, bool>? knows = null)
     {
         var legs = new List<RouteLeg>();
-        foreach ((OrderKind kind, int cell) in steps)
+        (OrderKind Kind, int Cell)[] all = [.. steps];
+        bool unsure = false; // nobody can say when the rest begins
+        for (int n = 0; n < all.Length; n++)
         {
-            RouteLeg leg = Step(team, type, start, tick, kind, cell) with { From = start };
+            if (all[n].Kind == OrderKind.Patrol)
+            {
+                int end = n;
+                while (end < all.Length && all[end].Kind == OrderKind.Patrol) end++;
+                List<RouteLeg> patrol = GoRound(team, type, ref start, ref tick, [.. all[n..end].Select(s => s.Cell)], n == 0 ? round : null, knows, ref unsure);
+                legs.AddRange(patrol);
+                n = end - 1;
+                continue;
+            }
+            RouteLeg leg = Step(team, type, start, tick, all[n].Kind, all[n].Cell) with { From = start };
+            if (unsure) leg = leg with { Blind = true, Wait = 0, WaitAt = -1, Points = [.. leg.Points.Select(p => p with { Risk = Risk.None })] };
             legs.Add(leg);
             if (leg.Points.Count > 0) start = leg.Points[^1].Cell;
+            // An escort ends when the friend is gone, wherever he is then.
+            if (leg.Kind == OrderKind.Escort) { unsure = true; if (leg.Goal >= 0 && Nearest(type.Mover, leg.Goal, _map.Region(type.Mover, start)) is >= 0 and var there) start = there; }
             tick = leg.Done;
         }
         if (legs.Count > 0) MarkTheEnd(team, type, legs);
@@ -92,9 +117,10 @@ public sealed class RouteForecast(World world, int player = -1)
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)
     {
         if (type.IsBuilding) return Stay(0);
+        if (kind == OrderKind.Escort) return Stay(0) with { Goal = cell, Blind = true };
         if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
         if (kind == OrderKind.AwaitTide) return Stay(_map.Clock.Still ? 0 : _map.Clock.TicksUntil((TidePhase)cell, tick));
-        if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire)) return Stay(0);
+        if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.Patrol)) return Stay(0);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;
         if (kind != OrderKind.Retreat)
@@ -136,6 +162,7 @@ public sealed class RouteForecast(World world, int player = -1)
         int last = legs.FindLastIndex(l => l.Points.Count > 0);
         if (last < 0) return;
         RouteLeg leg = legs[last];
+        if (leg.Kind == OrderKind.Patrol || leg.Blind || legs[^1].Kind is OrderKind.Patrol or OrderKind.Escort) return; // it does not stay there
         var points = leg.Points.ToArray();
         for (int n = points.Length - 1; n >= 0 && world.IsTrap(team, type.Index, points[n].Cell, leg.Arrive); n--)
             if (points[n].Risk == Risk.None) points[n] = points[n] with { Risk = Risk.NoWayBack };

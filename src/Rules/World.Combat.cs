@@ -91,7 +91,7 @@ public sealed partial class World
         if (TypeOf(i).Repairs) { Serve(i); return; }
         if (TypeOf(i).Hacks > 0) { Hack(i); return; }
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
-        if (Order[i] == OrderKind.None && _plan[i].Count > 0 && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
+        if (Order[i] == OrderKind.None && HasMore(i) && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { if (TypeOf(i).Jet) BombPlace(i); else ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
@@ -101,7 +101,7 @@ public sealed partial class World
             if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), ReachOf(i, _target[i]))) Follow(i);
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
-        if ((Tick + _beat[i]) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) ? -1 : ChooseTarget(i);
+        if ((Tick + _beat[i]) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
         if (Aim[i] < 0 || _reload[i] > 0 || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
@@ -204,6 +204,7 @@ public sealed partial class World
         Release(i);
         Halt(i);
         _plan[i].Clear();
+        EndStanding(i);
         _free.Enqueue((i, Tick + SlotFree));
         Note(how, i, other);
     }
