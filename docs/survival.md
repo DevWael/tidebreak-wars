@@ -76,5 +76,5 @@ A computer stood in for the player (December 26, 2026, slow sea, places to captu
 
 - **Orders** are `CallWave` and `EndSurvival`, so a replay has them. `Match.Survival` is null in every other match, and then nothing of this runs.
 - **To see a match** of it: start the game with `--survival` and, if you like, `--friend=Medium`.
-- **The voice** has three new moments: `wave_coming`, `great_wave` and `goal_reached`. The words are in `tools/sounds/Narrator-Voice-Prompt-4.md`. Until they are recorded only the sound and the card tell of it. The commanders of the enemy say nothing in this mode, because their lines are about bases that the waves do not have.
+- **The voice** has three new moments: `wave_coming`, `great_wave` and `goal_reached`. The words are in `tools/sounds/Narrator-Voice-Prompt-4.md`. Until they are recorded the sound and the card tell of a wave, and at the goal he says the line of a victory. The commanders of the enemy say nothing in this mode, because their lines are about bases that the waves do not have.
 - **A new kind of unit** comes in waves when its role stands in `_byLand`, `_bySea` or `_byAir`, with the wave from which on it comes and its share of the money.

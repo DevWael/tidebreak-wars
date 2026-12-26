@@ -9,11 +9,11 @@ public partial class SelfTest
 {
     private async Task CheckNarrator()
     {
-        string[] later = ["enemy_out", "ally_out", "place_taken", "place_lost", "wave_coming", "great_wave", "goal_reached"]; // nobody has recorded them yet: tools/sounds/Narrator-Voice-Prompt-2.md, -3.md and -4.md
+        string[] later = ["enemy_out", "ally_out", "place_taken", "place_lost", "wave_coming", "great_wave", "goal_reached"]; // nobody has recorded them yet, so nothing is said, or what stands in for them in the same voice: tools/sounds/Narrator-Voice-Prompt-2.md, -3.md and -4.md
         foreach (Country country in Country.All)
         {
             (string Name, string[] Files)[] lines = [.. Narrator.All.Select(a => (a.Name, Voices.FilesFor(country.Id, a)))];
-            string[] strange = [.. lines.Where(l => !(later.Contains(l.Name) && l.Files.Length == 0) && (l.Files.Length != Narrator.Of(l.Name).Count || l.Files.Any(f => !f.StartsWith($"a_{country.Id}_{(l.Name == "vehicles" ? "arrived" : l.Name)}")))).Select(l => l.Name)];
+            string[] strange = [.. lines.Where(l => !(later.Contains(l.Name) && (l.Files.Length == 0 || l.Files.All(f => f.StartsWith($"a_{country.Id}_{Narrator.Of(l.Name).Else}")))) && (l.Files.Length != Narrator.Of(l.Name).Count || l.Files.Any(f => !f.StartsWith($"a_{country.Id}_{(l.Name == "vehicles" ? "arrived" : l.Name)}")))).Select(l => l.Name)];
             Check($"{country.Id}: every line has the voice of the country", strange.Length == 0, string.Join(" ", strange));
             string[] odd = [.. lines.SelectMany(l => l.Files).Where(f => Sounds.Load(f) is not AudioStreamOggVorbis { Loop: false } sound || sound.GetLength() is < 0.2 or > 5.5)];
             Check($"{country.Id}: they are short and do not repeat", odd.Length == 0, string.Join(" ", odd));
