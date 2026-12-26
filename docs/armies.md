@@ -13,6 +13,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Missile Team** | 350 | 10 s | 250 infantry | 3.6 m/s | 70 m | Barracks | — |
 | **Engineers** | 500 | 10 s | 160 infantry | 3.6 m/s | 40 m | Barracks | — |
 | **Hacker** | 450 | 11 s | 140 infantry | 3.8 m/s | 80 m | Barracks | Radar Uplink |
+| **Longshot** | 450 | 11 s | 130 infantry | 3.6 m/s | 105 m | Barracks | Radar Uplink |
+| **Sky Trooper** | 500 | 11 s | 420 infantry | 4.2 m/s | 80 m | Barracks | — |
+| **Illusionist** | 550 | 12 s | 170 infantry | 3.8 m/s | 70 m | Barracks | Radar Uplink |
 
 - **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
@@ -32,6 +35,18 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Cover Tracks: The link cannot be traced for 10 s.
   - Beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
   - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+- **Longshot.** A sniper. One shot, one soldier, from 105 m. Nobody sees him from further than 20 m while he lies still.
+  - Long rifle: 140 bullet every 3 s, 105 m. Damage a second: 47 to infantry, 28 to light vehicles, 47 to aircraft.
+  - Beware: Vehicles, which he cannot hurt, and scouts that look for him.
+  - Ebb: Lies on a dune and holds the flats against soldiers. Flood: Swims badly like all soldiers. High ground over the shore is his place.
+- **Sky Trooper.** Soldiers with jet packs. They jump up to 42 m by themselves when that is shorter: over cliffs, walls, buildings and water.
+  - Lance carbines: 44 energy every 0.9 s, 42 m. Damage a second: 37 to infantry, 49 to light vehicles, 61 to tanks, 49 to ships, 37 to aircraft.
+  - Beware: Rifles and anti-air while they fly. After a jump the packs load for 8 seconds.
+  - Ebb: Walk like others, and come over the cliff where nobody waits. Flood: Jump over channels that stop everybody else.
+- **Illusionist.** A stage magician with projectors. Makes three copies of the best units around him: they look real, draw fire and hurt nobody.
+  - F, Curtain Up: Makes three copies of the units around for 25 seconds.
+  - Beware: One hit ends a copy, and a drone on a sweep ends all of them. He has no weapon.
+  - Ebb: Makes an attack over the flats look twice as large. Flood: His copies of tanks drown nobody: they are gone before.
 
 ### Vehicles
 
@@ -178,6 +193,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Grenadiers** | 300 | 9 s | 270 infantry | 3.8 m/s | 65 m | Drill Hall | — |
 | **Sappers** | 450 | 10 s | 180 infantry | 3.6 m/s | 40 m | Drill Hall | — |
 | **Codebreaker** | 400 | 11 s | 150 infantry | 3.8 m/s | 75 m | Drill Hall | Tech Works |
+| **Volt Trooper** | 500 | 11 s | 480 infantry | 3.4 m/s | 65 m | Drill Hall | — |
+| **Stoker** | 350 | 9 s | 360 infantry | 3.8 m/s | 60 m | Drill Hall | — |
+| **Mesmer** | 900 | 16 s | 190 infantry | 3.6 m/s | 75 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
@@ -197,6 +215,17 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Cover Tracks: The link cannot be traced for 10 s.
   - Beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
   - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+- **Volt Trooper.** A heavy suit with gloves of lightning. Stops a tank for a moment, charges Storm Coils beside him, and no tank drives over him.
+  - Lightning: 95 energy every 2.4 s, 34 m. Damage a second: 30 to infantry, 40 to light vehicles, 49 to tanks, 40 to ships.
+  - Beware: Rifles from afar and snipers. He is slow.
+  - Ebb: Holds a ramp against tanks. Flood: Swims in a heavy suit: keep him on land.
+- **Stoker.** Flame thrower. Burns soldiers out of woods, houses and trenches: cover does not help against him.
+  - Flame thrower: 26 fire every 0.5 s, 24 m, 4.5 m blast. Damage a second: 78 to infantry, 39 to light vehicles, 18 to tanks, 21 to ships.
+  - Beware: Everybody who keeps further away than 24 m.
+  - Ebb: Clears the woods and houses at the shore. Flood: Useless in the water.
+- **Mesmer.** A hypnotist from the variety theatre. In 3 seconds he takes over the best enemy crew within 55 m, and leads it as long as he lives and stays near.
+  - Beware: Snipers. When he falls the crew is free at once. Drones and buildings do not listen to him.
+  - Ebb: A tank that comes near over the flats may turn round. Flood: Calls ships near the shore.
 
 ### Vehicles
 
@@ -338,6 +367,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Ghost Bomber** | 1,550 | 27 s | 600 air | 36 m/s | 90 m | Airfield | — |
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
+| **Exo Ranger** | 700 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 
 - **Ghost Bomber.** The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
@@ -348,6 +378,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Pulse: 60 energy every 7 s, 70 m, 9 m blast. Damage a second: 9 to light vehicles, 11 to tanks, 9 to ships, 6 to aircraft.
   - Beware: Soldiers. A pulse does nothing to them.
   - Ebb: Tanks that it stops on the flats late may meet the sea there. Flood: Stops ships and hovercraft in front of your guns.
+- **Exo Ranger.** Two soldiers in walking armour with a cannon on the shoulder. They leap up to 36 m over cliffs and walls by themselves when that is shorter.
+  - Shoulder cannon: 100 he every 1.9 s, 54 m. Damage a second: 53 to infantry, 39 to light vehicles, 26 to tanks, 39 to ships.
+  - Beware: Tanks and lightning.
+  - Ebb: Go with the tanks, and leap up the last cliff. Flood: Leap over narrow channels. Otherwise they swim slowly.
 
 ### France
 
@@ -355,6 +389,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Gun Truck** | 1,100 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
+| **Blade Dancer** | 550 | 12 s | 420 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 
 - **Gun Truck.** France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
@@ -365,6 +400,11 @@ What a country has besides that of its union, or instead of it. Where a building
   - 190 mm shells: 220 ap every 5.5 s, 14 to 84 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
   - Beware: Scout drones, and soldiers beside it: it cannot hit them there.
   - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it breaks more easily.
+- **Blade Dancer.** A fencer with a blade of light. Dashes forward, turns bullets aside for a moment, and cuts vehicles open.
+  - Blade of light: 150 energy every 0.9 s, 5 m. Damage a second: 125 to infantry, 167 to light vehicles, 208 to tanks, 167 to ships.
+  - F, Lunge: Dashes forward and turns bullets aside for 2.5 seconds.
+  - Beware: Fire, and flat open ground where everybody shoots at once.
+  - Ebb: The flats are wide and flat: go at the side of others. Flood: Waits at the shore for who lands.
 
 ### Germany
 
@@ -372,6 +412,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Panther** | 1,600 | 21 s | 1,300 heavy | 6.5 m/s | 90 m | War Hangar | Radar Uplink |
 | **Iron Watch** | 1,850 | 24 s | 2,500 heavy | — | 85 m | Harbour Command | Radar Uplink |
+| **Shield Bearer** | 500 | 11 s | 560 infantry | 3.6 m/s | 65 m | Barracks | — |
 
 - **Panther.** Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
   - 130 mm cannon: 168 ap every 2.6 s, 58 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -382,6 +423,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Four 57 mm guns: 56 x 4 ap every 2.2 s, 70 m. Damage a second: 25 to infantry, 102 to light vehicles, 102 to tanks, 102 to ships.
   - Beware: Its price, artillery in numbers, lightning, and too little power.
   - Ebb: Holds a ramp alone against a few tanks. Flood: Its guns reach ships near the shore.
+- **Shield Bearer.** Walks in front with a tall shield. Friends within 13 m behind take only a third of what comes from the front.
+  - Riot gun: 44 he every 1.3 s, 32 m. Damage a second: 34 to infantry, 25 to light vehicles, 17 to tanks, 25 to ships.
+  - Beware: Shots from the side and from behind, bombs, rockets and mortars from above, and flames.
+  - Ebb: Leads soldiers over the open flats. Flood: Holds the shore for those who shoot over the shield.
 
 ### Pakistan
 
@@ -389,6 +434,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Markhor** | 1,200 | 17 s | 620 light | 8.5 m/s | 110 m | War Hangar | Radar Uplink |
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
+| **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
 
 - **Markhor.** Pakistan's own launcher, named after its wild goat with the great horns. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
   - Shield missiles: 62 x 4 ap every 3 s, 65 m. Damage a second: 83 to aircraft.
@@ -397,6 +443,10 @@ What a country has besides that of its union, or instead of it. Where a building
 - **Crystal Spire.** Rock salt that grows and glows. It slows every enemy within 38 m and gives a third of each hit back. It heals, but it has no gun.
   - Beware: Weapons that shoot from more than 62 m away.
   - Ebb: Slow tanks stay on the flats longer, and the sea comes back. Flood: Slows ships and swimmers near the shore as well.
+- **Summit Guard.** Mountain soldiers. They climb cliffs, and whoever they hit is marked: everybody hits it a quarter harder for 6 seconds.
+  - Marking rifles: 44 bullet every 1.6 s, 64 m. Damage a second: 28 to infantry, 16 to light vehicles, 7 to tanks, 7 to ships, 28 to aircraft.
+  - Beware: A close fight.
+  - Ebb: Sit on a cliff and mark what crosses the flats. Flood: Mark ships for the guns behind them.
 
 ### Ukraine
 
@@ -404,6 +454,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 700 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
+| **Wind Rider** | 450 | 10 s | 400 infantry | 9.5 m/s | 90 m | Barracks | — |
 
 - **Steppe Raider.** Ukraine's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
   - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
@@ -414,6 +465,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Lightning: 115 energy every 2.6 s, 66 m. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
   - Beware: Artillery. It stands high and breaks easily.
   - Ebb: Sees far over the dry flats. Flood: Stands well on sea legs, and sees ships from far away.
+- **Wind Rider.** Two soldiers on electric bikes. Very fast. They throw charges while they ride by and never stop for it.
+  - Thrown charge: 100 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 38 to infantry, 29 to light vehicles, 19 to tanks, 29 to ships.
+  - Beware: Turrets, and woods and mud that slow them.
+  - Ebb: Their time: over the hard sand to where nobody guards. Flood: Push their bikes through the water, slowly.
 
 ### Russia
 
@@ -421,6 +476,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Furnace** | 1,200 | 20 s | 1,250 heavy | 6 m/s | 75 m | War Hangar | Radar Uplink |
 | **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
+| **Frost Walker** | 550 | 12 s | 440 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 
 - **Furnace.** Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
@@ -430,6 +486,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Stream of cold: 22 energy every 0.5 s, 48 m, 4 m blast. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
   - Beware: Whoever shoots from further than 48 m, and aircraft.
   - Ebb: Whoever freezes on the flats waits there for the sea. Flood: Reaches hovercraft and ships that come close.
+- **Frost Walker.** A suit against any winter and a gun of cold. Slows and freezes, and walks over water that freezes under his feet.
+  - Gun of cold: 19 energy every 0.5 s, 32 m, 3.5 m blast. Damage a second: 28 to infantry, 38 to light vehicles, 48 to tanks, 38 to ships.
+  - Beware: Fire and snipers.
+  - Ebb: Freezes tanks on the flats until the sea comes. Flood: Walks over the sea as over land, and shoots there.
 
 ### China
 
@@ -437,6 +497,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Carrier Hunter** | 1,300 | 20 s | 620 light | 7.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Firework Battery** | 900 | 15 s | 1,400 heavy | — | 85 m | Command Bastion | Drill Hall |
+| **Thunder Drummer** | 600 | 12 s | 280 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
 
 - **Carrier Hunter.** China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
   - Hypersonic missile: 780 ap every 12 s, 35 to 135 m. Damage a second: 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -446,6 +507,9 @@ What a country has besides that of its union, or instead of it. Where a building
   - Firework rockets: 26 x 16 he every 9 s, 8 to 82 m, 3.5 m blast. Damage a second: 46 to infantry, 35 to light vehicles, 23 to tanks, 35 to ships, 28 to aircraft.
   - Beware: One strong tank: each rocket is weak. Lasers stop some of them.
   - Ebb: Finds soldiers on the open flats. Flood: Little against ships. Keeps drones away.
+- **Thunder Drummer.** Great drums on his back. Friends within 26 m walk a quarter faster and shoot a quarter faster.
+  - Beware: He has no weapon. Whoever gets him ends the music.
+  - Ebb: Brings the tanks over the flats in time. Flood: Stands behind the guns at the shore.
 
 ### Egypt
 
@@ -453,6 +517,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Crossing Rig** | 750 | 16 s | 800 light | 8 m/s | 80 m | War Hangar or Naval Yard | — |
 | **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
+| **Sand Conjurer** | 600 | 12 s | 190 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 
 - **Crossing Rig.** Egypt's own floating engineers. Repairs and captures like a crew on foot, crosses any water, and lays floats: tanks beside it ride out the Flood as long as it stands still.
   - F, Field Workshop: Repairs everything near for 8 seconds.
@@ -462,6 +527,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Burning mirror: 24 energy every 0.5 s, 80 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
   - Beware: Many small targets, and a loss of power.
   - Ebb: Sees tanks long before they are near. Flood: Sees a fleet from far away and burns the first ship.
+- **Sand Conjurer.** A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
+  - F, Sandstorm: Raises a storm that hides everybody near for 18 seconds.
+  - Beware: Whoever is inside the storm already. He has no weapon.
+  - Ebb: On dry ground the storm is 28 m wide. Flood: Over water there is little sand: the storm is only half as wide.
 
 ### North Korea
 
@@ -469,6 +538,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sea Tigers** | 650 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
+| **Mole** | 500 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 
 - **Sea Tigers.** North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
   - Boarding guns and charges: 81 he every 1.2 s, 46 m. Damage a second: 68 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
@@ -479,6 +549,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - 105 mm gun: 150 ap every 2.3 s, 64 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
   - Beware: Engineers, and shells from far away.
   - Ebb: Soldiers get to the edge of the flats at once. Flood: Soldiers get from one side to the other under the sea.
+- **Mole.** Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
+  - Digging charge: 105 he every 2 s, 24 m, 3 m blast. Damage a second: 52 to infantry, 39 to light vehicles, 26 to tanks, 39 to ships.
+  - Beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
+  - Ebb: Digs under the dry flats to the other side. Flood: The sea stops him: he does not dig under water.
 
 ### Iran
 
@@ -486,6 +560,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Drone Truck** | 850 | 14 s | 460 light | 10.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Falcon Loft** | 1,200 | 18 s | 1,300 heavy | — | 95 m | Command Bastion | Foundry |
+| **Falconer** | 600 | 12 s | 280 infantry | 3.8 m/s | 120 m | Barracks | Radar Uplink |
 
 - **Drone Truck.** Iran's own truck. Launches four small drones that dive at one target, over cliffs and houses.
   - Attack drones: 118 x 4 he every 7 s, 14 to 88 m. Damage a second: 67 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
@@ -495,3 +570,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Falcon drones: 80 x 5 he every 9 s, 95 m. Damage a second: 44 to infantry, 33 to light vehicles, 22 to tanks, 33 to ships, 27 to aircraft.
   - Beware: Lasers, jamming, and enemies in numbers while the drones load.
   - Ebb: Its drones find everybody on the flats. Flood: The sea does not matter to its drones.
+- **Falconer.** A robot falcon on her arm. It strikes 74 m away and comes back, and she calls enemy drones within 62 m to her side.
+  - Robot falcon: 150 he every 5 s, 74 m. Damage a second: 30 to infantry, 22 to light vehicles, 15 to tanks, 22 to ships, 18 to aircraft.
+  - Beware: Rifles, when the falcon is away.
+  - Ebb: Sees far over the flats. Flood: Her falcon does not mind the sea.

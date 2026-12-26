@@ -124,6 +124,18 @@ Since the big arsenal each country also has **a defence of its own**, which come
 | Pakistan | Crystal Spire: slows, pays hits back | North Korea | Tunnel Gun: two of them are joined |
 | Ukraine | Windmill Coil: lightning, makes its own power | Iran | Falcon Loft: drones that come home |
 
+And **a warrior of its own,** a soldier or two who can do what nobody else can.
+
+| Country | Warrior | Country | Warrior |
+| --- | --- | --- | --- |
+| United States | Exo Ranger: walking armour that leaps over cliffs | Russia | Frost Walker: walks over the sea, freezes |
+| France | Blade Dancer: a fencer with a blade of light | China | Thunder Drummer: all near him are faster |
+| Germany | Shield Bearer: covers who walks behind him | Egypt | Sand Conjurer: a storm that hides an army |
+| Pakistan | Summit Guard: climbs, and marks targets | North Korea | Mole: comes up behind the lines |
+| Ukraine | Wind Rider: throws charges from an electric bike | Iran | Falconer: a robot falcon that calls enemy drones |
+
+They are heroes of the stage, of the workshop and of the mountains, none of them of a religion or of a real army. The magicians are entertainers.
+
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.
 
 **Air defence against a strike.** In the last moment before a missile hits, each Skyguard Battery and armed ship that reaches the target has a chance of 9% to stop it, and each Markhor 35%, together never more than 70%. That holds for the nuclear missile and the Force de Frappe. Against the many rockets of the Dragon Rain each gun is half as good. Rods from orbit are too fast.
