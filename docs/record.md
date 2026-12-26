@@ -7,8 +7,8 @@ Every match that you play to its end is saved on your computer. The page YOUR RE
 - A match that somebody won. The player must have played it: a match of two computers does not count.
 - With more than two teams: when your team is out while others play on, the match is lost and saved at that moment, once, whether you then watch or leave. As long as an ally fights on, nothing is decided.
 - A match that you leave or start again does not count, not as lost either.
-- "New best" on the result compares only what can be compared: the time of a win is measured against wins of the same kind of match, on the same map, against computers of the same levels, with as many players, and with the same rules for money and the sea. A second less is better, a part of a second is not.
-- "New best" also says your first win, your first win at a level, and a row of three or more wins that is longer than every row before.
+- "New record" on the result compares only what can be compared: the time of a win is measured against wins of the same kind of match, on the same map, against computers of the same levels, with as many players, and with the same rules for money and the sea. A second less is better, a part of a second is not.
+- "New record" also says your first win, your first win at a level, and a row of three or more wins that is longer than every row before.
 - A match that was [saved and loaded](saves.md#what-counts) counts once: its first end is the one that counts. If you went back to an earlier moment it sets no best time.
 - Time is the time of the match. Pauses do not count, and the game speed changes nothing.
 - The favourite country is the one you played most. Of two equal ones it is the one you played last.

@@ -3,7 +3,8 @@ Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/
 "Surf Shimmy", "Happy Bee - Surf", "Surf Inspector", "Kool Kats", "Hotrock", "Ready Aim Fire", "Volatile Reaction", "The Curtain Rises", "Hero Down"
 Changed for the game: volume, tone of the battle tracks, trimmed ends, some tracks shortened or rearranged.
 
-Sound effects built from recordings in the Sonniss GDC Game Audio Bundles (sonniss.com).
+Made for this game with OpenAI sound generation.
+Gulls, radio and room: Sonniss GDC Game Audio Bundles (sonniss.com).
 
 Unit and announcer voices are computer-made with Kokoro-82M by hexgrad (Apache License 2.0).
 Enemy commanders: made for this game with OpenAI sound generation.

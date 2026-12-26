@@ -39,8 +39,9 @@ Measured on four slow processors, other work beside it:
 | Wadden Sea, 2 computers, 12 minutes | 30 ms | 0.3 s | 1.3 s |
 | Nile Delta, 6 computers, 25 minutes | 36 ms | 0.4 s | 6.5 s |
 | The largest map (2 km), 2 computers, 2 minutes | 45 ms | 2.6 s | not measured |
+| The largest map, 8 computers, 14 minutes, about 1,800 units and buildings | 250 ms | 1.1 s | not measured |
 
-Saving runs beside the drawing. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: RESULT_HERE
+Saving runs beside the drawing, between two steps of the match. So the picture never stops, but in the largest match all units stand still for a quarter of a second while it is saved. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: 36 matches with 2 to 8 players on all maps, each played on for up to 5 minutes, were the same as their loaded copies in every field. Loading takes as long as starting that match: at most 1.7 seconds, except for the large practice map without bases, where a new match takes more than half a minute too. The game does not offer that one.
 
 We save the whole state, and the orders of the match are a part of it (`Match.Log`). The bad side of the first way is gone, because nobody lists the fields: the program finds them.
 
@@ -92,7 +93,7 @@ Rules that this needs:
 | Picture | For the list |
 | Sum | The list reads only up to here |
 | Match and screen, packed | |
-| Seal | Made with 32 bytes that were drawn by chance on this computer (`saves/key`). It says whether the save is from here, and it says nothing about you. Whoever takes the whole folder to a new computer takes his seal along |
+| Seal | Made with 32 bytes that were drawn by chance on this computer (`saves/key`). It says whether the save is from here, and it says nothing about you. Whoever takes the whole folder to a new computer takes their seal along |
 | Sum of everything | Always the last 32 bytes, in every version |
 
 | What happens | What the game does |

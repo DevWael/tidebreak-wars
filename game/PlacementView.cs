@@ -130,11 +130,12 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
         string no = Battle.PlaceState switch
         {
-            Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "The ground is not level", Site.Taken => "Something stands here",
+            Site.Fine => "", Site.Unseen => "Nobody has seen this place", Site.TooFar => "Too far from the base", Site.Uneven => "Too steep, or half in the water", Site.Taken => "Something stands here: a building, a wood or an enemy",
             Site.OnRamp => "This would block the way up", Site.NearVent => "Too near to the vent", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => Battle.Tides.Still ? "Needs deep water" : "Needs water that is deep at every tide",
             Site.NeedsLegs => "Needs sea legs here", Site.OnIce => Battle.Tides.Still ? "Nothing can be built on sea ice" : "The ice would break under it", Site.UnderWater => "Under water now. Build it at Ebb, or on sea legs", Site.NeedsLand => "Tanks could not drive out here", Site.ShutsIn => "This would shut somebody in", Site.NoMoney => "Not enough for the sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
+        else if (OwnUnitsUnder(type)) Say("Your units make room", Ink);
         // What the ground is only matters when legs or the tide could still make it a good place.
         if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
         int cost = Battle.Match.LegsCost(Battle.Player, type.Index);
@@ -157,6 +158,15 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             Said += text + "\n";
             at.Y += 26;
         }
+    }
+
+    private bool OwnUnitsUnder(UnitType type)
+    {
+        Snapshot now = Battle.Now;
+        Vector3 middle = Battle.GroundOf(Battle.PlaceCell);
+        for (int i = 0; i < now.Count; i++)
+            if (now.Alive[i] && now.Team[i] == Battle.Side && now.Kind[i] is not (Mover.Fixed or Mover.Air) && Math.Abs(now.Place[i].X - middle.X) < type.Wide && Math.Abs(now.Place[i].Z - middle.Z) < type.Deep) return true;
+        return false;
     }
 
     /// <summary>How long the water keeps a building here from working in each cycle: until the last of its cells is free again.</summary>
