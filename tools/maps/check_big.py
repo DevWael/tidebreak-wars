@@ -37,6 +37,7 @@ LEVEL_ROOM = 15000          # m2 that never flood within 130 m: the command and 
 BUILDINGS = 12              # that many must really find a place beside the command, big ones too
 YARD_WALL = 90              # m from the walls of the command to the yard: the command builds no further
 RAMP_WIDE = 34              # m: two columns of tanks pass each other (docs/maps.md). One cell of 2 m less is forgiven, because slanting edges make steps
+GUARD = 70                  # m: what the first turret reaches, and it stands at the front (weapons.csv, twin-lance). Every way of tanks into the base passes within its reach, or a start loses to whoever comes the other way: seen on Storm Coast, 3 to 17
 WAYS = 2                    # into every base, or one turret and one mine close it for good
 STILL_VENTS = 2            # own vents that work for each start in a match whose sea never moves: with fewer nobody can pay for an army
 HIDDEN = 10                 # percent of the last way (60 to 150 m away) that the command does not see, on one way at least. It sees all ground up to 9 m above its own, so that takes a hill or a rock. The maps for two have 2 to 6%
@@ -484,7 +485,7 @@ class Check:
 
     def run(self):
         self.measure()
-        for part in (self.form, self.bases, self.ways_in, self.between, self.still, self.wealth, self.ships, self.walls, self.sites, self.look, self.places):
+        for part in (self.form, self.bases, self.guard, self.ways_in, self.between, self.still, self.wealth, self.ships, self.walls, self.sites, self.look, self.places):
             part()
         return self
 
@@ -569,6 +570,30 @@ class Check:
         self.say.each("town", bad["town"], f"{BUILDINGS} more buildings with their streets fit beside every command")
         self.say.each("harbour", bad["harbour"], f"the yard stands in deep water {' '.join(told['harbour'])} m from the command (at most {YARD_WALL}), joined to the open sea at every tide")
         self.say.each("front", bad["front"], f"a turret stands at the front, {' '.join(told['front'])} m from the command")
+
+    def guard(self):
+        """How far from its front the ways of all other starts lead into a base."""
+        land, bad, told = self.land, [], []
+        for n in self.main:
+            home, front, most = self.starts[n]["land"], self.starts[n]["front"], 0
+            for phase in range(len(PHASES)):
+                closed = land.closed(TANK, phase)
+                if closed.flat[self.homes[n]]:
+                    continue
+                for other in self.main:
+                    way = np.array(land.trail(TANK, phase, self.starts[other]["land"], self.homes[n])) if other != n else []
+                    if len(way) < 2:                        # the sea is in between
+                        continue
+                    x, z = way % land.wide * 2 + 1, way // land.wide * 2 + 1
+                    out = np.hypot(x - home[0], z - home[1]) > 45           # nearer than that, it is too late anyway
+                    far = float(np.hypot(x - front[0], z - front[1])[out].min()) if out.any() else 0
+                    if far > max(most, GUARD):
+                        worst = f"start {n + 1}: tanks from start {other + 1} pass the front at {far:.0f} m at {PHASES[phase][0]}"
+                    most = max(most, far)
+            told.append(f"{most:.0f}")
+            if most > GUARD:
+                bad.append(worst)
+        self.say.each("guard", bad, f"every way of tanks into a base passes its front within reach of a turret, at {' '.join(told)} m (at most {GUARD})")
 
     def open_sea(self):
         """The largest water that is deep at every tide."""
@@ -1409,6 +1434,7 @@ BROKEN = [
     ("a base full of houses", "town", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (g.home < 80) & (g.home > 20) & (np.abs(g.v) % 16 < 4), g.kinds.index("block")))),
     ("only one way into a base", "ways in", spoil(lambda h, k, p, g: _fence(h, k, g))),
     ("a front on a slope", "front", spoil(lambda h, k, p, g: _move(p["starts"][1], "front", g.spot(1, g.ring - 82, 0)))),
+    ("a front behind the command", "guard", spoil(lambda h, k, p, g: _move(p["starts"][1], "front", g.spot(1, g.ring + 58, 0)))),
     ("reeds around one base", "neighbours", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
     ("reeds around one base, for the fort", "fortress", spoil(lambda h, k, p, g: _set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")))),
     ("a poor and slow place", "score", spoil(lambda h, k, p, g: (_set(k, (g.piece == 1) & (h < 3) & (h > 0), g.kinds.index("reeds")), [_move(v, "places", [g.spot(0, g.ring - 20 - 30 * n, 20 - 40 * n)]) for n, v in enumerate(p["vents"][4:7])]) and None)),
