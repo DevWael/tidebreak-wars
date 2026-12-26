@@ -264,7 +264,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "graphics", "video", "sound", "gameplay", "controls", "loading", "opponent", "rules", "orders", "fixed"];
 
     internal void Preview(string name)
     {
@@ -282,6 +282,11 @@ public partial class Main : Node
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
+            case "medals": SampleRecord.Use(SampleRecord.SomeMedals()); ShowRecord(true); break;
+            case "medals-empty": SampleRecord.Use(); ShowRecord(true); break;
+            case "medals-all": SampleRecord.Use(SampleRecord.AllMedals()); ShowRecord(true); break;
+            case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
+            case "medal-art": Show(new MedalSheet()); break;
             case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
@@ -303,13 +308,23 @@ public partial class Main : Node
         Show(credits, ShowHome);
     }
 
-    /// <summary>All finished matches, counted.</summary>
-    internal void ShowRecord()
+    /// <summary>All finished matches, counted, and the medals.</summary>
+    internal void ShowRecord() => ShowRecord(false);
+
+    private void ShowRecord(bool medals)
     {
-        var record = new RecordScreen();
+        var record = new RecordScreen(medals);
         record.Closed += ShowHome;
         record.Play += ShowStart;
         Show(record, ShowHome);
+    }
+
+    /// <summary>For development pictures and the self-test: the result of the match that is over, with other news.</summary>
+    internal void PreviewResult(Best[] news, Medal[] medals)
+    {
+        var result = new ResultScreen(_battle!, news, medals);
+        result.Home += ShowHome;
+        Show(result);
     }
 
     private void ShowPause()
@@ -376,12 +391,12 @@ public partial class Main : Node
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
             $"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? "vents only" : "with bases")}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? "your own mix"} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.";
         SaveMatch(battle, facts);
-        Best[] news = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        (Best[] news, Medal[] medals) = Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle, news);
+            var result = new ResultScreen(battle, news, medals);
             result.Again += LoadMatch;
             result.Harder += () => { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); };
             result.Home += ShowHome;
