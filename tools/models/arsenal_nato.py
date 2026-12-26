@@ -19,15 +19,15 @@ def optic(s):
     """The great lens: rings of cut glass, nearly white in the middle and deep blue at the rim."""
     far = np.hypot(s.P[..., 0], s.P[..., 1] - 9.3) / 1.5
     cut = 0.5 + 0.5 * np.cos(far * 1.5 / 0.21 * 2 * np.pi)
-    core = smooth(0.62, 0.0, far)
-    colour = np.array([0.05, 0.26, 0.62]) * (0.55 + 0.6 * cut)[..., None] * (1 - core[..., None]) + np.array([0.72, 0.93, 1.0]) * core[..., None]
-    return colour, 0.08, 0.2, 0.16 + 0.50 * core + 0.12 * cut, 0.02 * cut
+    core = smooth(0.80, 0.10, far)
+    colour = np.array([0.13, 0.46, 0.88]) * (0.62 + 0.5 * cut)[..., None] * (1 - core[..., None]) + np.array([0.72, 0.93, 1.0]) * core[..., None]
+    return colour, 0.08, 0.2, 0.24 + 0.42 * core + 0.14 * cut, 0.02 * cut
 
 
 def prism(s):
     """Cut glass that glows blue-white, brighter towards its edges."""
     edge = smooth(0.10, 0.0, s.edge)
-    return np.array([0.30, 0.66, 0.98]) * (0.62 + 0.4 * noise(s.P, 0.5, 21))[..., None] * (1 - 0.7 * edge[..., None]) + np.array([0.8, 0.95, 1.0]) * 0.7 * edge[..., None], 0.1, 0.1, 0.34 + 0.35 * edge, 0
+    return np.array([0.16, 0.52, 0.95]) * (0.62 + 0.4 * noise(s.P, 0.5, 21))[..., None] * (1 - 0.6 * edge[..., None]) + np.array([0.75, 0.93, 1.0]) * 0.6 * edge[..., None], 0.1, 0.1, 0.26 + 0.30 * edge, 0
 
 
 def field(s):
@@ -49,20 +49,24 @@ def cell(s):
     return colour, 0.25, 0.3, 0.10 + 0.24 * light + 0.40 * core, 0.01 * fin
 
 
-def salt(s):
+def salt(s, light=(0.97, 0.42, 0.24), dark=(0.86, 0.22, 0.07)):
     """Rock salt: pink and orange in uneven bands, cloudy, with a warm light inside that is strongest near its root."""
     along = s.b / max(s.high, 0.1)
     band = noise(np.stack([s.b * 0.8 + 0.25 * s.a, s.b * 0 + 7, s.b * 0], -1) + s.P * 0.12, 0.8, 23)
     cloud = noise(s.P, 0.55, 24, 4)
     deep = smooth(0.32, 0.68, 0.6 * band + 0.4 * cloud)
-    colour = np.array([1.0, 0.45, 0.33]) * (1 - deep[..., None]) + np.array([0.94, 0.27, 0.10]) * deep[..., None]
+    colour = np.array(light) * (1 - deep[..., None]) + np.array(dark) * deep[..., None]
     vein = 1 - smooth(0.006, 0.03, np.abs(noise(s.P * [1, 0.6, 1], 0.9, 26, 3) - 0.5))
     edge = smooth(0.09, 0.0, s.edge)
     # Each face catches the light in its own way.
-    face = 0.74 + 0.30 * abs(float(np.mean(s.N[0])) * 0.8 + float(np.mean(s.N[2])) * 0.6) + 0.12 * float(np.mean(s.N[2]))
-    colour = colour * ((0.72 + 0.35 * cloud) * face * (1.05 - 0.22 * along))[..., None]
+    face = 0.62 + 0.38 * abs(float(np.mean(s.N[0])) * 0.8 + float(np.mean(s.N[2])) * 0.6) + 0.12 * float(np.mean(s.N[2]))
+    colour = colour * ((0.72 + 0.35 * cloud) * face * (1.08 - 0.40 * along))[..., None]
     white = np.clip(0.55 * edge + 0.25 * vein, 0, 1)[..., None]
     return colour * (1 - white) + np.array([1.0, 0.72, 0.52]) * white, 0.22, 0.0, 0.13 + 0.20 * (1 - along) * (0.5 + cloud) + 0.10 * edge, 0.02 * vein + 0.01 * cloud
+
+
+def rose(s):
+    return salt(s, (0.98, 0.44, 0.42), (0.90, 0.25, 0.27))
 
 
 def brine(s):
@@ -121,7 +125,7 @@ def cloth_team(s):
     """Sailcloth, dyed, with seams across it."""
     fold = noise(s.P, 0.5, 37)
     seam = lines(s.b, 0.62, 0.02)
-    return np.array([0.86, 0.86, 0.86]) * (0.74 + 0.36 * fold)[..., None] * (1 - 0.3 * seam)[..., None], 0.95, 0.0, 0, 0.02 * fold
+    return np.array([1.0, 1.0, 1.0]) * (0.84 + 0.20 * fold)[..., None] * (1 - 0.3 * seam)[..., None], 0.95, 0.0, 0, 0.02 * fold
 
 
 def rust_wire(s):
@@ -130,7 +134,7 @@ def rust_wire(s):
     return np.array([0.36, 0.34, 0.31]) * (0.25 + 0.85 * wire)[..., None] * (0.8 + 0.4 * noise(s.P, 0.5, 38))[..., None], 0.5, 0.5, 0, 0.04 * wire
 
 
-for paint in (optic, prism, field, cell, salt, brine, carved, planks, timber, shingle, shingle_team, cloth_team, rust_wire):
+for paint in (optic, prism, field, cell, salt, rose, brine, carved, planks, timber, shingle, shingle_team, cloth_team, rust_wire):
     setattr(Finish, paint.__name__, staticmethod(paint))
 
 
@@ -171,6 +175,18 @@ def bent(m, points, side, wide, deep, material, crease=30, coarse=None, ends=Tru
         m.face(rows[0][::-1], material)
 
 
+def soft(points, count):
+    """More points on a smooth line through these ones."""
+    p = np.asarray(points, float)
+    p = np.concatenate([2 * p[:1] - p[1:2], p, 2 * p[-1:] - p[-2:-1]])
+    made = []
+    for t in np.linspace(0, len(p) - 3, count):
+        n = min(int(t), len(p) - 4)
+        u, (a, b, c, d) = t - n, p[n:n + 4]
+        made.append(0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3))
+    return np.array(made)
+
+
 def crystal(m, radius, high, tip, material, sides=6, foot=0.8, seed=0, lean=0.0):
     """A crystal that stands on y = 0: uneven sides, a point that is cut on a slant."""
     r = np.random.default_rng(seed)
@@ -204,14 +220,14 @@ def lens_tower():
     m = Fine(1024, 31)
     m.slab(ring(8, 3.2, np.pi / 8), 0, 0.4, "concrete", bevel=0.05)
     m.lathe([0, 0, 0], [(2.35, 0.4), (2.35, 0.78), (2.15, 0.86)], ["gun", "team"], 24)
-    shaft = [(2.15, 0.86), (1.72, 1.45), (1.38, 2.2), (1.14, 3.2), (0.98, 4.5), (0.93, 5.3)]
+    shaft = [(2.15, 0.86), (1.50, 1.25), (1.12, 1.9), (0.88, 2.9), (0.76, 4.2), (0.72, 5.3)]
     m.lathe([0, 0, 0], shaft, "enamel", 24)
-    m.lathe([0, 0, 0], [(0.93, 5.3), (0.93, 5.85)], "team", 24)
-    m.lathe([0, 0, 0], [(0.93, 5.85), (1.15, 6.15), (1.75, 6.5), (1.95, 6.6), (1.95, 6.85), (1.88, 6.92)], ["enamel", "enamel", "team", "team", "team"], 24, cap="antiskid")
+    m.lathe([0, 0, 0], [(0.72, 5.3), (0.72, 5.85)], "team", 24)
+    m.lathe([0, 0, 0], [(0.72, 5.85), (1.00, 6.15), (1.75, 6.5), (1.95, 6.6), (1.95, 6.85), (1.88, 6.92)], ["enamel", "enamel", "team", "team", "team"], 24, cap="antiskid")
     wide = lambda y: np.interp(y, [p[1] for p in shaft], [p[0] for p in shaft])
     for n in around(m, 4, np.pi / 4):
         with m.same("buttress"):
-            bent(m, [[0, 0.4, 2.55], [0, 1.4, 2.12], [0, 2.5, 1.55], [0, 4.3, 1.02]], [1, 0, 0], [0.34, 0.30, 0.24, 0.16], [0.75, 0.62, 0.48, 0.20], "pale")
+            bent(m, [[0, 0.4, 2.55], [0, 1.3, 1.98], [0, 2.4, 1.32], [0, 4.3, 0.80]], [1, 0, 0], [0.34, 0.30, 0.24, 0.16], [0.75, 0.62, 0.48, 0.20], "pale")
             with m.only(0, 2):
                 m.box([0, 0.5, 2.55], [0.6, 0.22, 0.75], "gun", bevel=0.03)
     for n in around(m, 4):
@@ -221,7 +237,7 @@ def lens_tower():
             for x, out, paint in ((0.13, 0.015, "gun"), (0.065, 0.035, "blue_glow")):
                 m.sheet([[[-x, y, wide(y) + out], [x, y, wide(y) + out]] for y in heights], paint, coarse=(range(5), range(2)))
     with m.only(0, 2):
-        m.box([0, 1.15, 2.05], [0.95, 1.5, 0.8], "enamel", "team", bevel=0.05, taper=(0.9, 0.75), shift=(0, -0.1))
+        m.box([0, 1.15, 1.95], [0.95, 1.5, 1.0], "enamel", "team", bevel=0.05, taper=(0.9, 0.75), shift=(0, -0.1))
         m.box([0, 1.02, 2.43], [0.56, 1.05, 0.10], "gun", bevel=0.02, shift=(0, -0.06))
         m.box([0, 0.48, 2.68], [0.8, 0.16, 0.4], "hazard")
     # Condensers on the pad, with cables to the foot.
@@ -231,7 +247,7 @@ def lens_tower():
                 m.lathe([x, 0.4, 2.62], [(0.26, 0), (0.26, 0.14), (0.22, 0.17), (0.22, 0.72), (0.26, 0.75), (0.26, 0.90), (0.12, 0.98)], ["gun", "gun", "coil", "gun", "team", "team"], 10, cap="gun")
             with m.only(0, 1):
                 m.tube([-0.36, 1.41, 2.62], [0.36, 1.41, 2.62], 0.045, "copper", 6)
-                m.hose([[0, 1.41, 2.62], [0, 1.50, 2.35], [0, 1.35, 2.05], [0, 1.2, 1.85]], 0.06, "rubber", 6)
+                m.hose([[0, 1.41, 2.62], [0, 1.50, 2.35], [0, 1.35, 1.95], [0, 1.15, 1.55]], 0.06, "rubber", 6)
     parts.ladder(m, [0, 0.9, -2.2], [0, 6.6, -1.98], 0.42)
     with m.only(0):
         for y in np.linspace(2.4, 5.8, 5):
@@ -269,7 +285,7 @@ def lens_tower():
         with at(m, 0, y, 0, roll=t - np.pi / 2), m.same("crown prism"):
             with m.only(0, 2):
                 m.box([0, 1.90, 0], [0.34, 0.24, 0.34], "gun", bevel=0.03, taper=(0.7, 0.7))
-            foot, belly, tip = [[0, 1.98, 0]], [[a * 0.2, 2.30, b * 0.2] for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))], [0, 2.86, 0]
+            foot, belly, tip = [[0, 1.98, 0]], [[a * 0.25, 2.36, b * 0.25] for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))], [0, 3.05, 0]
             for n in range(4):
                 a, b = belly[n], belly[(n + 1) % 4]
                 m.face([a, b, tip], "prism")
@@ -296,7 +312,7 @@ def shield_dome():
     for n in around(m, 8, np.pi / 8):
         path = [[0.55 * (y - 1.2) / 4.4 * 1.5, y, r] for y, r in ((1.2, 2.95), (2.0, 3.30), (3.0, 3.42), (4.0, 3.22), (4.9, 2.78), (5.65, 2.15))]
         with m.same("fin"):
-            bent(m, path, [1, 0, -0.25], [0.26, 0.26, 0.24, 0.22, 0.18, 0.10], [1.05, 1.0, 0.92, 0.80, 0.62, 0.25], "enamel", coarse=(0, 2, 4, 5))
+            bent(m, soft(path, 12), [1, 0, -0.25], soft([0.26, 0.26, 0.24, 0.22, 0.18, 0.10], 12), soft([1.05, 1.0, 0.92, 0.80, 0.62, 0.25], 12), "enamel", coarse=(0, 4, 8, 11))
             with m.only(0, 2):
                 # Its inner edge glows, and its back is painted.
                 shift = lambda d: [[p[0], p[1], p[2] + d * k] for p, k in zip(path, (1.05, 1.0, 0.92, 0.80, 0.62, 0.25))]
@@ -317,7 +333,7 @@ def shield_dome():
     with m.only(0, 2):
         m.box([0, 0.86, 3.55], [1.15, 0.92, 0.55], "enamel", "team", bevel=0.05, taper=(0.92, 0.8))
         m.box([0, 0.80, 3.80], [0.62, 0.74, 0.08], "gun", bevel=0.02)
-    lampposts(m, ring(8, 3.98, 0.24), 0.4, "pad lamp")
+    lampposts(m, ring(8, 3.82, 0.24), 0.4, "pad lamp")
     # The spindle and the crown.
     with m.only(0, 2):
         m.lathe([0, 3.25, 0], [(0.62, 0), (0.55, 0.22), (0.24, 0.40), (0.20, 1.6)], ["gun", "pale", "steel"], 14)
@@ -363,10 +379,14 @@ def harpoon_pier():
             m.box([x, 1.66, z], [w, 0.14, d], "hazard")
     for n in around(m, 4, np.pi / 4):
         with m.same("leg"):
-            m.tube([0, -4.0, 5.25], [0, 3.0, 5.25], 0.40, "steel", 14)
+            m.tube([0, -4.0, 5.25], [0, 2.4, 5.25], 0.40, "steel", 14, ends=False)
+            m.tube([0, 2.4, 5.25], [0, 3.7, 5.25], 0.40, "yellow", 14)
+            with m.only(0, 1):
+                for x in (-0.36, 0.36):
+                    m.box([x, 0.9, 5.25], [0.16, 5.2, 0.14], "gun")
             with m.only(0, 2):
                 m.lathe([0, 1.6, 5.25], [(0.66, 0), (0.66, 0.16), (0.56, 0.20), (0.56, 0.78), (0.44, 0.88)], ["gun", "gun", "yellow", "yellow"], 14)
-                m.lathe([0, 3.0, 5.25], [(0.44, -0.12), (0.44, 0.06), (0.2, 0.16)], "yellow", 14, cap="lamp")
+                m.lathe([0, 3.7, 5.25], [(0.44, -0.12), (0.44, 0.06), (0.2, 0.16)], "yellow", 14, cap="lamp")
                 m.lathe([0, 0.55, 5.25], [(0.42, -0.2), (0.62, 0.3), (0.62, 0.55)], "gun", 14)
             with m.only(0):
                 for y in np.linspace(-0.9, 0.3, 4):
@@ -516,7 +536,7 @@ def pulse_array():
                 m.box([0, 0.72, 3.62], [1.1, 0.64, 0.6], "pale", "grille", bevel=0.04)
                 with m.only(0, 1):
                     m.hose([[0.3, 0.85, 3.4], [0.3, 1.25, 3.3], [0.3, 1.5, 2.95], [0.3, 1.5, 2.5]], 0.07, "rubber", 6)
-    lampposts(m, ring(8, 3.95, 0.12), 0.4, "pad lamp")
+    lampposts(m, ring(8, 3.80, 0.12), 0.4, "pad lamp")
     m.lathe([0, 2.2, 0], [(1.85, 0), (1.85, 0.16), (1.72, 0.18), (1.72, 0.32)], ["gun", "gun", "blue_glow"], 28)
     m.part = 1
     m.lathe([0, 2.52, 0], [(1.95, 0), (1.95, 0.28), (1.80, 0.36)], ["enamel", "gun"], 28, cap="antiskid")
@@ -811,10 +831,10 @@ def crystal_spire():
     # Pipes bring the brine from the four sides, through a valve each.
     for n in around(m, 4):
         with m.same("brine pipe"), m.only(0, 2):
-            m.hose([[0, 0.55, 2.94], [0, 0.72, 2.92], [0, 1.45, 2.90], [0, 1.85, 2.80], [0, 1.95, 2.55], [0, 1.85, 2.28], [0, 1.6, 2.1]], 0.12, "copper", 8)
-            m.tube([0, 0.42, 2.72], [0, 0.42, 2.98], 0.22, "gun", 10)
+            m.hose([[0, 0.55, 2.86], [0, 0.72, 2.86], [0, 1.45, 2.86], [0, 1.85, 2.78], [0, 1.95, 2.55], [0, 1.85, 2.28], [0, 1.6, 2.1]], 0.12, "copper", 8)
+            m.tube([0, 0.42, 2.72], [0, 0.42, 2.95], 0.22, "gun", 10)
             with m.only(0, 1):
-                m.lathe([0, 1.0, 2.91], [(0.12, 0), (0.17, 0.02), (0.17, 0.10), (0.12, 0.12)], "gun", 10)
+                m.lathe([0, 1.0, 2.86], [(0.12, 0), (0.17, 0.02), (0.17, 0.10), (0.12, 0.12)], "gun", 10)
                 m.tube([0, 1.95, 2.55], [0, 2.20, 2.55], 0.03, "gun", 6, ends=False)
                 with at(m, 0, 2.2, 2.55):
                     for t in np.arange(8) * np.pi / 4:
@@ -826,7 +846,7 @@ def crystal_spire():
              (0.85, 1.25, 0.5, 0.48, 0.34, 2.0, 0.65), (-1.35, 0.95, -0.95, 0.52, 0.34, 1.9, 0.6), (-0.6, -1.5, -2.7, 0.55, 0.30, 1.7, 0.55), (1.65, 0.45, 1.3, 0.55, 0.28, 1.4, 0.5)]
     for n, (x, z, way, lean, radius, high, tip) in enumerate(grown):
         with at(m, x, 1.45, z, way, lean), m.only(0, 3 if n < 8 else 2):
-            crystal(m, radius, high, tip, "salt", 6 if n < 4 else 5, 0.92, n + 3, 0.2)
+            crystal(m, radius, high, tip, "salt" if n in (0, 4, 6, 8, 11) else "rose", 6 if n < 4 else 5, 0.92, n + 3, 0.2)
     r = np.random.default_rng(8)
     for n in range(16):
         t, far = r.uniform(0, 2 * np.pi), r.uniform(1.45, 1.95)
@@ -850,13 +870,13 @@ def windmill_coil():
             m.box([0, 0.42, 2.55], [0.95, 0.5, 0.95], "stone", bevel=0.06, taper=(0.85, 0.85))
             bent(m, [[0, 0.84, 0.0], [0, 0.84, 3.0]], [1, 0, 0], 0.32, 0.34, "timber")
             bent(m, [[0, 0.95, 2.55], [0, 2.35, 0.55]], [1, 0, 0], 0.26, 0.28, "timber")
-    y0, y1, w, d = 2.3, 7.35, 1.5, 1.65
+    y0, y1, w, d = 2.3, 7.35, 1.3, 1.5
     for z in (-0.95, 0.95):
         with m.same("sole"):
-            m.box([0, y0 - 0.12, z], [3.3, 0.34, 0.36], "timber", bottom=True, bevel=0.03)
+            m.box([0, y0 - 0.12, z], [2.9, 0.34, 0.36], "timber", bottom=True, bevel=0.03)
     # The body.
     m.box([0, (y0 + y1) / 2, 0], [2 * w, y1 - y0, 2 * d], "planks", bottom=True)
-    top, ridge = 1.92, 9.15
+    ridge = 9.0
     for way in (1, -1):
         m.face([[-w * way, y1, d * way], [w * way, y1, d * way], [0, ridge - 0.1, d * way]], "planks")
         with m.only(0, 2):
@@ -927,19 +947,19 @@ def windmill_coil():
                 with m.same("leg of the coil"):
                     m.box([x, ridge - 0.35, z], [0.2, 0.9, 0.2], "timber")
     base = ridge + 0.28
-    m.lathe([0, base, 0], [(0.72, 0), (0.72, 0.12), (0.52, 0.16), (0.40, 2.0), (0.50, 2.04), (0.50, 2.18), (0.20, 2.28), (0.16, 2.6)], ["gun", "gun", "coil", "gun", "gun", "gun", "gun"], 18)
-    for h, r, t in ((0.30, 0.82, 0.13), (0.62, 0.72, 0.11), (0.92, 0.64, 0.09)):
+    m.lathe([0, base, 0], [(0.78, 0), (0.78, 0.12), (0.58, 0.16), (0.42, 2.5), (0.54, 2.54), (0.54, 2.70), (0.22, 2.82), (0.18, 3.2)], ["gun", "gun", "coil", "gun", "gun", "gun", "gun"], 18)
+    for h, r, t in ((0.32, 0.92, 0.15), (0.70, 0.80, 0.13), (1.05, 0.70, 0.11)):
         torus(m, 0, base + h, 0, r, t, "winding", "turn" + str(h), 24, 8, far=h < 0.5)
-    torus(m, 0, base + 2.42, 0, 0.62, 0.17, "copper", "crown", 24, 8, 0.9)
-    ball(m, 0, base + 3.08, 0, 0.50, "blue_glow", 14)
+    torus(m, 0, base + 2.95, 0, 0.74, 0.20, "copper", "crown", 24, 8, 0.9)
+    ball(m, 0, base + 3.80, 0, 0.62, "blue_glow", 14)
     # Wires on glass knobs lead the charge down from the coil, and copper bands hold the body.
     for side in (-1, 1):
         with m.only(0, 1), m.same("wire" + str(side)):
-            m.hose([[side * 0.7, base + 0.25, 0.9], [side * 1.35, 8.35, 1.0], [side * 2.02, 7.3, 1.0], [side * 1.72, 6.6, 1.0], [side * 1.70, 3.4, 1.0], [side * 1.70, 2.3, 1.0]], 0.045, "copper", 6)
+            m.hose([[side * 0.7, base + 0.25, 0.9], [side * 1.2, 8.35, 1.0], [side * 1.84, 7.2, 1.0], [side * 1.52, 6.6, 1.0], [side * 1.50, 3.4, 1.0], [side * 1.50, 2.3, 1.0]], 0.045, "copper", 6)
             for y in (6.6, 5.2, 3.4):
-                m.tube([side * 1.52, y, 1.0], [side * 1.74, y, 1.0], 0.09, "pale", 8)
-    # The shaft and the sails. They turn in the plane z = 2.25.
-    ax, az = 6.75, 2.25
+                m.tube([side * 1.32, y, 1.0], [side * 1.54, y, 1.0], 0.09, "pale", 8)
+    # The shaft and the sails. They turn in the plane z = 2.15.
+    ax, az = 6.75, 2.15
     with m.only(0, 2):
         m.box([0, ax, d + 0.12], [0.9, 0.9, 0.24], "timber", bottom=True, bevel=0.03)
     m.tube([0, ax, d], [0, ax, az - 0.1], 0.24, "gun", 12, ends=False)
@@ -952,19 +972,19 @@ def windmill_coil():
         with at(m, 0, ax, az, 0, 0, n * np.pi / 2 + 0.35), m.same("sail"):
             m.beam([0, 0.2, 0.0], [0, 3.88, 0.0], 0.17, "timber")
             with at(m, 0, 0, 0, 0.20):
-                a, b, low, high = -0.20, 0.82, 1.55, 3.78
+                a, b, low, high = -0.16, 0.92, 1.30, 3.76
                 for z, turned in ((0.03, False), (0.015, True)):
                     quad = [[a, low, z], [b, low, z], [b, high, z], [a, high, z]]
                     m.face(quad[::-1] if turned else quad, "cloth_team")
                 with m.only(0, 2):
-                    for x in (-0.42, 0.30, 0.82):
+                    for x in (-0.46, 0.38, 0.92):
                         m.beam([x, 0.85, 0.05], [x, 3.80, 0.05], 0.05, "timber")
                     for y in np.linspace(0.85, 3.80, 9):
                         with m.only(0, 1 if round((y - 0.85) / 0.36875) % 2 else 2):
-                            m.beam([-0.44, y, 0.06], [0.84, y, 0.06], 0.055, "timber")
+                            m.beam([-0.48, y, 0.06], [0.94, y, 0.06], 0.055, "timber")
                 with m.only(3):
-                    m.beam([-0.42, 0.85, 0.0], [-0.42, 3.8, 0.0], 0.09, "timber")
-                    m.beam([-0.42, 0.9, 0.0], [0.82, 0.9, 0.0], 0.09, "timber")
+                    m.beam([-0.46, 0.85, 0.0], [-0.46, 3.8, 0.0], 0.09, "timber")
+                    m.beam([-0.46, 0.9, 0.0], [0.92, 0.9, 0.0], 0.09, "timber")
     m.part = 0
     # On the ground: sacks of grain, a millstone, jars that store the charge.
     with m.only(0, 2):
