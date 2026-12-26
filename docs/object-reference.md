@@ -458,11 +458,11 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 - **Queues**: every building works on one thing at a time. The command structure builds a defence and another building at the same time. A finished building waits until it is placed and holds up the next of its kind.
 - **Power** is a capacity. When use exceeds capacity, production runs at half speed, defences switch off, and Concord shields stop recharging. Extractors and the minimap go on.
 - **Repairs**: a building repairs 2% a second for half its price from nothing to whole, so repairing before a sale wins nothing. A factory repairs the units it makes within 28 m of its walls for nothing, 2% a second, once they have been left alone for 5 s.
-- **Losing**: a player is out when nothing is left that makes buildings or units. In a team everything he still has goes to an ally.
+- **Losing**: a player is out when nothing is left that makes buildings or units, and no base vehicle. In a team everything he still has goes to an ally.
 - **What a job needs** is asked again when its turn comes: without a Radar Uplink the next Halberd waits, and the one that was begun is finished.
 - **Supply**: what a unit counts for in the size of the army. There is no cap.
 
-**Where a building may stand.** The ground must be level, free and in sight, and near the player's other buildings: within 90 m of the Harbour Command, 80 m of a Radar Uplink, 30 m of an extractor and 25 m of any other, from wall to wall. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
+**Where a building may stand.** The ground must be level, free and in sight, and inside the circle of 120 m around a base building of the player, from middle to middle. An extractor may stand on any vent that he holds. A base vehicle from the factory unfolds into one more base building anywhere on land, in 10 seconds, and folds up again. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
 
 | Ground | Without sea legs | With sea legs (+25% of the price, paid when it is placed) |
 | --- | --- | --- |
