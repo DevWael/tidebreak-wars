@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 public sealed partial class Builder
 {
     internal static int[] Knobs = (Environment.GetEnvironmentVariable("KNOBS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
-    private static int Knob(int n, int normal) => Knobs.Length > n && Knobs[n] >= 0 ? Knobs[n] : normal;
+    internal static int Knob(int n, int normal) => Knobs.Length > n && Knobs[n] >= 0 ? Knobs[n] : normal;
     private static int MostRaiders => Knob(0, 6);              // more of them would be missing in the army
     private const int Follows = 6;                  // strength of a group that may follow an army that is out there
 
@@ -144,12 +144,7 @@ public sealed partial class Builder
     /// </summary>
     private int Assembly(int target, int[] units)
     {
-        if (_front < 0 && _assemblyOf == _rival && _assembly >= 0 && !Guarded(_assembly) && Metres(_assembly, target) is > 150 and < 450) return CanCross(Base, _assembly, units) ? _assembly : -1;
-        if (_front >= 0)
-        {
-            (_assembly, _assemblyOf) = (_front, _rival);
-            return CanCross(Base, _front, units) ? _front : -1;
-        }
+        if (_assemblyOf == _rival && _assembly >= 0 && !Guarded(_assembly) && Metres(_assembly, target) is > 150 and < 450) return CanCross(Base, _assembly, units) ? _assembly : -1;
         int best = -1, least = int.MaxValue, region = Map.Region(Mover.Land, Base), whole = Metres(Base, target);
         if (whole >= 400)
             foreach (int cell in _match.Camps)
@@ -191,83 +186,13 @@ public sealed partial class Builder
     /// <summary>Whether the way home is so long that a damaged unit does more where it is. Only a wreck turns round then.</summary>
     private bool IsTooFar(int unit) => Knob(10, 0) == 1 && _world.Health[unit] >= _world.TypeOf(unit).Health * 12 && Far(_world.CellOf(unit), Base) > 500_000L * 500_000;
 
-    // ---- A factory near the front ----
-
-    private int _outpost = -1, _outpostTried, _outpostWait; // the extractor beside which a factory is to stand, places tried, and when it may think of one again
-    private int _front = -1, _frontFactory = -1;            // where the army gathers beside such a factory, and the slot of it
-
-    /// <summary>Finds the factory near its rival, when it has one: more than 300 m from its base and at a good distance from his.</summary>
-    private void LookForFront()
+    /// <summary>What is left of an attack goes back to the assembly and comes again with the next, instead of falling one by one.</summary>
+    private bool Regroups(int[] group)
     {
-        _front = _frontFactory = -1;
-        if (_rival < 0) return;
-        int home = HomeOf(_rival), least = Metres(Base, home) - 250;
-        foreach (int b in _buildings)
-        {
-            if (_world.Type[b] != _hangar || Metres(_world.CellOf(b), home) is var far && (far >= least || far < 150) || Far(_world.CellOf(b), Base) < 300_000L * 300_000) continue;
-            (least, _frontFactory) = (far, b);
-        }
-        if (_frontFactory >= 0) _front = MiddleOf(_frontFactory, _world.X[_frontFactory], _world.Y[_frontFactory]);
-    }
-
-    /// <summary>
-    /// Whether it should build a factory beside an extractor of its own near a rival who is far away. On a way of a
-    /// kilometre most of an army is always on the road, and the damaged ones never come back in time.
-    /// </summary>
-    private bool WantsOutpost()
-    {
-        if (Knob(12, 1) == 0 || _rival < 0 || _front >= 0 || _outpost >= 0 || _world.Tick < _outpostWait || _world.Tick < 12 * Minute || Me.Money < _world.Types[_hangar].Cost || Count(_hangar) == 0) return false;
-        int home = HomeOf(_rival), least = Metres(Base, home) - 250;
-        if (least < 350) return false;
-        foreach (int b in _buildings)
-        {
-            if (!_world.TypeOf(b).OnVent) continue;
-            int cell = _world.CellOf(b), far = Metres(cell, home);
-            if (far >= least || far < 250 || Far(cell, Base) < 300_000L * 300_000 || !Map.NeverCloses(Mover.Land, cell) || Map.Region(Mover.Land, cell) != Map.Region(Mover.Land, home) || Guarded(cell)) continue;
-            (least, _outpost) = (far, cell);
-        }
-        _outpostTried = 0;
-        return _outpost >= 0;
-    }
-
-    /// <summary>Puts the factory beside the extractor. When there is no room, or the extractor has fallen, the next one goes where factories always go.</summary>
-    private bool PlaceOutpost()
-    {
-        int middle = Turn(_outpost);
-        for (int n = 0; n < 100; n++)
-        {
-            (int x, int y) = Around(_outpostTried++);
-            (x, y) = (middle % Map.Width + 2 * x, middle / Map.Width + 2 * y);
-            if (!OnMap(x, y) || !TryPlace(_hangar, TurnFor(_world.Types[_hangar], y * Map.Width + x))) continue;
-            _outpost = -1;
-            return true;
-        }
-        if (_outpostTried > 500) (_outpost, _outpostWait) = (-1, _world.Tick + 3 * Minute);
-        return false;
-    }
-
-    /// <summary>Whether a factory should leave the work to the one at the front. At home it goes on until there is a guard.</summary>
-    private bool IsBehind(int factory) => _frontFactory >= 0 && factory != _frontFactory && _world.Type[factory] == _hangar && !_world.IsStopped(_frontFactory) &&
-        Strength(_mine.Where(i => _role[i] == Post.Army && Far(_world.CellOf(i), Base) < 200_000L * 200_000)) >= 10;
-
-    private bool IsAtFront(int unit) => _front >= 0 && Far(_world.CellOf(unit), _front) < 120_000L * 120_000;
-
-    private int NearestFactory(int unit)
-    {
-        int best = -1;
-        foreach (int b in _buildings)
-            if (_world.TypeOf(unit).MadeBy.Contains(_world.Type[b]) && (best < 0 || _world.DistanceBetween(unit, b) < _world.DistanceBetween(unit, best))) best = b;
-        return best;
-    }
-
-    /// <summary>Whoever is fit and stands at the front belongs to the army that gathers there.</summary>
-    private void Muster()
-    {
-        LookForFront();
-        if (_front < 0) return;
-        (_assembly, _assemblyOf) = (_front, _rival);
-        foreach (int i in _mine)
-            if (_role[i] == Post.Army && _world.Kind[i] != Mover.Ship && _world.TypeOf(i) is { Damage: > 0, Jet: false } type && _world.Health[i] > type.Health * 60 && IsAtFront(i)) (_role[i], _gathers[i]) = (Post.Attacker, true);
+        if (Knob(12, 1) == 0 || _assembly < 0 || _assemblyOf != _rival || Strength(group) >= 10 || !CanCross(_world.CellOf(group[0]), _assembly, group)) return false;
+        foreach (int i in group) _gathers[i] = true;
+        Give(OrderKind.AttackMove, _assembly, group, cautious: true);
+        return true;
     }
 
     /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>

@@ -222,7 +222,6 @@ public sealed partial class Builder
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
         MendHurt();
         if (_rival < 0) return;
-        if (_presses) Muster();
         if (_presses && Knob(5, 1) == 1) Storm(away);
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.
@@ -253,7 +252,7 @@ public sealed partial class Builder
         if (_presses ? !IsArmy(ready, size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
-        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= Knob(7, 4) || _presses && land && _front >= 0 ? Assembly(target, ready) : -1;
+        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= Knob(7, 4) ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
         if (camp >= 0) target = camp;
         else if (stops) target = Camp(Base, target, ready);
@@ -288,6 +287,7 @@ public sealed partial class Builder
             int first = part[0], here = _world.CellOf(first);
             int[] group = [.. part.Where(i => _world.DistanceBetween(i, first) < 90_000L * 90_000)];
             part = [.. part.Except(group)];
+            if (_presses && !ships && Regroups(group)) continue;
             if (_presses && !ships && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
             if (_presses && !ships) group = Float(group);
             if (group.Length == 0) continue;
@@ -310,8 +310,8 @@ public sealed partial class Builder
         {
             if (_role[i] != Post.Army || _world.TypeOf(i).Jet || _world.Order[i] != OrderKind.None || tick - _sentAt[i] < 15 * Second) continue;
             bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i);
-            int factory = hurt && _presses ? NearestFactory(i) : hurt ? _buildings.FirstOrDefault(b => _world.TypeOf(i).MadeBy.Contains(_world.Type[b]), -1) : -1, here = _world.CellOf(i);
-            bool astray = factory < 0 && !(_presses && IsAtFront(i)) && Far(here, Base) > 260_000L * 260_000 && _world.TypeOf(i).Damage > 0 && _world.Aim[i] < 0;
+            int factory = hurt ? _buildings.FirstOrDefault(b => _world.TypeOf(i).MadeBy.Contains(_world.Type[b]), -1) : -1, here = _world.CellOf(i);
+            bool astray = factory < 0 && Far(here, Base) > 260_000L * 260_000 && _world.TypeOf(i).Damage > 0 && _world.Aim[i] < 0;
             int goal = factory >= 0 ? MiddleOf(factory, _world.X[factory], _world.Y[factory]) : astray ? Map.Front(_start) : -1;
             if (goal < 0 || astray && _world.Kind[i] == Mover.Ship) continue;
             _sentAt[i] = tick;

@@ -176,7 +176,6 @@ public sealed partial class Builder
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            if (job.Type == _hangar && _outpost >= 0) { if (PlaceOutpost()) return; continue; }
             int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
             for (int n = 0; n < 70; n++)
             {
@@ -254,7 +253,6 @@ public sealed partial class Builder
         if (!guarding && turrets < (Me.Money > Rich && !_growing ? MostTurrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (_presses && Missing() is >= 0 and var missing) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[missing].Power < 0 ? _plant : missing); return; }
-        if (_presses && !busy && WantsOutpost()) { Order(_hangar); return; }
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         // An army for what it has to guard comes before more to guard.
@@ -314,7 +312,6 @@ public sealed partial class Builder
         foreach (int factory in factories)
         {
             bool yard = _world.TypeOf(factory).OnWater;
-            if (_world.Rally[factory] < 0 && _presses && _world.Type[factory] == _hangar && Far(_world.CellOf(factory), Base) > 300_000L * 300_000) continue; // they stay beside it
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
@@ -326,7 +323,6 @@ public sealed partial class Builder
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
         foreach ((int factory, (int type, int score)) in wanted)
         {
-            if (_presses && IsBehind(factory)) continue; // what the front factory makes is there at once
             int id = _world.IdOf(factory);
             if (_grows && Me.AtOnce > 1) { FillUp(factory, id); continue; }
             if (_busyAt[factory] > _world.Tick || Me.Queue.Any(j => j.Maker == id)) continue;
