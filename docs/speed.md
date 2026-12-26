@@ -69,6 +69,19 @@ Measured on December 25, 2026 without a graphics card, on four processors, with 
 
 The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km was measured again on the same day, with four teams and before the first picture: 11.6 s in a Debug build, of which 7.3 s are the rules (`new Match`: the map works out where everybody can drive) and 2.3 s the land, and 8.2 s with an optimised one, as players get it. The first two pictures then take some 10 s more without a graphics card, because the shaders are made then.
 
+The rules on this map (December 25, 2026, one processor):
+
+| What | Before | Now |
+| --- | --- | --- |
+| Map | 4.2 to 4.9 s | 0.8 to 1.4 s |
+| Match with eight bases, map included | 4.3 s | 0.8 to 0.9 s |
+| Whether a building cuts the ground, worst | 154 ms | 3 ms |
+| 30 units sent across the map: all on their way | | 1.2 to 1.6 s for tanks |
+
+**Ways** (`PathFinder.Far.cs`, `Blocks.cs`): first over blocks of 16 x 16 cells with the tide, then cell by cell beside that way. Whoever follows another unit of his group looks only beside its way. When the quick search is not sure, a second one looks at all cells with what is left of the time, and the unit changes to the better way (`World.LookAgain`). Against a search over all cells (`ways 40 1000 map="Practice for eight"`) no way was missed; the quick ones arrive 0.5 to 4.5% later on average. The worst are mostly 10 to 25% later, and about one in 300 up to 100%, where the tide just closes the way.
+
+**The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms).
+
 ## The budget
 
 `godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`.

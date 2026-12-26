@@ -71,5 +71,6 @@ public sealed partial class Map
             FindRegions(mover);
             FindRetreatTimes(mover);
         }
+        Blocks?.Renew(bridge.Cells.Min(c => c % Width) - 1, bridge.Cells.Min() / Width - 1, bridge.Cells.Max(c => c % Width) + 1, bridge.Cells.Max() / Width + 1);
     }
 }

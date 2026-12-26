@@ -85,7 +85,8 @@ public sealed partial class Builder
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _taste = _dice.Next(1000);
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
-        _next = 20;
+        // On a map for many the computers do not all think in the same tick.
+        _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? player * _habits.Reaction / match.Players.Length : 0);
     }
 
     private PlayerState Me => _match.Players[_player];
@@ -115,6 +116,7 @@ public sealed partial class Builder
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
         if (_buildings.Count == 0) return;
+        LookAround();
         PlaceReady();
         OrderBuildings();
         OrderUnits();
@@ -446,13 +448,7 @@ public sealed partial class Builder
     private int Flak(int from, int to)
     {
         int danger = 0;
-        foreach ((int enemy, int at) in Enemies())
-        {
-            UnitType type = _world.TypeOf(enemy);
-            if (type.Prefers[(int)Armour.Air] == 0) continue;
-            long reach = type.Guns.Max(g => g.Ceiling > 0 ? g.Range : 0) + 10_000L;
-            if (Beside(at, from, to) < reach * reach) danger += type.Cost;
-        }
+        foreach ((int at, long reach, int cost) in _antiAir) if (Beside(at, from, to) < reach * reach) danger += cost;
         return danger;
     }
 
@@ -477,14 +473,14 @@ public sealed partial class Builder
             int here = _world.CellOf(scout), best = -1;
             if (_world.Order[scout] != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < 25 * Second && Flak(here, _way[scout]) == 0) continue;
             long most = long.MinValue;
+            List<int> others = [.. _mine.Where(o => o != scout && _world.TypeOf(o).Role == Role.Scout && _way[o] >= 0).Select(o => _way[o])];
             for (int n = 0; n < _looked.Length; n++)
             {
                 int cell = LookAt(n);
                 if (cell < 0) continue;
-                if (_mine.Any(o => o != scout && _world.TypeOf(o).Role == Role.Scout && _way[o] >= 0 && Far(_way[o], cell) < 60_000L * 60_000)) continue;
                 long age = Math.Min(tick - _looked[n], 180 * Second), near = Numbers.Sqrt(Far(here, cell)) / 1000, home = Numbers.Sqrt(Far(enemyHome, cell)) / 1000;
                 long worth = age / Second * 4 - near * 2 - home / 2;
-                if (age < 20 * Second || worth <= most || Flak(here, cell) > 0) continue;
+                if (age < 20 * Second || worth <= most || others.Exists(o => Far(o, cell) < 60_000L * 60_000) || Flak(here, cell) > 0) continue;
                 (most, best) = (worth, cell);
             }
             if (best < 0) best = Base;
@@ -539,8 +535,29 @@ public sealed partial class Builder
 
     private long Far(int a, int b) => Map.Between(a, b);
 
-    /// <summary>The enemies it sees or remembers.</summary>
-    private IEnumerable<(int Unit, int Cell)> Enemies()
+    /// <summary>The enemies it sees or remembers. They stay the same while it thinks.</summary>
+    private List<(int Unit, int Cell)> Enemies() => _known;
+
+    private readonly List<(int Unit, int Cell)> _known = [];
+    private readonly List<(int Cell, int Danger)> _armed = [];              // those of them that can shoot
+    private readonly List<(int Cell, long Reach, int Cost)> _antiAir = [];  // and those that hit what flies
+
+    /// <summary>Notes once for a whole round of thinking what it knows: it asks about some thousand places.</summary>
+    private void LookAround()
+    {
+        _known.Clear();
+        _armed.Clear();
+        _antiAir.Clear();
+        _known.AddRange(Find());
+        foreach ((int enemy, int at) in _known)
+        {
+            UnitType type = _world.TypeOf(enemy);
+            if (type.Damage > 0) _armed.Add((at, type.IsBuilding ? 3 : Math.Max(1, type.Cost / OneStrong)));
+            if (type.Prefers[(int)Armour.Air] != 0) _antiAir.Add((at, type.Guns.Max(g => g.Ceiling > 0 ? g.Range : 0) + 10_000L, type.Cost));
+        }
+    }
+
+    private IEnumerable<(int Unit, int Cell)> Find()
     {
         for (int i = 0; i < _world.Count; i++)
         {
@@ -602,14 +619,17 @@ public sealed partial class Builder
             for (int x = 6; x < _world.Map.Wide; x += 12)
             {
                 int cell = Turn(y * Map.Width + x);
-                if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && !Guarded(cell)) Consider(cell, Far(here, cell) * Whim(y * Map.Width + x) / 100);
+                if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && Far(here, cell) * Whim(y * Map.Width + x) / 100 is var extra && Wins(cell, extra) && !Guarded(cell)) Consider(cell, extra);
             }
         return best;
 
+        long Cost(int cell, long extra) => (Far(here, cell) + extra) * (cell == _way[runner] ? 4 : 10) / 10; // it does not turn round for something that is only a little nearer
+
+        bool Wins(int cell, long extra) => Cost(cell, extra) < nearest;
+
         void Consider(int cell, long extra)
         {
-            long far = Far(here, cell) + extra;
-            if (cell == _way[runner]) far = far * 4 / 10; // it does not turn round for something that is only a little nearer
+            long far = Cost(cell, extra);
             if (cell != _way[runner] && taken.Contains(cell) || far >= nearest) return;
             nearest = far;
             best = cell;
@@ -642,8 +662,8 @@ public sealed partial class Builder
     private bool Guarded(int cell)
     {
         int danger = 0;
-        foreach ((int enemy, int at) in Enemies()) if (_world.TypeOf(enemy).Damage > 0 && Far(at, cell) < 60_000L * 60_000) danger += _world.TypeOf(enemy).IsBuilding ? 3 : Math.Max(1, _world.TypeOf(enemy).Cost / OneStrong);
-        return danger >= 2;
+        foreach ((int at, int more) in _armed) if (Far(at, cell) < 60_000L * 60_000 && (danger += more) >= 2) return true;
+        return false;
     }
 
     private void Defend()
