@@ -128,6 +128,12 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
             // With more than one enemy the sign says which, and with allies a dot says whose it is.
             if (now.Team[i] == Sides.Own ? now.Player[i] != Battle.Player : Sides.Many) Sides.Draw(this, new Vector2(bar.Position.X - 10, bar.GetCenter().Y), 6.5f, Sides.SignOf(now.Team[i]), Sides.ColourOf(now.Player[i]), new Color(0, 0.02f, 0.03f, 0.9f));
+            if (type.Role == Role.GoldTruck && now.Team[i] == Sides.Own)
+            {
+                var gold = new Rect2(bar.Position.X, bar.End.Y + 2, wide, 4);
+                DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
+                DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
+            }
             if (now.Rank[i] > 0) Chevrons(this, new Vector2(bar.End.X + 12, at.Y + 3), now.Rank[i], 1.55f);
             if (chosen && _group[i] >= 0) { var tag = new Rect2(at.X - wide / 2 - 22, at.Y - 7, 19, 22); DrawRect(tag, new Color(Dark, 0.85f)); Plain(this, new Vector2(tag.GetCenter().X, tag.End.Y - 4), $"{_group[i]}", 20, Ink, HorizontalAlignment.Center, Title); }
             if (pointed) Name(at + new Vector2(0, -9), WhoseIs(now, i) + type.Name, now.Team[i] == Sides.Own ? Ink : Sides.Colour(now.Team[i]).Lightened(0.35f));

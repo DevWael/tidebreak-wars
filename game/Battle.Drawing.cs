@@ -330,6 +330,7 @@ public partial class Battle
             for (int n = 0; n < Math.Min(Selected.Count, 40); n++)
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
+        ShowGold(level, delta);
         foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
         if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));

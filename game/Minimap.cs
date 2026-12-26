@@ -220,6 +220,21 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (now.BridgeStands[n]) DrawLine(a, b, new Color("f2e6c8"), 4);
             else { DrawLine(a, a.Lerp(b, 0.28f), Look.Danger, 4); DrawLine(b, b.Lerp(a, 0.28f), Look.Danger, 4); }
         }
+        for (int f = 0; f < now.Gold.Length; f++)
+        {
+            GoldField field = Battle.Match.Gold[f];
+            if (!now.Knows(field.Cell)) continue;
+            // Three grains, and fewer when less is left. An empty one is a dark patch.
+            Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
+            float grain = field.Size switch { GoldSize.Small => 1.9f, GoldSize.Large => 2.6f, _ => 3.4f };
+            int grains = now.Gold[f] > 0.6f ? 3 : now.Gold[f] > 0.25f ? 2 : now.Gold[f] > 0.02f ? 1 : 0;
+            for (int n = 0; n < 3; n++)
+            {
+                Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
+                DrawCircle(spot, grain + 1.1f, new Color(Edge, 0.75f), true, -1, true);
+                DrawCircle(spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"), true, -1, true);
+            }
+        }
         for (int v = 0; v < now.Owner.Length; v++)
         {
             if (!now.Found[v]) continue;

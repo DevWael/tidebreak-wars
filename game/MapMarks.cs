@@ -67,6 +67,8 @@ public sealed class MapMarks
         Role.Airfield => "plane",
         Role.Tech => "gear",
         Role.Silo => "rocket",
+        Role.GoldRefinery => "sell",
+        Role.OilRefinery => "vent",
         Role.NationalWeapon => "nuclear",
         _ => null,
     };
