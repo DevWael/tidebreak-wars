@@ -83,6 +83,7 @@ public partial class SelfTest(Main main) : Node
         await Press("PLAY");
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
@@ -942,6 +943,96 @@ public partial class SelfTest(Main main) : Node
         }
     }
 
+    /// <summary>The last command structure is shot down. The player finds the button for a new one, builds and places it with the mouse, and then builds something else.</summary>
+    private async Task CheckRebuild(string country)
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With(country, country == "china" ? "france" : "china"));
+        await Frames(6);
+        HideWorld(battle);
+        Match match = battle.Match;
+        World world = match.World;
+        BaseView own = battle.Base!;
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        Guide guide = main.Hud!.Part<Guide>();
+        int command = match.Own(Battle.Player, Role.Command), plant = match.Own(Battle.Player, Role.Power), barracks = match.Own(Battle.Player, Role.Barracks), home = world.Map.Home(0, Mover.Land);
+        string name = world.Types[command].Name;
+        int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
+        Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
+        battle.LookFrom(Flat(battle.GroundOf(home)) + new Vector2(9, 14), 190, 0);
+        await Frames(3);
+        battle.SkipTo(battle.Now.Tick);
+        Check($"{country}: nothing speaks of a lost command structure while it stands", guide.Rebuild == null && !own.LacksCommand && own.Why(command).StartsWith("Needs"), own.Why(command));
+        world.Add(barracks, 0, Near(barracks));
+        // A finished power plant waits for its place, and another one is begun.
+        match.Players[0].Queue.Add(new Job(plant, world.IdOf(Mine(command)[0]), match.PriceOf(0, plant), 0, JobState.Ready));
+        match.Players[0].Queue.Add(new Job(plant, world.IdOf(Mine(command)[0]), 200, 100));
+        // An enemy tank finishes it off.
+        int hall = Mine(command)[0];
+        world.Health[hall] = 1;
+        world.Add(match.Own(1, Role.Tank), 1, home + 16);
+        battle.OpenPage(Tab.Vehicles);
+        battle.Selected.Clear();
+        await Until(() => own.LacksCommand, 900);
+        await Frames(4);
+        Shoot($"rebuild-{country}-lost");
+        Check($"{country}: the loss is told at once, with a button and the page of the buildings", own.LacksCommand && guide.Rebuild != null && battle.OpenTab == Tab.Structures && menu.Pictures.Keys.First() == command, $"{own.LacksCommand} {guide.Rebuild} {battle.OpenTab}");
+        Check($"{country}: other buildings say what to do", own.Why(plant) == $"First build a new {name}" && own.Lack[command] == Lack.None, own.Why(plant));
+        Check($"{country}: what was finished still waits, what was begun is paid back", own.Jobs.Count == 1 && own.Jobs[0] is { State: JobState.Ready } kept && kept.Type == plant, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && !world.TypeOf(i).IsBuilding) world.Health[i] = 1; // the turret or the first tank ends it
+
+        // Any page may be open: the button is always there. The second time the picture of the menu does the same.
+        if (country == "china") { await Click(menu.PageBox(Tab.Infantry).GetCenter(), MouseButton.Left); await Click(guide.Rebuild!.Value.GetCenter(), MouseButton.Left); }
+        else await Click(menu.Pictures[command].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Any(j => j.Type == command), 60);
+        await Frames(4);
+        Shoot($"rebuild-{country}-work");
+        Check($"{country}: one click orders a new {name}", battle.Selected.Count == 0 && own.Jobs.Count(j => j.Type == command && j.State == JobState.Working) == 1, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
+        battle.SkipTo(battle.Now.Tick + own.Jobs.First(j => j.Type == command).TicksLeft - 8);
+        await Until(() => own.Jobs.Any(j => j.Type == command && j.State == JobState.Ready), 150);
+        await Frames(3);
+        await Click(guide.Rebuild!.Value.GetCenter(), MouseButton.Left);
+        Check($"{country}: the same button takes it up when it is ready", battle.Placing == command);
+        int place = Near(command);
+        await Point(At(place));
+        await Until(() => battle.PlaceState == Site.Fine, 60);
+        Shoot($"rebuild-{country}-place");
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(command).Length == 1, 60);
+        await Frames(4);
+        Check($"{country}: it stands, and the button is gone", Mine(command).Length == 1 && !own.LacksCommand && guide.Rebuild == null, $"{battle.PlaceState} {Mine(command).Length}");
+
+        // Now everything goes on: first what was waiting, then something new.
+        await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
+        if (battle.Placing != plant) await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        place = Near(plant);
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(plant).Length == 1, 60);
+        match.Players[0].Money += 5000;
+        await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Count == 1, 60);
+        if (own.Jobs.Count > 0) battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 8);
+        await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 150);
+        await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
+        place = Near(plant);
+        await Click(At(place), MouseButton.Left);
+        await Until(() => Mine(plant).Length == 2, 60);
+        Check($"{country}: the kept building and a new one can be placed again", Mine(plant).Length == 2, $"{Mine(plant).Length} {battle.PlaceState}");
+
+        // The nearest free dry place to the start that is on the screen and under no panel. The rules must stand still while they are asked.
+        int Near(int type)
+        {
+            battle.SkipTo(battle.Now.Tick);
+            return Enumerable.Range(0, Map.Cells).Where(c => world.DistanceTo(c, home) < 70_000L * 70_000).OrderBy(c => world.DistanceTo(c, home)).FirstOrDefault(c => new Rect2(460, 180, 1040, 660).HasPoint(At(c)) && ((int[])[0, 1, -1, Map.Width, -Map.Width]).All(near => match.CheckPlace(Battle.Player, type, c + near, false) == Site.Fine) && match.GroundUnder(type, c) == Footing.Dry, -1);
+        }
+
+        async Task Point(Vector2 to)
+        {
+            Input.WarpMouse(Window(to));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(to), GlobalPosition = Window(to) });
+            await Frames(3);
+        }
+    }
+
     /// <summary>Unlimited money from the start screen, and a base that is built at the highest speed.</summary>
     private async Task CheckFast()
     {
@@ -1205,10 +1296,12 @@ public partial class SelfTest(Main main) : Node
         // A match of a person, who does nothing and loses.
         await Press("START");
         Battle battle = await Begun();
-        battle.SkipTo(int.MaxValue);
+        battle.SkipTo(3000);
+        battle.Match.Points[1] = battle.Match.PointsToWin * Tide.TicksPerSecond; // the last ticks are drawn, as when somebody plays
         await Until(() => main.HasScreen, 60);
         await Frames(2);
         PlayedMatch? saved = Again().Matches.SingleOrDefault();
+        Check("the witness for the medals has seen every tick, the skipped and the drawn ones", saved?.Deeds is { Behind: > 900 }, $"{saved?.Deeds}");
         Check("a finished match is counted once and is in the file", Records.Book.Matches.Count == 1 && saved is { Lost: true, Level: "Easy", Kind: nameof(MatchMode.Vents) } && saved.Seed == battle.Seed && saved.Map == battle.Match.Setup.Map && (int)saved.Seconds == battle.Now.Tick / Tide.TicksPerSecond);
         Check("a match without news says nothing about a best", FindButton(main, "Play again") != null && News() == null);
         await Press("Send feedback");
@@ -1255,6 +1348,8 @@ public partial class SelfTest(Main main) : Node
             Check("Esc closes only the question", FindButton(main, "Keep it") == null && Find<RecordScreen>(main).Any() && Again().Matches.Count == 1000);
         }
 
+        await CheckMedals();
+
         // The question: keep, a click beside it, a file that cannot be deleted, and delete.
         await Press("Delete the record");
         await Press("Keep it");
@@ -1295,34 +1390,52 @@ public partial class SelfTest(Main main) : Node
         await WinTheThird();
         Shoot("result-best-large");
         string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond);
+        Check("the result shows the new medal", Medals() != null && Find<MedalPicture>(Medals()!).Any() && Says("TWO FLAGS") && Records.Book.Medals.Single(m => m.Medal.Id == "two-flags").Won == Records.Book.Matches[^1]);
         Check("the result says what is new, also with the largest text", News() != null && Says($"Fastest win on Easy at Wadden Sea: {time} (old best 15:00)") && Says("3 wins in a row, more than ever before") && Records.Book.Matches.Count == 3 && Fits() && Inside());
         await Press("Send feedback");
         await Press("Back");
         await Frames(2);
-        Check("the news stay after the feedback", News() != null && Records.Book.Matches.Count == 3);
+        Check("the news stay after the feedback, and so do the medals", News() != null && Medals() != null && Says("TWO FLAGS") && Records.Book.Matches.Count == 3);
+        Best[] best = [new(BestKind.Faster, Records.Book.Matches[0]), new(BestKind.Row, Count: 12)];
+        foreach ((int size, string name) in new[] { (0, "small"), (4, "large") })
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (Medal[] won in (Medal[][])[[], [Medal.Find("from-the-ruins")!], [.. Medal.All.Where((_, n) => n % 9 == 5)], [.. Medal.All.Where((_, n) => n % 5 == 3)], [.. Medal.All]])
+            {
+                main.PreviewResult(best, won);
+                await Frames(4);
+                Shoot($"result-medals-{won.Length}-{name}");
+                int shown = Medals() is { } plate ? Find<MedalPicture>(plate).Count() : 0;
+                Check($"{won.Length} new medals and two new bests fit on the result at the {name} size", shown == (won.Length > 5 ? 4 : won.Length) && (won.Length <= 5 || Says($"AND {won.Length - 4}\nMORE")) && News() != null && Fits() && Inside());
+            }
+        }
         await Press("Main menu");
         await Frames(2);
         Shoot("home-record-large");
-        Check("the first screen counts it and still fits", Says("3 won, 0 lost") && Fits() && Inside());
+        Check("the first screen counts it and still fits", Find<Label>(main).Any(l => l.Text.StartsWith("3 won, 0 lost, ") && l.Text.Contains("medal")) && Fits() && Inside());
 
         // The same win with the other two choices of the settings.
         Settings.SetRecording(Recording.Quiet);
         await WinTheThird();
-        Check("without praise the match is saved and the result says nothing about it", News() == null && Records.Book.Matches.Count == 3 && Again().Matches.Count == 3);
+        Check("without praise the match is saved and the result says nothing about it, not even about medals", News() == null && Medals() == null && Records.Book.Medals.Any(m => m.Won != null) && Records.Book.Matches.Count == 3 && Again().Matches.Count == 3);
         Settings.SetRecording(Recording.Off);
         await WinTheThird();
-        Check("switched off, a match is not saved and nothing that is there goes away", News() == null && Records.Book.Matches.Count == 2 && Again().Matches.Count == 2);
+        Check("switched off, a match is not saved and nothing that is there goes away", News() == null && Medals() == null && Records.Book.Medals.Single(m => m.Medal.Id == "two-flags").Won == null && Records.Book.Matches.Count == 2 && Again().Matches.Count == 2);
         await Press("Main menu");
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-large");
-        Check("the page says that new matches are not saved", Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the page says that new matches are not saved", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        await Press("Medals");
+        await Frames(3);
+        Shoot("medals-off-large");
+        Check("the page of the medals says it too", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Cards().Length == Medal.All.Count && Fits() && Inside());
         SampleRecord.Use();
         await Press("Back");
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-empty-large");
-        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
         await Press("Back");
         await Press("SETTINGS");
         await Press("Gameplay");
@@ -1332,13 +1445,13 @@ public partial class SelfTest(Main main) : Node
         await Click(more.GetCenter(), MouseButton.Left);
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: every finished match")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: Matches are saved.")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 
         async Task WinTheThird()
         {
-            SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
+            SampleRecord.Use([.. new[] { (1, 900), (2, 950) }.Select(w => SampleRecord.Match(new DateTime(2026, 11, w.Item1, 12, 0, 0, DateTimeKind.Utc), (ulong)w.Item1, "germany", "egypt", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, w.Item2))]);
             battle = main.StartMatch(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy).With("egypt", "germany"));
             HideWorld(battle);
             battle.SkipTo(int.MaxValue);
@@ -1348,6 +1461,83 @@ public partial class SelfTest(Main main) : Node
         }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
         Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
+        Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
+        // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
+        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];
+
+        // The page of the medals: from the page of the matches, with nothing, with some and with all, at the smallest and the largest text.
+        async Task CheckMedals()
+        {
+            Check("every medal has a picture of its own", Medal.All.All(m => MedalArt.Has(m.Id)) && Medal.All.Select(m => MedalArt.Shapes(m.Id, m.Rank, true)).Distinct().Count() == Medal.All.Count, string.Join(", ", Medal.All.Where(m => !MedalArt.Has(m.Id)).Select(m => m.Id)));
+            foreach ((string what, PlayedMatch[] matches) in ((string, PlayedMatch[])[])[("none", []), ("some", SampleRecord.SomeMedals()), ("all", SampleRecord.AllMedals())])
+            {
+                await Tap(Key.Escape);
+                SampleRecord.Use(matches);
+                await Press("YOUR RECORD");
+                await Press("Medals");
+                int won = Records.Book.Medals.Count(m => m.Won != null);
+                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count) && Says($"{won} of {Medal.All.Count}"), $"{won} won");
+                foreach ((int size, string name) in new[] { (4, "large"), (0, "small") })
+                {
+                    Video.Set(Setting.InterfaceSize, size);
+                    await Frames(4);
+                    Shoot($"medals-{what}-{name}");
+                    Check($"all medals are there with their names and conditions, and fit at the {name} size", Cards().Length == Medal.All.Count && Medal.All.All(m => Says(m.Name) && Says(m.About)) && Fits() && Inside() && Whole());
+                }
+                await Tap(Key.Delete);
+                Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
+                await Press("Matches");
+                Check("Matches leads back to the first page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
+            }
+            Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
+            await Press("Delete the record");
+            await Click(toMedals, MouseButton.Left);
+            await Frames(3);
+            Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
+            await Press("Delete the record");
+            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and every best time")) && Inside());
+            await Tap(Key.Escape);
+            await Press("Medals");
+            Video.Set(Setting.InterfaceSize, 4);
+            await Frames(4);
+            VScrollBar bar = Find<ScrollContainer>(main).Single().GetVScrollBar();
+            Button(Window(Cards()[0].GetGlobalRect().GetCenter()), MouseButton.WheelDown, true);
+            await Frames(3);
+            Shoot("medals-all-large-end");
+            Check("one turn of the wheel moves the medals by one whole row", !bar.Visible || Mathf.IsEqualApprox((float)bar.Value, (float)bar.Step) && Whole(), $"at {bar.Value} of {bar.MaxValue - bar.Page}, a row is {bar.Step}");
+            System.IO.File.AppendAllText(ProjectSettings.GlobalizePath(SampleRecord.Path), "broken\n");
+            Records.Reload();
+            await Tap(Key.Escape);
+            await Press("YOUR RECORD");
+            await Press("Medals");
+            await Frames(3);
+            Shoot("medals-trouble-large");
+            Label? trouble = Find<Label>(main).FirstOrDefault(l => l.Name == "Trouble");
+            Check("the page of the medals says all of what went wrong with the file", trouble != null && trouble.Text == Records.Book.Trouble && trouble.Text != "" && Look.Letters.GetStringSize(trouble.Text, HorizontalAlignment.Left, -1, 18).X <= trouble.Size.X && Fits() && Inside() && Whole());
+            await Tap(Key.Escape);
+            Check("Esc goes from the medals to the first screen", Find<HomeScreen>(main).Any());
+            Video.Set(Setting.InterfaceSize, 2);
+            SampleRecord.Use(SampleRecord.Varied(1000, true));
+            await Press("YOUR RECORD");
+            await Frames(3);
+        }
+
+        // What a card says is inside it. Only one row may be cut, to show that the list goes on.
+        bool Whole()
+        {
+            ScrollContainer list = Find<ScrollContainer>(main).Single();
+            Rect2 room = list.GetGlobalRect().Grow(1);
+            int cut = 0;
+            foreach (Control card in Cards().Select(c => c.GetParent().GetParent<Control>()))
+            {
+                Rect2 edge = card.GetGlobalRect();
+                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) cut++;
+                foreach (Label label in Find<Label>(card)) if (!edge.Encloses(label.GetGlobalRect())) { GD.Print($"     '{label.Text}' leaves its medal"); return false; }
+            }
+            if (cut <= (list.GetVScrollBar().Visible ? Enum.GetValues<MedalRank>().Length : 0)) return true;
+            GD.Print($"     {cut} medals are cut");
+            return false;
+        }
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
