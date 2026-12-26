@@ -38,7 +38,7 @@ public partial class SelfTest
         battle.Paused = true;
         await Frames(3);
         world.Add(world.Types.Find("fusion-plant"), 0, Near(world.Types.Find("fusion-plant"), home, 30_000));
-        int house = world.Add(refinery, 0, Near(refinery, match.Gold[field].Cell, 0)), slot = world.Add(runner, 0, world.CellOf(house) + world.Map.South(world.StartOf(0)) * 14 * world.Map.Width);
+        int house = world.Add(refinery, 0, Near(refinery, match.Gold[field].Cell, 0)), slot = world.Add(runner, 0, world.CellOf(house) + 14 * world.Map.Width);
         battle.Paused = false;
         await Until(() => battle.Now.Count > slot && battle.Now.Alive[slot] && battle.Now.Hauls[slot] == TruckJob.ToGold, 200);
         battle.LookFrom(Flat(battle.PlaceOf(slot)), 170, 0);
@@ -87,8 +87,12 @@ public partial class SelfTest
         await Frames(6);
         Check("the second one of a base earns less", battle.Now.OilShare[other] == 75 && battle.Now.OilShare[first] == 100, $"{battle.Now.OilShare[first]} {battle.Now.OilShare[other]}");
         Shoot("gold-oil");
-        world.Harm(first, 100_000_000, -1);
-        await Until(() => match.Blazes.Count > 0, 60);
+        battle.Paused = true;
+        await Frames(3);
+        world.Health[first] = 100;
+        world.Add(world.Types.Find("bulwark"), 1, world.CellOf(first) + 24 * world.Map.Width);
+        battle.Paused = false;
+        await Until(() => match.Blazes.Count > 0, 600);
         await Frames(20);
         Shoot("gold-fire");
         Check("when one falls it burns", match.Blazes.Count > 0);
