@@ -566,6 +566,7 @@ def plan(w, r, h, kind):
     land_ = check_big.Land(h, kind, out)
     tank = [land_.drive(check_big.TANK, 0, s["land"]).reshape(h.shape) for s in STARTS]
     ship = [land_.drive(check_big.SHIP, 2, s["sea"]).reshape(h.shape) for s in STARTS]
+    hover = np.stack([land_.drive(check_big.HOVER, 1, s["land"]).reshape(h.shape) for s in STARTS])
     room = lambda fits: nd.distance_transform_edt(np.pad(fits, 1))[1:-1, 1:-1] * 2
     free = land_.park & (land_.tall == 0) & ~nd.binary_dilation(land_.ramp, np.ones((9, 9)))
     never, deep = land_.never[check_big.TANK] & (h > 3), land_.never[check_big.SHIP]
@@ -588,7 +589,10 @@ def plan(w, r, h, kind):
         for n in range(len(STARTS)):
             at = np.flatnonzero(far & (times[n] < wanted * 2) & (times[n] < np.minimum.reduce([times[m] for m in range(len(STARTS)) if m != n]) * lead))
             x, z = land_.x.flat[at], land_.z.flat[at]
-            cand.append((at, times[n].flat[at], first * np.hypot(x - middle[0], z - middle[1]) / 1000 + 0.12 * np.sin(x / 17 + n) * np.cos(z / 13)))
+            like = first * np.hypot(x - middle[0], z - middle[1]) / 1000 + 0.12 * np.sin(x / 17 + n) * np.cos(z / 13)
+            if ground == "sea":        # hovercraft take the vents at sea before the first ship is built: better a place that those of the neighbours reach late
+                like = like + np.clip(hover[n].flat[at] / np.min(np.delete(hover, n, 0), 0).flat[at] - 0.7, 0, 1.5)
+            cand.append((at, times[n].flat[at], like))
         for t in np.arange(wanted * 0.7, wanted * 1.6, wanted * 0.02):
             places, wrong = [], abs(t - wanted) / wanted
             for n in range(len(STARTS)):
