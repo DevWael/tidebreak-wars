@@ -47,6 +47,8 @@ public sealed partial class World
         int friend = SlotOf(id);
         if (friend < 0 || friend == i) return false;
         EndStanding(i);
+        // The escort of an ally is his: then the new order comes to nothing.
+        for (int other = friend, n = 0; WardOf(other) is >= 0 and var next && n < Count; other = next, n++) if (next == i && Player[other] != Player[i]) return false;
         // Nobody escorts his own escort, not even over others: whoever of them escorts this one stops. What he had planned behind
         // that can be to escort this one again, so look once more. Two who escort each other would be a circle without an end.
         for (int other = friend; WardOf(other) is >= 0 and var next;)
@@ -91,10 +93,18 @@ public sealed partial class World
             return;
         }
         // He stands still, and it stands well: it does not dance around him when he turns.
-        if (!moves && (!IsMoving(i) || _step[i] >= 0) && square < near * near && !IsTrap(Team[i], Type[i], CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); return; }
+        if (!moves && (!IsMoving(i) || _step[i] >= 0) && square < near * near && !IsTrap(Team[i], Type[i], CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); _missed[i] = 0; return; }
         if ((Kind[i] != Mover.Foot || Order[i] == OrderKind.None) && IsLate(i, CellOf(i), Tick)) { GoToSafety(i, OrderKind.Retreat); return; } // first the sea, then he
         if (Tick < _restUntil[i] || _queued[i] || _searching[Team[i]].Unit == IdOf(i)) return;
         int goal = FindBeside(i, place, 60);
+        bool far = goal < 0;
+        // He is far out where it cannot go: the nearest place on the way from him to where it stands.
+        for (int n = 1; n < 8 && goal < 0; n++) goal = FindBeside(i, Map.CellAt((int)((Map.CentreX(place) * (8L - n) + X[i] * (long)n) / 8), (int)((Map.CentreY(place) * (8L - n) + Y[i] * (long)n) / 8)), 15);
+        if (far && goal >= 0)
+        {
+            _restUntil[i] = Tick + 2 * Tide.TicksPerSecond; // that look is a long one
+            if (Map.Between(goal, place) >= Distance(i, place)) goal = CellOf(i);
+        }
         if (goal < 0)
         {
             // Nowhere near him can it stand now. It stays where it is; the lookout for the tide takes care of the rest.
@@ -107,7 +117,7 @@ public sealed partial class World
         int his = Numbers.Sqrt((long)_wayX[friend] * _wayX[friend] + (long)_wayY[friend] * _wayY[friend]);
         int pace = moves && left < 15_000L * 15_000 ? Math.Max(60, his * (left < 5000L * 5000 ? 100 : 120) / 100) : 0;
         if (left < 2000L * 2000 && !IsMoving(i)) { if (Order[i] == OrderKind.Escort) Halt(i); _missed[i] = 0; return; }
-        if (Order[i] == OrderKind.Escort && _goal[i] >= 0 && Map.Between(_goal[i], goal) < 5000L * 5000) { _pace[i] = pace; return; }
+        if (Order[i] == OrderKind.Escort && _goal[i] >= 0 && IsNearEnough(_goal[i], goal, left)) { _pace[i] = pace; return; }
         Unlock(i);
         Order[i] = OrderKind.Escort;
         _step[i] = _march[i] = _guard[i] = _later[i] = -1;
@@ -117,6 +127,9 @@ public sealed partial class World
         Reserve(i, goal, 5 * Tide.TicksPerSecond);
         Request(i);
     }
+
+    /// <summary>The way it goes is good enough. Far behind him it does not look for a new one at every step of his.</summary>
+    private bool IsNearEnough(int old, int goal, long left) => Map.Between(old, goal) is var off && (off < 5000L * 5000 || off < left / 64);
 
     /// <summary>The place of an escort beside its friend: each has one of its own, and it lies a little ahead while he moves.</summary>
     /// <param name="ring">How far from him that is.</param>

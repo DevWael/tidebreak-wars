@@ -154,6 +154,48 @@ public class EscortTests
         Assert.Equal((OrderKind.Escort, world.TypeOf(tank).Health * 100), (world.OrderOf(tank), world.Health[tank]));
     }
 
+    [Fact]
+    public void It_follows_along_the_shore_when_he_is_far_out()
+    {
+        World world = New(SeaSpeed.HighWater);
+        int tank = world.Add(Type("halberd"), 0, Home), start = world.CellOf(tank), region = world.Map.Region(Mover.Land, start);
+        // A place far from everything the tank can reach, but nearer to another shore of its ground than to where it stands.
+        int drone = world.Add(Type("gull"), 0, Home), far = -1;
+        long most = 0;
+        for (int cell = 0; cell < Grid.Cells; cell += 7)
+        {
+            if (!world.Map.Has(cell)) continue;
+            long near = long.MaxValue;
+            for (int land = 0; land < Grid.Cells; land += 5) if (world.Map.Region(Mover.Land, land) == region && world.Map.EverOpen(Mover.Land, land)) near = Math.Min(near, Grid.Between(cell, land));
+            if (near > 130_000L * 130_000 && Grid.Between(cell, start) - near > most) (most, far) = (Grid.Between(cell, start) - near, cell);
+        }
+        Assert.True(far >= 0);
+        world.Stances[drone] = Stance.HoldFire;
+        double before = Math.Sqrt(Grid.Between(start, far)) / 1000;
+        Escort(world, drone, false, tank);
+        Move(world, far, drone);
+        long searches = 0;
+        Run(world, 1500, () => searches += world.Searches);
+        double after = Far(world, drone, tank);
+        Assert.True(after < before - 15, $"{after:F0} m, at first {before:F0} m");
+        Assert.True(searches < 150, $"{searches} searches");
+        Assert.True(world.Alive[tank]);
+    }
+
+    [Fact]
+    public void The_order_of_an_ally_is_his()
+    {
+        var match = new Match(new MatchSetup(3, [new(0), new(0), new(1)]) { Map = Map.Practice });
+        World world = match.World;
+        int mine = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 0 && world.Kind[i] == Mover.Land), his = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 1 && world.Kind[i] == Mover.Land);
+        match.Give(new Command(1, OrderKind.Escort, -1, world.IdOf(mine), [world.IdOf(his)]));
+        match.Step(); match.Step();
+        Assert.Equal(mine, world.WardOf(his));
+        match.Give(new Command(0, OrderKind.Escort, -1, world.IdOf(his), [world.IdOf(mine)]));
+        match.Step(); match.Step();
+        Assert.Equal((mine, -1), (world.WardOf(his), world.WardOf(mine)));
+    }
+
     public static TheoryData<SeaSpeed, string, string> Pairs()
     {
         var all = new TheoryData<SeaSpeed, string, string>();

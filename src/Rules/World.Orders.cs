@@ -456,7 +456,7 @@ public sealed partial class World
                 if (!NextToLook(side, out now)) { now.Unit = -1; return; }
                 if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
                 int next = SlotOf(now.Unit);
-                finder.BeginAgain(side, TypeOf(next).Tread, SpeedOf(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
+                finder.BeginAgain(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
                 before = 0;
                 Searches++;
             }

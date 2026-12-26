@@ -192,7 +192,7 @@ public sealed class Snapshot
             Goal[i] = mine ? world.GoalOf(i) : -1;
             Target[i] = mine ? world.TargetOf(i) : -1;
             Told[i] = mine ? world.OrderOf(i) : OrderKind.None;
-            Patrols[i] = Told[i] == OrderKind.Patrol ? ReadPatrol(world, i, before) : default;
+            Patrols[i] = Told[i] == OrderKind.Patrol ? ReadPatrol(world, i) : default;
             Ward[i] = Told[i] == OrderKind.Escort ? world.WardOf(i) : -1;
             WaitsForTide[i] = mine && world.WaitsForTide(i);
             Plan[i] = mine ? world.PlanOf(i) : [];
@@ -271,11 +271,10 @@ public sealed class Snapshot
         world.Events.Clear();
     }
 
-    private PatrolView ReadPatrol(World world, int i, Snapshot? before)
+    private static PatrolView ReadPatrol(World world, int i)
     {
-        (int[] points, bool circle, int next) = world.PatrolOf(i);
-        PatrolView old = before != null && before.Alive[i] && before.Id[i] == Id[i] ? before.Patrols[i] : default;
-        return new PatrolView(points.Length, circle, points[0], next, old.Count > 0 && old.Next != next ? next < old.Next : old.Back);
+        (int[] points, bool circle, int next, bool back) = world.PatrolOf(i);
+        return new PatrolView(points.Length, circle, points[0], next, back);
     }
 
     private static Vector3 OnGroundAt(Map map, int x, int y, float water) => new(x / 1000f, Math.Max(GroundAt(map, x, y), water), y / 1000f);

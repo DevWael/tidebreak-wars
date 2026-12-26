@@ -11,6 +11,8 @@ public sealed partial class Builder
     private const int WatchFrom = 8;                // strength of the army from which it can spare somebody
     private int _watched;                           // which extractors the patrol goes to, as one number
 
+    private readonly List<int> _asked = [];         // whom it has just sent on patrol. Orders count from the next tick on
+
     private void Queue(OrderKind kind, int[] units, params ReadOnlySpan<int> cells)
     {
         int[] ids = [.. units.Select(_world.IdOf)];
@@ -27,12 +29,13 @@ public sealed partial class Builder
 
     /// <summary>Quick units that fight at every tide, and that nobody has sent anywhere.</summary>
     private int[] Spare() => [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, OneWay: false, Jet: false } type && (_world.Kind[i] == Mover.Hover || type.IsDrone)
-        && _world.OrderOf(i) == OrderKind.None && _world.Aim[i] < 0 && _world.Health[i] > type.Health * 70)];
+        && _sentAt[i] != _world.Tick && !_asked.Contains(i) && _world.OrderOf(i) == OrderKind.None && _world.Aim[i] < 0 && _world.Health[i] > type.Health * 70)];
 
     /// <summary>Two quick units go round between its extractors, so raiders and hackers do not come unseen.</summary>
     private void Watch()
     {
         if (_level == BotLevel.Easy) return;
+        _asked.Clear();
         int[] watchmen = [.. _mine.Where(i => _role[i] == Post.Army && _world.OrderOf(i) == OrderKind.Patrol && _world.TypeOf(i).Damage > 0)];
         int[] hurt = [.. watchmen.Where(i => _world.Health[i] < _world.TypeOf(i).Health * 45)]; // for repairs
         Release(hurt);
@@ -48,6 +51,7 @@ public sealed partial class Builder
         int now = stops.Aggregate(17, (sum, cell) => unchecked(sum * 31 + cell));
         if (now == _watched && watchmen.All(i => _world.OrderOf(i) == OrderKind.Patrol)) return;
         _watched = now;
+        _asked.AddRange(watchmen);
         Queue(OrderKind.Patrol, watchmen, stops);
     }
 

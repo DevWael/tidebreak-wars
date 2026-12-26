@@ -36,13 +36,15 @@ public sealed partial class World
     /// <summary>What a unit was told to do. Order says what it is doing for that now: a patrol, for example, is one attack-move after another.</summary>
     public OrderKind OrderOf(int i) => _ward[i] != 0 ? OrderKind.Escort : IsOnPatrol(i) ? OrderKind.Patrol : Order[i];
 
-    /// <summary>The points of a patrol, whether it is a circle, and the number of the point it goes to. No points: it does not patrol.</summary>
-    public (int[] Points, bool Circle, int Next) PatrolOf(int i) => IsOnPatrol(i) ? ([.. _rounds[i]], _circle[i], PointAt(i, _leg[i])) : ([], false, 0);
+    /// <summary>The points of a patrol, whether it is a circle, the number of the point it goes to, and whether it is on the way back. No points: it does not patrol.</summary>
+    public (int[] Points, bool Circle, int Next, bool Back) PatrolOf(int i) => IsOnPatrol(i) ? ([.. _rounds[i]], _circle[i], PointAt(i, _leg[i]), GoesBack(i)) : ([], false, 0, false);
 
     /// <summary>Something waits for a unit that has nothing to do: more orders, or the next leg of a patrol.</summary>
     private bool HasMore(int i) => _ward[i] == 0 && (_plan[i].Count > 0 || _rounds[i].Count > 0);
 
     private int PeriodOf(int i) => _circle[i] ? _rounds[i].Count : 2 * _rounds[i].Count - 2;
+
+    private bool GoesBack(int i) => !_circle[i] && _leg[i] % PeriodOf(i) is var n && (n == 0 || n >= _rounds[i].Count);
 
     private int PointAt(int i, int leg)
     {
@@ -109,11 +111,12 @@ public sealed partial class World
     /// <summary>One more point at the end, or nothing (-1): then the way becomes a circle. It keeps going to where it goes now.</summary>
     private void AddPoint(int i, int place)
     {
-        int next = PointAt(i, _leg[i]);
-        bool back = !_circle[i] && _leg[i] % PeriodOf(i) is var n && (n == 0 || n >= _rounds[i].Count);
+        int next = PointAt(i, _leg[i]), rounds = (_leg[i] - 1) / PeriodOf(i);
+        bool back = GoesBack(i);
         if (place >= 0) _rounds[i].Add(place);
         else if (_rounds[i].Count > 2) _circle[i] = true;
         _leg[i] = back && !_circle[i] || next == 0 ? PeriodOf(i) - next : next;
+        _leg[i] += rounds * PeriodOf(i); // whoever of the group has begun the next round stays ahead of the others
         _missed[i] = 0;
     }
 
@@ -150,7 +153,7 @@ public sealed partial class World
     private bool TakeNextLeg(int i)
     {
         // With more to do it goes round once.
-        if (HasGoneRound(i)) { EndStanding(i); return false; }
+        if (_missed[i] < PeriodOf(i) && HasGoneRound(i)) { EndStanding(i); return false; }
         if (Tick < _restUntil[i]) return true;
         if (!TypeOf(i).Jet)
         {
@@ -174,6 +177,7 @@ public sealed partial class World
         }
         // Nowhere to go now.
         _missed[i] = 0;
+        if (HasGoneRound(i)) _leg[i] = 1; // it has been nowhere, so that was no round
         _restUntil[i] = Tick + PatrolRest;
         LeaveTheFlats(i);
         return true;
@@ -211,7 +215,11 @@ public sealed partial class World
     {
         if (!HasStanding(i) || _goal[i] < 0 || Order[i] is not (OrderKind.AttackMove or OrderKind.Escort)) return false;
         bool patient = IsOnPatrol(i) && _missed[i] >= PeriodOf(i);
-        if (found && !IsLate(i, _goal[i], Tick + finder.Duration) && !IsLateOnTheWay(i) && (patient || WaitOn(i) <= LongWait)) return false;
+        if (found && !IsLate(i, _goal[i], Tick + finder.Duration) && !IsLateOnTheWay(i) && (patient || WaitOn(i) <= LongWait))
+        {
+            if (_ward[i] != 0) _missed[i] = 0;
+            return false;
+        }
         if (IsOnPatrol(i)) LeaveOut(i);
         else { Halt(i); _restUntil[i] = Tick + Math.Min(6, ++_missed[i]) * 5 * Tide.TicksPerSecond; }
         LeaveTheFlats(i);
@@ -240,27 +248,31 @@ public sealed partial class World
     private bool IsLateOnTheWay(int i)
     {
         if (Kind[i] == Mover.Foot) return false;
-        int at = Tick, speed = TravelSpeed(i);
+        long at = (long)Tick << 4;
         for (int n = 0; n < _path[i].Count; n++)
         {
-            at = Math.Max(at + 2400 / speed, _path[i][n].NotBefore);
-            if (n % 4 == 0 && IsLate(i, _path[i][n].Cell, at)) return true;
+            at = Math.Max(at + DriveOver(i, _path[i][n].Cell, at), (long)_path[i][n].NotBefore << 4);
+            if (n % 4 == 0 && IsLate(i, _path[i][n].Cell, (int)(at >> 4))) return true;
         }
         return false;
     }
 
+    /// <summary>How long a unit drives over a cell, in 1/16 ticks, as RouteStillWorks counts it.</summary>
+    private long DriveOver(int i, int cell, long at) => 2400L * 16 / Math.Max(1, PathFinder.SpeedOn(Map, TypeOf(i).Tread, TravelSpeed(i), cell, (int)(at >> 4), Wades(i)));
+
     /// <summary>How long the sea holds a unit up on its way.</summary>
     private int WaitOn(int i)
     {
-        int wait = 0, at = Tick, speed = TravelSpeed(i);
+        long wait = 0, at = (long)Tick << 4;
         foreach (PathFinder.Stop stop in _path[i])
         {
-            at += 2400 / speed;
-            if (stop.NotBefore <= at) continue;
-            wait += stop.NotBefore - at;
-            at = stop.NotBefore;
+            at += DriveOver(i, stop.Cell, at);
+            long opens = (long)stop.NotBefore << 4;
+            if (opens <= at) continue;
+            wait += opens - at;
+            at = opens;
         }
-        return wait;
+        return (int)(wait >> 4);
     }
 
     /// <summary>The place from which a unit does not go far in a fight: its post, or for a patrol where it left its way. -1: it has none.</summary>

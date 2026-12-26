@@ -222,7 +222,7 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
 | goes where it cannot follow, or the sea comes between | waits on safe ground as near as it can, and follows again when it can |
 | is a jet | guards his airfield. A jet flies around him, lands when he has landed and rises with him |
 | dives | ships keep 12 m more distance. A submarine as escort looks for deep water beside its friend |
-| is told to escort his escort | the newer order counts, the older one ends, also over others in between |
+| is told to escort his escort | the newer order counts, the older one ends, also over others in between. The escort of an ally keeps his order, and the new one comes to nothing |
 | is in the group that gets the order | he goes on with what he does, the others go with him |
 
 - Their lists are not made with `Each`: they count in the fingerprint only for units that have such an order, so all other matches keep their number.

@@ -70,6 +70,37 @@ public class PatrolTests
     }
 
     [Fact]
+    public void Who_has_begun_the_next_round_does_not_wait_for_a_whole_round_when_a_point_is_added()
+    {
+        World world = New();
+        int[] units = [world.Add(Mover.Hover, 0, Home), world.Add(Mover.Hover, 0, Home + 6)];
+        int start = world.CellOf(units[0]), a = start + 24, b = a - 22 * Grid.Width;
+        Patrol(world, a, false, units);
+        while (units.Select(i => world.PatrolOf(i).Next).Distinct().Count() == 1 || world.Tick < 300) world.Step(); // one has turned, the other not yet
+        Patrol(world, b, true, units);
+        int apart = 0;
+        Run(world, 1600, () => { if (world.DistanceBetween(units[0], units[1]) > 50_000L * 50_000) apart++; });
+        Assert.True(apart < 60, $"{apart} ticks apart");
+    }
+
+    [Fact]
+    public void It_says_whether_it_is_on_the_way_back()
+    {
+        World world = New();
+        int unit = world.Add(Mover.Hover, 0, Home), start = world.CellOf(unit);
+        Patrol(world, start + 24, false, unit);
+        Patrol(world, start + 24 - 22 * Grid.Width, true, unit);
+        var seen = new HashSet<(int, bool)>();
+        Run(world, 900, () => seen.Add((world.PatrolOf(unit).Next, world.PatrolOf(unit).Back)));
+        Assert.Contains((1, false), seen);
+        Assert.Contains((1, true), seen);
+        Assert.DoesNotContain((2, true), seen);
+        Patrol(world, start + 30, false, unit); // a new one always begins on the way there
+        Run(world, 2);
+        Assert.Equal((1, false), (world.PatrolOf(unit).Next, world.PatrolOf(unit).Back));
+    }
+
+    [Fact]
     public void Behind_other_orders_it_begins_where_those_end_and_with_more_behind_it_goes_round_once()
     {
         World world = New();
