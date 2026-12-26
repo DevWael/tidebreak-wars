@@ -94,13 +94,13 @@ illusionist,Illusionist,nato,warrior,foot,infantry,curtain-up,illusionist,,,loya
 volt-trooper,Volt Trooper,soviet,warrior,foot,infantry,,volt-trooper,volt-gloves,,stout,550,430,3400,314,65,1500,0,1900,0,0,0,infantry,11000,1,drill-hall,,0,0,none
 stoker,Stoker,soviet,warrior,foot,infantry,,stoker,stoker-flame,,figures=2,400,360,3800,314,60,1400,0,1800,0,0,0,infantry,9000,1,drill-hall,,0,0,none
 mesmer,Mesmer,soviet,warrior,foot,infantry,,mesmer,,,charms=55 loyal,900,190,3600,314,75,1400,0,1800,0,0,0,infantry,16000,1,drill-hall,tech-works,0,0,none
-exo-ranger,Exo Ranger,usa,warrior,foot,infantry,,exo-ranger,shoulder-cannon,,figures=2 leaps=36 stout,700,620,4600,314,80,1700,0,2200,0,0,0,infantry,13000,2,barracks,radar-uplink,0,0,none
+exo-ranger,Exo Ranger,usa,warrior,foot,infantry,,exo-ranger,shoulder-cannon,,figures=2 leaps=36 stout,650,620,4600,314,80,1700,0,2200,0,0,0,infantry,13000,2,barracks,radar-uplink,0,0,none
 blade-dancer,Blade Dancer,france,warrior,foot,infantry,lunge,blade-dancer,light-blade,,,500,480,5400,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
-shield-bearer,Shield Bearer,germany,warrior,foot,infantry,,shield-bearer,riot-gun,,figures=2 screen=13 screens=65 stout,500,560,3600,314,65,1500,0,1900,0,0,0,infantry,11000,1,barracks,,0,0,none
+shield-bearer,Shield Bearer,germany,warrior,foot,infantry,,shield-bearer,riot-gun,,figures=2 screen=13 screens=65 stout,500,620,3600,314,65,1500,0,1900,0,0,0,infantry,11000,1,barracks,,0,0,none
 summit-guard,Summit Guard,pakistan,warrior,foot,infantry,,summit-guard,marking-rifle,,figures=2 climbs=40,400,320,4000,314,85,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
 wind-rider,Wind Rider,ukraine,warrior,foot,infantry,,wind-rider,riding-charge,,figures=2 rides,450,400,9500,314,90,1600,0,2200,0,0,0,infantry,10000,1,barracks,,0,0,none
 frost-walker,Frost Walker,russia,warrior,foot,infantry,,frost-walker,cold-gun,,skates,500,520,3800,314,65,1500,0,1900,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,cheers=drums:26 loyal,450,360,3800,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
-sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,600,190,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
-mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,500,420,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,500,240,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,600,420,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 falconer,Falconer,iran,warrior,foot,infantry,,falconer,falcon-strike,,calls=62,600,280,3800,314,120,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none

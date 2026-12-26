@@ -193,8 +193,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Grenadiers** | 300 | 9 s | 270 infantry | 3.8 m/s | 65 m | Drill Hall | — |
 | **Sappers** | 450 | 10 s | 180 infantry | 3.6 m/s | 40 m | Drill Hall | — |
 | **Codebreaker** | 400 | 11 s | 150 infantry | 3.8 m/s | 75 m | Drill Hall | Tech Works |
-| **Volt Trooper** | 500 | 11 s | 480 infantry | 3.4 m/s | 65 m | Drill Hall | — |
-| **Stoker** | 350 | 9 s | 360 infantry | 3.8 m/s | 60 m | Drill Hall | — |
+| **Volt Trooper** | 550 | 11 s | 430 infantry | 3.4 m/s | 65 m | Drill Hall | — |
+| **Stoker** | 400 | 9 s | 360 infantry | 3.8 m/s | 60 m | Drill Hall | — |
 | **Mesmer** | 900 | 16 s | 190 infantry | 3.6 m/s | 75 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
@@ -367,7 +367,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Ghost Bomber** | 1,550 | 27 s | 600 air | 36 m/s | 90 m | Airfield | — |
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
-| **Exo Ranger** | 700 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
+| **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 
 - **Ghost Bomber.** The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
@@ -389,7 +389,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Gun Truck** | 1,100 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
-| **Blade Dancer** | 550 | 12 s | 420 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
+| **Blade Dancer** | 500 | 12 s | 480 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 
 - **Gun Truck.** France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
@@ -412,7 +412,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Panther** | 1,600 | 21 s | 1,300 heavy | 6.5 m/s | 90 m | War Hangar | Radar Uplink |
 | **Iron Watch** | 1,850 | 24 s | 2,500 heavy | — | 85 m | Harbour Command | Radar Uplink |
-| **Shield Bearer** | 500 | 11 s | 560 infantry | 3.6 m/s | 65 m | Barracks | — |
+| **Shield Bearer** | 500 | 11 s | 620 infantry | 3.6 m/s | 65 m | Barracks | — |
 
 - **Panther.** Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
   - 130 mm cannon: 168 ap every 2.6 s, 58 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -476,7 +476,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Furnace** | 1,200 | 20 s | 1,250 heavy | 6 m/s | 75 m | War Hangar | Radar Uplink |
 | **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
-| **Frost Walker** | 550 | 12 s | 440 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
+| **Frost Walker** | 500 | 12 s | 520 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 
 - **Furnace.** Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
@@ -497,7 +497,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Carrier Hunter** | 1,300 | 20 s | 620 light | 7.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Firework Battery** | 900 | 15 s | 1,400 heavy | — | 85 m | Command Bastion | Drill Hall |
-| **Thunder Drummer** | 600 | 12 s | 280 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
+| **Thunder Drummer** | 450 | 12 s | 360 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
 
 - **Carrier Hunter.** China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
   - Hypersonic missile: 780 ap every 12 s, 35 to 135 m. Damage a second: 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -517,7 +517,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Crossing Rig** | 750 | 16 s | 800 light | 8 m/s | 80 m | War Hangar or Naval Yard | — |
 | **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
-| **Sand Conjurer** | 600 | 12 s | 190 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
+| **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 
 - **Crossing Rig.** Egypt's own floating engineers. Repairs and captures like a crew on foot, crosses any water, and lays floats: tanks beside it ride out the Flood as long as it stands still.
   - F, Field Workshop: Repairs everything near for 8 seconds.
@@ -538,7 +538,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sea Tigers** | 650 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
-| **Mole** | 500 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
+| **Mole** | 600 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 
 - **Sea Tigers.** North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
   - Boarding guns and charges: 81 he every 1.2 s, 46 m. Damage a second: 68 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
@@ -550,7 +550,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Engineers, and shells from far away.
   - Ebb: Soldiers get to the edge of the flats at once. Flood: Soldiers get from one side to the other under the sea.
 - **Mole.** Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
-  - Digging charge: 105 he every 2 s, 24 m, 3 m blast. Damage a second: 52 to infantry, 39 to light vehicles, 26 to tanks, 39 to ships.
+  - Digging charge: 95 he every 2 s, 24 m, 3 m blast. Damage a second: 48 to infantry, 36 to light vehicles, 24 to tanks, 36 to ships.
   - Beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
   - Ebb: Digs under the dry flats to the other side. Flood: The sea stops him: he does not dig under water.
 
