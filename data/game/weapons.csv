@@ -56,5 +56,5 @@ riot-gun,Riot gun,he,44,1,0,1300,32,0,88,20,bolt,260000,0,0,140,120,40,30,0,0,,
 marking-rifle,Marking rifles,bullet,44,1,0,1600,64,0,88,100,instant,0,0,0,140,120,90,60,60,12,marked,
 riding-charge,Thrown charge,he,100,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,130,120,60,0,0,,
 cold-gun,Gun of cold,energy,19,1,0,500,32,0,100,0,flame,0,3500,0,120,130,140,90,0,0,cold,
-mole-charge,Digging charge,he,105,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
+mole-charge,Digging charge,he,95,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
