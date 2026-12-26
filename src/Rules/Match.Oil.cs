@@ -61,14 +61,16 @@ public sealed partial class Match
     private void RunOil()
     {
         if (!HasGold) return;
-        foreach ((int type, int x, int y, int by) in World.Burst)
+        // One that burns can light the next: that one bursts in the next tick.
+        (int, int, int, int)[] fell = [.. World.Burst];
+        World.Burst.Clear();
+        foreach ((int type, int x, int y, int by) in fell)
         {
             int reach = BlazeReachOf(World.Types[type]);
             Blazes.Add(new Blaze(x, y, reach, World.Tick + BlazeTicks, by));
             Scorch(x, y, reach, BlastBuildings * 100, BlastUnits * 100, by);
             if (World.KeepEvents) World.Events.Add(new Event(EventKind.OilBurst, type, by, x, y));
         }
-        World.Burst.Clear();
         if (Blazes.Count > 0 && World.Tick % BlazeEvery == 0)
         {
             foreach (Blaze fire in Blazes) Scorch(fire.X, fire.Y, fire.Reach, BurnsBuildings * 100 * BlazeEvery / Tide.TicksPerSecond, BurnsUnits * 100 * BlazeEvery / Tide.TicksPerSecond, fire.By);

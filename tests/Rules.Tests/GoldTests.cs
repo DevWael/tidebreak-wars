@@ -182,6 +182,22 @@ public class GoldTests
     }
 
     [Fact]
+    public void One_lights_the_next()
+    {
+        World.KeepEvents = true;
+        int oil = Own(Role.OilRefinery), cell = Free(oil, Home, 40_000), first = World.Add(oil, 0, cell);
+        Run(2);
+        int second = World.Add(oil, 0, Free(oil, cell));
+        Run(2);
+        World.Health[second] = 1000;
+        World.Harm(first, 10_000_000, -1);
+        Run(4);
+        Assert.False(World.Alive[second]);
+        Assert.Equal(2, World.Events.Count(e => e.Kind == EventKind.OilBurst));
+        Assert.Equal(2, _match.Blazes.Count);
+    }
+
+    [Fact]
     public void A_match_with_trucks_is_saved_and_goes_on_the_same()
     {
         MatchSetup setup = MatchSetup.Teams(3, "Storm Coast", "1v1v1", BotLevel.Hard);
