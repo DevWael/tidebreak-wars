@@ -33,6 +33,10 @@ public static class SoundTable
         new("splash", Weight.Small, 70, -2, Afar: Afar.Nothing),
         new("blast", Weight.Near, 70, 2, "explode", Afar.Rumble),
         new("flame", Weight.Near, 300, -2, Afar: Afar.Nothing),
+        new("freeze", Weight.Near, 300, -3, Afar: Afar.Nothing),
+        new("power_down", Weight.Near, 400, -2, "zap", Afar.Nothing),
+        new("dome_hit", Weight.Near, 90, -4, "ping", Afar.Nothing),
+        new("dome_down", Weight.Near, 400, 2, "zap"),
         new("far", Weight.Far, 220, 0),             // all of them from far away
         // Losses
         new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),

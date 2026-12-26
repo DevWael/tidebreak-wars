@@ -93,7 +93,7 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | North Korea | 54% | 56% | 55% |
 | Iran | 49% | 61% | 58% |
 
-The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers.
+The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers. These numbers are from before the big arsenal; [arsenal.md](arsenal.md) has the ones with the new defences.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Pakistan has one of the oldest salt mines in the world, at Khewra, so its engineers know brine, and its summer brings the monsoon; the markhor is its national animal. Ukraine's steppe was always a land of fast riders, and the sunflower is its flower. North Korea guards two long coasts with many small, fast boats; the Siberian tiger is a symbol of all Korea, and Paektu, the volcano on its northern border, threw out one of the largest ash clouds of the last two thousand years around the year 946. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
@@ -113,6 +113,16 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **Egypt** | **Crossing Rig** | Floating engineers. Tanks within 17 m of it ride out the Flood on its floats while nobody orders it away | Destroy the rig: the tanks beside it drown |
 | **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
+
+Since the big arsenal each country also has **a defence of its own**, which comes on top of those of its union. [arsenal.md](arsenal.md) says what each is for, and [armies.md](armies.md) has the numbers.
+
+| Country | Defence | Country | Defence |
+| --- | --- | --- | --- |
+| United States | Pulse Array: switches machines off | Russia | Winter Tower: slows, freezes |
+| France | Vanishing Gun: hides under the ground | China | Firework Battery: rockets for sky and ground |
+| Germany | Iron Watch: four guns, stops missiles | Egypt | Pharos: a burning mirror that sees very far |
+| Pakistan | Crystal Spire: slows, pays hits back | North Korea | Tunnel Gun: two of them are joined |
+| Ukraine | Windmill Coil: lightning, makes its own power | Iran | Falcon Loft: drones that come home |
 
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.
 

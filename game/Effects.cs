@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>Shots, fire, smoke and spray. All of them are flat pictures that face the camera, drawn in one go.</summary>
 public partial class Effects : Node3D
 {
-    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer }
+    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt }
     private record struct Puff(Kind Kind, Vector3 Place, Vector3 Way, float Size, float Grow, double Born, float Life, Color Colour, float Seed);
     private const int Capacity = 1400;
     private static readonly float[] Share = [0.35f, 0.7f, 1];
@@ -73,6 +73,7 @@ public partial class Effects : Node3D
         float length = way.Length(), size = Math.Clamp(gun.Damage * gun.Volley / 120f, 0.5f, 1.3f);
         if (length < 0.1f) return;
         way /= length;
+        if (ShotOfArsenal(gun, from, way, length)) return;
         switch (gun.Flight)
         {
             case Flight.Instant:
@@ -102,13 +103,14 @@ public partial class Effects : Node3D
     }
 
     /// <summary>A laser: a thin straight line that is there at once, white hot inside, and a glow where it burns.</summary>
-    public void Beam(Vector3 from, Vector3 to, Color colour)
+    /// <param name="strength">How wide it is: a beam that gets hotter grows.</param>
+    public void Beam(Vector3 from, Vector3 to, Color colour, float strength = 1, float life = 0.22f)
     {
         Color glow = new Color(colour.R * 0.6f, colour.G * 0.9f, colour.B * 1.6f);
-        Add(Kind.Tracer, from, to - from, 0.22f, -1, 0.22f, glow);
-        Add(Kind.Tracer, from, to - from, 0.08f, -1, 0.26f, new Color(1.6f, 1.7f, 1.9f));
+        Add(Kind.Tracer, from, to - from, 0.22f * strength, -1, life, glow);
+        Add(Kind.Tracer, from, to - from, 0.08f * strength, -1, life * 1.2f, new Color(1.6f, 1.7f, 1.9f));
         Add(Kind.Light, from, Vector3.Zero, 2.2f, 0, 0.14f, glow * 0.6f);
-        Add(Kind.Light, to, Vector3.Zero, 2.6f, 0, 0.16f, glow);
+        Add(Kind.Light, to, Vector3.Zero, 2.6f * strength, 0, life * 0.75f, glow);
         Sparks(to, 3, 6, new Color(1.2f, 1.1f, 0.8f));
     }
 
@@ -150,7 +152,8 @@ public partial class Effects : Node3D
     /// <summary>A shot lands.</summary>
     public void Impact(Weapon gun, Vector3 place, bool hit, bool onWater)
     {
-        if (gun.Flight == Flight.Beam) return; // it has shown already where it burns
+        if (gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame) return; // it has shown already where it burns
+        if (ImpactOfArsenal(gun, place, onWater)) return;
         if (gun.Flight == Flight.Instant)
         {
             if (hit) { Sparks(place + Around(1), 2, 6, Ember); return; }
@@ -271,7 +274,7 @@ public partial class Effects : Node3D
                         place += puff.Way * slow + Vector3.Down * 7 * age * age;
                         along = speed * 0.035f;
                         break;
-                    case Kind.Tracer when puff.Grow < 0:
+                    case Kind.Bolt or Kind.Tracer when puff.Grow < 0:
                         // A beam is there from end to end at once.
                         along = puff.Way / 2;
                         place += along;

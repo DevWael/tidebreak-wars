@@ -59,7 +59,7 @@ public sealed partial class Match
             player.WasShort = player.LowPower;
         }
         for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = World.TypeOf(i).Damage > 0 && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower;
+            if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Dome > 0) && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower && !World.IsFed(i);
     }
 
     private void RunEconomy()

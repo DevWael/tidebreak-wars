@@ -33,12 +33,58 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | France | **Vanishing Gun** | A heavy gun that lies under the ground, unseen, and only comes up to shoot | Scouts, and soldiers beside it |
 | Germany | **Iron Watch** | Four guns and an eye that shoots down missiles. Repairs itself. Expensive | Long guns, lightning, many at once |
 | Pakistan | **Crystal Spire** | Rock salt that grows and glows: slows everything near it, and pays back a part of each hit it takes | Weapons that reach further |
-| Ukraine | **Windmill Coil** | Makes its own power from the wind, never goes dark, and gives some to the base. Lightning | Artillery: it stands high and breaks easily |
-| Russia | **Winter Tower** | A stream of cold: units get slower and slower, then stand frozen, and frozen ones break easily | Fire, reach, aircraft |
+| Ukraine | **Windmill Coil** | Makes its own power from the wind, needs none from the base, and gives some to the base. Lightning | Artillery: it stands high and breaks easily |
+| Russia | **Winter Tower** | A stream of cold: units get slower and slower, then stand frozen, and frozen ones break easily | Reach, aircraft |
 | China | **Firework Battery** | Dozens of small rockets into the sky and on the ground, far apart, bright and loud | One strong target: each rocket is weak |
 | Egypt | **Pharos** | A lighthouse with a burning mirror: sees very far, and its beam gets hotter the longer it rests on one target | Many small targets, clouds of dust |
 | North Korea | **Tunnel Gun** | A gun in a tunnel mouth. Two of them are joined: soldiers walk in here and come out there | Engineers and fire at the mouth |
 | Iran | **Falcon Loft** | Small drones sit on it, rise by themselves, hunt what comes near and return to load | Lasers, jamming, rifles |
+
+### Where 29a stands
+
+**Done: all sixteen,** and the ground for the other three parts.
+
+- **The page for defences** (and every other) has room for more than nine pictures: up to nine stand in three columns, up to sixteen in four, and after that a button MORE turns to the next leaf. Hold the key of the page and press a number to order: R and 3. Shift with a number is for 11 to 20.
+- **Shared rules,** all from tables, for any later unit: lightning that jumps, a beam that splits, flames, cold and freezing, switching off, holding, a dome with a store, damage paid back, a neighbour that makes stronger, an aura, a gun that hides, a tunnel. [rules.md](rules.md) lists the traits. Still to come with 29b: taking over and decoys.
+- **The computer** (`Builder.Arsenal.cs`) asks for each type what it does to the enemies that it expects, and what they do to it. A new row in `units.csv` needs no code there. The better the level, the less it leaves to chance. Late in a match it takes one more of a sort that it does not have: a dome, something that reaches far, a pier.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Storm Coils are charged by Sappers until the Volt Trooper is there | He comes with 29b. One more row in `bonds.csv` lets him do it as well |
+| The burning mirror of the Pharos has no weakness for dust | Clouds do not stop beams in the rules yet. Many small targets do beat it |
+| The Winter Tower is not weak against fire | Nothing thaws in the rules, so the text does not say it |
+| Vanishing Gun: 220 damage over 84 m for 1,500, before 330 over 88 m for 1,250. The bonus of France: 6% more reach, before 8% | France won 83% with it, and later 62%: its bonus helps such a gun most |
+| Pulse Array: 60 damage every 7 s for 900, before 24 every 8 s for 1,150 | The United States won 34%: it did nothing alone |
+| Windmill Coil: 115 damage, 1,200 health, 900 | Ukraine won 38 to 41% |
+| Fire Gate 600 in place of 450 | It stood in nearly every base |
+| Winter Tower: 22 damage and 850, before 13 and 950 | Russia won 44% |
+| Shield Dome: store 3,000, fills by 60 a second | With 2,400 and 45 the computer never built it, and it broke before anybody saw it |
+| One more defence late in a match, not for every commander | Before that no dome and no pier was ever built, and a mortar in 2 of 150 matches |
+
+**Measured** on December 26, 2026: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country (`countries 100 Medium plain why`). One result can be 5 points off. The numbers of France and Russia are from after the last changes, which also made the Fire Gate dearer for all; the other eight are from just before them.
+
+| Country | Wins | Its own defence, in how many of 100 matches |
+| --- | --- | --- |
+| United States | 52% | Pulse Array 55 |
+| France | 60% | Vanishing Gun 100 |
+| Germany | 56% | Iron Watch 35 |
+| Pakistan | 57% | Crystal Spire 99 |
+| Ukraine | 49% | Windmill Coil 99 |
+| Russia | 54% | Winter Tower 99 |
+| China | 56% | Firework Battery 76 |
+| Egypt | 57% | Pharos 61 |
+| North Korea | 57% | Tunnel Gun 82 |
+| Iran | 52% | Falcon Loft 61 |
+
+- **The unions:** the Soviet Union won 49 of 100, NATO 43, and 8 were not finished.
+- **How often each of the shared ones is built,** in 100 matches of one country: Lens Tower 40 to 74, Shield Dome 24 to 53 (never by Pakistan), Harpoon Pier 0 to 11, Storm Coil 21 to 76, Siege Mortar 37 to 55, Fire Gate 67 to 98. The old Sentinel Turret stands in 8 to 99 and the Pillbox in 6 to 13.
+- **Not as wished:** four countries build their own defence in nearly every match. It is cheap and early, and it is what makes them different, so it stayed. The Harpoon Pier is rare, because the computers seldom send many ships; the United States never built one in this row.
+- **Large matches end a little less often.** Eight teams on Salt Coast, Medium, 50 minutes at most, the same 32 seeds: 21 end, before 27; within 40 minutes 9, before 16. The first five fall as early as before, the last duel takes longer, because an attack costs more against these defences. With as many guns as in a small match it was 9 of 16, so among many players each computer now keeps to one against the ground (and those against aircraft); survival is left out of that. Two alone on the map for eight end as before: 19 of 20 within an hour both times, after 37 and 39 minutes on average.
+- **Survival** goes as before: a computer with a friend on Storm Coast, both Medium, stands 16 to 19 waves, 18 in the middle of eight matches. Main stood 14 to 19, also 18.
+- **Speed:** eight computers on Medium, 20 minutes with bases: 0.88 ms a tick, before 0.86. 99% stay below 3.0 ms, before 2.9.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction.
 
 ## 29b. Warriors
 

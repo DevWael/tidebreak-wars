@@ -40,7 +40,7 @@ public sealed partial class World
     {
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
-        int id = IdOf(i), power = TypeOf(i).OneWay ? 100 : PowerOf(i); // one drone does as much as the one before
+        int id = IdOf(i), power = (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy)) / 100; // one drone does as much as the one before
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
         if (enemy >= 0 && !gun.Follows)
@@ -102,6 +102,7 @@ public sealed partial class World
             Shot shot = Shots[n];
             Weapon gun = Types.Weapons[shot.Gun];
             if (_guardians.Count > 0 && gun.CanBeStopped && Tick > shot.Start && IsShotDown(shot)) continue;
+            if (_hasDomes && _domes.Count > 0 && gun.CanBeSwallowed && Tick > shot.Start && IsSwallowed(shot, gun)) continue;
             int target = shot.Target >= 0 ? SlotOf(shot.TargetId) : -1;
             if (target >= 0 && shot.Hits && (gun.Follows || gun.Blast == 0 && gun.Speed > 0)) shot = shot with { ToX = X[target], ToY = Y[target] };
             if (shot.Land > Tick) { Shots[left++] = shot; continue; }
@@ -115,6 +116,7 @@ public sealed partial class World
         int harmed = -1;
         StrikeBridges(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
+        if (gun.Flight == Flight.Flame) { Sear(shot, gun); return; }
         if (gun.Blast == 0 && shot.Target >= 0)
         {
             if (target >= 0 && shot.Hits && gun.CanBeStopped && Intercepts(target))
@@ -126,6 +128,8 @@ public sealed partial class World
             {
                 harmed = target;
                 _hits.Add((shot.Shooter, target, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100)));
+                if (gun.Puts != null) Afflict(target, gun.Puts, OwnerOf(shot.Shooter));
+                if (gun.Arcs > 0) Spread(shot, gun, target);
             }
         }
         else
@@ -144,6 +148,7 @@ public sealed partial class World
                 if (shot.Target < 0 && SlotOf(shot.Shooter) is >= 0 and var gunner) ShowsHimself(gunner, i);
                 if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
                 _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100)));
+                if (gun.Puts != null && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
             }
         }
         if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));
@@ -172,7 +177,7 @@ public sealed partial class World
 
     private bool Intercepts(int i)
     {
-        if (!IsShielded(i)) return false;
+        if (!IsShielded(i) || _stunned[i]) return false;
         _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
         return true;
     }

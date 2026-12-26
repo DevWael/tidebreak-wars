@@ -39,12 +39,15 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// SideOut: Unit is the side that has lost its last building, while others go on.
 /// PlayerOut: Unit is a player who has lost his last building, and Other the ally who has what is left of him now. When nobody of the
 /// side is left it is SideOut instead, or the end of the match.
+/// Afflicted: Unit is in the condition Other now. Arced: a shot of the weapon X went on from Unit to Other. Swallowed: the dome Unit
+/// has swallowed a shot of the weapon Other. DomeDown: it is empty. PaidBack: Unit gave a part of a hit back to Other. CameThrough:
+/// the soldiers Unit have come out of the tunnel Other.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -63,7 +66,7 @@ public sealed partial class World
     private const int SearchAll = 30_000;       // for all sides together on a large map, where a cell costs three times as much
     public const int SlotFree = 10 * Tide.TicksPerSecond; // how long a slot rests after its unit is lost, so that wrecks and old shots end first
     public const int MostPlayers = 8;
-    private const int BucketSize = 26_000;      // mm
+    internal const int BucketSize = 26_000;      // mm
     private readonly int BucketsX, BucketsY;
 
     public readonly Map Map;
@@ -204,6 +207,8 @@ public sealed partial class World
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
         _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _blindUntil = new int[capacity]; _shieldFrom = new int[capacity];
+        (_drag, _brittle, _stunned) = (new int[capacity], new int[capacity], new bool[capacity]);
+        (_store, _empty, _heat, _heatOn, _bondDamage, _bondRange, _fed) = (new int[capacity], new bool[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -253,6 +258,7 @@ public sealed partial class World
         _hasRigs |= Types[type].Carries > 0;
         _hasDivers |= Types[type].Dives > 0;
         _hasHackers |= Types[type].Hacks > 0;
+        Meet(Types[type]);
         if (!TakeSlot(out int i)) return -1;
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
@@ -269,6 +275,7 @@ public sealed partial class World
         _lastSeen[i] = _fought[i] = -10_000;
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
         Auto[i] = unit.Ability.Auto; // a boost never holds a unit back. Lock Down does, so tanks wait for permission.
+        _empty[i] = unit.Dome > 0;           // it has to charge first
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
@@ -331,6 +338,8 @@ public sealed partial class World
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
             _blindUntil[i] = _shieldFrom[i] = 0;
+            (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
+            (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -369,13 +378,14 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        if (Settings.Combat) { FindJammers(); CountPending(); }
+        if (Settings.Combat) { Suffer(); RunDefences(); FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
             bool moves = Kind[i] != Mover.Fixed;
             bool jet = TypeOf(i).Jet;
+            if (_stunned[i]) { Aim[i] = -1; if (!jet) continue; }
             if (moves && !jet && (Tick + _beat[i]) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             if (_ward[i] != 0 && (Tick + _beat[i]) % EscortEvery == 0) Attend(i);
@@ -406,6 +416,10 @@ public sealed partial class World
         {
             hash.Add(IdOf(i));
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
+            if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
+            if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
+            if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));
+            if (_bondDamage[i] != 0 || _bondRange[i] != 0 || _fed[i]) hash.Add((long)_bondDamage[i] << 32 | (uint)(_bondRange[i] << 1) | (_fed[i] ? 1u : 0));
             if (_blindUntil[i] != 0) hash.Add(_blindUntil[i]); // only where a storm of ash was, so that other matches keep their number
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
@@ -419,6 +433,7 @@ public sealed partial class World
         foreach ((int slot, int from) in _free) hash.Add((long)slot << 32 | (uint)from);
         foreach (Queue<int> queue in _requests) { hash.Add(queue.Count); foreach (int unit in queue) hash.Add(unit); }
         hash.Add(_turn);
+        foreach (Suffering one in Sufferings) { hash.Add((long)one.Unit << 32 | (uint)one.What); hash.Add((long)one.Until << 32 | (uint)one.Step); }
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

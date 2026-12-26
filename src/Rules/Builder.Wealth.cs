@@ -111,6 +111,7 @@ public sealed partial class Builder
                 ready = [.. ready.Except(quick)];
             }
         }
-        Give(OrderKind.AttackMove, target, ready, cautious: true);
+        ready = ThroughTunnel(ready, target);
+        if (ready.Length > 0) Give(OrderKind.AttackMove, target, ready, cautious: true);
     }
 }
