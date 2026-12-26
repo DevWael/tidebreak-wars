@@ -8,7 +8,6 @@ public sealed partial class Builder
     private const int Minute = 60 * Second;
     private const int Nearby = 150_000;             // mm: who is this near to a base belongs to the fight there
     private const int Loyal = 4 * Minute;           // how long a choice counts for more than a new one
-    private const int Grown = 60;                   // supply of an army that goes as a whole
     private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
 
     private readonly bool _many;
@@ -241,21 +240,13 @@ public sealed partial class Builder
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, FearedThere() * 12 / 10));
-        // Small waves against a large army only feed it. Who has grown waits until he is strong enough, or cannot grow any more, and then goes with everything.
-        bool grown = land && Me.Supply >= Grown;
-        if (grown)
-        {
-            if (size < Math.Max(needed, FearedThere() * 12 / 10) && Me.Supply < MostStrength * 85 / 100) return;
-        }
-        else if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
-        // Newcomers go in groups too: one after the other they would only fall one after the other.
-        if (land && tick - _sent > Minute / 2 && Strength(ready) < Math.Min(grown ? 12 : Least, size)) return;
+        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
         int target = Goal(Base, sea, size >= Strong);
         if (target < 0) return;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
         if (stops) target = Camp(Base, target, ready);
         if (target < 0) return;
-        int most = grown ? int.MaxValue : MostSent * 3 / 2 * OneStrong, sent = 0;
+        int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) _role[i] = Post.Attacker;
         Send(ready, target, land && !stops);
