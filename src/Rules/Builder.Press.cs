@@ -195,6 +195,38 @@ public sealed partial class Builder
         return true;
     }
 
+    /// <summary>Whether a unit is a drone that flies only once and is kept for a swarm.</summary>
+    private bool Swarms(int unit) => _presses && Knob(15, 1) == 1 && _world.Tick > SwarmsFrom && _world.TypeOf(unit) is { OneWay: true, Damage: > 0 };
+
+    private const int SwarmsFrom = 14 * Minute;
+
+    /// <summary>
+    /// Drones that fly only once are lost on whatever they meet first when they go along with an army. So they wait at home
+    /// until enough are there to destroy one of the buildings that make things, and then all fly at that one. Each battery
+    /// that they have to pass costs some of them.
+    /// </summary>
+    private void Swarm()
+    {
+        foreach (int i in _mine) if (_role[i] == Post.Swarm && _world.Order[i] == OrderKind.None && _world.Tick - _sentAt[i] > 5 * Second) _role[i] = Post.Army;
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && Swarms(i) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 60)];
+        if (ready.Length < 3) return;
+        UnitType drone = _world.TypeOf(ready[0]);
+        int from = _world.CellOf(ready[0]), best = -1, fewest = int.MaxValue;
+        foreach ((int enemy, int at) in Enemies())
+        {
+            if (_world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsCore: true } type || _world.Types.GunFor(drone.Index, type.Index) is not { } gun) continue;
+            long blow = _world.Types.Blow(drone.Index, type.Index) * (long)gun.HitChance / 100 * drone.Figures;
+            if (blow <= 0) continue;
+            int health = View.CanSee(enemy) ? _world.Health[enemy] : type.Health * 100;
+            int needed = (int)((health + blow - 1) / blow) + Flak(from, at) / Knob(16, 450);
+            if (needed < fewest) (fewest, best) = (needed, enemy);
+        }
+        if (best < 0 || fewest > ready.Length) return;
+        int[] swarm = [.. ready.Take(fewest)];
+        foreach (int i in swarm) (_role[i], _sentAt[i]) = (Post.Swarm, _world.Tick);
+        _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(best), [.. swarm.Select(_world.IdOf)]));
+    }
+
     /// <summary>Whether a unit is too slow for a rival who is far away, while there is somebody at home already and a factory for quicker ones.</summary>
     private bool StaysBehind(UnitType unit) => Arrives(unit) < 50 && Count(_hangar) > 0 && Strength(_mine) > 15;
 

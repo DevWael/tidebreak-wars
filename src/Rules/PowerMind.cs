@@ -39,12 +39,10 @@ public sealed class PowerMind
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _dice = new Random64(seed * 53 + (ulong)match.TurnOf(player) + 1);
         _next = 30 + _dice.Next(20);
-        _presses = match.Players.Length > 2 && level > BotLevel.Easy && Builder.Plainly?.Invoke(match, player) != true && Builder.Knob(14, 1) == 1;
         _admiral = level == BotLevel.Admiral && Builder.Plainly?.Invoke(match, player) != true;
     }
 
     private readonly bool _admiral;
-    private readonly bool _presses;             // with several enemies: it strikes at what keeps its rival alive
 
     private PlayerState Me => _match.Players[_player];
     private TeamView View => _world.Views[_side];
@@ -184,8 +182,7 @@ public sealed class PowerMind
     private long Worth(Power power, (int X, int Y)[] places, int tick)
     {
         long sum = 0;
-        int rival = _presses ? _match.RivalOf(_player) : -1;
-        foreach ((int unit, int x, int y) in _known) sum += Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit) is { IsBuilding: true } type ? type.IsCore && _world.Player[unit] == rival ? 300 : 100 : 35) / 100;
+        foreach ((int unit, int x, int y) in _known) sum += Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
         if (power.Works != Works.Swarm) foreach ((int unit, int x, int y) in _own) sum -= 2 * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
         return sum;
     }
