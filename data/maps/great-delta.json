@@ -1,0 +1,69 @@
+{
+  "title": "Great Delta",
+  "about": "A green delta in the monsoon. One river breaks on the walls of an old city and splits into a dozen arms between rice, mangrove and mud. At Ebb everybody fords; at Flood the fields are a sea, and only banks, dyke roads and nine bridges carry tanks.",
+  "practice": false,
+  "mirror": false,
+  "starts": [
+    {"land": [197000, 513000], "sea": [291000, 617000], "harbour": [213000, 623000], "front": [209000, 547000], "landReach": 42, "seaReach": 24},
+    {"land": [631000, 183000], "sea": [765000, 495000], "harbour": [739000, 237000], "front": [643000, 217000], "landReach": 42, "seaReach": 24},
+    {"land": [1277000, 187000], "sea": [1393000, 305000], "harbour": [1389000, 251000], "front": [1275000, 221000], "landReach": 42, "seaReach": 24},
+    {"land": [1695000, 537000], "sea": [1777000, 663000], "harbour": [1717000, 651000], "front": [1651000, 541000], "landReach": 42, "seaReach": 24},
+    {"land": [1691000, 1077000], "sea": [1897000, 1251000], "harbour": [1807000, 1097000], "front": [1647000, 1077000], "landReach": 42, "seaReach": 24},
+    {"land": [1295000, 1493000], "sea": [1441000, 1677000], "harbour": [1399000, 1521000], "front": [1251000, 1461000], "landReach": 42, "seaReach": 24},
+    {"land": [669000, 1497000], "sea": [889000, 1653000], "harbour": [771000, 1457000], "front": [617000, 1471000], "landReach": 42, "seaReach": 24},
+    {"land": [301000, 1087000], "sea": [313000, 1289000], "harbour": [377000, 1191000], "front": [323000, 1057000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Home Vent 8", "Home Vent 1", "Home Vent 2", "Home Vent 3", "Home Vent 4", "Home Vent 5", "Home Vent 6", "Home Vent 7"], "places": [[[171000, 471000], [681000, 189000], [1329000, 189000], [1743000, 549000], [1731000, 1047000], [1311000, 1539000], [657000, 1545000], [255000, 1071000]]]},
+    {"names": ["Field Vent 8", "Field Vent 1", "Field Vent 2", "Field Vent 3", "Field Vent 4", "Field Vent 5", "Field Vent 6", "Field Vent 7"], "places": [[[81000, 381000], [483000, 255000], [1341000, 33000], [1701000, 363000], [1557000, 975000], [1233000, 1341000], [663000, 1323000], [375000, 939000]]]},
+    {"names": ["Mud Vent 8", "Mud Vent 1", "Mud Vent 2", "Mud Vent 3", "Mud Vent 4", "Mud Vent 5", "Mud Vent 6", "Mud Vent 7"], "places": [[[55000, 547000], [637000, 341000], [1245000, 341000], [1593000, 655000], [1729000, 1215000], [1179000, 1613000], [519000, 1551000], [245000, 951000]]]},
+    {"names": ["River Vent 8", "River Vent 1", "River Vent 2", "River Vent 3", "River Vent 4", "River Vent 5", "River Vent 6", "River Vent 7"], "places": [[[405000, 657000], [807000, 609000], [1413000, 183000], [1653000, 681000], [1881000, 1125000], [1383000, 1785000], [975000, 1749000], [309000, 1419000]]]},
+    {"names": ["Market Vent"], "places": [[[1073000, 761000]]]},
+    {"names": ["Citadel Vent"], "places": [[[975000, 839000]]]},
+    {"names": ["Polder Vent"], "places": [[[941000, 1131000]]]},
+    {"names": ["West Dyke Vent"], "places": [[[117000, 1279000]]]},
+    {"names": ["Heron Rock Vent"], "places": [[[393000, 333000]]]},
+    {"names": ["Stone Ferry Vent"], "places": [[[1371000, 489000]]]},
+    {"names": ["Fork Vent"], "places": [[[1425000, 1105000]]]},
+    {"names": ["Mouth Vent"], "places": [[[439000, 1339000]]]},
+    {"names": ["North Ferry Vent"], "places": [[[879000, 331000]]]},
+    {"names": ["East Arm Vent"], "places": [[[1447000, 883000]], [[1353000, 917000]]]},
+    {"names": ["Quarry Vent"], "places": [[[1701000, 261000]]]},
+    {"names": ["Fish Pond Vent"], "places": [[[547000, 445000]]]},
+    {"names": ["Lotus Vent"], "places": [[[983000, 1513000]]]},
+    {"names": ["Marsh Vent"], "places": [[[95000, 853000]]]},
+    {"names": ["Palm Vent"], "places": [[[1821000, 297000]]]},
+    {"names": ["Fish Station Vent"], "places": [[[1797000, 1561000]], [[1663000, 1589000]]]}
+  ],
+  "salvage": [
+    [[[417000, 393000], [465000, 381000], [1389000, 399000], [1875000, 351000], [1473000, 993000], [1173000, 1683000], [531000, 1281000], [51000, 1119000]], [[291000, 741000], [759000, 333000], [1527000, 153000], [1761000, 231000], [1389000, 993000], [999000, 1389000], [435000, 1659000], [45000, 1287000]]],
+    [[[285000, 345000], [471000, 285000], [1257000, 381000], [1581000, 375000], [1521000, 1011000], [1257000, 1311000], [477000, 1491000], [141000, 981000]], [[69000, 693000], [747000, 387000], [1197000, 459000], [1587000, 273000], [1461000, 927000], [1029000, 1395000], [471000, 1689000], [75000, 1281000]]]
+  ],
+  "forts": [
+    {"name": "City of the Nine Arms", "place": [989000, 801000], "reach": 91, "great": true, "gates": [[1155000, 795000], [1021000, 927000], [895000, 907000], [825000, 797000]], "weak": [{"place": [1017000, 671000], "phase": "Ebb"}]},
+    {"name": "Heron Rock", "place": [393000, 335000], "reach": 22, "great": false, "gates": [[377000, 359000]], "weak": [{"place": [427000, 347000], "phase": "Ebb"}]},
+    {"name": "Stone Ferry", "place": [1371000, 475000], "reach": 27, "great": false, "gates": [[1351000, 475000]], "weak": [{"place": [1383000, 511000], "phase": "Ebb"}]},
+    {"name": "Fork Fort", "place": [1423000, 1105000], "reach": 30, "great": false, "gates": [[1399000, 1081000]], "weak": [{"place": [1431000, 1139000], "phase": "Ebb"}]},
+    {"name": "Lotus Tower", "place": [983000, 1513000], "reach": 21, "great": false, "gates": [[955000, 1511000]], "weak": [{"place": [1003000, 1485000], "phase": "Ebb"}]},
+    {"name": "Mouth Fort", "place": [439000, 1341000], "reach": 30, "great": false, "gates": [[445000, 1295000], [473000, 1351000]], "weak": [{"place": [403000, 1347000], "phase": "Ebb"}]}
+  ],
+  "bridges": [
+    {"name": "North Bridge", "from": [798000, 82000], "to": [854000, 62000], "wide": 16000, "deck": 3720},
+    {"name": "West Gate Bridge", "from": [736000, 792000], "to": [788000, 820000], "wide": 16000, "deck": 3720},
+    {"name": "Weir Bridge", "from": [1318000, 612000], "to": [1330000, 668000], "wide": 16000, "deck": 3720},
+    {"name": "Rice Bridge", "from": [642000, 1080000], "to": [656000, 1132000], "wide": 16000, "deck": 3720},
+    {"name": "Heron Bridge", "from": [753000, 1170000], "to": [789000, 1132000], "wide": 16000, "deck": 3720},
+    {"name": "Creek Bridge", "from": [1084000, 1356000], "to": [1130000, 1334000], "wide": 16000, "deck": 3720},
+    {"name": "Stone Bridge", "from": [1376000, 66000], "to": [1424000, 54000], "wide": 16000, "deck": 3720},
+    {"name": "Hill Bridge", "from": [46000, 506000], "to": [10000, 552000], "wide": 16000, "deck": 3720},
+    {"name": "Long Sluice", "from": [862000, 1208000], "to": [847000, 1260000], "wide": 16000, "deck": 3720}
+  ],
+  "lands": [
+    ["Rice fields", "Fast while they are dry. The Flood covers them and leaves mud for a minute; then ships sail over them."],
+    ["Banks and dyke roads", "Dry at every tide. They carry tanks and stop ships."],
+    ["Bridges and fords", "At Ebb tanks wade where the river is shallow. At Flood only bridges cross it, and fire breaks them."],
+    ["The Long Sluice", "The bridge in the ring dyke. While it stands no ship gets into the polder."],
+    ["Mangrove and reeds", "No tanks. Hovercraft and soldiers slip through and are hard to see."],
+    ["City of the Nine Arms", "Walls that only soldiers climb. The river has broken the northern wall: at Ebb the way in lies dry."]
+  ]
+}

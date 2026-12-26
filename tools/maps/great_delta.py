@@ -86,8 +86,10 @@ STARTS = [
     dict(land=(196, 512), harbour=(212, 622), water=[(174, 616), (204, 598), (244, 604), (254, 636), (214, 652), (176, 644)], sea=(290, 616), front=(240, 490), ramps=[[(244, 480), (290, 464), (344, 452)], [(150, 460), (134, 400), (150, 336)], [(130, 520), (84, 512), (40, 498)]], shape=[(52, 465), (141, 390), (229, 415), (316, 383), (346, 463), (313, 574), (244, 623), (163, 615), (103, 580), (54, 539)], edge=24, high=4.6),
 ]
 # Banks of silt that only the Flood covers, for starts whose rivers have steep banks: a vent there is for tanks and for ships.
-BANKS = [(638, 340, 18), (52, 540, 18)]
-TIDAL = [(638, 340), (52, 540), (1216, 350), (1156, 1592)]        # the few places where such a vent fits for starts 1, 8, 2 and 5: no salvage there
+BANKS = [(638, 340, 18), (52, 540, 18), (1590, 650, 20)]
+TIDAL = [(1590, 650), (638, 340), (52, 540), (1216, 350), (1156, 1592)]        # the few places where such a vent fits for starts 3, 1, 8, 2 and 5: no salvage there
+# Old village mounds that no sea covers, for a second base: starts 4 and 6 have no other place for one. x, z, radius
+RISES = [(1535, 1135, 50), (687, 1326, 50)]
 OPEN = 114       # m around each command where neither woods nor villages stand, so that the base can grow
 # What each base stands on, and the lanes that people use there.
 GROUND = ["gardens", "tea", "dune", "clearing", "town", "bricks", "orchard", "landing"]
@@ -360,6 +362,9 @@ def build():
         r["rubble"], r["lawn"] = np.maximum(r["rubble"], got["rubble"]), np.maximum(r["lawn"], got["grass"])
         walls.append(got)
     height = benches(w, height, BANKS)
+    for px, pz, radius in RISES:
+        k = step(radius + 16, radius, np.hypot(x - px, z - pz) + 9 * noise(x, z, 60, SEED + 140, 3)) * step(-6, -14, river) * step(5, 11, dig) * (r["dyke"] > 7)
+        height = np.maximum(height, mix(height, 4.0 + 0.15 * middle, k)).astype(np.float32)
     height = cross(w, r, height)
     r.update(to_fort=-to_edge(stone > 0.9), court_in=to_edge(court), way=way, stone=stone, breaches=[g["breaches"] for g in walls])
     lanes = np.minimum.reduce([near_line(jx, jz, curve(q, 3))[0] for q in STREETS])
@@ -397,7 +402,7 @@ def undercut(w, height, got, dyke):
 def cross(w, r, height):
     """Fords and the ends of bridges, last of all, because a few centimetres count here."""
     x, z, r["ford"] = w.x, w.z, np.zeros(w.shape, np.float32)
-    # Two bars of sand reach out from the banks. Between them stays a gap 28 m wide where ships pass and tanks wade.
+    # Two bars of sand reach out from the banks. Between them stays a gap 36 m wide where ships pass and tanks wade.
     wx, wz = x + 6 * noise(x, z, 60, SEED + 95, 2) + 2 * noise(x, z, 17, SEED + 99, 2), z + 6 * noise(x, z, 60, SEED + 96, 2) + 2 * noise(x, z, 17, SEED + 94, 2)
     ragged, first = noise(x, z, 22, SEED + 97, 4), "gaps" not in r
     r["shoal"], r["rut"] = np.zeros(w.shape, np.float32), np.full(w.shape, 99, np.float32)
@@ -416,12 +421,12 @@ def cross(w, r, height):
         ux, uz = mix(x, wx, ends) - a[0], mix(z, wz, ends) - a[1]
         u, v = ux * c + uz * s, uz * c - ux * s
         far, off = np.hypot(np.maximum(np.maximum(-u, u - long), 0), v), np.abs(u - gap)
-        crest = np.interp(off, [14, 30, 60], [DEEP_FORD, 0.12, 0.38]) + 0.06 * np.sin(2 * np.pi * (u + 2.5 * ragged) / 5.5) * step(20, 26, off)
+        crest = np.interp(off, [18, 34, 62], [DEEP_FORD, 0.12, 0.38]) + 0.06 * np.sin(2 * np.pi * (u + 2.5 * ragged) / 5.5) * step(24, 30, off)
         out = np.maximum(-r["river"], 0)                                        # an easy way down to the water on both sides
         height = mix(height, np.minimum(height, 0.38 + 0.13 * out), step(24, 12, far) * (r["river"] > -26) * step(2, -1, r["river"]))
         wide = 24 + 24 * ragged + 9 * np.sign(v)                               # broad on the side from which the river brings the sand
         side = np.maximum(np.abs(v) - 11, 0)
-        body = np.where(off > 16, crest - 0.05 * side + 0.28 * ragged * step(0, 8, side), -1.75)
+        body = np.where(off > 20, crest - 0.05 * side + 0.28 * ragged * step(0, 8, side), -1.75)
         shoal = step(wide + 12, wide - 4, far)
         wet = r["river"] > -2
         height = np.where(wet, mix(height, np.maximum(height, body), shoal), height)
@@ -485,7 +490,7 @@ def village(w, r, h):
     near_ = np.minimum.reduce([r["rut"] - 9, r["dyke"] - 9, r["track"] - 5, r["path"] - 7, -r["river"] - 5, r["dig"] - 9, r["moat"] - 13, -r["old"] - 8, (1 - r["ford"] - r["ramp"]) * 40 - 14, r["to_fort"] - 10, (h - 2.6) * 30, r["gate"] - 24, r["quay"] - 11])
     town = np.minimum(r["court_in"] - 7, r["yard"] - 0.5)
     def put(name, px, pz, turn, inside, space=3.2):
-        if min(math.dist((px, pz), q["land"]) for q in STARTS) < OPEN:
+        if min(math.dist((px, pz), q["land"]) for q in STARTS) < OPEN or min(math.dist((px, pz), q[:2]) - q[2] for q in RISES) < 10:
             return False
         u, v = forts.frame(turn, np.array([-8, 8, 8, -8, 0]) * 0.8 + px, np.array([-7, -7, 7, 7, 0]) * 0.8 + pz, 0, 0)
         if (pick(inside, np.array([-8, 8, 8, -8, 0]) * 0.8 + px, np.array([-7, -7, 7, 7, 0]) * 0.8 + pz) < 0).any():
@@ -575,6 +580,7 @@ def plants(w, r):
     dry = dry & (r["fish"] < 0.01) & (r["ponds"] < -4) & (r["marsh"] < -3) & (r["quay"] > 12) & (r["orchard"] < 0)
     wood = np.maximum(wood * dry * (r["levee"] < 0.8), np.maximum(foot * dry, ring * room * (h > 1.9)))
     open_ = np.minimum.reduce([np.hypot(x - q["land"][0], z - q["land"][1]) for q in STARTS]) + 6 * middle > OPEN
+    open_ &= np.minimum.reduce([np.hypot(x - a, z - b) - q for a, b, q in RISES]) > 12
     r["jungle"] = (wood * open_).astype(np.float32)
     grove = np.maximum.reduce([step(0.55, 0.75, r["levee"]) * step(0.02, 0.10, noise(x, z, 62, SEED + 102, 3)), step(0.012, 0.03, r["near_house"]), step(14, 11, r["ridge"]) * step(-0.1, 0.05, noise(x, z, 40, SEED + 108, 2)), step(-0.15, 0.1, r["mound"])])
     dry = dry | (r["orchard"] > 0) & clear & (h > 0.9)
@@ -766,7 +772,7 @@ def plan(w, r, h, kind):
     out = {"title": "Great Delta", "about": ABOUT, "starts": starts, "vents": [], "salvage": [], "forts": rows, "bridges": bridges, "lands": LANDS}
     out["vents"], out["salvage"] = riches(w, r, h, kind, out)
     guard_fronts(out, h, kind, least=34)
-    fair_flats(out, h, kind, apart=0.045)
+    fair_flats(out, h, kind, apart=0.045, wish={2: BANKS[2][:2]})
     return out
 
 
@@ -787,7 +793,8 @@ def riches(w, r, h, kind, plan_):
     rim = np.minimum(np.minimum(m.x, WIDE - m.x), np.minimum(m.z, HIGH - m.z)) > 24
     deep = rim & (nd.distance_transform_edt(m.never[c.SHIP]) * 2 > 13) & (nd.maximum_filter(m.barred[c.SHIP].astype(np.uint8), 15) == 0)
     yard = np.minimum.reduce([np.hypot(m.x - s["harbour"][0], m.z - s["harbour"][1]) for s in STARTS])
-    fits = {"home": open_ & calm & (low > 3.1) & (base > 10), "field": open_ & (low > 0.95) & (base < -14), "flats": open_ & (low > -0.6) & (high < 1.75) & (base < -14), "sea": deep & (yard > 52)}
+    ford = np.minimum.reduce([near_line(m.x, m.z, np.array(q, float))[0] for q in FORDS])      # an own vent of the ships at a ford belongs to whoever comes across
+    fits = {"home": open_ & calm & (low > 3.1) & (base > 10), "field": open_ & (low > 0.95) & (base < -14), "flats": open_ & (low > -0.6) & (high < 1.75) & (base < -14), "sea": deep & (yard > 52) & (ford > 56)}
     grid = np.zeros(h.shape, bool)
     grid[1::3, 1::3] = True
     taken, vents, salvage = [s["front"] for s in STARTS], [], []
@@ -820,7 +827,7 @@ def riches(w, r, h, kind, plan_):
                         best = max(t) - min(t), got
                     if best[0] < 1.2:
                         break
-            if best is None:
+            if best is None or turn and best[0] > 3.5:              # a second choice that is less fair is none
                 print(f"no fair place for {name} {turn + 1}")
                 continue
             for n, q in enumerate(best[1]):
@@ -858,8 +865,8 @@ def riches(w, r, h, kind, plan_):
 
 
 # What belongs to nobody: name, kind of ground, places near which it lies.
-PRIZES = [("Market Vent", "court", (1072, 760)), ("Citadel Vent", "court", (976, 838)), ("Polder Vent", "flats", (940, 1130)), ("Rice Vent", "flats", (960, 1330)), ("Heron Rock Vent", "court", (394, 334)), ("Stone Ferry Vent", "court", (1370, 486)), ("Fork Vent", "court", (1424, 1106)), ("Mouth Vent", "court", (440, 1340)),
-          ("North Ferry Vent", "field", (1080, 340)), ("East Arm Vent", "field", (1460, 880), (1400, 930)), ("Quarry Vent", "field", (1610, 300)), ("Fish Pond Vent", "field", (476, 440)), ("Lotus Vent", "court", (982, 1513)), ("Marsh Vent", "flats", (130, 846)), ("Wreck Vent", "flats", (500, 1690), (440, 1690)), ("Fish Station Vent", "flats", (1770, 1590), (1700, 1580))]
+PRIZES = [("Market Vent", "court", (1072, 760)), ("Citadel Vent", "court", (976, 838)), ("Polder Vent", "flats", (940, 1130)), ("West Dyke Vent", "field", (110, 1290)), ("Heron Rock Vent", "court", (394, 334)), ("Stone Ferry Vent", "court", (1370, 486)), ("Fork Vent", "court", (1424, 1106)), ("Mouth Vent", "court", (440, 1340)),
+          ("North Ferry Vent", "field", (890, 330)), ("East Arm Vent", "field", (1460, 880), (1400, 930)), ("Quarry Vent", "field", (1680, 262)), ("Fish Pond Vent", "field", (546, 444)), ("Lotus Vent", "court", (982, 1513)), ("Marsh Vent", "flats", (130, 846)), ("Palm Vent", "field", (1846, 300)), ("Fish Station Vent", "flats", (1770, 1590), (1700, 1580))]
 
 
 def stuff(w, r, more):

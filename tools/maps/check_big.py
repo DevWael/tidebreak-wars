@@ -861,6 +861,13 @@ class Check:
         if fought:
             t = np.sort([[self.reach(g, n, p) for _, g, _, p in fought] for n in range(count)], axis=1)
             say.spread("contested vents", f"way to the nearest of {len(fought)} places for vents that belong to nobody", t[:, 0], CONTESTED, slack=OWN_SLACK)
+            part = np.zeros(count)                                          # a vent counts in parts for those who are there nearly as soon as the first
+            for v in fought:
+                times = np.array([self.reach(v[1], n, v[3]) for n in range(count)])
+                if np.isfinite(times.min()):
+                    how = np.exp((times.min() - times) / 12)
+                    part += how / how.sum() / sum(o[0] == v[0] for o in fought)
+            say.note("contested vents", f"what each start can hope for of those that belong to nobody: {' '.join(f'{v:.1f}' for v in part)}. On Great Delta a start with 0.9 came in last")
             say.note("contested vents", f"within {1.2 * self.usual:.0f} s: {' '.join(str(int((row < 1.2 * self.usual).sum())) for row in t)}")
         else:
             say.note("contested vents", "none in the plan")
