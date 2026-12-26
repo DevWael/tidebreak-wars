@@ -86,7 +86,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air or Mover.Ship || World.IsSwimming(i)) continue;
-            bool soldiers = World.Kind[i] == Mover.Foot;
+            bool soldiers = World.Kind[i] == Mover.Foot && !IsRaider(World.Player[i]); // the waves hold nothing, they only stop others
             if (!soldiers && World.TypeOf(i).Damage == 0) continue;
             for (int n = 0; n < Landmarks.Length; n++)
             {
