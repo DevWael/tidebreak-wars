@@ -15,6 +15,7 @@ using TidebreakWars.Rules;
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
+//   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, from 0 to 1000
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
@@ -53,6 +54,7 @@ if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
 if (mode == "powers") return Powers(Number(1, 12));
 if (mode == "countries") return Countries(Number(1, 40), Level(2));
+if (mode == "defences") return Defences(Number(1, 10));
 if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
@@ -335,6 +337,21 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
 
 // Every match is played twice with the sides changed. A country is changed when it wins more than 53% or less than 47%,
 // but only many matches can say that: the number behind ± is one standard error.
+// What the computer of each country thinks of each defence, against what it knows of the enemy at some minute of a match.
+int Defences(int minute)
+{
+    var lines = new string[Country.All.Count];
+    Parallel.For(0, lines.Length, parallel, c =>
+    {
+        Country me = Country.All[c];
+        var match = new Match(MatchSetup.Bases(7) with { Players = [new(0, BotLevel.Medium, me.Bonus, me.Id), new(1, BotLevel.Medium, null, null, me.Union == Union.Nato ? Union.Soviet : Union.Nato)] });
+        for (int t = 0; t < minute * 60 * Tide.TicksPerSecond && match.Winner < 0; t++) match.Step();
+        lines[c] = $"  {me.Id,-12} " + string.Join("  ", new Builder(match, 0, BotLevel.Medium, 1).Judge().OrderByDescending(j => j.Ground).Select(j => $"{j.Id} {j.Ground}/{j.Air}"));
+    });
+    foreach (string line in lines) Console.WriteLine(line);
+    return 0;
+}
+
 int Countries(int count, BotLevel level)
 {
     string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
@@ -353,6 +370,8 @@ int Countries(int count, BotLevel level)
     // For "why": how much of its army is its special unit after 6, 10 and 14 minutes, in percent of the price of all that can fight.
     var special = new double[tested.Length, count, 3];
     int[] looks = [6 * 1200, 10 * 1200, 14 * 1200];
+    // In how many matches it had each kind of defence, and how many of them at one time at most.
+    var guards = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
         (int c, int m) = (n % tested.Length, n / tested.Length);
@@ -365,6 +384,9 @@ int Countries(int count, BotLevel level)
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
+            if (match.World.Tick % 200 == 0 && args.Contains("why"))
+                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.Born[i] > 0 && match.World.TypeOf(i).Tab == Tab.Defences).GroupBy(i => match.World.TypeOf(i).Id))
+                    guards.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
             if (Array.IndexOf(looks, match.World.Tick) is >= 0 and var look)
             {
                 World world = match.World;
@@ -393,6 +415,7 @@ int Countries(int count, BotLevel level)
         if (struck + hit > 0) Console.WriteLine($"      strikes for each match: {struck:F1} of its own, {hit:F1} of the other");
         if (!args.Contains("why")) continue;
         Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
+        Console.WriteLine($"      defences, in how many of {count} matches and how many at a time: {string.Join(", ", guards.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
     }
