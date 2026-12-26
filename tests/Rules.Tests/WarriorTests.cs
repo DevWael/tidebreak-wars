@@ -282,6 +282,10 @@ public class WarriorTests
         Order(OrderKind.Move, walker, sea + 12);
         Run(4 * Second);
         Assert.True(_world.X[walker] - x > 11_000);
+        // Water is no danger to him: he stays where he was sent.
+        Run(12 * Second);
+        Assert.Equal(OrderKind.None, _world.Order[walker]);
+        Assert.InRange(Ground.Between(_world.CellOf(walker), sea + 12), 0, 5000L * 5000);
     }
 
     [Fact]

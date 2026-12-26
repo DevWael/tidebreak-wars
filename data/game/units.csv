@@ -92,7 +92,7 @@ longshot,Longshot,nato,warrior,foot,infantry,,longshot,long-rifle,,still=20,450,
 sky-trooper,Sky Trooper,nato,warrior,foot,infantry,,sky-trooper,lance-carbine,,figures=2 leaps=42,500,420,4200,314,80,1400,0,1800,0,0,0,infantry,11000,1,barracks,,0,0,none
 illusionist,Illusionist,nato,warrior,foot,infantry,curtain-up,illusionist,,,loyal,550,170,3800,314,70,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 volt-trooper,Volt Trooper,soviet,warrior,foot,infantry,,volt-trooper,volt-gloves,,stout,500,480,3400,314,65,1500,0,1900,0,0,0,infantry,11000,1,drill-hall,,0,0,none
-stoker,Stoker,soviet,warrior,foot,infantry,,stoker,stoker-flame,,figures=2,350,360,3800,314,60,1400,0,1800,0,0,0,infantry,9000,1,drill-hall,,0,0,none
+stoker,Stoker,soviet,warrior,foot,infantry,,stoker,stoker-flame,,figures=2,400,360,3800,314,60,1400,0,1800,0,0,0,infantry,9000,1,drill-hall,,0,0,none
 mesmer,Mesmer,soviet,warrior,foot,infantry,,mesmer,,,charms=55 loyal,900,190,3600,314,75,1400,0,1800,0,0,0,infantry,16000,1,drill-hall,tech-works,0,0,none
 exo-ranger,Exo Ranger,usa,warrior,foot,infantry,,exo-ranger,shoulder-cannon,,figures=2 leaps=36 stout,700,620,4600,314,80,1700,0,2200,0,0,0,infantry,13000,2,barracks,radar-uplink,0,0,none
 blade-dancer,Blade Dancer,france,warrior,foot,infantry,lunge,blade-dancer,light-blade,,,550,420,5400,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none

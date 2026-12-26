@@ -55,7 +55,7 @@ public static class SoundTable
         new("copy", Weight.Near, 200, -3, "lock", Afar.Nothing),
         new("copy_gone", Weight.Near, 120, -2, "ping", Afar.Nothing),
         new("storm", Weight.Small, 4200, -3, Afar: Afar.Nothing),
-        new("drums", Weight.Small, 2900, -7, Afar: Afar.Nothing),
+        new("drums", Weight.Small, 3900, -7, Afar: Afar.Nothing),
         new("ice_step", Weight.Small, 350, -8, "ping", Afar.Nothing),
         new("weld", Weight.Small, 300, -3, Afar: Afar.Nothing),
         new("capture", Weight.Near, 400, -2),

@@ -35,7 +35,7 @@ public partial class Battle
         if (Now.CopyLeft[i] > 0) DrawCopy(i, type, place, level, delta);
         if (type.Cheer != null && _clock >= _beatAt[i])
         {
-            _beatAt[i] = _clock + 1.5;
+            _beatAt[i] = _clock + 1;
             if (_zoom < 220) _effects.Beat(place + Vector3.Up * 0.8f, type.CheerReach / 1000f * 0.6f);
             _sounds.PlayAt("drums", place, again: true);
         }
