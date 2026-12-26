@@ -30,10 +30,11 @@ public static class Saves
 
     /// <summary>Packs and writes a save. The answer is a sentence about what went wrong, or null.</summary>
     /// <param name="over">Whether its match has a winner by now. Then a save by itself is of no use any more.</param>
-    public static Task<string?> Write(SaveHead head, byte[] picture, byte[] match, byte[] screen, Func<bool> over)
+    /// <param name="spare">A file that may not make room for it.</param>
+    public static Task<string?> Write(SaveHead head, byte[] picture, byte[] match, byte[] screen, Func<bool> over, string? spare = null)
     {
         SaveShelf shelf = Shelf;
-        return Enqueue(() => head.Kind == SaveKind.Auto && over() ? null : shelf.Save(head, picture, match, screen));
+        return Enqueue(() => head.Kind == SaveKind.Auto && over() ? null : shelf.Save(head, picture, match, screen, spare));
     }
 
     /// <summary>A match is over, so nobody is asked to go on with it. What is still being written comes before that, and so it cannot bring the match back.</summary>
@@ -71,8 +72,15 @@ public static class Saves
             if (!memory.Fits(state.Match)) throw new BrokenSaveException("What the screen remembers does not fit the match");
             return (null, state, new SavedBattle(head, memory));
         }
-        catch (BrokenSaveException problem) { return ($"{shelf.Say(SaveTrouble.Damaged)} ({problem.Message})", null, null); }
+        catch (BrokenSaveException problem)
+        {
+            // The file is whole and from here, so the fault is not in the file.
+            GD.PushWarning($"{file} could not be made into a match again: {problem.Message}");
+            return (Fault, null, null);
+        }
     }
+
+    public const string Fault = "This save cannot be loaded because of a fault in the game. It was left as it is.";
 
     private static bool _warm;
 

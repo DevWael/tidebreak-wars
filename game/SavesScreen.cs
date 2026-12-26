@@ -99,7 +99,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void ShowFoot()
     {
-        _foot!.Text = _said != "" ? _said : $"A match is saved by itself {(Settings.Has(Habit.AutoSave) ? "every three minutes and " : "")}when you leave it. The newest {SaveShelf.Autos} of these are kept.";
+        _foot!.Text = _said != "" ? _said : battle != null ? $"If you load another moment, this match is saved by itself first. The newest {SaveShelf.Autos} of these are kept." : $"A match is saved by itself {(Settings.Has(Habit.AutoSave) ? "every three minutes and " : "")}when you leave it. The newest {SaveShelf.Autos} of these are kept.";
         _foot.AddThemeColorOverride("font_color", _said == "" ? Soft : _trouble ? Bad : Look.Good);
     }
 
@@ -180,14 +180,14 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         RecordScreen.Cut(Menu.Words(words, Saves.NameOf(save), 21, Menu.Ink, Look.Strong));
         RecordScreen.Cut(Menu.Words(words, save.Head is { } facts ? $"{Sides(facts)}, {facts.Map}" : WrongWith(save), 18, Soft));
-        if (Kind(save) is { } kind) Menu.Tag(row, kind, save.Ended ? Menu.Quiet : Menu.Sea, 18);
+        if (Kind(save) is { } kind) Menu.Tag(row, kind, WrongWith(save) != "" ? Bad : save.Ended ? Menu.Quiet : Menu.Sea, 18);
         VBoxContainer when = Menu.Column(row, 0);
         when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         RecordScreen.Right(Menu.Words(when, save.Head is { } played ? Saves.TimeOf(played) : "", 21, Menu.Gold, Look.Strong), 126);
         RecordScreen.Right(Menu.Words(when, RecordScreen.Moment(save.Head?.Saved ?? save.Changed), 18, Soft), 126);
     }
 
-    private static string? Kind(SaveEntry save) => save.Ended ? "Played to its end" : save.Head?.Kind switch { SaveKind.Quick => "Quick", SaveKind.Auto => "Auto", _ => null };
+    private string? Kind(SaveEntry save) => _refused.ContainsKey(save.File) ? "Cannot be loaded" : save.Trouble switch { SaveTrouble.OtherVersion => "Other version", SaveTrouble.None => null, _ => "Damaged" } ?? (save.Ended ? "Played to its end" : save.Head?.Kind switch { SaveKind.Quick => "Quick", SaveKind.Auto => "Auto", _ => null });
 
     private static void Flag(HBoxContainer into, string? country, Vector2 size)
     {
@@ -197,7 +197,23 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     }
 
     private static SavedPlace? Enemy(SaveHead head) => head.Players.FirstOrDefault(p => p.Side != head.Players[head.Me].Side);
-    private static string Sides(SaveHead head) => RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "") + (Enemy(head) is { } enemy ? $" vs {RecordScreen.NameOf(0, enemy.Country ?? "")}" : "");
+    private static SavedPlace[] Enemies(SaveHead head) => [.. head.Players.Where(p => p.Side != head.Players[head.Me].Side)];
+
+    /// <summary>Who plays against whom: "Egypt vs Russia", or "Egypt and 1 ally vs 6 enemies".</summary>
+    private static string Sides(SaveHead head)
+    {
+        SavedPlace[] enemies = Enemies(head);
+        int allies = head.Players.Length - enemies.Length - 1;
+        return RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "") + (allies > 0 ? $" and {allies} {(allies == 1 ? "ally" : "allies")}" : "") + (enemies.Length == 0 ? "" : enemies.Length == 1 ? $" vs {RecordScreen.NameOf(0, enemies[0].Country ?? "")}" : $" vs {enemies.Length} enemies");
+    }
+
+    private static string Levels(SaveHead head)
+    {
+        SavedPlace[] enemies = Enemies(head);
+        string?[] levels = [.. enemies.Select(e => e.Computer).Where(l => l != null).Distinct().OrderBy(l => Array.IndexOf(Enum.GetNames<BotLevel>(), l))];
+        string level = levels.Length == 0 ? "" : levels.Length == 1 ? $", {levels[0]}" : $", {levels[0]} to {levels[^1]}";
+        return enemies.Length == 1 ? levels.Length == 0 ? "Another player" : $"The computer{level}" : $"{enemies.Length} on {enemies.Select(e => e.Side).Distinct().Count()} {(enemies.Select(e => e.Side).Distinct().Count() == 1 ? "team" : "teams")}{level}";
+    }
     private string WrongWith(SaveEntry save) => _refused.TryGetValue(save.File, out string? said) ? said : Saves.Shelf.Say(save.Trouble, save.Head);
 
     private void Choose(string file)
@@ -236,18 +252,20 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         }
         if (save.Head is { } head)
         {
-            if (Nation.Find(head.Players[head.Me].Country) is { } own && Enemy(head) is { } enemy && Nation.Find(enemy.Country) is { } other)
+            if (Enemies(head).Length == 1 && Nation.Find(head.Players[head.Me].Country) is { } own && Enemy(head) is { } enemy && Nation.Find(enemy.Country) is { } other)
             {
                 HBoxContainer sides = Menu.Row(into, 12);
                 Side(sides, own, Look.TeamColour[0]);
                 Menu.Heading(sides, "vs", 22, Menu.Quiet);
                 Side(sides, other, Look.TeamColour[1]);
             }
+            else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
             Menu.Line(into);
             Fact("flag", "Shore", head.Map);
             Fact("base", "Match", RecordScreen.NameOf(3, head.Mode));
-            Fact("person", "Enemy", Enemy(head)?.Computer is { } level ? $"The computer, {level}" : "Another player");
-            Fact("clock", "Time", $"{Saves.TimeOf(head)}{(save.Ended ? ". This match was played to its end" : "")}");
+            Fact("person", Enemies(head).Length > 1 ? "Enemies" : "Enemy", Levels(head));
+            Fact("clock", "Time", Saves.TimeOf(head));
+            if (save.Ended) Fact("best", "Record", "Played to its end. It does not count again");
         }
         else { Menu.Line(into); Fact("folder", "File", save.File); }
         Fact("disk", "Saved", (save.Head?.Saved ?? save.Changed).ToLocalTime().ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture));
@@ -329,7 +347,8 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             case Key.Escape when _question != null: Keep(); break;
             case Key.Escape: Closed?.Invoke(); break;
             case Key.Delete when !writing: AskToDelete(); break;
-            case Key.Enter or Key.KpEnter when !writing && _question == null: LoadChosen(); break;
+            // Not when it is still held down, or pressed once more, from writing the name.
+            case Key.Enter or Key.KpEnter when !writing && _question == null: if (!key.Echo && _said == "") LoadChosen(); break;
             case Key.Up or Key.Down when !writing && _question == null: Choose(Math.Clamp(Array.FindIndex(_saves, s => s.File == _chosen) + (key.PhysicalKeycode == Key.Up ? -1 : 1), 0, Math.Max(0, _saves.Length - 1))); break;
             default: return;
         }

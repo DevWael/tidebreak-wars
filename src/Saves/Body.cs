@@ -45,7 +45,7 @@ internal sealed class ClassBody<T> : Body where T : class
 {
     private readonly FieldForm<T>[] _fields = FieldForm<T>.All();
     private readonly Part? _more = Part.Of.GetValueOrDefault(typeof(T));
-    public override bool OnlyFromOrigin { get; } = LeftOut.Fields.Keys.Any(k => k.Owner.IsAssignableFrom(typeof(T)));
+    public override bool OnlyFromOrigin { get; } = !Part.Of.ContainsKey(typeof(T)) && LeftOut.Fields.Keys.Any(k => k.Owner.IsAssignableFrom(typeof(T)));
 
     public override object New(Reading from) => RuntimeHelpers.GetUninitializedObject(typeof(T));
 

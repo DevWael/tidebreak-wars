@@ -20,8 +20,9 @@ public partial class Main
     public double SaveCost { get; private set; }
 
     /// <summary>Saves the running match while it goes on.</summary>
+    /// <param name="spare">A file that may not make room for it.</param>
     /// <returns>A sentence about what went wrong, or null.</returns>
-    private async Task<string?> SaveMatch(Battle battle, SaveKind kind, string name = "")
+    private async Task<string?> SaveMatch(Battle battle, SaveKind kind, string name = "", string? spare = null)
     {
         if (!battle.CanSave) return "This match cannot be saved.";
         var done = new TaskCompletionSource();
@@ -33,7 +34,7 @@ public partial class Main
             if (await capture is not { } moment) return kind == SaveKind.Auto ? null : "The match is over, so it was not saved.";
             byte[] picture = await drawing;
             long start = Stopwatch.GetTimestamp();
-            Task<string?> writing = Saves.Write(moment.Head with { Kind = kind, Name = name }, picture, moment.Match, moment.Screen, () => battle.IsOver);
+            Task<string?> writing = Saves.Write(moment.Head with { Kind = kind, Name = name }, picture, moment.Match, moment.Screen, () => battle.IsOver, spare);
             SaveCost = battle.SaveCost + battle.PictureCost + Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             return await writing;
         }
@@ -102,7 +103,6 @@ public partial class Main
         try
         {
             await Saved();
-            // It is read before the running match is saved: that takes the place of the oldest save by itself, and this can be the one.
             SaveShelf shelf = Saves.Shelf;
             (string? id, int reached) = (running?.Id, running?.Now.Tick ?? 0);
             (wrong, state, saved) = await Task.Run(() => Saves.Open(shelf, file, id, reached));
@@ -110,7 +110,7 @@ public partial class Main
         catch (Exception problem) { GD.PushError($"A save could not be loaded: {problem}"); wrong = Saves.Shelf.Say(SaveTrouble.Damaged); }
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         wait.QueueFree();
-        bool stays = wrong != null || !await SaveBeforeTheEnd();
+        bool stays = wrong != null || !await SaveBeforeTheEnd(file);
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         if (stays)
         {
@@ -132,7 +132,8 @@ public partial class Main
     }
 
     /// <summary>Saves the running match, because it is about to end. When that fails the player is asked. Tells whether to go on.</summary>
-    private async Task<bool> SaveBeforeTheEnd()
+    /// <param name="next">The file that is loaded then. It stays: who leaves the loaded match at once has lost nothing.</param>
+    private async Task<bool> SaveBeforeTheEnd(string? next = null)
     {
         if (_battle is not { } battle) return true;
         battle.Paused = true;
@@ -141,12 +142,16 @@ public partial class Main
         {
             var wait = new WaitScreen("Saving the match");
             _layer.AddChild(wait);
-            if (battle.WorthSaving) wrong = await SaveMatch(battle, SaveKind.Auto);
+            if (battle.WorthSaving) wrong = await SaveMatch(battle, SaveKind.Auto, spare: next);
             await Saved();
             if (!IsInstanceValid(this) || !IsInsideTree()) return false;
             wait.QueueFree();
         }
-        if (wrong == null) return true;
+        return wrong == null || await AskToLose(wrong);
+    }
+
+    private async Task<bool> AskToLose(string wrong)
+    {
         var question = new UnsavedQuestion(wrong);
         _layer.AddChild(question);
         bool goesOn = await question.Answer;
@@ -166,23 +171,35 @@ public partial class Main
     /// <summary>Saves what runs and closes the game. A second wish closes it at once, and so does a save that takes too long: the older ones are whole.</summary>
     private async void CloseGame()
     {
-        bool again = _closing;
+        bool again = _closing, stays = false;
         _closing = true;
+        WaitScreen? wait = null;
         try
         {
             if (again) return;
             // Also while another match is being opened: this one is only saved when that is whole. A save that is on its way is enough.
-            Task save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.CompletedTask;
+            Battle? before = _battle;
+            bool paused = before?.Paused ?? false;
+            Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
             if (_battle is { } running) running.Paused = true;
-            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(new WaitScreen("Saving the match"));
+            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen("Saving the match"));
             await Task.WhenAny(Both(), Task.Delay(LongestGoodbye));
+
+            // When it cannot be saved the player decides, as in all other places. A second wish to close does not ask.
+            if (save.IsCompletedSuccessfully && save.Result is { } wrong && IsInstanceValid(this) && IsInsideTree())
+            {
+                wait?.QueueFree();
+                stays = !await AskToLose(wrong) && IsInstanceValid(this) && IsInsideTree();
+                if (stays && before != null && _battle == before) before.Paused = paused;
+            }
 
             async Task Both() { await save; await Saved(); }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
         finally
         {
-            if (InsteadOfQuit is { } instead) { _closing = false; instead(); }
+            if (stays) _closing = false;
+            else if (InsteadOfQuit is { } instead) { _closing = false; instead(); }
             else if (IsInstanceValid(this) && IsInsideTree()) GetTree().Quit();
         }
     }

@@ -9,10 +9,11 @@ A match can be saved at any moment and goes on later exactly as if nothing had h
 | Quick save | Ctrl + S, on a Mac Command + S, or F5. There is one quick save, and the next one replaces it |
 | Quick load | Ctrl + O, on a Mac Command + O, or F9. The moment you leave is saved by itself first, so a wrong key loses nothing |
 | With a name | Esc, Save. The same name asks before it replaces the old one |
-| By itself | Every three minutes of play, when you leave a match, load another one or close the game. The last five are kept, in turn |
+| By itself | Every three minutes of play, when you leave a match, load another one or close the game. The last five are kept, in turn, and the newest one of a match that you left stays as long as it can |
 | Go on | CONTINUE on the first screen: the newest save whose match is not over |
 | See, load, delete | SAVED MATCHES on the first screen, or Esc, Load |
 
+- When you have lost everything while other teams fight on, the match is decided for you. It counts, and it cannot be saved any more.
 - When a match is over, its saves by itself are deleted. Those you made stay, but CONTINUE does not offer them.
 - A match can only go on in the version of the game it was saved in: with other rules it would become another match.
 - Only your own saves can be loaded, because a match counts in your record.
@@ -20,7 +21,7 @@ A match can be saved at any moment and goes on later exactly as if nothing had h
 ### What counts
 
 - **A match counts once.** All saves of a match have the same number. The first end is the one that counts: whoever loses, loads and wins has lost, and winning the same save twice is one win.
-- **Going on is not going back.** To load the last moment that you reached changes nothing. To load an earlier one is counted in `PlayedMatch.WentBack`.
+- **Going on is not going back.** To load the last moment that you reached changes nothing. To load an earlier one is counted in `PlayedMatch.WentBack`, also when the later saves were deleted.
 - **A match in which you went back sets no best time.** It counts as played, won or lost, and for a row of wins like every other.
 - **Medals:** a medal that asks for skill in one go must ask for `WentBack == 0`. Medals that add up over many matches need nothing, because a match counts once.
 
@@ -39,7 +40,7 @@ Measured on four slow processors, other work beside it:
 | Nile Delta, 6 computers, 25 minutes | 36 ms | 0.4 s | 6.5 s |
 | The largest map (2 km), 2 computers, 2 minutes | 45 ms | 2.6 s | not measured |
 
-Saving runs beside the drawing. 88 matches with everything drawn by chance (map, players, countries, sea, moment) were saved, loaded and played on for five minutes: no difference in any field.
+Saving runs beside the drawing. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: RESULT_HERE
 
 We save the whole state, and the orders of the match are a part of it (`Match.Log`). The bad side of the first way is gone, because nobody lists the fields: the program finds them.
 
@@ -55,6 +56,7 @@ We save the whole state, and the orders of the match are a part of it (`Match.Lo
 | `src/Saves/LeftOut.cs` | The only list of what is **not** saved, each with its reason |
 | `src/Saves/Things.cs` | The same for any object of the screen |
 | `src/Saves/SaveFile.cs`, `SaveShelf.cs` | The file, and the folder with all of them |
+| `game/BattleMemory.cs` | What the screen remembers: camera, groups, waypoints, the chart, the witness for medals, the commanders. The self-test names every field of `Battle` that is neither there nor in `Battle.NotKept` |
 | `tests/Rules.Tests/StateTests.cs`, `SaveTests.cs` | The tests |
 
 ## A new field
@@ -64,13 +66,13 @@ We save the whole state, and the orders of the match are a part of it (`Match.Lo
 | A test says | What to do |
 | --- | --- |
 | `Every_field_of_a_match_can_be_saved`: "World._x: Func cannot be saved" | Give the field one of the types above. If a new match makes it again exactly as it was at every moment, name it in `LeftOut.cs` with the reason |
-| `Nothing_of_a_match_lies_outside_of_it` | A static field that changes. Put it into the match |
+| `Nothing_of_a_match_lies_outside_of_it` | A static field that changes, or a shared table that was changed by a match. Put it into the match |
 | `It_goes_on_in_the_same_way`: "World.Mines[3] is 5 and 0" | The field is named. It is saved, so something changes it while the match is made or loaded |
 
 Rules that this needs:
 - The constructor of a match makes the same objects in the same order for the same set-up. No threads and no `Dictionary` that is filled in another order.
 - Nothing that all matches share (`Catalogue`, `Country`, `Power`, `GroundKind`, `MapPlan`) changes during a match.
-- A class of which a part is left out (`World`, `PathFinder`) is only made by the constructor of a match, not later.
+- A class of which a part is left out is only made by the constructor of a match (`World`), or `LeftOut.cs` has a `Part` that makes it whole again (`PathFinder`).
 
 ## For replays
 
@@ -105,5 +107,7 @@ Rules that this needs:
 | The game is closed while it opens another match | The one that ran is saved first |
 | The key is gone or damaged | A new one is drawn. The saves from before cannot be loaded any more, unless the old key comes back |
 | Somebody with the key changes a number inside the match on purpose | It is only noticed when it breaks a rule from above. A match with such a number may stop later with a fault, and then it can still be left |
+
+Two small lists lie beside the saves: `ended.txt` has the numbers of the matches that are over, `reached.txt` how far each match has come.
 
 There is no path, name or address in a save but the name that the player typed for it.

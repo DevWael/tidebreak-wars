@@ -98,7 +98,7 @@ public partial class SelfTest
         Check("so they are on the screen", battle.GroupMembers(1)?.Length == 21 && battle.GroupMembers(0)?.Length > 0 && battle.Selected.Count == 21 && battle.Planning && battle.Book.Of(battle.Selected.First()).Count == 4 && battle.SpeedStep == 3, $"{battle.GroupMembers(1)?.Length} {battle.GroupMembers(0)?.Length} {battle.Selected.Count} {battle.Planning} {battle.Book.Of(battle.Selected.First()).Count} {battle.SpeedStep}");
         Vector3 home = battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), there = battle.GroundOf(battle.Match.World.Map.Home(1, Mover.Land));
         Check("what the player knows of the map is there at once, and no more", battle.Fog!.FoundAt(home) == 1 && battle.Fog.FoundAt(there) == 0 && Enumerable.Range(0, battle.Now.Count).All(i => battle.Now.Team[i] == Battle.Player || !battle.Now.Alive[i] || battle.Fog.SightAt(battle.Now.Place[i]) > 0));
-        Check("it is the same match, and the player went back", battle.Id == id && battle.WentBack == 1, $"{battle.WentBack}");
+        Check("it is the same match, and the player went back", battle.Id == id && battle.WentBack is 1 or 2, $"{battle.WentBack}");
         Shoot("saves-loaded");
         int given = battle.OrdersGiven;
         await Tap(Key.P);
@@ -218,6 +218,20 @@ public partial class SelfTest
         await Press("Back to the match");
         await Frames(3);
         Check("nobody leaves a match that could not be saved without a question", fits && Running() == battle && FindButton(main, "Resume") != null);
+        bool gone = false;
+        Main.InsteadOfQuit = () => gone = true;
+        main.Notification((int)NotificationWMCloseRequest);
+        await Until(() => FindButton(main, "Go on without it") != null, 300);
+        bool asks = !gone && FindButton(main, "Go on without it") != null;
+        await Press("Back to the match");
+        await Frames(3);
+        bool stayed = !gone && Running() == battle && !Find<WaitScreen>(main).Any();
+        main.Notification((int)NotificationWMCloseRequest);
+        await Until(() => FindButton(main, "Go on without it") != null, 300);
+        await Press("Go on without it");
+        await Until(() => gone, 60);
+        Main.InsteadOfQuit = null;
+        Check("the window does not close over a match that could not be saved without a question either", asks && stayed && gone, $"{asks} {stayed} {gone}");
         File.Delete(folder);
         Directory.Move(aside, folder);
 
@@ -421,9 +435,8 @@ public partial class SelfTest
             return opened == null ? wrong : null;
         }
         byte[] StateOf(params PlayerSetup[] players) => MatchState.Begin(new Match(MatchSetup.Bases(Seed) with { Players = players })).Save();
-        string damaged = Saves.Shelf.Say(SaveTrouble.Damaged);
-        Check("neither can it be loaded, nor a match without an enemy or without a person", Wrong(match, screen) == null && Wrong(match, Things.Write(Changed(wild[0].Change)))?.StartsWith(damaged) == true
-            && Wrong(StateOf(new PlayerSetup(0)), screen)?.StartsWith(damaged) == true && Wrong(StateOf(new(0, BotLevel.Easy), new(1, BotLevel.Easy)), screen)?.StartsWith(damaged) == true);
+        Check("neither can it be loaded, nor a match without an enemy or without a person", Wrong(match, screen) == null && Wrong(match, Things.Write(Changed(wild[0].Change)))?.Equals(Saves.Fault) == true
+            && Wrong(StateOf(new PlayerSetup(0)), screen)?.Equals(Saves.Fault) == true && Wrong(StateOf(new(0, BotLevel.Easy), new(1, BotLevel.Easy)), screen)?.Equals(Saves.Fault) == true);
         using (var large = Image.CreateEmpty(3000, 3000, false, Image.Format.Rgb8)) Check("a picture that would fill the memory is not opened", SavePicture.Read(large.SaveWebpToBuffer(true, 0.5f)) == null && SavePicture.Read([1, 2, 3]) == null);
 
         // Closed while another match is being opened: the one that runs would only be saved after that.

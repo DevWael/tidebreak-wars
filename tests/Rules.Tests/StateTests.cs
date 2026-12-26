@@ -261,7 +261,7 @@ public static class StateKinds
         SeaSpeed[] seas = Enum.GetValues<SeaSpeed>();
         int n = 0;
         // Every map with and without bases, and over all of them every sea and every number of players.
-        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only) kinds.Add(map.Title, mode, seas[n % seas.Length], map.Starts.Length > 2 ? 8 : 2 + n % 5); n++; }
+        foreach (MapPlan map in MapFile.All) foreach (MatchMode mode in Enum.GetValues<MatchMode>()) { if (mode == only) kinds.Add(map.Title, mode, seas[n % seas.Length], map.Starts.Length > 2 ? map.Starts.Length : 2 + n % 5); n++; }
         return kinds;
     }
 

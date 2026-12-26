@@ -316,7 +316,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight", "opponent", "players", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -337,7 +337,7 @@ public partial class Main : Node
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
             case "home-continue": SampleSaves.Use(9); ShowHome(); break;
-            case "saves" or "saves-other" or "saves-delete": SampleSaves.Use(9); SavesScreen saves = ShowSaves(); if (name == "saves-other") saves.Choose(2); if (name == "saves-delete") saves.AskToDelete(); break;
+            case "saves" or "saves-other" or "saves-damaged" or "saves-delete": SampleSaves.Use(9); SavesScreen saves = ShowSaves(); if (name == "saves-other") saves.Choose(2); if (name == "saves-damaged") saves.Choose(7); if (name == "saves-delete") saves.AskToDelete(); break;
             case "saves-empty": SampleSaves.Use(0); ShowSaves(); break;
             case "saves-name": ShowSaves(true); break;
             case "medals": SampleRecord.Use(SampleRecord.SomeMedals()); ShowRecord(true); break;

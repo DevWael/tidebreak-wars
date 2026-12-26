@@ -22,7 +22,7 @@ internal static class LeftOut
     };
 }
 
-/// <summary>Something about a type that needs more than its fields one by one.</summary>
+/// <summary>Something about a type that needs more than its fields one by one. It has to bring all that LeftOut leaves out, also for an object that comes in the middle of a match.</summary>
 internal abstract class Part
 {
     public abstract void Write(Pen pen, object owner);
@@ -39,6 +39,7 @@ internal abstract class Part
 internal sealed class SearchPart : Part
 {
     private static readonly At<PathFinder, int[]> _time = Fields.At<PathFinder, int[]>("_time"), _parent = Fields.At<PathFinder, int[]>("_parent"), _seen = Fields.At<PathFinder, int[]>("_seen"), _done = Fields.At<PathFinder, int[]>("_done");
+    private static readonly At<PathFinder, Map> _map = Fields.At<PathFinder, Map>("map");
     private static readonly At<PathFinder, bool[]> _waited = Fields.At<PathFinder, bool[]>("_waited");
     private static readonly At<PathFinder, long[]> _heap = Fields.At<PathFinder, long[]>("_heap");
     private static readonly At<PathFinder, int> _heapSize = Fields.At<PathFinder, int>("_heapSize"), _search = Fields.At<PathFinder, int>("_search");
@@ -49,6 +50,7 @@ internal sealed class SearchPart : Part
         int search = _search(ref finder);
         int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
         bool[] waited = _waited(ref finder);
+        pen.Int(seen.Length);
         pen.Int(_heap(ref finder).Length);
         for (int n = 0; n < _heapSize(ref finder); n++) pen.Long(_heap(ref finder)[n]);
         // Whatever is done was seen before in the same search. Before its first search a finder has the number 0, as has every entry.
@@ -68,6 +70,15 @@ internal sealed class SearchPart : Part
     public override void Read(Reading from, object owner)
     {
         var finder = (PathFinder)owner;
+        int length = from.Int(), cells = _map(ref finder)?.Cells ?? 0;
+        if (cells == 0 || length < cells || length > 8L * cells || length % cells != 0) throw new BrokenSaveException("A search for a way has no map");
+        // A side that begins to search in the middle of a match gets its finder then.
+        if (_seen(ref finder) == null)
+        {
+            foreach (var table in (ReadOnlySpan<At<PathFinder, int[]>>)[_time, _parent, _seen, _done]) table(ref finder) = new int[length];
+            (_waited(ref finder), _heap(ref finder)) = (new bool[length], []);
+        }
+        if (_seen(ref finder).Length != length) throw new BrokenSaveException("A search for a way is for another map");
         int search = _search(ref finder), size = _heapSize(ref finder), room = from.Int();
         int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
         bool[] waited = _waited(ref finder);
