@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Counts how much the narrator says in whole matches of computers. Build and import the game first.
-   tools/narrator.py [MATCHES] [vents] [few]      about 10 to 40 seconds for each match, three at the same time
+   tools/narrator.py [MATCHES] [vents|teams] [few]      about half a minute for each match, four at the same time
 A grave minute has a line that is grave or stands higher, except the sea that turns; all others are normal minutes."""
 import collections, os, statistics, subprocess, sys
 
 words = [w for w in sys.argv[1:] if not w.isdigit()]
 count = next((int(w) for w in sys.argv[1:] if w.isdigit()), 12)
 game = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game")
-jobs = min(3, count)
+jobs = min(4, count)
 runs = [subprocess.Popen([os.environ["GODOT"], "--headless", "--path", game, "--", "--narrator=" + ",".join([str(n * count // jobs), str((n + 1) * count // jobs - n * count // jobs), *words])],
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) for n in range(jobs)]
 matches = []
