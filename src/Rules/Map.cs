@@ -108,6 +108,7 @@ public sealed partial class Map
             FindSteps(m);
         }
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
+        Houses = FindHouses(out _houseAt);
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
         FindRetreatTimes();
         if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);

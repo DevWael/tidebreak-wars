@@ -74,6 +74,15 @@ Three numbers that were the same for a long time and are not any more:
 | `uncrewed` | A robot: jammers and whoever `calls` drones work on it |
 | `screen=13` `screens=65` | Friends within 13 m behind him take 65% less from what comes from the front, except from above, flames and lightning |
 | `cheers=drums:26` | Puts every friend within 26 m into a condition of `effects.csv` |
+| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
+| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
+| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
+| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
+| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
+| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
+| `single` | Its player has one at a time. No magnet moves it |
+| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
+| `raises=ID` | The building that its ability `raise` puts up beside it |
 
    A weapon has a column for what it does to its target (`effect`, a row of `effects.csv`) and `traits` of its own:
 
@@ -85,15 +94,6 @@ Three numbers that were the same for a long time and are not any more:
 | `returns` | Only for the eye: its drones fly home after the hit |
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
-| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
-| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
-| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
-| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
-| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
-| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
-| `single` | Its player has one at a time. No magnet moves it |
-| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
-| `raises=ID` | The building that its ability `raise` puts up beside it |
 | `hunts=200` | Does this many percent to whatever dives |
 | `leaves=cold:13:18` | Leaves a field on the ground: 13 m around, for 18 seconds, whoever is in it gets the condition |
 
@@ -109,6 +109,20 @@ Three numbers that were the same for a long time and are not any more:
 - **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
 - **The wake** follows `reach_mm`, so a small boat draws a small one.
 - **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
+
+The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs on words in `traits` of `units.csv`, only for `Mover.Ship`:
+
+| Word | Meaning |
+| --- | --- |
+| `foils` | While it sails, everything with the flight `torpedo` passes below it: torpedoes, harpoons, charges and snares. `world.IsOnFoils(i)`. Drag of 40% or more takes the wings away |
+| `settles=50` `settled_reload=60` | Where the water leaves it, it sits on the ground: it takes 50% of a hit and loads in 60% of the time. No flat is a trap for it. `world.IsSettled(i)` |
+| `plugs=110` | While it lies still within 110 m of a building of its player that makes something, the cell `power` counts for him. `world.IsPluggedIn(i)` |
+| `breaks=ID:3` | When it is destroyed, three ships of that type come up where its parts were, in the next tick. `EventKind.BrokeOff` |
+| `boats=ID:4` `boat_s=14` | Makes up to four boats of that type, one in 14 seconds, and each escorts it. `world.KeeperOf(i)`, `EventKind.Hatched` |
+| `raises=ID` with a ship | The ability `raise` lays it into the water behind the stern. A ship with `lasts` is a **snare** (`type.IsSnare`): it takes no orders, belongs to no fleet, and goes away by itself. No two of a side lie within 14 m |
+
+- `aura`, `dome`, `tends` and `stealth` work on ships as on everything else.
+- **The computer** leads neither snares nor boats that have a mother. When she is gone, her boats join the fleet.
 
 ### What units do by themselves
 
@@ -207,6 +221,20 @@ Who flies how is a trait, never a type. `World.Flight.cs` has the low ones, the 
 - What belongs to a country or to everybody (`missile-silo`, the special units) names the NATO building in `made_by` and `needs`. The same kind of building of the Soviet Union counts as well.
 - `oneway`: each shot is one drone of the group, which does not come back.
 - `bases 100 Medium Medium soviet=1` plays NATO against the Soviet Union with the sides changed. `soviet=2` is Soviet against Soviet. The first light vehicles decide a lot: 10% on the Mule moved the result from 40% to 90%.
+
+## Mines
+
+`World.Mines.cs`, `MineField.cs`, `Map.Mines.cs`, `Match.Mines.cs`, and `Builder.Mines.cs` for the computer. Only in matches with bases.
+
+- **Who lays them:** everybody with the trait `repairs` on land, every ship with a weapon in the water (`World.LaysMines`, `LaysAtSea`). A new ship can do it by itself. A mine on land costs 40, one at sea 80, paid when it is put down. Without money the crew waits.
+- **The order** is `LayMines` with `Cell` and `CellEnd`: a line, or with `Target` 1 the rectangle between them. One cell alone is a small patch of five. `MineField.Places` says where they go, for the rules and for the screen. One order lays 24 at most, and 60 of a player can lie at the same time. Several crews share the field. In the plan of a unit each mine is a step of its own.
+- **The hit:** three seconds after it was laid it goes off under the first enemy who touches it. One on land waits for everybody who drives or walks, one at sea for keels only: hovercraft and swimmers pass over it. The rows `land-mine` and `sea-mine` of `weapons.csv` say what it does. It slows its victim for three seconds. Own units and allies never set one off.
+- **The tide clears them.** High water washes away what lies on low ground, and a sea mine that falls dry is gone too. What no tide reaches lasts 15 minutes, so there is an end where the sea stands still as well. The mines of a side that is out go with it.
+- **Who knows of one:** `Mine.IsKnownTo(side)`. The side that laid it, whoever saw it laid, whoever finds it, and whoever is hit: then all within 24 m are known. Engineers find them within 26 m, drones within 30 m, sonar those at sea within 40 m at most. **Never use one that a side does not know** for the computer or the screen.
+- **Ways lead round them:** each cell near a mine that the side knows costs time in the search for a way, few ticks for an own one and three seconds for one of an enemy. When there is no other way it leads through. Whoever drives towards a field when it is found looks for a new way once. `Map.MineCost` is null until the first mine lies, so other matches ask no further.
+- **Clearing:** engineers on land, drones everywhere, one mine a second within 11 m. A drone has to hover for that; one that flies past only finds them. Who has nothing to do goes to those within 30 m of his post, unless he holds ground or holds fire. A blast on the ground sets them off too, so guns can clear a field.
+- **A mine does not tell who laid it.** Its shot has a negative number in place of a shooter, `OwnerOf` knows the player from it, and nobody is shown.
+- **The computer** counts where enemies drive near its buildings and lays a line across the place where most has passed, when it has money that waits. It never lays one within 160 m of where an enemy started or 80 m of what he has built, and none in the first 5 minutes (Admiral) to 10 (Easy). When it was hit, or knows of a field on its side of the map, it sends a drone or a crew, Easy only after three hits. `mines 1v1 40 Medium` of the match tool counts all of this and lets computers with mines play against some without: `who=half`, then `who=other` for the same matches with the sides changed. Always play both, one alone can be far off by chance. A mine that nobody could clear in 90 seconds is left alone for a while. On Wadden Sea they lay next to none, because they never have money that waits there; when they were made to, the mines hit nobody and only cost.
 
 ## Weapons and shots
 
@@ -493,10 +521,21 @@ The same with 40 matches on each of the other maps, first side : second side:
 - **Mud.** `wet` is the speed for `dries_s` seconds after the sea has left the ground, in percent of the speed there when dry (`map.Clock.SinceLeft`). It is a function of height and tick alone, so routes and forecasts know it beforehand. Before the first high water of a match everything is dry.
 - **Cover.** `cover` is how much less soldiers suffer there, in percent. It is in `World.Taken`. Big weapons do not ask.
 - **Quicksand.** `map.IsQuicksand(cell)`. Who stands still on it for three seconds sinks and loses 8% a second (`World.Sink`, `World.SinkingOf` from 0 to 1000 for the picture). Nobody parks there, nobody builds there, and units on it fire without stopping. Under deep water it holds nobody.
-- **Houses.** The kind `house` lets only soldiers in. So does `wall`, the town wall (`GroundKind.IsRoof`). They stand on the flat roof: their eyes are up there, they have cover, and they hide as in a wood. `block` is for buildings that nobody enters. Whole cells of 2 m belong to a house, so the tool puts its corners on even numbers.
+- **Houses.** Every piece of ground of the kind `house` or `wall` (`GroundKind.IsRoof`) that hangs together is one house in `Map.Houses` (`Map.Houses.cs`): its windows (`Room` = how many squads: one for 8 cells of a house, for 14 of a wall), its doors and its health. A fort wall has no health and never falls. `block` is for buildings that nobody enters. Whole cells of 2 m belong to a house, so the tool puts its corners on even numbers. The next chapter says what soldiers do in them.
 - **Who is hard to see** is known in one place, `TeamView.FoundWithin(slot)`: how near somebody has to be, in mm.
 - **Bridges.** The map file lists them (`bridges`: both ends, width, height of the road). `map.IsDeck(cell)` is the road of a bridge that stands. It carries land units at every tide and closes the river to ships; nobody parks or builds on it. `World.Bridges.cs` has their health. All harm comes through `World.HurtBridge(bridge, harm)`, also that of big weapons: fire at the ground does full harm, stray fire 15%. A bridge that falls takes along who is on it, and lets ships through. Engineers with nothing to do repair a bridge within 28 m, and at half its health it carries again. `Map.SetBridge` measures ways, regions and the way to safety anew. A map with bridges needs fords, so that nobody is cut off for ever.
 - **Sea ice.** `map.IsIce(cell)` is sea that freezes at low water, `map.IsFrozen(cell, tick)` whether it carries now. `map.Floor` is what land units stand on: the ice, or the ground. It breaks at `Map.IceBreaks`; after that tanks on it are in deep water and lose 12% a second. Nothing can be built there (`Site.OnIce`).
+
+**Soldiers in buildings (`World.Houses.cs`).** There is one rule for houses, bunkers and fort walls. A squad inside stays a unit at a window, so sight, fog, targets, veterans and weapons work as always.
+
+- **In and out.** `OrderKind.Enter` with a cell of the house, `OrderKind.Leave` for whoever is inside. Any other order to go somewhere takes them out as well. Who ends his way on a roof goes in by himself. Only people on foot fit (`World.FitsInside`): no riders, no walking statues, no vehicles. `RoomFor(side, house)` counts those on their way too; who finds no room, or a fire, stops at the door. Allies share a house.
+- **What it is good for.** They shoot 20% further, see 25% further and suffer 75% less (`WindowRange`, `WindowSight`, `InsideCover`). Weapons with `flushes` do not care about the cover.
+- **Storm it.** Enemies who are ordered in fight inside, hand to hand. Each side counts its price, health and rank (`Fists`), and who was there first counts 25% more. Equal sides need 6 seconds. Meanwhile nobody shoots from a window (`IsStormed`).
+- **Burn it.** A hit with fire sets the house alight for 8 seconds. Everybody runs out and loses 6% a second until he is outside, and nobody gets in.
+- **Shoot it down.** Hits on somebody inside, and shots ordered at the house, take health from it. At 0 it falls, takes half of the health of everybody inside, and stays a ruin for the whole match: a little cover (30%), no room. Stray fire does nothing to a house. A ruin still blocks the view and the way as the house did, so routes never have to be measured again.
+- **The fog** hides who is inside until somebody sees them, and a house that fell out of sight still looks whole (`TeamView.KnowsRuin`, `RoomIn`). The player and the computer both ask there.
+- **The computer (`Builder.Houses.cs`)** puts guards into houses beside fords, bridges, its vents and captured places while enemies are known within 220 m, and calls them back after two quiet minutes (guards who sat there for a whole match cost it matches on the Great Delta), takes cover in a house when its soldiers are shot at beside one, and clears houses: fire first, then what breaks walls, then a storm when it is clearly stronger. `HouseHabits` has the numbers of each level. The more enemies it sees in houses, the more fire is worth to it (`OutOfHouses` in `Worth`).
+- **Measure it:** `SpeedTest -- houses 12 Medium map="Storm Coast"` lets one side use houses and the other not, and changes sides after each match.
 
 **Choosing places (`Places.cs`).**
 

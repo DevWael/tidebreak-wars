@@ -5,7 +5,7 @@ public sealed partial class World
 {
     private void Obey(Command command)
     {
-        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i))];
+        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i) && !TypeOf(i).IsSnare)];
         if (command.Kind == OrderKind.SetRally) { foreach (int i in units) if (TypeOf(i).IsBuilding) Rally[i] = command.Cell; return; }
         // A building only turns its weapon.
         if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
@@ -26,7 +26,10 @@ public sealed partial class World
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.SetCare) { foreach (int i in units) Cares[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
+        if (!command.Queue) foreach (int i in units) if (Order[i] == OrderKind.LayMines) _work[i] = 0; // what it did for a mine is not a start of the next work
+        if (command.Kind == OrderKind.Leave) { foreach (int i in units) ComeOut(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
+        if (command.Kind == OrderKind.LayMines) { ObeyMines(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
@@ -38,7 +41,7 @@ public sealed partial class World
                 int[] all = [.. group];
                 for (int n = 0; n < all.Length; n++)
                 {
-                    bool place = command.Cell >= 0 && command.Kind is not (OrderKind.AwaitTide or OrderKind.ForceFire); // all shells go to one spot
+                    bool place = command.Cell >= 0 && command.Kind is not (OrderKind.AwaitTide or OrderKind.ForceFire or OrderKind.Enter); // all shells go to one spot
                     _plan[all[n]].Add((command.Kind, !place ? command.Cell : command.CellEnd < 0 ? Slot(all, n, command.Cell) : OnLine(all.Length, n, command.Cell, command.CellEnd), command.Target, pace));
                 }
             }
@@ -60,6 +63,9 @@ public sealed partial class World
                 break;
             case OrderKind.ForceFire:
                 foreach (int i in units) FireAtPlace(i, command.Cell);
+                break;
+            case OrderKind.Enter:
+                foreach (int i in units) GoInside(i, command.Cell);
                 break;
             case OrderKind.Scatter:
                 int middleX = (int)(units.Sum(i => (long)X[i]) / units.Length), middleY = (int)(units.Sum(i => (long)Y[i]) / units.Length);
@@ -141,6 +147,7 @@ public sealed partial class World
         Ability ability = TypeOf(i).Ability;
         if (ability.Holds)
         {
+            if (_within[i] != 0) return; // walls are better than a trench
             // For example Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i) || IsSwimming(i)) return;
             if (FliesToLand(i)) return;
@@ -171,6 +178,7 @@ public sealed partial class World
 
     private void LockDown(int i)
     {
+        if (_within[i] != 0) return; // walls are better than a trench
         StopStep(i);
         Locked[i] = true;
         _busyUntil[i] = Tick + TypeOf(i).Ability.Setup;
@@ -197,10 +205,11 @@ public sealed partial class World
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
         if (kind == OrderKind.Escort) return BeginEscort(i, target) || NextWaypoint(i);
+        if (kind == OrderKind.LayMines) return BeginMine(i, cell) || NextWaypoint(i);
         if (kind == OrderKind.Patrol) { BeginPatrol(i, cell, pace); return NextWaypoint(i); }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
-        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
+        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else if (kind == OrderKind.Enter) GoInside(i, cell); else Go(i, kind, cell);
         if (Order[i] == OrderKind.None) return NextWaypoint(i); // it can never get there, or has no weapon
         _pace[i] = pace;
         return true;
@@ -213,7 +222,7 @@ public sealed partial class World
         {
             if (!Map.Clock.Still && Map.Clock.Phase(Tick) != (TidePhase)_until[i]) return; // nobody waits for a sea that stands still
         }
-        else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
+        else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i) && _within[i] == 0)
         {
             if (Tick < AbilityReady[i]) return; // it has just let go of the ground
             if (FliesToLand(i, queued: true)) return;
@@ -389,6 +398,7 @@ public sealed partial class World
 
     private void Request(int unit)
     {
+        if (TypeOf(unit).IsSnare) { Halt(unit); return; } // it has nowhere to go
         if (Kind[unit] == Mover.Air)
         {
             // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.
@@ -423,6 +433,7 @@ public sealed partial class World
                         if (!_requests[side].TryDequeue(out int next)) break;
                         _queued[next] = false;
                         if (!Alive[next] || _goal[next] == -1) continue;
+                        if (TypeOf(next).IsSnare) { Halt(next); continue; } // it lies where it was laid
                         GoBeside(next);
                         finder.Begin(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
                         before = 0; // on a large map it has looked at the blocks already
@@ -463,6 +474,7 @@ public sealed partial class World
         {
             _queued[i] = false;
             if (!Alive[i] || _goal[i] == -1) return;
+            if (TypeOf(i).IsSnare) { Halt(i); return; }
             FindPath(i);
             Searches++;
         }

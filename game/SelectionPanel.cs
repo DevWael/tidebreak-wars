@@ -121,11 +121,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>It asks in the same order as <see cref="DoingOfAll"/>.</summary>
     private Does DoesNow(Snapshot now, int i)
     {
-        if (DoingOfWarrior(now, i) != null || now.Hacks.Any(h => h.Hacker == i && h.Building >= 0) || Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 || now.Caught[i] || now.Swims[i]) return Does.Something;
+        if (DoingOfWarrior(now, i) != null || now.Hacks.Any(h => h.Hacker == i && h.Building >= 0) || Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 || now.Settled[i] || now.Plugged[i] || now.Caught[i] || now.Swims[i]) return Does.Something;
         if (now.Exposed[i]) return Does.Found;
         if (now.Silent[i] || now.Landed[i] || now.WaitsForTide[i] || now.Locked[i]) return Does.Something;
         if (Standing(now, i) != null) return IsEscorting(now, i, out _) && !WaitsForFriend(now, i) ? Does.Escorts : Does.Something;
-        if (Hauling(now, i) != null || now.Order[i] is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.AwaitTide) return Does.Something;
+        if (Hauling(now, i) != null || now.Order[i] is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.LayMines or OrderKind.AwaitTide) return Does.Something;
         return now.Aim[i] >= 0 || now.Depths[i] is Depth.Under or Depth.Shallow ? Does.Something : Does.Nothing;
     }
 
@@ -133,10 +133,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>It cannot get to him: the sea is between them, or the land.</summary>
     private static bool WaitsForFriend(Snapshot now, int i) => !now.Moving[i] && now.Aim[i] < 0 && now.Place[i].DistanceTo(now.Place[now.Ward[i]]) > 60;
 
-    private string DoingOfAll(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? T("Hacking. Do not move") : T("Breaking in") : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? T("Keeps away from the enemy") : T("Waiting") : now.Caught[i] ? now.Kind[i] == Mover.Ship ? T("Aground") : T("Swamped") : now.Swims[i] ? T("Swimming, cannot fight") : now.Exposed[i] ? T("Found by the enemy") : now.Silent[i] ? T("Silent, hides") : now.Landed[i] ? T("On the airfield") : now.WaitsForTide[i] ? T("Waits for the sea") : now.Locked[i] ? T("Holds its ground") : Standing(now, i) ?? Hauling(now, i) ?? now.Order[i] switch
+    private string DoingOfAll(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? T("Hacking. Do not move") : T("Breaking in") : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? T("Keeps away from the enemy") : T("Waiting") : now.Settled[i] ? T("On the ground: a fort") : now.Plugged[i] ? T("Gives power to the base") : now.Caught[i] ? now.Kind[i] == Mover.Ship ? T("Aground") : T("Swamped") : now.Swims[i] ? T("Swimming, cannot fight") : now.Exposed[i] ? T("Found by the enemy") : now.Silent[i] ? T("Silent, hides") : now.Landed[i] ? T("On the airfield") : now.WaitsForTide[i] ? T("Waits for the sea") : now.Locked[i] ? T("Holds its ground") : Standing(now, i) ?? Hauling(now, i) ?? now.Order[i] switch
     {
         OrderKind.Move => T("Moving"), OrderKind.AttackMove => T("Attack-moving"), OrderKind.Attack => T("Attacking"), OrderKind.Retreat => T("Going to safe ground"), OrderKind.Reverse => T("Reversing"),
-        OrderKind.ForceFire => T("Shelling a place"), OrderKind.AwaitTide => T("Waits for the sea"), _ => now.Aim[i] >= 0 ? T("Fighting") : now.Depths[i] switch { Depth.Under => T("Lies in wait"), Depth.Shallow => T("Too shallow to hide"), _ => T("Ready") },
+        OrderKind.ForceFire => T("Shelling a place"), OrderKind.LayMines => NoMoneyForMines(now, i) ? T("No money for mines") : T("Laying mines"), OrderKind.AwaitTide => T("Waits for the sea"), _ => now.Aim[i] >= 0 ? T("Fighting") : now.Depths[i] switch { Depth.Under => T("Lies in wait"), Depth.Shallow => T("Too shallow to hide"), _ => T("Ready") },
     };
 
     /// <summary>A tile for each type: its picture, how many there are, and under it a small bar for each single unit.</summary>
@@ -182,6 +182,15 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
     }
 
+    private bool NoMoneyForMines(Snapshot now, int i) => !now.Moving[i] && Battle.Base is { } own && own.Money < MineField.PriceOf(World.LaysAtSea(Battle.Match.World.Types[now.Type[i]]));
+
+    /// <summary>How many mines the field at the mouse has, and what they cost.</summary>
+    private IReadOnlyList<(string Text, Color Colour)> MineBill(Snapshot now)
+    {
+        if (Battle.Pending != OrderKind.LayMines || Battle.MineBill is not { Mines: > 0 } bill) return [];
+        return [(P(bill.Mines, $"{bill.Mines} mines", $"{bill.Mines} mines"), Ink), (T($"{bill.Price} money"), Battle.Base is { } own && own.Money < bill.Price ? Bad : Gold)];
+    }
+
     /// <summary>One unit alone shows its numbers.</summary>
     private void PaintNumbers(Snapshot now, Rect2 box, UnitType type, int unit)
     {
@@ -197,7 +206,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
         facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
-        facts.AddRange(TalentsOf(type, now.CrossRest[unit]).Concat(TalentsOfFlyer(type)));
+        facts.AddRange(TalentsOf(type, now.CrossRest[unit], now, unit).Concat(TalentsOfFlyer(type)));
         if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add((T("Sight"), T($"{Battle.Match.World.SightOf(now.Player[unit], type.Index) / 1000} m")));
         if (type.Holds > 0) facts.Add((T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}")));
         if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
@@ -232,7 +241,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(strip, _ => { }, new Tip(rank == 0 ? T("A new crew") : T($"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm"), next));
     }
 
-    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
+    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship when type.Settles > 0 => T("Sits down, a fort"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
 
     private static string Best(UnitType type)
     {
@@ -274,11 +283,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
         const float high = 62;
-        float side = Math.Min(62, (box.Size.X - 24 - 12 * 4) / 13), x = box.Position.X, y = box.End.Y - high + 3;
+        bool mines = Battle.CanLayMines;
+        int count = mines ? 14 : 13;
+        float side = Math.Min(62, (box.Size.X - 24 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
         int letters = 17;
         while (letters > (Language.IsEnglish ? Least : 10) && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
-        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, name, icon, waits != OrderKind.None && Battle.Pending == waits);
+        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, act == Act.Scatter && Battle.AnyoneInside ? T("Out", "of a house") : name, icon, waits != OrderKind.None && Battle.Pending == waits);
+        if (mines) Key(Act.LayMines, T("Mines"), "o-mine", Battle.Pending == OrderKind.LayMines);
         x += 12;
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
@@ -295,7 +307,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Relief(this, icon, new Vector2(key.GetCenter().X, y + 16), 24, lit ? new Color("241400") : Brass.Lightened(0.25f));
             Plain(this, new Vector2(key.GetCenter().X, y + 42), name, letters, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
             KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 57), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
-            Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
+            Button(key, press => Battle.Do(act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Come out of the house"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
             x += side + 4;
         }
@@ -470,6 +482,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => T("Attack-move"), OrderKind.Reverse => T("Reverse"), _ => T("Force move") }, [(click, T("a place")), (T("Shift"), T("more places")), (T("Esc"), cancel)]);
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (T("Shift"), T("more points")), (T("Click the start"), T("a circle")), (T("Esc"), cancel)]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (T("Esc"), cancel)]);
+        else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(T("Drag"), T("a line")), (T("Ctrl + drag"), T("an area")), (T("Click"), T("a few")), (esc, cancel)]);
         else if (Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [(T("Drag"), T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (T("Esc"), T("menu"))];
 

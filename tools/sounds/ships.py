@@ -90,9 +90,120 @@ def flare(rng):
     return room(thump + whistle + burst + hiss, rng, 0.4, 1.1)
 
 
+# ---- The ships of the countries ----
+
+def line_gun(rng):
+    """All the power of a ship in one crack, and hoops that ring after it."""
+    t = clock(1.9)
+    crack = band(noise(rng, len(t)), 900, None) * fade(t, 0.0004, 34) * 1.7 + sweep(t, 2400, 90, 26) * fade(t, 0.0008, 12) * 0.9
+    push = sweep(t, 140, 34, 12) * fade(t, 0.002, 5) * 1.5
+    hoops = later(bells(t, (310, 466, 702, 1180), 4.5, rng, 0.02) * 0.4, 0.05, len(t))
+    return room(drive(crack + push, 1.8) + hoops, rng, 0.4, 1.2)
+
+
+def quick_guns(rng):
+    t = clock(0.42)
+    shot = band(noise(rng, len(t)), 800, None) * fade(t, 0.0004, 60) * 1.3 + sweep(t, 330, 110, 38) * fade(t, 0.001, 26)
+    return room(drive(shot, 1.5), rng, 0.25)
+
+
+def wall_guns(rng):
+    """A short electric knock."""
+    t = clock(0.55)
+    knock = sweep(t, 900, 120, 40) * fade(t, 0.0008, 24) + band(noise(rng, len(t)), 1200, None) * fade(t, 0.0004, 60) * 0.9
+    hum = np.sign(np.sin(2 * np.pi * 116 * t)) * fade(t, 0.01, 13) * 0.18
+    return room(drive(knock, 1.4) + band(hum, 80, 1800), rng, 0.3)
+
+
+def keep_guns(rng):
+    """Heavy guns behind thick walls."""
+    t = clock(1.7)
+    boom = sweep(t, 150, 36, 12) * fade(t, 0.002, 5) * 1.5 + band(noise(rng, len(t)), None, 600) * fade(t, 0.002, 8) * 1.8
+    crack = band(noise(rng, len(t)), 700, None) * fade(t, 0.0005, 36) * 0.9
+    stones = later(band(crackle(rng, t, 60, 0), 300, 2400) * np.exp(-t * 4) * 0.8, 0.2, len(t))
+    return room(drive(boom + crack, 1.8) + stones, rng, 0.4, 1.0)
+
+
+def chain_guns(rng):
+    t = clock(0.8)
+    shot = sweep(t, 200, 58, 22) * fade(t, 0.001, 13) * 1.4 + band(noise(rng, len(t)), 500, None) * fade(t, 0.0005, 44) * 1.1 + band(noise(rng, len(t)), 100, 900) * fade(t, 0.001, 17)
+    links = later(bells(t, (640, 1010, 1570), 22, rng, 0.05) * 0.22, 0.10, len(t))
+    return room(drive(shot, 1.7) + links, rng, 0.3, 0.7)
+
+
+def ice_lance(rng):
+    """A clear tone that breaks like glass."""
+    t = clock(1.2)
+    tone = sweep(t, 1500, 620, 5) * fade(t, 0.004, 6) * 0.6 + sweep(t, 260, 90, 12) * fade(t, 0.002, 9) * 0.9
+    glass = later(bells(t, (1890, 2730, 3910, 5200), 9, rng, 0.06) * 0.5 + band(crackle(rng, t, 120, 0), 2200, 9000) * np.exp(-t * 6), 0.09, len(t))
+    return room(tone + glass, rng, 0.4, 0.9)
+
+
+def noon_light(rng):
+    """Light that hums and makes the air crackle."""
+    t = clock(0.8)
+    hum = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) / k for k, f in enumerate((174, 262, 349, 523), 1)) * np.minimum(t / 0.05, 1) * np.exp(-t * 3.6) * 0.5
+    fire = band(crackle(rng, t, 70, 0), 700, 5000) * np.exp(-t * 3) * 0.9 + band(noise(rng, len(t)), 900, 5000) * np.minimum(t / 0.04, 1) * np.exp(-t * 6) * 0.35
+    return room(hum + fire, rng, 0.35, 0.8)
+
+
+def quiet_torpedo(rng):
+    """A soft push of air, water, and a small screw that runs away."""
+    t = clock(1.4)
+    push = band(noise(rng, len(t)), 150, 1200) * fade(t, 0.01, 11) * 1.4 + sweep(t, 130, 50, 16) * fade(t, 0.004, 12)
+    water = later(band(noise(rng, len(t)), 400, 4200) * fade(t, 0.02, 7), 0.12, len(t)) * 0.7
+    screw = later(band(noise(rng, len(t)), 300, 1400) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 27 * t))) * np.minimum(t / 0.1, 1) * np.exp(-t * 3), 0.25, len(t)) * 0.8
+    return room(push + water + screw, rng, 0.25)
+
+
+def snare_shuts(rng):
+    """Steel cable pulls tight around a hull."""
+    t = clock(1.2)
+    snap = bells(t, (410, 690, 1240, 2050), 12, rng, 0.04) * 0.7 + band(noise(rng, len(t)), 900, None) * fade(t, 0.0006, 50)
+    creak = later(band(np.sign(np.sin(2 * np.pi * np.cumsum(70 + 45 * slow(rng, len(t), 7)) / RATE)), 300, 2600) * np.minimum(t / 0.08, 1) * np.exp(-t * 3.2), 0.12, len(t)) * 0.55
+    return room(snap + creak, rng, 0.3, 0.8)
+
+
+def deck_rocket(rng):
+    t = clock(0.95)
+    kick = band(noise(rng, len(t)), 400, 5000) * fade(t, 0.001, 30) * 1.2
+    rush = band(noise(rng, len(t)), 300, 3800) * np.minimum(t / 0.03, 1) * np.exp(-t * 4.6) * (0.8 + 0.4 * slow(rng, len(t), 25)) * 1.3
+    return room(drive(kick + rush, 1.4), rng, 0.3, 0.7)
+
+
+def ship_breaks(rng):
+    """Two joints burst, one after the other, and the water comes up."""
+    t = clock(2.2)
+    x = np.zeros(len(t))
+    for start in (0.0, 0.24):
+        k = clock(1.2)
+        x += later(sweep(k, 170, 38, 12) * fade(k, 0.002, 7) * 1.4 + band(noise(rng, len(k)), 200, 5000) * fade(k, 0.001, 14) * 1.1 + bells(k, (280, 530, 870), 8, rng, 0.05) * 0.5, start, len(t))
+    water = later(band(noise(rng, len(t)), 400, 5000) * np.minimum(t / 0.15, 1) * np.exp(-t * 2.4), 0.4, len(t)) * 0.7
+    return room(drive(x, 1.6) + water, rng, 0.35, 1.0)
+
+
+def boat_down(rng):
+    """A winch lets go, and a small boat falls into the water."""
+    t = clock(1.1)
+    winch = band(crackle(rng, t, 55, 0), 700, 3500) * (t < 0.3) * 1.2
+    fall = later(band(noise(rng, len(t)), 250, 4000) * fade(t, 0.006, 7) * 1.2 + sweep(t, 140, 60, 18) * fade(t, 0.003, 14), 0.32, len(t))
+    return room(winch + fall, rng, 0.25)
+
+
+def fort_settles(rng):
+    """A heavy hull comes down on wet sand and groans."""
+    t = clock(1.9)
+    down = sweep(t, 90, 34, 7) * fade(t, 0.02, 4) * 1.5 + band(noise(rng, len(t)), None, 500) * fade(t, 0.03, 5) * 1.6
+    groan = later(band(np.sign(np.sin(2 * np.pi * np.cumsum(58 + 20 * slow(rng, len(t), 4)) / RATE)), 120, 900) * np.minimum(t / 0.2, 1) * np.exp(-t * 2.2), 0.2, len(t)) * 0.5
+    return room(down + groan, rng, 0.3, 0.9)
+
+
 SOUNDS = {
     "shot_splinter-missiles": (ship_missiles, 2), "shot_bristle-guns": (forty_barrels, 2), "shot_swell-guns": (long_guns, 2), "shot_coxswain-gun": (patrol_gun, 3),
     "shot_depth-charges": (charges, 2), "impact_depth-charges": (under_water, 2), "shot_dovecote-drones": (flock, 2), "flare": (flare, 2),
+    "shot_line-gun": (line_gun, 2), "shot_skipping-guns": (quick_guns, 3), "shot_wall-gun": (wall_guns, 3), "shot_keep-guns": (keep_guns, 2), "shot_chain-guns": (chain_guns, 3), "shot_link-gun": (chain_guns, 2),
+    "shot_ice-lance": (ice_lance, 2), "shot_noon-mirror": (noon_light, 3), "shot_night-torpedoes": (quiet_torpedo, 2), "shot_snare-hold": (snare_shuts, 2), "shot_lenj-rockets": (deck_rocket, 3), "shot_boat-rockets": (deck_rocket, 2),
+    "breaks": (ship_breaks, 2), "boat_down": (boat_down, 2), "settles": (fort_settles, 2),
 }
 
 if __name__ == "__main__":

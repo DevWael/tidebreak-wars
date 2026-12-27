@@ -460,6 +460,7 @@ public sealed partial class PathFinder
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
         int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width;
         Blocks blocks = map.Blocks!;
+        ushort[]? mines = map.MineCost(team, mover);
         int straight = (int)(((long)Sub << 20) / Math.Max(1, (speed * blocks.Best[(int)tread] + 99) / 100));
         while (true)
         {
@@ -519,6 +520,7 @@ public sealed partial class PathFinder
                     bool always = map.NeverCloses(mover, next);
                     if (always && _look != Look.Field && (_notes[next].Parent & Done) != 0) continue;
                     int arrive = time + Length[way] * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
+                    if (mines != null) arrive += mines[next] * Sub;
                     if (always) { Reach(arrive, 0); continue; }
                     int at = tick + arrive / Sub;
                     bool closed = map.IsClosed(mover, next, at);

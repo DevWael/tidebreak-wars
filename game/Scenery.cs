@@ -219,6 +219,7 @@ public partial class Scenery : Node3D
         {
             group.SetInstanceTransform(n, objects[n].Where with { Origin = objects[n].Where.Origin - middle });
             group.SetInstanceColor(n, new Color(objects[n].Shade, 0, 0));
+            if (!thin) _solid.Add((group, n, objects[n].Where, middle));
         }
         AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
     }

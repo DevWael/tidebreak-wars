@@ -113,6 +113,7 @@ public sealed partial class Match
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
+        PayForMines();
         HoldVents();
         RunLandmarks();
         RunGold();

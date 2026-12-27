@@ -15,6 +15,7 @@ public sealed partial class World
         if (Health[i] > 0) return;
         if (Kind[i] != Mover.Fixed) CountLoss(LostInBattle, i);
         Shake(i);
+        if (TypeOf(i).Breaks >= 0) BreakUp(i);
         Destroy(i, EventKind.Destroyed, by);
     }
 

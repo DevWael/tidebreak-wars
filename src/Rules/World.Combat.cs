@@ -44,7 +44,7 @@ public sealed partial class World
         bool flushed = gun is { Flushes: true };
         if (IsActive(i) && !(flushed && TypeOf(i).Ability.Holds)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
-        if (!flushed && Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (!flushed && Kind[i] == Mover.Foot && (_within[i] != 0 ? InsideCover : Houses.Length > 0 && Map.HouseAt(CellOf(i)) is >= 0 and var ruin && IsRuin(ruin) ? RuinCover : Map.CoverAt(CellOf(i))) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
         if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
         if (_hasVehicles) harm = Hulled(i, harm, gun);
@@ -59,6 +59,7 @@ public sealed partial class World
     private int ReloadOf(int i, Weapon gun)
     {
         int time = IsActive(i) ? Math.Max(1, gun.Reload * TypeOf(i).Ability.Reload / 100) : gun.Reload;
+        if (TypeOf(i).Settles > 0 && IsSettled(i)) time = Math.Max(1, time * TypeOf(i).SettledReload / 100);
         return _rapid[i] == 0 ? time : Math.Max(1, time * (100 - _rapid[i]) / 100);
     }
 
@@ -186,6 +187,7 @@ public sealed partial class World
         if (Health[victim] > 0) return;
         if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
         Shake(victim);
+        if (TypeOf(victim).Breaks >= 0) BreakUp(victim);
         Destroy(victim, EventKind.Destroyed, OwnerOf(from));
     }
 
@@ -224,7 +226,7 @@ public sealed partial class World
     }
 
     /// <summary>The player of a unit that shot, also when it has fallen since; -1 when nobody knows any more.</summary>
-    private int OwnerOf(int id) => id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
+    private int OwnerOf(int id) => id <= FromMine ? FromMine - id : id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
 
     /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
@@ -235,8 +237,8 @@ public sealed partial class World
         Note(how, i, other);
     }
 
-    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none.</summary>
-    private void CountLoss(int[] losses, int i) { if (!IsCopy(i) && !IsYoung(i)) losses[SideOf(NativeOf(i))]++; }
+    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none, and neither is what cost nothing.</summary>
+    private void CountLoss(int[] losses, int i) { if (!IsCopy(i) && !IsYoung(i) && !TypeOf(i).IsFree) losses[SideOf(NativeOf(i))]++; }
 
     /// <summary>Takes it off the map without telling anybody.</summary>
     private void Vanish(int i, EventKind how, int other)
@@ -244,11 +246,12 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         StopWaiting(i);
+        NextInside(i);
         if (_load[i] != 0) LoseLoad(i);
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
-        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
+        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air) && !TypeOf(i).IsFree) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();

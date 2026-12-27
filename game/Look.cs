@@ -22,7 +22,7 @@ public static class Look
         OrderKind.AttackMove or OrderKind.Attack or OrderKind.ForceFire => new Color("ff9d3c"),
         OrderKind.Retreat or OrderKind.Reverse => new Color("7fc8ff"),
         OrderKind.AwaitTide => Sea,
-        OrderKind.Ability or OrderKind.Patrol => new Color("f5d76e"),
+        OrderKind.Ability or OrderKind.Patrol or OrderKind.LayMines => new Color("f5d76e"),
         OrderKind.Escort => Good,
         _ => new Color("7df08f"),
     };
