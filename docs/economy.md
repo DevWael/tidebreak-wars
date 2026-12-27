@@ -31,7 +31,7 @@ The owner's wish of December 26, 2026, point 31 of [threads.md](threads.md): ven
 
 **Gold trucks.**
 - A gold refinery comes with one. More come from the factory. They work by themselves, take the nearest field that is safe, wait for the Ebb and leave before the Flood.
-- When shot at they drive home, and the narrator says so once, quietly. A wreck leaves some of its gold for whoever takes it.
+- When shot at they drive home. The small map shows where, the narrator says nothing. A wreck leaves some of its gold for whoever takes it.
 - NATO: fast and light. Soviet Union: slow, with armour and a small gun.
 
 **Computers** protect their trucks, hunt those of others by level (Easy hardly, Admiral with raids of fast units), and build new ones.
