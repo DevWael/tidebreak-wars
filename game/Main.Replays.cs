@@ -27,10 +27,15 @@ public partial class Main
         if (_loading) return;
         _loading = true;
         ReplayShelf shelf = Replays.Shelf;
-        (SaveTrouble trouble, ReplayHead? head, Tape? tape) = await Task.Run(() => shelf.Open(file));
+        SaveShelf saves = Saves.Shelf;
+        (SaveTrouble trouble, ReplayHead? head, Tape? tape, bool goesOn) = await Task.Run(() =>
+        {
+            (SaveTrouble wrong, ReplayHead? found, Tape? whole) = shelf.Open(file);
+            return (wrong, found, whole, whole != null && found!.Result == ReplayResult.Left && saves.List().Any(s => s is { Trouble: SaveTrouble.None, Ended: false } && s.Head!.Match == found.Match));
+        });
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         if (tape == null) { _loading = false; if (IsInstanceValid(page)) page.Refused(file, Replays.Say(trouble, head)); return; }
-        var show = new Showing(head!, tape);
+        var show = new Showing(head!, tape, goesOn);
         show.Wanted += tick => JumpTo(show, tick);
         show.Closed += LeaveReplay;
         _watched = file;

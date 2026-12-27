@@ -100,10 +100,14 @@ public sealed class WatchTests
         Tape tape = Tape.Of(match, chronicle);
         tape.Orders = [.. tape.Orders, (300, new Command(0, OrderKind.Place, int.MaxValue, int.MinValue, [int.MaxValue], Type: 999_999)), (300, new Command(1, OrderKind.Move, -77, -5, [-1, 1 << 30]))];
         tape.Ticks = 302;
+        (MatchState there, _) = Projector.Begin(tape);
+        bool threw = false;
+        try { Projector straight = new(tape); while (there.Match.World.Tick < 302) straight.Step(there.Match); tape.Last = there.Match.Fingerprint(); }
+        catch (Exception) { threw = true; }
         using var timeline = new Timeline(tape);
         await timeline.Reach(302);
-        Assert.NotNull(timeline.Wrong);
-        Assert.InRange(timeline.End, 0, 302);
+        Assert.Equal(threw, timeline.Wrong != null); // the rules may refuse such orders or stop with a fault: both are fine
+        Assert.Equal(threw ? 0 : 302, timeline.End);
     }
 
     [Fact]

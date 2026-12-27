@@ -29,7 +29,6 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
     /// <summary>The marks on the line and what they say.</summary>
     public IReadOnlyList<(Rect2 Box, string Text)> Shown => _marks;
     private readonly List<(Rect2 Box, string Text)> _marks = [];
-    private float? _drag; // from 0 to 1
 
     private int Last => Math.Max(1, show.Ticks);
 
@@ -42,11 +41,11 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
 
     public override void _Input(InputEvent input)
     {
-        if (_drag == null || Battle.Paused) return;
-        if (input is InputEventMouseMotion motion) _drag = PartAt(motion.Position);
+        if (show.Pulled == null || Battle.Paused) return;
+        if (input is InputEventMouseMotion motion) show.Pulled = PartAt(motion.Position);
         else if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } up)
         {
-            _drag = null;
+            show.Pulled = null;
             show.JumpTo((int)(PartAt(up.Position) * Last));
         }
         else return;
@@ -63,20 +62,21 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         float y = box.Position.Y + 14, x = box.Position.X + Edge - 6;
         BackBox = Push(ref x, "back", new Tip(T("Back"), ""), show.Leave);
         x += 12;
-        PauseBox = Push(ref x, Battle.Frozen ? "play" : "pause", new Tip(Battle.AtEnd ? T("From the start") : Battle.Frozen ? T("Go on") : T("Pause"), "", Act.Freeze), () => Battle.Do(Act.Freeze), Battle.Frozen);
+        PauseBox = Push(ref x, Battle.Frozen ? "play" : "pause", new Tip(Battle.AtEnd ? T("From the start") : Battle.Frozen ? T("Go on") : T("Pause", "match"), "", Act.Freeze), () => Battle.Do(Act.Freeze), Battle.Frozen);
         x += 12;
         Push(ref x, "minus", new Tip(Keys.Of(Act.Slower).Name, "", Act.Slower), () => Battle.Do(Act.Slower), works: Battle.SpeedStep > 0);
         Plain(this, new Vector2(x + 26, y + 26), $"{Battle.Speed:0.##}x", 21, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
         x += 56;
         Push(ref x, "plus", new Tip(Keys.Of(Act.Faster).Name, "", Act.Faster), () => Battle.Do(Act.Faster), works: Battle.SpeedStep < Battle.Speeds.Length - 1);
 
-        bool going = _drag != null || show.Target >= 0;
-        int there = _drag is { } wanted ? (int)(wanted * Last) : show.Target >= 0 ? show.Target : now.Tick;
+        bool going = show.Pulled != null || show.Target >= 0;
+        int there = show.Pulled is { } wanted ? (int)(wanted * Last) : show.Target >= 0 ? show.Target : now.Tick;
         Plain(this, new Vector2(x + 18, y + 27), Minutes(there), 25, going ? Gold : Ink, font: Title);
         string whole = Language.Rtl ? $"{Minutes(show.Ticks)} /" : $"/ {Minutes(show.Ticks)}";
         Plain(this, new Vector2(x + 26 + Wide(Minutes(Math.Max(there, Last)), 25, Title), y + 27), whole, 19, Quiet, font: Title);
-        if (show.Target >= 0 && _drag == null) Spin(new Vector2(x + 130 + Wide(whole, 19, Title), y + 19));
+        if (show.Target >= 0 && show.Pulled == null) Spin(new Vector2(x + 130 + Wide(whole, 19, Title), y + 19));
 
+        if (show.Timeline.Wrong != null) Plain(this, new Vector2(x + 150 + Wide(whole, 19, Title), y + 26), T("The rest cannot be shown."), 18, Look.Danger);
         PaintEyes(new Vector2(box.End.X - Edge + 6, y));
         PaintLine(box, there);
 
@@ -98,7 +98,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
     {
         _eyes.Clear();
         float x = corner.X;
-        foreach (int side in Enumerable.Range(-1, Sides.Count + 1).Where(s => s < 0 || Sides.PlayersOf(s).Length > 0).OrderByDescending(s => s))
+        foreach (int side in Enumerable.Range(-1, Sides.Count + 1).Where(s => show.OnlyOwn ? s == show.Eyes : s < 0 || Sides.PlayersOf(s).Length > 0).OrderByDescending(s => s))
         {
             string text = side < 0 ? T("All", "sight") : "";
             float wide = side < 0 ? Wide(text, 19, Strong) + 50 : Key + 6;
@@ -130,13 +130,13 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         DrawRect(line with { Size = new Vector2(At(there) - line.Position.X, line.Size.Y) }, new Color(Menu.Sea, 0.75f));
         DrawRect(line, new Color(Look.Line, 0.6f), false, 1);
         // The whole height around the line takes the click, so nobody has to aim.
-        Button(new Rect2(line.Position.X - 8, line.Position.Y - 12, line.Size.X + 16, 36), press => { if (press.ButtonIndex == MouseButton.Left) _drag = PartAt(press.Position); });
+        Button(new Rect2(line.Position.X - 8, line.Position.Y - 12, line.Size.X + 16, 36), press => { if (press.ButtonIndex == MouseButton.Left) show.Pulled = PartAt(press.Position); });
         PaintMarks(line, At);
         var handle = new Vector2(At(there), line.GetCenter().Y);
         DrawCircle(handle, 10, Dark, true, -1, true);
         DrawCircle(handle, 7, going() ? Gold : Ink, true, -1, true);
 
-        bool going() => _drag != null || show.Target >= 0;
+        bool going() => show.Pulled != null || show.Target >= 0;
     }
 
     private void PaintMarks(Rect2 line, Func<double, float> at)

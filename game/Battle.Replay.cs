@@ -19,7 +19,7 @@ public partial class Battle
     /// <summary>One tick of the rules, beside the drawing.</summary>
     private void Play()
     {
-        if (_projector == null) { Chronicle.Print(Match); Match.Step(); return; }
+        if (_projector == null) { Match.Step(); Chronicle.Print(Match); return; }
         if (_broken || Match.World.Tick >= Replay!.Ticks) return;
         try
         {
@@ -61,7 +61,8 @@ public partial class Battle
     internal (ReplayHead Head, Tape Tape)? TakeReplay()
     {
         if (_demo || Replay != null || _step.IsFaulted) return null;
-        _step.Wait(); // a part of a tick at most
+        try { _step.Wait(); } // a part of a tick at most
+        catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;
         _replayTaken = Match.World.Tick;
         ReplayResult result = Match.Winner >= 0 ? Match.Winner == Side ? ReplayResult.Won : ReplayResult.Lost
@@ -81,7 +82,7 @@ public partial class Battle
     /// <param name="side">The team, or -1.</param>
     public void SeeAs(int side)
     {
-        if (Replay == null || Replay.Eyes == side) return;
+        if (Replay == null || Replay.Eyes == side || Replay.OnlyOwn) return;
         Replay.Eyes = side;
         _step.Wait();
         foreach (Snapshot one in (ReadOnlySpan<Snapshot>)[Now, _before, _spare]) one.ShowReplay(side);
@@ -107,7 +108,7 @@ public partial class Battle
     /// <summary>After a jump: the view, the speed and the rest are as they were.</summary>
     internal void GoOnAs(Battle old)
     {
-        (_focus, _zoom, _wantedZoom, _yaw, SpeedStep, Frozen) = (old._focus, old._zoom, old._wantedZoom, old._yaw, old.SpeedStep, old.Frozen);
+        (_focus, _zoom, _wantedZoom, _yaw, SpeedStep, Frozen) = (old._focus, old._zoom, old._wantedZoom, old._yaw, old.SpeedStep, old.Frozen && !old.AtEnd); // the end had stopped it, not the player
         (_chosenZoom, _chosenTurn, _follows, HudHidden) = (old._chosenZoom, old._chosenTurn, old._follows, old.HudHidden);
         old._bookmarks.CopyTo(_bookmarks, 0);
         _started = true;

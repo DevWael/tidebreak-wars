@@ -62,7 +62,16 @@ public sealed class Showing : IDisposable
     public event Action<int>? Wanted;
     public int Ticks => Timeline.End;
 
-    public Showing(ReplayHead head, Tape tape) => (Head, Tape, Timeline) = (head, tape, new Timeline(tape));
+    /// <summary>The match can still be played on from a save, so only what the own team saw is shown. The first look at the enemy's base would be a cheat.</summary>
+    public readonly bool OnlyOwn;
+    /// <summary>Where the player holds the handle of the line, from 0 to 1. Here and not in the bar, because a jump can end while he pulls it again.</summary>
+    public float? Pulled;
+
+    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false)
+    {
+        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape));
+        if (onlyOwn) Eyes = tape.Setup.Players[Battle.Player].Side;
+    }
 
     /// <summary>The player wants to see another moment.</summary>
     public void JumpTo(int tick) => Wanted?.Invoke(Math.Clamp(tick, 0, Ticks));

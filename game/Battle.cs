@@ -79,6 +79,7 @@ public partial class Battle : Node3D
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         (Replay, _projector, Chronicle) = (replay, projector, saved?.Memory.Chronicle ?? new Chronicle());
+        if (Replay == null) Chronicle.Print(Match);
         Course = saved?.Memory.Course ?? new Course(Match.World.Sides);
         Witness = saved?.Memory.Witness ?? new Record.Witness(Player);
         Paint.Choose(setup);
@@ -289,6 +290,7 @@ public partial class Battle : Node3D
             TellStates();
             Alerts.Update(_clock);
         }
+        else { ForgetGlimpses(); Alerts.Pass(_clock); }
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);

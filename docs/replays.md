@@ -17,6 +17,7 @@ Every match is kept by itself and can be watched again.
 
 - A match that you left is there as "Not finished". One that was left in its first minute is not kept.
 - A match that you saved, left and went on with is one replay, from its first second on.
+- A match that you left and can still go on with from a save shows only what your own team saw. Or a look at the enemy's base would be a cheat. When it is over, or its saves are gone, everything can be seen.
 - When you load an earlier moment, the end that you only left goes, and the new one takes its place. An end that was won or lost stays beside the new one, and a locked replay always stays.
 - Nothing of a replay counts: no record, no medals, no saves.
 - A replay works in the version of the game it is from. The page says so for older ones. A new version whose rules and maps are the same still shows them.
@@ -25,7 +26,7 @@ Every match is kept by itself and can be watched again.
 
 **What is kept** is the set-up and every order of everybody, each with its tick: `match.Log`. The orders of the computers are kept too and not thought out again. That is safer, because a replay then does not depend on how a computer thinks, and it is faster: a sixth to a half of the time of a match is their thinking.
 
-**Beside them** the `Chronicle` writes down the important moments, and a fingerprint for each minute. It is a field of the battle that is kept in saves, so a loaded match has all of it.
+**Beside them** the `Chronicle` writes down the important moments, and a fingerprint for each minute, taken right after a tick: an order of the player can change the match at once. It is a field of the battle that is kept in saves, so a loaded match has all of it.
 
 **Watching** is a `Battle` whose match has no computers. A `Projector` gives it its orders before each tick. `Battle.Replay` says that it is one. Every minute the fingerprint is compared.
 

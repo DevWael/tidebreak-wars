@@ -70,6 +70,7 @@ public partial class SelfTest
         await Click(new Vector2(500, 400), MouseButton.Left);
         await Click(new Vector2(700, 420), MouseButton.Right);
         await Frames(4);
+        battle.SkipTo(battle.Now.Tick); // no tick is on its way while the orders are read
         Check("keys and clicks give no orders", battle.Selected.Count == 0 && battle.OrdersGiven == 0 && battle.Match.Log.Count >= given && battle.Match.Log.SequenceEqual(show!.Tape.Orders[..battle.Match.Log.Count]));
         await Until(() => battle.AtEnd, 20_000);
         await Frames(10);
@@ -77,6 +78,22 @@ public partial class SelfTest
         Check("every minute was the same as in the match", show!.Right.Count == played.World.Tick / Chronicle.Minute + 1 && show.Timeline.Wrong == null, $"{string.Join(",", show.Right)} {show.Timeline.Wrong}");
         Check("and so is the end", battle.Match.Fingerprint() == played.Fingerprint());
         Check("nothing of it counts", Records.Book.Tally.All.Matches == counted && Saves.Shelf.List().Length == 0 && Replays.Shelf.List().Length == 1);
+
+        Records.Save(battle);
+        Check("not even when the window is closed now", Records.Book.Tally.All.Matches == counted);
+
+        // ---- From the start again ----
+
+        Battle ended = battle;
+        await Click(hud.Part<ReplayBar>().PauseBox.GetCenter(), MouseButton.Left);
+        await Until(() => Running() != ended && show.Target < 0, 3000);
+        (battle, hud) = (Running()!, main.Hud!);
+        HideWorld(battle);
+        bool plays = !battle.Frozen;
+        await Until(() => battle.Now.Tick > 100, 1000);
+        Check("one click at the end plays it from the start", plays && battle.Now.Tick is > 100 and < 2000, $"{battle.Now.Tick}");
+        battle.SkipTo(show.Ticks);
+        await Until(() => battle.AtEnd && battle.Frozen, 300);
 
         // ---- To and fro ----
 
@@ -93,6 +110,8 @@ public partial class SelfTest
         int wrong = 0;
         var clock = new Stopwatch();
         double longest = 0;
+        bool goesOn = true;
+        Battle atEnd = battle;
         foreach (float part in (float[])[0.5f, 0.9f, 0.1f, 0.62f, 0.6f, 0.99f, 0.02f])
         {
             Battle old = battle;
@@ -102,6 +121,8 @@ public partial class SelfTest
             await Until(() => Running() != old && show.Target < 0, 3000);
             (battle, hud) = (Running()!, main.Hud!);
             longest = Math.Max(longest, clock.Elapsed.TotalMilliseconds);
+            goesOn &= battle.Frozen == (old != atEnd); // only the end had stopped it
+            if (!battle.Frozen) battle.Freeze();
             HideWorld(battle);
             await Frames(3);
             int tick = battle.Now.Tick;
@@ -109,6 +130,7 @@ public partial class SelfTest
         }
         GD.Print($"      the slowest of 7 jumps took {longest:F0} ms, {show.Timeline.States} states with {show.Timeline.Memory / 1e6:F1} MB");
         Check("each jump leads to that moment of the match", wrong == 0, $"{wrong} are wrong");
+        Check("a jump back from the end plays on, and one in a pause stands still", goesOn);
         Check("the view and the speed stay as they were", battle.WantedZoom == zoom && battle.Focus == focus && battle.Speed == 16 && battle.Frozen);
         await Click(hud.Part<ReplayBar>().PauseBox.GetCenter(), MouseButton.Left);
         await Until(() => battle.Now.Tick > show.Ticks / 4, 3000);
@@ -193,6 +215,19 @@ public partial class SelfTest
         Check("a match that was left later is kept as not finished", Replays.Shelf.List() is [{ Head: { Result: ReplayResult.Left, Ticks: >= 1700 } first }, _] && first.Match == id);
         await Press("CONTINUE");
         battle = await Begun();
+        // The base folds up and drives off. An order to a vehicle that is on its way to unfold changes the match at once, and here it comes on a full minute.
+        Match open = battle.Match;
+        World ground = open.World;
+        int centre = Mine(Role.Command), yard = centre < 0 ? 0 : ground.CellOf(centre);
+        if (centre >= 0) open.Give(new Command(Battle.Player, OrderKind.FoldUp, 1, -1, [ground.IdOf(centre)]));
+        battle.SkipTo(2 * Chronicle.Minute - 2);
+        int vehicle = Mine(Role.BaseVehicle);
+        int place = vehicle < 0 ? -1 : Enumerable.Range(0, ground.Map.Width * ground.Map.Height).Where(c => open.CheckUnfold(Battle.Player, vehicle, c, false) == Site.Fine).DefaultIfEmpty(-1).MaxBy(c => c < 0 ? 0 : Math.Abs(c % ground.Map.Width - yard % ground.Map.Width) + Math.Abs(c / ground.Map.Width - yard / ground.Map.Width));
+        if (place >= 0) open.Give(new Command(Battle.Player, OrderKind.Unfold, place, -1, [ground.IdOf(vehicle)]));
+        battle.SkipTo(2 * Chronicle.Minute);
+        ulong print = open.Fingerprint();
+        if (vehicle >= 0) open.Give(new Command(Battle.Player, OrderKind.Move, yard, -1, [ground.IdOf(vehicle)]));
+        Check("an order on a full minute can change the match at once", open.Fingerprint() != print && ground.Tick == 2 * Chronicle.Minute, $"{centre} {vehicle} {place}");
         battle.SkipTo(4000);
         await Frames(3);
         main.ShowHome();
@@ -207,6 +242,7 @@ public partial class SelfTest
         battle.SkipTo(show.Ticks);
         await Until(() => show.Timeline.Reached >= show.Ticks, 3000);
         Check("a match that was loaded in between is one match in its replay", battle.Match.World.Tick == show.Ticks && battle.Match.Fingerprint() == show.Tape.Last && show.Right.Count == show.Ticks / Chronicle.Minute + 1 && show.Timeline.Wrong == null, $"{show.Right.Count} {show.Timeline.Wrong}");
+        Check("while it can still be played on, only the own team can be looked through", show.OnlyOwn && !battle.Now.Open && main.Hud!.Part<ReplayBar>().EyeBoxes.Keys.SequenceEqual([0]));
         await Tap(Key.Escape);
         await Until(() => Running() == null, 300);
 
@@ -243,6 +279,7 @@ public partial class SelfTest
         main.ShowHome();
         SampleReplays.Use(0);
 
+        int Mine(Role role) => Enumerable.Range(0, battle.Match.World.Count).FirstOrDefault(i => battle.Match.World.Alive[i] && battle.Match.World.Player[i] == Battle.Player && battle.Match.World.TypeOf(i).Role == role, -1);
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && string.Equals(l.Text, text, StringComparison.OrdinalIgnoreCase));
         ulong Settled() { battle.SkipTo(0); return battle.Match.Fingerprint(); }

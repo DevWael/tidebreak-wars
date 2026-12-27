@@ -101,9 +101,10 @@ public sealed class Timeline : IDisposable
             }
             var bytes = new byte[from.Length];
             using (var zip = new DeflateStream(new MemoryStream(from.Packed, false), CompressionMode.Decompress)) zip.ReadExactly(bytes);
-            MatchState fresh = Spare().GetAwaiter().GetResult();
             either.Token.ThrowIfCancellationRequested();
-            lock (_lock) _spare = null; // it is used up
+            Task<MatchState> spare;
+            lock (_lock) (spare, _spare) = (Spare(), null); // nobody else may have the same one
+            MatchState fresh = spare.GetAwaiter().GetResult();
             MatchState state = MatchState.Load(bytes, fresh: fresh);
             var projector = new Projector(_tape, state.OrdersBefore);
             while (state.Match.World.Tick < tick)

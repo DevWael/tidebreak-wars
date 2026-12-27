@@ -25,7 +25,7 @@ public sealed class Chronicle
     public List<ulong> Prints = [];
     private bool _fought;
 
-    /// <summary>To be called before every tick, and before anybody gives an order for it.</summary>
+    /// <summary>To be called at the start and after every tick, before anybody gives an order for the next one: some orders change the match at once.</summary>
     public void Print(Match match)
     {
         if (match.World.Tick % Minute == 0 && match.World.Tick / Minute == Prints.Count) Prints.Add(match.Fingerprint());

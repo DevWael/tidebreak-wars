@@ -3502,6 +3502,8 @@
   "This replay is damaged.": "هذه الإعادة تالفة.",
   "From the start": "من البداية",
   "All#sight": "الكل",
+  "Pause#match": "إيقاف مؤقت",
+  "The rest cannot be shown.": "تعذّر عرض الباقي.",
   "See everything": "رؤية كل شيء",
   "See what {0} sees": "رؤية ما يراه: {0}",
   "First fight": "أول اشتباك",

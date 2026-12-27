@@ -145,7 +145,7 @@ public partial class Battle
                 break;
             case EventKind.Launched:
                 Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? T("Your strike will hit here") : T($"{who} strikes here");
-                if (!ours) Announce(T("Strike! Leave the red area"), Look.Danger); // a big weapon is the one thing that is written and said
+                if (!ours && Replay == null) Announce(T("Strike! Leave the red area"), Look.Danger); // a big weapon is the one thing that is written and said
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
                 if ((Now.Strikes.LastOrDefault(s => s.Player == happened.Unit)?.Source ?? PowerSource(happened.Other, happened.Unit)) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
                 break;

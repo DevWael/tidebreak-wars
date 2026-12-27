@@ -80,7 +80,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         PlaceView place = now.Places[n];
         Rect2 plate = _plates[n].Box;
         string how = place.Holder == Sides.Own ? T("Yours. Enemy soldiers can take it.") : T("Take it with soldiers. Engineers are faster.");
-        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
+        if (Battle.Replay != null) how = StateOf(place); // nobody can take it
+        if (Battle.Replay == null && place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
         Said = $"{T(mark.Name)}. {string.Join(" ", parts.Select(p => p.Text))}";
         float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;
