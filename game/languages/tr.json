@@ -3323,7 +3323,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "Araç mermisi yiyen %45 yavaşlar, %15 daha fazla hasar alır",
   "Light vehicles raise dust: 28% of shots at them miss": "Hafif araçlar toz kaldırır: onlara atılan mermilerin %28'i boşa gider",
   "Shots of tanks hurt every enemy within 7 m of the target": "Tank mermisi, hedefin 7 m çevresindeki bütün düşmanlara zarar verir",
-  "A lost vehicle gives 28% of its price back": "Yitirilen araç, fiyatının %28'ini geri verir",
+  "A lost vehicle gives 20% of its price back": "Yitirilen araç, fiyatının %20'sini geri verir",
   "Who is hit by a vehicle shoots 40% slower": "Araç mermisi yiyen %40 daha yavaş ateş eder",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "Duran araçlar zor görülür. İlk atış: +%80 hasar",
   "A small drone flies beside each vehicle and shoots too": "Her aracın yanında küçük bir İHA uçar, o da ateş eder",

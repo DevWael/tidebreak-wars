@@ -3237,7 +3237,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "被车辆击中的敌人减速45%，受到的伤害提高15%",
   "Light vehicles raise dust: 28% of shots at them miss": "轻型车辆扬起尘土，28%的射击会打偏",
   "Shots of tanks hurt every enemy within 7 m of the target": "坦克炮火会伤及目标7米内的所有敌人",
-  "A lost vehicle gives 28% of its price back": "损失的车辆返还28%的造价",
+  "A lost vehicle gives 20% of its price back": "损失的车辆返还20%的造价",
   "Who is hit by a vehicle shoots 40% slower": "被车辆击中的敌人射速降低40%",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "静止的车辆很难被发现，首次射击伤害+80%",
   "A small drone flies beside each vehicle and shoots too": "每辆车旁都有一架小型无人机伴飞射击",

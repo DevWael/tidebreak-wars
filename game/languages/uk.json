@@ -3495,7 +3495,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "Кого влучила техніка, той повільніший на 45% і зазнає на 15% більше шкоди",
   "Light vehicles raise dust: 28% of shots at them miss": "Легка техніка здіймає куряву: 28% пострілів мимо",
   "Shots of tanks hurt every enemy within 7 m of the target": "Постріл танка ранить усіх ворогів за 7 м від цілі",
-  "A lost vehicle gives 28% of its price back": "За втрачену машину повертається 28% ціни",
+  "A lost vehicle gives 20% of its price back": "За втрачену машину повертається 20% ціни",
   "Who is hit by a vehicle shoots 40% slower": "Кого влучила техніка, той стріляє на 40% повільніше",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "Нерухому техніку важко помітити. Перший постріл: +80% шкоди",
   "A small drone flies beside each vehicle and shoots too": "Поруч із кожною машиною летить малий дрон і теж стріляє",
