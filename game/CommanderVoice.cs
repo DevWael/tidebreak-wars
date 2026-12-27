@@ -12,7 +12,7 @@ public sealed partial class CommanderVoice : Node
     /// <summary>Where the files are. The self-test takes another place.</summary>
     public static string Folder { get; set; } = "res://sounds/";
 
-    private readonly AudioStreamPlayer _player = new() { Bus = "Commanders", VolumeDb = Loud };
+    private readonly AudioStreamPlayer _player = new() { Bus = T("Commanders"), VolumeDb = Loud };
     private bool _ends;
 
     /// <summary>The line that is being spoken, or nothing.</summary>

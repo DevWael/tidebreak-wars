@@ -26,20 +26,20 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Bonus bonus = Country.Find(Id)!.Bonus;
             var gifts = new List<string>();
             void Add(int percent, string words) { if (percent != 100) gifts.Add(string.Format(words, Math.Abs(percent - 100))); }
-            Add(bonus.Aircraft, "Aircraft cost {0}% less");
-            Add(bonus.Sight, "Units see {0}% further");
-            Add(bonus.Reach, "Ships and turrets reach {0}% further");
-            if (bonus.FieldRepair > 0) gifts.Add("Vehicles repair themselves");
-            Add(bonus.Vents, "Extractors pay {0}% more");
-            Add(bonus.BoatPace, "Ships and hovercraft are {0}% faster");
-            Add(bonus.HeavyDamage, "Tanks do {0}% more damage");
-            Add(bonus.Units, "Every unit costs {0}% less");
-            Add(bonus.Factories, "Factories make units {0}% faster");
-            Add(bonus.Buildings, "Buildings cost {0}% less");
-            if (bonus.Wading > 0) gifts.Add("Tanks wade at full speed");
-            Add(bonus.Legs, "Sea legs cost {0}% less");
-            Add(bonus.LightPace, "Light vehicles are {0}% faster");
-            Add(bonus.BoatPrice, "Hovercraft cost {0}% less");
+            Add(bonus.Aircraft, T("Aircraft cost {0}% less"));
+            Add(bonus.Sight, T("Units see {0}% further"));
+            Add(bonus.Reach, T("Ships and turrets reach {0}% further"));
+            if (bonus.FieldRepair > 0) gifts.Add(T("Vehicles repair themselves"));
+            Add(bonus.Vents, T("Extractors pay {0}% more"));
+            Add(bonus.BoatPace, T("Ships and hovercraft are {0}% faster"));
+            Add(bonus.HeavyDamage, T("Tanks do {0}% more damage"));
+            Add(bonus.Units, T("Every unit costs {0}% less"));
+            Add(bonus.Factories, T("Factories make units {0}% faster"));
+            Add(bonus.Buildings, T("Buildings cost {0}% less"));
+            if (bonus.Wading > 0) gifts.Add(T("Tanks wade at full speed"));
+            Add(bonus.Legs, T("Sea legs cost {0}% less"));
+            Add(bonus.LightPace, T("Light vehicles are {0}% faster"));
+            Add(bonus.BoatPrice, T("Hovercraft cost {0}% less"));
             return string.Join(". ", gifts);
         }
     }
@@ -54,20 +54,20 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     // The order of the table of the rules.
     public static readonly Nation[] All =
     [
-        new("usa", "United States", "Air power", "Sees you before you have finished breakfast.", "High water", "Narrow channels", "Orbital Uplink: metal rods from space"),
-        new("france", "France", "Artillery", "The answer arrives before the question.", "High ground", "Fights at short range", "Submarine Pen: three missiles"),
-        new("germany", "Germany", "Armour and engineering", "It runs. If it does not run, it repairs itself.", "Low water", "When the sea comes", "Thunder Gun: twelve big shells"),
-        new("pakistan", "Pakistan", "Air defence and money", "The tea is hot, and nothing uninvited stays in the sky.", "Long matches", "Vents far from its base", "Monsoon Tower: lightning storm"),
-        new("ukraine", "Ukraine", "Steppe raiders", "There and gone before the wheat stands still.", "Low water", "Turrets", "Sunflower Array: beam from space"),
-        new("russia", "Russia", "Heavy firepower", "Few words, large shells.", "Low water, tank attacks", "Fast boats", "Bomber Base: the strongest bomb"),
-        new("china", "China", "Mass production", "The next one is already on its way.", "Long matches", "Runs out of money", "Dragon Battery: sixty rockets"),
-        new("egypt", "Egypt", "Crossings", "No water has stopped its engineers yet.", "When the sea moves", "High water", "High Dam Sluice: giant wave"),
-        new("north-korea", "North Korea", "Raids from the sea", "Where the shore ends, its road begins.", "When the sea comes", "Slow tank battles", "Ash Mast: ash storm"),
-        new("iran", "Iran", "Swarms", "One is a nuisance. Twenty are a plan.", "High water, many attacks", "Weapons that hit groups", "Drone Hive: many drones"),
+        new("usa", N("United States"), N("Air power"), N("Sees you before you have finished breakfast."), N("High water"), N("Narrow channels"), N("Orbital Uplink: metal rods from space")),
+        new("france", N("France"), N("Artillery"), N("The answer arrives before the question."), N("High ground"), N("Fights at short range"), N("Submarine Pen: three missiles")),
+        new("germany", N("Germany"), N("Armour and engineering"), N("It runs. If it does not run, it repairs itself."), N("Low water"), N("When the sea comes"), N("Thunder Gun: twelve big shells")),
+        new("pakistan", N("Pakistan"), N("Air defence and money"), N("The tea is hot, and nothing uninvited stays in the sky."), N("Long matches"), N("Vents far from its base"), N("Monsoon Tower: lightning storm")),
+        new("ukraine", N("Ukraine"), N("Steppe raiders"), N("There and gone before the wheat stands still."), N("Low water"), N("Turrets"), N("Sunflower Array: beam from space")),
+        new("russia", N("Russia"), N("Heavy firepower"), N("Few words, large shells."), N("Low water, tank attacks"), N("Fast boats"), N("Bomber Base: the strongest bomb")),
+        new("china", N("China"), N("Mass production"), N("The next one is already on its way."), N("Long matches"), N("Runs out of money"), N("Dragon Battery: sixty rockets")),
+        new("egypt", N("Egypt"), N("Crossings"), N("No water has stopped its engineers yet."), N("When the sea moves"), N("High water"), N("High Dam Sluice: giant wave")),
+        new("north-korea", N("North Korea"), N("Raids from the sea"), N("Where the shore ends, its road begins."), N("When the sea comes"), N("Slow tank battles"), N("Ash Mast: ash storm")),
+        new("iran", N("Iran"), N("Swarms"), N("One is a nuisance. Twenty are a plan."), N("High water, many attacks"), N("Weapons that hit groups"), N("Drone Hive: many drones")),
     ];
 
     /// <summary>The nation with an id, or null for a player without a country.</summary>
     public static Nation? Find(string? id) => All.FirstOrDefault(n => n.Id == id);
 
-    public static string NameOf(Union union) => union == Union.Nato ? "NATO and partners" : "Soviet Union and allies";
+    public static string NameOf(Union union) => union == Union.Nato ? T("NATO and partners") : T("Soviet Union and allies");
 }

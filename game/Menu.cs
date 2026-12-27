@@ -127,7 +127,7 @@ public static partial class Menu
         VBoxContainer words = Column(head, 2, true);
         Heading(words, title, 34);
         if (line != "") Words(words, line, 19, new Color("d3e2ea"));
-        Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Key(head, T("Done"), close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Line(body);
         return (root, body);
     }

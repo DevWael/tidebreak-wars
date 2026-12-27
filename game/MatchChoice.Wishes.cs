@@ -26,7 +26,7 @@ public static partial class MatchChoice
     public static int HolderOfColour(int colour) => Holder(s => s.Colour == colour, Colour == colour);
     private static int Holder(Predicate<Seat> has, bool own) => own ? 0 : Survival || Array.FindIndex(Seats, s => s.Level != null && has(s)) is var n && n < 0 ? -1 : n + 1;
 
-    public static string NameOf(int player) => player == 0 ? "You" : $"Computer {player}";
+    public static string NameOf(int player) => player == 0 ? T("You") : $"Computer {player}";
 
     /// <summary>Puts a player on a start place, or leaves it to chance. Whoever is there already changes places with him, so two never share one.</summary>
     /// <returns>What the player should know about the other one, or nothing.</returns>
@@ -39,7 +39,7 @@ public static partial class MatchChoice
         Put(player, start);
         if (holder >= 0) Put(holder, before);
         if (player > 0 || holder > 0) Take(seats); else Save();
-        return holder < 0 ? "" : $"{NameOf(holder)} {(holder == 0 ? "go" : "goes")} to {(before is { } left ? $"place {left + 1}" : "a place by chance")}";
+        return holder < 0 ? "" : $"{NameOf(holder)} {(holder == 0 ? "go" : "goes")} to {(before is { } left ? T($"place {left + 1}") : T("a place by chance"))}";
 
         void Put(int who, int? where) { if (who == 0) _start = where; else seats[who - 1] = seats[who - 1] with { Start = where }; }
     }

@@ -33,7 +33,7 @@ public sealed partial class HomeScreen : Control
         name.AddChild(new Emblem { CustomMinimumSize = new Vector2(104, 104) });
         VBoxContainer words = Menu.Column(name, -14);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Heading(words, "Tidebreak", 82);
+        Menu.Heading(words, T("Tidebreak"), 82);
         Label wars = Menu.Heading(words, "W A R S", 40, Menu.Gold);
         wars.AddThemeConstantOverride("line_spacing", 0);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 14) });
@@ -44,21 +44,21 @@ public sealed partial class HomeScreen : Control
         if (newest is { Head: { } head })
         {
             string country = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
-            Entry(left, "CONTINUE", $"{country}, {Game.Saves.TimeOf(head)}\n{head.Map}", () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
+            Entry(left, T("CONTINUE"), $"{country}, {Game.Saves.TimeOf(head)}\n{head.Map}", () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
         }
-        Entry(left, "PLAY", "Choose country, map and rules", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
+        Entry(left, T("PLAY"), T("Choose country, map and rules"), () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
-        Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? $"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players" : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
+        Entry(left, T("QUICK MATCH"), $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? T($"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players") : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
-        Entry(left, "SAVED MATCHES", saves.Length == 0 ? "None yet" : saves.Length == 1 ? "1 save" : $"{saves.Length:N0} saves", () => Saves?.Invoke());
-        Entry(left, "HOW TO PLAY", "The tide, your base, all keys", () => Help?.Invoke());
+        Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? T("None yet") : saves.Length == 1 ? "1 save" : T($"{saves.Length:N0} saves"), () => Saves?.Invoke());
+        Entry(left, T("HOW TO PLAY"), T("The tide, your base, all keys"), () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
         int medals = Records.Book.Medals.Count(m => m.Won != null);
-        Entry(left, "YOUR RECORD", Records.Book.Unread ? "Cannot be opened now" : all.Matches == 0 ? "No matches yet" : $"{all.Won:N0} won, {all.Lost:N0} lost{(medals == 0 ? "" : medals == 1 ? ", 1 medal" : $", {medals} medals")}", () => Record?.Invoke());
-        Entry(left, "SETTINGS", "Graphics, sound, controls", () => Options?.Invoke());
-        Entry(left, "CREDITS", "Music, sounds and voices", () => Credits?.Invoke());
-        Entry(left, "QUIT", "", () => Quit?.Invoke());
+        Entry(left, T("YOUR RECORD"), Records.Book.Unread ? T("Cannot be opened now") : all.Matches == 0 ? T("No matches yet") : T($"{all.Won:N0} won, {all.Lost:N0} lost{(medals == 0 ? "" : medals == 1 ? ", 1 medal" : $", {medals} medals")}"), () => Record?.Invoke());
+        Entry(left, T("SETTINGS"), T("Graphics, sound, controls"), () => Options?.Invoke());
+        Entry(left, T("CREDITS"), T("Music, sounds and voices"), () => Credits?.Invoke());
+        Entry(left, T("QUIT"), "", () => Quit?.Invoke());
         Menu.Gap(left);
         Menu.Words(left, $"Version {Main.Version}", 18, new Color("c3d5de"));
 
@@ -94,7 +94,7 @@ public sealed partial class HomeScreen : Control
 public sealed partial class TideStrip : Control
 {
     private static readonly (TidePhase Phase, string Icon, string First, string Second)[] Parts =
-        [(TidePhase.Ebb, "tank", "Low ground is dry.", "Tanks cross it."), (TidePhase.Rising, "rise", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "fall", "The sea leaves.", "Ships run aground.")];
+        [(TidePhase.Ebb, "tank", N("Low ground is dry."), N("Tanks cross it.")), (TidePhase.Rising, "rise", N("The sea returns."), N("Get your tanks out!")), (TidePhase.Flood, "ship", N("Ships sail over"), N("the same ground.")), (TidePhase.Falling, "fall", N("The sea leaves."), N("Ships run aground."))];
     private static double _clock = 12 * 0.62;
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);

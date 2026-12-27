@@ -14,7 +14,7 @@ public static class Sides
 {
     /// <summary>How many colours there are to choose from: one for each player.</summary>
     public const int Colours = World.MostPlayers;
-    public static readonly string[] ColourNames = ["Blue", "Red", "Yellow", "Purple", "Mint", "Green", "Pink", "Brown"];
+    public static readonly string[] ColourNames = [N("Blue"), N("Red"), N("Yellow"), N("Purple"), N("Mint"), N("Green"), N("Pink"), N("Brown")];
     /// <summary>In place of the colour of an ally, when the settings want blue, green and red. It is behind those that can be chosen.</summary>
     private const int Friend = Colours, Me = 0, Foe = 1;
 
@@ -89,7 +89,7 @@ public static class Sides
     public static Nation[] NationsOf(int side) => [.. PlayersOf(side).Select(NationOf).OfType<Nation>()];
 
     /// <summary>"You", the country of a team of one, or "Team Star". A country that plays for two teams has the sign behind it.</summary>
-    public static string Name(int side) => side == Own ? HasAllies ? "Your team" : "You" : FullName(side);
+    public static string Name(int side) => side == Own ? HasAllies ? T("Your team") : T("You") : FullName(side);
 
     /// <summary>The same with a name for the own team too.</summary>
     public static string FullName(int side)
@@ -108,9 +108,9 @@ public static class Sides
     }
 
     /// <summary>The team at the start of a sentence: "The enemy" in a match of two.</summary>
-    public static string Enemy(int side) => Many && side >= 0 ? FullName(side) : "The enemy";
+    public static string Enemy(int side) => Many && side >= 0 ? FullName(side) : T("The enemy");
     /// <summary>The same in the middle of a sentence, and as the owner of something: "the enemy's", "France's".</summary>
-    public static string TheEnemy(int side) => Many && side >= 0 ? FullName(side) : "the enemy";
+    public static string TheEnemy(int side) => Many && side >= 0 ? FullName(side) : T("the enemy");
     public static string Whose(int side) => TheEnemy(side) is var name && name.EndsWith('s') ? name + "'" : name + "'s";
 
     // ---- Signs ----

@@ -45,18 +45,18 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         Shown = null;
         if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
         foreach ((string text, Color colour, double until) in _messages) Say(text, 21, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
-        if (Battle.Watching) Say("You are watching. Esc: menu", 19, Quiet, 1);
-        if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start", 21, Gold, 1);
-        if (Battle.Frozen) Say($"PAUSED   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
-        if (Battle.ShowTide && Battle.Tides.Still) Say("No tide in this match", 19, Ink, 1);
-        else if (Battle.ShowTide) Say("Blue: floods later.   Yellow: dries later", 19, Ink, 1);
+        if (Battle.Watching) Say(T("You are watching. Esc: menu"), 19, Quiet, 1);
+        if (Battle.Planning) Say(T($"PLANNING   {Keys.Name(Act.Planning)}: start"), 21, Gold, 1);
+        if (Battle.Frozen) Say(T($"PAUSED   {Keys.Name(Act.Freeze)}: go on"), 21, Gold, 1);
+        if (Battle.ShowTide && Battle.Tides.Still) Say(T("No tide in this match"), 19, Ink, 1);
+        else if (Battle.ShowTide) Say(T("Blue: floods later.   Yellow: dries later"), 19, Ink, 1);
 
         // The flag, who it is, and what it means now. Green when an enemy is gone, red when it was a friend.
         void Fall(Battle.Defeat defeat, float age)
         {
             Color colour = defeat.Ally ? Bad : Good;
-            string over = defeat.Ally ? "YOUR ALLY IS DEFEATED" : defeat.Nation == null ? "ENEMY TEAM DEFEATED" : "ENEMY DEFEATED", name = defeat.Name.ToUpper();
-            if (Battle.Watching) over = "DEFEATED";
+            string over = defeat.Ally ? T("YOUR ALLY IS DEFEATED") : defeat.Nation == null ? T("ENEMY TEAM DEFEATED") : T("ENEMY DEFEATED"), name = defeat.Name.ToUpper();
+            if (Battle.Watching) over = T("DEFEATED");
             float strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(DefeatStays - age) / 0.8f), 0, 1), slide = (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 24;
             const float flagWide = 92, high = 104;
             float text = Math.Max(Math.Max(Wide(over, 19, Title), Wide(name, 38, Title)), Wide(defeat.More, 19, Strong)), wide = Math.Max(400, text + flagWide + 66);

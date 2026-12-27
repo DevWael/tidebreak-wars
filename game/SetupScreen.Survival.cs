@@ -12,7 +12,7 @@ public sealed partial class SetupScreen
     private static string WavesAt(BotLevel level)
     {
         int best = MatchChoice.BestWave(level), first = SurvivalLevel.Of(level).First;
-        return $"First wave after {first / 60}:{first % 60:00}{(best > 0 ? $". Best: {best}" : "")}";
+        return T($"First wave after {first / 60}:{first % 60:00}{(best > 0 ? $". Best: {best}" : "")}");
     }
 
     /// <summary>The best wave of each level is that of the chosen map.</summary>
@@ -24,11 +24,11 @@ public sealed partial class SetupScreen
     private void RefreshSurvival(Nation own)
     {
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        _computers.Text = "THE WAVES";
-        _more.Text = MatchChoice.Friend is { } friend ? $"ALLY: {friend.ToString().ToUpper()}" : "ALONE";
+        _computers.Text = T("THE WAVES");
+        _more.Text = MatchChoice.Friend is { } friend ? $"ALLY: {friend.ToString().ToUpper()}" : T("ALONE");
         int best = MatchChoice.BestWave(MatchChoice.Level);
-        _opponent.Show(enemy?.Name ?? "Surprise", $"{(best > 0 ? $"Best wave: {best}" : "Not tried yet")}", [enemy]);
-        _against.Text = $"{own.Name}{(MatchChoice.Friend == null ? "" : " and an ally")} against {Survival.Goal} waves";
+        _opponent.Show(enemy?.Name ?? T("Surprise"), $"{(best > 0 ? T($"Best wave: {best}") : T("Not tried yet"))}", [enemy]);
+        _against.Text = T($"{own.Name}{(MatchChoice.Friend == null ? "" : T(" and an ally"))} against {Survival.Goal} waves");
     }
 
     /// <summary>The window in which the player takes a friend, or none.</summary>
@@ -37,18 +37,18 @@ public sealed partial class SetupScreen
         NoteOpener();
         _window?.QueueFree();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, "Alone, or with an ally?", "With an ally the waves are twice as large", _tight ? 1100 : 1180, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Alone, or with an ally?"), T("With an ally the waves are twice as large"), _tight ? 1100 : 1180, Close);
         HBoxContainer row = Menu.Row(body, 10);
         var group = new ButtonGroup();
-        Pick("Alone", "All waves come for you", null);
+        Pick(T("Alone"), T("All waves come for you"), null);
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(level.ToString(), level switch { BotLevel.Easy => "Will need your help", BotLevel.Medium => "Holds its base for a while", BotLevel.Hard => "Good crews", _ => "Very strong" }, level);
         Reach(_window);
-        Menu.Words(body, "If you fall, the match is over.", 19, new Color("d3e2ea"));
+        Menu.Words(body, T("If you fall, the match is over."), 19, new Color("d3e2ea"));
 
         void Pick(string name, string about, BotLevel? level)
         {
             Button key = Menu.Option(row, name, about, MatchChoice.Friend == level, group, () => { MatchChoice.SetFriend(level); Refresh(); }, 88);
-            key.Name = $"Friend{name}";
+            key.Name = T($"Friend{name}");
             key.CustomMinimumSize = new Vector2(190, 88);
         }
     }

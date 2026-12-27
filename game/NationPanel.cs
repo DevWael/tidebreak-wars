@@ -28,7 +28,7 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
                 n++;
             }
             string Players(int side) => Sides.NationsOf(side) is { Length: > 0 } nations ? string.Join(", ", nations.Select(c => c.Name)) : Sides.FullName(side);
-            Button(box, _ => { }, new Tip($"You are against {Sides.Count - 1} teams", string.Join("\n", Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own).Select(s => $"{Sides.SignOf(s)}: {Players(s)}{(now.Out[s] ? ", out" : "")}"))));
+            Button(box, _ => { }, new Tip(T($"You are against {Sides.Count - 1} teams"), string.Join("\n", Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own).Select(s => $"{Sides.SignOf(s)}: {Players(s)}{(now.Out[s] ? ", out" : "")}"))));
         }
 
         void Flag(Nation nation, int team)
@@ -39,8 +39,8 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
             // Light from above and a brass edge, as an enamel badge.
             DrawRect(new Rect2(box.Position, box.Size.X, box.Size.Y * 0.45f), new Color(1, 1, 1, 0.10f));
             DrawRect(box, Brass.Darkened(0.15f), false, 1.6f);
-            string gift = Battle.Base != null ? $" {nation.Gift}. Its own unit: {nation.OwnUnit}." : "";
-            Button(box, _ => { }, new Tip($"{(team == 0 ? "You" : "The enemy")}: {nation.Name}{(team == 1 && Battle.Match.Players.Length > 2 ? " and allies" : "")}", $"{nation.Specialty}.{gift}"));
+            string gift = Battle.Base != null ? T($" {nation.Gift}. Its own unit: {nation.OwnUnit}.") : "";
+            Button(box, _ => { }, new Tip($"{(team == 0 ? T("You") : T("The enemy"))}: {nation.Name}{(team == 1 && Battle.Match.Players.Length > 2 ? T(" and allies") : "")}", $"{nation.Specialty}.{gift}"));
         }
     }
 }

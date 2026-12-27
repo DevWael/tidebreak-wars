@@ -39,11 +39,11 @@ public static partial class MatchChoice
     /// <summary>What each speed is called, and what to expect of it.</summary>
     public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
     [
-        (SeaSpeed.Normal, "Normal", "8 minutes"),
-        (SeaSpeed.Slow, "Slow", "16 minutes"),
-        (SeaSpeed.VerySlow, "Very slow", "32 minutes"),
-        (SeaSpeed.LowWater, "Off, low water", "Good for tanks"),
-        (SeaSpeed.HighWater, "Off, high water", "Good for ships"),
+        (SeaSpeed.Normal, N("Normal"), "8 minutes"),
+        (SeaSpeed.Slow, N("Slow"), "16 minutes"),
+        (SeaSpeed.VerySlow, N("Very slow"), "32 minutes"),
+        (SeaSpeed.LowWater, N("Off, low water"), N("Good for tanks")),
+        (SeaSpeed.HighWater, N("Off, high water"), N("Good for ships")),
     ];
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
 
@@ -78,7 +78,7 @@ public static partial class MatchChoice
     /// <summary>The maps to choose from: the big ones, with room for more than two bases.</summary>
     public static readonly MapPlan[] Open = [.. Maps.Where(m => m.Starts.Length > 2)];
     /// <summary>The map of a new player, and of one whose map cannot be chosen any more. It is the smallest of the big ones.</summary>
-    public const string FirstMap = "Storm Coast";
+    public static readonly string FirstMap = N("Storm Coast");
     /// <summary>The title of the map.</summary>
     public static string Map { get; private set; } = FirstMap;
     public static void SetMap(string title) { Map = title; Save(); }

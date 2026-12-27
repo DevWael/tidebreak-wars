@@ -83,7 +83,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             {
                 DrawCircle(waits, 13, new Color(Dark, 0.85f * strength));
                 Icon(this, "wait", waits, 17, new Color(Gold, strength));
-                Plate(this, waits + new Vector2(24, 6), $"waits {Minutes(leg.Wait)} for the sea", 16, new Color(Gold, strength));
+                Plate(this, waits + new Vector2(24, 6), T($"waits {Minutes(leg.Wait)} for the sea"), 16, new Color(Gold, strength));
             }
 
             void Finish()
@@ -160,19 +160,19 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         {
             // Counted from now, because the time of arrival would tell how far an unknown way is.
             int turns = Battle.Tides.Still ? 0 : Battle.Tides.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
-            if (turns > 0) Plate(this, at + new Vector2(30, 1), $"{TideClock.NameOf((TidePhase)step.Order.Cell)} in {Minutes(turns)}", 17, new Color(Ink, strength));
+            if (turns > 0) Plate(this, at + new Vector2(30, 1), T($"{TideClock.NameOf((TidePhase)step.Order.Cell)} in {Minutes(turns)}"), 17, new Color(Ink, strength));
             return;
         }
         if (leg == null || leg.Blind || !details && leg.Risk == Risk.None && leg.Found) return;
-        Plate(this, at + new Vector2(30, 1), leg.Found ? $"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}" : "no way there", 17, new Color(leg.Found ? Ink : Bad, strength));
+        Plate(this, at + new Vector2(30, 1), leg.Found ? T($"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}") : T("no way there"), 17, new Color(leg.Found ? Ink : Bad, strength));
         if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, 16, new Color(Bad, strength));
     }
 
     private string? Warning(RouteLeg leg) => leg.Risk switch
     {
-        Risk.NoWayBack => "no way back before the sea turns",
-        Risk.SeaFirst when leg.Wait > 0 => "the sea is there first",
-        Risk.SeaFirst => "crosses closed water",
+        Risk.NoWayBack => T("no way back before the sea turns"),
+        Risk.SeaFirst when leg.Wait > 0 => T("the sea is there first"),
+        Risk.SeaFirst => T("crosses closed water"),
         _ => null,
     };
 }

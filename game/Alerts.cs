@@ -143,8 +143,8 @@ public sealed class Alerts(Battle battle)
             bool told = begins && left > 0 && battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk");
             if (begins && !told) battle.Sounds.Play("alert");
             alert.Text = left > 0
-                ? $"{Names(alert)} will {(ship ? ice ? "freeze in" : "run aground" : ice ? "break through the ice" : "drown")} in {Look.Minutes(left)}"
-                : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? "held by the ice" : "aground" : ice ? "sinking" : "drowning")}";
+                ? T($"{Names(alert)} will {(ship ? ice ? T("freeze in") : T("run aground") : ice ? T("break through the ice") : "drown")} in {Look.Minutes(left)}")
+                : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? T("held by the ice") : "aground" : ice ? "sinking" : "drowning")}";
         }
 
         bool IsIce(int i) => map.IsIce(Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000)));
@@ -158,32 +158,32 @@ public sealed class Alerts(Battle battle)
 
     private string Describe(Alert alert) => alert.Kind switch
     {
-        AlertKind.Capturing => $"Enemy engineers are taking {Names(alert)}",
-        AlertKind.Hacked => $"{Names(alert)} hacked. Shoot the hacker",
-        AlertKind.Captured => $"Your engineers took {Names(alert)}",
-        AlertKind.Attacked => $"{Names(alert)} under attack{Where(alert.Place)}",
-        AlertKind.Lost => $"{Names(alert)} lost{(alert.Spread ? "" : Where(alert.Place))}",
-        AlertKind.Drowned => $"The sea took {Names(alert)}{Where(alert.Place)}",
-        AlertKind.VentThreat => $"{Sides.Enemy(alert.Side)} is at your {Vent(alert.Vent)}",
-        AlertKind.VentLost => $"{Sides.Enemy(alert.Side)} took the {Vent(alert.Vent)}",
-        AlertKind.VentFound => $"You found the {Vent(alert.Vent)}" + (battle.Now.Owner[alert.Vent] is >= 0 and var holder && holder != battle.Side ? $", {Sides.TheEnemy(holder)} holds it" : ""),
-        AlertKind.VentTaken => $"You hold the {Vent(alert.Vent)}",
-        AlertKind.PlaceTaken => $"{(alert.Side == battle.Side && battle.Now.Places[alert.Spot].Owner != Battle.Player ? "Your ally holds" : "You hold")} {Spot(alert.Spot)}",
-        AlertKind.PlaceLost => $"{Sides.Enemy(alert.Side)} took {Spot(alert.Spot)}",
-        AlertKind.PlaceThreat => $"{Sides.Enemy(alert.Side)} is at {Spot(alert.Spot)}",
-        AlertKind.Arrived => $"{Names(alert)} arrived",
-        AlertKind.PowerBuilt => $"{Names(alert)} finished",
-        AlertKind.EnemyPower => $"{Sides.Enemy(alert.Side)} has a {Names(alert)}",
-        AlertKind.BaseAttacked => $"{Names(alert)} under attack",
-        AlertKind.BuildingLost => $"{Names(alert)} lost",
-        AlertKind.Ready => $"{Names(alert)} ready to place",
-        AlertKind.Built => $"{Names(alert)} finished",
-        AlertKind.Stopped => $"The sea stopped {Names(alert)}",
+        AlertKind.Capturing => T($"Enemy engineers are taking {Names(alert)}"),
+        AlertKind.Hacked => T($"{Names(alert)} hacked. Shoot the hacker"),
+        AlertKind.Captured => T($"Your engineers took {Names(alert)}"),
+        AlertKind.Attacked => T($"{Names(alert)} under attack{Where(alert.Place)}"),
+        AlertKind.Lost => T($"{Names(alert)} lost{(alert.Spread ? "" : Where(alert.Place))}"),
+        AlertKind.Drowned => T($"The sea took {Names(alert)}{Where(alert.Place)}"),
+        AlertKind.VentThreat => T($"{Sides.Enemy(alert.Side)} is at your {Vent(alert.Vent)}"),
+        AlertKind.VentLost => T($"{Sides.Enemy(alert.Side)} took the {Vent(alert.Vent)}"),
+        AlertKind.VentFound => T($"You found the {Vent(alert.Vent)}") + (battle.Now.Owner[alert.Vent] is >= 0 and var holder && holder != battle.Side ? T($", {Sides.TheEnemy(holder)} holds it") : ""),
+        AlertKind.VentTaken => T($"You hold the {Vent(alert.Vent)}"),
+        AlertKind.PlaceTaken => $"{(alert.Side == battle.Side && battle.Now.Places[alert.Spot].Owner != Battle.Player ? T("Your ally holds") : T("You hold"))} {Spot(alert.Spot)}",
+        AlertKind.PlaceLost => T($"{Sides.Enemy(alert.Side)} took {Spot(alert.Spot)}"),
+        AlertKind.PlaceThreat => T($"{Sides.Enemy(alert.Side)} is at {Spot(alert.Spot)}"),
+        AlertKind.Arrived => T($"{Names(alert)} arrived"),
+        AlertKind.PowerBuilt => T($"{Names(alert)} finished"),
+        AlertKind.EnemyPower => T($"{Sides.Enemy(alert.Side)} has a {Names(alert)}"),
+        AlertKind.BaseAttacked => T($"{Names(alert)} under attack"),
+        AlertKind.BuildingLost => T($"{Names(alert)} lost"),
+        AlertKind.Ready => T($"{Names(alert)} ready to place"),
+        AlertKind.Built => T($"{Names(alert)} finished"),
+        AlertKind.Stopped => T($"The sea stopped {Names(alert)}"),
         AlertKind.Runs => $"{Names(alert)} {(alert.Count == 1 ? "works" : "work")} again",
-        AlertKind.NoPower => "Not enough power",
-        AlertKind.Power => "Power is back",
-        AlertKind.TruckHit => $"Gold truck attacked{Where(alert.Place)}",
-        AlertKind.NoMoney => "Not enough money",
+        AlertKind.NoPower => T("Not enough power"),
+        AlertKind.Power => T("Power is back"),
+        AlertKind.TruckHit => T($"Gold truck attacked{Where(alert.Place)}"),
+        AlertKind.NoMoney => T("Not enough money"),
         _ => alert.Text,
     };
 
@@ -206,9 +206,9 @@ public sealed class Alerts(Battle battle)
 
     private string Where(Vector3 place)
     {
-        for (int v = 0; v < battle.Now.Owner.Length; v++) if (battle.Now.Found[v] && Flat(battle.VentPlace(v) - place).Length() < 45) return $" at the {Vent(v)}";
+        for (int v = 0; v < battle.Now.Owner.Length; v++) if (battle.Now.Found[v] && Flat(battle.VentPlace(v) - place).Length() < 45) return T($" at the {Vent(v)}");
         int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
-        return BaseAt(cell) is not (>= 0 and var side) ? "" : side == battle.Side ? " at your base" : Sides.Many ? $" at {Sides.Whose(side)} base" : " at the enemy base";
+        return BaseAt(cell) is not (>= 0 and var side) ? "" : side == battle.Side ? T(" at your base") : Sides.Many ? T($" at {Sides.Whose(side)} base") : T(" at the enemy base");
     }
 
     /// <summary>The team in whose base a cell lies, or -1.</summary>
