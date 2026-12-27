@@ -114,6 +114,8 @@ def wording_checks():
         for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
             if line.lstrip().startswith("//"):
                 continue
+            # A phase of the tide that is written out as it is says Ebb or Rising.
+            check(not re.search(r'\$"\{[\w.]*[Pp]hase(\([\w.]*\))?\}', line), f"{path.relative_to(ROOT)}:{number}: write a phase of the tide with TideClock.NameOf, see docs/wording.md")
             # What stands in the braces of a text is code.
             line = re.sub(r"(?:TidePhase|Occasion|Mover)\.\w+", "", re.split(r"\s//", line)[0])
             for text in re.findall(r'"((?:[^"\\]|\\.)*)"', line):

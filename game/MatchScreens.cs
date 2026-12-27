@@ -33,7 +33,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Entry("How to play", "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry("All keys", "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
-        Menu.Words(left, battle.WorthSaving ? "Saved first" : "", 19, new Color("f0c3b9"));
+        Menu.Words(left, battle.WorthSaving ? "This match is saved first." : "", 19, new Color("f0c3b9"));
         if (battle.Now.Wave is { Won: true }) Entry("Stop as the winner", $"{battle.Now.Wave.Survived} waves", () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         Entry("Restart match", "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         Entry("Leave the match", "To the main menu", () => Leave?.Invoke(), Menu.Kind.Danger, "door");

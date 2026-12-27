@@ -82,14 +82,14 @@ Whole matches of Medium computers, heard as the first player: `tools/narrator.py
 
 | Matches | Minutes each | Lines in a minute | Normal minute: mean, most | Grave minute: mean, most | Over a commander |
 | --- | --- | --- | --- | --- | --- |
-| 20 with bases | 26 | 2.65 | 2.18, 3 | 3.08, 7 | never |
-| 12 for the vents | 9 | 2.61 | 2.37, 4 | 2.91, 4 | never |
-| 4 with four teams, on the largest map | 58 | 2.38 | 1.35, 3 | 3.27, 9 | never |
-| 8 with bases, "Few" | 25 | 0.90 | 0.17, 1 | 1.88, 6 | never |
+| 20 with bases | 22 | 1.62 (2.65 before) | 0.93, 2 | 2.35, 7 | never |
+| 12 for the vents | 9 | 1.39 (2.61 before) | 0.97, 2 | 1.94, 3 | never |
+| 8 with bases, "Few" | 21 | 0.90 | 0.18, 1 | 1.78, 7 | never |
 
-- The game asks for about 80 lines in a minute of a match with bases. Nearly all are dropped.
-- In the 20 matches with bases 185 of 289 normal minutes had two lines or fewer, and none had more than three. A fourth line in a normal minute is the warning of the sea, which is always said.
-- Most often in a match with bases: a building is ready (8), attacked out of sight (8), base attacked (6), no money (5), building lost (5).
+- Measured on December 27, 2026. The lines are also shorter: less than two seconds on average.
+- In 52 of 251 normal minutes of the matches with bases he said nothing, in 164 one line, in 35 two. The second one is the warning of the sea, which is always said.
+- Two thirds of what is left with bases are warnings. Most often: base attacked (5 in a match), a building is ready (4), building lost (4), attacked out of sight (3), no money (3).
+- "Few" is as it was: it had only warnings before, and warnings always come.
 - **What this count does not show.** A computer does not click, so refused places and most other answers are missing. The camera stands still at the base, and a player who looks at his fights hears less of attacks out of sight.
 
 ## Adding a line
