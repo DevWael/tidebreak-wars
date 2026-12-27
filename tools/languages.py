@@ -155,7 +155,7 @@ def data_texts():
             yield "data/game/words.txt", said.group(2)
     for row in table("commanders/commanders"):
         for column in row:
-            if column not in ("country", "id", "sex", "voice"):
+            if column not in ("country", "id", "gender"):
                 yield "data/commanders/commanders.csv", row[column]
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
