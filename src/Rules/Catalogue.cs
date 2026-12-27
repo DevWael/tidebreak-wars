@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -214,6 +214,8 @@ public sealed class UnitType
     public readonly int BroodSize, BroodReach;
     /// <summary>It lifts vehicles that count for so much in an army, carries them away and lets them fall: see World.Lifts.cs.</summary>
     public readonly int Lifts;
+    /// <summary>It carries others inside, up to so many places: see World.Transports.cs. 0: nobody gets in.</summary>
+    public readonly int Seats;
     /// <summary>On the ground it repairs friends this near to it, in mm.</summary>
     public readonly int Serves;
     /// <summary>It has no crew, so jamming brings it down.</summary>
@@ -355,6 +357,7 @@ public sealed class UnitType
                 case "chain": Chain = true; break;
                 case "launches": BroodReach = amount * 1000; break;
                 case "lifts": Lifts = amount; break;
+                case "seats": Seats = amount; break;
                 case "serves": Serves = amount * 1000; break;
                 case "uncrewed": Uncrewed = true; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
@@ -374,6 +377,7 @@ public sealed class UnitType
         if ((Paves || Swims > 0 || Stilts) && Mover != Mover.Hover) throw row.Wrong("traits", "who freezes the sea, swims or wades on long legs goes everywhere: hover");
         if (Skates && Mover != Mover.Foot) throw row.Wrong("traits", "only who walks makes ice with his feet");
         if (Mover != Mover.Air && (Low || Circles > 0 || Dodges > 0 || Photo > 0 || Glides > 0 || Chain || GroundedId != "" || BroodId != "" || Lifts > 0)) throw row.Wrong("traits", "this is only for aircraft");
+        if (Seats > 0 && (Jet || Mover is not (Mover.Air or Mover.Ship))) throw row.Wrong("traits", "who carries others inside sails, or stands in the air");
         if (Circles > 0 && (!Jet || Ammo > 0)) throw row.Wrong("traits", "who circles for ever is a jet without ammo, because it never lands");
         if ((BroodId != "") != (BroodReach > 0)) throw row.Wrong("traits", "who carries small ones needs brood=ID:HOW MANY and launches=METRES");
         if (Dodges > 95 || Pops && Jet || Serves > 0 && GroundedId == "") throw row.Wrong("traits", "dodges is at most 95, only who stands in the air pops up, and who serves lands for it");
@@ -399,7 +403,7 @@ public sealed class Catalogue
     public int InsteadOf(int type, string? country)
     {
         UnitType usual = _types[type];
-        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role is Role.Warrior or Role.Vehicle or Role.Vessel or Role.Flyer || usual.Army == country) return type;
+        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role is Role.Warrior or Role.Vehicle or Role.Vessel or Role.Flyer or Role.Transport || usual.Army == country) return type;
         foreach (UnitType own in _types) if (own.Army == country && own.Role == usual.Role && own.Mover == usual.Mover) return own.Index;
         return type;
     }
