@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
-UNITS = ["halberd", "skiff-lancer", "lamplighter"]
+UNITS = ["halberd", "skiff-lancer"]
 # Later units: name in the game, folder in the pack, first level of detail to keep, texture size.
 # Soldiers are small on the screen and there are many of them, so they start with a coarser level.
 MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
@@ -38,7 +38,7 @@ MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
 BUILDINGS = [("concord-hq", 2048), ("concord-power", 1024), ("concord-extractor", 1024), ("concord-hangar", 1024),
              ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024),
-             ("concord-barracks", 1024), ("concord-airfield", 1024), ("concord-skyguard", 1024),
+             ("concord-airfield", 1024), ("concord-skyguard", 1024),
              ("concord-halo", 1024),
              ("ironward-bastion", 2048), ("ironward-furnace", 1024), ("ironward-hall", 1024),
              ("ironward-foundry", 1024), ("ironward-drydock", 1024), ("ironward-techworks", 1024), ("ironward-mast", 1024),

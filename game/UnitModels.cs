@@ -176,6 +176,9 @@ public partial class UnitModels : Node3D
         Flyer("humpback", 17, 4, 9, 1) with { Joints = [new(0, 3.5f, -0.2f)], Spin = 17, Smoke = new(0.95f, 2.3f, -1.6f) },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
+    /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
+    private static readonly HashSet<string> _fine = ["lightkeeper", "nightjar", "lamplighter", "concord-barracks"];
+    public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
@@ -222,6 +225,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_detail.webp"));
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
+            paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);

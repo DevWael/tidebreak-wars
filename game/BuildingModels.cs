@@ -86,6 +86,7 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
             paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
+            paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
