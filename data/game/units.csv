@@ -104,5 +104,5 @@ thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,c
 sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,500,240,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,500,420,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 falconer,Falconer,iran,warrior,foot,infantry,,falconer,falcon-strike,,calls=62,600,280,3800,314,120,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
-base-carrier,Base Carrier,nato,basevehicle,land,heavy,,base-carrier,,,,3500,3000,4600,28,60,3400,-3600 0 3600,7000,0,0,0,vehicles,60000,0,war-hangar,,0,0,none
-crawling-bastion,Crawling Bastion,soviet,basevehicle,land,heavy,,crawling-bastion,,,,3500,3800,4000,24,55,3600,-3800 0 3800,7400,0,0,0,vehicles,65000,0,foundry,,0,0,none
+base-carrier,Base Carrier,nato,basevehicle,land,heavy,,base-carrier,,,loyal,3500,3000,4600,28,60,3400,-3600 0 3600,7000,0,0,0,vehicles,60000,0,war-hangar,,0,0,none
+crawling-bastion,Crawling Bastion,soviet,basevehicle,land,heavy,,crawling-bastion,,,loyal,3500,3800,4000,24,55,3600,-3800 0 3800,7400,0,0,0,vehicles,65000,0,foundry,,0,0,none
