@@ -154,34 +154,32 @@ public class VehicleTests
     public void Tanks_drive_over_the_road_while_the_sea_is_high()
     {
         // Two shores with flats between them, on a natural map: the road joins them.
-        var world = new World(1, 10, WorldSettings.Match, map: new Map(Map.WaddenSea));
-        Map map = world.Map;
-        for (int n = 0; n < Tide.FloodAt + 5 * Second; n++) world.Step();
-        (int from, int to) = Strait(map);
-        for (int cell = from; cell <= to; cell++) for (int down = -2; down <= 2; down++) map.Pave(map.CentreX(cell), map.CentreY(cell + down * map.Width), 2500, world.Tick);
-        int tank = world.Add(Type("halberd"), 0, from), other = world.Add(Type("bulwark"), 0, from);
-        world.Give(new Command(0, OrderKind.Move, to, -1, [tank]));
-        int took = 0;
-        for (; took < 45 * Second && map.Between(world.CellOf(tank), to) > 8000L * 8000; took++) world.Step();
-        Assert.InRange(took, 1, 45 * Second - 1);
-        Assert.Equal(1000 * 100 * 12 / 10, world.Health[tank]);
-        // Without the road he waits for the Ebb.
-        while (map.HasRoads) world.Step();
-        world.Give(new Command(0, OrderKind.Move, to, -1, [other]));
-        for (int n = 0; n < 20 * Second; n++) world.Step();
-        Assert.True(map.Between(world.CellOf(other), from) < 20_000L * 20_000);
+        Assert.True(Crosses(road: true));
+        Assert.False(Crosses(road: false)); // he waits for the Ebb
+
+        static bool Crosses(bool road)
+        {
+            var world = new World(1, 10, WorldSettings.Match, map: new Map(Map.WaddenSea));
+            Map map = world.Map;
+            for (int n = 0; n < Tide.FloodAt + 5 * Second; n++) world.Step();
+            (int from, int to, List<PathFinder.Stop> way) = Strait(map);
+            if (road) foreach (PathFinder.Stop stop in way) map.Pave(map.CentreX(stop.Cell), map.CentreY(stop.Cell), World.PavesWithin, world.Tick);
+            int tank = world.Add(Type("halberd"), 0, from);
+            world.Give(new Command(0, OrderKind.Move, to, -1, [tank]));
+            for (int n = 0; n < 40 * Second; n++) world.Step();
+            Assert.Equal(1200 * 100, world.Health[tank]);
+            return map.Between(world.CellOf(tank), to) < 10_000L * 10_000;
+        }
     }
 
-    private static (int From, int To) Strait(Map map)
+    /// <summary>The first two places on the way from one base to the other that never flood, with flats between them that do.</summary>
+    private static (int From, int To, List<PathFinder.Stop> Way) Strait(Map map)
     {
-        for (int cell = 0; cell < map.Cells; cell++)
-        {
-            if (!Safe(cell) || cell % map.Width > map.Width - 90 || !map.CanPave(cell + 1)) continue;
-            int far = 1;
-            while (far < 80 && map.CanPave(cell + far) && map.CanStep(Mover.Land, cell + far - 1, cell + far)) far++;
-            if (far is > 20 and < 80 && Safe(cell + far) && map.CanStep(Mover.Land, cell + far - 1, cell + far)) return (cell, cell + far);
-        }
-        throw new InvalidOperationException("The map has no such strait");
+        var way = new List<PathFinder.Stop>();
+        Assert.True(new PathFinder(map).Find(0, Tread.Tracks, 325, map.Home(0, Mover.Land), map.Home(1, Mover.Land), 0, way));
+        int wet = way.FindIndex(s => map.CanPave(s.Cell)), from = way.FindLastIndex(wet, s => Safe(s.Cell)), to = way.FindIndex(wet, s => Safe(s.Cell));
+        Assert.True(from >= 0 && to > from + 10 && to - from < 150, $"{from} to {to}");
+        return (way[from].Cell, way[to].Cell, way[from..(to + 1)]);
         bool Safe(int c) => map.NeverCloses(Mover.Land, c) && map.CanPark(Mover.Land, c);
     }
 

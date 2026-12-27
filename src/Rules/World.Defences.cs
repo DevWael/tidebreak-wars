@@ -33,7 +33,7 @@ public sealed partial class World
         if (_hasDomes) FillDomes();
         if (_hasScreens) RaiseScreens();
         if (Tick % WorkEvery != 0) return;
-        if (_hasVehicles) RunVehicles();
+        if (_hasVehicles || Map.HasRoads) RunVehicles();
         if (_hasTakers) FindBonds();
         if (_hasAuras) RunAuras();
         if (_hasTunnels) RunTunnels();
