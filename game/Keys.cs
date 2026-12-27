@@ -27,13 +27,13 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     public static Combo Of(InputEventKey key) => new(key.PhysicalKeycode, key.CtrlPressed || key.MetaPressed, key.AltPressed, key.ShiftPressed);
 
     /// <summary>As it is written on the keyboard of the player.</summary>
-    public override string ToString() => Code == Key.None ? T("none") : (Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code);
+    public override string ToString() => Code == Key.None ? T("none") : AsIs((Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code));
 
     /// <summary>The same in few letters, for a button or a strip with little room.</summary>
-    public string Short => Code == Key.None ? T("none") : (Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
+    public string Short => Code == Key.None ? T("none") : AsIs((Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
-        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => T("Back", "key"), Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "), // no text
-    };
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "), // no text
+    });
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
     private static bool IsLatin => DisplayServer.KeyboardGetKeycodeFromPhysical(Key.F) is >= Key.A and <= Key.Z && DisplayServer.KeyboardGetKeycodeFromPhysical(Key.H) is >= Key.A and <= Key.Z;

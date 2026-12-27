@@ -536,7 +536,7 @@ public sealed partial class Demo : Control
                     bool lit = gold.Contains(key), blue = used.Contains(key);
                     Look.Part(this, box, lit ? new Color("e2931f") : blue ? new Color("1f6f9c") : new Color("14242e"), lit ? new Color("fff0c4") : blue ? Menu.Sea : new Color("33485a"), lit || blue ? 2 : 1);
                     // The letters of the player's own keyboard.
-                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? T("Back", "key") : name;
+                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : name); // no text
                     int size = name.Length > 3 && wide < 1.5f ? 14 : 18;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, size, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);

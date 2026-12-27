@@ -215,12 +215,17 @@ public static class Texts
         }
     }
 
+    /// <summary>A name that is the same in every language, such as that of a key: nobody looks for it in the table, although "Delete" may stand there.</summary>
+    public static string AsIs(string name) => Language.IsEnglish ? name : LeftMark + name;
+
+    private const char LeftMark = '\u200E';
+
     /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
     public static string Shown(string text)
     {
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
-        if (Language.Watches && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
+        if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
         return text;
     }
 }

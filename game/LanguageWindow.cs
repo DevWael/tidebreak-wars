@@ -40,7 +40,7 @@ public static partial class LanguageWindow
     public static void Fill(VBoxContainer body, Action changed)
     {
         Head(body, T("Language of the game"));
-        Grid(body, "Texts", [.. Language.All.Where(Language.HasTexts)], Language.Now, tongue =>
+        Grid(body, "Texts", [.. Language.All.Where(Language.HasTexts)], Language.Now, tongue => // no text
         {
             if (tongue == Language.Now) return;
             Settings.SetLanguage(tongue);
@@ -55,7 +55,7 @@ public static partial class LanguageWindow
         Menu.Gap(head);
         Button play = Menu.Key(head, T("Listen"), Hear, 0, 38, size: 18, icon: "speaker", option: true);
         (play.ToggleMode, play.Name) = (false, "HearVoice");
-        Grid(body, "Voice", [.. Language.All.Where(Language.HasVoices)], Language.Voice, tongue => { Settings.SetVoiceLanguage(tongue.Id); Hear(); });
+        Grid(body, "Voice", [.. Language.All.Where(Language.HasVoices)], Language.Voice, tongue => { Settings.SetVoiceLanguage(tongue.Id); Hear(); }); // no text
         if (!Language.HasVoices(Language.Now)) Menu.Words(body, T("No voices in your language yet. What they say is written on the screen."), 18, Menu.Quiet);
 
         // A short line of the announcer, in what was chosen.
