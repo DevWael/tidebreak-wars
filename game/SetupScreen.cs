@@ -21,7 +21,6 @@ public sealed partial class SetupScreen : Control
     private Label _computers = null!;
     private Button _more = null!;
     private Button[] _levels = [];
-    private Label _against = null!;
     private readonly List<Label> _rules = [];
     private Control? _window;
     private Action? _leave; // what Esc does in the window, when it is not just to close it
@@ -45,7 +44,7 @@ public sealed partial class SetupScreen : Control
         _shores.Clear();
         _rules.Clear();
         _sea = -1;
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), "", dark: 0.52f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
         AddChild(root);
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -58,8 +57,6 @@ public sealed partial class SetupScreen : Control
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back");
         Menu.Gap(foot);
-        _against = Menu.Words(foot, "", 20, Menu.Ink, Look.Strong);
-        foot.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
         Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         Reach(this);
@@ -122,7 +119,7 @@ public sealed partial class SetupScreen : Control
         foreach (Union union in Enum.GetValues<Union>())
         {
             VBoxContainer part = Menu.Column(into, 3);
-            Menu.Named(part, Nation.NameOf(union), "");
+            Menu.Named(part, Nation.NameOf(union));
             HBoxContainer row = Menu.Row(part, 8);
             foreach (Nation nation in Nation.All.Where(n => n.Union == union))
             {
@@ -135,6 +132,9 @@ public sealed partial class SetupScreen : Control
 
     /// <summary>The button of a country, for the self-test. Those of the opponent are only there while their window is open.</summary>
     public Button KeyOf(string country, bool enemy) => (enemy ? _other : _own)[country];
+
+    /// <summary>What stands under the name of the opponent, for the self-test: with several computers who plays with whom.</summary>
+    public string OpponentAbout => _opponent.About;
 
     // ---- The opponent ----
 
@@ -171,7 +171,7 @@ public sealed partial class SetupScreen : Control
     {
         NoteOpener();
         _other.Clear();
-        (_window, VBoxContainer body) = Menu.Window(this, title, "", _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
+        (_window, VBoxContainer body) = Menu.Window(this, title, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
         AddFlags(body, _other, Take, 104, false);
         if (chance)
         {
@@ -216,7 +216,7 @@ public sealed partial class SetupScreen : Control
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), "", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
         Rule(body, T("Kind of match"), "",
             [(T("With bases"), MatchChoice.Many ? "" : T("20 to 25 minutes"), bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
@@ -367,7 +367,6 @@ public sealed partial class SetupScreen : Control
         Nation own = Nation.Find(MatchChoice.Country)!;
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
-        bool nato = own.Union == Union.Nato;
         bool many = MatchChoice.Many;
         int computers = many ? MatchChoice.Seats.Count(s => s.Level != null) : 1;
         BotLevel?[] plays = many ? [.. MatchChoice.Seats.Select(s => s.Level).Where(l => l != null).Distinct()] : [MatchChoice.Level];
@@ -381,13 +380,10 @@ public sealed partial class SetupScreen : Control
         _survival.SetPressedNoSignal(MatchChoice.Survival);
         if (many) _opponent.Show(P(computers + 1, $"{computers + 1} players", $"{computers + 1} players"), MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
         else _opponent.Show(enemy?.Name ?? T("Surprise"), enemy?.Specialty ?? "", [enemy]);
-        _against.Text = many ? Shown(own.Name) + ". " + MatchChoice.Line
-            : enemy == null ? nato ? T($"{own.Name} against a country of the Soviet Union") : T($"{own.Name} against a country of NATO")
-            : enemy == own ? T($"{own.Name} against itself") : T($"{own.Name} against {enemy.Name}");
-        if (MatchChoice.Survival) RefreshSurvival(own);
+        if (MatchChoice.Survival) RefreshSurvival();
         _mapName.Text = Shown(MatchChoice.Map).Caps();
         _mapAbout.Text = Shown(MatchChoice.Plan.About);
-        _vents.Text = !MatchChoice.Bases ? T("New vents each time") : MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? P(real, $"Vents, {real} in each match", $"Vents, {real} in each match") : T("Vents");
+        _vents.Text = MatchChoice.Bases && MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? P(real, $"Vents, {real} in each match", $"Vents, {real} in each match") : T("Vents");
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
         (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? (T("Your side"), T("The enemy")) : (T("You"), T("The computer"));
@@ -466,6 +462,7 @@ public sealed partial class SetupScreen : Control
     {
         private Nation?[] _nations = [null];
         private string _name = "", _about = "";
+        public string About => _about;
         /// <param name="nations">Nothing stands for chance.</param>
         public void Show(string name, string about, Nation?[] nations) { (_name, _about, _nations) = (name, about, nations); QueueRedraw(); }
 
@@ -572,7 +569,7 @@ public sealed partial class SetupScreen : Control
             VBoxContainer name = Menu.Column(words, 0);
             Menu.Heading(name, nation.Name, 40);
             Menu.Words(name, nation.Specialty, 22, Menu.Gold, Look.Strong);
-            Line("shield", T("Strength"), gifts ? nation.Gift : T("Same units for everybody"));
+            if (gifts) Line("shield", T("Strength"), nation.Gift);
             if (gifts && weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon);
             Line("wave", T("Strong at"), nation.Strong);
             Line("warning", T("Weak at"), nation.Weak);

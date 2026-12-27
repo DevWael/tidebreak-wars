@@ -88,7 +88,7 @@ public partial class SelfTest
             await Press("Done");
             await Frames(3);
             Shoot($"players-setup-{size}");
-            Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.EndsWith("4 against 2 against 1")));
+            Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<SetupScreen>(main).Single().OpponentAbout == "4 against 2 against 1");
             Check($"every map can be read in the row of maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit);
         }
 

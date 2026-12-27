@@ -45,7 +45,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your record"), _medals || empty ? "" : P(tally.All.Matches, $"{tally.All.Matches:N0} match since {Records.Day(book.Matches.Min(m => m.Ended))}", $"{tally.All.Matches:N0} matches since {Records.Day(book.Matches.Min(m => m.Ended))}"), dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your record"), dark: 0.58f);
         AddChild(root);
         AddPages(body.GetChild<HBoxContainer>(0), book);
         if (_medals) AddMedals(body, book);
@@ -231,7 +231,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
                 foot.AddChild(new Way(state.Progress / (float)medal.Goal) { CustomMinimumSize = new Vector2(40, 10), SizeFlagsHorizontal = SizeFlags.ExpandFill });
                 Menu.Words(foot, Far(state), Letters, state.Progress > 0 ? Menu.Gold : Menu.Quiet).CustomMinimumSize = new Vector2(far, 0);
             }
-            else Cut(Menu.Words(foot, state.Near is { } near ? T($"Closest: {Records.Told(near)}") : T("Not yet"), Letters, state.Closest == "" ? Menu.Quiet : Menu.Gold));
+            else if (state.Near is { } near) Cut(Menu.Words(foot, T($"Closest: {Records.Told(near)}"), Letters, Menu.Gold));
         }
 
         /// <summary>How high it has to be when it is so wide, without the room above and below the words.</summary>
@@ -320,14 +320,13 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         Line(tile, T($"Most in a row: {tally.LongestRow:N0}"));
 
         tile = Tile("faster", T("Fastest win"), all.Fastest == null ? "–" : Records.Time(all.Fastest.Seconds));
-        Where(tile, all.Fastest, all.Won == 0 ? T("You have not won yet") : T("No victory counts for it yet"));
+        Where(tile, all.Fastest);
 
         tile = Tile("clock", T("Longest match"), Records.Time(all.Longest!.Seconds));
-        Where(tile, all.Longest, "");
+        Where(tile, all.Longest);
 
         tile = Tile("drowns", T("Lost to the sea"), $"{all.LostToSea:N0}");
-        Line(tile, P((int)Math.Min(all.LostToSea, int.MaxValue), $"unit of yours", $"units of yours"));
-        Line(tile, P((int)Math.Min(all.TheirsToSea, int.MaxValue), $"and {all.TheirsToSea:N0} of your enemies", $"and {all.TheirsToSea:N0} of your enemies"));
+        Line(tile, T($"Enemies: {all.TheirsToSea:N0}"));
 
         Sum? most = tally.Favourite == null ? null : tally.Countries[tally.Favourite];
         tile = Tile("flag", T("Favourite country"), "");
@@ -353,10 +352,11 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
         static void Line(VBoxContainer into, string text) => Cut(Menu.Words(into, text, 18, Soft)).CustomMinimumSize = new Vector2(0, 23);
 
-        static void Where(VBoxContainer into, PlayedMatch? match, string none)
+        static void Where(VBoxContainer into, PlayedMatch? match)
         {
-            Line(into, match == null ? none : NameOf(2, match.Map));
-            Line(into, match == null ? "" : Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).ToLower()));
+            if (match == null) return;
+            Line(into, NameOf(2, match.Map));
+            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).ToLower()));
         }
     }
 
@@ -437,7 +437,6 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         if (sum == null)
         {
             picture.Modulate = new Color(1, 1, 1, 0.45f);
-            Menu.Words(row, T("not played yet"), 18, new Color(Menu.Quiet, 0.75f));
             return (field, picture, null);
         }
         Label about = Cut(Menu.Words(words, T($"Last {Records.ShortDay(sum.Last!.Ended)}"), 18, Soft));
@@ -613,8 +612,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             Look.Turn(this);
             const float head = 40, foot = 26;
             if (Size.Y < head + foot + 40) return;
-            Look.Plain(this, new Vector2(12, 28), T("HOW IT WENT"), 20, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(12 + Look.Wide(T("HOW IT WENT"), 20, Look.Title) + 14, 28), T("Wins minus losses"), 18, Soft);
+            Look.Plain(this, new Vector2(12, 28), T("Wins minus losses").Caps(), 20, Menu.Gold, font: Look.Title);
             var box = new Rect2(0, head, Size.X, Size.Y - head - foot);
             DrawRect(box, new Color(0, 0, 0, 0.30f));
             float most = Math.Max(1, _lead.Max()), least = Math.Min(0, _lead.Min()), part = (box.Size.Y - 28) / (most - least);

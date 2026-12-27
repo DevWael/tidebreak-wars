@@ -53,14 +53,12 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         return map.IsClosed(mover, cell, now.Tick) || map.UntilClosed(mover, cell, now.Tick) < 80 * Tide.TicksPerSecond;
     }
 
-    /// <summary>A sea that never moves: at which height it stands, and what that means. No time and no marker, because nothing comes.</summary>
+    /// <summary>A sea that never moves: at which height it stands. No time and no marker, because nothing comes.</summary>
     private void PaintStill(Rect2 box, TidePhase phase)
     {
         bool low = phase == TidePhase.Ebb;
         string name = low ? T("LOW WATER") : T("HIGH WATER");
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
-        string still = low ? T("Tanks cross everywhere") : T("Ships cross everywhere");
-        Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), still, Shrunk(still, 17, 540 - Wide(name, 35, Title)), Quiet);
         Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 65), T("NO TIDE IN THIS MATCH"), 16, PhaseColour[(int)phase], HorizontalAlignment.Center, Strong);
         var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
@@ -89,17 +87,15 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
         string name = NameOf(phase).Caps();
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
-        // What it means for the player, in a few words.
-        string means = phase switch { TidePhase.Ebb => T("Tanks can cross"), TidePhase.Rising => T("Tanks: go back"), TidePhase.Flood => T("Ships can cross"), _ => T("Ships: go back") };
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
-        if (danger > 0) means = ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
+        string means = danger == 0 ? "" : ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
         string next = phase switch { TidePhase.Ebb => danger > 0 ? T("Sea in") : T("Sea returns in"), TidePhase.Rising => danger > 0 ? "" : T("High water in"), TidePhase.Flood => danger > 0 ? T("Leaves in") : T("Sea leaves in"), _ => danger > 0 ? "" : T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
-        Font letters = danger > 0 ? Strong : Letters;
         float free = 520 - Wide(name, 35, Title) - Wide(time, 35, Title);
-        int soft = Shrunk(next, 19, free / 2), clear = Shrunk(means, danger > 0 ? 19 : 17, free - Wide(next, soft) - (danger > 0 ? 50 : 0), letters);
-        Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), means, clear, danger > 0 ? Colors.White : Quiet, font: letters);
+        int soft = Shrunk(next, 19, danger > 0 ? free / 2 : free);
         if (danger > 0) {
+            int clear = Shrunk(means, 19, free - Wide(next, soft) - 50, Strong);
+            Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), means, clear, Colors.White, font: Strong);
             // The key that saves them, and what it does.
             float x = 44 + Wide(name, 35, Title) + Wide(means, clear, Strong);
             // A long name of a key needs the room of the words behind it.

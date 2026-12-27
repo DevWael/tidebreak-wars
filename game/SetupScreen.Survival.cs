@@ -21,15 +21,12 @@ public sealed partial class SetupScreen
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) _levels[(int)level].GetChildren().OfType<Label>().First().Text = WavesAt(level);
     }
 
-    private void RefreshSurvival(Nation own)
+    private void RefreshSurvival()
     {
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _computers.Text = T("THE WAVES");
         _more.Text = MatchChoice.Friend is { } friend ? T($"Ally: {MatchChoice.NameOf(friend)}").Caps() : T("ALONE");
-        int best = MatchChoice.BestWave(MatchChoice.Level);
-        _opponent.Show(enemy?.Name ?? T("Surprise"), best > 0 ? T($"Best wave: {best}") : T("Not tried yet"), [enemy]);
-        _against.Text = MatchChoice.Friend == null ? P(Survival.Goal, $"{own.Name} against {Survival.Goal} waves", $"{own.Name} against {Survival.Goal} waves")
-            : P(Survival.Goal, $"{own.Name} and an ally against {Survival.Goal} waves", $"{own.Name} and an ally against {Survival.Goal} waves");
+        _opponent.Show(enemy?.Name ?? T("Surprise"), enemy?.Specialty ?? "", [enemy]);
     }
 
     /// <summary>The window in which the player takes a friend, or none.</summary>
@@ -38,7 +35,7 @@ public sealed partial class SetupScreen
         NoteOpener();
         _window?.QueueFree();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Alone, or with an ally?"), "", _tight ? 1100 : 1180, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Alone, or with an ally?"), _tight ? 1100 : 1180, Close);
         HBoxContainer row = Menu.Row(body, 10);
         var group = new ButtonGroup();
         Pick(T("Alone"), null);

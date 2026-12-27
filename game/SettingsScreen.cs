@@ -54,7 +54,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        (Control root, VBoxContainer body) = Menu.Screen("flood", T("Settings"), "", overBattle, overBattle ? Menu.OverBattle : 0.62f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", T("Settings"), overBattle, overBattle ? Menu.OverBattle : 0.62f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
         foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));

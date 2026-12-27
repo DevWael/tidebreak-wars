@@ -28,7 +28,7 @@ public static partial class LanguageWindow
     {
         Control root = null!;
         VBoxContainer body;
-        (root, body) = Menu.Window(over, T("Language"), "", 760, () => root.QueueFree());
+        (root, body) = Menu.Window(over, T("Language"), 760, () => root.QueueFree());
         root.Name = "LanguageWindow";
         root.AddChild(new OnEsc(() => root.QueueFree()));
 

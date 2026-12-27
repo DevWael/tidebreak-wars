@@ -23,7 +23,7 @@ public sealed partial class SetupScreen
         const float gap = 12, sign = 24;
         Seat[] seats = MatchChoice.Seats;
         if (_placing > seats.Length || _placing > 0 && seats[_placing - 1].Level == null) _placing = 0;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Who plays, and where?"), "", !places ? 1240 : _tight ? 1530 : 1740, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Who plays, and where?"), !places ? 1240 : _tight ? 1530 : 1740, Close);
 
         // ---- The usual matches ----
         HBoxContainer usual = Menu.Row(body, 8);
