@@ -239,6 +239,8 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 
 ### Where 29e stands
 
+*State on December 27, 04:50 UTC: the five shared ships are built and measured, with main ff4fe937 merged. Open: the result of `tools/test_all.sh`, the pull request, and then the ten ships of the countries.*
+
 **Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries come next, in a pull request of their own.
 
 - **Shared rules,** as traits and rows of tables: `Role.Vessel`, a weapon that does more to what dives (`hunts`), and a light over the enemy (`flare`). [rules.md](rules.md#ships) says how they work.
