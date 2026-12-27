@@ -68,7 +68,7 @@ public class PressTests
     [Fact]
     public void A_yard_without_a_harbour_is_given_up()
     {
-        var match = new Match(MatchSetup.Teams(2, Map.PracticeEight, "1v1v1", BotLevel.Medium));
+        var match = new Match(MatchSetup.Teams(6, Map.PracticeEight, "1v1v1", BotLevel.Medium));
         World world = match.World;
         // Somebody has filled up the harbour of the first player.
         UnitType stone = world.Types[match.Own(0, Role.Turret)];

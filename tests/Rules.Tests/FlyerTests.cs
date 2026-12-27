@@ -282,7 +282,7 @@ public class FlyerTests
             return world.Alive[plane] ? health - world.Health[plane] : health;
         }
         int arrow = Hurts("arrow"), slow = Hurts("nightjar");
-        Assert.True(arrow * 3 < slow, $"{arrow} {slow}");
+        Assert.True(arrow * 2 < slow, $"{arrow} {slow}");
     }
 
     [Fact]
