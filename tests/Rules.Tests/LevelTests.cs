@@ -6,14 +6,16 @@ namespace TidebreakWars.Rules.Tests;
 public class LevelTests
 {
     [Fact]
-    public void Only_Hard_and_Admiral_get_something_and_the_country_stays()
+    public void Each_level_above_Easy_gets_more_than_the_one_below_and_the_country_stays()
     {
         Bonus egypt = Country.Find("egypt")!.Bonus;
         Bonus Of(BotLevel? level) => new PlayerSetup(1, level, Country: "egypt").BonusIn(MatchMode.Bases);
         Assert.Equal(egypt, Of(null));
         Assert.Equal(egypt, Of(BotLevel.Easy));
-        Assert.Equal(egypt, Of(BotLevel.Medium));
-        Assert.Equal((80, 100), (Of(BotLevel.Hard).Taken, Of(BotLevel.Hard).Damage));
+        Assert.Equal((90, 100), (Of(BotLevel.Medium).Taken, Of(BotLevel.Medium).Damage));
+        Assert.Equal((65, 110), (Of(BotLevel.Hard).Taken, Of(BotLevel.Hard).Damage));
+        for (BotLevel level = BotLevel.Medium; level <= BotLevel.Admiral; level++)
+            Assert.True(Of(level).Taken < Of(level - 1).Taken && Of(level).Speed > Of(level - 1).Speed && Of(level).Income > Of(level - 1).Income, $"{level}");
         Bonus admiral = Of(BotLevel.Admiral);
         Assert.Equal((50, 120, egypt.Speed * 150 / 100, egypt.Income * 150 / 100, egypt.Sight), (admiral.Taken, admiral.Damage, admiral.Speed, admiral.Income, admiral.Sight));
         Assert.Equal((50, 100), (new PlayerSetup(1, BotLevel.Admiral, Country: "egypt").BonusIn(MatchMode.Vents) is var vents ? vents.Taken : 0, vents.Sight));

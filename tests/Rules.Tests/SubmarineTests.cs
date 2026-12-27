@@ -244,7 +244,7 @@ public class SubmarineTests
         world.Add(world.Types.Find("tech-works"), 0, world.Map.Home(0, Mover.Land) + 20 * Grid.Width);
         world.Add(world.Types.Find("heat-plant"), 0, world.Map.Home(0, Mover.Land) - 20 * Grid.Width);
         bool built = false;
-        while (world.Tick < 10 * 60 * Tide.TicksPerSecond && !built)
+        while (world.Tick < 10 * 60 * Tide.TicksPerSecond && !built && match.Winner < 0)
         {
             match.Step();
             for (int i = 0; i < world.Count && world.Tick % 20 == 0; i++) built |= world.Alive[i] && world.Type[i] == pike;

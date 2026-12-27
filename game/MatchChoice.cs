@@ -49,7 +49,13 @@ public static partial class MatchChoice
     public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
     public static void SetCountry(string id) { Country = id; Save(); }
     /// <summary>Of the computer in a match of two.</summary>
-    public static void SetEnemy(string id) { (_level, _enemy, _several) = (Level, id, _several && Survival); Save(); }
+    public static void SetEnemy(string id)
+    {
+        // The one that is left can stand in any row. It takes its place and its colour along to the first.
+        if (Lone != null && Array.FindIndex(Seats, s => s.Level != null) is > 0 and var n && !Survival) (_seats[0], _seats[n]) = (_seats[n], _seats[0] with { Level = null, Start = null, Colour = null });
+        (_level, _enemy, _several) = (Level, id, _several && Survival);
+        Save();
+    }
     public static void SetBases(bool bases) { (_bases, Survival) = (bases, false); Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     /// <summary>For every computer that plays on this map.</summary>
@@ -80,7 +86,7 @@ public static partial class MatchChoice
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Landmarks = Places && HasPlaces });
+        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Landmarks = Places && HasPlaces }));
     }
 
     private static string Someone(ulong seed)
@@ -115,6 +121,8 @@ public static partial class MatchChoice
         Friend = Enum.TryParse(file.GetValue("match", "friend", "").AsString(), out BotLevel friend) && Enum.IsDefined(friend) ? friend : null;
         ReadSeats(file.GetValue("match", "players", "").AsString());
         _several = file.GetValue("match", "many", false).AsBool();
+        _start = file.GetValue("match", "start", -1).AsInt32() is >= 0 and < World.MostPlayers and var start ? start : null;
+        if (file.GetValue("match", "colour", 0).AsInt32() is >= 0 and < Sides.Colours and var colour) Colour = colour;
 
         T Read<T>(string key, T first) where T : struct, Enum => Enum.TryParse(file.GetValue("match", key, "").AsString(), out T saved) && Enum.IsDefined(saved) ? saved : first;
     }
@@ -122,7 +130,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("sea", Sea.ToString()), ("many", _several), ("survival", Survival), ("friend", Friend?.ToString() ?? "none"), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("sea", Sea.ToString()), ("many", _several), ("survival", Survival), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

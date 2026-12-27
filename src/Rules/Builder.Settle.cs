@@ -93,9 +93,11 @@ public sealed partial class Builder
 
     private bool WantsBase()
     {
+        if (_match.LacksCommand(_player) || Me.Queue.Any(j => _world.Types[j.Type].Role == Role.BaseVehicle) || !Bases.Any() || _world.Tick < _settleFrom) return false;
+        if (Spreads) return IsSafeToSpread; // where money is no question, only safety is
         SettleHabits habits = OnBases;
         int tick = _world.Tick, bases = Bases.Count();
-        if (tick < Math.Max(habits.From, _settleFrom) || !_match.UnlimitedMoney && tick > habits.Until || bases == 0 || bases >= habits.Bases + Wealth / 4 || Me.Queue.Any(j => _world.Types[j.Type].Role == Role.BaseVehicle)) return false;
+        if (tick < habits.From || !_match.UnlimitedMoney && tick > habits.Until || bases >= habits.Bases + Wealth / 4) return false;
         // The last two are there to finish it: then everything goes into the army.
         if (_many && _match.Players.Length > 2 && _match.Players.Count(p => !p.Out) <= 2) return false;
         if (_many && Ruined || Me.Money < habits.Purse || !Guarding || Strength(_mine) < 6 + 4 * bases || IsPressed) return false;
@@ -205,6 +207,7 @@ public sealed partial class Builder
     /// <summary>The next building for a second base, or -1.</summary>
     private int NextForBranch()
     {
+        if (Spreads) return -1; // then each base gets its share of everything: see BaseFor
         foreach (Role role in Outfit)
             if (_match.Own(_player, role) is >= 0 and var type && Count(type) > 0 && Queued(type) == 0 && BranchFor(type) >= 0 && _match.WhyNot(_player, type) == Lack.None) return type;
         return -1;

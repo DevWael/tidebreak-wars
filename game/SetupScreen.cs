@@ -29,16 +29,16 @@ public sealed partial class SetupScreen : Control
     // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
     [
-        "Long rests, small attacks",
-        "Two factories, four extractors",
-        "Takes 20% less damage",
+        "Small attacks, long rests",
+        "Takes 10% less damage",
+        "Takes a third less, hits harder",
         "Half the damage, builds faster",
     ];
     private static readonly string[] ForVents =
     [
         "Slow, and forgets the tide",
-        "Knows the tide, same units as you",
-        "Learns, takes 20% less damage",
+        "Knows the tide, takes 10% less",
+        "Learns, takes a third less",
         "Takes only half the damage",
     ];
 
@@ -53,8 +53,9 @@ public sealed partial class SetupScreen : Control
     // Again when the window or the size of the text changes so much that everything has to move closer together.
     private void Build()
     {
+        string focused = Focused;
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        (_window, _leave) = (null, null);
+        (_window, _leave, _list) = (null, null, null);
         _tight = Menu.Tight;
         _own.Clear();
         _shores.Clear();
@@ -75,8 +76,10 @@ public sealed partial class SetupScreen : Control
         Menu.Gap(foot);
         _against = Menu.Words(foot, "", 20, Menu.Ink, Look.Strong);
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
-        Menu.Key(foot, "START", () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36);
+        Menu.Key(foot, "START", () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
+        Reach(this);
+        FocusOn(focused);
     }
 
     // ---- The own country ----
@@ -85,11 +88,48 @@ public sealed partial class SetupScreen : Control
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 8 : 12, 0, true, 24, PanelEdge);
         HBoxContainer head = Menu.Row(panel, 14);
-        Menu.Heading(head, "Your country", 28, Look.TeamColour[0]);
-        Menu.Words(head, "Each one has its own strength, unit and weapon", 18, new Color("d3e2ea"));
+        _country = Menu.Heading(head, "Your country", 28);
+        Menu.Gap(head);
+        AddColours(head);
         AddFlags(panel, _own, id => { MatchChoice.SetCountry(id); Refresh(); }, _tight ? 72 : 84, true);
         Menu.Line(panel);
         panel.AddChild(_card = new CountryCard { SizeFlagsVertical = SizeFlags.ExpandFill });
+    }
+
+    private readonly List<ColourKey> _colours = [];
+    private Label _colour = null!, _country = null!;
+
+    /// <summary>The own colour with one press. What a computer has cannot be taken.</summary>
+    private void AddColours(HBoxContainer into)
+    {
+        _colours.Clear();
+        _colour = Menu.Words(into, "", 19, Menu.Ink, Look.Strong);
+        HBoxContainer row = Menu.Row(into, 5);
+        for (int n = 0; n < Sides.Colours; n++)
+        {
+            int colour = n;
+            var key = new ColourKey(n) { Name = $"Own{n}", CustomMinimumSize = new Vector2(36, 34), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            key.Pressed += () => { Main.Click(); MatchChoice.SetColour(0, colour); Refresh(); };
+            row.AddChild(key);
+            _colours.Add(key);
+        }
+    }
+
+    /// <summary>A colour to choose for yourself. A cross says that a computer has it.</summary>
+    private sealed partial class ColourKey(int colour) : Tile
+    {
+        public void Mark() { (Chosen, Disabled) = (MatchChoice.Colour == colour, MatchChoice.HolderOfColour(colour) > 0); QueueRedraw(); }
+
+        public override void _Draw()
+        {
+            var box = new Rect2(3, 3, Size.X - 6, Size.Y - 6);
+            DrawRect(box.Grow(3), Chosen ? Colors.White : IsHovered() && !Disabled ? Menu.Sea : Menu.Dark);
+            if (Chosen) DrawRect(box.Grow(0.5f), Menu.Dark);
+            DrawRect(Chosen ? box.Grow(-1.5f) : box, new Color(Sides.Shade(colour), Disabled ? 0.35f : 1));
+            if (Disabled) Look.Icon(this, "lost", box.GetCenter(), 20, Menu.Ink);
+        }
+
+        protected override void Paint() { }
     }
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
@@ -118,11 +158,11 @@ public sealed partial class SetupScreen : Control
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 10, 0, true, 24, PanelEdge);
         HBoxContainer head = Menu.Row(panel, 12);
-        _computers = Menu.Heading(head, "", 28, Look.TeamColour[1]);
+        _computers = Menu.Heading(head, "", 28);
         Menu.Gap(head);
         _survival = Menu.Key(head, "Survival", () => { MatchChoice.SetSurvival(!MatchChoice.Survival); Callable.From(Build).CallDeferred(); }, 0, 38, size: 19, icon: "shield", option: true);
         _survival.Name = "Survival";
-        _more = Menu.Key(head, "More players", () => { if (MatchChoice.Survival) OpenFriend(); else OpenPlayers(); }, 0, 38, size: 19, icon: "plus");
+        _more = Menu.Key(head, "Players, places", () => { if (MatchChoice.Survival) OpenFriend(); else OpenPlayers(); }, 0, 38, size: 19, icon: "plus");
         _more.Name = "Players";
         _opponent = new OpponentKey { CustomMinimumSize = new Vector2(0, _tight ? 62 : 72), Name = "Opponent" };
         _opponent.Pressed += () => { Main.Click(); if (MatchChoice.Many) OpenPlayers(); else ChooseOpponent(); };
@@ -146,6 +186,7 @@ public sealed partial class SetupScreen : Control
     /// <param name="chance">What chance would pick, or nothing when that is no choice.</param>
     private void PickCountry(string title, string line, string chance, string now, Action<string> choose)
     {
+        NoteOpener();
         _other.Clear();
         (_window, VBoxContainer body) = Menu.Window(this, title, line, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
         AddFlags(body, _other, Take, 104, false);
@@ -157,6 +198,7 @@ public sealed partial class SetupScreen : Control
             body.AddChild(any);
         }
         foreach ((string id, FlagKey key) in _other) key.Mark(id == now);
+        Reach(_window);
 
         void Take(string id) { _window?.QueueFree(); choose(id); }
     }
@@ -164,16 +206,9 @@ public sealed partial class SetupScreen : Control
     private void Close()
     {
         _window?.QueueFree();
-        (_window, _leave) = (null, null);
+        (_window, _leave, _list) = (null, null, null);
         Refresh();
-    }
-
-    // Esc closes the window first, then the screen.
-    public override void _Input(InputEvent input)
-    {
-        if (_window == null || input is not InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape }) return;
-        GetViewport().SetInputAsHandled();
-        if (_leave is { } leave) { _window.QueueFree(); leave(); } else Close();
+        FocusOn(_opener);
     }
 
     // ---- The rules of the match ----
@@ -191,11 +226,12 @@ public sealed partial class SetupScreen : Control
             Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
             _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
         }
-        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear");
+        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear").Name = "Rules";
     }
 
     public void OpenRules()
     {
+        NoteOpener();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many || MatchChoice.Survival ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
@@ -223,6 +259,8 @@ public sealed partial class SetupScreen : Control
         Rule(body, "Weapons of mass destruction", bases ? "Late in the match. They need a base and much money" : "They need a base, so a match for the vents has none",
             national ? [all, Weapon("No nuclear missiles", "Only the weapon that each country has for itself", MassWeapons.National), none] : [all, none], bases);
 
+        Reach(_window);
+
         static VBoxContainer Half(HBoxContainer row) { VBoxContainer half = Menu.Column(row, 0); (half.SizeFlagsHorizontal, half.SizeFlagsStretchRatio, half.CustomMinimumSize) = (SizeFlags.ExpandFill, 1, new Vector2(100, 0)); return half; }
 
         void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
@@ -248,6 +286,7 @@ public sealed partial class SetupScreen : Control
 
     private TextureRect _map = null!;
     private MapMarks _marks = null!;
+    private MapMarks? _seats; // in the window of the players
     private readonly ImageTexture _mapPicture = new();
     private readonly List<ShoreKey> _shores = [];
     /// <summary>For the self-test: every map can be read in the row of maps.</summary>
@@ -266,7 +305,7 @@ public sealed partial class SetupScreen : Control
         _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(_tight ? 200 : 290, _tight ? 180 : 261), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         row.AddChild(_map);
         _map.Texture = _mapPicture;
-        _map.AddChild(_marks = new MapMarks(_mapPicture));
+        _map.AddChild(_marks = new MapMarks(_mapPicture, false, start => { MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); }));
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _map.AddChild(edge);
@@ -280,7 +319,7 @@ public sealed partial class SetupScreen : Control
         _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
         _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
         _duel = [.. Legend("home", Look.TeamColour[0], "You"), .. Legend("attack", Look.TeamColour[1], "The computer")];
-        _starts = Legend("home", MapMarks.Start, "");
+        _starts = Legend("home", Open, "");
         _vents = (Label)Legend("", Menu.Gold, "")[1];
         HBoxContainer shores = Menu.Row(panel, 8);
         foreach (MapPlan plan in MatchChoice.Open)
@@ -310,7 +349,7 @@ public sealed partial class SetupScreen : Control
     private sealed partial class Mark(string icon, Color colour) : Control
     {
         public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
-        public override void _Draw() => MapMarks.Dot(this, Size / 2, icon, colour, 0.85f);
+        public override void _Draw() => Dot(this, Size / 2, icon, colour, 0.85f);
     }
 
     public override void _Process(double delta)
@@ -325,7 +364,9 @@ public sealed partial class SetupScreen : Control
         MapPlan plan = MatchChoice.Plan;
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
-        if (_mapPicture.GetSize() != before) _marks.QueueRedraw();
+        if (_mapPicture.GetSize() == before) return;
+        _marks.Arrange();
+        if (IsInstanceValid(_seats)) _seats!.Arrange();
     }
 
     // ---- What changes ----
@@ -344,7 +385,11 @@ public sealed partial class SetupScreen : Control
         BotLevel?[] plays = many ? [.. MatchChoice.Seats.Select(s => s.Level).Where(l => l != null).Distinct()] : [MatchChoice.Level];
         for (int n = 0; n < _levels.Length; n++) _levels[n].SetPressedNoSignal(plays.Length == 1 && (int)plays[0]! == n);
         _computers.Text = many && computers > 1 ? "THE COMPUTERS" : "THE COMPUTER";
-        _more.Text = many ? "PLAYERS" : "MORE PLAYERS";
+        _more.Text = "PLAYERS, PLACES";
+        // Each heading has the colour of the match. With several computers, or one whose colour is left to chance, it is white.
+        int lone = many || MatchChoice.Survival ? -1 : Array.FindIndex(MatchChoice.Seats, s => s.Level != null) + 1;
+        _country.AddThemeColorOverride("font_color", Sides.Ink(ShadeOf(0)));
+        _computers.AddThemeColorOverride("font_color", lone < 0 ? Menu.Ink : Sides.Ink(ShadeOf(lone)));
         _survival.SetPressedNoSignal(MatchChoice.Survival);
         if (many) _opponent.Show($"{computers + 1} players", MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
         else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
@@ -357,14 +402,17 @@ public sealed partial class SetupScreen : Control
         foreach (Control part in _duel) part.Visible = places == 2;
         (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? ("Your side", "The enemy") : ("You", "The computer");
         foreach (Control part in _starts) part.Visible = places > 2;
-        ((Label)_starts[1]).Text = $"{places} starts, dealt by chance";
-        _marks.QueueRedraw();
+        ((Label)_starts[1]).Text = MatchChoice.Start is { } start ? $"You start at {start + 1}" : "Click a start place";
+        _marks.Show();
+        foreach (ColourKey key in _colours) key.Mark();
+        _colour.Text = $"Your colour: {Sides.ColourNames[MatchChoice.Colour]}";
         _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
         _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
         _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 
     // ---- Building blocks ----
@@ -485,40 +533,6 @@ public sealed partial class SetupScreen : Control
             (string teams, int high) = Look.Fit(room.Size.X - 8, 16, $"{plan.Starts.Length} teams");
             DrawRect(new Rect2(room.Position, new Vector2(Look.Wide(teams, high, Look.Strong) + 8, 22)), new Color(Menu.Dark, 0.82f));
             Look.Plain(this, room.Position + new Vector2(4, 17), teams, high, Menu.Gold, font: Look.Strong);
-        }
-    }
-
-    /// <summary>Where both sides start and where the vents are.</summary>
-    private sealed partial class MapMarks(Texture2D picture) : Control
-    {
-        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
-
-        public override void _Draw()
-        {
-            MapPlan plan = MatchChoice.Plan;
-            // The picture keeps its proportions in the middle of its place.
-            Vector2 cells = picture.GetSize();
-            if (cells.X <= 0) return;
-            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y);
-            float point = Map.CellSize * (plan.Practice ? PlainLand.CardStep : 1); // mm for each point of the picture
-            Vector2 On(int[] place) => (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / point * scale;
-            // In a match for the vents their places are new each time.
-            if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 1);
-            // With more than two start places the seed deals them out when the match starts.
-            if (plan.Starts.Length > 2) foreach (StartPlace start in plan.Starts) Dot(this, On(start.Land), "home", Start, 0.8f);
-            else for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", Look.TeamColour[side], 1);
-        }
-
-        /// <summary>The colour of a start place that anybody may get.</summary>
-        public static readonly Color Start = new("dfe9ef");
-
-        /// <summary>A place on the map: small for a vent, large and with a sign for a base.</summary>
-        public static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
-        {
-            float wide = icon == "" ? 7 : 14;
-            on.DrawCircle(at, wide * size, Menu.Dark, true, -1, true);
-            on.DrawCircle(at, (wide - 2) * size, colour, true, -1, true);
-            if (icon != "") Look.Icon(on, icon, at, 17 * size, Menu.Dark);
         }
     }
 

@@ -17,7 +17,8 @@ public sealed partial class World
     private void Meet(UnitType type)
     {
         _hasDomes |= type.Dome > 0;
-        _hasAuras |= type.Aura != null;
+        _hasAuras |= type.Aura != null || type.Cheer != null;
+        _hasScreens |= type.Screen > 0;
         _hasTakers |= Types.Bonds.Any(b => b.Taker == type.Index);
         _hasTunnels |= type.Tunnel;
         _hasMirrors |= type.Guns.Any(g => g.Heats > 0);
@@ -29,6 +30,7 @@ public sealed partial class World
     private void RunDefences()
     {
         if (_hasDomes) FillDomes();
+        if (_hasScreens) RaiseScreens();
         if (Tick % WorkEvery != 0) return;
         if (_hasTakers) FindBonds();
         if (_hasAuras) RunAuras();
@@ -67,11 +69,62 @@ public sealed partial class World
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
-                    if (Team[other] == team || !Alive[other] || IsUnder(other) || DistanceBetween(from, other) is var square && square >= nearest || Types.Harm(gun, Type[other]) == 0 || _struck.Contains(other)) continue;
+                    if (Team[other] == team || !Alive[other] || IsUnder(other) || !CanBeHitBy(other, gun) || DistanceBetween(from, other) is var square && square >= nearest || Types.Harm(gun, Type[other]) == 0 || _struck.Contains(other)) continue;
                     (nearest, best) = (square, other);
                 }
         return best;
     }
+
+    // ---- The shield that covers who walks behind ----
+
+    private bool _hasScreens;
+    private readonly List<int> _screens = [];
+    private readonly int[] _watch;                  // of who carries a shield: the id of the enemy towards whom he turns it, plus 1, or 0
+
+    private void RaiseScreens()
+    {
+        _screens.Clear();
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i] || TypeOf(i).Screen == 0 || _stunned[i] || IsSwimming(i) || _landsAt[i] != 0) continue;
+            _screens.Add(i);
+            if ((Tick + _beat[i]) % WorkEvery != 0) continue;
+            // He turns the shield to the nearest enemy who can shoot.
+            int nearest = -1;
+            long least = 110_000L * 110_000;
+            for (int other = 0; other < Count; other++)
+                if (Alive[other] && Team[other] != Team[i] && TypeOf(other).Damage > 0 && DistanceBetween(i, other) is var far && far < least && Shows(i, other)) (least, nearest) = (far, other);
+            _watch[i] = nearest < 0 ? 0 : IdOf(nearest) + 1;
+        }
+    }
+
+    /// <summary>What is left of a direct shot when a friend holds his shield before the target: he stands before it, and the shot comes from his front.</summary>
+    private int Screened(int target, Shot shot, Weapon gun, int harm)
+    {
+        if (_screens.Count == 0 || !gun.IsDirect || Kind[target] == Mover.Fixed) return harm;
+        foreach (int i in _screens)
+        {
+            if (Team[i] != Team[target] || !Alive[i]) continue;
+            long fx = shot.FromX - X[i], fy = shot.FromY - Y[i], front = fx * FaceX[i] + fy * FaceY[i];
+            // Within about 50 degrees to each side of where he looks.
+            if (front <= 0 || front / 1000 * (front / 1000) < (fx * fx + fy * fy) * 41 / 100) continue;
+            if (i != target)
+            {
+                long tx = X[target] - X[i], ty = Y[target] - Y[i];
+                if (tx * tx + ty * ty > Square(TypeOf(i).Screen) || tx * FaceX[i] + ty * FaceY[i] > 1_500_000) continue; // too far away, or before him
+            }
+            return harm * (100 - TypeOf(i).Screens) / 100;
+        }
+        return harm;
+    }
+
+    // ---- Who lies still ----
+
+    private readonly int[] _movedAt;                // for who hides when he lies still: the tick in which he last moved
+    private const int LiesDown = 2 * Tide.TicksPerSecond;
+
+    /// <summary>It lies still, and is only seen from near.</summary>
+    public bool IsLying(int i) => TypeOf(i).Still > 0 && Tick - Math.Max(_movedAt[i], Born[i]) >= LiesDown;
 
     // ---- Flames ----
 
@@ -90,7 +143,8 @@ public sealed partial class World
             // The place of the flame that is nearest to it.
             long along = Math.Clamp((px * dx + py * dy) / far, 0, long_);
             if (FarFrom(i, (int)(shot.FromX + dx * along / far), (int)(shot.FromY + dy * along / far), wide) >= wide) continue;
-            _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100)));
+            if (!CanBeHitBy(i, gun)) continue;
+            _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100, gun)));
             if (gun.Puts != null) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
         }
     }
@@ -192,12 +246,13 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || TypeOf(i).Aura is not { } what || !IsAtWork(i)) continue;
-            int reach = TypeOf(i).AuraReach, over = reach / BucketSize + 1, bx = X[i] / BucketSize, by = Y[i] / BucketSize;
+            if (!Alive[i] || (TypeOf(i).Aura ?? TypeOf(i).Cheer) is not { } what || !IsAtWork(i) || IsSwimming(i) || IsCopy(i)) continue;
+            bool cheers = TypeOf(i).Cheer != null;
+            int reach = cheers ? TypeOf(i).CheerReach : TypeOf(i).AuraReach, over = reach / BucketSize + 1, bx = X[i] / BucketSize, by = Y[i] / BucketSize;
             for (int cy = Math.Max(0, by - over); cy <= Math.Min(BucketsY - 1, by + over); cy++)
                 for (int cx = Math.Max(0, bx - over); cx <= Math.Min(BucketsX - 1, bx + over); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
-                        if (Team[other] != Team[i] && DistanceBetween(i, other) < (long)reach * reach && !IsUnder(other)) Afflict(other, what, Player[i]);
+                        if (Team[other] == Team[i] == cheers && other != i && DistanceBetween(i, other) < (long)reach * reach && !IsUnder(other)) Afflict(other, what, Player[i]);
         }
     }
 
@@ -233,7 +288,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || Kind[i] != Mover.Foot || Order[i] != OrderKind.Move || _goal[i] < 0 || IsSwimming(i) || IsStunned(i)) continue;
+            if (!Alive[i] || Kind[i] != Mover.Foot || Order[i] != OrderKind.Move || _goal[i] < 0 || _landsAt[i] != 0 || IsSwimming(i) || IsStunned(i)) continue;
             int bx = X[i] / BucketSize, by = Y[i] / BucketSize, mouth = -1;
             for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1) && mouth < 0; cy++)
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1) && mouth < 0; cx++)

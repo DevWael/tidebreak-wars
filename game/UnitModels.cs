@@ -23,6 +23,8 @@ public partial class UnitModels : Node3D
         public Vector3 Muzzle;              // from the ring
         public float Recoil;
         public bool SpinForward, Turns = true, Walks;
+        public bool Rides;                  // a soldier on wheels: he takes no steps, and leans into his turns. The sixth and later joints are what rolls and turns
+        public float Apart = 1;             // how much more room each one of a squad needs
         public int House;                   // the colour it comes with: 0 blue, 1 red, 2 teal
         public float Scale = 1;
         public float Spin = 1.6f;           // how fast the third part turns at rest
@@ -41,6 +43,11 @@ public partial class UnitModels : Node3D
 
     private static Model Soldier(string file, Vector3 muzzle, float recoil = 0.08f) =>
         new(file, 3, 1.9f * ManScale, 2 * ManScale) { Joints = Legs, Muzzle = muzzle, Walks = true, Recoil = recoil, Scale = ManScale, FinerAbove = [1000, 1000, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+
+    /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
+    /// <param name="high">Up to the top of what he carries, in m of the file.</param>
+    private static Model Warrior(string file, Vector3 muzzle, float scale, float high, int house = 0) =>
+        Soldier(file, muzzle) with { Scale = scale, Long = 1.9f * scale, High = high * scale, House = house, Circle = 2.05f * scale };
 
     private static readonly Model[] Models =
     [
@@ -79,6 +86,18 @@ public partial class UnitModels : Node3D
         new("sea-tigers", 3, 10.8f, 3.4f) { Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
         new("crossing-rig", 3, 11.4f, 4.5f) { Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
         new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.5f, -0.6f, -0.4f), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.97f, 0.5f, -1.2f), Circle = 8.6f, Jets = [new(1.97f, 0.34f, -1.39f), new(-1.97f, 0.34f, -1.39f)] },
+        // The warriors, from tools/models/warriors.py.
+        Warrior("longshot", new(-0.125f, 1.62f, 2.4f), 1.9f, 2), Warrior("sky-trooper", new(0.02f, 0.98f, 1.0f), ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", new(-0.5f, 2.23f, 0.55f), 1.95f, 2.5f),
+        Warrior("volt-trooper", new(0.46f, 1.19f, 0.86f), 2.1f, 2.3f), Warrior("stoker", new(0.12f, 0.72f, 1.7f), ManScale, 2.2f, 1),
+        Warrior("mesmer", new(-0.66f, 1.92f, 0.34f), 1.95f, 2.4f) with { Joints = [.. Legs, Vector3.Zero, new(-0.66f, 1.92f, 0.3f)], Axle = new(-0.12f, 0.42f, 1) },
+        // Those of one country, from tools/models/warriors_countries.py. The Exo Ranger has the joints of his legs higher, because he stands on stilts.
+        Warrior("exo-ranger", new(-0.33f, 2.46f, 1.6f), ManScale, 2.8f) with { Joints = [new(0.1f, 1.52f, 0), new(0.1f, 1.12f, 0.14f), new(-0.1f, 1.52f, 0), new(-0.1f, 1.12f, 0.1f)], Apart = 1.15f, Circle = 4 },
+        Warrior("blade-dancer", new(-0.15f, 1.98f, 2.2f), 1.95f, 2.1f), Warrior("shield-bearer", new(-0.24f, 1.36f, 1.1f), ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", new(0.02f, 1.0f, 1.0f), ManScale, 2.2f),
+        Warrior("wind-rider", new(-0.42f, 1.85f, 0.2f), ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.5f, Circle = 4.2f, Joints = [.. Legs, new(0, 0.37f, -0.74f), Vector3.Zero, new(0, 0.37f, 0.86f)] },
+        Warrior("frost-walker", new(-0.08f, 1.2f, 1.2f), 2, 2.1f, 1), Warrior("thunder-drummer", new(0, 2.3f, 0.2f), 1.95f, 2.9f, 1),
+        Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
+        Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
+        Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
         // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
         new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
@@ -101,6 +120,7 @@ public partial class UnitModels : Node3D
     private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length * 2];
     private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length * 2];
     private readonly float[] _turret = new float[Snapshot.Capacity], _spin = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
+    private readonly float[] _way = new float[Snapshot.Capacity], _lean = new float[Snapshot.Capacity]; // of those who ride: where they went before, and how far they lean
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private readonly int[] _figures = new int[Snapshot.Capacity], _squad = [.. Enumerable.Repeat(-1, Snapshot.Capacity)];
@@ -192,16 +212,21 @@ public partial class UnitModels : Node3D
         KeepSquad();
         _pose[unit] = new Transform3D(turn, place);
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        if (model.Walks) _spin[unit] = (_spin[unit] + _delta * 9.5f * speed) % Mathf.Tau;
+        if (model.Walks) _spin[unit] = (_spin[unit] + _delta * (model.Rides ? 16 : 9.5f) * speed) % Mathf.Tau;
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
+        if (model.Rides && _delta > 0)
+        {
+            float bend = Mathf.Clamp(Mathf.AngleDifference(_way[unit], heading) / _delta * 0.3f, -0.45f, 0.45f);
+            (_way[unit], _lean[unit]) = (heading, Mathf.Lerp(_lean[unit], bend * speed, 1 - Mathf.Exp(-5 * _delta)));
+        }
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
 
         if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit], burnt)); return; }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             // Everybody has his own step and looks a little elsewhere.
-            float own = 0.25f * Mathf.Sin(unit * 2.3f + n * 4.1f), stride = speed > 0 ? (_spin[unit] + n * 2.4f) % Mathf.Tau : -1;
-            Vector3 stands = PlaceInSquad(unit, n, type.Figures, place, heading, ground);
+            float own = 0.25f * Mathf.Sin(unit * 2.3f + n * 4.1f), stride = model.Rides ? -1 - _spin[unit] : speed > 0 ? (_spin[unit] + n * 2.4f) % Mathf.Tau : -1; // below 0 nobody steps, and wheels have turned so far
+            Vector3 stands = PlaceInSquad(unit, n, type.Figures, model.Apart, place, heading, ground);
             if (!model.Walks)
             {
                 // Drones in a swarm keep more air between them, and each one bobs a little by itself.
@@ -210,6 +235,7 @@ public partial class UnitModels : Node3D
                 continue;
             }
             var body = new Basis(Vector3.Up, heading + own * (speed > 0 ? 0.3f : 1));
+            if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
             Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(_turret[unit] - own * (aim != null ? 1 : 0), Mathf.PosMod(kick * (1 + n), 1.01f), stride, burnt));
         }
 
@@ -221,14 +247,15 @@ public partial class UnitModels : Node3D
             if (_figures[unit] < figures) _figures[unit] = figures;
             // Those who are missing since the last picture have just fallen.
             for (; _figures[unit] > figures; _figures[unit]--)
-                if (_fallen.Count < 200) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
+                if (_fallen.Count < 200) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, model.Apart, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
         }
     }
 
     /// <summary>Where one of a squad stands: a loose group around the middle, everybody at the same place all the time.</summary>
-    private static Vector3 PlaceInSquad(int unit, int n, int of, Vector3 place, float heading, Func<float, float, float>? ground)
+    private static Vector3 PlaceInSquad(int unit, int n, int of, float apart, Vector3 place, float heading, Func<float, float, float>? ground)
     {
         float angle = heading + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = of < 2 ? 0 : 1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0);
+        far *= apart;
         var at = new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
         if (ground != null) at.Y = ground(at.X, at.Z);
         return at;
@@ -282,7 +309,7 @@ public partial class UnitModels : Node3D
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         if (model.Walks)
         {
-            Vector3 man = PlaceInSquad(unit, GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], type.Figures) - 1)), type.Figures, pose.Origin, heading, null);
+            Vector3 man = PlaceInSquad(unit, GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], type.Figures) - 1)), type.Figures, model.Apart, pose.Origin, heading, null);
             return man + new Basis(Vector3.Up, _shotWay[unit]) * model.Muzzle * model.Scale;
         }
         if (!model.Turns) return pose * (model.Ring * model.Scale + end);
@@ -293,4 +320,13 @@ public partial class UnitModels : Node3D
 
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
+
+    /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
+    public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
+    {
+        if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        Transform3D pose = _pose[unit];
+        float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);
+        for (int n = 0; n < Math.Min(figures, MostFigures); n++) yield return PlaceInSquad(unit, n, type.Figures, Models[m].Apart, pose.Origin, heading, null) + pose.Basis * new Vector3(0, 0.9f, -0.35f) * Models[m].Scale;
+    }
 }

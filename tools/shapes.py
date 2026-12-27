@@ -645,7 +645,7 @@ def build(model, out, ground=True, larger=1.0, quick=False):
         a, b = np.meshgrid(np.linspace(0.04, 0.96, many[0]) * p.wide, np.linspace(0.04, 0.96, many[1]) * p.high)
         where, way = p.at(*(p.inside(a, b) if p.inside else (a, b)))
         grids.append(a.shape)
-        points.append(where.reshape(-1, 3) * larger)
+        points.append((where + way * getattr(model, "off", 0)).reshape(-1, 3) * larger)    # off: a bent cloth would throw dark spots on itself, so it is measured a little in front of it
         ways.append(way.reshape(-1, 3))
     light = sky(np.concatenate(points), np.concatenate(ways), triangles, ground, 5.0 if larger <= 1 else 7.0)
     inwards(model, triangles, larger)
