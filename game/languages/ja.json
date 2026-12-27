@@ -3072,6 +3072,31 @@
   "You {0}, {1} {2}": "あなた{0}、{1}{2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "「{0}」、{1}、{2}、{3}に保存。",
   "Won#match": "勝利",
-  "Lost#match": "敗北"
+  "Lost#match": "敗北",
+  "REPLAYS": "リプレイ",
+  "Replays": "リプレイ",
+  "Not finished": "未決着",
+  "Result": "結果",
+  "Date": "日付",
+  "Lock": "ロック",
+  "Unlock": "ロック解除",
+  "That did not work. Try again.": "うまくいきませんでした。もう一度お試しください。",
+  "Delete this replay?": "このリプレイを削除しますか？",
+  "This replay is from version {0}. It does not work in version {1}.": "このリプレイはバージョン{0}のものです。バージョン{1}では再生できません。",
+  "This replay is from another version of the game.": "別バージョンのリプレイです。",
+  "This replay is not there any more.": "このリプレイはもうありません。",
+  "This replay cannot be opened now.": "今はこのリプレイを開けません。",
+  "This replay is damaged.": "リプレイが壊れています。",
+  "From the start": "最初から",
+  "All#sight": "全員",
+  "Pause#match": "一時停止",
+  "The rest cannot be shown.": "この先は表示できません。",
+  "See everything": "すべて表示",
+  "See what {0} sees": "{0}の視界",
+  "First fight": "最初の戦闘",
+  "{0} loses its main building": "{0}の司令部が陥落",
+  "{0} events": {
+   "other": "出来事：{0}"
+  }
  }
 }

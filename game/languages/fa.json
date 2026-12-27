@@ -3157,6 +3157,32 @@
   "You {0}, {1} {2}": "شما {0}، {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "«{0}»، {1}، {2}، ذخیره در {3}.",
   "Won#match": "برد",
-  "Lost#match": "باخت"
+  "Lost#match": "باخت",
+  "REPLAYS": "بازپخش‌ها",
+  "Replays": "بازپخش‌ها",
+  "Not finished": "ناتمام",
+  "Result": "نتیجه",
+  "Date": "تاریخ",
+  "Lock": "قفل کردن",
+  "Unlock": "باز کردن قفل",
+  "That did not work. Try again.": "نشد. دوباره امتحان کنید.",
+  "Delete this replay?": "این بازپخش پاک شود؟",
+  "This replay is from version {0}. It does not work in version {1}.": "این بازپخش از نسخه‌ی {0} است و در نسخه‌ی {1} کار نمی‌کند.",
+  "This replay is from another version of the game.": "این بازپخش از نسخه‌ی دیگری از بازی است.",
+  "This replay is not there any more.": "این بازپخش دیگر وجود ندارد.",
+  "This replay cannot be opened now.": "این بازپخش الان باز نمی‌شود.",
+  "This replay is damaged.": "این بازپخش خراب است.",
+  "From the start": "از آغاز",
+  "All#sight": "همه",
+  "Pause#match": "توقف",
+  "The rest cannot be shown.": "ادامه‌اش نمایش‌دادنی نیست.",
+  "See everything": "دیدن همه‌چیز",
+  "See what {0} sees": "از دید: {0}",
+  "First fight": "نخستین درگیری",
+  "{0} loses its main building": "ستاد از دست رفت: {0}",
+  "{0} events": {
+   "one": "{0} رویداد",
+   "other": "{0} رویداد"
+  }
  }
 }

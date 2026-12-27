@@ -3327,6 +3327,34 @@
   "You {0}, {1} {2}": "Вы {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "«{0}», {1}, {2}, сохранено {3}.",
   "Won#match": "Победа",
-  "Lost#match": "Поражение"
+  "Lost#match": "Поражение",
+  "REPLAYS": "ПОВТОРЫ",
+  "Replays": "Повторы",
+  "Not finished": "Не окончен",
+  "Result": "Итог",
+  "Date": "Дата",
+  "Lock": "Закрепить",
+  "Unlock": "Открепить",
+  "That did not work. Try again.": "Не получилось. Попробуйте ещё раз.",
+  "Delete this replay?": "Удалить этот повтор?",
+  "This replay is from version {0}. It does not work in version {1}.": "Этот повтор из версии {0}. В версии {1} он не работает.",
+  "This replay is from another version of the game.": "Этот повтор из другой версии игры.",
+  "This replay is not there any more.": "Этого повтора больше нет.",
+  "This replay cannot be opened now.": "Сейчас этот повтор не открыть.",
+  "This replay is damaged.": "Повтор повреждён.",
+  "From the start": "С начала",
+  "All#sight": "Все",
+  "Pause#match": "Пауза",
+  "The rest cannot be shown.": "Остальное показать нельзя.",
+  "See everything": "Видеть всё",
+  "See what {0} sees": "Обзор: {0}",
+  "First fight": "Первый бой",
+  "{0} loses its main building": "{0}: потерян штаб",
+  "{0} events": {
+   "one": "{0} событие",
+   "few": "{0} события",
+   "many": "{0} событий",
+   "other": "{0} события"
+  }
  }
 }

@@ -3327,6 +3327,34 @@
   "You {0}, {1} {2}": "Ви {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "«{0}», {1}, {2}, збережено {3}.",
   "Won#match": "Перемога",
-  "Lost#match": "Поразка"
+  "Lost#match": "Поразка",
+  "REPLAYS": "ПОВТОРИ",
+  "Replays": "Повтори",
+  "Not finished": "Не закінчено",
+  "Result": "Підсумок",
+  "Date": "Дата",
+  "Lock": "Закріпити",
+  "Unlock": "Відкріпити",
+  "That did not work. Try again.": "Не вийшло. Спробуйте ще раз.",
+  "Delete this replay?": "Видалити цей повтор?",
+  "This replay is from version {0}. It does not work in version {1}.": "Цей повтор із версії {0}. У версії {1} він не працює.",
+  "This replay is from another version of the game.": "Цей повтор з іншої версії гри.",
+  "This replay is not there any more.": "Цього повтору вже немає.",
+  "This replay cannot be opened now.": "Зараз цей повтор не відкрити.",
+  "This replay is damaged.": "Повтор пошкоджено.",
+  "From the start": "Від початку",
+  "All#sight": "Усі",
+  "Pause#match": "Пауза",
+  "The rest cannot be shown.": "Решту показати не можна.",
+  "See everything": "Бачити все",
+  "See what {0} sees": "Огляд: {0}",
+  "First fight": "Перший бій",
+  "{0} loses its main building": "{0}: втрачено штаб",
+  "{0} events": {
+   "one": "{0} подія",
+   "few": "{0} події",
+   "many": "{0} подій",
+   "other": "{0} події"
+  }
  }
 }
