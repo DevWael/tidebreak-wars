@@ -50,6 +50,7 @@ class Forge(shapes.Fine):
         super().__init__(size, seed)
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
         self._whole = False
+        self.lighter = False    # True: level 1 leaves out small parts. Without it levels 0 and 1 are the same
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
 

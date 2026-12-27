@@ -52,6 +52,7 @@ def door(m, wall, a, b=(0.04, 0.80)):
 def lamplighter():
     """NATO's frigate: a high bow, a wheelhouse with a broad view, and a lantern like a lighthouse behind it. A gun in front, missiles beside the funnel, a landing deck behind."""
     m = Forge(2048, 71)
+    m.lighter = True
     m.dusty = False
     zs = np.array([-12.4, -10.5, -7.5, -4, 0, 3.5, 6.5, 9.0, 10.9, 12.0, 12.7])
     at_deck = np.array([2.95, 3.20, 3.42, 3.52, 3.55, 3.45, 3.05, 2.25, 1.32, 0.62, 0.05])

@@ -188,7 +188,8 @@ def repaint(model, out, ground=True, larger=1.0):
 def lighter(near, share=0.785, most=0.006):
     """Which shapes level 1 leaves out: those with the least surface for their triangles, until it has this share of the triangles of
     level 0. Never one that level 2 shows, or it would come and go twice, and none with more than this part of the whole
-    surface: the skin of a wing can be a shape of the near levels too. A small model may stay a little heavier than the share."""
+    surface: the skin of a wing can be a shape of the near levels too.
+    Only for models that ask for it (m.lighter = True): look at level 1 afterwards, a cap or a sign can be missing."""
     area = {id(s): np.linalg.norm(np.cross(s.places[:, 1] - s.places[:, 0], s.places[:, 2] - s.places[:, 0]), axis=1)[s.shown].sum() / 2 for _, _, s in near}
     count = lambda level: sum(int(s.shown.sum()) for (first, last), _, s in near if first <= level <= last)
     much, enough, whole, out = count(1), count(0) * share, sum(area.values()), set()
@@ -213,7 +214,7 @@ def finish(model, out, kept, ground, larger, took):
         colour, detail = (fold(p * known[..., None]) / np.maximum(share, 1e-9)[..., None] for p in (colour, detail))
         known = share > 0
     colour, detail = grown(colour, known)[::-1], grown(detail, known)[::-1]    # pictures begin at the top, Blender at the bottom
-    levels, left_out = [], lighter(kept["meshes"][0])
+    levels, left_out = [], lighter(kept["meshes"][0]) if model.lighter else set()
     for level in range(4):
         rows = []
         for (first, last), part, s in kept["meshes"][level // 2]:
