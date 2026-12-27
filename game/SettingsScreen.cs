@@ -232,9 +232,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         Label share = Menu.Words(place, "", 20, Menu.Ink, Look.Strong);
         share.CustomMinimumSize = new Vector2(62, 0);
         share.HorizontalAlignment = HorizontalAlignment.Right;
-        slider.ValueChanged += value => share.Text = moved(value);
+        slider.ValueChanged += value => share.Text = Shown(moved(value));
         slider.SetMeta("share", share);
-        if (written != "") share.Text = written;
+        if (written != "") share.Text = Shown(written);
         return slider;
     }
 

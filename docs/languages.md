@@ -128,7 +128,7 @@ Spanish is that of Latin America, Portuguese that of Brazil, Chinese is simplifi
 | settings | ajustes | opções | ayarlar | 设置 |
 | big weapons | superarmas | superarmas | süper silahlar | 超级武器 |
 | attack-move | avanzar atacando | avançar lutando | hücum | 攻击移动 |
-| wall | muro | muro | sur | 围墙 |
+| wall | muro | muro | duvar | 围墙 |
 | lay mines | colocar minas | colocar minas | mayın döşe | 布雷 |
 | escort, guard | escoltar, guardia | escoltar, guarda | eşlik et, nöbet | 护卫, 警戒 |
 | ally | aliado | aliado | müttefik | 盟友 |
@@ -142,4 +142,4 @@ The Chinese font has only the signs that the texts and the voices use. After a c
 - Spanish: "tú" on the screen beside "usted" from the announcer; words that differ from country to country ("computadora", "mouse"); Perforador (Beeline), Pez volador (Ricochet), Lumbre (Hearthlight), Cepo (Snare).
 - Portuguese: Lareira (Hearthlight), Laço (Snare), "Sem grana", and "{0} V, {1} D" for won and lost.
 - Turkish: "karne" for the record of the player is playful, "sicil" would be the dry word; Kuş Uçuşu (Beeline) may sound like an aircraft.
-- Chinese: "雷" for mines on land and in water; 水漂水翼艇 (Ricochet), 九连环战舰 (Ninelink), 兰吉母船 (Lenj, by its sound).
+- Chinese: "雷" for mines on land and in water; 九连环战舰 (Ninelink), 伦吉母船 (Lenj, by its sound).
