@@ -104,5 +104,5 @@ Keys count by their place, not by the letter that they write, so everything work
 
 **Still open**
 
-- The crews of ships, aircraft and foot soldiers have one set of voices for all countries. So they speak Standard Arabic for a player of Egypt too. The announcer, the Egyptian tank crews and the commander speak Egyptian.
+- Most crews have one set of voices for all countries, so they speak Standard Arabic for a player of Egypt too. The announcer, the crews of Egypt's own units and the commander speak Egyptian.
 - Names that the game suggests for a save stay in the language in which they were saved.
