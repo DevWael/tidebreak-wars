@@ -134,7 +134,6 @@ public partial class SelfTest
         HideWorld(battle);
         await Frames(4);
         Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
-        await Tap(Key.P);
 
         // ---- The goal ----
 
