@@ -639,8 +639,7 @@ public sealed partial class CreditsScreen : Control
         }
         Between();
         Part("book", T("Typeface"), "Barlow"); // no text
-        Text("By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
-        if (Language.Now.Fonts is { } letters) Text($"{letters}: The {letters} Project Authors (SIL Open Font License 1.1)."); // no text
+        Text(Language.Now.Fonts is { } letters ? $"By The Barlow Project Authors and The {letters} Project Authors (SIL Open Font License 1.1)." : "By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
         Between();
         Part("flag", T("Flags"), "Wikimedia Commons"); // no text
         Text(T("Drawings in the public domain."));
@@ -658,7 +657,7 @@ public sealed partial class CreditsScreen : Control
             Menu.Sign(row, icon, 30, Menu.Sea);
             Label tag = Menu.Tag(row, part, Menu.Gold, 21);
             tag.CustomMinimumSize = new Vector2(150, 0);
-            Menu.Heading(row, name, 30);
+            Menu.Heading(row, name, Menu.Tight && !Language.IsEnglish ? 23 : 30);
         }
 
         MarginContainer Inset(int above)

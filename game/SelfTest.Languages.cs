@@ -44,7 +44,7 @@ public partial class SelfTest
                     string[] wrong = [.. Outside().Distinct().Take(12)];
                     Check($"{tongue.English}: every text fits on the page {page}{(size == 4 ? " with the largest letters" : "")}", wrong.Length == 0 && Fits(), "\n     " + string.Join("\n     ", wrong));
                     if (page == "credits") Language.Around.IntersectWith(before); // names of works, people and licences
-                    if (size == 2) Shoot($"{tongue.Id}-{page}");
+                    Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 }
             }
             Video.Set(Setting.InterfaceSize, 2);
