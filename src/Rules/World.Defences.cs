@@ -27,6 +27,7 @@ public sealed partial class World
         _hasLanders |= type.Grounded >= 0;
         _hasBroods |= type.Brood >= 0;
         _hasLifters |= type.Lifts > 0;
+        _hasTransports |= type.Seats > 0;
     }
 
     /// <summary>It stands there with power and nothing has stopped it.</summary>

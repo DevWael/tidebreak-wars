@@ -117,6 +117,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
 | **Hammerhead** | 1,000 | 17 s | 520 air | 17 m/s | 95 m | Airfield | — |
 | **Cloudbreaker** | 3,000 | 30 s | 1,200 air | 16 m/s | 110 m | Airfield | — |
+| **Haversack** | 800 | 14 s | 520 air | 20 m/s | 90 m | Airfield | — |
 
 - **Gull Drone.** Small scout drone. It sees far and finds hidden units. No weapon.
   - F, Full Sweep: Sees further and finds hidden units for 8 seconds.
@@ -152,6 +153,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Soldiers, vehicles, buildings.
   - Weak against: Fighters, anti-air.
   - Sea: Good against ships too.
+- **Haversack.** Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.
+  - Weak against: Turrets against aircraft, fighters.
 
 ### Ships
 
@@ -161,6 +164,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Moray** | 1,550 | 23 s | 1,400 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
 | **Coxswain** | 500 | 9 s | 560 hull | 13 m/s | 100 m | Naval Yard | — |
 | **Dovecote** | 1,900 | 27 s | 1,700 hull | 6.4 m/s | 115 m | Naval Yard | Radar Uplink |
+| **Drawbridge** | 800 | 14 s | 1,900 hull | 15 m/s | 85 m | Naval Yard | — |
 
 - **Lamplighter.** Warship with a long-range gun. It can also shoot at aircraft and find submarines.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
@@ -188,6 +192,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Soldiers, turrets, tanks.
   - Weak against: Splinter, submarines, anti-air.
   - Sea: Stay in deep water. It can attack from there at any time.
+- **Drawbridge.** Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.
+  - Weak against: Ships, turrets, aircraft.
+  - Sea: Sits on the ground when the water is gone.
 
 ### Buildings
 
@@ -376,6 +383,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
 | **Boar** | 1,500 | 22 s | 1,450 air | 11 m/s | 90 m | Airship Mast | — |
 | **Storm Glider** | 1,300 | 19 s | 640 air | 7.5 m/s | 85 m | Airship Mast | — |
+| **Humpback** | 1,000 | 16 s | 820 air | 15 m/s | 90 m | Airship Mast | — |
 
 - **Sparrow Drone.** Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
   - F, Full Sweep: Sees further and finds hidden units for 8 seconds.
@@ -406,6 +414,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, ships, groups of enemies.
   - Weak against: Anti-air, fighters, long guns.
   - Sea: Half again as strong over water.
+- **Humpback.** Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.
+  - Weak against: Turrets against aircraft, fighters.
 
 ### Ships
 
@@ -415,6 +425,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Splinter** | 520 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
 | **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
 | **Groundswell** | 2,800 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
+| **Oxcart** | 1,000 | 16 s | 2,700 hull | 12.5 m/s | 85 m | Dry Dock | — |
 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
   - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
@@ -440,6 +451,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Turrets, buildings, soldiers.
   - Weak against: Submarines, small boats, bombers.
   - Sea: Stay in deep water. It can shoot from there at any time.
+- **Oxcart.** Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.
+  - Weak against: Ships, turrets, aircraft.
+  - Sea: Sits on the ground when the water is gone.
 
 ### Buildings
 

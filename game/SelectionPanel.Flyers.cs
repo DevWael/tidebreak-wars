@@ -29,6 +29,7 @@ public partial class SelectionPanel
     {
         if (type.Brood >= 0) yield return (Language.IsEnglish ? $"{Battle.Match.World.Types[type.Brood].Name}s" : T(Battle.Match.World.Types[type.Brood].Name), // no text
                 T($"{type.BroodSize}, within {type.BroodReach / 1000} m"));
+        if (type.Seats > 0) yield return (T("Carries"), T($"{type.Seats} squads or {type.Seats / World.VehicleSeats} vehicles"));
         if (type.Lifts > 0) yield return (T("Lifts"), T("Small vehicles"));
         if (type.Circles > 0) yield return (T("Circles"), T($"{type.Circles / 1000} m around a place"));
         if (type.Pops) yield return (T("Hides"), T("Behind cliffs"));

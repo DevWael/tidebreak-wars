@@ -703,3 +703,17 @@ job: Small rocket boat from a Lenj. It stays near her and shoots at what comes c
 strong: Ships, tanks
 weak: Coxswain, soldiers, drones
 sea: Stops when the water is gone
+[drawbridge]
+job: Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.
+weak: Ships, turrets, aircraft
+sea: Sits on the ground when the water is gone
+[oxcart]
+job: Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.
+weak: Ships, turrets, aircraft
+sea: Sits on the ground when the water is gone
+[haversack]
+job: Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.
+weak: Turrets against aircraft, fighters
+[humpback]
+job: Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.
+weak: Turrets against aircraft, fighters
