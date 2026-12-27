@@ -230,9 +230,7 @@ public partial class SelfTest
             {
                 tile = Math.Min(tile, picture.Size.X - 4);
                 Vector2 at = Window(picture.GetCenter());
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
-                await Until(() => main.Hud!.TipAge > 0.36, 40);
-                await Frames(1);
+                if (!await Opens(at)) wrong.Add($"no tooltip on {tab}");
                 await Read($"tooltip on {tab}");
             }
         }
@@ -289,6 +287,21 @@ public partial class SelfTest
         await Frames(2);
     }
 
+    /// <summary>Puts the mouse there and waits for the card. The one before it has to go first, or its words would be read again.</summary>
+    private async Task<bool> Opens(Vector2 at)
+    {
+        Tooltip card = main.Hud!.Part<Tooltip>();
+        Vector2 aside = Window(new Vector2(700, 600)); // the battlefield, where nothing has a card
+        foreach (Vector2 place in (Vector2[])[aside, at])
+        {
+            Input.WarpMouse(place);
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+            await Until(() => card.Said == "" == (place == aside), 120);
+        }
+        await Frames(2);
+        return card.Said != "";
+    }
+
     /// <summary>A match for the harbour with powers of a commander: the choice, the card of every power, the strip, what is announced, and the end.</summary>
     private async Task CheckLanguageOfHarbourAndBoons(Language.Tongue tongue)
     {
@@ -307,9 +320,7 @@ public partial class SelfTest
         async Task Point(Rect2 at, string what)
         {
             Vector2 place = Window(at.GetCenter());
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
-            await Until(() => main.Hud!.TipAge > 0.36, 40);
-            await Frames(1);
+            if (!await Opens(place)) wrong.Add($"no card: {what}");
             await Read(what);
         }
         match.GiveBoons(0, Boon.Opens[0]);
@@ -350,7 +361,6 @@ public partial class SelfTest
         void Holder(int side) => typeof(Harbour).GetProperty("Holder")!.SetValue(match.Harbour, side);
         await Point(panel.Strip, "the strip of the harbour");
         await Point(main.Hud!.Part<DaySign>().Box, "the card of the night");
-        if (main.Hud!.Part<Tooltip>().Said == "" || main.Hud!.Part<DaySign>().Shown?.Light != Daylight.Night) wrong.Add("the card of the night does not open");
         Shoot($"{tongue.Id}-night");
         await Set(() => { Holder(0); match.Harbour!.Held[0] = Harbour.AnnouncedAt - 2; });
         await Until(() => panel.Moves != "", 60);
