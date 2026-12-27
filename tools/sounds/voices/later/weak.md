@@ -1,0 +1,40 @@
+# Voices that should become better
+
+The files are all right technically. These things are about how the people sound. The numbers are the middle pitch in Hz: measured, then wanted. A small difference is no fault as long as the person is always the same.
+
+## In every language
+
+- **Accents are too light.** The country of a speaker is often hard to hear. This was the main wish, so it comes first.
+- **Some speakers change between lines** and then sound like somebody else.
+- **Hatem Elgisrawy, the commander of Egypt, sounds too high** in Arabic, English and Portuguese: above 200 instead of 110.
+- **The tank crews of both unions are too high** in Arabic, English and Portuguese: 123 to 177 instead of 78 to 90.
+
+## Arabic
+
+- Pitch: announcers USA 123 (95), Russia 174 (145), China 182 (130), Egypt 239 (195), North Korea 182 (140), Iran 151 (105). Units tank 144 (90), Red tank 130 (78), pilot 146 (120), Germany 145 (115), Egypt 186 (130). Commanders USA 140 (175), France 211 (170), Russia 109 (90), Egypt 208 (110), North Korea 211 (180).
+- Words to listen to: `a_egypt_ship_aground0` (شَحَطِت), `a_egypt_sold0` (المبنى), `v_tank_select1` (ساخن), `v_redpilot_select1` (دافئ), `v_china_attack1` (واحدة), `v_usa_move0` (عُلِم), `v_france_attack2` (فوالا), `e_ukraine_victory0` (أتعبتَنا), `v_drone_retreat1`, `v_ship_move2`, `v_north-korea_retreat0`, `v_egypt_retreat1`.
+
+## English
+
+- Pitch: announcer Russia 169 (145). Units tank 177 (90), ship 134 (115), infantry 147 (125), Red soldiers 134 (110), Red tank 131 (78), USA 260 (195). Commanders France 205 (170), Ukraine 211 (165), Egypt 235 (110), Iran 198 (165).
+- Many announcers and some crews sound British instead of foreign. The announcer of Pakistan is very light.
+- The unit of the USA has another voice in its attack lines, and "Return to sender" sounds British.
+- Sea warnings sound too calm, above all France and Germany.
+
+## Portuguese (Brazil)
+
+- Pitch: announcers USA 145 (95), Russia 191 (145). Units tank 148 (90), ship 143 (115), pilot 142 (120), Red soldiers 137 (110), Red tank 123 (78), Germany 160 (115), Ukraine 188 (150), Egypt 235 (130). Commanders France 286 (170), Ukraine 200 (165), Egypt 252 (110), North Korea 213 (180).
+- The voice changes in `a_china_winning0`, `a_china_vent_taken1` and `v_germany_move0` to `2`.
+- Words to listen to: gêiser in `a_germany_vent_taken0` and `1`, submarino in `a_usa_submarine0`, `a_ukraine_submarine0` and `a_russia_submarine0`, and `a_egypt_air_lost0`, `a_china_captured0`, `v_germany_retreat1`, `v_drone_move4`, `v_iran_select0`, `v_north-korea_attack2`, `e_germany_greeting0`.
+
+## Turkish
+
+- 19 of 42 people are off their pitch. The announcers of the USA, France, Pakistan, Ukraine and Egypt, the unit of Russia and the commander of Ukraine change their voice between lines.
+- Several warnings say "Diktat" instead of "Dikkat". The Russian strike warning and the German and Ukrainian names need a check.
+- 79 files need a check of their words. The list is in `../results/tr/notes.txt`.
+
+## Chinese
+
+- The most complete pack: every person keeps the same voice, and all are on their pitch.
+- Made with another tool than the others. Its notes say that the accents are often lighter than asked.
+- `v_tank_retreat1` is unclear (倒挡 sounds like 道长).
