@@ -200,7 +200,7 @@ public sealed partial class Builder
         _looksAt = tick + 8 * Second;
         int[] ready = [.. _mine.Where(i => _world.TypeOf(i).Seats > 0 && _world.Health[i] > _world.TypeOf(i).Health * 60)];
         if (ready.Length == 0) return;
-        foreach (int i in ready) if (_world.Order[i] == OrderKind.None && Far(_world.CellOf(i), BerthOf(i)) > 50_000L * 50_000) GoHome(i);
+        foreach (int i in ready) if (_world.Order[i] == OrderKind.None && (_world.SeatsTaken(i) > 0 || Far(_world.CellOf(i), BerthOf(i)) > 50_000L * 50_000)) GoHome(i); // also with those whom it could not put ashore
         bool front = _mine.Any(i => _role[i] == Post.Attacker), sail = SeaLeft() > LoadsFor;
         int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, OnlyProtects: false } type && HitsGround(type) && _world.Aim[i] < 0 && _world.Health[i] > type.Health * 65 && Far(_world.CellOf(i), Base) < 170_000L * 170_000)];
         if (all < habits.Army) return;
@@ -256,20 +256,26 @@ public sealed partial class Builder
         foreach (int i in late) { _party.Remove(_world.IdOf(i)); (_role[i], _sentAt[i]) = (Post.Army, _world.Tick); Give(OrderKind.Move, Map.Front(_start), [i], cautious: true); }
         int[] ferries = [.. _ferries.Select(_world.SlotOf)];
         int strength = Strength(_party.Select(_world.SlotOf));
-        Mover by = _world.Kind[ferries[0]];
         if (strength < 2 || Guns(_shoreAt) * 5 > strength * 6) { EndLanding(); return; }
         foreach (int ferry in ferries)
         {
-            List<int> inside = _world.PassengersOf(ferry);
-            if (inside.Count == 0) { GoHome(ferry); continue; }
-            (int water, _) = LandingFor(_landing, inside.Exists(i => _world.Kind[i] == Mover.Land) ? Mover.Land : _world.Kind[inside[0]], by);
-            if (water < 0) { EndLanding(); return; }
-            Give(OrderKind.Move, water, [ferry]);
-            Then(OrderKind.Leave, -1, ferry);
-            Then(OrderKind.Move, BerthOf(ferry), ferry);
+            if (_world.SeatsTaken(ferry) == 0) GoHome(ferry);
+            else if (!SendOff(ferry)) { EndLanding(); return; }
         }
         Enter(Landing.Going);
         AttackFront();
+    }
+
+    /// <summary>There, everybody out, and home. False when it cannot put them ashore there.</summary>
+    private bool SendOff(int ferry)
+    {
+        List<int> inside = _world.PassengersOf(ferry);
+        (int water, _) = LandingFor(_landing, inside.Exists(i => _world.Kind[i] == Mover.Land) ? Mover.Land : _world.Kind[inside[0]], _world.Kind[ferry]);
+        if (water < 0) return false;
+        Give(OrderKind.Move, water, [ferry]);
+        Then(OrderKind.Leave, -1, ferry);
+        Then(OrderKind.Move, BerthOf(ferry), ferry);
+        return true;
     }
 
     /// <summary>At the same moment those who need no dry ground go for what is nearest, so that the enemy looks there.</summary>
@@ -291,7 +297,14 @@ public sealed partial class Builder
         if (party.Length == 0) { EndLanding(); return; }
         if (party.Any(_world.IsAboard))
         {
-            if (_world.Tick - _stagedAt < GoesFor) return;
+            if (_world.Tick - _stagedAt < GoesFor)
+            {
+                // A siren can have sent it away. And who is ashore already does not wait for the others.
+                foreach (int ferry in _ferries.Select(_world.SlotOf)) if (_world.SeatsTaken(ferry) > 0 && _world.Order[ferry] == OrderKind.None && !_world.IsMoving(ferry) && !SendOff(ferry)) GoHome(ferry);
+                int[] first = [.. party.Where(i => !_world.IsAboard(i) && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
+                if (first.Length > 0 && NextAshore(first, WorksWithin) is >= 0 and var near) Assault(first, near);
+                return;
+            }
             // The sea has gone, or something holds it up: home with those who are inside.
             foreach (int ferry in _ferries.Select(_world.SlotOf)) if (_world.SeatsTaken(ferry) > 0) GoHome(ferry);
             Enter(Landing.Back);

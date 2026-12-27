@@ -18,7 +18,7 @@ public sealed partial class Snapshot
 
     private const float LoadsAt = 2.4f; // m over the ground
 
-    private void ReadTransports(World world, bool all)
+    private void ReadTransports(World world)
     {
         for (int i = 0; i < Count; i++)
         {
@@ -29,7 +29,6 @@ public sealed partial class Snapshot
                 // Also when everything is shown: nobody stands in the water under a ship.
                 Alive[i] = false;
                 Ferry[i] = world.LifterOf(i);
-                if (Team[i] == _own && !all) Army[_own]++;
                 continue;
             }
             if (!Alive[i] || world.TypeOf(i).Seats == 0) { Cargo[i] = Coming[i] = 0; Loads[i] = LetsOut[i] = false; continue; }

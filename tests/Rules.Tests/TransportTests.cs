@@ -192,4 +192,45 @@ public class TransportTests
         Assert.Equal(OrderKind.None, _world.Order[men[1]]);
         Assert.True(_world.Alive[men[1]]);
     }
+
+    [Fact]
+    public void A_weapon_that_hits_all_around_hits_the_transport_and_not_those_inside()
+    {
+        int ship = Put("drawbridge", 0, Map.Harbour(0));
+        int[] men = Many("riflemen", 3);
+        Order(OrderKind.Enter, men, target: ship);
+        Until(() => Inside(men), 60 * Second);
+        foreach (int i in (int[])[ship, .. men]) _world.Harm(i, 50_000);
+        Assert.Equal(_world.TypeOf(ship).Health * 100 - 50_000, _world.Health[ship]);
+        Assert.All(men, i => Assert.True(_world.Alive[i] && _world.Health[i] == _world.TypeOf(i).Health * 100));
+    }
+
+    [Fact]
+    public void What_is_planned_behind_the_loading_waits_until_all_are_in()
+    {
+        int ship = Put("drawbridge", 0, Map.Harbour(0));
+        int[] men = Many("riflemen", 6);
+        (int water, int shore) = _world.LandingAt(Home(1), Map.Harbour(0), Mover.Foot, 150_000);
+        Order(OrderKind.Enter, men, target: ship);
+        Order(OrderKind.Move, [ship], water, queue: true);
+        Order(OrderKind.Leave, [ship], queue: true);
+        Until(() => Inside(men), 60 * Second);
+        Assert.True(Inside(men));
+        Until(() => !men.Any(_world.IsAboard), 150 * Second);
+        Run(4 * Second);
+        Assert.All(men, i => Assert.InRange(Far(i, shore), 0, 45));
+    }
+
+    [Fact]
+    public void Out_also_stops_those_who_are_still_on_their_way_in()
+    {
+        int ship = Put("drawbridge", 0, Map.Harbour(0));
+        int[] men = [.. Many("riflemen", 2), Put("riflemen", 0, Home(0) - 40 * Map.Width)];
+        Order(OrderKind.Enter, men, target: ship);
+        Until(() => men.Count(_world.IsAboard) == 1, 60 * Second);
+        Order(OrderKind.Leave, [ship]);
+        Run(25 * Second);
+        Assert.DoesNotContain(men, _world.IsAboard);
+        Assert.All(men, i => Assert.Equal(OrderKind.None, _world.Order[i]));
+    }
 }

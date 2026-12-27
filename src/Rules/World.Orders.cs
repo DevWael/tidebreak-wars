@@ -33,7 +33,7 @@ public sealed partial class World
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
-            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i))];
+            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !IsAwaited(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (int i in units) _mendFrom[i] = 0;
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
@@ -200,7 +200,7 @@ public sealed partial class World
     {
         _later[i] = -1; // what waited for the tide is over
         if (_ward[i] != 0 || IsOnPatrol(i) && TakeNextLeg(i)) return true;
-        if (_plan[i].Count == 0) return false;
+        if (_plan[i].Count == 0 || IsAwaited(i)) return false;
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);

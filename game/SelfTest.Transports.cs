@@ -88,7 +88,10 @@ public partial class SelfTest
         Choose(heli);
         await Frames(4);
         Shoot("transports-card");
+        await Tap(Key.V);
         await Tap(Key.X);
+        Check("while planning, out is a step of the plan", battle.Planning && battle.LastOrder is { Kind: OrderKind.Leave, Queue: true } && men.All(world.IsAboard), $"{battle.LastOrder}");
+        await Tap(Key.V);
         await Skip(6);
         Check("and lets them out again", !men.Any(world.IsAboard) && men.All(i => world.Alive[i]), $"{men.Count(world.IsAboard)} inside");
 

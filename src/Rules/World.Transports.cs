@@ -14,6 +14,7 @@ public sealed partial class World
     private const int HighestBank = 3_000;                  // mm above the water: higher than that nobody gets from a ship to the shore
     private const int ShoreSearch = 90, OutSearch = 45;     // cells around it: for a place to fetch somebody, and for one to let him out
     private const int WaitsAtShore = 60 * Tide.TicksPerSecond; // so long somebody waits for a transport that does not come
+    private const int WaitsForThem = 90 * Tide.TicksPerSecond; // and so long the plan of a transport waits for somebody on his way
 
     private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when
     private readonly int[] _letsOut;                        // of a transport that lets everybody out: the tick in which that began, plus 1, or 0
@@ -80,7 +81,7 @@ public sealed partial class World
     private void Board(int[] units, int transport)
     {
         if (transport < 0 || TypeOf(transport).Seats == 0) return;
-        int[] fit = [.. units.Where(i => i != transport && Player[i] == Player[transport] && SeatsFor(TypeOf(transport), TypeOf(i)) > 0 && !IsCopy(i))];
+        int[] fit = [.. units.Where(i => i != transport && Player[i] == Player[transport] && SeatsFor(TypeOf(transport), TypeOf(i)) > 0 && !IsCopy(i) && !IsCharmed(i))]; // a guest could go back to his own side in there
         if (fit.Length == 0) return;
         bool free = Order[transport] == OrderKind.None && !IsMoving(transport) && _plan[transport].Count == 0 && !HasStanding(transport);
         _letsOut[transport] = 0;
@@ -149,6 +150,7 @@ public sealed partial class World
                     int cx = x + dx * turned, cy = y + dy * turned, shore = cy * Map.Width + cx;
                     if ((uint)cx >= (uint)Map.Wide || (uint)cy >= (uint)Map.High || Map.Region(Kind[i], shore) != land || !StandsAt(Kind[i], shore)) continue;
                     long way = Numbers.Sqrt(Map.Between(here, shore)) + (long)Numbers.Sqrt(Map.Between(CellOf(ship), shore)) * 2 / 3;
+                    if (Kind[i] == Mover.Land && !Map.NeverCloses(Mover.Land, shore)) way += 60_000; // a tank that waits there would run from the sea
                     if (way >= least || WaterBeside(ship, region, shore) is not (>= 0 and var water)) continue;
                     (least, best) = (way, (water, shore));
                 }
@@ -195,7 +197,29 @@ public sealed partial class World
     // ---- Out ----
 
     /// <summary>Lets everybody out: here, or on the way as soon as there is ground. When it has nothing to do and there is no ground here, it goes to the nearest.</summary>
-    private void LetOut(int transport) { if (PassengersOf(transport).Count > 0) _letsOut[transport] = Tick + 1; }
+    private void LetOut(int transport)
+    {
+        if (PassengersOf(transport).Count == 0) return;
+        _letsOut[transport] = Tick + 1;
+        // Who is still on his way to it stops.
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i] || _boards[i] != IdOf(transport) + 1) continue;
+            _boards[i] = 0;
+            if (Order[i] != OrderKind.Enter) continue;
+            Halt(i);
+            NextWaypoint(i);
+        }
+    }
+
+    /// <summary>Somebody is on his way into it. What is planned for the transport after that waits for him, but not for ever.</summary>
+    private bool IsAwaited(int transport)
+    {
+        if (!_hasTransports || TypeOf(transport).Seats == 0) return false;
+        int id = IdOf(transport) + 1;
+        for (int i = 0; i < Count; i++) if (_boards[i] == id && Alive[i] && BoardsOf(i) == transport && Tick - _boardsSince[i] < WaitsForThem) return true;
+        return false;
+    }
 
     /// <summary>The same as a step of a plan: it stays until all are out.</summary>
     private bool BeginLetOut(int transport)
@@ -303,13 +327,14 @@ public sealed partial class World
             if (!Alive[i]) continue;
             if (_boards[i] != 0) Approach(i);
             if (_letsOut[i] != 0) Unload(i);
+            if (_plan[i].Count > 0 && Order[i] == OrderKind.None && TypeOf(i).Seats > 0 && !IsMoving(i) && !IsAwaited(i)) NextWaypoint(i);
         }
     }
 
     private void Approach(int i)
     {
         int transport = BoardsOf(i);
-        if (transport < 0 || Player[transport] != Player[i] || SeatsTaken(transport, but: i) + SeatsFor(TypeOf(transport), TypeOf(i)) > TypeOf(transport).Seats || Tick - _boardsSince[i] > WaitsAtShore && !IsMoving(i) && !_queued[i])
+        if (transport < 0 || Player[transport] != Player[i] || IsCharmed(i) || SeatsTaken(transport, but: i) + SeatsFor(TypeOf(transport), TypeOf(i)) > TypeOf(transport).Seats || Tick - _boardsSince[i] > WaitsAtShore && !IsMoving(i) && !_queued[i])
         {
             _boards[i] = 0;
             if (Order[i] != OrderKind.Enter) return;

@@ -231,7 +231,7 @@ public sealed class TeamView
     {
         for (int i = 0; i < _world.Count; i++)
         {
-            if (_world.Team[i] != Team || !_world.Alive[i]) continue;
+            if (_world.Team[i] != Team || !_world.Alive[i] || _world.IsAboard(i)) continue;
             long dx = _world.X[i] - x, dy = _world.Y[i] - y, sight = _world.TypeOf(i).Sight;
             if (dx * dx + dy * dy < sight * sight) return true;
         }
