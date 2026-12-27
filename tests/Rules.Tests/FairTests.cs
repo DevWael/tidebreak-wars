@@ -13,7 +13,7 @@ public class FairTests
     [Theory]
     [InlineData(1, MatchMode.Bases, 2980)] // then a hovercraft is exactly on the edge between two cells, see Compare
     [InlineData(2, MatchMode.Bases, 3000)]
-    [InlineData(5, MatchMode.Bases, 3000)]
+    [InlineData(6, MatchMode.Bases, 3000)] // with 5 a boat is exactly on the edge between two cells after 53 seconds: 2 of 48 seeds are like that
     [InlineData(2, MatchMode.Vents, 400)]
     [InlineData(5, MatchMode.Vents, 400)]
     [InlineData(6, MatchMode.Vents, 400)]

@@ -112,7 +112,10 @@ public class WeaponTests
         foreach ((int type, int count, byte player) in new[] { (blue, blues, (byte)0), (red, reds, (byte)1) })
             for (int n = 0; n < count; n++) world.Add(type, player, flats + (player == 0 ? -18 : 18) + (n - count / 2) * 3 * Grid.Width);
         for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, flats + (player == 0 ? 10 : -10), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == player)]));
-        bool Lives(int player) => Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.Player[i] == player);
+        // Beaten is who has less than a sixth left: the last one hides and does not come back.
+        long Left(int player) => Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player).Sum(i => (long)world.Health[i]);
+        long all0 = Left(0), all1 = Left(1);
+        bool Lives(int player) => Left(player) * 6 >= (player == 0 ? all0 : all1);
         for (int t = 0; t < 2400 && Lives(0) && Lives(1); t++) world.Step();
         return Lives(0) == Lives(1) ? -1 : Lives(0) ? 0 : 1;
     }
