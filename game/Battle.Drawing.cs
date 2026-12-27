@@ -383,6 +383,7 @@ public partial class Battle
         _walls.Show(Now, level, delta, _effects, _sounds);
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
+        DrawGround(level, delta);
         _effects.Draw(delta);
         DrawNight(level);
 

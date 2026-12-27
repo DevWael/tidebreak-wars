@@ -221,6 +221,7 @@ public partial class Battle
         [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
         [(typeof(Battle), "_weather")] = "the weather follows from the match and its tick", [(typeof(Battle), "_night")] = "the hour follows from the tick", [(typeof(Battle), "_homes")] = Again, [(typeof(Battle), "_blinked")] = Short,
         [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
+        [(typeof(Battle), "Scars")] = "the ground is made again without its craters, and soon there are new ones", [(typeof(Battle), "WaterMarks")] = Short, [(typeof(Battle), "_jolt")] = Short,
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,
