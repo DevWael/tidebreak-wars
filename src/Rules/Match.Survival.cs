@@ -343,7 +343,7 @@ public sealed partial class Match
             // The same for all parts of a wave, so it is measured once. Ships differ in how far they shoot.
             var key = (target, type.Mover, type.Mover == Mover.Ship ? type.Index : -1);
             if (!_measuredWays.TryGetValue(key, out var way)) _measuredWays[key] = way = StepsTo(type, target, start, 260);
-            bool boat = kind == WaveKind.Sea && type.Mover == Mover.Hover;
+            bool boat = kind == WaveKind.Sea; // ships too: they float where tanks still wade
             // For each side the place whose way is nearest to the wanted length.
             var off = new int[8];
             Array.Fill(off, int.MaxValue);
