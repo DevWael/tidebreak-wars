@@ -23,8 +23,8 @@ public partial class Battle
     {
         if (Pending != null || HoverUnit < 0 || Boarding(HoverUnit) is not { Length: > 0 } units) return null;
         UnitType type = Match.World.Types[Now.Type[HoverUnit]];
-        if (units.All(i => Now.Boards[i] == HoverUnit)) return null; // they are on their way
-        int room = RoomIn(HoverUnit);
+        // Those who are on their way have their places already.
+        int room = RoomIn(HoverUnit) + units.Where(i => Now.Boards[i] == HoverUnit).Sum(i => World.SeatsFor(type, Match.World.Types[Now.Type[i]]));
         return units.All(i => World.SeatsFor(type, Match.World.Types[Now.Type[i]]) > room) ? (T("Full", "house"), false) : (T($"Go in: room for {room}"), true);
     }
 

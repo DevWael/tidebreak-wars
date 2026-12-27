@@ -35,6 +35,7 @@ public partial class SelfTest
         await Click(On(ship), MouseButton.Right);
         await Frames(3);
         Check("one right-click sends them in", party.All(i => world.Order[i] == OrderKind.Enter), string.Join(" ", party.Select(i => world.Order[i])));
+        Check("on their way the mouse still says the same", advice.Said == "Go in: room for 8", $"'{advice.Said}'");
         await Tap(Key.Key5, ctrl: true);
         for (int n = 0; n < 30 && !party.Any(world.IsAboard); n++) await Skip(1);
         Look(ship, 80);
