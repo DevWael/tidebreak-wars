@@ -16,8 +16,8 @@ public partial class SelfTest
             Check($"{country.Id}: every line has the voice of the country", strange.Length == 0, string.Join(" ", strange));
             string[] odd = [.. lines.SelectMany(l => l.Files).Where(f => Sounds.Load(f) is not AudioStreamOggVorbis { Loop: false } sound || sound.GetLength() is < 0.2 or > 5.5)];
             Check($"{country.Id}: they are short and do not repeat", odd.Length == 0, string.Join(" ", odd));
-            double[] heard = [.. lines.SelectMany(l => l.Files).Select(f => Cuts.EndOf(f, Sounds.Load(f).GetLength()))];
-            Check($"{country.Id}: what is heard of them takes two seconds on average", heard.Average() < 2.1, $"{heard.Average():F2} s, the longest {heard.Max():F1} s");
+            double[] heard = [.. lines.SelectMany(l => l.Files).Select(f => Sounds.Load(f).GetLength())];
+            Check($"{country.Id}: they take less than two seconds on average", heard.Average() < 2, $"{heard.Average():F2} s, the longest {heard.Max():F1} s");
         }
         string Fallback(string name) => string.Join(' ', Voices.FilesFor("atlantis", Narrator.Of(name)));
         Check("without a file of the country the old voice speaks", Fallback("welcome") == "a_welcome" && Fallback("vent_lost") == "a_vent_lost0 a_vent_lost1" && Voices.FilesFor("", Narrator.Of("flood")) is ["a_flood"]);
@@ -32,7 +32,7 @@ public partial class SelfTest
         async Task Watch(Func<bool> ready, int frames) => await Until(() => { both |= voices.IsSpeaking && battle.Commanders.Speaks != "" && !battle.Paused; return ready(); }, frames);
         string Heard() => string.Join(' ', voices.Said.Select(s => s.File));
         await Watch(() => voices.Said.Count > 0 && !voices.IsAnnouncing, 1500);
-        Check("the narrator of Germany greets, with two words", Heard() == "a_germany_welcome0" && Cuts.EndOf("a_germany_welcome0", Sounds.Load("a_germany_welcome0").GetLength()) < 2.5, Heard());
+        Check("the narrator of Germany greets, with two words", Heard() == "a_germany_welcome0" && Sounds.Load("a_germany_welcome0").GetLength() < 2.5, Heard());
 
         // Answers to clicks.
         World world = battle.Match.World;

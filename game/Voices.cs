@@ -37,7 +37,7 @@ public partial class Voices : Node
     public bool IsSpeaking => Rehearses ? _clock < _until : _control.Playing;
     /// <summary>Development only: time runs faster than the sound, so the length of each line is counted instead.</summary>
     public bool Rehearses { get; set; }
-    private double _until, _ends; // when he falls silent, and after how many seconds of the file
+    private double _until; // when he falls silent
     /// <summary>What was asked to be announced so far, also when it was dropped, and the files that were played with their second. For the tests.</summary>
     public List<string> Asked { get; } = [];
     public List<(double At, string Name, string File)> Said { get; } = [];
@@ -112,13 +112,11 @@ public partial class Voices : Node
         _clock += delta;
         Narrator.Few = !Settings.AnnouncerSaysAll;
         if (_crew.Playing && (IsSpeaking || CommanderSpeaks)) _crew.Stop();
-        if (_control.Playing && _control.GetPlaybackPosition() + AudioServer.GetTimeSinceLastMix() >= _ends) _control.Stop(); // the engine fades it out
         if (Narrator.Next(delta, IsSpeaking, CommanderSpeaks) is not { } what) return;
         (string File, AudioStream Sound)[] ways = _news[what.Name];
         (string file, AudioStream sound) = ways[Narrator.Way(what.Name, ways.Length)];
         Said.Add((Narrator.Memory.Clock, what.Name, file));
-        _ends = Cuts.EndOf(file, sound.GetLength());
-        if (Rehearses) { _until = _clock + _ends; return; }
+        if (Rehearses) { _until = _clock + sound.GetLength(); return; }
         _crew.Stop();
         _control.Stream = sound;
         _control.Play();

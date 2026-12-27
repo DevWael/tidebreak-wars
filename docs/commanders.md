@@ -50,5 +50,5 @@ Gameplay, "Enemy commanders": voice and text, text only, or off. Off also takes 
 
 ## What is open
 
-- The voice of Egypt, which is only written until then, and all portraits.
+- The voice of Egypt has its greeting, defeat and victory; its other lines are only written. All portraits.
 - How the computer plays does not follow the temper of its commander yet.
