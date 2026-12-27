@@ -362,7 +362,7 @@ public sealed partial class SetupScreen : Control
         _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
-        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
+        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : MatchChoice.HasGold ? "Vents, gold and oil" : "Income from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
         _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
     }

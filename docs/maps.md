@@ -164,6 +164,8 @@ For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` re
 | `wet` | More sea or more land than usual, on purpose |
 | `practice` | Only for tests; the player cannot choose it |
 
+Gold is not in the file. The seed lays it out on every map with more than two start places, fair for all: see "Gold and oil" in [rules.md](rules.md). Look at a new map with `dotnet run -c Release --project src/SpeedTest -- gold 8 map="NAME"`.
+
 A start place: `{"land": [x, y], "sea": [x, y], "harbour": [x, y], "front": [x, y], "landReach": 40, "seaReach": 40}`. `land` is the middle of the high ground where the command structure stands, `sea` where ships start, `harbour` the middle of the water where a yard fits, `front` the side towards the enemies (turrets and new units go there), and the two reaches say how far base and harbour go from their middles, in cells. What the ground around them must offer is in [the rules](rules.md#what-a-map-for-bases-needs).
 
 **Groups with two starts** stay as they are: each group is a pair, `"places": [[place of side 0, place of side 1], ...]`, and the seed chooses one of the pairs. One place instead of two is a vent in the middle.

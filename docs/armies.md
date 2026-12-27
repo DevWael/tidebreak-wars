@@ -41,6 +41,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Skiff Lancer** | 700 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Lightkeeper** | 850 | 13 s | 520 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
 | **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
+| **Gold Runner** | 600 | 12 s | 700 light | 10.5 m/s | 55 m | War Hangar | Gold Refinery |
 
 - **Halberd.** Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -60,6 +61,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Base Carrier.** A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
   - Beware: Everything that shoots. It has no gun and is slow, so send guards with it.
   - Ebb: Its time to travel. It crosses the flats and wades through shallow water. Flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+- **Gold Runner.** Fetches gold by itself and brings it to a gold refinery. Fast and light. Drives home when it is shot at.
+  - Beware: Everything that shoots. Its wreck leaves gold for whoever comes.
+  - Ebb: Reaches the gold on the flats. Flood: Leaves the flats in time and works on dry land.
 
 ### Aircraft
 
@@ -126,6 +130,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Radar Uplink** | 1,000 | 25 s | 1,800 heavy | — | 120 m | Harbour Command | War Hangar |
 | **Barracks** | 500 | 15 s | 1,800 heavy | — | 60 m | Harbour Command | Fusion Plant |
 | **Airfield** | 1,500 | 30 s | 2,400 heavy | — | 90 m | Harbour Command | Radar Uplink |
+| **Gold Refinery** | 1,500 | 22 s | 2,200 heavy | — | 60 m | Harbour Command | Fusion Plant |
+| **Oil Refinery** | 1,300 | 24 s | 1,500 heavy | — | 60 m | Harbour Command | Fusion Plant |
 
 - **Harbour Command.** The heart of the base. Makes buildings and earns a little.
   - Beware: Engineers when it is nearly lost.
@@ -143,6 +149,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Tanks at its door.
 - **Airfield.** Makes jets. Three of them have a place here, where they land, load and are repaired.
   - Beware: Jets on the ground burn with it.
+- **Gold Refinery.** Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+- **Oil Refinery.** Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
 
 ### Defences
 
@@ -211,6 +219,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
 | **Crawling Bastion** | 3,500 | 65 s | 3,800 heavy | 4 m/s | 55 m | Foundry | — |
+| **Gold Crawler** | 750 | 15 s | 1,300 heavy | 7.2 m/s | 55 m | Foundry | Gold Smelter |
 
 - **Mule.** Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
   - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
@@ -234,6 +243,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Crawling Bastion.** A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
   - Beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
   - Ebb: Its time to travel. It crosses the flats and wades through shallow water. Flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+- **Gold Crawler.** Fetches gold by itself and brings it to a gold smelter. Slow, with armour and a small gun against raiders.
+  - Machine gun: 16 bullet every 0.7 s, 38 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
+  - Beware: Tanks and missile teams. Its wreck leaves gold for whoever comes.
+  - Ebb: Reaches the gold on the flats. Flood: Leaves the flats in time and works on dry land.
 
 ### Aircraft
 
@@ -289,6 +302,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Dry Dock** | 1,550 | 30 s | 3,500 hull | — | 60 m | Command Bastion | Heat Plant |
 | **Tech Works** | 1,050 | 26 s | 2,400 heavy | — | 100 m | Command Bastion | Foundry |
 | **Airship Mast** | 1,300 | 28 s | 2,400 heavy | — | 100 m | Command Bastion | Tech Works |
+| **Gold Smelter** | 1,500 | 24 s | 2,800 heavy | — | 60 m | Command Bastion | Heat Plant |
+| **Oil Works** | 1,300 | 26 s | 1,900 heavy | — | 60 m | Command Bastion | Heat Plant |
 
 - **Command Bastion.** The heart of a Soviet base. Tougher than anything NATO builds. Makes buildings and earns a little.
   - Beware: Engineers when it is nearly lost.
@@ -306,6 +321,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Losing it stops what needs it.
 - **Airship Mast.** Launches swarms of drones, fighters and the Iron Zeppelin. Two fighters have a place beside it, where they land, load and are repaired.
   - Beware: It is tall, and everybody sees it.
+- **Gold Smelter.** Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+- **Oil Works.** Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
 
 ### Defences
 
