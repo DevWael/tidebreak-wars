@@ -45,7 +45,7 @@ public sealed partial class Builder
         switch (upgrade.Gift)
         {
             case Gift.Arc when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 3) / 4) / 100; break;
-            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) * 2 / 5) / 100; break;
+            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) * 3 / 11) / 100; break;
             case Gift.Fire when ours != null && enemy.Mover is not (Mover.Air or Mover.Ship or Mover.Fixed): gain += Beats(upgrade.Gun!) * 2 / 3; break; // several burn the same ground, and not everybody stays in it
             case Gift.Wing: gain += Beats(upgrade.Gun!) * upgrade.Gun!.HitChance / 135; break;
             case Gift.Pack: loss = loss * 100 / (100 + 4 * upgrade.Amount * upgrade.Percent / (100 - upgrade.Percent)); break;

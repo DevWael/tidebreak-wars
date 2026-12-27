@@ -173,6 +173,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, "lock", new Vector2(box.End.X - 14, box.Position.Y + 14), 18, new Color(Ink, 0.8f));
         }
         if (has) PaintTick(picture);
+        else if (type.Upgrade != null && can && count == 0)
+        {
+            // So that nobody takes it for one more unit.
+            Vector2 corner = new(box.End.X - 14, box.Position.Y + 14);
+            DrawCircle(corner, 11, new Color(Dark, 0.85f), true, -1, true);
+            Icon(this, "rise", corner, 17, Good);
+        }
         // Name and price.
         int letters = 16;
         while (letters > (Language.IsEnglish ? 12 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;

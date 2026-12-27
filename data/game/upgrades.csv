@@ -10,7 +10,7 @@ marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,800,3000
 repair-arms,Repair Arms,germany,vehicles,,arms,0,80,0,0,,,1000,30000,radar-uplink tech-works,Vehicles repair themselves all the time and also in battle
 salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle is 45% slower and takes 15% more damage
 dust-wheels,Dust Wheels,ukraine,vehicles,light,dust,28,0,0,0,,,1000,30000,radar-uplink tech-works,Light vehicles raise dust: 28% of shots at them miss
-shock-shells,Shock Shells,russia,vehicles,heavy armed,shock,55,0,7,0,,,1000,30000,radar-uplink tech-works,Shots of tanks hurt every enemy within 7 m of the target
+shock-shells,Shock Shells,russia,vehicles,heavy armed,shock,55,0,7,0,,,900,30000,radar-uplink tech-works,Shots of tanks hurt every enemy within 7 m of the target
 spare-parts,Spare Parts,china,vehicles,,parts,28,0,0,0,,,1000,30000,radar-uplink tech-works,A lost vehicle gives 28% of its price back
 sun-dishes,Sun Dishes,egypt,vehicles,armed,marks,0,0,0,0,dazzled,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle shoots 40% slower
 leaf-nets,Leaf Nets,north-korea,vehicles,,nets,80,0,26,0,,,800,30000,radar-uplink tech-works,Vehicles that stand still are hard to see. First shot: +80% damage
