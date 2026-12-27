@@ -145,7 +145,8 @@ public sealed partial class Match
         foreach (Call call in _calls)
             if (call.To == viewer && call.Shown >= 0 && World.Tick - call.Shown < RingLasts)
                 into.Add(new AllyMark(call.From, MarkKind.Asks, call.Cell, -1, -1, call.Shown));
-        foreach (Builder builder in _builders) if (builder.MarkFor(viewer) is { } mark) into.Add(mark);
+        // Who asks has only his ring as long as it can be seen, also when he has set off himself.
+        foreach (Builder builder in _builders) if (builder.MarkFor(viewer) is { } mark && !into.Exists(m => m.Player == mark.Player && m.Kind == MarkKind.Asks && Map.Between(m.Cell, mark.Cell) < AtCore)) into.Add(mark);
     }
 
     // Only what orders and rules have brought about counts here: a match that is played again from its orders has no computers who think.
