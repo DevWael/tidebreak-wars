@@ -188,21 +188,21 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private string? Kind(SaveEntry save) => _refused.ContainsKey(save.File) ? T("Cannot be loaded") : save.Trouble switch { SaveTrouble.OtherVersion => T("Other version"), SaveTrouble.None => null, _ => T("Damaged") } ?? (save.Ended ? T("Played to its end") : save.Head?.Kind switch { SaveKind.Quick => T("Quick"), SaveKind.Auto => T("Auto"), _ => null });
 
-    private static void Flag(HBoxContainer into, string? country, Vector2 size)
+    internal static void Flag(HBoxContainer into, string? country, Vector2 size)
     {
         Control flag = Nation.Find(country) is { } nation ? new PauseScreen.FlagFrame(nation) : new Control { MouseFilter = MouseFilterEnum.Ignore };
         flag.CustomMinimumSize = size;
         into.AddChild(flag);
     }
 
-    private static SavedPlace? Enemy(SaveHead head) => head.Players.FirstOrDefault(p => p.Side != head.Players[head.Me].Side);
-    private static SavedPlace[] Enemies(SaveHead head) => [.. head.Players.Where(p => p.Side != head.Players[head.Me].Side)];
+    internal static SavedPlace? Enemy(SaveHead head) => head.Players.FirstOrDefault(p => p.Side != head.Players[head.Me].Side);
+    internal static SavedPlace[] Enemies(SaveHead head) => [.. head.Players.Where(p => p.Side != head.Players[head.Me].Side)];
 
     /// <summary>The colour that he has in the match, with the switch of the settings too.</summary>
-    private static Color Shade(int? chosen, int plain) => Game.Sides.Ink(Game.Sides.Shade(Settings.Has(Habit.PlainSides) ? plain : chosen ?? plain));
+    internal static Color Shade(int? chosen, int plain) => Game.Sides.Ink(Game.Sides.Shade(Settings.Has(Habit.PlainSides) ? plain : chosen ?? plain));
 
     /// <summary>Who plays against whom: "Egypt vs Russia", or "Egypt and 1 ally vs 6 enemies".</summary>
-    private static string Sides(SaveHead head)
+    internal static string Sides(SaveHead head)
     {
         SavedPlace[] enemies = Enemies(head);
         int allies = head.Players.Length - enemies.Length - 1;
@@ -211,7 +211,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         return enemies.Length == 0 ? own : enemies.Length == 1 ? T($"{own} vs {RecordScreen.NameOf(0, enemies[0].Country ?? "")}") : P(enemies.Length, $"{own} vs {enemies.Length} enemies", $"{own} vs {enemies.Length} enemies");
     }
 
-    private static string Levels(SaveHead head)
+    internal static string Levels(SaveHead head)
     {
         SavedPlace[] enemies = Enemies(head);
         string?[] levels = [.. enemies.Select(e => e.Computer).Where(l => l != null).Distinct().OrderBy(l => Array.IndexOf(Enum.GetNames<BotLevel>(), l))];

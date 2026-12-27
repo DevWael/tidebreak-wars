@@ -40,6 +40,13 @@ public sealed class Trails
         Texture.CreateFromImages([.. Enumerable.Repeat(empty, all)]);
     }
 
+    /// <summary>Everything is as if nobody had ever been there.</summary>
+    public void Clear()
+    {
+        for (int n = 0; n < _marks.Length; n++) if (_marks[n] is { } marks) { Array.Clear(marks); _changed[n] = true; }
+        Array.Clear(_last);
+    }
+
     /// <summary>The marks of a square. The first mark on it makes them.</summary>
     private byte[] Marks(int square)
     {
