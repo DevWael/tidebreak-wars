@@ -51,6 +51,8 @@ public partial class Battle
         if (type.Charms > 0) yield return type.Charms / 1000f;
         if (type.Cheer != null) yield return type.CheerReach / 1000f;
         if (type.Screen > 0) yield return type.Screen / 1000f;
+        if (type.Tends > 0) yield return type.Tends / 1000f;
+        if (type.Joins > 0) yield return type.Joins / 1000f;
         if (type.Ability.Effect is Effect.Decoys or Effect.Storm) yield return type.Ability.Radius / 1000f;
     }
 
