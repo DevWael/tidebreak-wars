@@ -159,7 +159,7 @@ public sealed partial class World
         if (loss == 0 || _reload[i] < 4 * Tide.TicksPerSecond && loss * _caution / 1000 < gain * 3 / 2) return false;
         for (int n = 0; n < _seenCount; n++)
         {
-            if (!Beyond(CellOf(i), X[_seen[n]], Y[_seen[n]], FindsWithin(_seen[n], i, TypeOf(i).Dives) / 2 + 3000L)) return false;
+            if (!Beyond(CellOf(i), X[_seen[n]], Y[_seen[n]], FindsWithin(_seen[n], i, TypeOf(i).Dives * Gloom.Finds / 100) / 2 + 3000L)) return false;
         }
         return true;
     }

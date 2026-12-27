@@ -42,6 +42,7 @@ public sealed partial class World
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
         bool waited = TypeOf(i).Ambush > 0 && IsLying(i);
         int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? Kind[i] == Mover.Air ? Toll.Aircraft : 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy) + (waited ? TypeOf(i).Ambush : 0)) / 100; // one drone does as much as the one before
+        if (Day.Choice != DayChoice.Day) { power = power * (enemy >= 0 ? AimInDark(i, enemy) : AimInDark(i, x, y)) / 100; _flashAt[i] = Tick; }
         if (TypeOf(i).Ambush > 0) _movedAt[i] = Tick;       // whoever shoots is no tree any more
         if (waited && enemy >= 0) Note(EventKind.FromAmbush, i, enemy);
         long dx = x - X[i], dy = y - Y[i];

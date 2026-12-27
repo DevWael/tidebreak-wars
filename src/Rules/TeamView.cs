@@ -205,17 +205,20 @@ public sealed class TeamView
     {
         World world = _world;
         UnitType type = world.TypeOf(unit);
-        if (world.IsUnder(unit)) return world.IsSilent(unit) ? type.Dives / 2 : type.Dives;
+        if (world.IsUnder(unit)) return InNight(world.IsSilent(unit) ? type.Dives / 2 : type.Dives);
         if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
         // Of all that hides it, the best counts.
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
-        if (world.Kind[unit] == Mover.Fixed) return near;
+        if (world.Kind[unit] == Mover.Fixed) return near == int.MaxValue ? near : InNight(near);
         if (type.Glides > 0 && world.IsGliding(unit)) near = Math.Min(near, type.Glides);
         if (type.Still > 0 && world.IsLying(unit)) near = Math.Min(near, type.Still);
         if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
         if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
-        return near;
+        return near == int.MaxValue ? near : InNight(near);
     }
+
+    /// <summary>At night one has to be nearer. Sonar, radar and a sweep do not care.</summary>
+    private int InNight(int near) => near * _world.Gloom.Finds / 100;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)

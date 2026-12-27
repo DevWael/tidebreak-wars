@@ -18,16 +18,16 @@ public sealed partial class World
         Toll = Toll.Of(now.Kind);
     }
 
-    /// <summary>How far one sees in the weather, of what he sees without it. One after the other notices that it begins or ends.</summary>
+    /// <summary>How far one sees in the weather and at this time of day, of what he sees without it. One after the other notices that it begins or ends.</summary>
     internal int InWeather(int i, int sight)
     {
-        if (_spell.Kind == WeatherKind.Clear) return sight;
+        if (_spell.Kind == WeatherKind.Clear) return InDark(i, sight, sight);
         int late = i * 7 % EyesTake;
-        return Tick - late >= _spell.From && Tick - late < _spell.Until ? sight * Toll.Of(_spell.Kind).Sight / 100 : sight;
+        return InDark(i, Tick - late >= _spell.From && Tick - late < _spell.Until ? sight * Toll.Of(_spell.Kind).Sight / 100 : sight, sight);
     }
 
     /// <summary>How far a type of a player sees now, for the screen.</summary>
-    public int SightNow(int player, int type) => SightOf(player, type) * Toll.Sight / 100;
+    public int SightNow(int player, int type) => SightOf(player, type) is var all && all * Toll.Sight / 100 is var left && Types[type].Mover == Mover.Fixed ? left : Math.Min(left, Math.Max(left * Gloom.Sight / 100, all * LeastSight / 100));
 
     // For a group that keeps together: the weather may be over long before it is there.
     private int DrySpeed(int i) => _edge[Player[i]].Speed[Type[i]];
