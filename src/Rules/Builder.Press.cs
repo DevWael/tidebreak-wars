@@ -133,13 +133,6 @@ public sealed partial class Builder
     /// </summary>
     private int Assembly(int target, int[] units)
     {
-        // An ally who gathers against the same enemy shows the place, so that both attack at the same time.
-        if (SharedAssembly(target, units) is >= 0 and var shared)
-        {
-            if (shared != _assembly) _gatheredSince = -1;
-            (_assembly, _assemblyOf) = (shared, _rival);
-            return shared;
-        }
         if (_assemblyOf == _rival && _assembly >= 0 && !Guarded(_assembly) && Metres(_assembly, target) is > 150 and < 450) return CanCross(Base, _assembly, units) ? _assembly : -1;
         int best = -1, least = int.MaxValue, region = Map.Region(Mover.Land, Base), whole = Metres(Base, target);
         if (whole >= 400)
@@ -169,12 +162,10 @@ public sealed partial class Builder
         const long near = 80_000L * 80_000;
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
-        int strength = Strength(there) + AlliesAt(_assembly);
-        if (there.Length > 0 && WaitsForAlly()) { }
-        else if (there.Length > 0 && GoesWithAlly() || strength >= Math.Clamp(FearedThere(), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
+        int strength = Strength(there);
+        if (strength >= Math.Clamp(FearedThere(), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
         {
             foreach (int i in there) _gathers[i] = false;
-            if (there.Length > 0) _setOff = _world.Tick;
             _gatheredSince = -1;
         }
         // Who was stopped on the way goes on to the assembly.

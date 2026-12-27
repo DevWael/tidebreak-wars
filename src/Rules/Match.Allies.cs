@@ -129,7 +129,7 @@ public sealed partial class Match
         int cell = World.CellOf(worst);
         if (asked) { foreach (Call c in _calls) if (c.From == player && c.Kind == CallKind.Defend) c.Cell = cell; return; }
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side && World.TypeOf(i) is { Damage: > 0, Jet: false } type && World.DistanceBetween(i, worst) < AtCore) friends += type.Cost;
-        if (most * 2 < friends * 3) return;
+        if (most * 4 < friends * 5) return;
         for (int p = 0; p < Players.Length; p++) if (IsAlly(player, p)) Add(player, p, CallKind.Defend, cell, -1);
     }
 
