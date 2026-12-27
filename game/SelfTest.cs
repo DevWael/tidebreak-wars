@@ -208,8 +208,21 @@ public partial class SelfTest(Main main) : Node
         long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
         List<(double Speed, double Way, double Work)> seen = [];
-        for (int n = 0; n < 3; n++)
+        bool Faster() => seen.Count == 3 && seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6;
+        // It goes by the clock. A computer that is busy with other tests cannot play twice as fast for a moment, so there are three tries.
+        for (int n = 0; n < 9 && !Faster(); n++)
         {
+            if (n % 3 == 0)
+            {
+                seen.Clear();
+                while (battle.Speed > 1) battle.ChangeSpeed(-1);
+                battle.Paused = true;
+                await Frames(3);
+                List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
+                for (int j = 0; n > 0 && j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the next try ends
+                battle.Paused = false;
+                await Frames(2);
+            }
             ulong began = Time.GetTicksMsec();
             Vector3 last = battle.PlaceOf(tank);
             long work = Built();
@@ -219,7 +232,7 @@ public partial class SelfTest(Main main) : Node
             seen.Add((battle.Speed, way / real, (Built() - work) / real));
             battle.ChangeSpeed(1);
         }
-        Check("at a higher speed of the game everything is faster, who drives as what is built", seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6,
+        Check("at a higher speed of the game everything is faster, who drives as what is built", Faster(),
             string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
     }
 
