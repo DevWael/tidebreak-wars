@@ -84,7 +84,7 @@ swell-guns,305 mm guns,he,175,4,250,9000,110,28,55,60,lob,90000,6000,5000,80,90,
 coxswain-gun,35 mm gun,he,36,1,0,500,50,0,80,0,bolt,360000,0,0,130,120,50,70,60,12,,
 depth-charges,Rocket charges,ap,130,1,0,4000,54,0,88,0,torpedo,50000,0,0,0,0,0,150,0,0,,hunts=200
 dovecote-drones,Dive drones,he,82,6,300,9000,130,18,90,0,drone,34000,0,0,100,130,130,110,70,15,,returns
-cliff-missiles,Cliff missiles,ap,64,4,150,5000,62,0,88,0,missile,120000,0,0,40,120,150,110,0,0,,
+cliff-missiles,Cliff missiles,ap,59,4,150,5000,62,0,88,0,missile,120000,0,0,40,120,150,110,0,0,,
 rain-guns,Side guns,he,40,2,150,400,50,0,84,0,bolt,340000,2500,0,130,120,80,80,0,0,,
 boar-rockets,Rockets,he,52,8,150,6000,52,0,80,0,rocket,90000,3500,3000,120,120,90,80,0,0,,
 glider-lightning,Lightning,energy,105,1,0,2600,46,0,96,0,lightning,0,0,0,110,130,110,130,0,0,,jumps=2 over=18 keeps=70
