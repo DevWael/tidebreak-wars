@@ -24,6 +24,8 @@ public partial class HarbourMark : Node3D
 
     /// <summary>Where the flag of its holder stands.</summary>
     public Vector3 FlagPole => Position + new Vector3(2.6f, _top, 2.6f);
+    /// <summary>The colour of its lamp, or null when it is dark.</summary>
+    public Color? Shines => _glow.Visible ? _glow.LightColor : null;
     /// <summary>What it shows, for the self-test: nothing, the ring of the harbour that counts, or that of the next one.</summary>
     public string State { get; private set; } = ""; // no text
 

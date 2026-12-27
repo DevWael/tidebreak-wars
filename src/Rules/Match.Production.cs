@@ -58,6 +58,7 @@ public sealed partial class Match
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
+            World.SetPower(p, !player.LowPower);
         }
         for (int i = 0; i < World.Count; i++)
             if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Dome > 0) && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower && !World.IsFed(i);
