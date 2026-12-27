@@ -72,7 +72,7 @@ public static partial class Menu
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
         {
-            button.Icon = Icons.Get(icon, 48);
+            button.Icon = Icons.Get(Icons.Way(icon), 48);
             button.AddThemeConstantOverride("icon_max_width", (int)(size * 1.15f));
             button.AddThemeConstantOverride("h_separation", 10);
             if (text == "") button.IconAlignment = HorizontalAlignment.Center;

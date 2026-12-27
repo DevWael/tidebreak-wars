@@ -14,7 +14,7 @@ public partial class Voices : Node
     private static readonly (string Action, int Count)[] Actions = [("select", 5), ("move", 5), ("attack", 5), ("ability", 3), ("retreat", 3)];
     // The special unit of each country has a crew of its own. For its ability it says what the others say.
     private static readonly (string Action, int Count)[] CountryActions = [("select", 4), ("move", 3), ("attack", 3), ("retreat", 2)];
-    private readonly Dictionary<string, AudioStream[]> _lines = [];
+    private readonly Dictionary<string, (string File, AudioStream Sound)[]> _lines = [];
     private readonly Dictionary<string, int> _lastPick = [];
     private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 };
     private double _clock, _crewStarted = -10;
@@ -50,7 +50,7 @@ public partial class Voices : Node
         foreach (string prefix in country == "" ? (string[])["a_"] : [$"a_{country}_", "a_"])
         {
             string[] there = [.. what.Files.Select(f => prefix + f).Where(Exists)];
-            if (there.Length > 0) return there;
+            if (there.Length > 0) return Language.Spoken(there);
             // The old files have no number when there is only one.
             if (prefix == "a_" && what.File == "" && Exists("a_" + what.Name)) return ["a_" + what.Name];
         }
@@ -61,13 +61,34 @@ public partial class Voices : Node
 
     public override void _Ready()
     {
-        foreach (string crew in Crews)
-            foreach ((string action, int count) in Actions) _lines[$"v_{crew}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{crew}_{action}{n}"))];
-        foreach (Country country in Rules.Country.All)
-            foreach ((string action, int count) in CountryActions) _lines[$"v_{country.Id}_{action}"] = [.. Enumerable.Range(0, count).Select(n => Sounds.Load($"v_{country.Id}_{action}{n}"))];
-        foreach (Announcement what in Narrator.All) _news[what.Name] = [.. FilesFor(Country, what).Select(f => (f, Sounds.Load(f)))];
+        LoadLines();
         AddChild(_crew);
         AddChild(_control);
+    }
+
+    private string _language = ""; // of the lines that are loaded
+
+    private void LoadLines()
+    {
+        _language = Language.Voice.Id;
+        foreach (string crew in Crews)
+            foreach ((string action, int count) in Actions) _lines[$"v_{crew}_{action}"] = Of($"v_{crew}_{action}", count);
+        foreach (Country country in Rules.Country.All)
+            foreach ((string action, int count) in CountryActions) _lines[$"v_{country.Id}_{action}"] = Of($"v_{country.Id}_{action}", count);
+        foreach (Announcement what in Narrator.All) _news[what.Name] = [.. FilesFor(Country, what).Select(f => (f, Sounds.Load(f)))];
+
+        static (string, AudioStream)[] Of(string name, int count) => [.. Language.Spoken([.. Enumerable.Range(0, count).Select(n => name + n)]).Select(f => (f, Sounds.Load(f)))];
+    }
+
+    /// <summary>What was said last, in the language of the texts, when the voices speak another one: for <see cref="VoiceLine"/>. "Until" is in the time of <see cref="Clock"/>.</summary>
+    public (string Text, bool Announcer, double Until) Written { get; private set; } = ("", false, -1);
+    public double Clock => _clock;
+
+    private void Write(string file, AudioStream sound, bool announcer)
+    {
+        if (!Language.WritesVoices || Language.Said(file) is not { } text) return;
+        if (!announcer && Written.Announcer && _clock < Written.Until) return; // the announcer goes first
+        Written = (text, announcer, _clock + sound.GetLength() + 1.2);
     }
 
     /// <summary>Whose voice a type of unit has.</summary>
@@ -87,8 +108,9 @@ public partial class Voices : Node
         if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
         _crewSaid = name;
         _crewStarted = _clock;
-        _crew.Stream = Pick(name);
+        (string file, _crew.Stream) = Pick(name);
         _crew.Play();
+        Write(file, _crew.Stream, false);
         CrewLines++;
     }
 
@@ -119,6 +141,7 @@ public partial class Voices : Node
     internal void Follow(double delta)
     {
         _clock += delta;
+        if (_language != Language.Voice.Id) LoadLines(); // the player has chosen another one in the settings
         Narrator.Few = !Settings.AnnouncerSaysAll;
         if (Narrator.Next(delta, IsSpeaking, CommanderSpeaks) is not { } what) return;
         (string File, AudioStream Sound)[] ways = _news[what.Name];
@@ -127,11 +150,12 @@ public partial class Voices : Node
         if (Rehearses) { _until = _clock + sound.GetLength(); return; }
         _control.Stream = sound;
         _control.Play();
+        Write(file, sound, true);
     }
 
-    private AudioStream Pick(string name)
+    private (string File, AudioStream Sound) Pick(string name)
     {
-        AudioStream[] lines = _lines[name];
+        (string, AudioStream)[] lines = _lines[name];
         int pick = GD.RandRange(0, lines.Length - 1);
         if (_lastPick.TryGetValue(name, out int last) && pick == last) pick = (pick + 1) % lines.Length;
         _lastPick[name] = pick;

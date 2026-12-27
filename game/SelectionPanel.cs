@@ -261,7 +261,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(key.GetCenter().X, y + 42), name, letters, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
             KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 57), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
             Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
-            _shown[act] = key;
+            _shown[act] = Seen(key);
             x += side + 4;
         }
     }
@@ -298,7 +298,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (state, size) = Fit(box.Size.X - 22, 16, state, state.Replace($"Press {key}", "Click").Replace($"{key} again", "A click"));
         Plain(this, box.Position + new Vector2(12, 93), state, size, ready == 0 ? Soft : Good, font: Strong);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));
-        _shown[Act.Ability] = box;
+        _shown[Act.Ability] = Seen(box);
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 6, box.End.Y - 32, box.Size.X - 12, 28);
         Part(this, self, new Color(1, 1, 1, Hovers(self) ? 0.14f : 0.06f));
@@ -310,7 +310,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         DrawCircle(lamp - new Vector2(2, 2), 2, new Color(1, 1, 1, by ? 0.8f : 0.25f), true, -1, true);
         Plain(this, new Vector2(self.End.X - 31, self.Position.Y + 20), by ? "ON" : "OFF", 16, by ? Good : Quiet, HorizontalAlignment.Right, Title);
         Button(self, _ => Battle.Do(Act.OwnAbility), new Tip("Units decide themselves", "They use the ability when they see fit.", Act.OwnAbility));
-        _shown[Act.OwnAbility] = self;
+        _shown[Act.OwnAbility] = Seen(self);
     }
 
     /// <summary>A building: its health, what it is good for, and what stops it. Repair and sell are in the build menu.</summary>

@@ -3,7 +3,7 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>Chooses the language of the texts, and apart from it that of the voices. Every language stands there in its own letters, so that everybody finds his own.</summary>
-public static class LanguageWindow
+public static partial class LanguageWindow
 {
     /// <summary>The button that leads to it. A globe says what it is for in every language.</summary>
     /// <param name="changed">Makes the screen again in the new language.</param>
@@ -28,6 +28,7 @@ public static class LanguageWindow
         VBoxContainer body;
         (root, body) = Menu.Window(over, T("Language"), T("For the texts and for the voices"), 760, () => root.QueueFree());
         root.Name = "LanguageWindow";
+        root.AddChild(new OnEsc(() => root.QueueFree()));
 
         Menu.Heading(body, T("Texts"), 24, Menu.Gold);
         Grid(body, Language.All, Language.Now, tongue =>
@@ -43,6 +44,17 @@ public static class LanguageWindow
         Grid(body, spoken, Language.Voice, tongue => Settings.SetVoiceLanguage(tongue.Id));
         if (!spoken.Contains(Language.Now)) Menu.Words(body, T("There are no voices in this language yet. They speak English, and what they say is written on the screen."), 18, Menu.Quiet, wrap: 690);
         return root;
+    }
+
+    /// <summary>Esc closes the window and not the screen behind it.</summary>
+    private sealed partial class OnEsc(Action close) : Node
+    {
+        public override void _Input(InputEvent input)
+        {
+            if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Godot.Key.Escape }) return;
+            GetViewport().SetInputAsHandled();
+            close();
+        }
     }
 
     private static void Grid(Container into, Language.Tongue[] tongues, Language.Tongue now, Action<Language.Tongue> choose)

@@ -427,6 +427,7 @@ public partial class Main : Node
     {
         var settings = new SettingsScreen(_battle != null);
         settings.Closed += back;
+        settings.Changed += () => ShowSettings(back);
         settings.Sample += Sample;
         settings.Measure += only => { SpeedTest.Chooses = only; GetTree().ChangeSceneToFile(SpeedTestScene); };
         Show(settings, back);

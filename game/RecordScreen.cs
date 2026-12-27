@@ -239,6 +239,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             var box = new Rect2(0, Mathf.Floor(Size.Y / 2) - 5, Size.X, 10);
             Look.Bar(this, box, share, Menu.Gold);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.30f), false, 1);
@@ -581,6 +582,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             var box = new Rect2(0, Mathf.Floor(Size.Y / 2) - 5, Size.X, 10);
             DrawRect(box, new Color(1, 1, 1, 0.08f));
             int decided = sum.Won + sum.Lost;
@@ -612,6 +614,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             const float head = 40, foot = 26;
             if (Size.Y < head + foot + 40) return;
             Look.Plain(this, new Vector2(12, 28), "HOW IT WENT", 20, Menu.Gold, font: Look.Title);

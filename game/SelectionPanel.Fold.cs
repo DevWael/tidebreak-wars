@@ -25,7 +25,7 @@ public sealed partial class SelectionPanel
         Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, 16, Ink, 3);
         Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds", 16, Soft, font: Strong);
         Button(box, _ => Battle.Do(Act.Ability), new Tip("Unfold", $"Shows where a {becomes.Name} fits. Click a place, and the vehicle drives there and unfolds. It can stand anywhere on land, near no other building of yours.", Act.Ability));
-        _shown[Act.Ability] = box;
+        _shown[Act.Ability] = Seen(box);
     }
 
     /// <summary>At the foot of the card of a base building.</summary>
@@ -43,6 +43,6 @@ public sealed partial class SelectionPanel
         string left = busy ? $"{Math.Ceiling((up ? now.Unfolded[unit] : 1 - now.Unfolded[unit]) * World.FoldTicks / Tide.TicksPerSecond)} s" : "";
         if (left != "") Plain(this, new Vector2(strip.End.X - cap - 16, strip.Position.Y + 23), left, 18, Sea, HorizontalAlignment.Right, Strong);
         Button(strip, _ => Battle.Do(Act.Ability), new Tip(up ? "Stay here" : "Fold up", up ? "The base unfolds again." : "The base becomes a vehicle again, with the same health. What stands around it stays, but nothing new can be built there without a base.", Act.Ability));
-        _shown[Act.Ability] = strip;
+        _shown[Act.Ability] = Seen(strip);
     }
 }

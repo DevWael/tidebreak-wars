@@ -109,6 +109,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             DrawRect(new Rect2(0, 0, Size.X, 40), new Color(Menu.Dark, 0.72f));
             DrawRect(new Rect2(0, Size.Y - 40, Size.X, 40), new Color(Menu.Dark, 0.82f));
             Look.Plain(this, new Vector2(16, 28), phase.ToUpper(), 26, Menu.Sea, font: Look.Title);
@@ -497,6 +498,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
         public override void _Draw()
         {
+            Look.Turn(this);
             if (course.Moments.Count < 2) return;
             const float foot = 24;
             var box = new Rect2(0, 0, Size.X, Size.Y - foot);
@@ -538,6 +540,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     {
         public override void _Draw()
         {
+            Look.Turn(this);
             var box = new Rect2(0, Size.Y / 2 - 5, Size.X, 10);
             DrawRect(box, new Color(1, 1, 1, 0.08f));
             float wide = box.Size.X * share;

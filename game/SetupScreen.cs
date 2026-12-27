@@ -430,6 +430,7 @@ public sealed partial class SetupScreen : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             bool hot = IsHovered();
             var box = new Rect2(Vector2.Zero, Size);
             Look.Part(this, box, Chosen ? new Color("1f5f86") : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Menu.Sea : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
@@ -519,7 +520,7 @@ public sealed partial class SetupScreen : Control
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
             Vector2 size = _picture.GetSize();
             Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
+            Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
             if (!Narrow) Title(Called);
             else
             {
@@ -544,7 +545,7 @@ public sealed partial class SetupScreen : Control
         Rect2 room = frame.Grow(-3);
         Vector2 size = flag.GetSize();
         size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
-        on.DrawTextureRect(flag, new Rect2(room.GetCenter() - size / 2, size), false);
+        Look.Unmirrored(on, flag, new Rect2(room.GetCenter() - size / 2, size), Colors.White);
     }
 
     /// <summary>The chosen country: its own unit as a picture, its flag, and what makes it special, each line with a name.</summary>
@@ -603,6 +604,7 @@ public sealed partial class SetupScreen : Control
 
             public override void _Draw()
             {
+                Look.Turn(this);
                 if (name != "")
                 {
                     DrawRect(new Rect2(0, Size.Y - 42, Size.X, 42), new Color(Menu.Dark, 0.82f));

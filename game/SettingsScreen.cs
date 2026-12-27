@@ -22,6 +22,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
     public event Action? Closed;
+    /// <summary>Another language: the screen has to be made again.</summary>
+    public event Action? Changed;
     /// <summary>Measure this computer, and with true only to choose the best preset.</summary>
     public event Action<bool>? Measure;
     /// <summary>A sound slider moved: let the player hear that channel.</summary>
@@ -54,6 +56,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
         foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, tab.ToString(), () => Open(tab), 180, 42, size: 20, option: true));
+        Menu.Gap(tabs);
+        LanguageWindow.Key(tabs, this, () => Changed?.Invoke(), 42);
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: Menu.Tight ? 12 : 20);
@@ -226,6 +230,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             const float knob = 26;
             float x = knob / 2 + (Size.X - knob) * share;
             foreach ((float from, float to) in (ReadOnlySpan<(float, float)>)[(0, 6), (Size.Y - 6, Size.Y)]) DrawRect(new Rect2(x - 1.5f, from, 3, to - from), Menu.Gold);
@@ -595,6 +600,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             if (_info is not { Levels: { } levels } info) return;
             if (_cost < 0) Look.Plain(this, new Vector2(0, 24), "RESOLUTION AT EACH QUALITY", 19, Menu.Ink, font: Look.Title);
             else Look.Plain(this, new Vector2(0, 22), "SPEED", 19, Menu.Ink, font: Look.Title);

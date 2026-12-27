@@ -180,6 +180,7 @@ public sealed partial class ProgressTide : Control
 
     public override void _Draw()
     {
+        Look.Turn(this);
         var box = new Rect2(0, 2, Size.X, Size.Y - 4);
         Look.Part(this, box, new Color("06121a"), new Color("4d6472"), 1.5f);
         float wide = (box.Size.X - 6) * _share, top = box.Position.Y + 9;

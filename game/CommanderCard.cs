@@ -21,7 +21,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     {
         Box = null;
         if (Battle.Spoken is not { } speech) return;
-        float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(speech.Line.Text);
+        float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(Words(speech.Line));
         Rect2 units = Hud.Part<SelectionPanel>().Card;
         float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
@@ -34,6 +34,9 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 
     /// <summary>How high a card has to be for its words.</summary>
     public static float HighOf(string text) => Math.Max(Least, 2 * Pad + 30 + Lines(text).Count * LineHigh);
+
+    /// <summary>What a commander says, in the language of the texts.</summary>
+    public static string Words(Commanders.Line line) => Language.Said(line.File) ?? line.Text;
 
     /// <summary>The words in lines that fit beside the picture.</summary>
     private static List<string> Lines(string text)
@@ -73,7 +76,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
             float loud = 5 + 13 * Mathf.Abs(Mathf.Sin(voice.Value * (5 + n * 0.9f) + n * 1.7f));
             on.DrawRect(new Rect2(end - 32 + n * 7, y - 7 - loud / 2, 4, loud), new Color(Sea, strength));
         }
-        foreach (string line in Lines(speech.Line.Text)) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
+        foreach (string line in Lines(Words(speech.Line))) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
         Straight(on);
     }
 }
@@ -87,7 +90,7 @@ public sealed partial class LastWordCard(Battle.Speech speech) : Control
     {
         (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-CommanderCard.WideCard - 16, -16, 16, 16 + CommanderCard.HighOf(speech.Line.Text));
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-CommanderCard.WideCard - 16, -16, 16, 16 + CommanderCard.HighOf(CommanderCard.Words(speech.Line)));
     }
 
     public override void _Process(double delta) { if (_age < 1) { _age += delta; QueueRedraw(); } }

@@ -35,16 +35,29 @@ public static partial class Language
     internal sealed record Entry(string? Text, Dictionary<string, string>? Forms);
     internal static Dictionary<string, Entry> Table { get; private set; } = [];
 
+    // ---- Voices ----
+
     /// <summary>The voices speak it: that of the player's choice, else that of the texts, else English.</summary>
     public static Tongue Voice => Find(Settings.VoiceLanguage) is { } chosen && HasVoices(chosen) ? chosen : HasVoices(Now) ? Now : All[0];
 
-    /// <summary>Whether anybody has recorded it: then there is a folder of its name in game/sounds.</summary>
-    public static bool HasVoices(Tongue tongue) => tongue.Id == "en" || ResourceLoader.Exists(FileOf(tongue, "a_ebb0"));
-
-    private static string FileOf(Tongue tongue, string name) => $"res://sounds/{tongue.Id}/{name}.ogg";
+    /// <summary>Whether anybody has recorded something in it: then there is a folder with its name in game/sounds.</summary>
+    public static bool HasVoices(Tongue tongue) => tongue.Id == "en" || DirAccess.DirExistsAbsolute($"res://sounds/{tongue.Id}");
 
     /// <summary>The file of a voice in the chosen language, or the English one when nobody has recorded it.</summary>
-    public static string VoiceFile(string name) => Voice is { Id: not "en" } tongue && FileOf(tongue, name) is var file && ResourceLoader.Exists(file) ? file : $"res://sounds/{name}.ogg";
+    public static string VoiceFile(string name) => InVoice(name) ?? $"res://sounds/{name}.ogg";
+
+    private static string? InVoice(string name) => Voice is { Id: not "en" } tongue && $"res://sounds/{tongue.Id}/{name}.ogg" is var file && ResourceLoader.Exists(file) ? file : null;
+
+    /// <summary>Of several ways to say the same, those in the chosen language. When there is none, all of them, in English: one speaker never mixes two languages.</summary>
+    public static string[] Spoken(string[] ways) => Voice.Id == "en" || !ways.Any(w => InVoice(w) != null) ? ways : [.. ways.Where(w => InVoice(w) != null)];
+
+    private static Dictionary<string, string> _said = [];
+
+    /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
+    public static string? Said(string file) => _said.GetValueOrDefault(file);
+
+    /// <summary>The player hears another language than the one he reads, so what is said has to be written on the screen.</summary>
+    public static bool WritesVoices => Voice != Now && _said.Count > 0;
 
     public static Tongue? Find(string id) => All.FirstOrDefault(t => t.Id == id);
 
@@ -54,6 +67,8 @@ public static partial class Language
         Now = tongue;
         IsEnglish = tongue.Id == "en";
         Table = IsEnglish ? [] : Load($"res://languages/{tongue.Id}.json");
+        string voices = $"res://languages/voices/{tongue.Id}.json";
+        _said = IsEnglish || !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
         GiveLetters(tongue);
         ((SceneTree)Engine.GetMainLoop()).Root.SetLayoutDirection(tongue.RightToLeft ? Window.LayoutDirection.Rtl : Window.LayoutDirection.Ltr);
     }

@@ -1,0 +1,86 @@
+# The game in other languages
+
+The texts of the game stand in English in the code. For every other language there is one table that says the same in that language. Arabic is the first.
+
+## How to write a text in the code
+
+| In the code | In the table | For |
+| --- | --- | --- |
+| `T("Settings")` | `"Settings"` | A text without places |
+| `T($"{won:N0} won, {lost:N0} lost")` | `"{0} won, {1} lost"` | Numbers and names in it. The places are counted from 0, and the table can put them in another order |
+| `P(saves, $"{saves} save", $"{saves} saves")` | `"{0} saves"`, with one text for each form | A number of things. English has 2 forms, Arabic 6 |
+| `T("Close", "door")` | `"Close#door"` | An English word that means two things |
+| `N("Guard")` | `"Guard"` | A list that is made once, when the program starts. Whoever shows it writes `T(name)` |
+
+- A whole sentence is one text. Never put a sentence together from pieces: other languages have another order.
+- A name that is put into a sentence has been through `T` itself: `T($"Order {T(type.Name)}")`.
+- What the player does not read (names of files, of nodes, of settings in the file) stays without `T`. When `tools/check.py` takes it for a text, write `// no text` behind the line.
+- Texts of the libraries in `src/` and of `data/` stay as they are. The game gives them to `T` when it shows them.
+- A text that is missing in a table is shown in English.
+
+`tools/check.py` finds texts that are missing in a table, not used any more, have other places than the English, or go around `T`. `tools/languages.py missing ar` prints what is missing, ready to be filled in.
+
+## How to add a language
+
+1. A line in `Language.All` (`game/Language.cs`): its id, what its people call it, which form goes with which number, and the font when Barlow does not have its letters.
+2. The table `game/languages/ID.json`. The parts in it are only for order.
+3. A font with only the letters that are needed: a line in `tools/fonts.py`. Barlow stays in front of it, so digits and Latin names look the same in every language.
+4. What the voices say: `game/languages/voices/ID.json`, the name of each file and its words.
+5. Voices, if there are any: `game/sounds/ID/` with the same names of files as the English ones. What is missing there is spoken in English.
+6. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
+
+## From right to left
+
+- **Menus** turn by themselves: Godot mirrors rows, columns and margins. What a menu draws by itself begins with `Look.Turn(this)`.
+- **In a battle** every panel stays in its place, and so does the order of the pictures in the build menu. What is inside a panel turns: `Look.Turn(this, box)`, and `Look.Straight(this)` when something else follows. Letters, icons, photos and flags are never mirrored by it. For other pictures there is `Look.Unmirrored`.
+- **The battlefield and the small map are never mirrored.**
+- **Numbers and Latin names** inside an Arabic line keep their own order. `T` takes care of it, also for "3 / 8", "+25%" and "1:30".
+- **Digits** are 1 2 3, not ١ ٢ ٣. Keys have the names that stand on the keyboard.
+
+## Keys
+
+Keys count by their place, not by the letter that they write, so everything works with an Arabic layout too. Only names that are typed, for a save, use the letters.
+
+## Arabic
+
+**The mix**, decided by the owner: Standard Arabic on the screen, in short living sentences as good strategy games write them. When the player leads Egypt, the announcer, the crews and Commander Hatem Elgisrawy speak Egyptian, and their written lines are Egyptian too.
+
+**The font** is Cairo (OFL). It was compared with IBM Plex Sans Arabic, Noto Kufi Arabic, Tajawal, Readex Pro, Almarai and Changa at the sizes of the game. It has strong headlines beside Barlow Condensed, and it stays clear at 13 points.
+
+**One name for one thing:**
+
+| English | Arabic | Not |
+| --- | --- | --- |
+| vent | نبع، ينابيع | فتحة، منفس |
+| unit | وحدة | |
+| vehicle | مركبة | آلية |
+| tank | دبابة | |
+| ship | سفينة | مركب |
+| aircraft | طائرة | |
+| drone | مسيّرة | درون |
+| soldiers, infantry | المشاة | العسكر |
+| building | مبنى | منشأة |
+| main building | المبنى الرئيسي | |
+| defence, turret | دفاع، برج | |
+| (big) weapon | سلاح | |
+| strike | ضربة | |
+| Ebb, Flood | جَزْر، مَدّ | |
+| the sea rises, falls | البحر يرتفع، ينحسر | |
+| high water, low water (spoken) | ارتفع البحر، انحسر البحر. Egyptian: المية عليت، المية نزلت | |
+| flats, low ground | القاع، قاع البحر | |
+| base | القاعدة | |
+| build menu | قائمة البناء | |
+| small map | الخريطة الصغيرة | |
+| save (a match) | حفظ | |
+| match | مباراة | لعبة، مواجهة |
+| Commander | أيها القائد. Egyptian: يا سيادة القائد. Crews: يا فندم | |
+| Harbour Control | قيادة الميناء | |
+| ally, enemy | حليف، عدو | |
+
+**Style**
+
+- To the player directly, in the imperative or with "أنت": "اختر دولتك", not "يرجى اختيار الدولة". Never "قم بـ" with a noun, never "تم" with a noun when a verb is there.
+- A button is one or two words. An order is a noun or an imperative, the same kind in one row.
+- Names of units stand for their sense, not for the English sound, and are short: at most 15 letters. They are quoted as they are, so a sentence around a name must be right for a man, a woman and many: "الجاهز الآن: {0}", not "{0} جاهز".
+- Marks above letters only where a word could be read in two ways, and for a doubled letter where it helps.
+- Punctuation is Arabic: ، ؛ ؟
