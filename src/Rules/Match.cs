@@ -75,7 +75,9 @@ public sealed partial class Match
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
+        if (setup.Mission != null) BeginMission();
         if (HasBases) StartBases();
+        if (Mission != null) StartMission();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (int p = 0; p < setup.Players.Length; p++) Add(kind, (byte)((_first + p) % setup.Players.Length));
@@ -109,6 +111,7 @@ public sealed partial class Match
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
         RunBases();
         RunSurvival();
+        RunMission();
         RunPowers();
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
@@ -120,6 +123,7 @@ public sealed partial class Match
         RunOil();
         RunCalls();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
+        else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
         else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
@@ -154,6 +158,7 @@ public sealed partial class Match
         foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         AddPowers(ref hash);
         AddSurvival(ref hash);
+        AddMission(ref hash);
         AddLandmarks(ref hash);
         AddSettlers(ref hash);
         AddGold(ref hash);

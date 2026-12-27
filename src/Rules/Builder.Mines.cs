@@ -64,7 +64,7 @@ public sealed partial class Builder
         var habit = Minelaying;
         if (_world.Tick < Math.Max(habit.From, _nextField) || Me.Money < habit.Keeps || _world.MinesOf(_player) + 4 > habit.Most) return;
         _nextField = _world.Tick + 5 * Second;
-        if (_match.Survival == null && _many && Ruined) return;
+        if (!_match.IsSiege && _many && Ruined) return;
         foreach (bool sea in (ReadOnlySpan<bool>)[false, true])
         {
             int[] crews = [.. _mine.Where(i => World.LaysMines(_world.TypeOf(i)) && World.LaysAtSea(_world.TypeOf(i)) == sea && _role[i] == Post.Army && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && !(sea ? false : IsBesideTaker(i)))];
