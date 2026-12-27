@@ -1,7 +1,7 @@
 """The toolbox for natural land: noise, shores, channels, creeks, dunes, dykes and fields.
 
 Everything works on one grid with a point for each metre, over the map and 320 m of land and sea around it. Heights are
-in metres above the line of the Ebb. x goes east, z goes south, and (0, 0) is the north-west corner of the map.
+in metres above the line of the Ebb. x goes east, z goes south, and (WEST, NORTH) is the north-west corner of the map.
 """
 import math
 
@@ -14,6 +14,7 @@ BEYOND = 320            # metres of world outside the map
 FLOOD = 3.0             # height of the Flood
 SAFE = 1.8              # from here up tanks are safe at every tide
 SAIL = -1.1             # from here down ships are safe at every tide
+WEST, NORTH = 0, 0      # the north-west corner of the map. A map that has grown on all sides keeps the numbers of its old land this way
 GRID = 1                # metres between two points: 2 makes a quick sketch, the real map is always drawn with 1
 
 
@@ -25,8 +26,8 @@ class World:
         self.wide, self.high, self.facing = wide, high, facing
         self.shape = ((high + 2 * BEYOND) // GRID, (wide + 2 * BEYOND) // GRID)
         z, x = np.mgrid[0:self.shape[0], 0:self.shape[1]].astype(np.float32) * GRID
-        self.x, self.z = x - BEYOND, z - BEYOND
-        self.outside = np.maximum(np.maximum(-self.x, self.x - wide), np.maximum(-self.z, self.z - high))
+        self.x, self.z = x - BEYOND + WEST, z - BEYOND + NORTH
+        self.outside = np.maximum(np.maximum(WEST - self.x, self.x - WEST - wide), np.maximum(NORTH - self.z, self.z - NORTH - high))
 
     def turn(self, points):
         """The same points as the other side sees them."""
@@ -54,24 +55,32 @@ def smooth_min(a, b, k):
     return -smooth_max(-a, -b, k)
 
 
-@nb.njit(parallel=True, fastmath=True, cache=True)
+@nb.njit(cache=True)
+def _way(gx, gz, seed):
+    """The direction, as a cosine and a sine, that the dice give a corner of the lattice."""
+    h = (gx * 374761393 + gz * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    h = ((h ^ (h >> 16)) * 2246822519) & 0xFFFFFFFF
+    a = (h ^ (h >> 13)) % 6283 / 1000.0
+    return math.cos(a), math.sin(a)
+
+
+@nb.njit(parallel=True, cache=True)
 def _noise(x, z, seed):
     out = np.empty(x.shape, np.float32)
     for r in nb.prange(x.shape[0]):
+        lx, lz = -(1 << 40), 0                      # neighbours lie mostly between the same four corners
+        c0 = s0 = c1 = s1 = c2 = s2 = c3 = s3 = 0.0
         for c in range(x.shape[1]):
             px, pz = x[r, c], z[r, c]
             cx, cz = math.floor(px), math.floor(pz)
             fx, fz = px - cx, pz - cz
             sx, sz = fx * fx * fx * (fx * (fx * 6 - 15) + 10), fz * fz * fz * (fz * (fz * 6 - 15) + 10)
-            v = [0.0, 0.0, 0.0, 0.0]
-            for n in range(4):
-                gx, gz = int(cx) + (n & 1), int(cz) + (n >> 1)
-                h = (gx * 374761393 + gz * 668265263 + seed * 1442695041) & 0xFFFFFFFF
-                h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
-                h = ((h ^ (h >> 16)) * 2246822519) & 0xFFFFFFFF
-                a = (h ^ (h >> 13)) % 6283 / 1000.0
-                v[n] = math.cos(a) * (fx - (n & 1)) + math.sin(a) * (fz - (n >> 1))
-            out[r, c] = 1.5 * ((v[0] * (1 - sx) + v[1] * sx) * (1 - sz) + (v[2] * (1 - sx) + v[3] * sx) * sz)
+            if int(cx) != lx or int(cz) != lz:
+                lx, lz = int(cx), int(cz)
+                (c0, s0), (c1, s1), (c2, s2), (c3, s3) = _way(lx, lz, seed), _way(lx + 1, lz, seed), _way(lx, lz + 1, seed), _way(lx + 1, lz + 1, seed)
+            v0, v1, v2, v3 = c0 * fx + s0 * fz, c1 * (fx - 1) + s1 * fz, c2 * fx + s2 * (fz - 1), c3 * (fx - 1) + s3 * (fz - 1)
+            out[r, c] = 1.5 * ((v0 * (1 - sx) + v1 * sx) * (1 - sz) + (v2 * (1 - sx) + v3 * sx) * sz)
     return out
 
 
@@ -116,26 +125,50 @@ def curve(points, gap=3.0):
     return np.vstack([*out, p[-2:-1]])
 
 
-@nb.njit(parallel=True, fastmath=True, cache=True)
+@nb.njit(parallel=True, cache=True)
 def _nearest(x, z, line, most):
-    """Distance to a line, on which side (left of the way is below 0), and where along it."""
+    """Distance to a line, on which side (left of the way is below 0), and where along it. The grid is cut into tiles, and each looks only at the pieces of the line that can be nearest there."""
+    high, wide, tile = x.shape[0], x.shape[1], 16
     far = np.empty(x.shape, np.float32)
     at = np.empty(x.shape, np.float32)
     side = np.empty(x.shape, np.float32)
     count = len(line) - 1
-    for r in nb.prange(x.shape[0]):
-        for c in range(x.shape[1]):
-            best, where, hand = most * most, 0.0, 1.0
+    for part in nb.prange((high + tile - 1) // tile):
+        off, near = np.empty(count), np.empty(count, np.int64)
+        r0, r1 = part * tile, min(high, part * tile + tile)
+        for c0 in range(0, wide, tile):
+            c1 = min(wide, c0 + tile)
+            mx, mz, reach = float(x[(r0 + r1) // 2, (c0 + c1) // 2]), float(z[(r0 + r1) // 2, (c0 + c1) // 2]), 0.0
+            for r in range(r0, r1):
+                for c in range(c0, c1):
+                    reach = max(reach, (x[r, c] - mx) ** 2 + (z[r, c] - mz) ** 2)
+            first = 1e18
             for n in range(count):
                 ax, az = line[n, 0], line[n, 1]
                 bx, bz = line[n + 1, 0] - ax, line[n + 1, 1] - az
-                px, pz = x[r, c] - ax, z[r, c] - az
-                t = min(1.0, max(0.0, (px * bx + pz * bz) / (bx * bx + bz * bz + 1e-9)))
-                dx, dz = px - bx * t, pz - bz * t
-                d = dx * dx + dz * dz
-                if d < best:
-                    best, where, hand = d, n + t, (1.0 if bx * pz - bz * px > 0 else -1.0)
-            far[r, c], at[r, c], side[r, c] = math.sqrt(best), where, hand
+                t = min(1.0, max(0.0, ((mx - ax) * bx + (mz - az) * bz) / (bx * bx + bz * bz + 1e-9)))
+                off[n] = math.sqrt((mx - ax - bx * t) ** 2 + (mz - az - bz * t) ** 2)
+                first = min(first, off[n])
+            first += 2 * math.sqrt(reach) + 0.01
+            some = 0
+            for n in range(count):
+                if off[n] <= first:
+                    near[some] = n
+                    some += 1
+            for r in range(r0, r1):
+                for c in range(c0, c1):
+                    best, where, hand = most * most, 0.0, 1.0
+                    for k in range(some):
+                        n = near[k]
+                        ax, az = line[n, 0], line[n, 1]
+                        bx, bz = line[n + 1, 0] - ax, line[n + 1, 1] - az
+                        px, pz = x[r, c] - ax, z[r, c] - az
+                        t = min(1.0, max(0.0, (px * bx + pz * bz) / (bx * bx + bz * bz + 1e-9)))
+                        dx, dz = px - bx * t, pz - bz * t
+                        d = dx * dx + dz * dz
+                        if d < best:
+                            best, where, hand = d, n + t, (1.0 if bx * pz - bz * px > 0 else -1.0)
+                    far[r, c], at[r, c], side[r, c] = math.sqrt(best), where, hand
     return far, at, side
 
 
@@ -184,7 +217,7 @@ def blur(field, reach):
 def pads(w, height, places, reach=24.0, both=True):
     """Level ground at places (with both also at the same places for the other side), so that something can be built there."""
     for px, pz in [*places, *(w.turn(places) if both else [])]:
-        row, column = int((pz + BEYOND) / GRID), int((px + BEYOND) / GRID)
+        row, column = int((pz - NORTH + BEYOND) / GRID), int((px - WEST + BEYOND) / GRID)
         far = np.hypot(w.x - px, w.z - pz) + 3 * noise(w.x, w.z, 14, 991)
         near = far < reach
         height = mix(height, float(np.median(height[near])) if near.any() else height[row, column], step(reach + 12, reach, far))
@@ -212,7 +245,7 @@ def slope(height):
 def parcels(x, z, size, seed):
     """Fields of old times, each with its own shape: metres to the nearest border, and a number from 0 to 1 for each field."""
     dice = np.random.default_rng(seed)
-    gx, gz = np.meshgrid(np.arange(-BEYOND, x.max() + size, size), np.arange(-BEYOND, z.max() + size, size))
+    gx, gz = np.meshgrid(np.arange(WEST - BEYOND, x.max() + size, size), np.arange(NORTH - BEYOND, z.max() + size, size))
     seeds = np.stack([gx.ravel(), gz.ravel()], 1) + dice.uniform(-0.42, 0.42, (gx.size, 2)) * size
     far, who = cKDTree(seeds).query(np.stack([x.ravel(), z.ravel()], 1), k=2)
     a, b = seeds[who[:, 0]], seeds[who[:, 1]]
@@ -313,8 +346,8 @@ def carve(water, least, wide, deep, power=0.42, most=9.0, soft=0.8):
 
 def pick(field, x, z):
     """The value of a field at places in metres."""
-    row = np.clip(((np.asarray(z) + BEYOND) / GRID).astype(int), 0, field.shape[0] - 1)
-    return field[row, np.clip(((np.asarray(x) + BEYOND) / GRID).astype(int), 0, field.shape[1] - 1)]
+    row = np.clip(((np.asarray(z) - NORTH + BEYOND) / GRID).astype(int), 0, field.shape[0] - 1)
+    return field[row, np.clip(((np.asarray(x) - WEST + BEYOND) / GRID).astype(int), 0, field.shape[1] - 1)]
 
 
 def scatter(dice, name, chance, count, size, sink=0.0, power=1.0, gap=0.0, taken=None):
@@ -323,7 +356,7 @@ def scatter(dice, name, chance, count, size, sink=0.0, power=1.0, gap=0.0, taken
     small ones more often with a higher power. Big things keep `gap` metres apart.
     """
     high, wide = chance.shape
-    x, z = dice.uniform(-BEYOND + 2, wide * GRID - BEYOND - 2, count), dice.uniform(-BEYOND + 2, high * GRID - BEYOND - 2, count)
+    x, z = WEST + dice.uniform(-BEYOND + 2, wide * GRID - BEYOND - 2, count), NORTH + dice.uniform(-BEYOND + 2, high * GRID - BEYOND - 2, count)
     stay = dice.random(count) < pick(chance, x, z)
     out, near = [], {}
     for px, pz in zip(x[stay], z[stay]):

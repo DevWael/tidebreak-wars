@@ -42,7 +42,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
         return _bursts.Count > 0;
     }
 
-    protected static MeshInstance3D Model(string name)
+    protected internal static MeshInstance3D Model(string name)
     {
         var skin = new StandardMaterial3D
         {

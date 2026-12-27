@@ -285,7 +285,7 @@ public sealed partial class World
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
     private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ||
         Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[Team[i]][cell] <= Tick || _reservedBy[Team[i]][cell] == i) &&
-        !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrap(Team[i], Type[i], cell, Tick + travel);
+        !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrapFor(i, cell, Tick + travel);
 
     /// <summary>Whether a unit can go to a place in a straight line, without a cliff or water in the way.</summary>
     private bool IsClearWay(int i, int x, int y)
@@ -355,7 +355,7 @@ public sealed partial class World
         if (Tick < _busyUntil[i] || Tick < AbilityReady[i] || IsCaught(i) || IsSwimming(i)) return Locked[i];
         (long gain, _, int target) = Judge(X[i], Y[i], ability.Range);
         long value = gain * ability.Damage / ability.Reload - loss * ability.Taken / 100 * _caution / 1000 + Pull(i, X[i], Y[i]);
-        bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrap(Team[i], Type[i], here, Tick + 6 * Tide.TicksPerSecond);
+        bool leaving = !Map.NeverCloses(Kind[i], here) && IsTrapFor(i, here, Tick + 6 * Tide.TicksPerSecond);
         if (Locked[i])
         {
             int patience = Order[i] == OrderKind.AttackMove ? 20 : 60;
@@ -365,7 +365,7 @@ public sealed partial class World
             return true;
         }
         if (!Auto[i] || leaving || target < 0 || Tick < _noLock[i] || value < best + 10 + Math.Abs(best) / 2) return false;
-        if (IsTrap(Team[i], Type[i], here, Tick + 20 * Tide.TicksPerSecond)) return false;
+        if (IsTrapFor(i, here, Tick + 20 * Tide.TicksPerSecond)) return false;
         LockDown(i);
         _ownLock[i] = true;
         return true;
