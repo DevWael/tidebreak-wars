@@ -338,10 +338,12 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (saving || Strength(_mine) >= MostStrength) return;
+        // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
+        if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
         if (_grows) CountQueue();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
-        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).ToArray();
+        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
         foreach ((int factory, (int type, int score)) in wanted)
         {
@@ -354,6 +356,7 @@ public sealed partial class Builder
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
             if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
+            if (_world.Types[type].OnlySinks && Me.Money < 1500) return;
         }
     }
 
@@ -396,6 +399,7 @@ public sealed partial class Builder
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0 || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
+            if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls)
             {
@@ -405,7 +409,7 @@ public sealed partial class Builder
                 continue;
             }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
-            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
+            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 850); continue; } // before one more boat of the usual kind
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }

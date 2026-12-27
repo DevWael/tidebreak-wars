@@ -58,15 +58,15 @@ public sealed partial class Builder
 
     // ---- In an ambush ----
 
-    /// <summary>Whoever shoots best out of an ambush waits at the own vent that is nearest to the enemy: one at each, and never more than half of them.</summary>
+    /// <summary>Whoever shoots best out of an ambush waits at the own vent that is nearest to the enemy: one at each, and about half of them. A single one too: in an attack it is a tank like others.</summary>
     private void LieInWait()
     {
         if (_level < BotLevel.Medium) return;
         int[] kind = [.. _mine.Where(i => _world.TypeOf(i).Ambush > 0)];
-        if (kind.Length < 2) return;
+        if (kind.Length == 0) return;
         foreach (int i in kind)
             if (_role[i] == Post.Waiter && (_world.Health[i] < _world.TypeOf(i).Health * 50 || Array.FindIndex(_world.Map.Vents, v => v.Cell == _way[i]) is var v && (v < 0 || _match.Owner[v] != _side))) { _role[i] = Post.Army; Give(OrderKind.Retreat, -1, [i]); }
-        if (kind.Count(i => _role[i] == Post.Waiter) >= kind.Length / 2) return;
+        if (kind.Count(i => _role[i] == Post.Waiter) >= (kind.Length + 1) / 2) return;
         int first = Array.FindIndex(kind, i => _role[i] == Post.Army && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 75);
         if (first < 0) return;
         int best = -1, home = EnemyHome(Base);

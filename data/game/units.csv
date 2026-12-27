@@ -108,7 +108,7 @@ chameleon,Chameleon,nato,vehicle,land,heavy,,chameleon,chameleon-cannon,,crushes
 refractor,Refractor,nato,vehicle,land,light,,refractor,prism-beam,,,1300,620,7000,60,90,2500,-1900 1900,4500,0,0,0,vehicles,18000,2,war-hangar,radar-uplink,0,0,none
 strider,Strider,nato,vehicle,hover,light,,strider,strider-guns,,climbs=48 stilts,1000,900,7000,120,105,3000,-1200 1200,4200,0,0,0,vehicles,17000,2,war-hangar,radar-uplink,0,0,none
 coil-crawler,Coil Crawler,soviet,vehicle,land,heavy,,coil-crawler,crawler-lightning,,crushes,1250,1500,5600,50,75,3000,-2400 2400,5400,0,0,0,vehicles,18000,2,foundry,tech-works,0,0,none
-colossus,Colossus,soviet,vehicle,land,heavy,,colossus,colossus-guns,colossus-flak,crushes single loyal,4000,6500,3600,20,100,5200,-6000 0 6000,11500,0,0,0,vehicles,50000,6,foundry,tech-works,0,0,none
+colossus,Colossus,soviet,vehicle,land,heavy,,colossus,colossus-guns,colossus-flak,crushes single loyal,4400,6500,3600,20,100,5200,-6000 0 6000,11500,0,0,0,vehicles,50000,6,foundry,tech-works,0,0,none
 magnet-crane,Magnet Crane,soviet,vehicle,land,heavy,,magnet-crane,magnet,,,1100,1300,5400,50,80,3000,-2400 2400,5500,0,0,0,vehicles,17000,2,foundry,tech-works,0,0,none
 longhorn,Longhorn,usa,vehicle,land,heavy,,longhorn,rail-gun,,crushes,1500,950,6200,50,95,2900,-2500 2500,5600,0,0,0,vehicles,20000,3,war-hangar,radar-uplink,0,0,none
 cuirassier,Cuirassier,france,vehicle,land,light,second-magazine,cuirassier,cuirassier-gun,,,950,880,10500,80,95,2500,-2000 2000,4700,0,0,0,vehicles,15000,2,war-hangar,radar-uplink,0,0,none
