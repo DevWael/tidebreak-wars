@@ -23,20 +23,20 @@ public sealed partial class SetupScreen
         const float gap = 12, sign = 24;
         Seat[] seats = MatchChoice.Seats;
         if (_placing > seats.Length || _placing > 0 && seats[_placing - 1].Level == null) _placing = 0;
-        (_window, VBoxContainer body) = Menu.Window(this, "Who plays, and where?", shared ? "Up to 2 against 2" : $"Up to {MatchChoice.Room} players", !places ? 1240 : _tight ? 1530 : 1740, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Who plays, and where?"), shared ? T("Up to 2 against 2") : T($"Up to {MatchChoice.Room} players"), !places ? 1240 : _tight ? 1530 : 1740, Close);
 
         // ---- The usual matches ----
         HBoxContainer usual = Menu.Row(body, 8);
         int others = MatchChoice.Room - 1;
         int[] Parted(int teams) => [.. Enumerable.Range(1, others).Select(n => n * teams / (others + 1))];
-        Usual("One against one", 1);
-        if (!shared) Usual("All against all", [.. Enumerable.Range(1, others)]);
-        if (shared) Usual("You against two", 1, 1);
+        Usual(T("One against one"), 1);
+        if (!shared) Usual(T("All against all"), [.. Enumerable.Range(1, others)]);
+        if (shared) Usual(T("You against two"), 1, 1);
         if (others >= 3) Usual("2 against 2", 0, 1, 1);
         if (others >= 7) Usual("4 against 4", 0, 0, 0, 1, 1, 1, 1);
-        if (!shared && others >= 3 && others < 7) Usual($"You against {others}", [.. Enumerable.Repeat(1, others)]);
-        if (others >= 7) Usual("You against all", [.. Enumerable.Repeat(1, others)]);
-        if (others >= 7) Usual("Four teams of 2", Parted(4));
+        if (!shared && others >= 3 && others < 7) Usual(T($"You against {others}"), [.. Enumerable.Repeat(1, others)]);
+        if (others >= 7) Usual(T("You against all"), [.. Enumerable.Repeat(1, others)]);
+        if (others >= 7) Usual(T("Four teams of 2"), Parted(4));
 
         void Usual(string name, params int[] teams)
         {
@@ -50,13 +50,13 @@ public sealed partial class SetupScreen
         HBoxContainer both = Menu.Row(body, 24);
         VBoxContainer rows = Menu.Column(both, _tight ? 5 : 8);
         HBoxContainer names = Menu.Row(rows, (int)gap);
-        foreach ((string name, float wide) in (ReadOnlySpan<(string, float)>)[("Player", nameWide + sign + gap), ("Country", countryWide), ("Colour", fieldWide), .. places ? [("Place", fieldWide)] : Array.Empty<(string, float)>(), ("How it plays", levelWide * 5 + 24), ("Team", fieldWide)])
+        foreach ((string name, float wide) in (ReadOnlySpan<(string, float)>)[(T("Player"), nameWide + sign + gap), (T("Country"), countryWide), (T("Colour"), fieldWide), .. places ? [(T("Place"), fieldWide)] : Array.Empty<(string, float)>(), (T("How it plays"), levelWide * 5 + 24), (T("Team"), fieldWide)])
             Menu.Tag(names, name).CustomMinimumSize = new Vector2(wide, 0);
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
         HBoxContainer you = Place(0, 0, true);
-        Country(you, "Country0", MatchChoice.Country, () => PickCountry("Your country", "", "", MatchChoice.Country, id => { MatchChoice.SetCountry(id); OpenPlayers(""); }));
+        Country(you, "Country0", MatchChoice.Country, () => PickCountry(T("Your country"), "", "", MatchChoice.Country, id => { MatchChoice.SetCountry(id); OpenPlayers(""); }));
         Wishes(you, 0, true);
-        Menu.Words(you, "You give the orders", 19, new Color("d3e2ea")).CustomMinimumSize = new Vector2(levelWide * 5 + 24, 0);
+        Menu.Words(you, T("You give the orders"), 19, new Color("d3e2ea")).CustomMinimumSize = new Vector2(levelWide * 5 + 24, 0);
         Label first = Menu.Words(you, "1", 22, Menu.Ink, Look.Strong);
         (first.CustomMinimumSize, first.HorizontalAlignment) = (new Vector2(fieldWide - 24, 0), HorizontalAlignment.Center);
         int side = 0;
@@ -68,16 +68,16 @@ public sealed partial class SetupScreen
             bool plays = seat.Level != null;
             if (plays && !sides.ContainsKey(seat.Team)) sides[seat.Team] = ++side;
             HBoxContainer row = Place(n + 1, plays ? sides[seat.Team] : -1, plays);
-            Country(row, $"Country{n + 1}", seat.Country, () => PickCountry($"The country of computer {at + 1}", "More than one player may have the same", "Random", seat.Country, id => { MatchChoice.SetSeat(at, seat with { Country = id }); OpenPlayers(""); }), plays);
+            Country(row, T($"Country{n + 1}"), seat.Country, () => PickCountry(T($"The country of computer {at + 1}"), T("More than one player may have the same"), T("Random"), seat.Country, id => { MatchChoice.SetSeat(at, seat with { Country = id }); OpenPlayers(""); }), plays);
             Wishes(row, n + 1, plays);
-            Button[] levels = Menu.Choice(row, ["Closed", .. Enum.GetNames<BotLevel>()], plays ? (int)seat.Level! + 1 : 0, level => Change(() => MatchChoice.SetSeat(at, seat with { Level = level == 0 ? null : (BotLevel)(level - 1) })), levelWide, 42, _tight ? 16 : 17);
+            Button[] levels = Menu.Choice(row, [T("Closed"), .. Enum.GetNames<BotLevel>()], plays ? (int)seat.Level! + 1 : 0, level => Change(() => MatchChoice.SetSeat(at, seat with { Level = level == 0 ? null : (BotLevel)(level - 1) })), levelWide, 42, _tight ? 16 : 17);
             for (int k = 0; k < levels.Length; k++)
             {
-                levels[k].Name = $"Level{n + 1}{(k == 0 ? "Closed" : (BotLevel)(k - 1))}";
+                levels[k].Name = $"Level{n + 1}{(k == 0 ? "Closed" : (BotLevel)(k - 1))}"; // no text
                 foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) (levels[k].GetThemeStylebox(state).ContentMarginLeft, levels[k].GetThemeStylebox(state).ContentMarginRight) = (4, 4);
             }
-            Field(row, $"TeamOf{n + 1}", fieldWide, plays, (on, room) => PaintNumber(on, room, seat.Team + 1), key => OpenList(key, $"Team of computer {at + 1}", 2,
-                [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => ($"Team{at + 1}{t + 1}", $"Team {t + 1}", t == 0 ? "With you" : "", true, seat.Team == t, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))]));
+            Field(row, $"TeamOf{n + 1}", fieldWide, plays, (on, room) => PaintNumber(on, room, seat.Team + 1), key => OpenList(key, T($"Team of computer {at + 1}"), 2,
+                [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => (T($"Team{at + 1}{t + 1}"), $"Team {t + 1}", t == 0 ? T("With you") : "", true, seat.Team == t, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))]));
         }
         _seats = null;
         if (places) AddPlaces(both);
@@ -86,9 +86,9 @@ public sealed partial class SetupScreen
         Menu.Words(foot, $"{MatchChoice.Line}.", 20, Menu.Gold, Look.Strong);
         int[] door = MatchChoice.AtTheDoor();
         string says = note != "" ? note
-            : door.Length > 0 ? $"{string.Join(" and ", door.Select(MatchChoice.NameOf))} {(door.Length == 1 ? "starts" : "start")} very near to you"
-            : Settings.Has(Habit.PlainSides) ? "Colours are fixed in Settings"
-            : shared ? "" : "You are in team 1";
+            : door.Length > 0 ? T($"{string.Join(T(" and "), door.Select(MatchChoice.NameOf))} {(door.Length == 1 ? "starts" : "start")} very near to you")
+            : Settings.Has(Habit.PlainSides) ? T("Colours are fixed in Settings")
+            : shared ? "" : T("You are in team 1");
         Menu.Words(foot, says, 19, note != "" || door.Length > 0 ? new Color("ff9a86") : new Color("d3e2ea"));
         Reach(_window);
         FocusOn(focused);
@@ -111,7 +111,7 @@ public sealed partial class SetupScreen
             {
                 // A press says whose place the next click on the map is.
                 Button who = Menu.Key(row, MatchChoice.NameOf(player), () => Change(() => { _placing = player; return ""; }), nameWide, 42, size: 19, option: true);
-                (who.Name, who.Alignment, who.Disabled) = ($"Who{player}", HorizontalAlignment.Left, !plays);
+                (who.Name, who.Alignment, who.Disabled) = (T($"Who{player}"), HorizontalAlignment.Left, !plays);
                 who.SetPressedNoSignal(player == _placing);
             }
             else Menu.Words(row, MatchChoice.NameOf(player), 20, plays ? Menu.Ink : Menu.Quiet, Look.Strong).CustomMinimumSize = new Vector2(nameWide, 0);
@@ -122,15 +122,15 @@ public sealed partial class SetupScreen
         void Wishes(HBoxContainer row, int player, bool plays)
         {
             int? colour = MatchChoice.ColourOf(player), start = MatchChoice.StartOf(player);
-            Field(row, $"Colour{player}", fieldWide, plays, (on, room) => PaintColour(on, room, colour), key => OpenList(key, $"Colour: {MatchChoice.NameOf(player)}", 3,
+            Field(row, T($"Colour{player}"), fieldWide, plays, (on, room) => PaintColour(on, room, colour), key => OpenList(key, $"Colour: {MatchChoice.NameOf(player)}", 3,
             [
-                .. player == 0 ? [] : new[] { ("PickRandom", "Random", "", true, colour == null, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, null)), (Action)(() => Colour(null))) },
-                .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: MatchChoice.HolderOfColour(c))).Select(o => ($"Pick{o.c}", Sides.ColourNames[o.c], o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), o.Holder < 0 || o.Holder == player, colour == o.c, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => Colour(o.c)))),
+                .. player == 0 ? [] : new[] { ("PickRandom", T("Random"), "", true, colour == null, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, null)), (Action)(() => Colour(null))) },
+                .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: MatchChoice.HolderOfColour(c))).Select(o => (T($"Pick{o.c}"), Sides.ColourNames[o.c], o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), o.Holder < 0 || o.Holder == player, colour == o.c, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => Colour(o.c)))),
             ]));
-            if (places) Field(row, $"Place{player}", fieldWide, plays, (on, room) => PaintNumber(on, room, start + 1), key => OpenList(key, $"Start place: {MatchChoice.NameOf(player)}", 3,
+            if (places) Field(row, T($"Place{player}"), fieldWide, plays, (on, room) => PaintNumber(on, room, start + 1), key => OpenList(key, T($"Start place: {MatchChoice.NameOf(player)}"), 3,
             [
-                ("PickRandom", "Random", "", true, start == null, (on, room) => PaintNumber(on, room, null), () => Start(null)),
-                .. Enumerable.Range(0, MatchChoice.Plan.Starts.Length).Select(p => (p, Holder: MatchChoice.HolderOfStart(p))).Select(o => ($"Pick{o.p + 1}", $"Place {o.p + 1}", o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), true, start == o.p, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, o.p + 1)), (Action)(() => Start(o.p)))),
+                ("PickRandom", T("Random"), "", true, start == null, (on, room) => PaintNumber(on, room, null), () => Start(null)),
+                .. Enumerable.Range(0, MatchChoice.Plan.Starts.Length).Select(p => (p, Holder: MatchChoice.HolderOfStart(p))).Select(o => (T($"Pick{o.p + 1}"), $"Place {o.p + 1}", o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), true, start == o.p, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, o.p + 1)), (Action)(() => Start(o.p)))),
             ]));
 
             void Colour(int? to) => Change(() => { MatchChoice.SetColour(player, to); return ""; });
@@ -141,12 +141,12 @@ public sealed partial class SetupScreen
         {
             VBoxContainer column = Menu.Column(into, 6, true);
             HBoxContainer head = Menu.Row(column, 8);
-            Menu.Tag(head, "Start place of");
-            Menu.Words(head, _placing == 0 ? "You" : MatchChoice.NameOf(_placing), 20, Sides.Ink(ShadeOf(_placing)), Look.Strong);
+            Menu.Tag(head, T("Start place of"));
+            Menu.Words(head, _placing == 0 ? T("You") : MatchChoice.NameOf(_placing), 20, Sides.Ink(ShadeOf(_placing)), Look.Strong);
             var map = new TextureRect { Texture = _mapPicture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(300, 300), SizeFlagsVertical = SizeFlags.ExpandFill };
             column.AddChild(map);
             map.AddChild(_seats = new MapMarks(_mapPicture, true, start => Change(() => MatchChoice.SetStart(_placing, MatchChoice.StartOf(_placing) == start ? null : start))));
-            Menu.Words(column, "Click a place. Dashed: near to you.", 17, new Color("d3e2ea"), wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Words(column, T("Click a place. Dashed: near to you."), 17, new Color("d3e2ea"), wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
 
         void Country(HBoxContainer row, string name, string country, Action change, bool plays = true)
@@ -166,7 +166,7 @@ public sealed partial class SetupScreen
             Color ink = plays ? Menu.Ink : new Color(Menu.Quiet, 0.5f);
             if (nation == null) Look.Icon(this, "chance", frame.GetCenter(), Size.Y - 14, ink);
             else if (plays) DrawFlag(this, nation.Flag, frame);
-            (string name, int letters) = Look.Fit(Size.X - 30 - frame.End.X - 10, 19, nation?.Name ?? "Surprise");
+            (string name, int letters) = Look.Fit(Size.X - 30 - frame.End.X - 10, 19, nation?.Name ?? T("Surprise"));
             if (plays) Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 + 7), name, letters, ink, font: Look.Strong);
             if (plays) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Menu.Sea);
         }

@@ -16,7 +16,7 @@ public sealed record WaveView(int Wave, bool Fights, int Survived, bool Won, int
 
     private static readonly string[] _sides = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
     public static string SideOf(WaveGroup group) => _sides[group.Side];
-    public static string WordOf(WaveKind kind) => kind switch { WaveKind.Land => "Attack", WaveKind.Sea => "Landing", _ => "Air raid" };
+    public static string WordOf(WaveKind kind) => kind switch { WaveKind.Land => T("Attack"), WaveKind.Sea => T("Landing"), _ => T("Air raid") };
     public static string IconOf(WaveKind kind) => kind switch { WaveKind.Land => "tank", WaveKind.Sea => "ship", _ => "plane" };
     public static Color ColourOf(WaveKind kind) => kind switch { WaveKind.Land => new("f0d28a"), WaveKind.Sea => new("7fc8ff"), _ => new("e8eef2") };
 }
@@ -51,13 +51,13 @@ public partial class Battle
         if (happened.Kind == EventKind.WaveOver)
         {
             string paid = happened.Other == 1 && Base is { Unlimited: false } ? $": +{Match.RewardForWave(wave)} money" : "";
-            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? $"Wave {wave} beaten{paid}" : $"Wave {wave} over. Some enemies left";
+            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? T($"Wave {wave} beaten{paid}") : T($"Wave {wave} over. Some enemies left");
             _sounds.Play("taken");
             return;
         }
         if (Now.Wave is not { Groups: [var first, ..] } now) return;
-        string from = string.Join(" and ", now.Groups.Select(WaveView.SideOf).Distinct().Take(2));
-        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from all sides" : $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from the {from}";
+        string from = string.Join(T(" and "), now.Groups.Select(WaveView.SideOf).Distinct().Take(2));
+        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? T($"{(now.Great ? T("Great wave") : T("Wave"))} {wave} comes from all sides") : T($"{(now.Great ? T("Great wave") : T("Wave"))} {wave} comes from the {from}");
         _sounds.Play("alert");
         _sounds.Excite(0.2f);
     }

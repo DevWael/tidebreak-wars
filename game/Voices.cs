@@ -16,7 +16,7 @@ public partial class Voices : Node
     private static readonly (string Action, int Count)[] CountryActions = [("select", 4), ("move", 3), ("attack", 3), ("retreat", 2)];
     private readonly Dictionary<string, (string File, AudioStream Sound)[]> _lines = [];
     private readonly Dictionary<string, int> _lastPick = [];
-    private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 };
+    private readonly AudioStreamPlayer _crew = new() { Bus = T("Voices"), VolumeDb = -3 }, _control = new() { Bus = T("Voices"), VolumeDb = -3 };
     private double _clock, _crewStarted = -BetweenCrews;
 
     /// <summary>Seconds between two answers of crews. They answered every click, and that was the most repeated thing in the game.</summary>

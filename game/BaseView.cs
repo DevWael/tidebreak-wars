@@ -90,11 +90,11 @@ public sealed class BaseView(Match match)
     public string Why(int type, bool brief = false) => Lack[type] switch
     {
         Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? $"{_types[Command].Name.Split(' ')[^1]} first" : $"Needs {_types[Command].Name}",
-        Rules.Lack.Forbidden => "Not in this match",
+        Rules.Lack.Forbidden => T("Not in this match"),
         Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}",
         Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
-        Rules.Lack.QueueFull => "The queue is full",
-        Rules.Lack.OnlyOne => LacksCommand && type == Command ? "Already ordered" : "Only one each",
+        Rules.Lack.QueueFull => T("The queue is full"),
+        Rules.Lack.OnlyOne => LacksCommand && type == Command ? T("Already ordered") : T("Only one each"),
         _ => "",
     };
 }

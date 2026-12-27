@@ -13,7 +13,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 114);
 
     /// <summary>What the sea does, with the words of the clock. In a sentence: "Low water in 1:20".</summary>
-    public static string NameOf(TidePhase phase) => phase switch { TidePhase.Ebb => "Low water", TidePhase.Rising => "Sea comes", TidePhase.Flood => "High water", _ => "Sea leaves" };
+    public static string NameOf(TidePhase phase) => phase switch { TidePhase.Ebb => T("Low water"), TidePhase.Rising => T("Sea comes"), TidePhase.Flood => T("High water"), _ => T("Sea leaves") };
 
     private double _counted = -1;
     private int _danger;
@@ -57,10 +57,10 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     private void PaintStill(Rect2 box, TidePhase phase)
     {
         bool low = phase == TidePhase.Ebb;
-        string name = low ? "LOW WATER" : "HIGH WATER";
+        string name = low ? T("LOW WATER") : T("HIGH WATER");
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
-        Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), low ? "Tanks cross everywhere" : "Ships cross everywhere", 17, Quiet);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 65), "NO TIDE IN THIS MATCH", 16, PhaseColour[(int)phase], HorizontalAlignment.Center, Strong);
+        Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), low ? T("Tanks cross everywhere") : T("Ships cross everywhere"), 17, Quiet);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 65), T("NO TIDE IN THIS MATCH"), 16, PhaseColour[(int)phase], HorizontalAlignment.Center, Strong);
         var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
@@ -89,21 +89,21 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         string name = NameOf(phase).ToUpper();
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
         // What it means for the player, in a few words.
-        string means = phase switch { TidePhase.Ebb => "Tanks can cross", TidePhase.Rising => "Tanks: go back", TidePhase.Flood => "Ships can cross", _ => "Ships: go back" };
+        string means = phase switch { TidePhase.Ebb => T("Tanks can cross"), TidePhase.Rising => T("Tanks: go back"), TidePhase.Flood => T("Ships can cross"), _ => T("Ships: go back") };
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
-        if (danger > 0) means = $"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} in danger";
+        if (danger > 0) means = T($"{danger} {(ships ? danger == 1 ? "ship" : "ships" : danger == 1 ? "vehicle" : "vehicles")} in danger");
         Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), means, danger > 0 ? 19 : 17, danger > 0 ? Colors.White : Quiet, font: danger > 0 ? Strong : null);
-        string next = phase switch { TidePhase.Ebb => danger > 0 ? "Sea in" : "Sea returns in", TidePhase.Rising => danger > 0 ? "" : "High water in", TidePhase.Flood => danger > 0 ? "Leaves in" : "Sea leaves in", _ => danger > 0 ? "" : "Low water in" }, time = Minutes(left);
+        string next = phase switch { TidePhase.Ebb => danger > 0 ? T("Sea in") : T("Sea returns in"), TidePhase.Rising => danger > 0 ? "" : T("High water in"), TidePhase.Flood => danger > 0 ? T("Leaves in") : T("Sea leaves in"), _ => danger > 0 ? "" : T("Low water in") }, time = Minutes(left);
         if (danger > 0) {
             // The key that saves them, and what it does.
             float x = 44 + Wide(name, 35, Title) + Wide(means, 19, Strong);
             // A long name of a key needs the room of the words behind it.
             string key = Keys.Short(Act.Retreat);
-            float room = 556 - Wide(time, 35, Title) - Wide(next, 19) - x, words = Wide("to safety", 17) + 6;
+            float room = 556 - Wide(time, 35, Title) - Wide(next, 19) - x, words = Wide(T("to safety"), 17) + 6;
             bool told = CapWide(key) + words <= room;
             float cap = Look.Cap(this, box.Position + new Vector2(x, 21), key, most: Math.Max(40, told ? room - words : room));
             KeyNames["TideClock Retreat"] = (new Rect2(box.Position + new Vector2(x, 0), Math.Max(40, room), box.Size.Y), new Rect2(box.Position + new Vector2(x, 21), cap, 25), key);
-            if (told) Plain(this, box.Position + new Vector2(x + cap + 6, 40), "to safety", 17, Colors.White);
+            if (told) Plain(this, box.Position + new Vector2(x + cap + 6, 40), T("to safety"), 17, Colors.White);
         }
         Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);

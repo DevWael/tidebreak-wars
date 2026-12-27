@@ -80,7 +80,7 @@ public static class Saves
         }
     }
 
-    public const string Fault = "This save cannot be loaded because of a fault in the game. It was left as it is.";
+    public static readonly string Fault = N("This save cannot be loaded because of a fault in the game. It was left as it is.");
 
     private static bool _warm;
 
@@ -96,10 +96,10 @@ public static class Saves
     /// <summary>What a save is called in the list.</summary>
     public static string NameOf(SaveEntry entry) => entry.Head switch
     {
-        null => entry.Trouble == SaveTrouble.Unreadable ? "Save that cannot be opened" : entry.Trouble == SaveTrouble.OtherVersion ? "Save of another version" : "Damaged save",
-        { Kind: SaveKind.Quick } => "Quick save",
-        { Kind: SaveKind.Auto } => "Saved by itself",
-        { Name: "" } => "Without a name",
+        null => entry.Trouble == SaveTrouble.Unreadable ? T("Save that cannot be opened") : entry.Trouble == SaveTrouble.OtherVersion ? T("Save of another version") : T("Damaged save"),
+        { Kind: SaveKind.Quick } => T("Quick save"),
+        { Kind: SaveKind.Auto } => T("Saved by itself"),
+        { Name: "" } => T("Without a name"),
         { Name: var name } => name,
     };
 

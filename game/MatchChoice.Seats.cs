@@ -71,9 +71,9 @@ public static partial class MatchChoice
             Seat[] seats = [.. Seats.Where(s => s.Level != null)];
             int[] others = [.. seats.Where(s => s.Team != 0).GroupBy(s => s.Team).Select(t => t.Count())];
             int own = 1 + seats.Count(s => s.Team == 0);
-            return others.Length > 1 && own == 1 && others.All(n => n == 1) ? $"All against all, {others.Length + 1} teams"
-                : others.Length == 1 && own == 1 && others[0] > 1 ? $"You against all {others[0]}"
-                : string.Join(" against ", [own, .. others]);
+            return others.Length > 1 && own == 1 && others.All(n => n == 1) ? T($"All against all, {others.Length + 1} teams")
+                : others.Length == 1 && own == 1 && others[0] > 1 ? T($"You against all {others[0]}")
+                : string.Join(T(" against "), [own, .. others]);
         }
     }
 
@@ -86,12 +86,12 @@ public static partial class MatchChoice
         Seat[] seats = Seats;
         bool opens = seats[seat].Level == null;
         seats[seat] = to;
-        if (!HasEnemy(seats)) return "Somebody has to play against you";
+        if (!HasEnemy(seats)) return T("Somebody has to play against you");
         Seat[] wanted = [.. seats];
         Fit(seats, opens ? -1 : seat); // a new one takes the room that is left, and who is sent to a team gets there
         Take(seats);
         int moved = Array.FindIndex([.. seats.Select((s, n) => s.Team != wanted[n].Team)], changed => changed);
-        return moved < 0 ? "" : $"Computer {moved + 1} plays {(seats[moved].Team == 0 ? "for" : "against")} you now: there is room for two on each side";
+        return moved < 0 ? "" : T($"Computer {moved + 1} plays {(seats[moved].Team == 0 ? "for" : "against")} you now: there is room for two on each side");
     }
 
     /// <summary>For the next match after a win: every enemy one level better. Friends stay as they are.</summary>
@@ -152,7 +152,7 @@ public static partial class MatchChoice
     }
 
     // One word for each place, like "Hard:france:2" or "Closed:any:3". Start place and colour stand behind it when somebody chose one of them: "Hard:france:2:4:-".
-    private static string WriteSeats() => string.Join(",", _seats.Select(s => $"{s.Level?.ToString() ?? "Closed"}:{s.Country}:{s.Team}{(s.Start == null && s.Colour == null ? "" : $":{s.Start?.ToString() ?? "-"}:{s.Colour?.ToString() ?? "-"}")}"));
+    private static string WriteSeats() => string.Join(",", _seats.Select(s => $"{s.Level?.ToString() ?? T("Closed")}:{s.Country}:{s.Team}{(s.Start == null && s.Colour == null ? "" : $":{s.Start?.ToString() ?? "-"}:{s.Colour?.ToString() ?? "-"}")}"));
 
     private static void ReadSeats(string text)
     {

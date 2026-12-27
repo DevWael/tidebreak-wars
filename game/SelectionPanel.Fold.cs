@@ -18,13 +18,13 @@ public sealed partial class SelectionPanel
         DrawRect(head, looks ? new Color("1f6f9e") : hot ? new Color("ffc457") : Gold);
         Color ink = looks ? Ink : new Color("1a1200");
         Icon(this, "base", head.Position + new Vector2(19, 16), 21, ink);
-        Plain(this, head.Position + new Vector2(36, 25), "UNFOLD", 24, ink, font: Title);
+        Plain(this, head.Position + new Vector2(36, 25), T("UNFOLD"), 24, ink, font: Title);
         float cap = CapWide(key, most: 90);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key, most: 90);
-        string about = looks ? "Click a place." : $"Becomes a {becomes.Name}.";
+        string about = looks ? T("Click a place.") : T($"Becomes a {becomes.Name}.");
         Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, 16, Ink, 3);
-        Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds", 16, Soft, font: Strong);
-        Button(box, _ => Battle.Do(Act.Ability), new Tip("Unfold", "Click a place. It drives there and becomes a base.", Act.Ability));
+        Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), T($"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds"), 16, Soft, font: Strong);
+        Button(box, _ => Battle.Do(Act.Ability), new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability));
         _shown[Act.Ability] = Seen(box);
     }
 
@@ -35,14 +35,14 @@ public sealed partial class SelectionPanel
         bool up = now.FoldsUp[unit], busy = now.Unfolded[unit] < 1, can = up || Battle.WhyNotFoldUp(unit) == null;
         Part(this, strip, new Color(1, 1, 1, Hovers(strip) && can ? 0.16f : 0.07f), can ? new Color(Brass, 0.7f) : new Color(Line, 0.4f));
         if (busy) DrawRect(new Rect2(strip.Position, strip.Size with { X = strip.Size.X * now.Unfolded[unit] }), new Color(Sea, 0.35f));
-        string key = Keys.Short(Act.Ability), text = up ? "STAY HERE" : "FOLD UP";
+        string key = Keys.Short(Act.Ability), text = up ? T("STAY HERE") : T("FOLD UP");
         Icon(this, "base", strip.Position + new Vector2(18, 16), 19, can ? Gold : Quiet);
         Plain(this, strip.Position + new Vector2(36, 23), text, 19, can ? Ink : Quiet, font: Title);
         float cap = CapWide(key, most: 70);
         Look.Cap(this, new Vector2(strip.End.X - cap - 7, strip.Position.Y + 4), key, most: 70);
         string left = busy ? $"{Math.Ceiling((up ? now.Unfolded[unit] : 1 - now.Unfolded[unit]) * World.FoldTicks / Tide.TicksPerSecond)} s" : "";
         if (left != "") Plain(this, new Vector2(strip.End.X - cap - 16, strip.Position.Y + 23), left, 18, Sea, HorizontalAlignment.Right, Strong);
-        Button(strip, _ => Battle.Do(Act.Ability), new Tip(up ? "Stay here" : "Fold up", up ? "The base unfolds again." : "The base becomes a vehicle. You cannot build until it unfolds.", Act.Ability));
+        Button(strip, _ => Battle.Do(Act.Ability), new Tip(up ? T("Stay here") : T("Fold up"), up ? T("The base unfolds again.") : T("The base becomes a vehicle. You cannot build until it unfolds."), Act.Ability));
         _shown[Act.Ability] = Seen(strip);
     }
 }

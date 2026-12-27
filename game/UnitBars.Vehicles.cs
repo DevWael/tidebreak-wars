@@ -19,7 +19,7 @@ public partial class UnitBars
     {
         string who = hold.By < 0 ? "magnet" : TypeOf(now, hold.By).Name;
         int seconds = Mathf.CeilToInt(hold.Ticks / (float)Tide.TicksPerSecond);
-        SaidOfVehicle = hold.Ours ? $"Held {seconds} s: hit it now" : $"Held {seconds} s: destroy the crane";
+        SaidOfVehicle = hold.Ours ? T($"Held {seconds} s: hit it now") : T($"Held {seconds} s: destroy the crane");
         Banner(Battle.PlaceOf(hold.Unit) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, hold.Unit)) + 5), "link", SaidOfVehicle, hold.Ours ? Good : Danger, true, hold.Part);
         if (!hold.Ours && hold.By >= 0) Banner(Battle.PlaceOf(hold.By) + Vector3.Up * 12, "attack", who, Danger, false, 0);
     }
@@ -28,7 +28,7 @@ public partial class UnitBars
     private void PaintCharge(Snapshot now, ChargeView charge)
     {
         if (charge.Ours || charge.At < 0) return;
-        SaidOfVehicle = charge.Pulls ? $"{TypeOf(now, charge.By).Name} pulls: drive away" : $"{TypeOf(now, charge.By).Name} aims: move aside";
+        SaidOfVehicle = charge.Pulls ? T($"{TypeOf(now, charge.By).Name} pulls: drive away") : T($"{TypeOf(now, charge.By).Name} aims: move aside");
         Banner(Battle.PlaceOf(charge.At) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, charge.At)) + 5), "attack", SaidOfVehicle, Danger, false, charge.Part);
     }
 }

@@ -155,7 +155,7 @@ public partial class Battle
                 _effects.Shimmer(place + Vector3.Up * 1.5f, size, true);
                 _sounds.PlayAt("copy_gone", place);
                 // Who shot at it learns now that it was nothing.
-                if (IsEnemy(unit) && !Watching) Floats.Add((place, "Only a copy", _clock));
+                if (IsEnemy(unit) && !Watching) Floats.Add((place, T("Only a copy"), _clock));
                 return;
             case EventKind.StormRaised: _sounds.PlayAt("storm", place); return;
             case EventKind.Charming: _sounds.PlayAt("charm", place); return;
@@ -166,7 +166,7 @@ public partial class Battle
             case EventKind.Freed:
                 _effects.Enchant(place + Vector3.Up, size, false);
                 _sounds.PlayAt("charm_off", place);
-                if (Now.Player[unit] == Player && !Watching) Floats.Add((place, "Yours again", _clock));
+                if (Now.Player[unit] == Player && !Watching) Floats.Add((place, T("Yours again"), _clock));
                 return;
         }
     }

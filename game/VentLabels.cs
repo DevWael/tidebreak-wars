@@ -31,7 +31,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             int taker = now.Taker[v];
             bool changes = capture > 0 && !(owner == taker && capture >= 1);
             string name = Battle.Match.World.Map.Vents[v].Name.ToUpper();
-            string state = now.Contested[v] ? "Contested" : changes ? taker == Sides.Own ? "You are taking it" : $"{Sides.Enemy(taker)} is taking it" : owner == Sides.Own ? "Yours" : owner < 0 ? "Free" : Sides.Many ? Sides.FullName(owner) : "Enemy";
+            string state = now.Contested[v] ? T("Contested") : changes ? taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(taker)} is taking it") : owner == Sides.Own ? T("Yours") : owner < 0 ? T("Free") : Sides.Many ? Sides.FullName(owner) : T("Enemy");
             int shown = Sides.Many ? changes ? taker : owner : -1; // whose sign stands in front of the words
             _said[v] = state;
             float wide = Math.Max(Wide(name, 18, Title), Wide(state, 16) + (shown >= 0 ? 18 : 0)) + 46;

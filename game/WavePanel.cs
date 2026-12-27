@@ -35,7 +35,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         float x = box.Position.X + 20, right = box.End.X - 18, y = box.Position.Y;
         bool soon = !wave.Fights && wave.Ticks < 10 * Tide.TicksPerSecond;
         Color light = wave.Great ? new Color("ff9a86") : Gold;
-        string name = $"{(wave.Great ? "GREAT WAVE" : "WAVE")} {wave.Wave}{(wave.Wave <= Survival.Goal ? $" OF {Survival.Goal}" : "")}", time = Minutes(wave.Ticks + Tide.TicksPerSecond - 1);
+        string name = $"{(wave.Great ? T("GREAT WAVE") : T("WAVE"))} {wave.Wave}{(wave.Wave <= Survival.Goal ? $" OF {Survival.Goal}" : "")}", time = Minutes(wave.Ticks + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(x, y + 31), name, 26, light, font: Title);
         Plain(this, new Vector2(x, y + 51), _best > 0 ? $"Best: {_best}" : "", 15, Quiet, font: Strong);
         string value = wave.Fights ? $"{wave.Left}" : time, about = wave.Fights ? $"left, {time}" : "";
@@ -51,8 +51,8 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Color colour = WaveView.ColourOf(group.Kind);
             Part(this, row, new Color(colour, Hovers(row) ? 0.20f : 0.08f));
             Icon(this, WaveView.IconOf(group.Kind), row.Position + new Vector2(19, row.Size.Y / 2), 24, colour);
-            string against = group.Against == Battle.Player ? "" : ", against your ally", title = $"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}{against}";
-            string units = string.Join(", ", group.Units.Append(group.Squads).OfType<WavePart>().Select(u => $"{u.Count} {Battle.Match.World.Types[u.Type].Name}")) + (group.Squads != null ? " on board" : "");
+            string against = group.Against == Battle.Player ? "" : T(", against your ally"), title = T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}{against}");
+            string units = string.Join(", ", group.Units.Append(group.Squads).OfType<WavePart>().Select(u => $"{u.Count} {Battle.Match.World.Types[u.Type].Name}")) + (group.Squads != null ? T(" on board") : "");
             float room = right - row.Position.X - 42;
             int size = 18, small = 15;
             while (size > Least && Wide(title, size, Strong) > room - 30) size--;
@@ -62,12 +62,12 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(row.Position.X + 40, y + 34), Shortened(units, small, room), small, new Color("c9dae2"));
             _said.Add($"{title}: {units}");
             Vector2 place = new Vector2(Map.CentreX(group.From), Map.CentreY(group.From)) / 1000;
-            Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. Click to see where."));
+            Button(row, _ => Battle.LookAt(place), new Tip(title, T($"{units}. Click to see where.")));
             y += Row;
         }
         if (wave.Groups.Length > MostRows)
         {
-            Plain(this, new Vector2(x, y + 14), $"+{wave.Groups.Length - MostRows} smaller groups", 15, Quiet, font: Strong);
+            Plain(this, new Vector2(x, y + 14), T($"+{wave.Groups.Length - MostRows} smaller groups"), 15, Quiet, font: Strong);
             y += 20;
         }
         if (wave.Fights) return;
@@ -76,11 +76,11 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         KeyBox(this, key, Hovers(key));
         string cap = Keys.Short(Act.NextWave), reward = Battle.Match.UnlimitedMoney ? $"repairs {wave.Reward}%" : $"+{wave.Reward:N0} money";
         float after = Cap(this, key.Position + new Vector2(10, 6), cap, most: 90);
-        Plain(this, key.Position + new Vector2(20 + after, 25), "START NOW", 19, Ink, font: Title);
+        Plain(this, key.Position + new Vector2(20 + after, 25), T("START NOW"), 19, Ink, font: Title);
         Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, 17, Gold, HorizontalAlignment.Right, Strong);
-        Button(key, _ => Battle.CallWave(), new Tip("Call the wave now", Battle.Match.UnlimitedMoney
-            ? "Starts now. Repairs everything 1% for each second left."
-            : "Starts now. You get money for the time left."));
+        Button(key, _ => Battle.CallWave(), new Tip(T("Call the wave now"), Battle.Match.UnlimitedMoney
+            ? T("Starts now. Repairs everything 1% for each second left.")
+            : T("Starts now. You get money for the time left.")));
     }
 
     private static string Shortened(string text, int size, float room)

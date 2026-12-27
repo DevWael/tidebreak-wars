@@ -34,8 +34,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Whether somebody takes it now, holds it, or nobody.</summary>
-    private static string StateOf(PlaceView place) => place.Contested ? "Contested" : place.Taker >= 0 ? place.Taker == Sides.Own ? "You are taking it" : $"{Sides.Enemy(place.Taker)} is taking it"
-        : place.Holder < 0 ? "Free" : place.Owner == Battle.Player ? "Yours" : place.Holder == Sides.Own ? "Your ally's" : Sides.Many ? Sides.FullName(place.Holder) : "Enemy";
+    private static string StateOf(PlaceView place) => place.Contested ? T("Contested") : place.Taker >= 0 ? place.Taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(place.Taker)} is taking it")
+        : place.Holder < 0 ? T("Free") : place.Owner == Battle.Player ? T("Yours") : place.Holder == Sides.Own ? T("Your ally's") : Sides.Many ? Sides.FullName(place.Holder) : T("Enemy");
 
     private void Plate(Snapshot now, int n)
     {
@@ -72,15 +72,15 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
 
     /// <summary>What a place does for whoever holds it.</summary>
     public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark)?.Job ??
-        $"{mark.Posts.Length} {(mark.Posts.Length == 1 ? "gun" : "guns")} for the owner. Repairs units inside.";
+        T($"{mark.Posts.Length} {(mark.Posts.Length == 1 ? "gun" : "guns")} for the owner. Repairs units inside.");
 
     private void Card(Snapshot now, int n)
     {
         Landmark mark = Battle.Places[n];
         PlaceView place = now.Places[n];
         Rect2 plate = _plates[n].Box;
-        string how = place.Holder == Sides.Own ? "Yours. Enemy soldiers can take it." : "Take it with soldiers. Engineers are faster.";
-        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? " Only at low water." : $" Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.";
+        string how = place.Holder == Sides.Own ? T("Yours. Enemy soldiers can take it.") : T("Take it with soldiers. Engineers are faster.");
+        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T(" Only at low water.") : T($" Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.");
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
         Said = $"{mark.Name}. {string.Join(" ", parts.Select(p => p.Text))}";
         float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;

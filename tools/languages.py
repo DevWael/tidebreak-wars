@@ -23,10 +23,10 @@ SOUNDS = GAME / "sounds"
 
 
 class Literal:
-    """One string of the code. Text has {0}, {1} for its places; inner holds what stands in them."""
+    """One string of the code. Text has {0}, {1} for its places; span is where it begins and ends."""
 
-    def __init__(self, text, line, calls, inner):
-        self.text, self.line, self.calls, self.inner = text, line, calls, inner
+    def __init__(self, text, line, calls, span):
+        self.text, self.line, self.calls, self.span = text, line, calls, span
 
 
 def literals(code):
@@ -54,7 +54,7 @@ def literals(code):
                 out.append(c); i += 2; continue
             if dollar and c == "{":
                 out.append("{%d}" % places); places += 1
-                i = scan(i + 1, [("{", 0)], "}")
+                i = scan(i + 1, stack + [("{", -1)], "}")
                 continue
             out.append(c); i += 1
 
@@ -75,9 +75,9 @@ def literals(code):
             elif c == '"' or c in "$@" and re.match(r'(\$@|@\$|\$|@)"', code[i:i + 3]):
                 mark = re.match(r'[$@]*', code[i:]).group()
                 line = code.count("\n", 0, i) + 1
-                at = len(found); found.append(None)
+                at, begin = len(found), i; found.append(None)
                 i, text = string(i + len(mark) + 1, stack, "$" in mark, "@" in mark)
-                found[at] = Literal(text, line, [s for s in stack if s[0]], None)
+                found[at] = Literal(text, line, [s if isinstance(s, tuple) else tuple(s) for s in stack if s[0]], (begin, i))
             elif c in "([{":
                 name = re.search(r"([\w.]+)(?:<[\w, ]*>)?\s*$", code[max(0, i - 60):i]) if c == "(" else None
                 stack.append([name.group(1) if name else ("(" if c == "(" else c), 0]); i += 1
@@ -102,7 +102,7 @@ def literals(code):
 def owner(literal):
     """The nearest call of T, N or P around a text, not looking out of the place of another text, and which argument it is."""
     for call in reversed(literal.calls):
-        if call[0] == "{" and isinstance(call, tuple):
+        if call == ("{", -1):  # it stands in a place of another text
             return None
         if call[0] in ("T", "N", "P"):
             return call

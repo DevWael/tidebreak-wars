@@ -71,15 +71,15 @@ public partial class Battle
         int side = Match.World.SideOf(player);
         bool ally = side == Side;
         bool alone = ally && !Sides.PlayersOf(Side).Any(p => p != Player && !Now.Fallen[p]);
-        string more = Watching ? "" : !ally ? EnemiesLeft() : heir == Player ? "You get its units and money" : "";
+        string more = Watching ? "" : !ally ? EnemiesLeft() : heir == Player ? T("You get its units and money") : "";
         Tell(new(Sides.PlayerName(player), Sides.NationOf(player), side, ally, more), player);
     }
 
-    private string EnemiesLeft() => Enumerable.Range(0, Match.Setup.Players.Length).Count(p => Match.World.SideOf(p) != Side && !Now.Fallen[p]) is var left && left == 1 ? "One enemy is left" : $"{left} enemies are left";
+    private string EnemiesLeft() => Enumerable.Range(0, Match.Setup.Players.Length).Count(p => Match.World.SideOf(p) != Side && !Now.Fallen[p]) is var left && left == 1 ? T("One enemy is left") : T($"{left} enemies are left");
 
     private void Tell(Defeat defeat, int player)
     {
-        Alerts.Add(defeat.Ally ? AlertKind.AllyOut : AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(player), Mover.Land)), side: defeat.Side).Text = $"{(defeat.Ally ? "Your ally " : "")}{defeat.Name} is defeated";
+        Alerts.Add(defeat.Ally ? AlertKind.AllyOut : AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(player), Mover.Land)), side: defeat.Side).Text = T($"{(defeat.Ally ? T("Your ally ") : "")}{defeat.Name} is defeated");
         Defeated?.Invoke(defeat);
         _sounds.Play(defeat.Ally ? "lost" : "taken");
         _sounds.Excite(0.3f);

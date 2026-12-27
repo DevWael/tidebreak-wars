@@ -32,7 +32,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     /// <summary>The same in few letters, for a button or a strip with little room.</summary>
     public string Short => Code == Key.None ? "none" : (Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
-        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "),
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => T("Back"), Key.Insert => T("Ins"), Key.Delete => T("Del"), _ => Name(Code).Replace("Keypad ", "Pad "),
     };
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
@@ -48,7 +48,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         {
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",
             >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}",
-            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter", _ => OS.GetKeycodeString(label),
+            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => T("Keypad Enter"), _ => OS.GetKeycodeString(label),
         };
     }
 
@@ -73,70 +73,70 @@ public static class Keys
     /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
     public static bool IsMac { get; set; } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
 
-    public static string AltName => IsMac ? "Option" : "Alt";
+    public static string AltName => IsMac ? T("Option") : T("Alt");
 
     public sealed record Info(string Name, Combo First, Combo Second, string Note = "");
 
     public static readonly (string Name, Act First)[] Parts =
-        [("Select", Act.Army), ("Orders", Act.AttackMove), ("Stances", Act.Aggressive), ("Match", Act.Freeze), ("View", Act.ScrollLeft), ("Base", Act.Structures)];
+        [(N("Select"), Act.Army), (N("Orders"), Act.AttackMove), (N("Stances"), Act.Aggressive), (N("Match"), Act.Freeze), (N("View"), Act.ScrollLeft), (N("Base"), Act.Structures)];
 
     private static readonly Dictionary<Act, Info> _info = new()
     {
-        [Act.Army] = new("The whole army", Key.Q, default),
-        [Act.SameType] = new("Same type on the screen, twice: all", Key.W, default),
-        [Act.NextType] = new("Next unit type", Key.Tab, default),
-        [Act.PreviousType] = new("Previous unit type", new(Key.Tab, Shift: true), default),
-        [Act.AttackMove] = new("Attack-move", Key.A, default, "Click a place. They fight on the way"),
-        [Act.ReverseMove] = new("Reverse", Key.D, default, "Click a place. They drive backwards"),
-        [Act.ForceMove] = new("Move, never attack", Key.G, default, "Click a place. They do not attack"),
-        [Act.Patrol] = new("Patrol", Key.M, default, "Click a place. Shift: more places"),
-        [Act.Escort] = new("Escort", Key.Slash, default, "Click a friendly unit. They protect it"),
-        [Act.Stop] = new("Stop", Key.S, default),
-        [Act.Scatter] = new("Scatter", Key.X, new(Key.X, Ctrl: true)),
-        [Act.Ability] = new("Use the ability", Key.F, default, "While you place a building: sea legs on or off"),
-        [Act.OwnAbility] = new("Auto-use abilities, on or off", new(Key.F, Ctrl: true), default, "For the selected units of one type"),
-        [Act.Retreat] = new("Retreat", Key.B, default, "They go where they are safe from the sea"),
-        [Act.AwaitTide] = new("Wait for the sea", new(Key.V, Shift: true), default, "Tanks wait for low water, ships for high water"),
-        [Act.Planning] = new("Plan orders, start them together", new(Key.Z, Ctrl: true), default),
-        [Act.Aggressive] = new("Aggressive", new(Key.A, Alt: true), default, "Chase enemies on sight"),
-        [Act.Guard] = new("Guard", new(Key.S, Alt: true), default, "Fight what comes near, then return"),
-        [Act.HoldGround] = new("Hold ground", new(Key.D, Alt: true), default, "Never move, not even for the tide"),
-        [Act.HoldFire] = new("Hold fire", new(Key.F, Alt: true), default, "Do not shoot"),
-        [Act.Freeze] = new("Pause and give orders", Key.P, Key.Pause),
-        [Act.Slower] = new("Slower", Key.Comma, default),
-        [Act.Faster] = new("Faster", Key.Period, default),
-        [Act.TidePreview] = new("See what floods next (hold)", Key.V, default),
-        [Act.HealthBars] = new("Health bars on all units", new(Key.Space, Shift: true), default),
-        [Act.HideScreen] = new("Hide the panels", Key.End, Key.Backspace),
-        [Act.Picture] = new("Save a picture", Key.F12, default),
-        [Act.QuickSave] = new("Quick save", new(Key.S, Ctrl: true), Key.F5, "Replaces the old quick save"),
-        [Act.QuickLoad] = new("Quick load", new(Key.O, Ctrl: true), Key.F9, "Loads the quick save"),
-        [Act.NextWave] = new("Call the next wave", Key.Enter, Key.KpEnter, "Survival only"),
-        [Act.ScrollLeft] = new("Scroll left", Key.Left, default),
-        [Act.ScrollRight] = new("Scroll right", Key.Right, default),
-        [Act.ScrollUp] = new("Scroll up", Key.Up, default),
-        [Act.ScrollDown] = new("Scroll down", Key.Down, default),
-        [Act.TurnLeft] = new("Turn left", Key.Kp4, Key.Bracketleft),
-        [Act.TurnRight] = new("Turn right", Key.Kp6, Key.Bracketright),
-        [Act.ZoomIn] = new("Zoom in", Key.Kp8, Key.Equal),
-        [Act.ZoomOut] = new("Zoom out", Key.Kp2, Key.Minus),
-        [Act.ResetView] = new("Normal view", Key.Kp5, Key.Backslash, "The distance and the rotation of Settings, Gameplay"),
-        [Act.Base] = new("Go to the base", Key.H, default),
-        [Act.LastEvent] = new("Last event, again: the one before", Key.Space, default),
-        [Act.View1] = new("Saved view 1", Key.J, default, "With Ctrl it saves the view"),
-        [Act.View2] = new("Saved view 2", Key.K, default, "With Ctrl it saves the view"),
-        [Act.View3] = new("Saved view 3", Key.L, default, "With Ctrl it saves the view"),
-        [Act.View4] = new("Saved view 4", Key.Semicolon, default, "With Ctrl it saves the view"),
-        [Act.Structures] = new("Base", Key.E, default),
-        [Act.Support] = new("Defences", Key.R, default),
-        [Act.Infantry] = new("Soldiers", Key.T, default),
-        [Act.Vehicles] = new("Vehicles", Key.Y, default),
-        [Act.Aircraft] = new("Aircraft", Key.U, default),
-        [Act.Ships] = new("Ships", Key.I, default),
-        [Act.Sell] = new("Sell", Key.Z, default),
-        [Act.Repair] = new("Repair", Key.C, default),
-        [Act.NextHauler] = new("Next gold truck", Key.N, default),
-        [Act.Power] = new("Big weapon", Key.O, default, "Aims it when it is ready"),
+        [Act.Army] = new(N("The whole army"), Key.Q, default),
+        [Act.SameType] = new(N("Same type on the screen, twice: all"), Key.W, default),
+        [Act.NextType] = new(N("Next unit type"), Key.Tab, default),
+        [Act.PreviousType] = new(N("Previous unit type"), new(Key.Tab, Shift: true), default),
+        [Act.AttackMove] = new("Attack-move", Key.A, default, N("Click a place. They fight on the way")),
+        [Act.ReverseMove] = new(N("Reverse"), Key.D, default, N("Click a place. They drive backwards")),
+        [Act.ForceMove] = new(N("Move, never attack"), Key.G, default, N("Click a place. They do not attack")),
+        [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
+        [Act.Escort] = new(N("Escort"), Key.Slash, default, N("Click a friendly unit. They protect it")),
+        [Act.Stop] = new(N("Stop"), Key.S, default),
+        [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true)),
+        [Act.Ability] = new(N("Use the ability"), Key.F, default, N("While you place a building: sea legs on or off")),
+        [Act.OwnAbility] = new(N("Auto-use abilities, on or off"), new(Key.F, Ctrl: true), default, N("For the selected units of one type")),
+        [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go where they are safe from the sea")),
+        [Act.AwaitTide] = new(N("Wait for the sea"), new(Key.V, Shift: true), default, N("Tanks wait for low water, ships for high water")),
+        [Act.Planning] = new(N("Plan orders, start them together"), new(Key.Z, Ctrl: true), default),
+        [Act.Aggressive] = new(N("Aggressive"), new(Key.A, Alt: true), default, N("Chase enemies on sight")),
+        [Act.Guard] = new(N("Guard"), new(Key.S, Alt: true), default, N("Fight what comes near, then return")),
+        [Act.HoldGround] = new(N("Hold ground"), new(Key.D, Alt: true), default, N("Never move, not even for the tide")),
+        [Act.HoldFire] = new(N("Hold fire"), new(Key.F, Alt: true), default, N("Do not shoot")),
+        [Act.Freeze] = new(N("Pause and give orders"), Key.P, Key.Pause),
+        [Act.Slower] = new(N("Slower"), Key.Comma, default),
+        [Act.Faster] = new(N("Faster"), Key.Period, default),
+        [Act.TidePreview] = new(N("See what floods next (hold)"), Key.V, default),
+        [Act.HealthBars] = new(N("Health bars on all units"), new(Key.Space, Shift: true), default),
+        [Act.HideScreen] = new(N("Hide the panels"), Key.End, Key.Backspace),
+        [Act.Picture] = new(N("Save a picture"), Key.F12, default),
+        [Act.QuickSave] = new(N("Quick save"), new(Key.S, Ctrl: true), Key.F5, N("Replaces the old quick save")),
+        [Act.QuickLoad] = new(N("Quick load"), new(Key.O, Ctrl: true), Key.F9, N("Loads the quick save")),
+        [Act.NextWave] = new(N("Call the next wave"), Key.Enter, Key.KpEnter, N("Survival only")),
+        [Act.ScrollLeft] = new(N("Scroll left"), Key.Left, default),
+        [Act.ScrollRight] = new(N("Scroll right"), Key.Right, default),
+        [Act.ScrollUp] = new(N("Scroll up"), Key.Up, default),
+        [Act.ScrollDown] = new(N("Scroll down"), Key.Down, default),
+        [Act.TurnLeft] = new(N("Turn left"), Key.Kp4, Key.Bracketleft),
+        [Act.TurnRight] = new(N("Turn right"), Key.Kp6, Key.Bracketright),
+        [Act.ZoomIn] = new(N("Zoom in"), Key.Kp8, Key.Equal),
+        [Act.ZoomOut] = new(N("Zoom out"), Key.Kp2, Key.Minus),
+        [Act.ResetView] = new(N("Normal view"), Key.Kp5, Key.Backslash, N("The distance and the rotation of Settings, Gameplay")),
+        [Act.Base] = new(N("Go to the base"), Key.H, default),
+        [Act.LastEvent] = new(N("Last event, again: the one before"), Key.Space, default),
+        [Act.View1] = new(N("Saved view 1"), Key.J, default, N("With Ctrl it saves the view")),
+        [Act.View2] = new(N("Saved view 2"), Key.K, default, N("With Ctrl it saves the view")),
+        [Act.View3] = new(N("Saved view 3"), Key.L, default, N("With Ctrl it saves the view")),
+        [Act.View4] = new(N("Saved view 4"), Key.Semicolon, default, N("With Ctrl it saves the view")),
+        [Act.Structures] = new(N("Base"), Key.E, default),
+        [Act.Support] = new(N("Defences"), Key.R, default),
+        [Act.Infantry] = new(N("Soldiers"), Key.T, default),
+        [Act.Vehicles] = new(N("Vehicles"), Key.Y, default),
+        [Act.Aircraft] = new(N("Aircraft"), Key.U, default),
+        [Act.Ships] = new(N("Ships"), Key.I, default),
+        [Act.Sell] = new(N("Sell"), Key.Z, default),
+        [Act.Repair] = new(N("Repair"), Key.C, default),
+        [Act.NextHauler] = new(N("Next gold truck"), Key.N, default),
+        [Act.Power] = new(N("Big weapon"), Key.O, default, N("Aims it when it is ready")),
     };
 
     private static readonly Dictionary<Act, Combo[]> _set = _info.ToDictionary(i => i.Key, i => new[] { i.Value.First, i.Value.Second });
