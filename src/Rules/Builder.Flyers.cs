@@ -61,10 +61,10 @@ public sealed partial class Builder
             {
                 UnitType prey = _world.TypeOf(enemy);
                 if (_world.Types.Blow(type.Index, prey.Index) == 0 || !prey.IsBuilding && !View.CanSee(enemy)) continue;
-                if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(i, at, away: _role[i] == Post.Attacker)) continue;
+                if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(i, at, away: _role[i] == Post.Attacker) || IsTooDark(i, enemy, at)) continue;
                 long around = 0;
                 foreach ((int other, int where) in Enemies()) if (Far(at, where) < 34_000L * 34_000 && Math.Min(120, _world.Types.Blow(type.Index, _world.Type[other]) / 20) is var bite) around += _world.TypeOf(other).Cost * bite / 100;
-                long worth = around * LeftInAir(i, at) / 100 - Flak(from, at) * 2L * Daring(type) / 100 - Numbers.Sqrt(Far(from, at)) / 1000;
+                long worth = around * LeftInAir(i, at) / 100 * LeftInDark(i, enemy, at) / 100 - Flak(from, at) * 2L * Daring(type) / 100 - Numbers.Sqrt(Far(from, at)) / 1000;
                 // Something at its door comes before all else.
                 if (Far(at, Base) < 110_000L * 110_000) worth += 1500;
                 if (_way[i] == at) worth = worth * 5 / 4;
