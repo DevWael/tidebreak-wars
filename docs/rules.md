@@ -74,6 +74,15 @@ Three numbers that were the same for a long time and are not any more:
 | `uncrewed` | A robot: jammers and whoever `calls` drones work on it |
 | `screen=13` `screens=65` | Friends within 13 m behind him take 65% less from what comes from the front, except from above, flames and lightning |
 | `cheers=drums:26` | Puts every friend within 26 m into a condition of `effects.csv` |
+| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
+| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
+| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
+| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
+| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
+| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
+| `single` | Its player has one at a time. No magnet moves it |
+| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
+| `raises=ID` | The building that its ability `raise` puts up beside it |
 
    A weapon has a column for what it does to its target (`effect`, a row of `effects.csv`) and `traits` of its own:
 
@@ -85,15 +94,6 @@ Three numbers that were the same for a long time and are not any more:
 | `returns` | Only for the eye: its drones fly home after the hit |
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
-| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
-| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
-| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
-| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
-| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
-| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
-| `single` | Its player has one at a time. No magnet moves it |
-| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
-| `raises=ID` | The building that its ability `raise` puts up beside it |
 | `hunts=200` | Does this many percent to whatever dives |
 | `leaves=cold:13:18` | Leaves a field on the ground: 13 m around, for 18 seconds, whoever is in it gets the condition |
 
@@ -109,6 +109,20 @@ Three numbers that were the same for a long time and are not any more:
 - **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
 - **The wake** follows `reach_mm`, so a small boat draws a small one.
 - **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
+
+The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs on words in `traits` of `units.csv`, only for `Mover.Ship`:
+
+| Word | Meaning |
+| --- | --- |
+| `foils` | While it sails, everything with the flight `torpedo` passes below it: torpedoes, harpoons, charges and snares. `world.IsOnFoils(i)`. Drag of 40% or more takes the wings away |
+| `settles=50` `settled_reload=60` | Where the water leaves it, it sits on the ground: it takes 50% of a hit and loads in 60% of the time. No flat is a trap for it. `world.IsSettled(i)` |
+| `plugs=110` | While it lies still within 110 m of a building of its player that makes something, the cell `power` counts for him. `world.IsPluggedIn(i)` |
+| `breaks=ID:3` | When it is destroyed, three ships of that type come up where its parts were, in the next tick. `EventKind.BrokeOff` |
+| `boats=ID:4` `boat_s=14` | Makes up to four boats of that type, one in 14 seconds, and each escorts it. `world.KeeperOf(i)`, `EventKind.Hatched` |
+| `raises=ID` with a ship | The ability `raise` lays it into the water behind the stern. A ship with `lasts` is a **snare** (`type.IsSnare`): it takes no orders, belongs to no fleet, and goes away by itself. No two of a side lie within 14 m |
+
+- `aura`, `dome`, `tends` and `stealth` work on ships as on everything else.
+- **The computer** leads neither snares nor boats that have a mother. When she is gone, her boats join the fleet.
 
 ### What units do by themselves
 

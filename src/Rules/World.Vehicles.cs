@@ -73,6 +73,7 @@ public sealed partial class World
     {
         UnitType type = TypeOf(i);
         if (type.Mirrors > 0 && gun is { IsLight: true }) harm = harm * (100 - type.Mirrors) / 100;
+        if (type.Settles > 0 && IsSettled(i)) harm = harm * type.Settles / 100;
         if (_ring[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _ring[i] * type.Joint) / 100;
         return IsAfloat(i) ? harm * Afloat / 100 : harm;
     }
@@ -249,6 +250,7 @@ public sealed partial class World
     {
         if (TypeOf(i).Raises is not (>= 0 and var type)) return false;
         UnitType building = Types[type];
+        if (building.IsSnare) return LaySnare(i, building);
         int far = TypeOf(i).Reach + building.Reach + 1500, fx = FaceX[i], fy = FaceY[i];
         for (int side = 0; side < 8; side++, (fx, fy) = ((fx - fy) * 707 / 1000, (fx + fy) * 707 / 1000))
         {
