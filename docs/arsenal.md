@@ -282,7 +282,7 @@ Measured with `dotnet run -c Release --project src/SpeedTest -- seas`, for every
 | Northern Fjords | 51 | all 8 | 14 m, 42 m | 2, 7, all 7 |
 | Great Delta | 12 | all 8 | 14 m, 30 m | 0, 0, all 7 |
 | Salt Coast | 12 | all 8 | 14 m, 46 m | 0, 3, all 7 |
-| Storm Coast | 17 | all 4 | 34 m, 54 m | 0, 1, all 3 |
+| Storm Coast (for eight, December 27, 2026) | 8 | all 8 | 26 m, 30 m | 0, 0, all 7 |
 | Wadden Sea, White Sea, Malacca | 28 | no | only at Flood: 30 to 58 m | none |
 
 - **On the large maps a fleet can sail to every enemy at every tide,** slow, still and low seas too. The computers did not know: they only sent ships at Flood.
