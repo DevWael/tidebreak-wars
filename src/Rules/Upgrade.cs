@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 /// <remarks>
 /// Arc: a hit jumps to one more enemy. Pack: a shield that swallows a part of the first harm. Jets: faster on the water. Fire: the
 /// ground burns where a shot lands. Plates: the first hard hits do less. Vests: soldiers fight while they swim. Flares: one
-/// missile after another misses. Marks: whoever is hit gets a condition of effects.csv. Arms: repairs also in battle. Dust:
+/// strong shot after another misses. Marks: whoever is hit gets a condition of effects.csv. Arms: repairs also in battle. Dust:
 /// shots at whoever drives miss. Shock: a hit hurts everybody beside the target. Parts: a lost one gives money back. Nets: who
 /// stands still is hard to see. Wing: a small drone that shoots too.
 /// </remarks>

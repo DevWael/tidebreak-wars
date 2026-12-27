@@ -133,6 +133,7 @@ public sealed partial class World
         if (gun.Around) { SearAround(shot, gun); return; }
         if (gun.Leaves != null) LeaveField(shot, gun);
         if (gun.Flight == Flight.Flame || gun.Pierces) { Sear(shot, gun); return; }
+        if (_gifted && target >= 0 && shot.Hits && Dodges(target, gun)) return;
         if (gun.Blast == 0 && shot.Target >= 0)
         {
             if (target >= 0 && shot.Hits && gun.CanBeStopped && Intercepts(target))
@@ -178,7 +179,7 @@ public sealed partial class World
     private readonly int[] _shieldFrom;     // the tick from which its protection works again
 
     /// <summary>Whether its active protection can shoot down the next missile now.</summary>
-    public bool IsShielded(int i) => ShieldOf(i) > 0 && Tick >= _shieldFrom[i];
+    public bool IsShielded(int i) => TypeOf(i).Shield > 0 && Tick >= _shieldFrom[i];
 
     private readonly List<int> _guardians = [];
 
@@ -199,7 +200,7 @@ public sealed partial class World
     private bool Intercepts(int i)
     {
         if (!IsShielded(i) || _stunned[i] || IsCopy(i)) return false;
-        _shieldFrom[i] = Tick + (IsActive(i) && TypeOf(i).Shield > 0 ? ShieldOf(i) * TypeOf(i).Ability.Reload / 100 : ShieldOf(i));
+        _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
         return true;
     }
 

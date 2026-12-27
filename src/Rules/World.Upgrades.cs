@@ -13,7 +13,7 @@ public sealed partial class World
     private readonly int[] _gifts;                  // of each player and type: a bit for each gift
     private readonly int[] _giver;                  // of each player and gift: the number of the upgrade that brings it
     private readonly int[] _worn;                   // of a pack: the harm that it has swallowed, in 1/100 of a hit point. Of plates: how many are gone
-    private readonly int[] _wingAt;                 // the tick from which the drone beside it shoots again
+    private readonly int[] _giftAt;                 // the tick from which its drone shoots again, or its flares are ready
     /// <summary>Lost units whose parts are worth money to their player: the match pays.</summary>
     internal readonly List<(int Player, int Money, int X, int Y)> Parts = [];
 
@@ -59,8 +59,14 @@ public sealed partial class World
     /// <summary>What its first shot does more after it has stood still, in percent.</summary>
     private int AmbushOf(int i) => TypeOf(i).Ambush + (GiftOf(i, Gift.Nets)?.Percent ?? 0);
 
-    /// <summary>Ticks until it can stop the next missile, or 0 when it cannot stop any.</summary>
-    private int ShieldOf(int i) => GiftOf(i, Gift.Flares) is not { } flares ? TypeOf(i).Shield : TypeOf(i).Shield > 0 ? Math.Min(TypeOf(i).Shield, flares.Time) : flares.Time;
+    /// <summary>An aircraft with flares lets one strong shot after another miss it. No flare helps against light and lightning.</summary>
+    private bool Dodges(int i, Weapon gun)
+    {
+        if (GiftOf(i, Gift.Flares) is not { } flares || Tick < _giftAt[i] || gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame || Types.Harm(gun, Body(i)) < TypeOf(i).Health * HardHit) return false;
+        _giftAt[i] = Tick + flares.Time;
+        if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, gun.Index, X[i], Y[i]));
+        return true;
+    }
 
     private int DustOf(int i) => GiftOf(i, Gift.Dust)?.Percent ?? 0; // only asked for somebody who moves
 
@@ -95,6 +101,9 @@ public sealed partial class World
             Note(EventKind.GiftWorks, i, (int)Gift.Plates);
         }
     }
+
+    /// <summary>For the tests: a hit of so much, in 1/100 of a hit point, that nobody has shot.</summary>
+    internal void Strike(int i, int harm) => Hit(-1, i, _gifted ? Softened(i, harm) : harm);
 
     /// <summary>Once a second: what comes back in peace, and arms that repair all the time.</summary>
     private void CareForGifts()
@@ -155,12 +164,12 @@ public sealed partial class World
     /// <summary>It shoots at whomever its vehicle aims at, also while that one loads or drives.</summary>
     private void FlyWing(int i)
     {
-        if (Aim[i] < 0 || Tick < _wingAt[i] || GiftOf(i, Gift.Wing) is not { } wing || IsCopy(i) || _stunned[i]) return;
+        if (Aim[i] < 0 || Tick < _giftAt[i] || GiftOf(i, Gift.Wing) is not { } wing || IsCopy(i) || _stunned[i]) return;
         int enemy = Aim[i];
         Weapon gun = wing.Gun!;
         long far = DistanceBetween(i, enemy);
         if (far > (long)gun.Range * gun.Range || Types.Harm(gun, Body(enemy)) == 0 || !CanBeHitBy(enemy, gun)) return;
-        _wingAt[i] = Tick + gun.Reload;
+        _giftAt[i] = Tick + gun.Reload;
         int time = gun.FlightTicks(Numbers.Sqrt(far));
         bool hits = !_moved[enemy] || _random.Next(100) < gun.HitChance;
         int x = X[enemy] + _wayX[enemy] * time, y = Y[enemy] + _wayY[enemy] * time;

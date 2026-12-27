@@ -73,9 +73,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? 13 : 10, (int)(20 * left / wide)) : 20, Ink, font: Title);
             if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", 20, Gold, HorizontalAlignment.Right, Title);
         }
+        PaintUpgrades(frame, type);
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
         Button(frame, _ => Battle.Do(more ? Act.NextType : Act.SameType), more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
+        NameUpgrades(more ? Act.NextType : Act.SameType);
     }
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)

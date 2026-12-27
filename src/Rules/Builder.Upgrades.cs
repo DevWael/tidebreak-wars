@@ -45,17 +45,17 @@ public sealed partial class Builder
         switch (upgrade.Gift)
         {
             case Gift.Arc when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 3) / 4) / 100; break;
-            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) / 6) / 100; break;
-            case Gift.Fire when ours != null && enemy.Mover is not (Mover.Air or Mover.Ship or Mover.Fixed): gain += Beats(upgrade.Gun!) / 4; break; // several burn the same ground, and not everybody stays in it
+            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) / 4) / 100; break;
+            case Gift.Fire when ours != null && enemy.Mover is not (Mover.Air or Mover.Ship or Mover.Fixed): gain += Beats(upgrade.Gun!) / 2; break; // several burn the same ground, and not everybody stays in it
             case Gift.Wing: gain += Beats(upgrade.Gun!) * upgrade.Gun!.HitChance / 100; break;
-            case Gift.Pack: loss = loss * 100 / (100 + upgrade.Amount * upgrade.Percent / (100 - upgrade.Percent)); break;
+            case Gift.Pack: loss = loss * 100 / (100 + 2 * upgrade.Amount * upgrade.Percent / (100 - upgrade.Percent)); break;
             case Gift.Plates when theirs != null:
                 int hit = _world.Types.Harm(theirs, unit.Index) / unit.Health; // percent of its health
-                if (hit >= 3) loss = loss * 100 / (100 + Math.Min(100, hit * upgrade.Amount) * upgrade.Percent / 100);
+                if (hit >= 3) loss = loss * 100 / (100 + Math.Min(100, hit * upgrade.Amount) * upgrade.Percent / 50);
                 break;
-            case Gift.Arms: loss = loss * 100 / (100 + upgrade.Amount / 5); break; // so much in the twenty seconds of a fight
-            case Gift.Flares when theirs is { CanBeStopped: true }: loss = loss * (100 - Math.Min(80, theirs.Reload * 100 / (upgrade.Time * theirs.Volley))) / 100; break;
-            case Gift.Dust when theirs is { Scatter: 0 }: loss = loss * (100 - upgrade.Percent / 2) / 100; break;
+            case Gift.Arms: loss = loss * 100 / (100 + upgrade.Amount * 3 / 10); break; // so much in the thirty seconds of a fight
+            case Gift.Flares when theirs is { Flight: not (Flight.Beam or Flight.Lightning or Flight.Flame) }: loss = loss * (100 - Math.Min(60, theirs.Reload * 100 / (upgrade.Time * theirs.Volley))) / 100; break;
+            case Gift.Dust when theirs is { Scatter: 0 }: loss = loss * (100 - upgrade.Percent) / 100; break;
             case Gift.Jets: (gain, loss) = (gain * (200 + upgrade.Percent) / 300, loss * 100 / upgrade.Percent); break;
             case Gift.Nets: (gain, loss) = (gain * (100 + upgrade.Percent / 4) / 100, loss * 8 / 10); break;
             case Gift.Parts: loss = loss * (100 - upgrade.Percent) / 100; break;
@@ -93,6 +93,15 @@ public sealed partial class Builder
         return adds;
     }
 
+    /// <summary>For the match tool: what it thinks of an upgrade with all that it sees now.</summary>
+    internal long Judge(Upgrade upgrade)
+    {
+        _mine.Clear();
+        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Player[i] == _player && _world.Kind[i] != Mover.Fixed) _mine.Add(i);
+        Consider();
+        return Adds(upgrade);
+    }
+
     /// <summary>Buys what is worth its money for the army that it has. The guard of its base comes first.</summary>
     private void BuyUpgrades()
     {
@@ -100,16 +109,18 @@ public sealed partial class Builder
         if (tick < _nextUpgrade || Unimproved?.Invoke(_match, _player) == true) return;
         _nextUpgrade = tick + LooksForUpgrades;
         if (!Guarding || _match.LacksCommand(_player) || Me.LowPower || Me.Queue.Exists(j => _world.Types[j.Type].Upgrade != null)) return;
-        int purse = _match.UnlimitedMoney ? int.MaxValue : Me.Money;
+        // It pays bit by bit, and whoever plays well has nothing in his purse. But a building that waits for money comes first.
+        if (Me.Queue.Exists(j => _world.Types[j.Type].IsBuilding && j.State == JobState.NoMoney)) return;
+        bool idle = _match.UnlimitedMoney || Me.Money > Rich;
         Upgrade? best = null;
         long most = 0;
         bool looked = false;
         foreach (Upgrade upgrade in _world.Types.Upgrades)
         {
-            if (purse < upgrade.Cost / 2 || _match.WhyNot(_player, upgrade.Type.Index) != Lack.None) continue;
+            if (_match.WhyNot(_player, upgrade.Type.Index) != Lack.None) continue;
             if (!looked) { Consider(); looked = true; }
             // Whose money lies idle loses less by it.
-            long worth = Adds(upgrade) * (Foresight + (purse > Rich ? 60 : 0)) / 100 * 1000 / upgrade.Cost;
+            long worth = Adds(upgrade) * (Foresight + (idle ? 60 : 0)) / 100 * 1000 / upgrade.Cost;
             if (worth > Math.Max(most, 999)) (most, best) = (worth, upgrade);
         }
         if (best != null) Give(OrderKind.Build, -1, [_world.SlotOf(_match.MakerFor(_player, best.Type.Index))], best.Type.Index);

@@ -12,16 +12,17 @@ internal static class UpgradeCheck
     public static int Fights(int places, int worth, string? only, string map, int threads, ulong from)
     {
         Console.WriteLine($"Armies for {worth}, {places} places both ways round, on {map}. Points: what is left of one less what is left of the other, in percent");
-        Console.WriteLine($"  {"",-15} {"won",4}:{"lost",-4} {"points",7}         against the other union, better by");
+        Console.WriteLine($"  {"",-15} {"won",4}:{"lost",-4} {"points",7}         against the other union, better by   a computer sees");
         foreach (Upgrade upgrade in Catalogue.Standard.Upgrades)
         {
             if (only != null && !only.Split(',').Contains(upgrade.Id)) continue;
             var scores = new List<double>();
             var others = new List<double>();
+            var seen = new List<double>();
             int won = 0, lost = 0;
             Parallel.For(0, places, new ParallelOptions { MaxDegreeOfParallelism = threads }, n =>
             {
-                double sum = 0, apart = 0;
+                double sum = 0, apart = 0, sees = 0;
                 for (int way = 0; way < 2; way++)
                 {
                     ulong seed = from + (ulong)n;
@@ -30,14 +31,28 @@ internal static class UpgradeCheck
                     int[] army = Army(upgrade, worth, dice, suited: true), more = [.. army, .. Army(upgrade, upgrade.Cost, dice, suited: true)], enemy = Army(upgrade, worth + upgrade.Cost / 2, dice, suited: false);
                     double score = Fight(map, seed, way, army, upgrade, more, null);
                     sum += score / 2;
+                    if (way == 0) sees = Sees(map, seed, upgrade, army, enemy);
                     apart += (Fight(map, seed, way, army, upgrade, enemy, null) - Fight(map, seed, way, more, null, enemy, null)) / 2;
                     lock (scores) { if (score > 5) won++; else if (score < -5) lost++; }
                 }
-                lock (scores) { scores.Add(sum); others.Add(apart); }
+                lock (scores) { scores.Add(sum); others.Add(apart); seen.Add(sees); }
             });
-            Console.WriteLine($"  {upgrade.Id,-15} {won,4}:{lost,-4} {scores.Average(),7:F1} (+-{Error(scores):F1})   {others.Average(),7:F1} (+-{Error(others):F1})");
+            Console.WriteLine($"  {upgrade.Id,-15} {won,4}:{lost,-4} {scores.Average(),7:F1} (+-{Error(scores):F1})   {others.Average(),7:F1} (+-{Error(others):F1})   {seen.Average(),7:F0}% of its price");
         }
         return 0;
+    }
+
+    /// <summary>What a computer thinks that an upgrade is worth to this army against that one, in percent of its price.</summary>
+    private static double Sees(string map, ulong seed, Upgrade upgrade, int[] army, int[] enemy)
+    {
+        string own = Country.Find(upgrade.Army)?.Id ?? (upgrade.Army == "nato" ? "usa" : "russia"), other = Country.Find(own)!.Union == Union.Nato ? "russia" : "usa";
+        var match = new Match((MatchSetup.Bases(seed) with { Map = map }).With(own, other));
+        int home = match.World.Map.Home(0, Mover.Land);
+        foreach (int type in army) match.World.Add(type, 0, home);
+        foreach (int type in enemy) match.World.Add(type, 1, home + 20);
+        match.World.OpenEyes(mapKnown: true, light: false);
+        for (int t = 0; t < 5; t++) match.World.Step();
+        return 100.0 * new Builder(match, 0, BotLevel.Medium, seed).Judge(upgrade) / upgrade.Cost;
     }
 
     private static double Error(List<double> all) { double mean = all.Average(); return Math.Sqrt(all.Sum(s => (s - mean) * (s - mean)) / Math.Max(1, all.Count - 1) / all.Count); }

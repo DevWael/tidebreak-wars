@@ -47,6 +47,9 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        // --upgrades="PLAYER,ID,ID;..." gives a player these upgrades.
+        foreach (string[] has in Option("upgrades", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
+            foreach (Upgrade upgrade in world.Types.Upgrades.Where(u => has.Skip(1).Contains(u.Id))) world.Grant(has[0].ToInt(), upgrade);
         // --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays a line of mines.
         foreach (string[] line in Option("mines", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(m => m.Split(',')))
         {

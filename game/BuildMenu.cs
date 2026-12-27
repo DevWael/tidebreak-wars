@@ -125,7 +125,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool can = own.Lack[index] == Lack.None || count > 0, hot = Hovers(box), placing = Battle.Placing == index, dear = can && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - 23);
         DrawRect(box, new Color("0b1b25"));
         Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.25f : 0 : 0.85f);
@@ -172,10 +172,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, small, box.Size.X - 6), small, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
             Icon(this, "lock", new Vector2(box.End.X - 14, box.Position.Y + 14), 18, new Color(Ink, 0.8f));
         }
+        if (has) PaintTick(picture);
         // Name and price.
         int letters = 16;
         while (letters > (Language.IsEnglish ? 12 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
         Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), Fit(type.Name, letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
+        if (!has)
         {
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
@@ -193,13 +195,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
                 Plain(this, side.Position + new Vector2(4, 17), when, small, Ink, font: Strong);
             }
         }
-        if (count > 1 || count == 1 && !type.IsBuilding)
+        if (count > 1 || count == 1 && !type.IsBuilding && type.Upgrade == null)
         {
             var badge = new Rect2(box.End.X - 27, box.Position.Y + 3, 24, 21);
             Part(this, badge, new Color("4fb4f0"));
             Plain(this, new Vector2(badge.GetCenter().X, badge.Position.Y + 17), $"{count}", 17, Dark, HorizontalAlignment.Center, Strong);
         }
-        if (type.Mover != Mover.Fixed && can && job.Type < 0 && Late(type, now.Tick + own.Ticks[index]) is { } sea)
+        if (type.Mover != Mover.Fixed && type.Upgrade == null && can && job.Type < 0 && Late(type, now.Tick + own.Ticks[index]) is { } sea)
         {
             // It would be ready at the wrong time of the tide.
             var wet = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
@@ -223,8 +225,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Button(box, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
-            else Battle.Build(index, press.ShiftPressed && !type.IsBuilding ? WithShift : 1);
-        }, new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
+            else Battle.Build(index, press.ShiftPressed && !type.IsBuilding && type.Upgrade == null ? WithShift : 1);
+        }, type.Upgrade is { } better ? new Tip(better.Name, better.Text, null, Describe(own, better)) : new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;
     }
 
@@ -373,6 +375,24 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Mover.Ship => T($"Can cross in {Minutes(ready + sea.TicksUntil(TidePhase.Flood, ready) - tick)}."),
             _ => "",
         };
+    }
+
+    /// <summary>What is bought stays in its place with a green tick, and asks for nothing more.</summary>
+    private void PaintTick(Rect2 picture)
+    {
+        DrawRect(picture, new Color(Dark, 0.35f));
+        Vector2 middle = picture.GetCenter();
+        DrawCircle(middle, 17, new Color(Dark, 0.75f), true, -1, true);
+        Icon(this, "check", middle, 25, Good);
+    }
+
+    private TipCard Describe(BaseView own, Upgrade upgrade)
+    {
+        int type = upgrade.Type.Index;
+        if (own.Has(type)) return new TipCard([], [], "", Good, "");
+        List<(string, string, Color)> facts = [("vent", $"{own.Price[type]:N0}", own.Money < own.Price[type] ? Bad : Gold), ("clock", Minutes(own.Lack[type] == Lack.None ? own.Ticks[type] : upgrade.BuildTicks), new Color("c9dae2"))];
+        List<(string, string, Color)> lines = Country.Find(upgrade.Army) is { } owner ? [(T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold)] : [];
+        return new TipCard([.. facts], [.. lines], own.Why(type), new Color("ffc46b"), own.Jobs.Any(j => j.Type == type) ? T("Right-click: cancel") : "");
     }
 
     private TipCard Describe(BaseView own, UnitType type, int tick, int place)

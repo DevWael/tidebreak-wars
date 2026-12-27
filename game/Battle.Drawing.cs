@@ -275,6 +275,7 @@ public partial class Battle
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
         _vehicles.Begin();
+        _upgrades.Begin();
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
@@ -305,6 +306,7 @@ public partial class Battle
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
             if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
+            DrawUpgrades(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
             {
                 if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
@@ -356,6 +358,7 @@ public partial class Battle
         DrawStorms(level, delta);
         DrawVehicleViews(level, delta);
         _vehicles.End();
+        _upgrades.End();
         DrawFlares(level, delta);
         DrawFields(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.

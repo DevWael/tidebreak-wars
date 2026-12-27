@@ -1,17 +1,17 @@
 id,name,army,tab,for,gift,percent,amount,reach_m,time_ms,puts,weapon,cost,build_ms,made_by,text
-arc-rounds,Arc Rounds,nato,vehicles,armed,arc,40,0,14,0,,,1500,30000,radar-uplink tech-works,Hits of vehicles jump to one more enemy close by
-shield-packs,Shield Packs,nato,infantry,,pack,50,30,0,6000,,,1200,30000,radar-uplink tech-works,Soldiers carry a shield. It comes back when nobody hits them
-water-jets,Water Jets,nato,ships,boats,jets,130,0,0,0,,,1200,30000,radar-uplink tech-works,Ships and hovercraft are 30% faster
-fire-shells,Fire Shells,soviet,vehicles,armed,fire,0,0,0,4000,,ground-fire,1500,30000,radar-uplink tech-works,The ground burns where shots of vehicles land
-blast-plates,Blast Plates,soviet,vehicles,heavy,plates,60,4,0,10000,,,1500,30000,radar-uplink tech-works,Tanks take 60% less from the first 4 hard hits. New plates come when nobody hits them
-swim-vests,Swim Vests,soviet,infantry,,vests,0,0,0,0,,,1000,30000,radar-uplink tech-works,Soldiers shoot while they swim and are as fast as on land
-sky-flares,Sky Flares,usa,aircraft,,flares,0,0,0,8000,,,1200,30000,radar-uplink tech-works,Each aircraft fools one missile in 8 s
-marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,1500,30000,radar-uplink tech-works,Who is hit by a vehicle takes 25% more damage for a while
-repair-arms,Repair Arms,germany,vehicles,,arms,0,110,0,0,,,1500,30000,radar-uplink tech-works,Vehicles repair themselves all the time and also in battle
-salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1500,30000,radar-uplink tech-works,Who is hit by a vehicle is 45% slower for 3 s
-dust-wheels,Dust Wheels,ukraine,vehicles,light,dust,40,0,0,0,,,1200,30000,radar-uplink tech-works,Light vehicles raise dust: 40% of shots miss while they drive
-shock-shells,Shock Shells,russia,vehicles,heavy armed,shock,40,0,7,0,,,1500,30000,radar-uplink tech-works,Shots of tanks hurt every enemy within 7 m of the target
-spare-parts,Spare Parts,china,vehicles,,parts,35,0,0,0,,,1500,30000,radar-uplink tech-works,A lost vehicle gives 35% of its price back
-sun-dishes,Sun Dishes,egypt,vehicles,armed,marks,0,0,0,0,dazzled,,1500,30000,radar-uplink tech-works,Who is hit by a vehicle shoots 35% slower for 4 s
-leaf-nets,Leaf Nets,north-korea,vehicles,,nets,50,0,26,0,,,1300,30000,radar-uplink tech-works,Vehicles that stand still are seen only from 26 m. Their first shot does 50% more
-wing-drones,Wing Drones,iran,vehicles,armed,wing,0,0,0,0,,wing-gun,1500,30000,radar-uplink tech-works,A small drone flies beside each vehicle and shoots too
+arc-rounds,Arc Rounds,nato,vehicles,armed,arc,40,0,14,0,,,1000,30000,radar-uplink tech-works,Hits of vehicles jump to one more enemy close by
+shield-packs,Shield Packs,nato,infantry,,pack,40,23,0,6000,,,1000,30000,radar-uplink tech-works,Soldiers carry a shield. It comes back when nobody hits them
+water-jets,Water Jets,nato,ships,boats,jets,122,0,0,0,,,1000,30000,radar-uplink tech-works,Ships and hovercraft are 22% faster
+fire-shells,Fire Shells,soviet,vehicles,armed,fire,0,0,0,4000,,ground-fire,1000,30000,radar-uplink tech-works,The ground burns where shots of vehicles land
+blast-plates,Blast Plates,soviet,vehicles,heavy,plates,65,4,0,10000,,,1000,30000,radar-uplink tech-works,The first 4 hard hits on a tank do 65% less
+swim-vests,Swim Vests,soviet,infantry,,vests,0,0,0,0,,,700,30000,radar-uplink tech-works,Soldiers shoot while they swim and are as fast as on land
+sky-flares,Sky Flares,usa,aircraft,,flares,0,0,0,5000,,,800,30000,radar-uplink tech-works,Each aircraft dodges one strong shot in 5 s
+marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,800,30000,radar-uplink tech-works,Who is hit by a vehicle takes 25% more damage
+repair-arms,Repair Arms,germany,vehicles,,arms,0,95,0,0,,,1000,30000,radar-uplink tech-works,Vehicles repair themselves all the time and also in battle
+salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle is 45% slower and takes 15% more damage
+dust-wheels,Dust Wheels,ukraine,vehicles,light,dust,28,0,0,0,,,1000,30000,radar-uplink tech-works,Light vehicles raise dust: 28% of shots at them miss
+shock-shells,Shock Shells,russia,vehicles,heavy armed,shock,40,0,7,0,,,1000,30000,radar-uplink tech-works,Shots of tanks hurt every enemy within 7 m of the target
+spare-parts,Spare Parts,china,vehicles,,parts,28,0,0,0,,,1000,30000,radar-uplink tech-works,A lost vehicle gives 28% of its price back
+sun-dishes,Sun Dishes,egypt,vehicles,armed,marks,0,0,0,0,dazzled,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle shoots 40% slower
+leaf-nets,Leaf Nets,north-korea,vehicles,,nets,70,0,26,0,,,900,30000,radar-uplink tech-works,Vehicles that stand still are hard to see. First shot: +70% damage
+wing-drones,Wing Drones,iran,vehicles,armed,wing,0,0,0,0,,wing-gun,1000,30000,radar-uplink tech-works,A small drone flies beside each vehicle and shoots too

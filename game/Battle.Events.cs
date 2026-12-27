@@ -160,6 +160,7 @@ public partial class Battle
                 Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
                 Vector3 from = FireOf(happened.Unit, to);
                 Launch(gun, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
+                TingeShot(happened.Unit, gun, from, to);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
@@ -217,6 +218,7 @@ public partial class Battle
                 Weapon first = Match.World.Types.Weapons[happened.Other];
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom + (Now.WallAt(CellAt(place)) != null ? WallModels.Middle : 0)), muzzle = FireOf(happened.Unit, ground);
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
+                TingeShot(happened.Unit, first, muzzle, ground);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
@@ -265,6 +267,7 @@ public partial class Battle
             case EventKind.Unfolds or EventKind.Unfolded or EventKind.FoldedUp: ReactToFold(happened); break;
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
+            case EventKind.Upgraded or EventKind.GiftWorks: ReactToUpgrade(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
             case EventKind.FlareUp or EventKind.BrokeOff or EventKind.Hatched: ReactToFleet(happened); break;
             case EventKind.Lifting or EventKind.Lifted or EventKind.Dropped: ReactToFlyers(happened); break;
