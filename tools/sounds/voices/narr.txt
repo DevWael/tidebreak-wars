@@ -1,0 +1,50 @@
+welcome0|3.0|calm, friendly, at home|A match begins. The first thing the player hears; it says who is talking|Harbour Control.|قيادة الميناء.|قيادة المينا.
+winning0|3.0|excited, but in control; already half out of the chair|We have nearly enough points to win|We're about to win!|النصر قريب!|قرّبنا نكسب!
+losing0|3.0|warning; pulls you back to the front|The enemy has nearly enough points to win|The enemy is about to win!|العدو يقترب من النصر!|العدو قرّب يكسب!
+flood_soon0|3.5|warning, quick and firm, the first word at once|In ten seconds the water rises. Tanks on low ground will drown|The sea returns! High water in ten seconds!|البحر يعود بعد عشر ثوانٍ!|البحر راجع بعد عشر ثواني!
+ebb_soon0|3.5|warning, quick|In ten seconds the water falls. Ships must go to deep water|The sea is leaving! Low water in ten seconds!|البحر ينحسر بعد عشر ثوانٍ!|البحر هينزل بعد عشر ثواني!
+flood0|3.0|calm; the harbour is full now|The sea is high now. Ships can go nearly everywhere|High water.|ارتفع البحر.|البحر عِلي.
+ebb0|3.0|calm; the ground lies open|The sea is low now. Tanks can drive over the dry seabed|Low water.|انحسر البحر.|البحر نِزل.
+tide_risk0|3.5|urgent; grabs you by the sleeve|Our tanks stand on low ground and will drown in a moment|Vehicles in danger. Pull back!|المركبات في خطر. انسحبوا!|المدرعات في خطر. ارجعوا!
+ship_risk0|3.5|urgent; waves them out to sea|Our ships will sit on the ground in a moment, because the water leaves|Ships in danger. Pull back!|السفن في خطر. انسحبوا!|المراكب في خطر. ارجعوا!
+ship_aground0|3.0|alarmed; feels the keel scrape|One of our ships is stuck on the ground and cannot move|Ship aground!|سفينة جانحة!|مركب شَحَطت!
+tank_drowned0|3.0|serious; sees the bubbles|The sea has taken one of our tanks|Vehicle lost to the sea.|ابتلع البحر مركبة.|البحر بلع مدرعة.
+sea_stopped0|3.0|serious; water at the door|Water has stopped one of our buildings until the sea leaves|Building flooded.|غمر البحر أحد مبانينا.|المية غرّقت مبنى.
+ice_risk0|3.0|urgent; hears the crack right beside the tracks|Winter map: our tanks stand on ice that will break|The ice is breaking!|الجليد يتكسّر!|التلج بيتكسّر!
+ice_ship_risk0|3.0|urgent; sees the door closing|Winter map: our ships will be frozen in|The sea is freezing!|البحر يتجمّد!|البحر بيتجمّد!
+ice_broken0|3.0|serious; looks at the hole in the ice|Winter map: a tank has broken through the ice|Vehicle lost under the ice.|سقطت مركبة تحت الجليد.|مدرعة وقعت تحت التلج.
+vent_taken0|3.0|pleased; a good day for the cash box|We took a vent, which earns money|Vent captured.|سيطرنا على الفوهة.|أخدنا الفوهة.
+vent_taken1|3.0|pleased; a good day for the cash box|We took another vent, which earns money|The vent is ours.|الفوهة لنا.|الفوهة بقت بتاعتنا.
+vent_lost0|3.0|alarmed; a hand reached into the cash box|The enemy took one of our vents|Vent lost!|خسرنا فوهة!|ضاعت مننا فوهة!
+vent_lost1|3.0|alarmed; a hand reached into the cash box|The enemy took another one of our vents|They took our vent!|استولوا على فوهتنا!|أخدوا الفوهة بتاعتنا!
+vent_threat0|3.0|warning; somebody is trying the door handle|The enemy stands at our vent and will take it soon|Enemy at our vent!|العدو عند فوهتنا!|العدو واقف عند الفوهة!
+attacked0|3.0|warning; looks up at once|Somebody shoots at our soldiers, tanks, ships or aircraft|Unit under attack.|وحدتنا تتعرض للهجوم!|بيضربوا علينا!
+base_attacked0|3.0|urgent; the windows shake here too|Somebody shoots at our buildings|Our base is under attack!|قاعدتنا تتعرض للهجوم!|بيهاجموا القاعدة!
+hq_danger0|3.0|urgent; this is our own roof|Our most important building is badly damaged|Main building in danger!|المبنى الرئيسي في خطر!|المبنى الرئيسي بيقع!
+building_lost0|3.0|serious; strikes it off the list|One of our buildings is destroyed|Building lost.|خسرنا مبنى.|خسرنا مبنى.
+command_lost0|3.0|alarmed; for one second the floor is gone|Our most important building is destroyed|Main building lost!|خسرنا المبنى الرئيسي!|المبنى الرئيسي راح!
+unit_lost0|3.0|serious, short, never dramatic: it is heard often|We lost soldiers or a tank|Unit lost.|خسرنا وحدة.|خسرنا وحدة.
+ship_lost0|3.0|serious, short; one light on the sea goes out|We lost a ship|Ship lost.|خسرنا سفينة.|خسرنا مركب.
+air_lost0|3.0|serious, short; looks up, and the sky is empty|We lost an aircraft|Aircraft lost.|خسرنا طائرة.|خسرنا طيارة.
+air_raid0|3.0|warning, quick; points at the sky|Enemy aircraft fly towards us|Enemy aircraft!|طائرات معادية!|طيارات العدو!
+submarine0|3.0|quiet and tense, not shouted; heard something under the water|A hidden enemy submarine was noticed|Enemy submarine!|غواصة معادية!|غواصة للعدو!
+bridge_down0|3.0|serious; looks for another way|A bridge has fallen|Bridge destroyed.|تحطّم الجسر.|الكوبري اتهدّ.
+capturing0|3.0|urgent; a stranger sits down at our desk|Enemy engineers are inside our building and will own it in seconds|They are taking our building!|إنهم يستولون على مبنانا!|بياخدوا مننا مبنى!
+captured0|3.0|pleased; has the new keys in the hand|Our engineers took an enemy building|Building captured.|سيطرنا على المبنى.|المبنى بقى بتاعنا.
+hacked0|3.0|alarmed; the screens go black|An enemy hacker switched off one of our buildings for some seconds|Building hacked.|اختُرق أحد مبانينا.|اخترقوا مبنى عندنا.
+ready0|3.0|calm, clear; puts the finished thing on your table|A building is finished and can be placed|Building ready.|المبنى جاهز.|المبنى جاهز يا فندم.
+special_ready0|3.0|proud; pulls the cover away|The special unit of our country is ready for the first time|Special unit ready.|الوحدة الخاصة جاهزة.|الوحدة الخاصة جاهزة يا فندم.
+no_money0|3.0|serious; turns out the empty pocket|The money is gone and all work has stopped|Not enough money.|المال لا يكفي.|الفلوس مش كفاية.
+low_power0|3.0|serious; the lamp flickers|Too little electricity: everything works slowly|Not enough power.|الطاقة لا تكفي.|الكهربا مش كفاية.
+bad_place0|3.0|firm, friendly, never annoyed; shows you a better corner|A building cannot stand where the player clicked|We can't build there.|لا يمكن البناء هنا.|ماينفعش نبني هنا.
+job_cancelled0|3.0|calm; crosses it out, no question|The player took back an order|Cancelled.|أُلغي الأمر.|اتلغى.
+sold0|3.0|calm; counts the money, done|The player sold a building|Building sold.|بِيع المبنى.|المبنى اتباع.
+repair_start0|3.0|calm; rolls up the sleeves|The player started a repair|Repairing.|جارٍ الإصلاح.|بنصلّح.
+enemy_power0|3.5|grave warning; has seen something on the horizon|The enemy built a weapon of mass destruction and can use it in some minutes|Warning. Enemy weapon built.|تحذير. اكتمل سلاح العدو.|خد بالك. العدو خلّص سلاحه.
+enemy_ready0|3.5|grave warning; the finger is on their button now|The enemy can fire it at any moment|Warning. Enemy weapon ready.|تحذير. سلاح العدو جاهز.|خد بالك. سلاح العدو جاهز.
+strike0|3.0|the most urgent line of all, very clear|It is in the air. The player has 12 seconds to clear the red area|Strike incoming!|ضربة قادمة!|ضربة جاية!
+strike_stopped0|3.0|relieved; breathes out|The enemy strike will not hit|Enemy strike stopped.|أوقفنا ضربة العدو.|وقّفنا ضربة العدو.
+power_ready0|3.0|serious, heavy; puts the key on the table, slowly|Our own weapon of mass destruction is ready|Weapon ready.|السلاح جاهز.|سلاحنا جاهز.
+choose_target0|3.0|serious, calm; waits for your finger on the map|The player must click on a place|Choose a target.|حدِّد الهدف.|اختار الهدف.
+launched0|3.0|serious, no joy; nobody can call it back now|Our own weapon is on its way|Weapon launched.|أُطلق السلاح.|السلاح انطلق.
+our_strike_stopped0|3.0|disappointed; watches it fall short|Our own strike will not hit|Our strike was stopped.|أُوقفت ضربتنا.|ضربتنا اتوقفت.

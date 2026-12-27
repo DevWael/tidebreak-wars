@@ -1,0 +1,10 @@
+a_germany_flood_soon0 | native from Hamburg, the most important warning, clear and level
+a_russia_strike0 | Russian accent, the most urgent line, quiet and not shouted
+a_france_welcome0 | French accent, the silent h of Hafenzentrale
+a_usa_tide_risk0 | American accent, the difficult ü of Rückzug
+v_egypt_retreat1 | Egyptian accent, warm joke
+v_north-korea_attack2 | Korean accent, difficult groups of consonants, dead serious joke
+v_china_select3 | Mandarin accent, calm
+e_iran_greeting0 | Persian accent, commander greeting, a small scene
+v_hover_attack2 | shared unit, clean standard German, very fast and still clear
+v_germany_attack1 | native, dry joke, short e in Weg

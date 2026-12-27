@@ -123,6 +123,12 @@ public partial class UnitModels : Node3D
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
         new("gold-runner", 3, 8, 3) { Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 2.8f), Circle = 5.4f },
         new("gold-crawler", 3, 9.4f, 3.4f) { House = 1, Ring = new(0, 2.7f, 1.42f), Muzzle = new(0.09f, 0.25f, 1.55f), Recoil = 0.08f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(-1.52f, 3.2f, 0.9f), Circle = 6 },
+        // The ships of the arsenal, from tools/models/ships.py.
+        new("splinter", 3, 15, 5) { House = 1, Ring = new(0, 0, -3.3f), Muzzle = new(0.7f, 4.4f, 2.2f), Recoil = 0.1f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 3, -6), Circle = 8.6f },
+        new("bristler", 3, 21, 8) { House = 1, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },
+        new("groundswell", 3, 31, 12) { House = 1, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
+        new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
+        new("dovecote", 3, 26.4f, 9) { Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>

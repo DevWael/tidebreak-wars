@@ -1,0 +1,10 @@
+v_tank_select1 | shared NATO unit, clean Standard Mandarin without accent, exact tones, dry humour in two equal halves
+a_russia_flood_soon0 | Russian accent, the most important warning: "zhǎng" must be clear at once, from somebody who never shouts
+a_usa_strike0 | American accent, the most urgent line, clear although the tones are flat
+a_china_defeat0 | native Mandarin, a calm teacher, sad with dignity
+a_north-korea_victory0 | Korean accent, a joke said in full earnest
+v_germany_move0 | German accent, a difficult sound: f, h and ch close together, very even rhythm
+v_france_attack2 | French accent, real French "Voilà" beside Chinese words
+v_egypt_move2 | Egyptian accent, warm joke with a short pause before the second sentence
+e_ukraine_greeting0 | commander, Ukrainian accent, his own name, fast and laughing
+e_iran_greeting0 | commander, Persian accent, a small poetic scene with "niǎo" and "shǔ"

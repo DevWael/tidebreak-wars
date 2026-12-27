@@ -232,23 +232,23 @@ public sealed partial class Match
 
     /// <summary>What a part of a wave is made of: the unit, from which wave on it comes, and its share of the money.</summary>
     private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Vehicle, 5, 25), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
-    private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
+    private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Vessel, 3, 25), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
     private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60)];
 
     /// <summary>What the waves have for a role. A country whose own raider drives on wheels lands with the hovercraft of its union.</summary>
     private int Comes(Role role, WaveKind kind)
     {
-        if (role is Role.Warrior or Role.Vehicle) return InTurn(role);
+        if (role is Role.Warrior or Role.Vehicle or Role.Vessel) return InTurn(role);
         int type = Own(Raider, role);
         if (kind != WaveKind.Sea || type < 0 || World.Types[type].Mover is Mover.Hover or Mover.Ship) return type;
         type = World.Types.Find(Setup.Players[Raider].Union == Union.Nato ? "nato" : "soviet", role);
         return type >= 0 && World.Types[type].Mover is Mover.Hover or Mover.Ship ? type : -1;
     }
 
-    /// <summary>Each wave brings another one of the warriors and of the vehicles that fight: its country's own comes as often as those of the union.</summary>
+    /// <summary>Each wave brings another one of the warriors, the vehicles and the ships that fight: its country's own comes as often as those of the union. Dear ships come later.</summary>
     private int InTurn(Role role)
     {
-        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && IsFor(Raider, t.Index))];
+        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && (role != Role.Vessel || t.Prefers[(int)Armour.Heavy] > 0 && t.Cost <= Survival!.Wave * 300) && IsFor(Raider, t.Index))];
         return fighters.Length == 0 ? -1 : fighters[Survival!.Wave % fighters.Length].Index;
     }
 
@@ -343,7 +343,7 @@ public sealed partial class Match
             // The same for all parts of a wave, so it is measured once. Ships differ in how far they shoot.
             var key = (target, type.Mover, type.Mover == Mover.Ship ? type.Index : -1);
             if (!_measuredWays.TryGetValue(key, out var way)) _measuredWays[key] = way = StepsTo(type, target, start, 260);
-            bool boat = kind == WaveKind.Sea && type.Mover == Mover.Hover;
+            bool boat = kind == WaveKind.Sea; // ships too: they float where tanks still wade
             // For each side the place whose way is nearest to the wanted length.
             var off = new int[8];
             Array.Fill(off, int.MaxValue);

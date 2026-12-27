@@ -81,12 +81,20 @@ Three numbers that were the same for a long time and are not any more:
 | `single` | Its player has one at a time. No magnet moves it |
 | `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
 | `raises=ID` | The building that its ability `raise` puts up beside it |
+| `hunts=200` | Does this many percent to whatever dives |
 
    `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests`, `WarriorTests` and `VehicleTests` the tests.
 
 3. Say in `words.txt` what it does, which enemies it is strong and weak against, and what the sea does to it, in simple words: the rules for them stand at the top of the file. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
 5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`, and for a defence `Builder.GoodFor`: `dotnet run -c Release --project src/SpeedTest -- defences` shows what it thinks of each, and `countries 30 Medium plain why` how often each is built).
+
+### Ships
+
+- **`Role.Vessel`** is for the ships of the arsenal. Like a `Warrior`, a ship of one country comes on top of those of its union and replaces none.
+- **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
+- **The wake** follows `reach_mm`, so a small boat draws a small one.
+- **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
 
 ### Ways of moving
 
@@ -248,6 +256,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 | `Match.Salvage.cs` | Salvage fields (`match.Fields`) and wrecks (`match.Wrecks`) |
 | `Map.Placement.cs` | Where a building may stand |
 | `Builder.cs` | The first opponent: a fixed list of buildings, honest sight and money |
+| `Builder.Fleet.cs`, `Match.Seaways.cs` | Its ships: what the sea of a map is worth, how early it builds a yard, where a fleet stands to reach a target, who goes along to protect it, and what it does against ships |
 | `Builder.Press.cs` | How it ends a match of more than two players: how large an attack must be, where it gathers, when it goes for the last buildings. `match.Road(start, to)` gives the dry way between two start places in m, or -1 |
 
 | Order | Units | Type | Cell | What it does |

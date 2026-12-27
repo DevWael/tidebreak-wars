@@ -44,6 +44,8 @@ public sealed class Weapon
     public readonly bool Flushes;
     /// <summary>A blade: its reach counts from the hull or the walls of the target.</summary>
     public readonly bool Edge;
+    /// <summary>What it does to whoever can dive, in percent: a charge that goes off beside the hull deep down.</summary>
+    public readonly int Hunts = 100;
     /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
     public readonly bool ComesBack;
 
@@ -109,6 +111,7 @@ public sealed class Weapon
                 case "pulls": Pulls = true; break;
                 case "embers": Embers = amount * Tide.TicksPerSecond; break;
                 case "burns": Burns = amount; break;
+                case "hunts": Hunts = amount; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
@@ -133,8 +136,9 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// everything in a circle, hidden units too. Barrage: shots walk along a line. Pulse: machines near it stand still.
 /// Hide: it cannot be seen while it stands. Decoys: copies of the units around that hurt nobody. Storm: sand that hides friends and slows enemies.
 /// Magazine: a full magazine more, so the next shot comes at once. Raise: puts up the building that the unit raises.
+/// Flare: a light over the building it was sent to, or over the nearest enemy one within reach of its gun.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise, Flare }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

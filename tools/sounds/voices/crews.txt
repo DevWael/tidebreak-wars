@@ -1,0 +1,222 @@
+@tank
+select|Tank crew. Boots dry.|Engine's warm. Coffee isn't.|Armour's polished. Go ahead.|Point me at something.|Harbour, make it quick.
+select|طاقم الدبابة. أحذيتنا جافة.|المحرك ساخن. القهوة لا.|الدرع يلمع. تفضّل.|دلّني على هدف.|باختصار، من فضلك.
+move|Rolling. Mind your toes.|Tracks turning.|Slow and heavy. Watch us.|On our way. Eventually.|Moving the whole house.
+move|نتحرك. انتبهوا لأقدامكم.|الجنازير تدور.|بطء وثقل. راقبونا.|في الطريق. سنصل يومًا.|ننقل البيت كله.
+attack|Main gun, fire!|Knock on their door!|Flatten it!|Put a hole in it!|Nothing personal. Fire!
+attack|المدفع الرئيسي، نار!|اطرقوا بابهم!|سوّوه بالأرض!|افتحوا فيه ثقبًا!|لا شيء شخصي. نار!
+ability|Brakes on. Now watch.|Special order. Understood.|Time for the clever part.
+ability|المكابح. والآن شاهدوا.|أمر خاص. مفهوم.|حان وقت الحيلة.
+retreat|Backing up. Not happy.|Reverse! Find the reverse!|Pulling back, guns forward.
+retreat|نرجع. ولسنا سعداء.|إلى الخلف! أين الخلف؟|ننسحب، والمدفع إلى الأمام.
+@hover
+select|Fans up! Where to?|Did somebody say fast?|Hovering, and bored!|You called? I'm here!|Fans hot, hair perfect!
+select|المراوح تدور! إلى أين؟|هل قال أحدكم سرعة؟|أطفو، وأشعر بالملل!|ناديتني؟ أنا هنا!|المراوح ساخنة، وشعري مثالي!
+move|Already halfway there!|Wet or dry, don't care!|Blink and I'm gone!|Try and keep up!|Full fans, no brakes!
+move|قطعت نصف الطريق!|ماء أو يابسة، لا يهم!|ارمش، فلن تراني!|الحقوا بي إن استطعتم!|أقصى سرعة، بلا مكابح!
+attack|Weapons are hot!|You're toast, big guy!|Hit them and run!|Poking the big ones!|Ooh, that one's mine!
+attack|الأسلحة ساخنة!|انتهيت أيها الضخم!|نضرب ونهرب!|سأوخز الكبار!|هذا لي أنا!
+ability|Boost! Hold your lunch!|Everything to the fans!|Too fast? No such thing!
+ability|انطلاق! تمسّكوا بغدائكم!|كل الطاقة للمراوح!|أسرع من اللازم؟ مستحيل!
+retreat|Nope! Nope! Leaving!|Not running! Just relocating!|Save me a parking spot!
+retreat|لا! لا! أنا راحلة!|لا أهرب! أغيّر مكاني فقط!|احجزوا لي موقفًا!
+@ship
+select|All hands ready. Go ahead.|Kettle's on. Guns, too.|Listening on all frequencies.|The sea is patient. Barely.|Bridge here. Do tell.
+select|الجميع جاهزون. تفضّل.|الشاي جاهز. والمدافع أيضًا.|نسمعك على كل الموجات.|البحر صبور. تقريبًا.|هنا غرفة القيادة. تكلّم.
+move|Easing her round.|New heading. Nice weather.|As the tide allows.|Slow bell, steady hands.|We'll be there by teatime.
+move|نُديرها برفق.|اتجاه جديد. طقس جميل.|كما يسمح البحر.|بهدوء، وبيد ثابتة.|سنصل في موعد الشاي.
+attack|Open fire, if you please.|Spoil their whole day.|One broadside. Politely.|Guns, introduce yourselves.|Sink it and log it.
+attack|أطلقوا النار، من فضلكم.|أفسدوا عليهم يومهم.|دفعة واحدة. بكل أدب.|عرّفوهم على مدافعنا.|دمّروه، وسجّلوه في الدفتر.
+ability|All hands, as rehearsed.|Something special. Pardon the noise.|Do it properly, please.
+ability|الجميع، كما تدرّبنا.|شيء خاص. عذرًا على الضجيج.|بإتقان، من فضلكم.
+retreat|Full astern, with dignity.|Making for deep water.|We were leaving anyway.
+retreat|إلى الخلف، بكرامة.|نتجه إلى المياه العميقة.|كنا سنغادر على أي حال.
+@infantry
+select|Boots laced. Go ahead.|The squad is all here.|Need somebody on foot?|We walk. You point.|Ready when you are.
+select|أحذيتنا مربوطة. تفضّل.|الفرقة كلها هنا.|تحتاج إلى مشاة؟|أنت تشير ونحن نمشي.|جاهزون متى شئت.
+move|Double time!|Marching. Again.|On foot, as always.|Moving up, quietly.|Keep your socks dry.
+move|بخطى سريعة!|نمشي. مرة أخرى.|على الأقدام، كالعادة.|نتقدم، بهدوء.|حافظوا على جواربكم جافة.
+attack|Light them up!|Pick your targets!|Give them the whole magazine!|Contact! Engage!|Short bursts, long faces!
+attack|أمطروهم بالنار!|اختاروا أهدافكم!|أفرغوا المخازن فيهم!|العدو أمامنا! اشتبكوا!|طلقات قصيرة، ووجوه طويلة!
+ability|Everybody, now!|Quick hands, sharp eyes!|Just like in training!
+ability|الجميع، الآن!|أيدٍ سريعة، وعيون يقظة!|تمامًا كما في التدريب!
+retreat|Fall back! Fall back!|Live to march again!|Back to dry land!
+retreat|تراجعوا! تراجعوا!|نعيش لنمشي من جديد!|عودوا إلى اليابسة!
+@engineer
+select|Toolbox is open.|What broke this time?|Measure twice, shoot never.|Wrench at the ready.|Nothing we cannot fix.
+select|صندوق العُدّة مفتوح.|ما الذي تعطّل هذه المرة؟|نقيس مرتين، ولا نطلق أبدًا.|المفتاح في اليد.|لا شيء يصعب علينا.
+move|Mind the toolbox.|Carrying the heavy stuff.|On the way. Slowly.|Watch the wires.|Keep the shooting away from us.
+move|انتبهوا للعُدّة.|نحمل الأشياء الثقيلة.|في الطريق. ببطء.|احذروا الأسلاك.|أبعدوا الرصاص عنا.
+attack|We will change the locks.|New owner, coming through!|On it. Stand back.|That can be arranged.|Hand me the big wrench.
+attack|سنغيّر الأقفال.|المالك الجديد وصل!|سنتولى الأمر. ابتعدوا.|هذا يمكن ترتيبه.|ناولني المفتاح الكبير.
+ability|The special tools, please!|This needs both hands!|Nobody touch anything!
+ability|العُدّة الخاصة، من فضلك!|هذا يحتاج إلى اليدين!|لا يلمس أحد شيئًا!
+retreat|Pack it up! Go, go!|We are not paid for this!|Save the tools!
+retreat|اجمعوا كل شيء! هيا!|لا يدفعون لنا مقابل هذا!|أنقذوا العُدّة!
+@pilot
+select|Flight lead, listening.|Nice view from up here.|Fuel is fine. Go ahead.|Tower, make it good.|Wings level, coffee level.
+select|قائد السرب يسمعك.|المنظر جميل من هنا.|الوقود يكفي. تفضّل.|أيها البرج، أدهشني.|الجناحان ثابتان، والقهوة أيضًا.
+move|Turning in now.|On course, on time.|Throttle up!|See you over there.|Straight over the weather.
+move|ننعطف الآن.|على المسار، وفي الموعد.|زيدوا السرعة!|نلتقي هناك.|من فوق الغيوم مباشرة.
+attack|Locked on!|Going in!|Say goodnight!|I have them in sight!|Special delivery!
+attack|الهدف مقفل!|ننقضّ!|قل تصبحون على خير!|أراهم أمامي!|طرد خاص لكم!
+ability|Watch this one!|Hold on to something!|Now the clever part!
+ability|شاهدوا هذه!|تمسّكوا بشيء!|والآن الجزء الذكي!
+retreat|Heading home.|I need a pit stop!|Back to the field!
+retreat|عائدون إلى البيت.|أحتاج إلى استراحة!|إلى المطار!
+@drone
+select|Drone online.|The signal is good.|I have eyes in the sky.|Battery, eighty percent.|I see everything. Sadly.
+select|المسيّرة متصلة.|الإشارة جيدة.|لي عيون في السماء.|البطارية ثمانون بالمئة.|أراقب كل شيء.
+move|Gliding over.|Repositioning.|Quiet as a moth.|Following the coast.|Looking for a better angle.
+move|أنزلق إلى هناك.|أغيّر موقعي.|هادئة كالفراشة.|أتبع الساحل.|أبحث عن زاوية أفضل.
+attack|Target is marked.|Going in.|Smile for the camera.|Tracking it now.|I never miss a party.
+attack|الهدف محدّد.|أدخل الآن.|ابتسموا للكاميرا.|أتتبّعه الآن.|لا أفوّت حفلة أبدًا.
+ability|Running the special program.|Nothing gets past this.|Full power. Stand clear.
+ability|أشغّل البرنامج الخاص.|لا شيء يفلت من هذا.|الطاقة كاملة. ابتعدوا.
+retreat|Losing the signal!|Coming home.|Not worth the battery.
+retreat|أفقد الإشارة!|عائدة إلى القاعدة.|لا يستحق البطارية.
+@sub
+select|Submarine. Keep your voice down.|Headphones on. Go ahead.|I can hear you smiling.|Captain speaking. Softly.|Somebody out there is humming.
+select|الغواصة. اخفض صوتك.|السماعات على أذني. تفضّل.|أسمعك تبتسم.|القبطان يتكلم. همسًا.|أحدهم هناك يدندن.
+move|Creeping along.|Slippers on, everyone.|Slow ahead. Don't wake the fish.|A nice, quiet stroll.|Whoever drops a spoon does the dishes.
+move|نزحف بهدوء.|البسوا النعال الناعمة.|ببطء. لا توقظوا السمك.|نزهة هادئة لطيفة.|لا يُسقط أحد ملعقة.
+attack|Torpedo away. It knows the way.|Found you. Fire.|It will follow them home.|That one is far too noisy.|Tube one. Thank you.
+attack|انطلق الطوربيد. يعرف الطريق.|وجدتك. نار.|سيتبعهم إلى بيتهم.|هذا مزعج أكثر من اللازم.|الأنبوب الأول. شكرًا.
+ability|Everything off. Even the fridge.|Ten seconds of nothing.|Hush, now. Nobody move.
+ability|أطفئوا كل شيء. حتى الثلاجة.|عشر ثوانٍ من الصمت.|صه. لا يتحرك أحد.
+retreat|Let's slip away.|Leaving by the back door.|Too loud here. Heading home.
+retreat|فلننسلّ بعيدًا.|نخرج من الباب الخلفي.|ضجيج كثير هنا. نعود.
+@redfoot
+select|Comrades, assembled.|We have tea, and rifles.|The line is ready.|Orders from the Union?|All present. Almost.
+select|الرفاق مجتمعون.|عندنا شاي، وبنادق.|الصف جاهز.|أوامر من الاتحاد؟|الجميع حاضرون. تقريبًا.
+move|Forward, together!|The whole line moves.|We march, and we sing.|We have walked further.|One valley at a time.
+move|إلى الأمام، معًا!|الصف كله يتحرك.|نمشي ونغنّي.|مشينا أبعد من هذا.|واديًا بعد وادٍ.
+attack|Fire, comrades!|Send them swimming!|All together now!|Show them the door!|Loud and proud!
+attack|نار يا رفاق!|اجعلوهم يسبحون!|كلنا معًا الآن!|دلّوهم على الباب!|بصوت عالٍ وبفخر!
+ability|All hands, comrades!|We know this trick.|As grandfather showed us!
+ability|كل الأيدي يا رفاق!|نعرف هذه الحيلة.|كما علّمنا الجدّ!
+retreat|Back! In good order!|Regroup at the kettle!|We will return!
+retreat|إلى الخلف! بانتظام!|نتجمّع عند إبريق الشاي!|سوف نعود!
+@redtank
+select|Heavy armour, awake.|The engine is old. The engine is good.|Steel is listening.|What shall we flatten?|It is heavy. It is ours.
+select|الدرع الثقيل مستيقظ.|المحرك قديم. المحرك جيد.|الفولاذ يسمعك.|ماذا نسحق اليوم؟|ثقيل. لكنه لنا.
+move|The ground will shake.|Forward. Slowly. Forever.|Nothing is in the way. Not anymore.|Rolling thunder.|The road is where we drive.
+move|ستهتزّ الأرض.|إلى الأمام. ببطء. إلى الأبد.|لا شيء في الطريق.|رعد يتدحرج.|الطريق حيث نسير.
+attack|With everything!|Crush it!|Fire, and again!|Make a hole!|Knock, knock.
+attack|بكل ما عندنا!|اسحقوه!|نار، ومرة أخرى!|افتحوا ثغرة!|طرق، طرق.
+ability|Now! Full force!|Hold the tea!|Brace yourselves!
+ability|الآن! بكل قوة!|أمسكوا الشاي!|تماسكوا!
+retreat|Backwards is also a direction.|We go. For now.|Save the steel!
+retreat|الخلف أيضًا اتجاه.|نذهب. مؤقتًا.|أنقذوا الفولاذ!
+@redboat
+select|All quiet on board.|The samovar is bolted down.|The sea is our friend.|Quiet. Yes?|The deep is listening.
+select|كل شيء هادئ على متنها.|ثبّتنا إبريق الشاي بالمسامير.|البحر صديقنا.|بهدوء. نعم؟|الأعماق تسمعك.
+move|Slow ahead. Steady.|No noise, please.|Through the dark water.|Like a cold fish.|Following the current.
+move|إلى الأمام ببطء. وبثبات.|بلا ضجيج، من فضلكم.|عبر الماء المظلم.|مثل سمكة باردة.|نتبع التيار.
+attack|Fire! All of it!|They never saw us.|Load! Again!|Goodbye, little one.|A present from the sea.
+attack|نار! بكل شيء!|لم يرونا أبدًا.|لقّموا! مرة أخرى!|وداعًا يا صغير.|هدية من البحر.
+ability|All hands! Now!|Do it. Quietly.|As we practised!
+ability|الجميع! الآن!|نفّذوا. بهدوء.|كما تدرّبنا!
+retreat|To deep water!|We were never here.|Before the tide leaves!
+retreat|إلى المياه العميقة!|لم نكن هنا قط.|قبل أن ينحسر البحر!
+@redpilot
+select|Red wing, ready.|Cold air, warm engine.|The sky is also ours.|Speak, tower.|Full tank. The aircraft, too.
+select|الجناح الأحمر جاهز.|هواء بارد، ومحرك دافئ.|السماء أيضًا لنا.|تكلّم أيها البرج.|شبعنا. والطائرة أيضًا.
+move|Fast and low.|The wind is with us.|Climbing.|Over the top.|Shortest way is straight.
+move|بسرعة وعلى ارتفاع منخفض.|الريح معنا.|نصعد.|من فوق الجميع.|أقصر طريق هو المستقيم.
+attack|Missiles, go!|Down comes the hammer!|Greetings from above!|I have him!|Open the doors!
+attack|الصواريخ، انطلاق!|المطرقة تهوي!|تحياتنا من فوق!|أمسكتُ به!|افتحوا الأبواب!
+ability|More fire!|Faster than the news!|Everything she has!
+ability|مزيدًا من النار!|أسرع من الأخبار!|كل ما في وسعها!
+retreat|Turning home.|Enough for today!|To the airfield!
+retreat|ندور نحو البيت.|يكفي لهذا اليوم!|إلى المطار!
+@usa
+select|Stars and stripes, standing by.|Morning, Commander. What's cooking?|Locked, loaded, caffeinated.|Say the word, boss.
+select|الأمريكيون في الخدمة.|صباح الخير أيها القائد. ما الأخبار؟|السلاح محشوّ، والقهوة شُربت.|كلمة منك تكفي.
+move|Copy that. On our way.|Moving like we mean it.|Be there before lunch.
+move|عُلم. نحن في الطريق.|نتحرك بكل جدية.|سنصل قبل الغداء.
+attack|Let them have it!|Here comes the thunder!|Return to sender!
+attack|أروهم ما عندنا!|الرعد قادم!|يُعاد إلى المُرسِل!
+retreat|Falling back. Not done yet.|Heading home. Save us a plate.
+retreat|نتراجع. ولم ننتهِ بعد.|عائدون. اتركوا لنا طبقًا.
+@france
+select|At your service, naturally.|The French are here. Finally.|Good morning. Coordinates, please.|We were just finishing lunch.
+select|في خدمتك، طبعًا.|وصل الفرنسيون. أخيرًا.|صباح الخير. الإحداثيات، من فضلك.|كنا ننهي الغداء للتو.
+move|With pleasure. And with style.|We arrive when it matters.|This way. Do try to follow.
+move|بكل سرور. وبأناقة.|نصل في اللحظة المناسبة.|من هنا. حاولوا اللحاق بنا.
+attack|With our compliments!|Precise, as always.|Voilà. Fire!
+attack|مع أطيب تحياتنا!|بدقة، كالعادة.|فوالا. نار!
+retreat|We leave. Elegantly.|Au revoir, and quickly!
+retreat|نغادر. بأناقة.|أو روفوار، وبسرعة!
+@germany
+select|Checked twice. Ready once.|All systems within tolerance.|We are on time. Are you?|Everything is in order.
+select|فحصنا مرتين. وجاهزون.|كل الأنظمة ضمن الحدود.|نحن في الموعد. وأنت؟|كل شيء على ما يرام.
+move|Exactly there. Exactly now.|Forward, on schedule.|The shortest route. Of course.
+move|هناك بالضبط. والآن بالضبط.|إلى الأمام، حسب الجدول.|أقصر طريق. بالطبع.
+attack|Target measured. Fire!|Correct. And gone.|One shot. That is the plan.
+attack|قِسنا الهدف. نار!|صحيح. وانتهى.|طلقة واحدة. هذه هي الخطة.
+retreat|Back, in the right order.|A short maintenance break!
+retreat|إلى الخلف، بالترتيب الصحيح.|استراحة صيانة قصيرة!
+@pakistan
+select|Present, and on our toes.|We watch. You sleep.|The tea can wait.|Nothing gets past us.
+select|حاضرون، وعلى أهبة الاستعداد.|نحن نسهر. وأنت تنام.|الشاي يمكنه الانتظار.|لا شيء يمرّ من هنا.
+move|Right away, Commander.|Steady, and straight ahead.|We know a better road.
+move|حالًا أيها القائد.|بثبات، وإلى الأمام.|نعرف طريقًا أفضل.
+attack|Hit it for six!|Straight down the middle!|That was expensive. For them.
+attack|أبعدوها خارج الملعب!|في المنتصف تمامًا!|كان ذلك مكلفًا. عليهم.
+retreat|Covering the way back.|We pause. We do not stop.
+retreat|نؤمّن طريق العودة.|نستريح. ولا نتوقف.
+@ukraine
+select|Did you call? We were passing.|Fixed it with wire. It works.|Already behind them!|No map, no problem!
+select|ناديتنا؟ كنا نمرّ من هنا.|أصلحناها بسلك. وتعمل.|نحن خلفهم بالفعل!|بلا خريطة، بلا مشكلة!
+move|Shortcut!|First to arrive, first to leave.|Hold on tight!
+move|طريق مختصر!|أول من يصل، وأول من يغادر.|تمسّكوا جيدًا!
+attack|A small gift from us!|Hit them where it itches!|Too slow, big ones!
+attack|هدية صغيرة منا!|اضربوهم حيث يؤلمهم!|بطيئون أيها الكبار!
+retreat|Gone with the wind!|Catch us tomorrow!
+retreat|ذهبنا مع الريح!|أمسكونا غدًا!
+@russia
+select|We are here. It is enough.|Cold outside. Good.|Short answer: yes.|We slept. Now we work.
+select|نحن هنا. وهذا يكفي.|الجو بارد. جيد.|الجواب القصير: نعم.|نمنا. والآن نعمل.
+move|Closer. Always closer.|Patience. We are heavy.|Winter also comes slowly.
+move|أقرب. دائمًا أقرب.|صبرًا. نحن ثقال.|الشتاء أيضًا يأتي ببطء.
+attack|All of it! Now!|Say hello from us!|Fire along the whole line!
+attack|كل شيء! الآن!|بلّغوهم سلامنا!|أحرقوا خطّهم!
+retreat|We go back to reload.|That will do. For today.
+retreat|نعود لنلقّم السلاح.|يكفي دفئًا لهذا اليوم.
+@china
+select|Calm. Ready. Listening.|The plan has a place for us.|We expected your call.|Patience is also a weapon.
+select|هادئون. جاهزون. نسمعك.|لنا مكان في الخطة.|توقّعنا أن تنادينا.|الصبر سلاح أيضًا.
+move|One step, then the next.|Unhurried, and early.|To the better place.
+move|خطوة، ثم خطوة.|بلا عجلة، وقبل الموعد.|إلى المكان الأفضل.
+attack|It was decided yesterday.|Now. And only once.|As the plan says. Fire!
+attack|حُسم هذا بالأمس.|الآن. ومرة واحدة فقط.|كما تقول الخطة. نار!
+retreat|A step back is also a step.|We return at a better hour.
+retreat|خطوة إلى الخلف هي خطوة أيضًا.|نعود في ساعة أفضل.
+@egypt
+select|We have done this before.|Seven thousand years of practice.|The tea is poured. Speak.|Good morning! Who shall we move?
+select|عملناها قبل كده.|خبرة سبعتلاف سنة.|الشاي اتصبّ. اتكلم.|صباح الفل يا ريس!
+move|Straight across, of course.|Make way, coming through!|Five minutes. Egyptian minutes.
+move|على طول، طبعًا.|وسّع السكة، جايين!|خمس دقايق. بتوقيت مصر.
+attack|Take that, and say thank you!|You asked for it!|Let it rain on them!
+attack|خد دي، وقول شكرًا!|إنت اللي جبته لنفسك!|على دماغهم!
+retreat|Back, all of you! Together!|We go home. The food is hot.
+retreat|ارجعوا يا رجالة! كلنا سوا!|يلا نروّح. الأكل سخن.
+@north-korea
+select|Standing straight, Commander!|Quiet as the winter sea.|We are closer than you think.|Nobody saw us. Good.
+select|واقفون باستعداد أيها القائد!|هادئون كبحر الشتاء.|نحن أقرب مما تظن.|لم يرنا أحد. جيد.
+move|In step, all of us!|No noise, no light.|Exactly as ordered!
+move|بخطوة واحدة، كلنا!|بلا صوت، وبلا ضوء.|كما أمرتَ تمامًا!
+attack|Now they see us!|Strike hard, strike once!|For the report: a hit!
+attack|الآن يروننا!|ضربة قوية، وواحدة!|للتقرير: أصبنا الهدف!
+retreat|Back into the fog!|Like we were never there.
+retreat|عودوا إلى الضباب!|كأننا لم نكن هناك.
+@iran
+select|Patient, and wide awake.|A clear sky is an invitation.|We read the wind. Go on.|Four answers to every question.
+select|صابرون، ومتيقظون.|السماء الصافية دعوة.|نقرأ الريح. تفضّل.|لكل سؤال أربعة أجوبة.
+move|To a quieter street.|The garden path, as always.|Softly, like evening.
+move|إلى شارع أهدأ.|من طريق الحديقة، كالعادة.|برفق، كالمساء.
+attack|The verse ends here!|If not the first, the second!|Let them hear us!
+attack|هنا ينتهي البيت!|إن لم تصب الأولى، فالثانية!|فليسمعونا!
+retreat|Home, before they look up.|We close the book. For now.
+retreat|إلى البيت، قبل أن ينظروا إلى فوق.|نغلق الكتاب. مؤقتًا.

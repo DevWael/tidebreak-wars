@@ -1,0 +1,10 @@
+a_egypt_flood_soon0 | Egyptian, a warning
+e_egypt_greeting0 | Egyptian, warm and fast
+v_egypt_attack1 | Egyptian, a joke in a fight
+a_russia_flood_soon0 | Standard Arabic, Russian accent
+a_usa_base_attacked0 | American accent, many difficult letters
+v_germany_attack0 | German accent, energy
+a_france_vent_lost1 | French accent
+e_iran_greeting0 | Persian accent, a small scene
+v_china_select3 | Mandarin accent, calm
+v_tank_select1 | shared unit, clean Standard Arabic
