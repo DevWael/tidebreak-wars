@@ -53,6 +53,28 @@ internal static class ReplayCheck
         }
         if (state.Match.Fingerprint() != recording.Last) { bad++; Console.WriteLine("  DIFFERENT at the end"); }
         Console.WriteLine($"  Again: a new match {begin:F1} s, steps {step:F1} s ({step * 1000 / ticks:F2} ms a tick), a state for each minute {save:F1} s in all, the last {size / 1e6:F1} MB, all packed {packed / 1e6:F1} MB");
+        return bad + Jumps(recording);
+    }
+
+    /// <summary>Jumps to and fro, as a player does with the line of a replay.</summary>
+    private static int Jumps(Recording recording)
+    {
+        int bad = 0;
+        long start = Stopwatch.GetTimestamp();
+        using var timeline = new Timeline(recording);
+        List<ulong> prints = recording.Chronicle.Prints;
+        int last = prints.Count - 1;
+        foreach (int minute in (ReadOnlySpan<int>)[0, last, last / 2, last / 2 + 1, 1, last, last / 3])
+        {
+            long now = Stopwatch.GetTimestamp();
+            Match there = timeline.Reach(minute * Chronicle.Minute).GetAwaiter().GetResult().State.Match;
+            bool same = there.World.Tick == minute * Chronicle.Minute && there.Fingerprint() == prints[minute];
+            if (!same) bad++;
+            Console.WriteLine($"  Jump to minute {minute}: {Stopwatch.GetElapsedTime(now).TotalSeconds:F2} s {(same ? "same" : "DIFFERENT")}");
+        }
+        Match end = timeline.Reach(recording.Ticks).GetAwaiter().GetResult().State.Match;
+        if (end.Fingerprint() != recording.Last || timeline.Wrong != null) { bad++; Console.WriteLine($"  DIFFERENT at the end {timeline.Wrong}"); }
+        Console.WriteLine($"  All jumps {Stopwatch.GetElapsedTime(start).TotalSeconds:F1} s, {timeline.States} states, {timeline.Memory / 1e6:F0} MB");
         return bad;
     }
 
