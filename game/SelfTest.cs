@@ -1369,11 +1369,13 @@ public partial class SelfTest(Main main) : Node
         await Choose("TurnMore");
         await Choose("AllAbilitiesSwitch");
         await Choose("PauseAwaySwitch");
+        first &= Settings.Has(Habit.CameraShake);
+        await Choose("CameraShakeSwitch");
         await Frames(2);
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1415,7 +1417,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);

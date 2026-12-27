@@ -28,6 +28,7 @@ public static class Settings
         (N("Automatic save every 3 minutes"), "auto_save", N("The newest five are kept."), true),
         (N("Me blue, allies green, enemies red"), "plain_sides", N("Instead of the chosen colours."), false),
         (N("Automatic repairs"), "go_home", N("Hurt units drive home. For new units."), false),
+        (N("Camera shake"), "camera_shake", "", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [(N("Scroll speed"), "scroll_speed"), (N("Zoom speed"), "zoom_speed")];
@@ -213,4 +214,4 @@ public enum Recording { On, Quiet, Off }
 /// <summary>How the enemy commanders speak. Text: the card comes without a voice.</summary>
 public enum CommanderTalk { Voice, Text, Off }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides, GoHome }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides, GoHome, CameraShake }

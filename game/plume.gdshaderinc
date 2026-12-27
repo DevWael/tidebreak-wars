@@ -1,0 +1,46 @@
+// The way of puffs whose whole life is known when they are born: see Plumes.cs. Nobody moves them, so they cost no work.
+// Where one is born stands in the place of its instance; its first axis is how it moves at first, its second one its size,
+// how much it grows and how long it lives, its third one when it was born, how fast it rises and what it is made of.
+// INSTANCE_CUSTOM: seed, when it ends (0: with its life; otherwise it begins again and again until then), how much it brakes, how low it may sink.
+uniform float plume_clock;
+uniform vec3 plume_wind;
+
+void vertex() {
+	vec3 way = MODEL_MATRIX[0].xyz, size_of = MODEL_MATRIX[1].xyz, middle = MODEL_MATRIX[3].xyz;
+	float seed = INSTANCE_CUSTOM.x, life = max(size_of.z, 0.01), age = plume_clock - MODEL_MATRIX[2].x, brake = max(INSTANCE_CUSTOM.z, 0.05);
+	float left = 1.0;
+	if (INSTANCE_CUSTOM.y > 0.0) {
+		// A fire that burns: the same puff again and again, each time a little elsewhere, and smaller towards the end.
+		left = clamp((INSTANCE_CUSTOM.y - age) / (0.45 * INSTANCE_CUSTOM.y), 0.0, 1.0);
+		float times = floor(age / life);
+		age = age < 0.0 || age > INSTANCE_CUSTOM.y ? -1.0 : mod(age, life);
+		seed = fract(seed + times * 0.618);
+		middle.xz += (vec2(fract(seed * 7.13), fract(seed * 3.71)) - 0.5) * size_of.x * 1.6;
+	}
+	puff = vec4(MODEL_MATRIX[2].z, age / life, seed, seed * 6.28 + age * (seed - 0.5) * 0.7);
+	paint = COLOR;
+	paint.a *= mix(0.25, 1.0, left);
+	float slow = (1.0 - exp(-brake * age)) / brake, size = (size_of.x + size_of.y * slow) * mix(0.45, 1.0, left);
+	middle += way * slow + vec3(plume_wind.x, 0.0, plume_wind.z) * age * (puff.x > 0.5 && puff.x < 1.5 ? 0.35 : 1.0) + vec3(0.0, MODEL_MATRIX[2].y * age, 0.0);
+	if (puff.x > 2.5) middle.y -= 5.5 * age * age; // drops fall
+	middle.y = max(middle.y, INSTANCE_CUSTOM.w + size * 0.30);
+	lit_by = vec3(0.0);
+	light_way = vec2(0.0);
+	if (night.x + night.y > 0.0 && puff.x > 1.5) {
+		paint.rgb = dusked(paint.rgb);
+		lit_by = lamps(middle.xz) * vec3(0.10, 0.095, 0.09);
+	}
+	float sees = fog_on < 0.5 ? 1.0 : textureLod(fog_map, middle.xz / fog_size, 0.0).g;
+	if (age < 0.0 || age > life || sees < 0.05) POSITION = vec4(0.0, 0.0, -2.0, 1.0);
+	else {
+		paint.a *= smoothstep(0.05, 0.6, sees);
+		vec3 at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
+		bool fire = puff.x > 0.5 && puff.x < 1.5;
+		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn);
+		at.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
+		at.z += size * 0.5;
+		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
+		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
+	}
+}
