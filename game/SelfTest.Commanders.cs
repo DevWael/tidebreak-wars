@@ -9,11 +9,10 @@ public partial class SelfTest
 {
     private async Task CheckCommanders()
     {
-        // The voices in the game: whoever has one has it for every line, and it is as long as somebody needs to read the card.
-        foreach (var lines in Commander.All.Select(c => (c.Country, Files: Commander.Lines.Where(l => l.Country == c.Country).Select(l => (l.File, Voice: CommanderVoice.Find(l.File))).ToArray())))
+        // The voices in the game: every commander has one for every line that he says, and it is as long as somebody needs to read the card.
+        foreach (var lines in Commander.All.Select(c => (c.Country, Files: Commander.Lines.Where(l => l.Country == c.Country).Select(l => (l.File, Voice: CommanderVoice.Find(l.File), Used: Talk.Used.Contains(l.On))).ToArray())))
         {
-            int spoken = lines.Files.Count(f => f.Voice != null);
-            Check($"{lines.Country}: a voice for every line, or for none", spoken == 0 || spoken == lines.Files.Length, string.Join(" ", lines.Files.Where(f => f.Voice == null).Select(f => f.File)));
+            Check($"{lines.Country}: a voice for every line that is used", lines.Files.All(f => f.Voice != null || !f.Used), string.Join(" ", lines.Files.Where(f => f.Voice == null).Select(f => f.File)));
             Check($"{lines.Country}: each is 1.5 to 8 seconds long and does not repeat", lines.Files.All(f => f.Voice == null || f.Voice.GetLength() is > 1.5 and < 8 && f.Voice is AudioStreamOggVorbis { Loop: false }));
         }
         string[] strays = [.. ResourceLoader.ListDirectory("res://sounds").Where(f => f.StartsWith("e_") && f.EndsWith(".ogg")).Select(f => f[..^4]).Except(Commander.Lines.Select(l => l.File))];
