@@ -102,6 +102,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (HoldView hold in now.Holds) PaintHold(now, hold);
         foreach (FieldView field in now.Grounds) PaintField(field);
         for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Slung[i] >= 0) PaintLift(now, i);
+        PaintMines();
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;

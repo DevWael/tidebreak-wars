@@ -88,6 +88,7 @@ public sealed partial class PathFinder(Map map)
         if (_hopeless) { path.Clear(); return false; }
         if (map.Blocks != null) return GoFar(cells, path);
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
+        ushort[]? mines = map.MineCost(team, mover);
         while (_heapSize > 0)
         {
             if (cells-- <= 0) return null;
@@ -117,6 +118,7 @@ public sealed partial class PathFinder(Map map)
                 bool always = map.NeverCloses(mover, next);
                 if (always && _done[next] == _search) continue;
                 int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
+                if (mines != null) arrive += mines[next] * Sub;
                 if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
                 int at = tick + arrive / Sub;
                 bool closed = map.IsClosed(mover, next, at);

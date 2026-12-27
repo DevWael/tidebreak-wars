@@ -267,6 +267,7 @@ public partial class Battle
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
             case EventKind.FlareUp or EventKind.BrokeOff or EventKind.Hatched: ReactToFleet(happened); break;
             case EventKind.Lifting or EventKind.Lifted or EventKind.Dropped: ReactToFlyers(happened); break;
+            case EventKind.MineLaid or EventKind.MineHit or EventKind.MineGone: ReactToMines(happened, place); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit]);
