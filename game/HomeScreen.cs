@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Play, Again, Help, Record, Options, Credits, Quit;
+    public event Action? Changed, Saves, Replays, Play, Again, Help, Record, Options, Credits, Quit;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 490;
@@ -52,6 +52,8 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
         Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? "" : P(saves.Length, $"{saves.Length:N0} save", $"{saves.Length:N0} saves"), () => Saves?.Invoke());
+        int replays = Game.Replays.Shelf.List().Length;
+        Entry(left, T("REPLAYS"), replays == 0 ? "" : P(replays, $"{replays:N0} match", $"{replays:N0} matches"), () => Replays?.Invoke());
         Entry(left, T("HOW TO PLAY"), "", () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;

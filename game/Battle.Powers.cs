@@ -85,7 +85,7 @@ public partial class Battle
 
     /// <summary>A beam or shells of the player are at work, or on their way, and follow his mouse.</summary>
     public bool Steering => OwnSteered != null && !_letGo;
-    private StrikeState? OwnSteered => Now.Strikes.FirstOrDefault(s => s.Player == Player && s.Power.Aim == Aim.Steered && Now.Tick < s.Start + s.Power.Warning + s.Power.Lasts);
+    private StrikeState? OwnSteered => Watching ? null : Now.Strikes.FirstOrDefault(s => s.Player == Player && s.Power.Aim == Aim.Steered && Now.Tick < s.Start + s.Power.Warning + s.Power.Lasts);
 
     /// <summary>A few times in a second the place under the mouse goes to the rules as an order.</summary>
     private void Steer()
@@ -145,7 +145,7 @@ public partial class Battle
                 break;
             case EventKind.Launched:
                 Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? T("Your strike will hit here") : T($"{who} strikes here");
-                if (!ours) Announce(T("Strike! Leave the red area"), Look.Danger); // a big weapon is the one thing that is written and said
+                if (!ours && Replay == null) Announce(T("Strike! Leave the red area"), Look.Danger); // a big weapon is the one thing that is written and said
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
                 if ((Now.Strikes.LastOrDefault(s => s.Player == happened.Unit)?.Source ?? PowerSource(happened.Other, happened.Unit)) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
                 break;

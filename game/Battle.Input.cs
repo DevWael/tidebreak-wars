@@ -57,7 +57,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBoon(button) || ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
+        if (ClickReplay(button) || ClickBoon(button) || ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -165,7 +165,7 @@ public partial class Battle
             case Act.Slower: ChangeSpeed(-1); break;
             case Act.Faster: ChangeSpeed(1); break;
             case Act.Base: LookAt(new Vector2(HomePlace.X, HomePlace.Z)); break;
-            case Act.LastEvent: LookBack(); break;
+            case Act.LastEvent: if (Replay == null) LookBack(); else LookAtMoment(); break;
             case Act.NextHauler: NextTruck(); break;
             case Act.TurnLeft: _yaw -= 0.26f; break;
             case Act.TurnRight: _yaw += 0.26f; break;

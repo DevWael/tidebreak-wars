@@ -103,6 +103,9 @@ public sealed class Alerts(Battle battle)
         if (now.Tick % (Tide.TicksPerSecond / 2) == 0) WatchTheSea(now);
     }
 
+    /// <summary>Only the time goes on: in a replay nobody is warned.</summary>
+    public void Pass(double clock) => Clock = clock;
+
     /// <summary>The place of the next older event. After a short rest it starts again at the newest.</summary>
     public Alert? StepBack(double time)
     {

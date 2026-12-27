@@ -84,9 +84,11 @@ public partial class Battle
     }
 
     /// <summary>What happened to the places since the last tick. Only what is about the own side is news.</summary>
+    private void ForgetGlimpses() => Glimpses.RemoveAll(g => _clock - g.Since > Match.ShowsFor / (double)Tide.TicksPerSecond);
+
     private void TellPlaces()
     {
-        Glimpses.RemoveAll(g => _clock - g.Since > Match.ShowsFor / (double)Tide.TicksPerSecond);
+        ForgetGlimpses();
         if (Now.PlayerOut) return;
         for (int n = 0; n < Now.Places.Length && n < _before.Places.Length; n++)
         {

@@ -14,7 +14,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
     private const int MostRows = 5;
 
     /// <summary>Where it ends, or 0 when there are no waves.</summary>
-    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * Row + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Fights ? 8 : Button_);
+    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * Row + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
     /// <summary>The button that calls the next wave, for the self-test. Null while one is there.</summary>
     public Rect2? CallKey { get; private set; }
     /// <summary>What it says, for the self-test.</summary>
@@ -75,7 +75,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(x, y + 14), P(wave.Groups.Length - MostRows, $"+{wave.Groups.Length - MostRows} smaller group", $"+{wave.Groups.Length - MostRows} smaller groups"), 15, Quiet, font: Strong);
             y += 20;
         }
-        if (wave.Fights) return;
+        if (wave.Fights || Battle.Replay != null) return;
         var key = new Rect2(box.Position.X + 8, y + 1, box.Size.X - 16, 36);
         CallKey = key;
         KeyBox(this, key, Hovers(key));

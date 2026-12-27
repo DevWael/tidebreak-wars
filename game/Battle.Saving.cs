@@ -19,7 +19,7 @@ public partial class Battle
     /// <summary>How often the player went back to an earlier moment of this match.</summary>
     public int WentBack { get; }
     /// <summary>A person plays it, he has not lost everything, and nobody has won yet.</summary>
-    public bool CanSave => !_demo && !Now.Open && !_done && !_fell && !_sideFell;
+    public bool CanSave => !_demo && Replay == null && !Now.Open && !_done && !_fell && !_sideFell;
     /// <summary>It has a winner. The task that writes saves asks this too.</summary>
     public bool IsOver => Volatile.Read(ref _done);
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
@@ -64,7 +64,7 @@ public partial class Battle
     private void StartStep(bool tick)
     {
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
-        if (wanted == null) { if (tick) _step = Task.Run(Match.Step); return; }
+        if (wanted == null) { if (tick) _step = Task.Run(Play); return; }
         _wanted = null;
         long start = Stopwatch.GetTimestamp();
         SaveHead? head = null;
@@ -77,7 +77,7 @@ public partial class Battle
             if (head != null)
                 try { wanted.SetResult(new SavedMoment(head, State.Save(), screen)); }
                 catch (Exception problem) { wanted.SetException(problem); }
-            if (tick) Match.Step();
+            if (tick) Play();
         });
         SaveCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
@@ -130,7 +130,7 @@ public partial class Battle
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
-            Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Course = Course, Witness = Witness, Chronicle = Chronicle, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
             Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
@@ -190,6 +190,7 @@ public partial class Battle
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
     {
         [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
+        [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
         [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "GoalReached")] = Told,

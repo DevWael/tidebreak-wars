@@ -78,6 +78,8 @@ Rules that this needs:
 
 ## For replays
 
+How replays use this: [replays.md](replays.md).
+
 - `match.Log` has all orders of the match, of the player and of the computers, each with its tick.
 - `state.Save(orders: false)` is a state without them, for a replay that has the orders already.
 - `MatchState.Load(bytes, watch: true)` gives a match in which nobody thinks. Go on with order number `OrdersBefore` of the log, and give each one before the step of its tick.
