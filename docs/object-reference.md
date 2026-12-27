@@ -308,6 +308,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Stance | Alt + A, S, D, F | Aggressive, Guard, Hold Ground, Hold Fire. |
 | Formation move | Both buttons and drag | The group forms a line between the two places and moves at the slowest member's speed. |
 | Retreat to safe ground | B | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
+| Lay mines | Alt + M, then a drag, Ctrl and a drag, or a click | A line, an area or a small patch. Engineers lay them on land, armed ships at sea. High water washes the ones on low ground away. See [rules.md](rules.md#mines). |
 | Wait for the sea | Shift + V | A step in a queue: land units wait until the Ebb begins, ships until the Flood. They wait on safe ground if the sea would catch them. |
 | Tide preview | Hold V | Hatches the ground that floods or dries next. Gives no order. |
 | Queue | Shift (or Alt) + any order | Adds the order after the current ones. |

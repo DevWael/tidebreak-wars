@@ -149,6 +149,20 @@ One rule for all three, in `World.Crossings.cs`, for everything that stands on t
 - `oneway`: each shot is one drone of the group, which does not come back.
 - `bases 100 Medium Medium soviet=1` plays NATO against the Soviet Union with the sides changed. `soviet=2` is Soviet against Soviet. The first light vehicles decide a lot: 10% on the Mule moved the result from 40% to 90%.
 
+## Mines
+
+`World.Mines.cs`, `MineField.cs`, `Map.Mines.cs`, `Match.Mines.cs`, and `Builder.Mines.cs` for the computer. Only in matches with bases.
+
+- **Who lays them:** everybody with the trait `repairs` on land, every ship with a weapon in the water (`World.LaysMines`, `LaysAtSea`). A new ship can do it by itself. A mine on land costs 40, one at sea 80, paid when it is put down. Without money the crew waits.
+- **The order** is `LayMines` with `Cell` and `CellEnd`: a line, or with `Target` 1 the rectangle between them. One cell alone is a small patch of five. `MineField.Places` says where they go, for the rules and for the screen. One order lays 24 at most, and 60 of a player can lie at the same time. Several crews share the field. In the plan of a unit each mine is a step of its own.
+- **The hit:** three seconds after it was laid it goes off under the first enemy who touches it. One on land waits for everybody who drives or walks, one at sea for keels only: hovercraft and swimmers pass over it. The rows `land-mine` and `sea-mine` of `weapons.csv` say what it does. It slows its victim for three seconds. Own units and allies never set one off.
+- **The tide clears them.** High water washes away what lies on low ground, and a sea mine that falls dry is gone too. What no tide reaches lasts 15 minutes, so there is an end where the sea stands still as well. The mines of a side that is out go with it.
+- **Who knows of one:** `Mine.IsKnownTo(side)`. The side that laid it, whoever saw it laid, whoever finds it, and whoever is hit: then all within 24 m are known. Engineers find them within 26 m, drones within 30 m, sonar those at sea within 40 m at most. **Never use one that a side does not know** for the computer or the screen.
+- **Ways lead round them:** each cell near a mine that the side knows costs time in the search for a way, few ticks for an own one and three seconds for one of an enemy. When there is no other way it leads through. Whoever drives towards a field when it is found looks for a new way once. `Map.MineCost` is null until the first mine lies, so other matches ask no further.
+- **Clearing:** engineers on land, drones everywhere, one mine a second within 11 m. A drone has to hover for that; one that flies past only finds them. Who has nothing to do goes to those within 30 m of his post, unless he holds ground or holds fire. A blast on the ground sets them off too, so guns can clear a field.
+- **A mine does not tell who laid it.** Its shot has a negative number in place of a shooter, `OwnerOf` knows the player from it, and nobody is shown.
+- **The computer** counts where enemies drive near its buildings and lays a line across the place where most has passed, when it has money that waits. It never lays one within 160 m of where an enemy started or 80 m of what he has built, and none in the first 5 minutes (Admiral) to 10 (Easy). When it was hit, or knows of a field on its side of the map, it sends a drone or a crew, Easy only after three hits. `mines 1v1 40 Medium` of the match tool counts all of this and lets computers with mines play against some without.
+
 ## Weapons and shots
 
 - A volley is decided when it is fired: `Launch` draws the dice, puts a `Shot` for each round into `world.Shots`, and `Land` does the harm when its tick has come. So a match can be played again, and a shot still lands when its gunner has fallen.

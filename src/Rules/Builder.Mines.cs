@@ -13,12 +13,13 @@ public sealed partial class Builder
 
     /// <param name="From">Ticks before which it lays none: a player has to find his feet first.</param>
     /// <param name="Pause">Ticks between two fields.</param>
+    /// <param name="Keeps">What it has to have: tanks come first, and a field is for money that waits.</param>
     private (int From, int Pause, int Mines, int Most, int Keeps) Minelaying => _level switch
     {
-        BotLevel.Easy => (10 * Minute, 5 * Minute, 5, 10, 1200),
-        BotLevel.Medium => (7 * Minute, 150 * Second, 7, 24, 900),
-        BotLevel.Hard => (6 * Minute, 90 * Second, 9, 36, 700),
-        _ => (5 * Minute, 60 * Second, 10, 45, 600),
+        BotLevel.Easy => (10 * Minute, 5 * Minute, 5, 10, 1600),
+        BotLevel.Medium => (7 * Minute, 150 * Second, 7, 24, 1700),
+        BotLevel.Hard => (6 * Minute, 90 * Second, 9, 36, 1600),
+        _ => (5 * Minute, 60 * Second, 10, 45, 1500),
     };
 
     /// <summary>For the match tool: who lays none. In the game nobody sets it.</summary>
@@ -67,7 +68,7 @@ public sealed partial class Builder
         {
             int[] crews = [.. _mine.Where(i => World.LaysMines(_world.TypeOf(i)) && World.LaysAtSea(_world.TypeOf(i)) == sea && _role[i] == Post.Army && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && !(sea ? false : IsBesideTaker(i)))];
             if (crews.Length == 0 || BestRoad(sea) is not { Cell: >= 0 } road) continue;
-            int price = MineField.PriceOf(sea), mines = Math.Min(Math.Min(habit.Mines, habit.Most - _world.MinesOf(_player)), Math.Min(Pays(road.Worth, price), (Me.Money - habit.Keeps / 2) / price));
+            int price = MineField.PriceOf(sea), mines = Math.Min(Math.Min(habit.Mines, habit.Most - _world.MinesOf(_player)), Math.Min(Pays(road.Worth, price), (Me.Money - habit.Keeps * 3 / 4) / price));
             if (mines < 3) continue;
             int crew = crews.OrderBy(i => Far(_world.CellOf(i), road.Cell)).First();
             if (Far(_world.CellOf(crew), road.Cell) > 220_000L * 220_000 || Map.Region(_world.Kind[crew], _world.CellOf(crew)) != Map.Region(_world.Kind[crew], road.Cell)) continue;

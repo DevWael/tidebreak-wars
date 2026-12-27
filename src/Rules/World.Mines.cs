@@ -189,6 +189,9 @@ public sealed partial class World
         if (KeepEvents) Events.Add(new Event(EventKind.MineGone, (int)how, mine.Known, mine.X, mine.Y));
     }
 
+    /// <summary>A side is out of the match: its mines go with it.</summary>
+    internal void TakeUpMines(int side) { for (int n = Mines.Count - 1; n >= 0; n--) if (Mines[n].Side == side) EndMine(n, MineEnd.Old); }
+
     private void TakeOut(int n)
     {
         for (int side = 0; side < Sides; side++) if (Mines[n].IsKnownTo(side)) Mark(Mines[n], side, -1);

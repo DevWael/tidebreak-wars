@@ -336,6 +336,7 @@ public sealed partial class Match
             World.EndCharms(p);
         }
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side) World.Remove(i, EventKind.Destroyed);
+        World.TakeUpMines(side);
         for (int v = 0; v < Owner.Length; v++) if (Owner[v] == side) (Owner[v], Taker[v], Capture[v]) = (-1, -1, 0);
         if (World.Views.Count > 0) World.Views[side].Leave();
         Tell(EventKind.SideOut, side, -1);
