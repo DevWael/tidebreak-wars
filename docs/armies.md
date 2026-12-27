@@ -526,7 +526,7 @@ Bought once, and all units of that page of the build menu have it. How they work
 | **Salt Shells** | Pakistan | 1,000 | 30 s | Units hit by a vehicle are 45% slower and take 15% more damage |
 | **Dust Wheels** | Ukraine | 1,000 | 30 s | Light vehicles raise dust: 28% of shots at them miss |
 | **Shock Shells** | Russia | 900 | 30 s | Shots of tanks hurt every enemy within 7 m of the target |
-| **Spare Parts** | China | 1,000 | 30 s | A lost vehicle gives 28% of its price back |
+| **Spare Parts** | China | 1,000 | 30 s | A lost vehicle gives 20% of its price back |
 | **Sun Dishes** | Egypt | 1,000 | 30 s | Who is hit by a vehicle shoots 40% slower |
 | **Leaf Nets** | North Korea | 800 | 30 s | Vehicles that stand still are hard to see. First shot: +80% damage |
 | **Wing Drones** | Iran | 1,000 | 30 s | A small drone flies beside each vehicle and shoots too |
