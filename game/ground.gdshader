@@ -198,7 +198,13 @@ void fragment() {
 	colour = remembered(colour, fog.y) * (1.0 - mist);
 
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	if (night.x > 0.0) {
+		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
+		vec3 lit = lamps(place.xz);
+		EMISSION += (colour * lit + lit * (0.05 * shine + 0.16 * mist)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
+	}
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), 0.5 * wet), 1.0);
 	NORMAL_MAP_DEPTH = 1.1 * bumps;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);

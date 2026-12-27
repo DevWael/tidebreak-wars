@@ -1,0 +1,144 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Who carries a light at night: buildings with power, headlights, ships, aircraft, lighthouses, houses. NightView paints them.
+public partial class Battle
+{
+    private NightView? _night;
+    /// <summary>The dark, or null in a match by day.</summary>
+    public NightView? Night => _night;
+    private readonly int[] _blinked = new int[Snapshot.Capacity]; // the last flash of the lamps at the wings, so that each comes once
+    /// <summary>For the self-test: how strong sun or moon is.</summary>
+    internal float SunNow => _terrain.SunNow;
+    internal Color SkyNow => _terrain.SkyNow;
+    private (Vector3 Place, float Reach, bool Beacon, int House)[] _homes = []; // houses of the land, and lighthouses that belong to nobody
+
+    private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f);
+
+    /// <summary>For the speed test: night, whatever the match has, and day again.</summary>
+    internal void ForceNight(bool on)
+    {
+        if (on) { SetUpNight(new NightView(_terrain, new DayClock(DayChoice.Night))); return; }
+        _night?.Free();
+        _night = null;
+        _terrain.SetHour(0);
+        _weather.Night = Colors.White;
+    }
+
+    private void SetUpNight(NightView? night)
+    {
+        _night = night;
+        if (_night == null) return;
+        AddChild(_night);
+        _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse", Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000)))))];
+        Array.Fill(_blinked, -1);
+    }
+
+    /// <summary>Lights every lamp in view. Call it after everything is drawn.</summary>
+    private void DrawNight(float level)
+    {
+        if (_night is not { } night) return;
+        if (night.Dark > 0.12f)
+        {
+            float now = (float)_clock;
+            for (int i = 0; i < Now.Count; i++)
+            {
+                if (!Now.Alive[i] || Now.Remembered[i] || Now.Within[i] >= 0) continue;
+                Vector3 place = PlaceOf(i);
+                UnitType type = Match.World.Types[Now.Type[i]];
+                if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
+                else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
+            }
+            foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
+            {
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house]) continue;
+                if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
+                if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
+            }
+            for (int n = 0; n < Places.Length; n++)
+            {
+                if (!Now.Places[n].Found) continue;
+                Vector3 place = GroundOf(Places[n].Cell);
+                if (Places[n].Kind == LandmarkKind.Lighthouse) Turn(night, place + Vector3.Up * 20, now * 0.55f + n, World.BeaconReach / 1000f, level);
+                night.Glow(place, 24, Warm * 0.5f);
+            }
+            // The harbour lies in the colour of its holder. Everybody knows where it is, so no fog hides it.
+            foreach (HarbourMark mark in _harbours)
+                if (mark.Shines is { } colour && night.Shows(mark.Position, 60)) { night.Glow(mark.Position, 55, colour * 0.42f); night.Glow(mark.Position, 18, colour * 0.5f); }
+            for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.FoundAt(VentPlace(v)) > 0.6f) night.Glow(VentPlace(v), 15, Steam * 0.55f);
+            foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
+                if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
+            foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
+            _effects.Shine(night);
+        }
+        night.End();
+    }
+
+    private void LightBuilding(NightView night, int i, UnitType type, Vector3 place, float level, float now)
+    {
+        if (Now.Unfolded[i] < 1 || Now.Asleep[i]) return;
+        float reach = type.Reach / 1000f;
+        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 20, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
+        night.Glow(place, reach * 1.5f + 8, Warm * 0.46f);
+        if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
+        // Its searchlight follows what it aims at, and looks around when there is nothing.
+        int target = Now.Aim[i];
+        bool aims = target >= 0 && target < Now.Count && Now.Alive[target];
+        for (int n = 0; n < (type.Role == Role.Command && !aims ? 2 : 1); n++)
+        {
+            float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
+            var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+            Vector3 foot = place + way * reach * 0.6f, lamp = foot with { Y = Math.Max(place.Y, level) + 9 }, end = foot + way * far * 0.75f;
+            night.Cone(foot, heading, far, far * 0.42f, White * 1.0f);
+            if (aims && Now.Kind[target] == Mover.Air) end = Now.Place[target];
+            else end.Y = Math.Max(_terrain.Land.HeightAt(end.X, end.Z), level);
+            night.Beam(lamp, end, 0.5f, far * 0.13f, White * 0.17f);
+        }
+    }
+
+    /// <summary>The two arms of a lighthouse.</summary>
+    private static void Turn(NightView night, Vector3 lamp, float heading, float far, float level)
+    {
+        for (int n = 0; n < 2; n++)
+        {
+            float at = heading + n * Mathf.Pi;
+            var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
+            night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 1.15f);
+            night.Beam(lamp, lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.8f, 0.7f, far * 0.10f, White * 0.42f);
+        }
+    }
+
+    private void LightUnit(NightView night, int i, UnitType type, Vector3 place, float now)
+    {
+        // Who hides shows no lamp.
+        if (type.Stealth > 0 || type.Dives > 0 || type.Still > 0 && Now.Lies[i] || type.Role == Role.Spy || Now.Jammed[i]) return;
+        float half = type.Reach / 1000f, heading = Now.Heading[i];
+        var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        switch (Now.Kind[i])
+        {
+            case Mover.Foot:
+                night.Glow(place, 6.5f, Warm * 0.34f);
+                break;
+            case Mover.Ship:
+                night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
+                night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
+                break;
+            case Mover.Air:
+                if (Now.Landed[i]) break;
+                bool jet = type.Jet;
+                if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
+                // The lamps at the wings blink, red on the left and green on the right.
+                float beat = now * 0.9f + i * 0.37f;
+                if (_zoom < 260 && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
+                break;
+            default:
+                // Dimmed while it stands.
+                float bright = Now.Moving[i] ? 1 : 0.5f;
+                night.Cone(place + way * half * 0.75f, heading, Now.Moving[i] ? 27 : 19, 14, White * (1.05f * bright));
+                night.Glow(place - way * half, 5, new Color(1f, 0.14f, 0.06f) * 0.35f);
+                break;
+        }
+    }
+}

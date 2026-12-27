@@ -518,6 +518,7 @@ public sealed partial class Builder
         int far = _world.Types.GunFor(to.Index, from.Index)?.Range ?? gun.Range;
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
         if (Watches) harm = harm * LeftOverAll(from, gun) / 100;
+        if (MindsNight) harm = harm * LeftOverNights(from) / 100;
         return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;
     }
 
@@ -627,8 +628,8 @@ public sealed partial class Builder
             int blow = _world.Types.Blow(_world.Type[ready[0]], type.Index);
             // A unit that nobody sees any more has driven on.
             if (blow == 0 || !type.IsBuilding && !View.CanSee(enemy)) continue;
-            if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(ready[0], at)) continue;
-            long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * LeftInAir(ready[0], at) / 100 * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
+            if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(ready[0], at) || IsTooDark(ready[0], enemy, at)) continue;
+            long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * LeftInAir(ready[0], at) / 100 * LeftInDark(ready[0], enemy, at) / 100 * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
             if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
@@ -848,7 +849,7 @@ public sealed partial class Builder
         }
         // At Ebb they go with the tanks. But trucks are out at Ebb more than ever.
         _hunting = _level >= BotLevel.Hard && TruckToHunt(Base) >= 0;
-        if (!_hunting && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
+        if (!_hunting && !IsNightForRaids && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } || _world.TypeOf(i).Damage > 0 && _world.Kind[i] == Mover.Foot && _world.Floats(i) || _world.TypeOf(i) is { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (Watches && Prey(Base) is >= 0 and var there) ready = [.. ready.Where(i => !IsTooRough(i, there))];
         if (_presses) ready = [.. ready.Take(MostRaiders)];

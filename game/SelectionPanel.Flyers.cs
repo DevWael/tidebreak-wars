@@ -15,7 +15,7 @@ public partial class SelectionPanel
         if (now.Slung[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Slung[i]] == now.Team[i] ? T($"Carries a {Of(now.Slung[i]).Name}: right-click where to") : T($"Has a {Of(now.Slung[i]).Name}: drop it with {Keys.Short(Act.Ability)}") : T($"Lifts a {Of(now.Slung[i]).Name}");
         if (now.Sits[i] >= 1) return type.Serves > 0 ? T("Landed. Repairs units nearby") : T("Landed. Repairs itself");
         if (now.Sits[i] > 0) return T("Lands or rises");
-        if (now.Glides[i]) return T($"Engine off, heard from {type.Glides / 1000} m");
+        if (now.Glides[i]) return T($"Engine off, heard from {Battle.Match.World.FoundNow(type.Glides) / 1000} m");
         if (type.Pops && now.Aim[i] >= 0) return now.Risen[i] ? T("Up, shoots") : T("Low, out of sight");
         if (type.Circles > 0) return now.Order[i] is OrderKind.Move or OrderKind.AttackMove ? T("On its way") : T("Circles here");
         if (type.Brood >= 0) return T($"{now.Brood[i]} of {type.BroodSize} {Battle.Match.World.Types[type.Brood].Name}s");
@@ -34,7 +34,7 @@ public partial class SelectionPanel
         if (type.Circles > 0) yield return (T("Circles"), T($"{type.Circles / 1000} m around a place"));
         if (type.Pops) yield return (T("Hides"), T("Behind cliffs"));
         if (type.Low) yield return (T("Flies low"), T("Hills hide it"));
-        if (type.Glides > 0) yield return (T("Glides in"), T($"Heard from {type.Glides / 1000} m"));
+        if (type.Glides > 0) yield return (T("Glides in"), T($"Heard from {Battle.Match.World.FoundNow(type.Glides) / 1000} m"));
         if (type.Dodges > 0) yield return (T("Too fast"), T($"{type.Dodges}% of shots miss"));
         if (type.Photo > 0) yield return (T("Shows"), T($"{type.Photo / 1000} m under its way"));
         if (type.OverWater != 100) yield return (T("Over water"), T($"+{type.OverWater - 100}% fire"));

@@ -273,6 +273,8 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **Weather:** fog, rain, snow and sand come over the map now and then, the same for everybody, and a sign beside the tide clock says so a minute before. The mouse on it shows what it takes. "Weather" in the match set-up: none, sometimes or often.
 
+**Day and night:** "Time of day" in the match set-up: day, dusk, night, or day and night in turn. In the dark units see less far, submarines and spies are found later, and aircraft need light on their target. A base with power lights itself. The mouse on the sign beside the tide clock shows the numbers. For the rules in code see [docs/rules.md](docs/rules.md#day-and-night).
+
 **Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
 
 ## Document tools

@@ -5,10 +5,12 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 // A piece of lightning (7) lies like a streak and is as bright at both ends: white in the middle, with a wide glow.
 // Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
 // the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
+#include "res://night.gdshaderinc"
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
 
 varying flat vec4 puff;
 varying flat vec4 paint;
+varying flat vec3 lit_by; // at night: the light of fires and lamps on smoke
 varying flat vec2 light_way; // where the sun is, seen in the turned picture
 
 void vertex() {
@@ -16,6 +18,10 @@ void vertex() {
 	paint = COLOR;
 	vec3 middle = (VIEW_MATRIX * MODEL_MATRIX[3]).xyz;
 	float size = length(MODEL_MATRIX[0].xyz);
+	if (night.x + night.y > 0.0 && puff.x > 1.5 && puff.x < 3.5) {
+		paint.rgb = dusked(paint.rgb);
+		lit_by = lamps(MODEL_MATRIX[3].xz) * vec3(0.10, 0.095, 0.09);
+	} else lit_by = vec3(0.0);
 	light_way = vec2(0.0);
 	if (puff.x > 3.5) {
 		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
@@ -56,13 +62,13 @@ void fragment() {
 			// The lumps are lit from the side of the sun, which gives the smoke its volume.
 			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
 			float lit = 0.75 + 0.8 * dot(p, light_way) + 1.5 * (lumps.r - 0.5);
-			ALBEDO = paint.rgb * clamp(lit, 0.25, 1.9) * cover;
+			ALBEDO = (paint.rgb * clamp(lit, 0.25, 1.9) + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
 			ALPHA = cover;
 		} else {
 			// Drops: fine grains that fly apart.
 			float grain = texture(lumps_map, at * 4.0).g;
 			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
-			ALBEDO = paint.rgb * cover;
+			ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
 			ALPHA = cover;
 		}
 	} else if (puff.x < 4.5) {
