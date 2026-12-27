@@ -615,7 +615,7 @@ def flak():
         t = (k + 0.5) * TURN / 8
         m.place(2.95 * np.sin(t), 0, 2.95 * np.cos(t), t)
         with m.same("rib"):
-            m.box([0, 3.6, 0], [0.55, 6.3, 0.75], "steelwork", taper=(0.85, 0.75), shift=(0, -0.34), bevel=0.05)
+            m.box([0, 3.6, 0], [0.55, 6.3, 0.75], "rawcast", taper=(0.85, 0.75), shift=(0, -0.34), bevel=0.05)
         t = k * TURN / 8
         m.place(2.5 * np.sin(t), 1.1, 2.5 * np.cos(t), t, lean)
         if k:
@@ -913,7 +913,8 @@ def drydock():
         m.box([2.4, 7.6, 2.0], [1.1, 1.3, 0.8], "caution", bevel=0.06, bottom=True)
         m.hose([[2.4, 7.0, 2.0], [2.4, 6.3, 2.0], [2.75, 5.9, 2.0], [2.55, 5.45, 2.0], [2.1, 5.6, 2.0]], 0.16, "gun", 6)
     m.place()
-    # The winch on the left quay.
+    # The winch on the left quay. Only its gear turns.
+    m.part = 0
     m.lathe([-11.2, deck, -7.4], [(2.7, 0), (2.6, 0.45), (1.6, 0.5), (1.5, 1.0)], ["rawcast", "rawcast", "blackwork"], 18, cap="blackwork")
     m.part = 3
     with m.only(0, 2):

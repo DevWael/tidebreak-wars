@@ -858,7 +858,7 @@ def extractor():
     # The head: a round deck, a blue drum, and the wheel in its ring.
     big(m, [0, 8.3, 0], [(1.35, -0.30), (2.20, 0.05), (2.20, 0.30), (1.95, 0.32)], "enamel", 24, None, (0, 1, 2, 3), (0, 2))
     big(m, [0, 8.6, 0], [(1.92, 0), (1.92, 0.75)], "team", 24)
-    fan(m, 0, 9.25, 0, 1.72, 0.62, "wheel", ring="team", part=3, blade="enamel")
+    fan(m, 0, 9.25, 0, 1.72, 0.62, "wheel", ring="team", part=3, blade="team")
     with m.only(0, 1):
         for t in np.linspace(0, 2 * np.pi, 7)[:-1]:
             m.place(1.94 * np.sin(t), 8.98, 1.94 * np.cos(t), t)
