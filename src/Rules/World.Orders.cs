@@ -5,7 +5,7 @@ public sealed partial class World
 {
     private void Obey(Command command)
     {
-        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player)];
+        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i))];
         if (command.Kind == OrderKind.SetRally) { foreach (int i in units) if (TypeOf(i).IsBuilding) Rally[i] = command.Cell; return; }
         // A building only turns its weapon.
         if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
@@ -17,12 +17,14 @@ public sealed partial class World
             {
                 Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3);
                 if (Stances[i] is not (Stance.HoldGround or Stance.HoldFire)) continue;
+                _mendFrom[i] = _sally[i] = 0;
                 _guard[i] = -1; // hold this place, not the one it guarded before
                 if (_step[i] >= 0) StopStep(i);
             }
             return;
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
+        if (command.Kind == OrderKind.SetCare) { foreach (int i in units) Cares[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
@@ -30,6 +32,7 @@ public sealed partial class World
             // Everybody remembers it for later, and units that have nothing to do start at once.
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
+            foreach (int i in units) _mendFrom[i] = 0;
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
             {
                 int[] all = [.. group];
@@ -40,6 +43,7 @@ public sealed partial class World
                 }
             }
             foreach (int i in idle) { StartAfresh(i, command.Cautious); NextWaypoint(i); }
+            if (command.Kind == OrderKind.AttackMove) Band(units);
             return;
         }
         foreach (int i in units) { _plan[i].Clear(); StartAfresh(i, command.Cautious); }
@@ -70,7 +74,8 @@ public sealed partial class World
                 foreach (int i in units) { Halt(i); Order[i] = OrderKind.AwaitTide; _until[i] = command.Cell; }
                 break;
             default:
-                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.Cell, command.CellEnd);
+                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
+                if (command.Kind == OrderKind.AttackMove) Band(units);
                 if (command.CellEnd < 0) break;
                 int slowest = units.Min(SpeedOf);
                 foreach (int i in units) _pace[i] = slowest;
@@ -97,14 +102,17 @@ public sealed partial class World
         _idle[i] = 0;
         _pace[i] = 0;
         _cautious[i] = cautious;
+        ForgetPlans(i);
         if (_landsAt[i] != 0) CutShort(i);
         if (_holdsUntil[i] > Tick) LetDrop(i); // it cannot drive while its magnet holds somebody
+        if (_load[i] != 0 && !Carries(i)) (_load[i], _hook[i]) = (0, 0);
         if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
     }
 
     private void Attack(int i, int target)
     {
-        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !HasWorkAt(i, target) && !IsPrey(i, target) && !(TypeOf(i).Guns.Length == 0 && CanBeCharmed(i, target))) return;
+        if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !SendsAt(i, target) && !CanBeLifted(i, target) && !HasWorkAt(i, target) && !IsPrey(i, target) && !(TypeOf(i).Guns.Length == 0 && CanBeCharmed(i, target))) return;
+        if (Carries(i) && Blow(i, target) == 0 && CanBeLifted(i, target)) Drop(i); // one at a time
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -135,8 +143,10 @@ public sealed partial class World
         {
             // For example Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i) || IsSwimming(i)) return;
+            if (FliesToLand(i)) return;
             Halt(i);
             _later[i] = -1;
+            _mendFrom[i] = _sally[i] = 0;
             // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
             if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); EndStanding(i); LockDown(i); }
             _ownLock[i] = false;
@@ -145,6 +155,8 @@ public sealed partial class World
         {
             if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
             if (ability.Effect == Effect.Raise && !RaiseBuilding(i)) return; // no ground for it here
+            if (ability.Effect == Effect.LetGo) { if (!Carries(i)) return; Drop(i); }
+            if (ability.Effect == Effect.Crate) DropCrate(i, ability);
             if (ability.Effect == Effect.Dive) _upUntil[i] = Math.Min(_upUntil[i], Tick + DiveTicks); // the gun is silent from now on
             // For example Surge Boost: 60% faster for 4 seconds.
             _boostUntil[i] = Tick + ability.Lasts;
@@ -204,6 +216,7 @@ public sealed partial class World
         else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
         {
             if (Tick < AbilityReady[i]) return; // it has just let go of the ground
+            if (FliesToLand(i, queued: true)) return;
             LockDown(i);
             _ownLock[i] = false;
             Order[i] = OrderKind.None;
@@ -225,6 +238,7 @@ public sealed partial class World
     {
         int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
+        if (_load[i] != 0) _delivers[i] = Carries(i);
         Unlock(i);
         Reserve(i, place, 60 * Tide.TicksPerSecond);
         Order[i] = order;
@@ -291,16 +305,18 @@ public sealed partial class World
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
-    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Brood >= 0 ? TypeOf(i).BroodReach * 85 / 100 : TypeOf(i).Lifts > 0 && Blow(i, target) == 0 ? HookWithin / 2 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
 
     /// <param name="ever">Also places that the sea has closed now.</param>
     /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>
-    private int FiringPlace(int i, int goal, bool ever = false, int reach = 0)
+    /// <param name="free">Only where nobody of its side stands or is going to stand.</param>
+    private int FiringPlace(int i, int goal, bool ever = false, int reach = 0, bool free = false)
     {
         Mover kind = Kind[i];
         int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
         if (kind == Mover.Air)
         {
+            if (TypeOf(i).Pops && !ever && CoverFrom(i, Map.CentreX(goal), Map.CentreY(goal), reach > 0 ? reach * 95 / 80 : RangeOf(i) * 95 / 100) is >= 0 and var hidden) return hidden;
             // Straight towards it until it is near enough.
             long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i], far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)), way = Math.Max(0, far - (reach > 0 ? reach : RangeOf(i) * 8 / 10));
             return Map.CellAt((int)(X[i] + dx * way / far), (int)(Y[i] + dy * way / far));
@@ -314,6 +330,7 @@ public sealed partial class World
                 int cell = y * Map.Width + x;
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach || Map.Region(kind, cell) != region) continue;
                 if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(Map.Shore(kind), cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
+                if (free && (Map.IsBlocked(cell) || _finder.ReservedUntil[Team[i]][cell] > Tick && _reservedBy[Team[i]][cell] != i)) continue;
                 nearest = Distance(i, cell);
                 best = cell;
             }
@@ -600,7 +617,7 @@ public sealed partial class World
         if (_step[i] >= 0)
         {
             // A step of its own that turns out to be a detour is not worth it.
-            if (!found || finder.Duration > 12 * Tide.TicksPerSecond) StopStep(i);
+            if (!found || finder.Duration > (_onSally[i] || _step[i] == _guard[i] ? 40 : 12) * Tide.TicksPerSecond) StopStep(i);
             return;
         }
         if (Refuses(i, found, finder)) return;

@@ -233,23 +233,24 @@ public sealed partial class Match
     /// <summary>What a part of a wave is made of: the unit, from which wave on it comes, and its share of the money.</summary>
     private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Vehicle, 5, 25), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
     private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Vessel, 3, 25), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
-    private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60)];
+    private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60), (Role.Flyer, 8, 45)];
 
     /// <summary>What the waves have for a role. A country whose own raider drives on wheels lands with the hovercraft of its union.</summary>
     private int Comes(Role role, WaveKind kind)
     {
-        if (role is Role.Warrior or Role.Vehicle or Role.Vessel) return InTurn(role);
+        if (role is Role.Warrior or Role.Vehicle or Role.Vessel or Role.Flyer) return InTurn(role, Survival!.Wave);
         int type = Own(Raider, role);
         if (kind != WaveKind.Sea || type < 0 || World.Types[type].Mover is Mover.Hover or Mover.Ship) return type;
         type = World.Types.Find(Setup.Players[Raider].Union == Union.Nato ? "nato" : "soviet", role);
         return type >= 0 && World.Types[type].Mover is Mover.Hover or Mover.Ship ? type : -1;
     }
 
-    /// <summary>Each wave brings another one of the warriors, the vehicles and the ships that fight: its country's own comes as often as those of the union. Dear ships come later.</summary>
-    private int InTurn(Role role)
+    /// <summary>Each wave brings another one of the warriors, the vehicles, the ships and the new aircraft that fight: its country's own comes as often as those of the union. Dear ships come later.</summary>
+    internal int InTurn(Role role, int wave)
     {
-        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && (role != Role.Vessel || t.Prefers[(int)Armour.Heavy] > 0 && t.Cost <= Survival!.Wave * 300) && IsFor(Raider, t.Index))];
-        return fighters.Length == 0 ? -1 : fighters[Survival!.Wave % fighters.Length].Index;
+        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && (role != Role.Vessel || t.Prefers[(int)Armour.Heavy] > 0 && t.Cost <= wave * 300) && IsFor(Raider, t.Index))];
+        int turn = role == Role.Flyer ? wave / 3 + wave % 3 : wave; // aircraft come in every third wave, and with three kinds it would always be the same one
+        return fighters.Length == 0 ? -1 : fighters[turn % fighters.Length].Index;
     }
 
     private bool AddGroup(Survival waves, WaveKind kind, int money, int target)
@@ -519,7 +520,7 @@ public sealed partial class Match
                 continue;
             }
             long dx = World.X[i] - waves.AtX[i], dy = World.Y[i] - waves.AtY[i];
-            if (World.Aim[i] >= 0 || !type.Jet && dx * dx + dy * dy > 15_000L * 15_000) (waves.AtX[i], waves.AtY[i], waves.Since[i]) = (World.X[i], World.Y[i], tick);
+            if (World.IsFighting(i) || !type.Jet && dx * dx + dy * dy > 15_000L * 15_000) (waves.AtX[i], waves.AtY[i], waves.Since[i]) = (World.X[i], World.Y[i], tick);
             int still = tick - waves.Since[i];
             if (still > 2 * Idle) { Withdraw(waves, i); continue; }
             bool lost = waves.Goals[i] >= 0 && World.SlotOf(waves.Goals[i]) < 0 || waves.Goals[i] >= 0 && World.SlotOf(waves.Goals[i]) is var goal && !World.Alive[goal];

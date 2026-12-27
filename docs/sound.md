@@ -29,6 +29,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 **The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
 
 **The ships** have theirs from `python3 tools/sounds/ships.py FOLDER`, in the same way: their weapons, the blow of a charge under water, and the star shell.
+**The aircraft** have theirs from `python3 tools/sounds/flyers.py FOLDER`: guns, lightning, the cold bomb, and the hook that lifts a vehicle.
 
 ## What gives way
 

@@ -38,6 +38,9 @@ public partial class UnitModels : Node3D
         public float CoarseShadow = 200;
         public Vector3 Smoke = new(0, 2.2f, -2); // where smoke comes out when it is damaged
         public Vector3[] Jets = [];         // where the engines of an aircraft blow
+        public float Deck = 1;              // where small ones stand on it, over its middle
+        public string Follower = "";        // the model of those behind the first, of a chain
+        public float Flaps;                 // how far its wings beat, in radians. Joints 5 and 6 are the hinges of the right wing
         public float Circle = 5;            // the ring around a selected one
     }
 
@@ -51,6 +54,10 @@ public partial class UnitModels : Node3D
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
     private static Model Warrior(string file, Vector3 muzzle, float scale, float high, int house = 0) =>
         Soldier(file, muzzle) with { Scale = scale, Long = 1.9f * scale, High = high * scale, House = house, Circle = 2.05f * scale };
+
+    /// <param name="wide">The ring around it, in m.</param>
+    private static Model Flyer(string file, float length, float high, float wide, int house = 0) =>
+        new(file, 3, length, high) { House = house, Turns = false, FinerAbove = [length > 15 ? 700 : 420, length > 15 ? 260 : 190, length > 15 ? 90 : 80], CoarseShadow = length > 15 ? 120 : 200, Circle = wide };
 
     private static readonly Model[] Models =
     [
@@ -129,6 +136,24 @@ public partial class UnitModels : Node3D
         new("groundswell", 3, 31, 12) { House = 1, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
         new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
         new("dovecote", 3, 26.4f, 9) { Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
+        // The aircraft of the big arsenal, from tools/models/flyers.py and flyers_countries.py.
+        Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
+        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
+        Flyer("boar", 10.8f, 3.6f, 6, 1) with { Joints = [new(0, 2.05f, -0.6f), new(0, 2.8f, -0.6f)], Spin = 21, Muzzle = new(2, -0.5f, 1.3f), Smoke = new(0.8f, 1.4f, -2) },
+        Flyer("storm-glider", 10.4f, 2.6f, 5.8f, 1) with { Joints = [new(2, 0.36f, -0.6f), new(-2, 0.36f, -0.6f)], Spin = 26, Muzzle = new(0.75f, 0.12f, 4.8f), Smoke = new(0, 0.6f, -2) },
+        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Axle = new(-4.3f, 3.6f, -0.8f), Spin = 16, Muzzle = new(4.3f, -0.8f, 4.8f), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
+        Flyer("wren", 4.2f, 1, 2.4f) with { Muzzle = new(0.8f, -0.1f, 0.6f), Smoke = Vector3.Zero, Jets = [new(0, 0, -2)] },
+        Flyer("arrow", 17.4f, 2.4f, 8.8f) with { Muzzle = new(0, -0.4f, 1), Smoke = new(1.35f, 0.4f, -6), Jets = [new(1.35f, 0.05f, -8), new(-1.35f, 0.05f, -8)] },
+        Flyer("swallow", 12.2f, 1.8f, 6.4f) with { Muzzle = new(1.5f, 0, 1.2f), Smoke = new(0.6f, 0.3f, -2.6f), Jets = [new(0.62f, 0, -3), new(-0.62f, 0, -3)] },
+        Flyer("night-owl", 13.6f, 2, 7) with { Muzzle = new(0, -0.6f, 0.4f), Smoke = new(0.7f, 0.7f, -1.6f) },
+        Flyer("lammergeier", 13.8f, 2.9f, 6.6f) with { Joints = [new(4.35f, 1.9f, 0.05f), new(-4.35f, 1.9f, 0.05f)], Spin = 24, Muzzle = new(0.5f, 0, 3.4f), Smoke = new(4.3f, 1.6f, 0) },
+        Flyer("stork", 9.2f, 3, 5.2f) with { Joints = [new(0, 1.95f, 0)], Spin = 24, Muzzle = new(0, 0, 3), Smoke = new(0, 1.2f, -1) },
+        Flyer("blizzard", 14.8f, 3.2f, 7.8f, 1) with { Muzzle = new(2.9f, -1, 0.2f), Smoke = new(1.7f, 1.2f, -1.6f), Jets = [new(1.7f, 0.95f, -1.9f), new(-1.7f, 0.95f, -1.9f), new(4.4f, 0.95f, -1.9f), new(-4.4f, 0.95f, -1.9f)] },
+        Flyer("dragon-kite", 6.4f, 3, 6.4f, 2) with { Follower = "dragon-link", Muzzle = new(0, 0, 3), Smoke = new(0, 0.6f, -1.6f) }, Flyer("dragon-link", 5.2f, 1.6f, 3, 2),
+        Flyer("solar-ibis", 22.8f, 1.8f, 11) with { Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
+        Flyer("night-crane", 10, 2.8f, 5, 2) with { SpinForward = true, Axle = new(0, 0, 2.95f), Muzzle = new(1.2f, -0.7f, 0.5f), Smoke = new(0, 0.6f, 1.6f) },
+        Flyer("simurgh", 16.4f, 4, 9, 2) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
+        Flyer("fledgling", 3.1f * 1.3f, 1, 2, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>
@@ -184,6 +209,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
             paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
             paint.SetShaderParameter("lifts", model.Lifts);
+            paint.SetShaderParameter("flaps", model.Flaps);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
             int most = model.Walks ? capacity * 3 : capacity;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -254,6 +280,7 @@ public partial class UnitModels : Node3D
         }
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
 
+        if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
