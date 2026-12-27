@@ -250,6 +250,7 @@ public sealed partial class World
         StopWaiting(i);
         NextInside(i);
         if (_load[i] != 0) LoseLoad(i);
+        if (_hasTransports && TypeOf(i).Seats > 0) LosePassengers(i, other);
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }

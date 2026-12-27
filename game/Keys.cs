@@ -96,7 +96,7 @@ public static class Keys
         [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
         [Act.Escort] = new(N("Escort"), Key.Slash, default, N("Click a friendly unit. They protect it")),
         [Act.Stop] = new(N("Stop"), Key.S, default),
-        [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true), N("Soldiers in a house come out")),
+        [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true), N("Everybody inside comes out")),
         [Act.Ability] = new(N("Use the ability"), Key.F, default, N("While you place a building: sea legs on or off")),
         [Act.OwnAbility] = new(N("Auto-use abilities, on or off"), new(Key.F, Ctrl: true), default, N("For the selected units of one type")),
         [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go where they are safe from the sea")),
