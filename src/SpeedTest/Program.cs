@@ -27,6 +27,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
+//   dotnet run -c Release --project src/SpeedTest -- walls [map="Salt Coast"]     where the computers would build walls: the narrow places near each start place
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
@@ -35,6 +36,9 @@ using TidebreakWars.Rules;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- allies 2v2 [pairs] [level] [minutes=45] [from=1] [threads=1] [story] [both] [nobody] map="Great Delta"     teams who help each other against teams who do not,
+//                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
@@ -57,6 +61,7 @@ if (mode == "houses") return HouseCheck.Show(named ?? "Great Delta", Number(1, 6
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
+if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")
@@ -69,6 +74,8 @@ if (mode == "mines")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
 }
+if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
+if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "fleets")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
@@ -342,6 +349,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
     Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms; most cells searched in one tick {played.Max(p => p.Cells)}");
     Console.WriteLine($"  most at one time   {played.Max(p => p.Things)} units and buildings, {played.Average(p => p.Things):F0} on average; largest army {played.Max(p => p.Army)}, on average {played.Average(p => p.Army):F0}");
+    Console.WriteLine($"  walls              {Each(m => m.World.Walls.Count):F0} pieces, {Each(m => m.World.Walls.Count(w => w.Gate)):F1} of gates, {Each(m => m.World.Walls.Count(w => w.Gone)):F0} gone at the end; none in {played.Count(p => p.Match.World.Walls.Count == 0)} matches");
     foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())
         Console.WriteLine($"  first {id,-16} {TimeSpan.FromSeconds(played.Where(p => p.First.ContainsKey(id)).Average(p => p.First[id]) / Tide.TicksPerSecond):m\\:ss} (in {played.Count(p => p.First.ContainsKey(id))} matches)");
     Console.WriteLine($"  all matches        fingerprint {played.Aggregate(0UL, (sum, p) => sum * 1099511628211UL ^ p.Match.Fingerprint()):X16}");

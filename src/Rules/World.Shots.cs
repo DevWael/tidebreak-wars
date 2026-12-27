@@ -126,6 +126,7 @@ public sealed partial class World
         StrikeBridges(shot, gun);
         if (Mines.Count > 0) SetOffMines(shot, gun);
         if (Houses.Length > 0) StrikeHouse(shot, gun, target);
+        StrikeWalls(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.DamageType == DamageType.Fire && Map.HasRoads) Map.Melt(shot.ToX, shot.ToY, Math.Max(gun.Blast, 3000));
         if (gun.Around) { SearAround(shot, gun); return; }
@@ -148,7 +149,7 @@ public sealed partial class World
                 else if (gun.Arcs > 0) Spread(shot, gun, target);
             }
         }
-        else
+        else if (gun.Blast > 0 || !IsAtWall(shot))
         {
             int reach = gun.Blast > 0 ? gun.Blast : Contact;
             for (int i = 0; i < Count; i++)
@@ -162,7 +163,7 @@ public sealed partial class World
                 if (gun.Blast > 0 && far > reach * 3 / 10) harm = (int)((long)harm * (1000 - 750L * (far - reach * 3 / 10) / (reach * 7 / 10)) / 1000);
                 // A shot at a place tells where it came from too, when somebody is hurt by it.
                 if (shot.Target < 0 && SlotOf(shot.Shooter) is >= 0 and var gunner) ShowsHimself(gunner, i);
-                if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
+                if (Team[i] == shot.Team && (shot.Target >= 0 || IsAtWall(shot))) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
                 _hits.Add((shot.Shooter, i, Screened(i, shot, gun, Taken(i, harm * shot.Power / 100, gun))));
                 if (gun.Puts != null && !gun.Pulls && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
             }

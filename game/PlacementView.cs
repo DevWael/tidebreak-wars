@@ -26,13 +26,13 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             float age = (float)(Battle.MatchClock - born);
             if (OnScreen(place.X, place.Z) is { } at) Text(this, at - new Vector2(0, 20 + age * 26), text, 22, new Color(Gold, 1 - age / 2), HorizontalAlignment.Center, Title);
         }
-        if (Battle.Tool != Tool.None && Battle.HoverUnit is >= 0 and var under && now.Kind[under] == Mover.Fixed && now.Player[under] == Battle.Player)
+        if (Battle.Tool != Tool.None && Battle.Tool != Tool.Wall && Battle.HoverWall < 0 && Battle.HoverUnit is >= 0 and var under && now.Kind[under] == Mover.Fixed && now.Player[under] == Battle.Player)
         {
             UnitType foot = Battle.Match.World.Types[now.Type[under]];
             Vector3 at = now.Place[under];
             PaintFoot(at.X - foot.Wide, at.Z - foot.Deep, at.X + foot.Wide, at.Z + foot.Deep, Battle.Tool == Tool.Sell ? Gold : Good, 0.3f);
         }
-        if (Battle.Placing < 0) return;
+        if (Battle.Placing < 0) { PaintWallAdvice(); return; }
         UnitType type = Battle.Match.World.Types[Battle.Placing];
         if (!type.OnVent && Battle.Unfolding < 0) PaintReach(now, type);
         if (Battle.PlaceCell < 0) return;
@@ -136,17 +136,20 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Whether an ally is still in the match: one may build around his bases too.</summary>
-    private bool HasAlly => Enumerable.Range(0, Battle.Match.Players.Length).Any(p => p != Battle.Player && Battle.Match.World.SideOf(p) == Sides.Own && !Battle.Match.Players[p].Out);
+    private static bool HasAlly(Battle battle) => Enumerable.Range(0, battle.Match.Players.Length).Any(p => p != Battle.Player && battle.Match.World.SideOf(p) == Sides.Own && !battle.Match.Players[p].Out);
+
+    /// <summary>Why something cannot stand there, in a few words.</summary>
+    private static string Reason(Site site, UnitType type, Battle battle) => site switch
+    {
+        Site.Fine => "", Site.Unseen => T("Not explored"), Site.TooFar => HasAlly(battle) ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
+        Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
+        Site.NeedsLegs => T("Needs sea legs here"), Site.OnIce => T("Not on ice"), Site.UnderWater => type.Role == Role.GoldRefinery ? T("Under water. Wait for low water") : T("Under water. Use sea legs, or wait"), Site.NoWay => T("The vehicle cannot get there"), Site.NeedsLand => T("No way out for tanks"), Site.ShutsIn => T("Blocks a unit"), Site.NoMoney => T("Not enough money for sea legs"), _ => T("Not here"),
+    };
 
     private void PaintAdvice(UnitType type)
     {
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
-        string no = Battle.PlaceState switch
-        {
-            Site.Fine => "", Site.Unseen => T("Not explored"), Site.TooFar => HasAlly ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
-            Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
-            Site.NeedsLegs => T("Needs sea legs here"), Site.OnIce => T("Not on ice"), Site.UnderWater => type.Role == Role.GoldRefinery ? T("Under water. Wait for low water") : T("Under water. Use sea legs, or wait"), Site.NoWay => T("The vehicle cannot get there"), Site.NeedsLand => T("No way out for tanks"), Site.ShutsIn => T("Blocks a unit"), Site.NoMoney => T("Not enough money for sea legs"), _ => T("Not here"),
-        };
+        string no = Reason(Battle.PlaceState, type, Battle);
         if (no != "") Say(no, Bad);
         else if (type.Role == Role.OilRefinery && Battle.Match.NextOilShare(Battle.Player, Battle.PlaceCell) is < 100 and var share) Say(T($"Earns only {share}% here"), Gold);
         // What the ground is only matters when legs or the tide could still make it a good place.
@@ -160,16 +163,42 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             case Footing.Deep when !type.OnWater: Say(T($"Sea legs: +{cost:N0}"), Sea); break;
         }
 
-        void Say(string text, Color colour)
-        {
-            // Left of the mouse when the build menu would cover it.
-            float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, 17, Strong));
-            if (left < at.X) left = Math.Min(left, GetViewport().GetMousePosition().X - 24 - Wide(text, 17, Strong));
-            Plate(this, at with { X = left }, text, 17, colour);
-            Said += text + "\n";
-            at.Y += 26;
-        }
+        void Say(string text, Color colour) => SayAt(ref at, text, colour);
     }
+
+    /// <summary>A line of text beside the mouse. The next one goes below it.</summary>
+    private void SayAt(ref Vector2 at, string text, Color colour, int size = 17)
+    {
+        // Left of the mouse when the build menu would cover it.
+        float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, size, Strong));
+        if (left < at.X) left = Math.Min(left, GetViewport().GetMousePosition().X - 24 - Wide(text, size, Strong));
+        Plate(this, at with { X = left }, text, size, colour);
+        Said += text + "\n";
+        at.Y += size + 9;
+    }
+
+    /// <summary>What the line of wall under the mouse costs and how long it is, or what an old one brings or needs.</summary>
+    private void PaintWallAdvice()
+    {
+        if (Battle.PointerOnScreen || Battle.Tool == Tool.None) return;
+        Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
+        if (Battle.Tool != Tool.Wall)
+        {
+            if (Battle.WallWorth is not { } worth) return;
+            if (Battle.Tool == Tool.Sell) SayAt(ref at, $"+{worth.Sells:N0}", Gold, 20);
+            else if (worth.Mends < 0) SayAt(ref at, T("Wait until nobody shoots at it"), Ink);
+            else if (worth.Mends == 0) SayAt(ref at, T("Nothing to repair here"), Ink);
+            else SayAt(ref at, T($"Repair: {worth.Mends:N0}"), Battle.Base!.Money < worth.Mends ? Bad : Good, 20);
+            return;
+        }
+        if (Battle.GateHere is { } gate) SayAt(ref at, gate.Length == 0 ? T("No gate at a corner") : Battle.HoverWall >= 0 && Battle.Now.WallAt(Battle.HoverWall) is { Gate: true } ? T("Make it a wall") : T($"Gate: {Wall.GatePrice}"), gate.Length == 0 ? Bad : Gold, 20);
+        else if (Battle.WallLine is not { } line) return;
+        else if (line.Problem != Site.Fine) SayAt(ref at, WhyNoWall(line.Problem, Battle), Bad);
+        else SayAt(ref at, T($"{line.Price:N0} · {line.Metres} m"), Gold, 20);
+    }
+
+    /// <summary>The reasons are those of buildings. Only two mean something else for a wall.</summary>
+    public static string WhyNoWall(Site site, Battle battle) => site switch { Site.NoMoney => T("Not enough money"), Site.ShutsIn => T("No room for a gate"), _ => Reason(site, battle.Match.World.Types[0], battle) };
 
     /// <summary>How long the water keeps a building here from working in each cycle: until the last of its cells is free again.</summary>
     private string Stopped()

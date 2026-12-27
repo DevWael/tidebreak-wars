@@ -80,6 +80,7 @@ Threads that change the same files do not run at the same time.
   - Decided on the way: a right click does everything (go in, storm, attack from afar), so there is no new button. X, the key for scattering, also brings them out. A ruin stays a ruin, and it still blocks the way and the view. Walls of forts never fall. Vehicles, riders and walking statues stay outside.
 
 **16. Walls and gates.** Drag to build lines of wall, with corners by themselves and gates that open for friends. Tanks can break them, soldiers climb slowly, the Flood does not harm them. Path search knows them, and nobody can lock himself in or block a ramp for ever. The computer walls in what is worth it.
+  - State: done. How it works: "Walls and gates" in [rules.md](rules.md).
 
 **14. Upgrades.** Three for each union and one for each country, bought once in the technology building, seen on the units, each a choice and not a must. The computer buys them.
 
@@ -125,3 +126,4 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 - **They ask you** with the same mark: a ring in their colour on the small map and on the ground, and nothing else. No card, no question, no sound. Only when their base may fall, or when an attack together would win and alone it would not. One mark at a time, and it fades after half a minute.
 - **Computers among themselves** help each other in the same way.
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
+  - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.

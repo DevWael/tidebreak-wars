@@ -118,6 +118,7 @@ public sealed partial class PathFinder(Map map)
                 bool always = map.NeverCloses(mover, next);
                 if (always && _done[next] == _search) continue;
                 int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
+                if (map.HasWalls) { int wall = WallTime(team, mover, cell, next, arrive - _time[state]); if (wall < 0) continue; arrive += wall; }
                 if (mines != null) arrive += mines[next] * Sub;
                 if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
                 int at = tick + arrive / Sub;
