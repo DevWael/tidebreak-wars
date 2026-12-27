@@ -33,7 +33,7 @@ class Finder:
         fort = cells(r["level"], w) > 0.02
         sea, field, flats, home = deep & (harbour < 0.05), free & never & (base < -3) & ~fort, free & (h < 1.6) & (h > 0.1) & ~fort, free & never & (base > 6)
         self.small = room(flats) > 5
-        self.fits = {"sea": room(sea) > 17, "field": room(field) > 17, "flats": room(flats) > 9.5, "home": room(home) > 9, "yard": nd.minimum_filter(free & court, check_big.EXTRACTOR[0] + 6), "any": nd.minimum_filter(field | flats, check_big.EXTRACTOR[0] + 8)}
+        self.fits = {"sea": room(sea) > 17, "field": room(field) > 17, "flats": nd.minimum_filter(flats, check_big.EXTRACTOR[0] + 6), "home": room(home) > 9, "yard": nd.minimum_filter(free & court, check_big.EXTRACTOR[0] + 6), "any": nd.minimum_filter(field | flats, check_big.EXTRACTOR[0] + 8)}
         self.far = np.full(h.shape, np.inf)                              # metres to the nearest place that is taken
         self.take([s[k] for s in starts for k in ("land", "harbour", "front")])
         self.middle = np.mean([s["land"] for s in starts], 0)
@@ -143,5 +143,5 @@ class Finder:
 
     def finish(self, least=34, apart=0.045, wish={}):
         guard_fronts(self.out, self.h, self.kind, least=least)
-        fair_flats(self.out, self.h, self.kind, apart=apart, wish=wish)
+        fair_flats(self.out, self.h, self.kind, apart=apart, wish=wish, room=check_big.EXTRACTOR[0] + 6)
         return self.out
