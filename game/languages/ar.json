@@ -2120,7 +2120,8 @@
   "Mine! Send a drone": "لغم! أرسِل مسيّرة",
   "Mine! Send engineers": "لغم! أرسِل المهندسين",
   "Your mine hit": "لغمك أصاب العدو",
-  "Mine!": "لغم!"
+  "Mine!": "لغم!",
+  "Full#house": "ممتلئ"
  },
  "battle: building and money": {
   "{0} first": "أولًا: {0}",
