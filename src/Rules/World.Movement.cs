@@ -261,14 +261,14 @@ public sealed partial class World
         int x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
         long pushX = 0, pushY = 0;
         bool moving = IsMoving(i) && !StopsToFight(i);
-        bool slips = moving && Tick < _slip[i];
+        bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         _slow[i] = 1000;
         for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
-                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet) continue; // they pass over each other
+                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet || IsUp(i) && !SameHeight(me, TypeOf(other))) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
@@ -278,7 +278,7 @@ public sealed partial class World
                     long square = dx * dx + dy * dy;
                     if (square >= reach * reach) continue;
                     bool otherMoving = IsMoving(other) && !StopsToFight(other);
-                    if (moving && otherMoving && square > 0 && !slips)
+                    if (moving && otherMoving && square > 0 && !slips && !drifts)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
                         long ahead = -(FaceX[i] * dx + FaceY[i] * dy) / Numbers.Sqrt(square);
@@ -286,6 +286,11 @@ public sealed partial class World
                         if (ahead > 850 && sameWay > 300_000) _slow[i] = Math.Min(_slow[i], 350);
                     }
                     int radii = me.Radius + you.Radius;
+                    if (drifts)
+                    {
+                        if (IsAirborneShip(you)) DriftFrom(i, other, dx, dy, ref pushX, ref pushY);
+                        continue; // small ones give way to it
+                    }
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
@@ -306,7 +311,7 @@ public sealed partial class World
                             pushY += ox * share / distance / 2;
                         }
                 }
-        int limit = SpeedOf(i) * 3 / 2;
+        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * 3 / 2;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }

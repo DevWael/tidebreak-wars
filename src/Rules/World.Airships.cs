@@ -9,6 +9,60 @@ public sealed partial class World
     /// <summary>Whether it hangs in the air and bombs what is below. Jets fly by rules of their own.</summary>
     private bool IsAirship(int i) => Kind[i] == Mover.Air && TypeOf(i) is { Jet: false, OneWay: false, Guns: [{ Flight: Flight.Bomb }, ..] };
 
+    // ---- Room in the air ----
+
+    private const int ShipOfTheAir = 5500, Layer = 8, Gap = 1500, Berth = 16_000; // mm of radius, m of height, and mm of air between two that hang and two that circle
+
+    /// <summary>So large that two of them inside each other would be seen: airships, and what carries small ones.</summary>
+    private static bool IsAirborneShip(UnitType type) => type is { Mover: Mover.Air, Jet: false, Radius: >= ShipOfTheAir };
+
+    /// <summary>Whether two that fly would touch: what flies much lower or higher passes.</summary>
+    private static bool SameHeight(UnitType one, UnitType other) => Math.Abs(one.Height - other.Height) < Layer;
+
+    /// <summary>
+    /// Two airships push each other along the line between their middles, by how deep the long hulls reach into each other. It is the same
+    /// whether they fly or hang, so their speed never jumps; and hulls that lie across each other come apart too.
+    /// </summary>
+    private void DriftFrom(int i, int other, long dx, long dy, ref long pushX, ref long pushY)
+    {
+        (UnitType me, UnitType you) = (TypeOf(i), TypeOf(other));
+        long least = long.MaxValue;
+        foreach (int mine in me.Hull)
+            foreach (int theirs in you.Hull)
+            {
+                long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
+                least = Math.Min(least, ox * ox + oy * oy);
+            }
+        long overlap = me.Radius + you.Radius + Gap - Numbers.Sqrt(least);
+        if (overlap <= 0) return;
+        Overlap += Math.Max(0, overlap - Gap);
+        int far = Numbers.Sqrt(dx * dx + dy * dy);
+        if (far == 0) (dx, far) = (i < other == !IsTurned(Math.Min(i, other)) ? -1 : 1, 1);
+        (pushX, pushY) = (pushX + dx * overlap / 3 / far, pushY + dy * overlap / 3 / far);
+    }
+
+    /// <summary>
+    /// How much one that circles drifts away from other large aircraft near it, in mm a tick. It grows softly from nothing, so nobody jumps:
+    /// two on the same round draw apart until they are on two sides of it.
+    /// </summary>
+    private (int X, int Y) Berths(int i, int speed)
+    {
+        long driftX = 0, driftY = 0;
+        for (int other = 0; other < Count; other++)
+        {
+            if (other == i || !Alive[other] || Kind[other] != Mover.Air || TypeOf(other) is var you && !(you.Circles > 0 || IsAirborneShip(you)) || !SameHeight(TypeOf(i), you)) continue;
+            long dx = X[i] - X[other], dy = Y[i] - Y[other], room = TypeOf(i).Reach + you.Reach + Berth;
+            if (Math.Abs(dx) >= room || Math.Abs(dy) >= room) continue;
+            int far = Numbers.Sqrt(dx * dx + dy * dy);
+            if (far >= room) continue;
+            if (far < 1000) (dx, dy, far) = i < other == !IsTurned(Math.Min(i, other)) ? (FaceX[i], FaceY[i], 1000) : (-FaceX[i], -FaceY[i], 1000); // made at the same spot: one goes ahead
+            long part = speed * 6L / 10 * Math.Min(room - far, Berth) / Berth;
+            (driftX, driftY) = (driftX + dx * part / far, driftY + dy * part / far);
+        }
+        int all = Numbers.Sqrt(driftX * driftX + driftY * driftY), most = speed * 6 / 10;
+        return all <= most ? ((int)driftX, (int)driftY) : ((int)(driftX * most / all), (int)(driftY * most / all));
+    }
+
     /// <summary>Flies over the best target near its post, or near its way on an attack-move. False: there is nothing to bomb.</summary>
     private bool Bombard(int i)
     {

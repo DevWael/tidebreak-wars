@@ -1,0 +1,132 @@
+using System.Text;
+using TidebreakWars.Rules;
+
+/// <summary>
+/// Whole matches of countries against each other, union against union, on any map and with teams of any size: who wins, and what
+/// becomes of each type: in how many matches it could be built, in how many it was, and what it destroyed for what was lost of it.
+/// </summary>
+internal static class Armies
+{
+    private sealed record Row(ulong Seed, int Player, string Country, bool Won, bool Open, string Type, int Built, int Lost, long Spent, long LostWorth, long Destroyed);
+
+    /// <summary>What one player had of one type.</summary>
+    private sealed class Tally
+    {
+        public int Built, Lost;
+        public long LostWorth, Destroyed;
+    }
+
+    /// <summary>The countries of a match: each union takes turns through its five, so that everybody meets everybody.</summary>
+    private static string[] Draw(ulong seed, int[] sizes)
+    {
+        var names = new List<string>();
+        for (int side = 0; side < sizes.Length; side++)
+        {
+            // Every second match has the unions on the other sides of the map.
+            Union union = (side + (int)(seed % 2)) % 2 == 0 ? Union.Nato : Union.Soviet;
+            Country[] all = [.. Country.All.Where(c => c.Union == union)];
+            var dice = new Random((int)(seed / 2) * 31 + side / 2 * 7 + (int)union);
+            dice.Shuffle(all);
+            int before = side / 2 * sizes[side]; // the second team of a union gets those that are left
+            for (int n = 0; n < sizes[side]; n++) names.Add(all[(before + n) % all.Length].Id);
+        }
+        return [.. names];
+    }
+
+    private static int SideOf(int player, int[] sizes) { int side = 0; while (player >= sizes[side]) player -= sizes[side++]; return side; }
+
+    public static int Show(string map, string teams, int matches, BotLevel level, string[] args, SeaSpeed sea)
+    {
+        string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+        int minutes = int.Parse(Said("minutes") ?? "60");
+        ulong from = ulong.Parse(Said("from") ?? "1");
+        int[] sizes = [.. teams.Split('v').Select(int.Parse)];
+        IReadOnlyList<Country> all = Said("bonuses") is { } file ? Country.Read(File.ReadAllText(file)) : Country.All;
+        Catalogue types = Said("units") == null && Said("guns") == null ? Catalogue.Standard
+            : new Catalogue(Said("units") is { } units ? File.ReadAllText(units) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), Said("guns") is { } guns ? File.ReadAllText(guns) : null);
+        var rows = new List<Row>[matches];
+        var tallies = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Tally[,]>();
+        // half=mines, walls or houses: one side of each match uses them and the other does not, by turns, whatever its union is.
+        string? half = Said("half");
+        bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
+        if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without;
+        else if (half != null) throw new ArgumentException($"half={half} is none of mines, walls, houses");
+        World.Harmed = (world, by, victim, harm) =>
+        {
+            if (tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
+        };
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(from + (ulong)n));
+        World.Harmed = null;
+        if (Said("table") is { } table)
+            File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed"));
+        Row[] every = [.. rows.SelectMany(r => r)];
+        if (half != null)
+        {
+            var ended = rows.Select(r => r.FirstOrDefault(x => x.Won)).OfType<Row>().ToArray();
+            int with = ended.Count(r => SideOf(r.Player, sizes) % 2 != (int)(r.Seed / 2 % 2));
+            Console.WriteLine($"those with {half} won {with} of {ended.Length}");
+        }
+        Console.WriteLine($"{matches} matches {teams} on {map}, {level}, sea {sea}; not finished {rows.Count(r => r[0].Open)}");
+        foreach (Union union in new[] { Union.Nato, Union.Soviet })
+            foreach (var country in every.Where(r => all.First(c => c.Id == r.Country).Union == union).GroupBy(r => r.Country).OrderBy(g => g.Key))
+            {
+                var played = country.Select(r => (r.Seed, r.Player, r.Won, r.Open)).Distinct().ToArray();
+                Console.WriteLine($"  {country.Key,-12} wins {100.0 * played.Count(p => p.Won) / Math.Max(1, played.Count(p => !p.Open)),3:F0}% of {played.Count(p => !p.Open)}");
+            }
+        var unions = every.Select(r => (r.Seed, r.Player, r.Won, all.First(c => c.Id == r.Country).Union)).Distinct().Where(r => r.Won).Select(r => (r.Seed, r.Union)).Distinct().ToArray();
+        Console.WriteLine($"  NATO wins {unions.Count(u => u.Union == Union.Nato)}, the Soviet Union {unions.Count(u => u.Union == Union.Soviet)}");
+        Console.WriteLine("  type              could  built    each  of money   destroyed for each 100 lost");
+        double money = every.Sum(r => (double)r.Spent);
+        foreach (var kind in every.GroupBy(r => r.Type).OrderBy(g => (double)g.Count(r => r.Built > 0) / g.Count()))
+        {
+            int built = kind.Count(r => r.Built > 0);
+            long lost = kind.Sum(r => r.LostWorth);
+            Console.WriteLine($"  {kind.Key,-16} {kind.Count(),6} {100.0 * built / kind.Count(),5:F0}% {kind.Sum(r => r.Built) / (double)Math.Max(1, built),7:F1} {100 * kind.Sum(r => (double)r.Spent) / money,8:F2}% {(lost == 0 ? "-" : $"{100.0 * kind.Sum(r => r.Destroyed) / lost:F0}"),8}");
+        }
+        return 0;
+
+        List<Row> Play(ulong seed)
+        {
+            string[] names = Draw(seed, sizes);
+            MatchSetup setup = MatchSetup.Teams(seed, map, teams, level) with { Sea = sea, Landmarks = args.Contains("places"), UnlimitedMoney = args.Contains("rich") };
+            setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
+            var match = new Match(setup, types: types);
+            World world = match.World;
+            int players = match.Players.Length;
+            var tally = new Tally[players, types.Count];
+            var could = new bool[players, types.Count];
+            for (int p = 0; p < players; p++) for (int t = 0; t < types.Count; t++) tally[p, t] = new();
+            tallies.Add(world, tally);
+            world.KeepEvents = true;
+            while (match.Winner < 0 && world.Tick < minutes * 60 * Tide.TicksPerSecond)
+            {
+                match.Step();
+                foreach (Event e in world.Events)
+                {
+                    if (e.Kind is not (EventKind.Destroyed or EventKind.Drowned)) continue;
+                    Tally lost = tally[world.Player[e.Unit], world.Type[e.Unit]];
+                    lost.Lost++;
+                    lost.LostWorth += world.TypeOf(e.Unit).Cost;
+                }
+                world.Events.Clear();
+                if (world.Tick % 10 == 0)
+                    for (int i = 0; i < world.Count; i++)
+                        if (world.Alive[i] && world.Born[i] > 0 && world.Born[i] >= world.Tick - 10 && world.Born[i] < world.Tick && !world.IsCopy(i)) tally[world.Player[i], world.Type[i]].Built++;
+                if (world.Tick % 200 != 0) continue;
+                for (int i = 0; i < world.Count; i++)
+                {
+                    if (!world.Alive[i] || !world.TypeOf(i).IsBuilding || world.TypeOf(i).Makes.Length == 0) continue;
+                    int p = world.Player[i];
+                    foreach (int type in match.Offers(p, world.Type[i])) if (!could[p, type]) could[p, type] = match.Missing(p, type) < 0;
+                }
+            }
+            var list = new List<Row>();
+            for (int p = 0; p < players; p++)
+                for (int t = 0; t < types.Count; t++)
+                    if (could[p, t] || tally[p, t].Built > 0)
+                        list.Add(new(seed, p, names[p], match.Winner == world.SideOf(p), match.Winner < 0, types[t].Id, tally[p, t].Built, tally[p, t].Lost, (long)tally[p, t].Built * types[t].Cost, tally[p, t].LostWorth, tally[p, t].Destroyed));
+            tallies.Remove(world);
+            return list;
+        }
+    }
+}
