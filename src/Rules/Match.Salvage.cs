@@ -60,7 +60,7 @@ public sealed partial class Match
         int side = -1;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Ship or Mover.Air || World.IsCopy(i) || World.IsBelow(i)) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Ship or Mover.Air || World.IsCopy(i) || World.IsBelow(i) || World.IsAboard(i)) continue;
             long dx = x - World.X[i], dy = y - World.Y[i];
             if (dx * dx + dy * dy > radius * radius) continue;
             if (side >= 0 && side != World.Team[i]) return -1;

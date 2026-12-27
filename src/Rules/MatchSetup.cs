@@ -34,7 +34,8 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
 /// <param name="Landmarks">Neutral places to capture, in a match with bases on a map with more than two start places. Off, a match is exactly what it was before there were any.</param>
 /// <param name="Survival">With bases: the last player has no base but sends waves, and everybody else is on one side against him. See Match.Survival.cs.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false)
+/// <param name="Weather">How often fog, rain, snow or sand come over the map, for everybody. See WeatherClock.</param>
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);

@@ -319,7 +319,7 @@ public sealed partial class Builder
 
     private bool BombsForAlly => _errand is { Target: >= 0, Kind: CallKind.Attack };
 
-    private int[] BombersFor(int cell) => [.. _mine.Where(i => _world.TypeOf(i) is var type && Strikes(type) && _world.Order[i] == OrderKind.None && _world.Ammo[i] == type.Ammo && _world.Health[i] > type.Health * 60 && Flak(_world.CellOf(i), cell) <= type.Cost * 2)];
+    private int[] BombersFor(int cell) => [.. _mine.Where(i => _world.TypeOf(i) is var type && Strikes(type) && _world.Order[i] == OrderKind.None && _world.Ammo[i] == type.Ammo && _world.Health[i] > type.Health * 60 && Flak(_world.CellOf(i), cell) <= type.Cost * 2 && !IsTooRough(i, cell))];
 
     private long Harm(int[] bombers, int target) => bombers.Sum(i => (long)_world.Types.Blow(_world.Type[i], _world.Type[target]) * _world.TypeOf(i).Ammo * 8 / 10);
 

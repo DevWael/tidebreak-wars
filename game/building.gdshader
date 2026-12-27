@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
@@ -20,6 +21,7 @@ varying vec3 facing;
 varying flat float burnt;
 varying flat float asleep; // the sea or a lack of power has stopped it
 varying flat float sight;
+varying flat float mist;
 varying float paint;
 
 vec2 turned(vec2 v, float angle) {
@@ -38,6 +40,7 @@ void vertex() {
 	asleep = floor(INSTANCE_CUSTOM.a);
 	burnt = fract(INSTANCE_CUSTOM.a);
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
+	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	if (part == 3.0) {
 		VERTEX -= axle;
 		if (mill == 1) {
@@ -90,12 +93,14 @@ void fragment() {
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
-	ALBEDO = remembered(painted, max(sight, 0.25));
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
+	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
-	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight;
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 }

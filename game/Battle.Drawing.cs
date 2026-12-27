@@ -17,6 +17,8 @@ public partial class Battle
     private Vector3 _mark;
     private Color _markColour;
     private Terrain _terrain = null!;
+    private WeatherView _weather = null!;
+    public WeatherView Weather => _weather;
     private BridgeView? _bridges;
 
     public float WaterLevel => Tides.Level(Now.Tick) / 1000f;
@@ -268,6 +270,7 @@ public partial class Battle
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
+        _weather.Show(tick, _focus, _zoom, level, delta);
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         _units.Begin(Camera, delta);

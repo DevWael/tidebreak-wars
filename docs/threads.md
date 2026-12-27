@@ -65,6 +65,7 @@ Threads that change the same files do not run at the same time.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
+  - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).
 
 **20. Patrol and escort.** Patrol between two or more points, with fights on the way. Escort: stay with a unit and protect it, at its speed. Keys, buttons, lines on the ground, and both in planning mode. The computer patrols with scouts and escorts haulers and artillery.
 
@@ -94,6 +95,7 @@ Threads that change the same files do not run at the same time.
 **17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
 
 **18. Transports.** A landing ship and a transport helicopter for each union, for soldiers and vehicles. Load, unload, and drop on the move. The computer lands behind the lines at Flood.
+  - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
 

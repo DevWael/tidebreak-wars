@@ -33,6 +33,7 @@ public sealed partial class World
         if (_bondDamage[i] > 0) power = power * (100 + _bondDamage[i]) / 100;
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         if (type.OverWater != 100) power = power * OverWater(i) / 100;
+        if (Toll.Aircraft != 100 && Kind[i] == Mover.Air) power = power * Toll.Aircraft / 100;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
 
@@ -41,6 +42,7 @@ public sealed partial class World
     private int Taken(int i, int harm, Weapon? gun = null)
     {
         if (_edge[Player[i]].Taken[Type[i]] is not 100 and var share) harm = harm * share / 100;
+        if (Toll.Lasers != 100 && gun is { IsLaser: true }) harm = harm * Toll.Lasers / 100;
         bool flushed = gun is { Flushes: true };
         if (IsActive(i) && !(flushed && TypeOf(i).Ability.Holds)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
@@ -250,6 +252,7 @@ public sealed partial class World
         StopWaiting(i);
         NextInside(i);
         if (_load[i] != 0) LoseLoad(i);
+        if (_hasTransports && TypeOf(i).Seats > 0) LosePassengers(i, other);
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
