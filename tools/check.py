@@ -5,6 +5,7 @@
 import csv
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -128,6 +129,10 @@ def wording_checks():
         for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
             old = None if line.startswith("#") else OLD_NAMES.search(line)
             check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md")
+    for path in sorted((ROOT / "data/missions").glob("*.json")):
+        for text in {t for _, t in languages.map_texts(json.loads(path.read_text("utf8")), "")}:
+            old = OLD_NAMES.search(text)
+            check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in a text, see docs/wording.md: {text[:80]}")
     for path in sorted((ROOT / "data/maps").glob("*.json")):
         plan = json.loads(path.read_text("utf8"))
         old = OLD_NAMES.search(plan.get("title", "") + " " + plan.get("about", ""))
@@ -158,6 +163,8 @@ if __name__ == "__main__":
     screen_checks(units, structures)
     wording_checks()
     language_checks()
+    voices = subprocess.run([sys.executable, ROOT / "tools/sounds/voices/missions.py", "check"], capture_output=True, text=True)
+    check(voices.returncode == 0, voices.stderr.strip())
     pacing_checks()
     for p in problems:
         print("PROBLEM", p)

@@ -82,7 +82,7 @@ public partial class Main : Node
         {
             MatchChoice.Load();
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
-            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
+            LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
         else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); } // the self-test comes here after the speed test
     }
@@ -151,6 +151,7 @@ public partial class Main : Node
     public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
     {
         ulong seed = demo ? 3 : NewSeed();
+        if (WantedMission(level, demo ? level : null) is { } mission) return StartMatch(mission, open);
         if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
         // Development only: --survival, with --friend=Medium, --map=NAME and --sea=Slow.
         if (OS.GetCmdlineUserArgs().Contains("--survival"))
@@ -211,7 +212,7 @@ public partial class Main : Node
 
     private void Create(MatchSetup setup, bool open)
     {
-        Begin(new Battle(setup, open));
+        Begin(new Battle(NightView.WantedDay is { } day ? setup with { Hour = day } : setup, open));
     }
 
     private void Begin(Battle battle)
@@ -310,6 +311,7 @@ public partial class Main : Node
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.Play += ShowStart;
+        home.Missions += () => ShowMissions();
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
@@ -338,7 +340,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "missions", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -356,6 +358,8 @@ public partial class Main : Node
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
+            case "missions": Campaign.Pretend(); ShowMissions(); break;
+            case "missions-won": Campaign.Pretend(("nine1", BotLevel.Hard, 937)); ShowMissions(); break;
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
             case "home-daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowHome(); break;
@@ -510,6 +514,7 @@ public partial class Main : Node
         SaveMatch(battle, facts);
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+        if (battle.Mission != null) { ShowMissionResult(battle); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 
@@ -544,7 +549,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} weather {battle.Match.Setup.Weather} fingerprint {battle.Match.Fingerprint():X16}"); // no text
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} weather {battle.Match.Setup.Weather} day {battle.Match.Setup.Day} fingerprint {battle.Match.Fingerprint():X16}"); // no text
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

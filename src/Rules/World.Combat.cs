@@ -23,7 +23,7 @@ public sealed partial class World
     public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Body(enemy)) is { } gun ? (IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun)) + (gun.Edge ? TypeOf(i).Radius + TypeOf(enemy).Reach : 0) : 0;
 
     /// <summary>What a volley takes away when all of it hits, with everything that changes it now. In 1/100 of a hit point.</summary>
-    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Body(enemy)) * PowerOf(i) / 100, Types.GunFor(Type[i], Body(enemy)));
+    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Body(enemy)) * PowerOf(i) / 100 * AimInDark(i, enemy) / 100, Types.GunFor(Type[i], Body(enemy)));
 
     /// <summary>The strength of a unit's fire, in percent: a squad that has lost men fires less.</summary>
     private int PowerOf(int i)

@@ -204,6 +204,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     /// <summary>Who plays against whom: "Egypt vs Russia", or "Egypt and 1 ally vs 6 enemies".</summary>
     internal static string Sides(SaveHead head)
     {
+        if (head.Mission != "") return T(head.Mission);
         SavedPlace[] enemies = Enemies(head);
         int allies = head.Players.Length - enemies.Length - 1;
         string own = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");

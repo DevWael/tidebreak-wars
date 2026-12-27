@@ -1,0 +1,305 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>Where a mission stands. Its text is in <see cref="MissionPlan"/>; here is only what changes.</summary>
+public sealed class Mission
+{
+    /// <summary>For each event: the tick in which it happened last, or -1, how often it did, and since when all that it waits for is so.</summary>
+    public readonly int[] Happened, Times, Since;
+    /// <summary>The goal now, as a number in the plan, or -1, and the tick in which it was given.</summary>
+    public int Goal { get; internal set; } = -1;
+    public int GoalSince { get; internal set; }
+    public readonly bool[] Done;
+    /// <summary>The fight is over and only the last words are missing.</summary>
+    public bool Peace { get; internal set; }
+    /// <summary>The event whose words say why it is lost, or -1: he had nobody left.</summary>
+    public int LostBy { get; internal set; } = -1;
+    /// <summary>What the player had to pay so far.</summary>
+    public int Paid { get; internal set; }
+    internal readonly List<MissionUnit> Units = [];
+
+    internal Mission(MissionPlan plan)
+    {
+        (Happened, Times, Since, Done) = (new int[plan.Events.Length], new int[plan.Events.Length], new int[plan.Events.Length], new bool[plan.Goals.Length]);
+        Array.Fill(Happened, -1);
+        Array.Fill(Since, -1);
+    }
+}
+
+/// <summary>Somebody whom the mission has sent, and what it wants of him.</summary>
+/// <param name="tag">The number of his name in <see cref="Match.TagsOf"/>, or -1.</param>
+internal sealed class MissionUnit(int id, int tag)
+{
+    public readonly int Id = id, Tag = tag;
+    public MissionTask Task;
+    public int Cell = -1, X, Y, Since, Target = -1;
+}
+
+// Missions: a match with a story. The file of the mission says what stands where, what has to be so, and what happens then.
+// It gives its orders to the world itself and not to the log, so a replay goes through the same again.
+public sealed partial class Match
+{
+    private const int MissionLooks = 5;             // ticks between two looks at what has happened
+    private const int MissionLeads = Tide.TicksPerSecond;
+    private const long MissionThere = 18_000L * 18_000;
+
+    /// <summary>The mission, or null in every other match.</summary>
+    public Mission? Mission { get; private set; }
+    /// <summary>What the file of it says.</summary>
+    public MissionPlan? MissionPlan => MissionPlan.Find(Setup.Mission);
+
+    /// <summary>The level that the player chose. Partners may have another one.</summary>
+    public BotLevel MissionLevel => Setup.Players.First(p => p.Side != 0).Computer ?? BotLevel.Medium;
+
+    /// <summary>Somebody in a mission who has no base: the mission leads what he has.</summary>
+    private bool IsBaseless(int player) => Mission != null && !MissionPlan!.Players[player].Base;
+
+    /// <summary>No enemy has a base that somebody could go for: computers stay near their own and wait until they are asked.</summary>
+    internal bool IsSiege => Survival != null || Mission != null && MissionPlan!.Players.All(p => p.Side == 0 || !p.Base);
+
+    /// <summary>A place to capture that nobody can take yet, as its number, or -1.</summary>
+    public int Locked => Mission != null && MissionPlan!.Lock is { } shut && Landmarks.Length > 0 && !HasHappened(shut.Until) ? Nearest(shut.Place, Landmarks.Select(l => l.Cell)) : -1;
+
+    /// <summary>The computer of a partner has as many units as the mission wants.</summary>
+    internal bool HasEnough(int player) => Mission != null && MissionPlan!.Players[player].Most is { } most && ArmySize(player) >= most.At(MissionLevel);
+
+    /// <summary>A place of the mission as a cell.</summary>
+    public int PlaceOf(string name) => MissionPlan!.Places[name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
+
+    /// <summary>All names of units in a mission, in the order of the file.</summary>
+    internal static string[] TagsOf(MissionPlan plan) => [.. (plan.Units ?? []).Concat(plan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).Select(g => g.Tag).Where(t => t != "").Distinct()];
+
+    /// <summary>Where the mark of a goal stands: a place, or whoever has that name. -1: he is not there.</summary>
+    public int SpotOfGoal(string at)
+    {
+        if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
+        int slot = Those(at).DefaultIfEmpty(-1).First();
+        return slot < 0 ? -1 : World.CellOf(slot);
+    }
+
+    /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
+    public int LookOfMission()
+    {
+        if (Mission is not { Peace: false } mission) return -1;
+        MissionPlan plan = MissionPlan!;
+        for (int n = 0; n < plan.Events.Length; n++)
+            if (mission.Happened[n] >= 0)
+                foreach (MissionDeed deed in plan.Events[n].Do)
+                    if (deed.Look != null && World.Tick - mission.Happened[n] < deed.Seconds * Tide.TicksPerSecond) return PlaceOf(deed.Look);
+        return -1;
+    }
+
+    /// <summary>How many ticks are left for a goal with a clock: until the sea is so, or until its seconds are over. 0: it has none.</summary>
+    public int TicksOfGoal(MissionGoal goal) => goal.Until is { } phase ? Map.Clock.TicksUntil(phase, World.Tick)
+        : goal.Seconds is { } seconds ? Math.Max(1, Mission!.GoalSince + seconds.At(MissionLevel) * Tide.TicksPerSecond - World.Tick) : 0;
+
+    private void BeginMission()
+    {
+        MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
+        if (!HasBases || plan.Players.Length != Setup.Players.Length) throw new ArgumentException("A mission is started with the set-up that its plan makes", nameof(Setup));
+        Mission = new Mission(plan);
+    }
+
+    private void StartMission()
+    {
+        foreach (MissionGroup group in MissionPlan!.Units ?? []) Send(group, quietly: true);
+    }
+
+    private void RunMission()
+    {
+        if (Mission is not { } mission || Winner >= 0) return;
+        int tick = World.Tick;
+        mission.Units.RemoveAll(u => World.SlotOf(u.Id) is not (>= 0 and var slot) || !World.Alive[slot]);
+        if (tick % MissionLooks == 0)
+        {
+            MissionPlan plan = MissionPlan!;
+            for (int n = 0; n < plan.Events.Length && Winner < 0; n++) Watch(mission, plan, n);
+        }
+        if (tick % MissionLeads == 0 && !mission.Peace) foreach (MissionUnit unit in mission.Units) Lead(unit);
+    }
+
+    /// <summary>After everything else: whether the player has anything left with which he can go on.</summary>
+    private void EndOfMission()
+    {
+        if (Mission is not { Peace: false } || Winner >= 0) return;
+        if (IsBaseless(0) ? Count("own", null, null) > 0 : HasCore(0)) return;
+        Players[0].Out = true;
+        Winner = 1;
+    }
+
+    // ---- What happens ----
+
+    private void Watch(Mission mission, MissionPlan plan, int n)
+    {
+        MissionEvent what = plan.Events[n];
+        int tick = World.Tick;
+        if (mission.Times[n] >= Math.Max(what.Times, 1) || what.Until is { } until && HasHappened(until)) return;
+        if (mission.Happened[n] >= 0 && tick - mission.Happened[n] < (what.Every?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond) return;
+        // When the fight is over nothing else begins: only what comes after the event that ended it.
+        if (mission.Peace && !(what.When ?? []).Any(q => q.After is { } id && plan.Events.First(e => e.Id == id).Do.Any(d => d.Peace))) return;
+        foreach (MissionQuestion question in what.When ?? []) if (!IsSo(mission, question)) { mission.Since[n] = -1; return; }
+        if (mission.Since[n] < 0) mission.Since[n] = tick;
+        if (tick - mission.Since[n] < (what.Wait?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond) return;
+        (mission.Happened[n], mission.Since[n]) = (tick, -1);
+        mission.Times[n]++;
+        for (int d = 0; d < what.Do.Length; d++) Do(mission, plan, n, d);
+    }
+
+    private bool HasHappened(string id) => Mission!.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == id)] >= 0;
+
+    private bool IsSo(Mission mission, MissionQuestion q)
+    {
+        int seconds = (q.Seconds?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond;
+        if ((q.Near ?? q.Alive) != null)
+        {
+            int count = Count(q.Alive ?? q.Who, q.Near, q.Type);
+            return count >= (q.Least ?? 0) && count <= (q.Most ?? int.MaxValue);
+        }
+        if (q.Vent != null) return Owner[Nearest(q.Vent, World.Map.Vents.Select(v => v.Cell))] == q.Side;
+        if (q.Place != null) return Landmarks.Length > 0 && HolderOf(Landmarks[Nearest(q.Place, Landmarks.Select(l => l.Cell))]) == q.Side;
+        if (q.Tide != null) return Map.Clock.Phase(World.Tick) == q.Tide;
+        if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
+        if (q.Not != null) return !HasHappened(q.Not);
+        return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
+    }
+
+    private int Nearest(string place, IEnumerable<int> cells)
+    {
+        int middle = PlaceOf(place), best = -1, n = 0;
+        long least = long.MaxValue;
+        foreach (int cell in cells) { if (Map.Between(cell, middle) is var far && far < least) (least, best) = (far, n); n++; }
+        return best;
+    }
+
+    /// <summary>How many of somebody there are, in a place or everywhere. Buildings and gold trucks only count when they are asked for by name.</summary>
+    private int Count(string who, string? place, string? type)
+    {
+        int count = 0, middle = place == null ? -1 : PlaceOf(place), kind = type == null ? -1 : World.Types.Find(type);
+        long reach = place == null ? 0 : MissionPlan!.Places[place][2] * 1000L;
+        foreach (int i in Those(who))
+        {
+            if (kind >= 0 ? World.Type[i] != kind : who is "own" or "ours" or "theirs" && (World.Kind[i] == Mover.Fixed || TypeAt(i).IsForNow || TypeAt(i).IsOfPlace || TypeAt(i).Role == Role.GoldTruck)) continue;
+            if (middle < 0 || Map.Between(World.CellOf(i), middle) <= reach * reach) count++;
+        }
+        return count;
+    }
+
+    private IEnumerable<int> Those(string who)
+    {
+        int tag = who is "own" or "ours" or "theirs" || who.StartsWith("player:") ? -1 : Array.IndexOf(TagsOf(MissionPlan!), who);
+        if (tag >= 0)
+        {
+            foreach (MissionUnit unit in Mission!.Units) if (unit.Tag == tag && World.SlotOf(unit.Id) is >= 0 and var slot && World.Alive[slot]) yield return slot;
+            yield break;
+        }
+        int player = who == "own" ? 0 : who.StartsWith("player:") ? int.Parse(who.AsSpan(7)) : -1;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && (player >= 0 ? World.Player[i] == player : World.Team[i] == (who == "ours" ? 0 : 1))) yield return i;
+    }
+
+    private void Do(Mission mission, MissionPlan plan, int n, int d)
+    {
+        MissionDeed deed = plan.Events[n].Do[d];
+        if (deed.Say != null) Tell(EventKind.MissionSaid, n, d);
+        if (deed.Goal != null) { (mission.Goal, mission.GoalSince) = (Array.FindIndex(plan.Goals, g => g.Id == deed.Goal), World.Tick); Tell(EventKind.GoalGiven, mission.Goal, 0); }
+        if (deed.Done != null)
+        {
+            int goal = Array.FindIndex(plan.Goals, g => g.Id == deed.Done);
+            mission.Done[goal] = true;
+            if (mission.Goal == goal) { mission.Goal = -1; Tell(EventKind.GoalDone, goal, 0); }
+        }
+        if (deed.Send is { } group) Send(group, quietly: false);
+        if (deed.Order != null)
+        {
+            int cell = deed.To == null ? -1 : PlaceOf(deed.To);
+            int[] who = [.. Those(deed.Order)];
+            foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && who.Contains(slot)) { (unit.Task, unit.Cell, unit.Since) = (deed.Task, cell, World.Tick); Tell(unit, slot); }
+        }
+        if (deed.Join != null) foreach (int i in Those(deed.Join).ToArray()) World.Join(i, (byte)deed.Player);
+        if (deed.Join != null) foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && World.Player[slot] == 0) unit.Task = MissionTask.Guard; // from now on the player leads them
+        if (deed.Pay is { } price) { int sum = Math.Min(price.At(MissionLevel), Players[0].Money); Players[0].Money -= sum; mission.Paid += sum; }
+        if (deed.Give is { } gift) Players[deed.Player].Money += gift.At(MissionLevel);
+        if (deed.Look != null) World.Views[0].Light(World.X.Length + 700_000 + n * 100 + d, Map.CentreX(PlaceOf(deed.Look)), Map.CentreY(PlaceOf(deed.Look)), TeamView.FromAbove, plan.Places[deed.Look][2] * 1000, World.Tick + deed.Seconds * Tide.TicksPerSecond);
+        if (deed.Ask) Ask(new Command(0, OrderKind.AskAllies, PlaceOf(deed.At!), -1, [], Type: deed.Player));
+        if (deed.Take != null && Landmarks.Length > 0) GivePlace(Landmarks[Nearest(deed.Take, Landmarks.Select(l => l.Cell))], deed.Player);
+        if (deed.Peace)
+        {
+            (mission.Peace, mission.Goal) = (true, -1);
+            int[] enemies = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] != Mover.Fixed)];
+            foreach (int i in enemies) World.Give(new Command(World.Player[i], OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(i)]));
+        }
+        if (deed.End == null) return;
+        if (deed.End == "lost") mission.LostBy = n;
+        Winner = deed.End == "won" ? 0 : 1;
+    }
+
+    // ---- Who comes, and how he is led ----
+
+    private void Send(MissionGroup group, bool quietly)
+    {
+        int type = World.Types.Find(group.Type), count = group.Count?.At(MissionLevel) ?? 1, cell = PlaceOf(group.At), tag = Array.IndexOf(TagsOf(MissionPlan!), group.Tag);
+        for (int n = 0; n < count && World.FreeSlots > KeptForBuildings; n++)
+        {
+            int i = World.Add(type, (byte)group.Player, cell, group.Legs, quietly);
+            if (i < 0) return;
+            if (group.Health < 100) World.Health[i] = World.Health[i] / 100 * group.Health;
+            if (group.Player != 0) World.Auto[i] = true;
+            var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
+            Mission!.Units.Add(unit);
+            Tell(unit, i);
+        }
+    }
+
+    /// <summary>Gives a unit the order that belongs to its task.</summary>
+    private void Tell(MissionUnit unit, int i)
+    {
+        if (World.Kind[i] == Mover.Fixed) return;
+        if (unit.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold) World.Give(new Command(World.Player[i], unit.Task == MissionTask.Move ? OrderKind.Move : OrderKind.AttackMove, unit.Cell, -1, [unit.Id]));
+        else if (unit.Task == MissionTask.Hunt) Hunt(unit, i, other: false);
+        else if (unit.Task == MissionTask.Inside && Map.Houses.Where(h => World.RoomFor(World.Team[i], h.Index) > 0).MinBy(h => h.Cells.Min(c => Map.Between(c, unit.Cell))) is { } house)
+            World.Give(new Command(World.Player[i], OrderKind.Enter, house.Cells[0], -1, [unit.Id]));
+    }
+
+    /// <summary>Once a second: who has nothing to do goes on with his task.</summary>
+    private void Lead(MissionUnit unit)
+    {
+        int i = World.SlotOf(unit.Id);
+        if (i < 0 || !World.Alive[i] || World.Kind[i] == Mover.Fixed || unit.Task is MissionTask.Guard or MissionTask.Inside || World.Player[i] == 0 || World.IsAboard(i)) return;
+        long dx = World.X[i] - unit.X, dy = World.Y[i] - unit.Y;
+        if (World.IsFighting(i) || dx * dx + dy * dy > 10_000L * 10_000) (unit.X, unit.Y, unit.Since) = (World.X[i], World.Y[i], World.Tick);
+        bool rests = World.Order[i] == OrderKind.None && World.Aim[i] < 0;
+        if (unit.Task != MissionTask.Hunt)
+        {
+            bool there = Map.Between(World.CellOf(i), unit.Cell) < MissionThere;
+            if (there && unit.Task == MissionTask.Attack && rests) { unit.Task = MissionTask.Hunt; Hunt(unit, i, other: false); }
+            else if (!there && rests && World.Tick - unit.Since > 6 * Tide.TicksPerSecond) { unit.Since = World.Tick; Tell(unit, i); }
+            return;
+        }
+        bool lost = World.SlotOf(unit.Target) is not (>= 0 and var goal) || !World.Alive[goal] || World.Team[goal] == World.Team[i];
+        if (rests && (lost || World.Tick - unit.Since > 6 * Tide.TicksPerSecond) || lost && World.Aim[i] < 0) Hunt(unit, i, other: !lost && World.Tick - unit.Since > 25 * Tide.TicksPerSecond);
+    }
+
+    /// <summary>Sends a unit to the nearest enemy that it gets to.</summary>
+    /// <param name="other">It got nowhere with the last one.</param>
+    private void Hunt(MissionUnit unit, int i, bool other)
+    {
+        int best = -1, before = World.SlotOf(unit.Target);
+        long least = long.MaxValue;
+        for (int t = 0; t < World.Count; t++)
+        {
+            if (!World.Alive[t] || World.Team[t] == World.Team[i] || TypeAt(t).IsOfPlace || World.IsAboard(t) || other && t == before || World.Kind[t] == Mover.Air && World.Kind[i] != Mover.Air) continue;
+            long far = World.DistanceBetween(i, t);
+            if (far < least && (World.Kind[i] != Mover.Ship || WaterNear(i, t) >= 0)) (least, best) = (far, t);
+        }
+        if (other) unit.Since = World.Tick;
+        if (best < 0) return;
+        unit.Target = World.IdOf(best);
+        World.Give(new Command(World.Player[i], OrderKind.AttackMove, World.Kind[i] == Mover.Ship ? WaterNear(i, best) : World.CellOf(best), -1, [unit.Id]));
+    }
+
+    private void AddMission(ref Hash hash)
+    {
+        if (Mission is not { } mission) return;
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since]) foreach (int number in numbers) hash.Add(number);
+        foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
+        foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
+    }
+}

@@ -19,6 +19,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
 
     private static MatchSetup Setup()
     {
+        if (Main.WantedMission(BotLevel.Medium, BotLevel.Medium) is { } mission) return mission;
         if (Main.WantedTeams(3, false) is { } teams) return teams;
         string[]? countries = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--countries="))?[12..].Split(',');
         MatchSetup match = OS.GetCmdlineUserArgs().Contains("--bases") ? MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium);
@@ -32,7 +33,11 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         if (_warm > 0 && --_warm == 0) GetViewport().Disable3D = false;
         if (_wait-- > 0) return;
-        if (_next < 0) _battle = main.StartMatch(Setup(), open: !OS.GetCmdlineUserArgs().Contains("--fog"));
+        if (_next < 0)
+        {
+            _battle = main.StartMatch(Setup(), open: !OS.GetCmdlineUserArgs().Contains("--fog"));
+            if (_battle.Mission != null) _battle.Pilot = new MissionPilot(_battle.Match);
+        }
         else
         {
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}{(WeatherView.Wanted.Length > 1 ? $"-{WeatherView.Wanted[WeatherView.Shows].Kind}{WeatherView.Wanted[WeatherView.Shows].Seconds}" : "")}.png");

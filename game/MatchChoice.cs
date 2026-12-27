@@ -51,6 +51,10 @@ public static partial class MatchChoice
     public static WeatherChoice Weather { get; private set; } = WeatherChoice.Sometimes;
     public static void SetWeather(WeatherChoice weather) { Weather = weather; Save(); }
 
+    /// <summary>By day, at dusk, at night, or with the time going on.</summary>
+    public static DayChoice Day { get; private set; } = DayChoice.Day;
+    public static void SetDay(DayChoice day) { Day = day; Save(); }
+
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
     /// <summary>The levels of a computer, in the order of <see cref="BotLevel"/>. In English, as in the record: who shows one gives it to T.</summary>
     public static readonly string[] LevelNames = [N("Easy"), N("Medium"), N("Hard"), N("Admiral")];
@@ -100,7 +104,7 @@ public static partial class MatchChoice
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Harbour = Harbour }));
+        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Harbour = Harbour }));
     }
 
     private static string Someone(ulong seed)
@@ -133,6 +137,7 @@ public static partial class MatchChoice
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
         Weather = Read("weather", Weather);
+        Day = Read("day", Day);
         Survival = file.GetValue("match", "survival", false).AsBool();
         Harbour = _bases && !Survival && file.GetValue("match", "harbour", false).AsBool();
         Friend = Enum.TryParse(file.GetValue("match", "friend", "").AsString(), out BotLevel friend) && Enum.IsDefined(friend) ? friend : null;
@@ -147,7 +152,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

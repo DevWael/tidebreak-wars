@@ -25,10 +25,11 @@ public sealed partial class CommanderFace(Nation nation) : Control
 
     /// <summary>Draws it into a box of any shape. What calls it should use TextureFilter LinearWithMipmaps, so that small flags stay smooth.</summary>
     /// <param name="strength">0 is nothing, 1 is all of it: for a card that comes and goes.</param>
-    public static new void Draw(CanvasItem on, Nation nation, Rect2 box, float strength = 1, bool flag = true)
+    public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true)
     {
         var see = new Color(1, 1, 1, strength);
-        if (Portrait(nation) is { } portrait)
+        if (nation == null) DrawMachine(on, box, strength);
+        else if (Portrait(nation) is { } portrait)
         {
             Vector2 size = portrait.GetSize(), part = box.Size / Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
             // A face is in the upper part, so most of what does not fit goes away below.
@@ -52,5 +53,22 @@ public sealed partial class CommanderFace(Nation nation) : Control
             for (int n = -1; n <= 1; n++) Look.Relief(on, "best", new Vector2(box.GetCenter().X + n * star * 1.25f, place.End.Y + gap + star / 2), star, new Color(Look.Brass, strength));
         }
         on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f);
+    }
+
+    /// <summary>Station Nine: an old round screen with one line that never rests, and the number under it.</summary>
+    private static void DrawMachine(CanvasItem on, Rect2 box, float strength)
+    {
+        float clock = Time.GetTicksMsec() / 1000f, reach = Math.Min(box.Size.X, box.Size.Y * 0.72f) * 0.42f;
+        var middle = new Vector2(box.GetCenter().X, box.Position.Y + reach + box.Size.Y * 0.09f);
+        Color above = new("33413c", strength), below = new("141c1a", strength), glow = new("f3c64b", strength);
+        on.DrawPolygon([box.Position, new Vector2(box.End.X, box.Position.Y), box.End, new Vector2(box.Position.X, box.End.Y)], [above, above, below, below]);
+        on.DrawCircle(middle, reach * 1.14f, new Color("0b100f", strength), true, -1, true);
+        on.DrawCircle(middle, reach, new Color("2a2408", strength), true, -1, true);
+        on.DrawArc(middle, reach * 1.08f, 0, Mathf.Tau, 40, new Color("8c7440", strength), 2, true);
+        for (int ring = 1; ring < 3; ring++) on.DrawArc(middle, reach * ring / 3, 0, Mathf.Tau, 32, new Color(glow, 0.22f * strength), 1, true);
+        for (int n = 0; n < 9; n++) on.DrawLine(middle, middle + Vector2.FromAngle(clock * 1.6f - n * 0.09f) * reach * 0.96f, new Color(glow, (0.75f - n * 0.08f) * strength), 2, true);
+        on.DrawCircle(middle, reach * 0.09f, glow, true, -1, true);
+        int size = (int)Math.Max(12, box.Size.Y * 0.2f);
+        Look.Plain(on, new Vector2(middle.X, box.End.Y - box.Size.Y * 0.05f), "9", size, glow, HorizontalAlignment.Center, Look.Title); // no text
     }
 }

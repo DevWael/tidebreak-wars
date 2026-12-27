@@ -13,7 +13,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 
     private const float Top = 12;
     /// <summary>Where it ends, or 0 when there is nothing to show.</summary>
-    public float Bottom => Sides.Many ? Top + Head + Sides.Count * Row + 8 : Battle.Base != null ? 0 : 12 + High;
+    public float Bottom => Sides.Many ? Top + Head + Sides.Count * Row + 8 : Battle.Base != null || Battle.Mission != null ? 0 : 12 + High;
     /// <summary>What it says of each team, for the self-test: its name as it is written, and how wide that is with the room it has.</summary>
     public IReadOnlyList<(int Side, string Name, float Wide, float Room, bool Out)> Rows => _rows;
     private readonly List<(int Side, string Name, float Wide, float Room, bool Out)> _rows = [];
@@ -21,7 +21,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         if (Sides.Many) { PaintTeams(now); return; }
-        if (Battle.Base != null) return; // there the base counts, not points
+        if (Battle.Base != null || Battle.Mission != null) return; // there the base counts, not points
         var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
         Turn(this, box);
