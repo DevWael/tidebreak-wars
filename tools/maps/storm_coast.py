@@ -795,7 +795,7 @@ def plan(w, r, h, kind):
         out["salvage"].append({"start": None, "places": [nearest("flats", moved(q), 30)]})
     out["first"] = 2            # the game counts from the north, as it did when there were four
     big.guard_fronts(out, h, kind)
-    big.guard_fronts(out, h, kind, 36)           # who has neighbours on all sides needs the first turret nearer
+    big.guard_fronts(out, h, kind, 36, 70)           # who has neighbours on all sides needs the first turret nearer
     return out
 
 
