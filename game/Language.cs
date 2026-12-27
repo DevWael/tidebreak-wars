@@ -25,10 +25,10 @@ public static partial class Language
     [
         new("en", "English", "English", Plural.Two, Complete: true),
         new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo", Complete: true),
-        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
-        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
-        new("tr", "Türkçe", "Turkish", Plural.Two),
-        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC"),
+        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two, Complete: true),
+        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French, Complete: true),
+        new("tr", "Türkçe", "Turkish", Plural.Two, Complete: true),
+        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC", Complete: true),
     ];
 
     public static Tongue Now { get; private set; } = All[0];
@@ -63,6 +63,8 @@ public static partial class Language
 
     /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
     public static string? Said(string file) => _said.GetValueOrDefault(file);
+    /// <summary>All of them, for the self-test.</summary>
+    public static IEnumerable<string> SaidLines => _said.Values;
 
     /// <summary>The player hears another language than the one he reads, so what is said has to be written on the screen.</summary>
     public static bool WritesVoices => Voice != Now && _said.Count > 0;
@@ -140,7 +142,7 @@ public static partial class Language
 }
 
 /// <summary>Every file of the game can ask for a text with these.</summary>
-public static class Texts
+public static partial class Texts
 {
     /// <summary>A text in the language of the player.</summary>
     /// <param name="about">For an English word that means two things: what it is about here. The table has it as "word#about".</param>
@@ -163,7 +165,7 @@ public static class Texts
     public static string N(string english) => english;
 
     /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
-    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant() : text.ToUpper();
+    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant().Replace("TİDEBREAK", "TIDEBREAK") : text.ToUpper();
 
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
@@ -229,8 +231,21 @@ public static class Texts
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
-        return Language.Now.Id == "zh" ? Chinese(text) : text;
+        return Language.Now.Id switch { "zh" => Chinese(text), "pt" => Commas(text), "tr" => Share().Replace(Commas(text), "%$1"), _ => text };
     }
+
+    /// <summary>Numbers as Brazil and Turkey write them: 1.000 and 5,6. The number of the version has two digits behind its point and stays.</summary>
+    private static string Commas(string text) => !text.Any(char.IsDigit) ? text : Tenths().Replace(Thousands().Replace(text, "."), ",");
+
+    // In Turkish the sign stands in front: %50.
+    [GeneratedRegex(@"(?<![\d%.,])(\d+(?:[.,]\d+)?)%")]
+    private static partial Regex Share();
+
+    [GeneratedRegex(@"(?<=\d),(?=\d{3}(?!\d))")]
+    private static partial Regex Thousands();
+
+    [GeneratedRegex(@"(?<=(?<![\d.])\d+)\.(?=\d(?![\d.]))")]
+    private static partial Regex Tenths();
 
     /// <summary>Sentences that were put side by side: in Chinese there is no space between them, and the full stop is another one.</summary>
     private static string Chinese(string text)
@@ -238,7 +253,7 @@ public static class Texts
         if (!text.Contains('.') && !text.Contains("。 ") && !text.Contains("！ ") && !text.Contains("？ ")) return text;
         text = text.Replace("。 ", "。").Replace("！ ", "！").Replace("？ ", "？").Replace(" ...", "……");
         for (int i = text.IndexOf('.'); i >= 0; i = text.IndexOf('.', i + 1))
-            if (i > 0 && text[i - 1] is >= '\u3000' and <= '\u9FFF' && (i + 1 == text.Length || text[i + 1] is ' ' or '\n')) text = text[..i] + "。" + text[(i + 1 < text.Length && text[i + 1] == ' ' ? i + 2 : i + 1)..];
+            if (i > 0 && text[i - 1] is '%' or >= '\u3000' and <= '\u9FFF' && (i + 1 == text.Length || text[i + 1] is ' ' or '\n')) text = text[..i] + "。" + text[(i + 1 < text.Length && text[i + 1] == ' ' ? i + 2 : i + 1)..];
         return text;
     }
 }
