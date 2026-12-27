@@ -63,6 +63,8 @@ public static partial class Language
 
     /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
     public static string? Said(string file) => _said.GetValueOrDefault(file);
+    /// <summary>All of them, for the self-test.</summary>
+    public static IEnumerable<string> SaidLines => _said.Values;
 
     /// <summary>The player hears another language than the one he reads, so what is said has to be written on the screen.</summary>
     public static bool WritesVoices => Voice != Now && _said.Count > 0;
@@ -251,7 +253,7 @@ public static partial class Texts
         if (!text.Contains('.') && !text.Contains("。 ") && !text.Contains("！ ") && !text.Contains("？ ")) return text;
         text = text.Replace("。 ", "。").Replace("！ ", "！").Replace("？ ", "？").Replace(" ...", "……");
         for (int i = text.IndexOf('.'); i >= 0; i = text.IndexOf('.', i + 1))
-            if (i > 0 && text[i - 1] is >= '\u3000' and <= '\u9FFF' && (i + 1 == text.Length || text[i + 1] is ' ' or '\n')) text = text[..i] + "。" + text[(i + 1 < text.Length && text[i + 1] == ' ' ? i + 2 : i + 1)..];
+            if (i > 0 && text[i - 1] is '%' or >= '\u3000' and <= '\u9FFF' && (i + 1 == text.Length || text[i + 1] is ' ' or '\n')) text = text[..i] + "。" + text[(i + 1 < text.Length && text[i + 1] == ' ' ? i + 2 : i + 1)..];
         return text;
     }
 }
