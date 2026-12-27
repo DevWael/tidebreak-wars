@@ -367,6 +367,6 @@ public partial class SelfTest
         await Frames(2);
         GC.Collect(); // the large ground of this map stays behind, and three parts of the test run side by side
         GC.WaitForPendingFinalizers();
-        GD.Print($"memory after {tongue.English}: {GC.GetTotalMemory(false) >> 20} MB of the program, {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectNodeCount)} nodes, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectOrphanNodeCount)} orphans, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectResourceCount)} resources");
+        GD.Print($"     memory after {tongue.English}: {GC.GetTotalMemory(false) >> 20} MB of the program, {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectNodeCount)} nodes, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectOrphanNodeCount)} orphans, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectResourceCount)} resources");
     }
 }
