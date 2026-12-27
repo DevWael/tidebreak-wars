@@ -395,7 +395,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Head(T("View"));
         AddHabits(Habit.EdgeScroll, Habit.ZoomToMouse, Habit.LowView);
-        Head(T("Speed"));
+        Head(T("Speed", "settings"));
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
             int which = i;

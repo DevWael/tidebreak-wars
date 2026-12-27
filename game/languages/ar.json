@@ -2924,7 +2924,8 @@
   "Drag a line. Click a wall for a gate": "اسحب خطًا. انقر سورًا لتفتح بوابة",
   "Ask allies for help": "طلب المساعدة من الحلفاء",
   "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب",
-  "Off#sound": "صامت"
+  "Off#sound": "صامت",
+  "Speed#settings": "السرعة"
  },
  "help": {
   "How to play": "طريقة اللعب",

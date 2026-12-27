@@ -2649,7 +2649,8 @@
   "Drag a line. Click a wall for a gate": "拖出一条线。点击围墙可装大门",
   "Ask allies for help": "请求盟友支援",
   "Then click an enemy or a place. Again: take it back": "然后点击敌人或地点。再按一次：撤回",
-  "Off#sound": "静音"
+  "Off#sound": "静音",
+  "Speed#settings": "速度"
  },
  "help": {
   "How to play": "玩法说明",

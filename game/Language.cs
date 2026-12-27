@@ -140,7 +140,7 @@ public static partial class Language
 }
 
 /// <summary>Every file of the game can ask for a text with these.</summary>
-public static class Texts
+public static partial class Texts
 {
     /// <summary>A text in the language of the player.</summary>
     /// <param name="about">For an English word that means two things: what it is about here. The table has it as "word#about".</param>
@@ -229,8 +229,17 @@ public static class Texts
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
-        return Language.Now.Id == "zh" ? Chinese(text) : text;
+        return Language.Now.Id switch { "zh" => Chinese(text), "pt" or "tr" => Commas(text), _ => text };
     }
+
+    /// <summary>Numbers as Brazil and Turkey write them: 1.000 and 5,6. The number of the version has two digits behind its point and stays.</summary>
+    private static string Commas(string text) => !text.Any(char.IsDigit) ? text : Tenths().Replace(Thousands().Replace(text, "."), ",");
+
+    [GeneratedRegex(@"(?<=\d),(?=\d{3}(?!\d))")]
+    private static partial Regex Thousands();
+
+    [GeneratedRegex(@"(?<=(?<![\d.])\d+)\.(?=\d(?![\d.]))")]
+    private static partial Regex Tenths();
 
     /// <summary>Sentences that were put side by side: in Chinese there is no space between them, and the full stop is another one.</summary>
     private static string Chinese(string text)
