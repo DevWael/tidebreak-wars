@@ -380,3 +380,21 @@ job: A base on tracks. Unfold it anywhere on land, and you can build all around 
 beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
 ebb: Its time to travel. It crosses the flats and wades through shallow water.
 flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+[gold-refinery]
+job: Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+[gold-smelter]
+job: Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+[gold-runner]
+job: Fetches gold by itself and brings it to a gold refinery. Fast and light. Drives home when it is shot at.
+beware: Everything that shoots. Its wreck leaves gold for whoever comes.
+ebb: Reaches the gold on the flats.
+flood: Leaves the flats in time and works on dry land.
+[gold-crawler]
+job: Fetches gold by itself and brings it to a gold smelter. Slow, with armour and a small gun against raiders.
+beware: Tanks and missile teams. Its wreck leaves gold for whoever comes.
+ebb: Reaches the gold on the flats.
+flood: Leaves the flats in time and works on dry land.
+[oil-refinery]
+job: Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
+[oil-works]
+job: Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
