@@ -225,7 +225,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
         HBoxContainer over = Menu.Row(course, 12);
         Menu.Tag(over, battle.Base == null ? T("Points over time") : T("Money over time"), Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(over, Menu.Facts(battle.Match.Setup.Map, T($"{Look.Minutes(now.Tick)} minutes"), battle.Levels), 18, new Color("d3e2ea"));
+        Menu.Words(over, Menu.Facts(battle.Match.Setup.Map, Language.IsEnglish ? T($"{Look.Minutes(now.Tick)} minutes") : Look.Minutes(now.Tick), battle.Levels), 18, new Color("d3e2ea"));
         course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(Sides.Many ? 500 : tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
@@ -611,7 +611,7 @@ public sealed partial class CreditsScreen : Control
         }
         Between();
         Part("book", T("Typeface"), "Barlow"); // no text
-        Text(Language.Now.Fonts is { } letters ? $"Barlow: The Barlow Project Authors. {(letters == "NotoSansSC" ? "Noto Sans SC: Adobe" : $"{letters}: The {letters} Project Authors")}. SIL Open Font License 1.1." : "By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
+        Text(Language.Now.Fonts is { } letters ? $"Barlow: The Barlow Project Authors. {(letters.StartsWith("NotoSans") ? $"Noto Sans {letters[8..]}: Adobe" : letters == "SofiaSans" ? "Sofia Sans: The Sofia Sans Project Authors" : $"{letters}: The {letters} Project Authors")}. SIL Open Font License 1.1." : "By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
         Between();
         Part("flag", T("Flags"), "Wikimedia Commons"); // no text
         Text(T("Drawings in the public domain."));
