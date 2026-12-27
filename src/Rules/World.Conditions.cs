@@ -16,6 +16,7 @@ public sealed partial class World
     private readonly int[] _drag, _brittle;         // percent of its speed that it has lost, and of damage that it takes more
     private readonly bool[] _stunned;
     private readonly int[] _haste, _rapid;          // percent of speed that it has gained, and of the time to load that it saves
+    private readonly int[] _shelter;                // percent of a direct shot that something keeps from it
 
     /// <summary>It does nothing at all: frozen, or switched off.</summary>
     public bool IsStunned(int i) => _stunned[i];
@@ -24,34 +25,34 @@ public sealed partial class World
     /// <summary>Percent of its speed that a unit has lost.</summary>
     public int DragOf(int i) => _drag[i];
 
-    /// <summary>Puts a unit into a condition, or one step further into it.</summary>
-    internal void Afflict(int i, Condition what, int by)
+    /// <summary>Puts a unit into a condition, or one step further into it. Returns whether that is new for it.</summary>
+    internal bool Afflict(int i, Condition what, int by)
     {
-        if (!Alive[i] || !what.Works(TypeOf(i)) || IsBelow(i)) return;
+        if (!Alive[i] || !what.Works(TypeOf(i)) || IsBelow(i)) return false;
         int id = IdOf(i), at = -1;
         for (int n = 0; n < Sufferings.Count; n++)
         {
             Suffering old = Sufferings[n];
             if (old.Unit != id) continue;
-            if (old.What == what.Then?.Index) return;       // it is frozen already, or was a moment ago
+            if (old.What == what.Then?.Index) return false;       // it is frozen already, or was a moment ago
             if (old.What == what.Index) at = n;
         }
         int step = 0;
         if (at >= 0)
         {
             Suffering old = Sufferings[at];
-            if (what.Rest > 0 && Tick < old.Again) return;
+            if (what.Rest > 0 && Tick < old.Again) return false;
             step = Tick < old.Until ? old.Step : 0;
         }
         if (what.Then != null && ++step >= what.Steps)
         {
             if (at >= 0) Sufferings.RemoveAt(at);
-            Afflict(i, what.Then, by);
-            return;
+            return Afflict(i, what.Then, by);
         }
         var now = new Suffering(id, what.Index, at >= 0 && Tick <= Sufferings[at].Until ? Sufferings[at].Since : Tick, Tick + what.Lasts, Tick + what.Lasts + what.Rest, step, by);
         if (at >= 0) Sufferings[at] = now; else Sufferings.Add(now);
         if (now.Since == Tick && KeepEvents) Events.Add(new Event(EventKind.Afflicted, i, what.Index, X[i], Y[i]));
+        return now.Since == Tick;
     }
 
     /// <summary>What everybody suffers in this tick.</summary>
@@ -59,7 +60,7 @@ public sealed partial class World
     {
         if (Sufferings.Count == 0) return;
         int left = 0;
-        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot], _haste[slot], _rapid[slot]) = (0, 0, false, 0, 0); }
+        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot], _haste[slot], _rapid[slot], _shelter[slot]) = (0, 0, false, 0, 0, 0); }
         for (int n = 0; n < Sufferings.Count; n++)
         {
             Suffering one = Sufferings[n];
@@ -72,6 +73,7 @@ public sealed partial class World
             if (what.Speed > 100) _haste[i] = Math.Max(_haste[i], what.Speed - 100);
             if (what.Reload < 100) _rapid[i] = Math.Max(_rapid[i], 100 - what.Reload);
             _brittle[i] = Math.Max(_brittle[i], what.Taken - 100);
+            if (what.Taken < 100) _shelter[i] = Math.Max(_shelter[i], 100 - what.Taken);
             _stunned[i] |= what.Stops;
             if (what.Fells > 0 && Kind[i] == Mover.Air && Tick % WorkEvery == 0) Harm(i, (long)TypeOf(i).Health * what.Fells * WorkEvery / Tide.TicksPerSecond, one.By);
         }

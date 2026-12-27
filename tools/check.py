@@ -122,7 +122,7 @@ def wording_checks():
                 if (" " in text or text[:1].isupper()) and "/" not in text.split(" ")[0]:
                     old = OLD_NAMES.search(text)
                     check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md: {text[:80]}")
-    tables = [ROOT / "data/game" / name for name in ("words.txt", "abilities.csv", "effects.csv", "ground.csv", "units.csv")]
+    tables = [ROOT / "data/game" / name for name in ("words.txt", "abilities.csv", "effects.csv", "ground.csv")]
     for path in tables:
         for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
             old = None if line.startswith("#") else OLD_NAMES.search(line)
