@@ -40,7 +40,7 @@ public sealed partial class NightView : Node3D
     /// <summary>For a match with another hour than day, and otherwise null.</summary>
     public static NightView? For(Terrain terrain, DayClock clock) => (WantedDay ?? clock.Choice) == DayChoice.Day ? null : new NightView(terrain, WantedDay is { } day ? new DayClock(day) : clock);
 
-    private NightView(Terrain terrain, DayClock clock)
+    public NightView(Terrain terrain, DayClock clock)
     {
         (_terrain, _clock) = (terrain, clock);
         _lamps = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform2D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = MostLamps, VisibleInstanceCount = 0 };

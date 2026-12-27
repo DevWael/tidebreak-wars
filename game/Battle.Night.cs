@@ -15,9 +15,19 @@ public partial class Battle
 
     private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f);
 
-    private void SetUpNight()
+    /// <summary>For the speed test: night, whatever the match has, and day again.</summary>
+    internal void ForceNight(bool on)
     {
-        _night = NightView.For(_terrain, Match.World.Day);
+        if (on) { SetUpNight(new NightView(_terrain, new DayClock(DayChoice.Night))); return; }
+        _night?.Free();
+        _night = null;
+        _terrain.SetHour(0);
+        _weather.Night = Colors.White;
+    }
+
+    private void SetUpNight(NightView? night)
+    {
+        _night = night;
         if (_night == null) return;
         AddChild(_night);
         _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse"))];
