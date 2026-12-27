@@ -38,6 +38,7 @@ public sealed partial class Match
         byte side = Setup.Players[player].Side;
         if (!SeesAll(side, building, cell, known: true)) return Site.Unseen;
         if (IsAtLandmark(building, cell)) return Site.NearPlace;
+        if (IsOnGold(building, cell)) return Site.OnGold;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site is Site.NeedsLegs) return Site.NeedsLand; // it cannot drive there
         if (site != Site.Fine) return site;
@@ -106,7 +107,7 @@ public sealed partial class Match
             int type = BaseOf(World.Type[slot]), player = World.Player[slot];
             long far = FarFrom(slot, type, one.Cell);
             bool stands = World.Order[slot] == OrderKind.None && !World.IsMoving(slot);
-            if (far > UnfoldWithin && !stands || World.IsStunned(slot)) continue;
+            if (far > UnfoldWithin && !stands || World.IsStunned(slot) || World.HolderOf(slot) >= 0) continue; // what a magnet holds does not unfold
             if (far > (stands && one.Tries > 0 ? StopsWithin : UnfoldWithin))
             {
                 if (World.Tick < one.Again) continue;

@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -12,6 +12,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <remarks>Patrol adds the point Cell to the patrol, and with a CellEnd no point: then the way becomes a circle. Escort goes with Target. See World.Patrol.cs and World.Escort.cs.</remarks>
 /// <remarks>Unfold: a base vehicle drives to Cell and becomes a base there. FoldUp: a base becomes a vehicle again, or with Cell 0 it stays. See Match.BaseVehicle.cs.</remarks>
+/// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
@@ -46,14 +47,18 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// SetOff, Landed: Unit begins or ends a jump, a climb or a tunnel of its own, and Other says which (Crossing). Copied: Unit is a copy of Other.
 /// CopyGone: it has faded. StormRaised: Unit has raised a sandstorm. Charming: Other works on Unit to take it over. Charmed: he leads it now.
 /// Freed: Unit obeys its own player again.
+/// Charging: Unit begins to charge a shot at Other. Hauled: the magnet Other pulls Unit. LetGo: it holds Unit no longer. ThrownBack: the mirror Unit
+/// has thrown a shot of the weapon X back at Other. Raised: Unit has put up the building Other. FromAmbush: Unit stood there unseen and hits Other harder.
 /// FlareUp: Unit has sent a light over the place X, Y, and it burns for so many ticks as Other says.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
 /// Unfolds: the building Unit of the player Other stands where his vehicle was, and unfolds. Unfolded: it is ready. FoldedUp: Unit is the vehicle that a base has become.
+/// GoldBrought: a truck has unloaded, Unit is its player, Other the brine-fire. TruckHit: Unit is the player of a gold truck that is shot at, Other the truck.
+/// It comes once for a while. OilBurst: an oil refinery of the type Unit has fallen and burns at X, Y.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, FlareUp }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -98,6 +103,8 @@ public sealed partial class World
     public readonly int[] Born;             // the tick in which it came
     /// <summary>Units that were lost in this step, for the wrecks they leave. Only in a match with bases.</summary>
     internal readonly List<(int Type, int X, int Y)> Lost = [];
+    /// <summary>Oil refineries that fell in this step, and the player who did it: they burn.</summary>
+    internal readonly List<(int Type, int X, int Y, int By)> Burst = [];
     public readonly bool[] Repairing;       // a building that is being repaired for money
     public readonly int[] AbilityReady;     // the tick from which the ability can be used again
     public int Count { get; private set; }
@@ -219,6 +226,7 @@ public sealed partial class World
         (_landsAt, _setOffAt, _overX, _overY, _downAt, _crossFrom) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_copyOf, _copyUntil, _charmedBy, _native, _charmFrom, _lure, _lured) = (new int[capacity], new int[capacity], new int[capacity], new byte[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
+        (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
@@ -356,6 +364,7 @@ public sealed partial class World
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i]) = (0, 0);
+            (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i]) = (0, 0, 0, 0, 0, 0, false);
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -444,6 +453,7 @@ public sealed partial class World
             if ((_charmedBy[i] | _charmFrom[i] | _lure[i] | _lured[i] | _native[i]) != 0) { hash.Add((long)_charmedBy[i] << 32 | (uint)_charmFrom[i]); hash.Add((long)_lure[i] << 32 | (uint)(_lured[i] << 8 | _native[i])); }
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
+            if ((_shelter[i] | _ring[i] | _charge[i] | _chargeOn[i] | _chargedAt[i] | _holdsUntil[i]) != 0 || _hauled[i]) { hash.Add((long)_shelter[i] << 32 | (uint)(_ring[i] << 1) | (_hauled[i] ? 1u : 0)); hash.Add((long)_charge[i] << 32 | (uint)_chargeOn[i]); hash.Add((long)_chargedAt[i] << 32 | (uint)_holdsUntil[i]); }
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
@@ -458,6 +468,9 @@ public sealed partial class World
         hash.Add(_turn);
         foreach (Suffering one in Sufferings) { hash.Add((long)one.Unit << 32 | (uint)one.What); hash.Add((long)one.Until << 32 | (uint)one.Step); }
         foreach (Storm storm in Storms) { hash.Add((long)storm.X << 32 | (uint)storm.Y); hash.Add((long)storm.Until << 32 | (uint)(storm.Radius << 1)); hash.Add(storm.Player); }
+        foreach (Hold hold in Holdings) { hash.Add((long)hold.Unit << 32 | (uint)hold.By); hash.Add(hold.What); }
+        foreach (Ember fire in Embers) { hash.Add((long)fire.X << 32 | (uint)fire.Y); hash.Add((long)fire.Until << 32 | (uint)(fire.Gun << 8 | fire.Team)); hash.Add(fire.Shooter); }
+        foreach (int cell in Map.Roads) hash.Add((long)cell << 32 | (uint)Map.RoadLeft(cell, 0));
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

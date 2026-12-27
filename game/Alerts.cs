@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, VentThreat, VentLost, PlaceThreat, PlaceLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
+public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, TruckHit, VentThreat, VentLost, PlaceThreat, PlaceLost, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -26,7 +26,7 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public string Text { get; set; } = "";
     public int Count => Types.Values.Sum();
     public bool Good => Kind >= AlertKind.VentTaken;
-    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.VentThreat or AlertKind.PlaceThreat or AlertKind.PlaceLost or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.PlaceTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
+    public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.TruckHit or AlertKind.VentThreat or AlertKind.PlaceThreat or AlertKind.PlaceLost or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.PlaceTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
 }
 
 /// <summary>
@@ -182,6 +182,7 @@ public sealed class Alerts(Battle battle)
         AlertKind.Runs => $"{Names(alert)} {(alert.Count == 1 ? "works" : "work")} again",
         AlertKind.NoPower => "Too little power: half speed, turrets are silent",
         AlertKind.Power => "Enough power again",
+        AlertKind.TruckHit => $"Gold truck attacked{Where(alert.Place)}",
         AlertKind.NoMoney => "Not enough brine-fire to go on building",
         _ => alert.Text,
     };
@@ -196,8 +197,12 @@ public sealed class Alerts(Battle battle)
     {
         if (alert.Types.Count > 1) return $"{alert.Count} {(alert.Types.Keys.All(t => battle.Match.World.Types[t].IsBuilding) ? "buildings" : "units")}";
         string name = battle.Match.World.Types[alert.Types.Keys.First()].Name;
-        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {(name.EndsWith("men") || name.EndsWith('s') ? name : name + "s")}";
+        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {Many(name)}";
     }
+
+    /// <summary>More than one of them: "Halberds", "Oil Refineries", "Riflemen".</summary>
+    public static string Many(string name) =>
+        name.EndsWith("men") || name.EndsWith('s') ? name : name.Length > 1 && name.EndsWith('y') && !"aeiou".Contains(name[^2]) ? name[..^1] + "ies" : name + "s";
 
     private string Where(Vector3 place)
     {

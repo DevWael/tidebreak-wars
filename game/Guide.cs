@@ -116,11 +116,17 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             _byeUntil = Clock + ByeStays;
             return new Hint("Your first tank", now.Wave != null ? "You know the way now. Keep the factory busy, and stand where the arrows on the small map point. Good luck!" : $"You know the way now. {(Battle.Tides.Still ? "Find" : "Watch the tide clock, find")} the enemy and destroy what makes his units. Good luck!");
         }
+        int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
+        if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
+            return Get(own, types, refinery, "") with { Text = Battle.Placing == refinery ? "Click close to the gold. A short way earns more." : "Click its picture, then click close to the gold.", Place = NearestGold() };
         // What is finished wants a place before anything else is ordered.
         if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && !Enumerable.Range(0, now.Owner.Length).Any(v => now.Owner[v] == Battle.Player))) return Get(own, types, done.Type, "");
         // Money comes right after power, before the rest of the way.
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
+        // Gold lies beside every base, so it comes before the first vent: nobody has to fight for it.
+        if (!power && refinery >= 0 && !Has(now, t => t == refinery) && own.Lack[refinery] == Lack.None)
+            return Get(own, types, refinery, "Its truck brings gold by itself.");
         if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? "Everything needs power." : next == tank ? "Page " + Keys.Name(Act.Vehicles) + " of the build menu. " + (!Battle.Tides.Still ? "It crosses the flats while they are dry." : Battle.Tides.Speed == SeaSpeed.LowWater ? "It crosses the flats: they stay dry." : "In this match it guards the high ground, ships and hovercraft attack.") : types[next].Makes.Any(t => !types[t].IsBuilding) ? "It makes your units." : $"Without it there is no {types[tank].Name}.");
     }
@@ -147,10 +153,17 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint($"The {name} is ready", types[type].OnVent ? FreeVent() is null ? "First take a vent that has no extractor yet: stand on it for 6 seconds." : $"Click its picture again, then the {VentAt(FreeVent()!.Value)} on the ground or on the small map." : "Click its picture again, then click the ground near your base.", type, types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0) return new Hint($"The {name} is being made", job.State == JobState.NoMoney ? "There is not enough brine-fire. The work goes on when money comes in." : $"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}. Meanwhile send your hovercraft out: {Keys.Name(Act.Army)} selects them, a right-click sends them.");
         // Advice that cannot be followed now says what to wait for.
-        if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire." + (own.Income > 0 ? $" At this income you have enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}." : " You earn it with a vent.") + (types[type].Mover == Mover.Land && !Battle.Tides.Still && Battle.Tides.Phase(Battle.Now.Tick) != TidePhase.Ebb ? $" It can cross at the next Ebb, in {Minutes(Battle.Tides.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}." : ""));
+        if (Battle.Base!.Money < own.Price[type]) return new Hint($"Save for the {name}", $"It costs {own.Price[type]:N0} brine-fire." + (own.Income > 0 ? $" At this income you have enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}." : (Battle.Match.HasGold ? " Vents, gold and oil earn money." : " You earn it with a vent.")) + (types[type].Mover == Mover.Land && !Battle.Tides.Still && Battle.Tides.Phase(Battle.Now.Tick) != TidePhase.Ebb ? $" It can cross at the next Ebb, in {Minutes(Battle.Tides.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}." : ""));
         if (types[type].Mover == Mover.Land && !Battle.Tides.Still && Battle.Tides.Phase(Battle.Now.Tick) is not TidePhase.Ebb && Battle.Tides.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb)
             return new Hint($"A {name} for the next Ebb", $"Order it now and keep it on high ground. The flats are dry again in {Minutes(Battle.Tides.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}: then it can cross.", type);
         return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture in the build menu.", type);
+    }
+
+    private Vector3? NearestGold()
+    {
+        Vector3 home = Battle.HomePlace;
+        Vector3[] fields = [.. Battle.Match.Gold.Where(g => Battle.Now.Knows(g.Cell)).Select(g => new Vector3(g.X / 1000f, home.Y, g.Y / 1000f))];
+        return fields.Length == 0 ? null : fields.MinBy(p => p.DistanceSquaredTo(home));
     }
 
     /// <summary>The nearest vent that the player holds and that has no extractor.</summary>
@@ -171,7 +184,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (started && !own.Jobs.Any(j => j.Type == extractor && j.State == JobState.Ready)) return Get(own, types, extractor, "");
         Vector3 home = Battle.HomePlace;
         Vector3? near = found.Length == 0 ? null : found.Select(Battle.VentPlace).MinBy(p => p.DistanceSquaredTo(home));
-        return new Hint("Take a vent", near == null ? "Send units out to find one. They glow in the sand around your base." : $"Vents pay for everything. Press {Keys.Name(Act.Army)} for all units, then right-click the glowing vent and stay there for a moment.", Place: near);
+        return new Hint("Take a vent", near == null ? "Send units out to find one. They glow in the sand around your base." : $"{(Battle.Match.HasGold ? "Vents earn the most money." : "Vents pay for everything.")} Press {Keys.Name(Act.Army)} for all units, then right-click the glowing vent and stay there for a moment.", Place: near);
     }
 
     // ---- The light ----

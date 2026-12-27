@@ -358,6 +358,33 @@ public class SurvivalTests
     }
 
     [Fact]
+    public void Later_waves_bring_vehicles_of_the_big_arsenal_and_a_colossus_comes_alone()
+    {
+        var seen = new HashSet<string>();
+        for (ulong seed = 1; seed <= 3; seed++)
+        {
+            Match match = Start(seed: seed);
+            Survival waves = match.Survival!;
+            for (int wave = 5; wave < 20; wave++)
+            {
+                (waves.Wave, waves.Survived, waves.Until) = (wave, wave - 1, match.World.Tick);
+                match.Step();
+                Assert.True(waves.Fights);
+                foreach (WavePart part in waves.Groups.SelectMany(g => g.Units))
+                {
+                    UnitType type = match.World.Types[part.Type];
+                    if (type.Role == Role.Vehicle) seen.Add(type.Id);
+                    if (type.Single) Assert.Equal(1, part.Count);
+                }
+                Kill(match);
+                while (waves.Fights) match.Step();
+                Prop(match);
+            }
+        }
+        Assert.True(seen.Count >= 3, string.Join(' ', seen));
+    }
+
+    [Fact]
     public void Waves_grow_with_number_level_and_money_and_every_fifth_is_great()
     {
         Match medium = Start(), hard = Start(BotLevel.Hard), rich = Start(rich: true);

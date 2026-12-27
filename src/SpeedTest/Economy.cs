@@ -10,7 +10,9 @@ internal static class Economy
     {
         public ulong Seed;
         public int Winner = -1, Ticks, Made, Settled, Lost, Fallen;
+        public int Trucks, TrucksLost, Trips;
         public double Time, Worst;
+        public readonly List<double[]> From = [];   // the same for each source
         public readonly List<long> Earned = [];     // of all players who are still there, for each minute, on average
         public readonly List<string> Story = [];
     }
@@ -35,6 +37,9 @@ internal static class Economy
         }
         Console.WriteLine("earned so far by each player, on average of those who are there:");
         foreach (int minute in (int[])[5, 10, 15, 20, 25, 30, 40]) if (results.Where(r => r.Earned.Count >= minute).ToArray() is { Length: > 0 } there) Console.WriteLine($"  after {minute} min ({there.Length} matches): {there.Average(r => r.Earned[minute - 1]):F0}");
+        Console.WriteLine("from: " + string.Join(", ", Enum.GetNames<Source>()));
+        foreach (int minute in (int[])[5, 10, 20, 30, 40]) if (results.Where(r => r.From.Count >= minute).ToArray() is { Length: > 0 } there) Console.WriteLine($"  after {minute} min: {string.Join(" ", Enumerable.Range(0, Enum.GetNames<Source>().Length).Select(s => $"{there.Average(r => r.From[minute - 1][s]),7:F0}"))}");
+        Console.WriteLine($"trucks {results.Sum(r => r.Trucks)}, lost {results.Sum(r => r.TrucksLost)}, loads brought {results.Sum(r => r.Trips)}");
         Console.WriteLine($"finished {results.Count(r => r.Winner >= 0)} of {matches}, {results.Average(r => r.Ticks) / Minute:F1} min on average; first side won {results.Count(r => r.Winner == 0)}; made {results.Sum(r => r.Made)}, unfolded {results.Sum(r => r.Settled)}, lost on the way {results.Sum(r => r.Lost)}, second bases fallen {results.Sum(r => r.Fallen)}; {results.Average(r => r.Time):F2} ms a tick");
         return 0;
     }
@@ -57,6 +62,10 @@ internal static class Economy
             {
                 string at = $"{world.Tick / (double)Minute:F1} min: player ", place = $"({e.X / 1000},{e.Y / 1000})";
                 bool vehicle = e.Unit >= 0 && e.Unit < world.Count && world.TypeOf(e.Unit).Role == Role.BaseVehicle, command = e.Unit >= 0 && e.Unit < world.Count && world.TypeOf(e.Unit).Role == Role.Command;
+                bool truck = e.Unit >= 0 && e.Unit < world.Count && world.TypeOf(e.Unit).Role == Role.GoldTruck;
+                if (e.Kind == EventKind.Arrived && truck) result.Trucks++;
+                if (e.Kind is EventKind.Destroyed or EventKind.Drowned && truck) { result.TrucksLost++; result.Story.Add($"{at}{world.Player[e.Unit]} loses a truck at {place}: {e.Kind}"); }
+                if (e.Kind == EventKind.GoldBrought) result.Trips++;
                 if (e.Kind == EventKind.Arrived && vehicle) { result.Made++; result.Story.Add($"{at}{world.Player[e.Unit]} has a base vehicle, start {world.StartOf(world.Player[e.Unit]) + 1}"); }
                 else if (e.Kind == EventKind.Unfolded) { result.Settled++; result.Story.Add($"{at}{e.Other} has unfolded at {place}"); }
                 else if (e.Kind is EventKind.Destroyed or EventKind.Drowned && vehicle) { result.Lost++; result.Story.Add($"{at}{world.Player[e.Unit]} loses his vehicle at {place}: {e.Kind}"); }
@@ -66,6 +75,7 @@ internal static class Economy
             }
             world.Events.Clear();
             if (world.Tick % Minute == 0) result.Earned.Add((long)match.Players.Where(p => !p.Out).Average(p => p.Earned));
+            if (world.Tick % Minute == 0) result.From.Add([.. Enum.GetValues<Source>().Select(s => match.Players.Where(p => !p.Out).Average(p => (double)p.EarnedFrom(s)))]);
         }
         (result.Winner, result.Ticks, result.Time) = (match.Winner, world.Tick, all / 1000.0 / Math.Max(1, world.Tick));
         return result;

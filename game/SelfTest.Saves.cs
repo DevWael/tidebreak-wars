@@ -281,18 +281,22 @@ public partial class SelfTest
         Battle driven = battle;
         // What the saved match itself does from here on.
         await Tap(Key.P);
-        await Until(() => battle.Now.Tick > savedAt + 60, 900);
+        var course = new Dictionary<int, (Vector3 Place, float Health)[]>(); // of each tick that a picture showed
+        await Until(() => { course[battle.Now.Tick] = [.. drive.Select(i => (battle.Now.Place[i], battle.Now.Health[i]))]; return battle.Now.Tick > savedAt + 60; }, 900);
         Vector3[] would = [.. drive.Select(i => battle.Now.Place[i])];
         Battle.StillForTests = false;
         await Tap(Key.O, ctrl: true);
         await Until(() => Running() is { } b && b != driven && !main.HasScreen, 1200);
         battle = Running()!;
         HideWorld(battle);
-        bool same = drive.Select((i, n) => battle.Now.Health[i] == was[n].Health && battle.Now.Place[i].DistanceTo(was[n].Place) < 6).All(s => s);
+        // It goes on at once, and somebody may be shot at before the first look: so it is compared with the same tick of the saved match.
+        await Until(() => course.ContainsKey(battle.Now.Tick), 300);
+        int looked = battle.Now.Tick;
+        bool same = looked < savedAt + 40 && course.TryGetValue(looked, out var then) && drive.Select((i, n) => battle.Now.Health[i] == then[n].Health && battle.Now.Place[i].DistanceTo(then[n].Place) < 2).All(s => s);
         await Until(() => battle.Now.Tick > savedAt + 60, 900);
         // One picture can show a tick more than the other, so a little may lie between them.
         int went = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(was[n].Place) > 6).Count(), astray = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(would[n]) > 2).Count();
-        Check("units that were on their way drive on in the loaded match as in the saved one, and nobody has to press a key", went > 3 && same && astray == 0 && !battle.Frozen, $"{same} still {battle.Frozen}, {went} of {drive.Length} went on, {astray} elsewhere");
+        Check("units that were on their way drive on in the loaded match as in the saved one, and nobody has to press a key", went > 3 && same && astray == 0 && !battle.Frozen, $"{same} {looked - savedAt} ticks later, still {battle.Frozen}, {went} of {drive.Length} went on, {astray} elsewhere");
         int[] listen = [.. drive.Where(i => battle.Selected.Contains(i) && battle.Now.Moving[i])];
         int told = battle.Now.Tick;
         await Tap(Key.S); // they stop: a new order works too

@@ -19,6 +19,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
+//   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
@@ -47,6 +48,7 @@ if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
+if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "circle") return Room.Circle(named);
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")
@@ -395,6 +397,7 @@ int Countries(int count, BotLevel level)
     var guards = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
     // The same for each kind of soldier, and what those with a trick did with it.
     var soldiers = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
+    var vehicles = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
     var tricks = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, EventKind Kind), int>();
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
@@ -412,12 +415,15 @@ int Countries(int count, BotLevel level)
             {
                 match.World.KeepEvents = true;
                 foreach (Event happened in match.World.Events)
-                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised && match.World.Player[happened.Unit] == side || happened.Kind == EventKind.Charmed && match.World.Player[happened.Other] == side) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised or EventKind.Charging or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush && match.World.Player[happened.Unit] == side || happened.Kind is EventKind.Charmed or EventKind.Hauled && happened.Other >= 0 && match.World.Player[happened.Other] == side) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
                 match.World.Events.Clear();
             }
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
                 foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab == Tab.Infantry).GroupBy(i => match.World.TypeOf(i).Id))
                     soldiers.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
+            if (match.World.Tick % 200 == 0 && args.Contains("why"))
+                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.TypeOf(i).Tab == Tab.Vehicles).GroupBy(i => match.World.TypeOf(i).Id))
+                    vehicles.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
                 foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.Born[i] > 0 && match.World.TypeOf(i).Tab == Tab.Defences).GroupBy(i => match.World.TypeOf(i).Id))
                     guards.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
@@ -451,6 +457,7 @@ int Countries(int count, BotLevel level)
         Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
         Console.WriteLine($"      defences, in how many of {count} matches and how many at a time: {string.Join(", ", guards.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         Console.WriteLine($"      soldiers in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
+        Console.WriteLine($"      vehicles in the same way: {string.Join(", ", vehicles.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         Console.WriteLine($"      tricks for each match: {string.Join(", ", tricks.Where(g => g.Key.Country == c).OrderBy(g => g.Key.Kind).Select(g => $"{g.Key.Kind} {g.Value / (double)count:F1}"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
