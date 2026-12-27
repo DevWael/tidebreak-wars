@@ -27,12 +27,13 @@ public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, i
     public static readonly Bonus None = new();
 
     /// <summary>
-    /// The same with what a computer gets for its level. Easy and Medium get nothing: they fight with what a person has. Hard
-    /// and Admiral have tougher crews, build faster and earn more, and the menu says so.
+    /// The same with what a computer gets for its level. Easy gets nothing: it fights with what a person has. The others have
+    /// tougher crews, build faster and earn more, each level more than the one below, and the menu says so.
     /// </summary>
     public Bonus With(BotLevel? level) => level switch
     {
-        BotLevel.Hard => this with { Taken = Taken * 80 / 100, Speed = Speed * 115 / 100, Income = Income * 115 / 100 },
+        BotLevel.Medium => this with { Taken = Taken * 90 / 100, Speed = Speed * 110 / 100, Income = Income * 110 / 100 },
+        BotLevel.Hard => this with { Taken = Taken * 65 / 100, Damage = Damage * 110 / 100, Speed = Speed * 130 / 100, Income = Income * 130 / 100 },
         BotLevel.Admiral => this with { Taken = Taken * 50 / 100, Damage = Damage * 120 / 100, Speed = Speed * 150 / 100, Income = Income * 150 / 100 },
         _ => this,
     };

@@ -2,7 +2,7 @@ namespace TidebreakWars.Rules;
 
 // An Admiral does not let money lie, and with several enemies Medium and Hard do not either. What he owns decides how much he builds at the same time, how large his base and his
 // army become and on how many fronts he attacks. He has nothing for it that a person does not have: the same orders, the
-// same prices, the same time. In a match of two the easier levels know nothing of this.
+// same prices, the same time. With unlimited money every level does so, the better the more.
 public sealed partial class Builder
 {
     // In a test of one computer against another, whether this one still plays as it did before.
@@ -11,24 +11,26 @@ public sealed partial class Builder
     private const int Purse = 3000;                 // brine-fire that he keeps for what comes next
     private const int AtOnceMost = 8;               // jobs of one building at the same time
 
-    private const int Settles = 150 * Second;       // for each step of wealth
-
     private readonly bool _grows;
+    private readonly int _settles;                  // the time for each step of wealth
 
-    /// <summary>How rich he is: 0 for somebody who spends what he earns, and one more for each three thousand that lie idle, up to 10. It takes him time to get used to it: with unlimited money everybody would be overrun in three minutes otherwise.</summary>
-    private int Wealth => !_grows ? 0 : Math.Clamp((Me.Money - Purse) / 3000, 0, Math.Min(10, _world.Tick / Settles));
+    /// <summary>
+    /// How rich he is: 0 for somebody who spends what he earns, and one more for each three thousand that lie idle, up to 10. It takes him time to get used
+    /// to it: with unlimited money everybody would be overrun in three minutes otherwise. With unlimited money there is no end to it: see Builder.Growth.cs.
+    /// </summary>
+    private int Wealth => !_grows ? 0 : Spreads ? _world.Tick / _settles : Math.Clamp((Me.Money - Purse) / 3000, 0, Math.Min(10, _world.Tick / _settles));
 
-    private int MostStrength => _habits.Most + 16 * Wealth;
-    private int MostSent => _habits.Largest + 8 * Wealth;
-    private int MostTurrets => Turrets + Wealth * 2 / 3;
-    private int MostFlak => 4 + Wealth / 2;
+    private int MostStrength => Spreads ? _crowded ? 0 : _wants * 5 / 4 : _habits.Most + 16 * Wealth;
+    private int MostSent => Spreads ? Math.Max(_habits.Largest, Strength(_mine) * (IsFarAhead ? 10 : 8) / 10) : _habits.Largest + 8 * Wealth;
+    private int MostTurrets => Spreads ? 3 * Math.Max(1, Count(_command)) + _threat / 3 : Turrets + Wealth * 2 / 3;
+    private int MostFlak => Spreads ? int.MaxValue : 4 + Wealth / 2;
     private int WantedExtractors => _habits.Extractors + Math.Min(4, Wealth);
 
     /// <summary>Lets each building work on more things at once while there is money for them, as a person can.</summary>
     private void SpendMore()
     {
         if (!_grows) return;
-        int wanted = Math.Min(AtOnceMost, 1 + Wealth);
+        int wanted = Math.Min(AtOnceMost, Spreads ? Math.Min(1 + Wealth, NeededAtOnce) : 1 + Wealth);
         // Not up and down with every purchase: it goes back only when the money is really gone.
         if (wanted > Me.AtOnce || wanted == 1 && Me.AtOnce > 1 && Me.Money < Purse / 2) _match.Give(new Command(_player, OrderKind.SetAtOnce, wanted, -1, []));
     }
@@ -67,9 +69,12 @@ public sealed partial class Builder
     private int Luxury()
     {
         int wealth = Wealth;
-        if (wealth == 0 || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, wealth)) return -1;
+        if (wealth == 0 || _crowded || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, wealth)) return -1;
         if (PowerToCome < 15) return _plant;
-        ReadOnlySpan<(int Type, int Most)> list = [(_hangar, MostHangars + wealth / 2), (_yard, 1 + wealth / 4), (_match.Own(_player, Role.Airfield), 1 + wealth / 3), (_match.Own(_player, Role.Barracks), 1 + wealth / 5)];
+        int airfield = _match.Own(_player, Role.Airfield), barracks = _match.Own(_player, Role.Barracks);
+        ReadOnlySpan<(int Type, int Most)> list = Spreads
+            ? [(_hangar, 1 + _wants / 12), (_yard, 1 + _wants / 45 + _fleet / 10), (airfield, 1 + _wants / 35 + _aloft / 6000), (barracks, 1 + _wants / 45)]
+            : [(_hangar, MostHangars + wealth / 2), (_yard, 1 + wealth / 4), (airfield, 1 + wealth / 3), (barracks, 1 + wealth / 5)];
         int best = -1, least = int.MaxValue;
         foreach ((int type, int most) in list)
         {

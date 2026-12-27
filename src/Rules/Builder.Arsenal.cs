@@ -22,6 +22,7 @@ public sealed partial class Builder
         get
         {
             int wanted = Me.Money > Rich && !_growing ? MostTurrets : 1;
+            if (Spreads) return Math.Max(1, MostTurrets); // by what stands at its door, and for each base: Builder.Growth.cs
             // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
             // So one is enough also for the rich: each of them does more than the turrets of before.
             if (_many && _match.Survival == null) return 1;

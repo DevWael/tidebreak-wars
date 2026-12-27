@@ -29,16 +29,16 @@ public sealed partial class SetupScreen : Control
     // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
     [
-        "Long rests, small attacks",
-        "Two factories, four extractors",
-        "Takes 20% less damage",
+        "Small attacks, long rests",
+        "Takes 10% less damage",
+        "Takes a third less, hits harder",
         "Half the damage, builds faster",
     ];
     private static readonly string[] ForVents =
     [
         "Slow, and forgets the tide",
-        "Knows the tide, same units as you",
-        "Learns, takes 20% less damage",
+        "Knows the tide, takes 10% less",
+        "Learns, takes a third less",
         "Takes only half the damage",
     ];
 
