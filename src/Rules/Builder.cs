@@ -391,7 +391,7 @@ public sealed partial class Builder
             if (_world.Kind[i] == Mover.Air && _world.TypeOf(i) is { OneWay: false, Role: not (Role.Fighter or Role.Scout) }) _aloft += worth;
             seen += worth;
         }
-        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0) _expects[type.Index] += 250 + seen / 40;
+        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck) _expects[type.Index] += 250 + seen / 40;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
