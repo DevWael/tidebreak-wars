@@ -18,7 +18,7 @@ public sealed record Boon(BoonKind Kind, int Step, int Price, int Radius, int De
     public static readonly Boon[] All =
     [
         new(BoonKind.Smoke, 0, 15, 28_000, 1 * Second, 25 * Second, 40 * Second),
-        new(BoonKind.Repair, 0, 20, 26_000, 2 * Second, 10 * Second, 40 * Second),
+        new(BoonKind.Repair, 0, 25, 26_000, 2 * Second, 10 * Second, 60 * Second),
         new(BoonKind.Photo, 0, 15, 60_000, 1 * Second, 15 * Second, 40 * Second),
         new(BoonKind.Hold, 1, 40, 0, 0, 30 * Second, 120 * Second),
         new(BoonKind.Drop, 1, 45, 9_000, 4 * Second, 1, 90 * Second),

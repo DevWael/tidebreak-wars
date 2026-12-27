@@ -12,6 +12,7 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
     private sealed class Scene
     {
         public PuffCloud? Cloud;
+        public Spot? Field;         // the light on the ground while it works
         public MeshInstance3D? Plane, Crate;
         public readonly List<MeshInstance3D> Chutes = [];
         public bool Began;          // it works already
@@ -47,7 +48,7 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
             // The plane flies on and the last smoke drifts away.
             scene.Gone += delta;
             if (scene.Gone < 6) { Show(scene, scene.Last.Works / (float)Tide.TicksPerSecond + scene.Gone, -scene.Gone, level, camera, delta); continue; }
-            foreach (Node3D? part in (Node3D?[])[scene.Cloud, scene.Plane, scene.Crate, .. scene.Chutes]) part?.QueueFree();
+            foreach (Node3D? part in (Node3D?[])[scene.Cloud, scene.Field, scene.Plane, scene.Crate, .. scene.Chutes]) part?.QueueFree();
             _scenes.Remove(number);
         }
     }
@@ -56,6 +57,7 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
     {
         var scene = new Scene { Last = used };
         if (used.Kind == BoonKind.Smoke) AddChild(scene.Cloud = new PuffCloud(150, used.Number + 5, terrain.Land));
+        else if (used.Radius > 0) AddChild(scene.Field = new Spot(terrain, Spot.Kind.Field, !used.Ours && used.Kind == BoonKind.Drop ? Look.Danger : BoonArt.ColourOf(used.Kind)));
         if (used.Kind is BoonKind.Repair or BoonKind.Drop or BoonKind.Photo)
         {
             AddChild(scene.Plane = BlastLook.Model("bomber"));
@@ -129,7 +131,7 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
         if (scene.Cloud is { } cloud)
         {
             // It wells up in a second, stands, and thins out at the end. The player sees his own units a little better in it.
-            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.72f : 0.95f), reach = used.Radius - 4;
+            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.6f : 0.95f), reach = used.Radius - 4;
             cloud.Visible = grown > 0;
             cloud.Show(camera.GlobalPosition, age * 0.5f, puff =>
             {
@@ -139,6 +141,8 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
                 return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * 0.9f));
             });
         }
+        // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay.
+        scene.Field?.Show(place, 2, used.Radius, level, age < 0 ? 0.55f + 0.25f * Mathf.Sin(age * 12) : used.Kind == BoonKind.Drop ? 1 - age * 2 : used.Kind == BoonKind.Rush ? Math.Clamp(2.5f - age, 0, 1) : Math.Clamp(1 + left * 2, 0, 1) * (used.Kind == BoonKind.Photo ? 0.7f : 1), age * (used.Kind == BoonKind.Rush ? 1.6f : 0.7f));
         // The plane is over the place when it lets go of what it brings.
         float before = scene.Chutes.Count > 0 ? Boon.Of(used.Kind).Delay / (float)Tide.TicksPerSecond * 0.75f : 0, since = age + before;
         if (scene.Plane is { } plane)

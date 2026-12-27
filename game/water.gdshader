@@ -121,7 +121,7 @@ void fragment() {
 		float veins = pow(clamp(1.0 - 2.6 * abs(lace - 0.45), 0.0, 1.0), 5.0) * calm * (0.45 + 0.55 * uneven);
 		float line = smoothstep(3.2, 0.4, shore) * smoothstep(0.0, 0.03, depth);
 		float front = held * exp(-abs(held_from.z - far) / 7.0);
-		float light = (max(veins, 0.0) * 0.30 + line * 0.85 + 0.05 * calm) * reached + 0.9 * front;
+		float light = (max(veins, 0.0) * 0.50 + line * 0.85 + 0.05 * calm) * reached + 0.9 * front;
 		EMISSION += vec3(0.24, 0.80, 1.0) * light * fog.y * dim * (1.0 - covered);
 		ALPHA = max(ALPHA, clamp(light, 0.0, 0.85) * fog.y);
 	}

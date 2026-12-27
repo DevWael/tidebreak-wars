@@ -98,8 +98,6 @@ public partial class Battle
         _boonView.Draw(Now, blend, level, Camera, delta);
         foreach (UsedBoonView used in _boonView.Fresh)
             if (used.Kind == BoonKind.Hold) { _heldFrom = _focus; _sounds.Play("freeze"); _sounds.Play("gates"); }
-        foreach (UsedBoonView used in Now.UsedBoons)
-            if (used.Kind is not (BoonKind.Smoke or BoonKind.Hold)) Dots(used.Place with { Y = Math.Max(used.Place.Y, level) }, level, used.Radius, (used.Works < 0 && !used.Ours ? Look.Danger : BoonArt.ColourOf(used.Kind)) with { A = 0.85f });
         int left = Tides.HoldLeft(Now.Tick);
         float age = left > 0 ? Boon.Of(BoonKind.Hold).Lasts - left + blend : 0;
         _seaHeld = Mathf.MoveToward(_seaHeld, left > 0 ? 1 : 0, delta / (left > 0 ? 0.6f : 1.4f));

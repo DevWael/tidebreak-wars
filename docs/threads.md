@@ -88,7 +88,7 @@ Threads that change the same files do not run at the same time.
 
 **9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
 
-**15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike.
+**15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike. **Built:** seven powers in two choices, for players and computers, with a switch in the set-up. Numbers, decisions and what is not even: [powers.md](powers.md).
 
 **17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
 

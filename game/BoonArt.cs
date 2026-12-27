@@ -14,7 +14,7 @@ public static class BoonArt
         (N("Air photo"), N("Shows everything in the circle. Units there take +25% damage"), N("Leave the circle")),
         (N("Hold the tide"), N("The sea stops for everybody"), N("It lasts 30 seconds")),
         (N("Paratroops"), N("Four squads jump there"), N("Turrets and tanks")),
-        (N("Full speed"), N("Your units in the circle drive +40% and load 35% faster"), N("Step back until it is over")),
+        (N("Full speed"), N("Your units in the circle drive +40% and load twice as fast"), N("Step back until it is over")),
         (N("Power cut"), N("Enemy buildings in the circle stop, turrets too"), N("Units beside the turrets")),
     ];
 

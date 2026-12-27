@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 /// <summary>An area that lies on land and sea, round or along a line: see spot.gdshaderinc.</summary>
 public sealed partial class Spot : MeshInstance3D
 {
-    public enum Kind { Target, Fallout, Shock }
+    public enum Kind { Target, Fallout, Shock, Field }
     private static readonly PlaneMesh _sheet = new() { Size = new Vector2(2, 2), SubdivideWidth = 56, SubdivideDepth = 56 }, _strip = new() { Size = new Vector2(2, 2), SubdivideWidth = 40, SubdivideDepth = 130 };
     private readonly ShaderMaterial _paint;
 
