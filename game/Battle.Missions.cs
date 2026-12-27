@@ -61,9 +61,12 @@ public partial class Battle
     {
         MissionDeed deed = Mission!.Events[word / 1000].Do[word % 1000];
         var line = new Line(deed.Say!, Occasion.Free, 0, [], deed.Text!, $"m_{Mission.Id}_{Mission.Events[word / 1000].Id}{word % 1000}");
-        double voice = Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(line.File) : 0, reading = Math.Max(3, 2.4 + deed.Text!.Length * 0.055);
+        double voice = Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(line.File) : 0, reading = Math.Max(3, 2.4 + Letters(line) * 0.055);
         return new Speech(SpeakerOf(Match.Setup, deed.Say!), Nation.Find(deed.Say), Commander.Of(deed.Say) ?? Machine, line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
     }
+
+    /// <summary>How much there is to read. Many languages need more letters than English, and those that need fewer are not read faster.</summary>
+    private static int Letters(Line line) => Math.Max(line.Text.Length, CommanderCard.Words(line).Length);
 
     /// <summary>The player who speaks: the machine is the one without a country.</summary>
     internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (who == "nine" ? null : who)));
