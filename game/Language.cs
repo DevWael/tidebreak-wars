@@ -107,7 +107,7 @@ public static partial class Language
     private static void GiveLetters(Tongue tongue)
     {
         foreach ((Font font, string weight) in (ReadOnlySpan<(Font, string)>)[(Look.Letters, "Medium"), (Look.Strong, "SemiBold"), (Look.Title, "Bold")])
-            font.Fallbacks = tongue.Fonts == null ? [] : [LettersOf(tongue, weight)];
+            font.Fallbacks = tongue.Fonts == null ? [Pad.Font] : [LettersOf(tongue, weight), Pad.Font]; // the signs of a controller are letters too
     }
 
     /// <summary>The letters of a language, also when it is not the one of the game: its name in the list of languages.</summary>

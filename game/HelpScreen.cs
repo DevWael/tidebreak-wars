@@ -18,18 +18,22 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), overBattle, overBattle ? Menu.OverBattle : 0.55f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body);
-        _tabs = Menu.Choice(tabs, [T("The war"), T("All keys")], keys ? 1 : 0, n => Show(n == 1), 190, 42, 20);
+        _tabs = Menu.Choice(tabs, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 190, 42, 20);
+        _tabs[0].GetParent().SetMeta(PadMenus.Tabs, true);
         _page = Menu.Panel(body, Menu.Tight ? 8 : 12, sides: 26, above: Menu.Tight ? 14 : 20);
         _page.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
         HBoxContainer foot = Menu.Row(body);
         Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
-        Show(keys);
+        Show(!keys ? 0 : Pad.InUse ? 1 : 2);
     }
 
-    private void Show(bool all)
+    private int _shown;
+
+    private void Show(int page)
     {
+        _shown = page;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
-        if (all) AddKeys(); else AddWar();
+        if (page == 2) AddKeys(); else if (page == 1) AddPad(); else AddWar();
     }
 
     // ---- The war ----
@@ -201,7 +205,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];
-            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Name(one) == "Left" ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
+            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Typed(one) == "Left" ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
             if (act != null) line.Name = $"KeyOf{act}";
         }
 
@@ -229,7 +233,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             }
         }
 
-        static (string, string) Both(Act act) => (Keys.Name(act), Keys.Short(act));
+        static (string, string) Both(Act act) => (Keys.Typed(act), Keys.TypedShort(act));
 
         static void Heading(VBoxContainer into, string name)
         {
